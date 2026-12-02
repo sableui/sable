@@ -1,5 +1,31 @@
 # What's new
 
+## Unreleased
+
+- **`sable gap`: a part Sable lacks goes on record.** A build that needed
+  something Sable does not ship used to say so in its summary, and the summary
+  ended with the session. `sable gap "<need>" --search "<query>" --missing
+  "<smallest addition>" --stand-in <file>` writes it to `.sable/gaps.json` with
+  what the search returned, so "nothing fits" carries its evidence. Recording
+  the same need from another screen adds that file to the record. `sable check`
+  marks an app-owned surface in a stand-in file `[gap: <id>]`. After an
+  upgrade `sable doctor` runs the search again and warns when Sable returns a
+  part it did not before; `--close --with <Name>` or `--keep` answers it.
+  `--report` prints every gap as markdown, the most repeated first, to send
+  upstream. A gap never fails a check. **Added:** nothing existing changed.
+- **Guidance says which lines a lint rule enforces.** A component's
+  `usage.bestPractices` entry takes `enforcedBy: ["component-restyle"]`, and
+  `sable component` prints it beside the line as `[lint: …]`. The build
+  rejects an id that is not a live `sable lint` rule. Button, Pill, Avatar and
+  Table carry the first four. **Added.**
+- **The component chooser cannot name a component that is gone.** The build
+  fails when `llms/tasks/choosing-a-component.md` names something the catalog
+  does not export. **Changed:** package build only.
+- **The CLI log records how much each call printed.** With `SABLE_CLI_LOG` set,
+  every line carries `bytes`, and `sable grade --cli-log` reports the total and
+  the share per command, so an evaluation can see what the retrieval surface
+  costs in context as well as whether it was reached. **Added.**
+
 ## 0.26.0
 
 - **SliderField: a slider drawn as a field.** The whole box is the track, the

@@ -157,6 +157,13 @@ export const COMMANDS: Command[] = [
 		keywords: ["bug", "workaround", "upgrade"],
 	},
 	{
+		name: "gap",
+		run: 'pnpm exec sable gap "a signature pad" --search "signature" --missing "…" --stand-in src/Signature.tsx',
+		does: "Records a part Sable lacks: the search that came back short, what is missing, and the stand-in's file. doctor searches again on every upgrade.",
+		when: "Nothing in Sable fits and you built a stand-in. --report prints every gap to send upstream.",
+		keywords: ["missing", "gap", "stand-in", "report", "triage"],
+	},
+	{
 		name: "preset",
 		run: "pnpm exec sable preset --check .sable/presets/clay.json",
 		does: "Validates a preset, or compiles it to scoped CSS with --css.",

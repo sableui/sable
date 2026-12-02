@@ -65,9 +65,12 @@ skeleton; compose an original layout if its structure does not fit the brief.
 Read [choosing-a-component.md](./choosing-a-component.md) and
 [designing-a-surface.md](./designing-a-surface.md).
 
-For a real library gap, record the unsuccessful search and missing capability.
-In the Sable repository, add the capability to the package under `CONTRIBUTING.md`
-before consuming it. In another project, report the gap and preserve the package;
+For a real library gap, record it with `sable gap "<need>" --search "<query>"
+--missing "<smallest addition>" --stand-in <file>`: the search that came back
+short, what is missing, and where the stand-in lives (`sable docs
+extending-a-component`). In the Sable repository, add the capability to the
+package under `CONTRIBUTING.md` before consuming it. In another project, keep
+the record, send `sable gap --report` upstream, and preserve the package;
 implement genuinely app-specific structure without creating parallel controls.
 
 ## Finish the working product

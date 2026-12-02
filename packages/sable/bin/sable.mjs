@@ -44,6 +44,7 @@ import { skeletonize } from "../scripts/skeleton.mjs"
 import { claudeStopHook, installAgentSkill, installClaudeStopHook } from "../scripts/agent-setup.mjs"
 import { adoptionReport, swapLines } from "../scripts/adoption.mjs"
 import { patchChecks } from "../scripts/patches.mjs"
+import { gapChecks, readGaps } from "../scripts/gaps.mjs"
 import { sourcesCheck } from "../scripts/sources.mjs"
 import { detectFramework, detectPackageManager, fixWiring, fontsCheck, installCommand, providerSnippet, tailwindBuildCheck } from "../scripts/wiring.mjs"
 
@@ -112,6 +113,24 @@ const COMMANDS = [
 			{ name: "--drop", value: null, describe: "The repro passes on Sable's own files: drop the record (and the patch)." },
 		],
 		returns: ["patch.recorded", "patch.list", "patch.kept", "patch.dropped"],
+	},
+	{
+		name: "gap",
+		summary: "Record a capability Sable lacks: the search that came back short, what is missing, and the file holding the stand-in. doctor searches again on every upgrade and says when Sable may cover it.",
+		arg: { name: "need", required: false },
+		flags: [
+			{ name: "--search", value: "query", describe: "The sable search query that came back short. Its results are stored with the record. Required to record a gap." },
+			{ name: "--missing", value: "text", describe: "The smallest part, variant, slot or prop that would cover the need. Required to record a gap." },
+			{ name: "--stand-in", value: "file", describe: "The file holding the app-built stand-in. Repeat it, or record the same need again, for each place it turns up.", repeatable: true },
+			{ name: "--near", value: "Component", describe: "The nearest Sable component, so doctor can cite its changelog on an upgrade." },
+			{ name: "--issue", value: "id", describe: "Where it was reported upstream." },
+			{ name: "--list", value: null, describe: "Each recorded gap and its state against the installed Sable." },
+			{ name: "--report", value: null, describe: "Every gap as markdown to send upstream, the most repeated first." },
+			{ name: "--close", value: null, describe: "sable gap <id> --close: Sable covers it now, or the stand-in is gone. Drops the record." },
+			{ name: "--with", value: "Name", describe: "With --close: the Sable part that does the job." },
+			{ name: "--keep", value: null, describe: "sable gap <id> --keep: after an upgrade, still not covered. Re-records the search against this version." },
+		],
+		returns: ["gap.recorded", "gap.list", "gap.report", "gap.closed", "gap.kept"],
 	},
 	{
 		name: "sources",
@@ -386,6 +405,8 @@ const ERROR_CODES = [
 	{ code: "ERR_AGENT_SETUP", when: "The packaged skill is missing, the destination is linked, or existing local edits would be overwritten." },
 	{ code: "ERR_INIT", when: "sable init ran outside an app root (no package.json)." },
 	{ code: "ERR_UPGRADE", when: "sable upgrade ran where @sableui/react is not a dependency, or the package manager's update failed." },
+	{ code: "ERR_GAPS_INVALID", when: ".sable/gaps.json is not valid JSON or has no gaps array." },
+	{ code: "ERR_NO_GAP", when: "sable gap --close or --keep named a gap that is not recorded." },
 	{ code: "ERR_UNKNOWN_COMMAND", when: "The first argument is not a command." },
 	{ code: "ERR_MISSING_ARGUMENT", when: "A command that requires an argument got none." },
 	{ code: "ERR_UNKNOWN_COMPONENT", when: "No component by that name. `suggestions` carries near matches." },
@@ -485,6 +506,16 @@ const rest = positional.slice(1)
  */
 const LOG_PATH = process.env.SABLE_CLI_LOG
 const START = Date.now()
+/* What the invocation printed to stdout, in bytes: the cost of the answer in an
+ * agent's context. Counted only while logging, by wrapping the stream's write. */
+let OUT_BYTES = 0
+if (LOG_PATH) {
+	const write = process.stdout.write.bind(process.stdout)
+	process.stdout.write = (chunk, ...args) => {
+		OUT_BYTES += Buffer.byteLength(chunk)
+		return write(chunk, ...args)
+	}
+}
 function logInvocation(exitCode, errorCode) {
 	if (!LOG_PATH) return
 	try {
@@ -500,6 +531,7 @@ function logInvocation(exitCode, errorCode) {
 				exitCode,
 				...(errorCode ? { errorCode } : null),
 				ms: Date.now() - START,
+				bytes: OUT_BYTES,
 			})}\n`,
 		)
 	} catch {
@@ -1057,7 +1089,7 @@ function renderNotFor(items) {
 function renderUsage(c) {
 	if (!c.usage) return ""
 	const dos = (c.usage.bestPractices ?? []).map(
-		(b) => `  ${b.guidance === "do" ? "✓" : "✗"} ${b.description}${b.instead ? ` → ${b.instead.join(", ")}` : ""}`,
+		(b) => `  ${b.guidance === "do" ? "✓" : "✗"} ${b.description}${b.instead ? ` → ${b.instead.join(", ")}` : ""}${b.enforcedBy?.length ? ` [lint: ${b.enforcedBy.join(", ")}]` : ""}`,
 	)
 	return [c.usage.description ? `\nWhen to use:\n  ${c.usage.description}` : "", section("guidance", dos)]
 		.filter(Boolean)
@@ -1656,6 +1688,11 @@ function doctorReport() {
 	 * agent to re-run the repro instead of keeping or losing a fix silently. */
 	checks.push(...patchChecks(PKG_ROOT, CWD, R.version))
 
+	/* Recorded gaps (sable gap): the search each one came back short on runs
+	 * again on a newer Sable, so the stand-in is replaced when the part ships
+	 * instead of outliving the reason for it. Notes and warnings, never failures. */
+	checks.push(...gapChecks(PKG_ROOT, CWD, R.version))
+
 	// Next.js resolves react to its own bundled copy, so there is no second React
 	// to dedupe and no resolve.dedupe to add (the fixer skips it there too).
 	if (pkg && detectFramework(CWD).id !== "next" && !/resolve\s*:\s*\{[^}]*dedupe|dedupe/.test(readConfigs()))
@@ -1989,7 +2026,7 @@ const MANUAL_REVIEW = [
 	{ step: "Walk the journey", how: "sable docs reviewing-a-journey — operate the primary task and its recovery path end to end; loading, empty, error and success states; keyboard and touch." },
 	{ step: "Review the motion", how: "sable docs reviewing-motion — observe playback and interruption for anything that moves." },
 	{ step: "Check reduced motion", how: "Turn on prefers-reduced-motion (or MotionProvider \"reduced\"): state still changes, nothing essential depends on animation, nothing keeps moving." },
-	{ step: "Write the reuse inventory", how: "List the Sable components, parts, utilities and token groups used, and every app-owned UI or CSS addition with the catalog search that justified it. Start from the app-owned surfaces and rebuilt parts sable check lists (sable grade --json → inventory, rebuiltParts) and note, for each, whether you used the Sable part named beside it or kept your own, and why. Either is fine for layout and look. Behaviour (controls, overlays, keyboard handling) comes from Sable." },
+	{ step: "Write the reuse inventory", how: "List the Sable components, parts, utilities and token groups used, and every app-owned UI or CSS addition with the catalog search that justified it. Start from the app-owned surfaces and rebuilt parts sable check lists (sable grade --json → inventory, rebuiltParts) and note, for each, whether you used the Sable part named beside it or kept your own, and why. Either is fine for layout and look. Behaviour (controls, overlays, keyboard handling) comes from Sable. A capability Sable lacks is recorded, not only described: sable gap \"<need>\" --search \"<query>\" --missing \"<smallest addition>\" --stand-in <file>." },
 	{ step: "Record what you learned", how: "sable docs learning-from-builds — keep conditional lessons with evidence (sable learn --record); never record human approval you did not get." },
 ]
 
@@ -2100,6 +2137,18 @@ function cmdCheck() {
 	 * Sable ships, or reaching into one. Notes, answered in the reuse inventory. */
 	const rebuilt = grade && grade.type !== "error" ? (grade.rebuiltParts ?? null) : null
 	const lowAdoption = adoption && (adoption.level === "none" || adoption.level === "low")
+	/* Recorded gaps: a surface or rebuilt part in a gap's stand-in file is
+	 * already accounted for, and says so beside its note. */
+	let gaps = []
+	try {
+		gaps = readGaps(CWD)
+	} catch {
+		/* doctor reports an unreadable gaps file. */
+	}
+	const gapFor = (file) => {
+		const g = gaps.find((x) => (x.standIn ?? []).includes(file))
+		return g ? ` [gap: ${g.id}]` : ""
+	}
 
 	const failed = checks.filter((c) => c.status !== "pass").map((c) => c.name)
 	// A build that still scans all of Sable ships every component's classes;
@@ -2109,7 +2158,7 @@ function cmdCheck() {
 		...MANUAL_REVIEW,
 		...(doctor.checks.some((c) => c.name === "css:size") ? [{ step: "Ship only the CSS you use", how: "sable sources --write src/sable-sources.css, then @import it in place of the whole-package @source (about 49 KB of CSS, minified and gzipped, down to what the app imports). Re-run it whenever you import something new from Sable; sable check fails while it is stale." }] : []),
 	]
-	const data = { paths, passed: !failed.length, failed, checks, inventory, adoption, rebuiltParts: rebuilt, manualReview: manual }
+	const data = { paths, passed: !failed.length, failed, checks, inventory, adoption, rebuiltParts: rebuilt, gaps, manualReview: manual }
 	const MARK = { pass: "✓", fail: "✗", error: "✗" }
 	const MAX_DETAILS = 12
 	const summaryText = () =>
@@ -2130,7 +2179,7 @@ function cmdCheck() {
 		return [
 			"",
 			`App-owned surfaces, for the reuse inventory — ${list.length}. Notes, not failures: use the Sable part named if it fits your design, or keep yours.`,
-			...list.slice(0, MAX_DETAILS).map((s) => `      ${s.file}:${s.line}  <${s.tag}> ${s.kind} (${s.classes}) → Sable has ${s.consider}`),
+			...list.slice(0, MAX_DETAILS).map((s) => `      ${s.file}:${s.line}  <${s.tag}> ${s.kind} (${s.classes}) → Sable has ${s.consider}${gapFor(s.file)}`),
 			...(list.length > MAX_DETAILS ? [`      … ${list.length - MAX_DETAILS} more: sable grade ${paths.join(" ")} --json → inventory.surfaces`] : []),
 			"",
 		].join("\n")
@@ -2140,8 +2189,8 @@ function cmdCheck() {
 		if (!list.length) return ""
 		return [
 			"",
-			`Rebuilt parts — ${list.length}. Sable ships these, or the app styles one from outside. Use the part (or its variant or prop), or say in the reuse inventory why yours stays. A part that cannot fit your design is a missing variant to report, not a reason to rebuild it.`,
-			...list.slice(0, MAX_DETAILS).map((r) => `      ${r.file}:${r.line}  ${r.what}${r.count ? ` ×${r.count}` : ""} → ${r.consider}`),
+			`Rebuilt parts — ${list.length}. Sable ships these, or the app styles one from outside. Use the part (or its variant or prop), or say in the reuse inventory why yours stays. A part that cannot fit your design is a missing variant to record (sable gap), not a reason to rebuild it.`,
+			...list.slice(0, MAX_DETAILS).map((r) => `      ${r.file}:${r.line}  ${r.what}${r.count ? ` ×${r.count}` : ""} → ${r.consider}${gapFor(r.file)}`),
 			...(list.length > MAX_DETAILS ? [`      … ${list.length - MAX_DETAILS} more: sable grade ${paths.join(" ")} --json → rebuiltParts.items`] : []),
 			"",
 		].join("\n")
@@ -2271,6 +2320,7 @@ const HANDLERS = {
 	},
 	preset: () => cmdDesignTool("design-presets.mjs"),
 	patch: () => cmdDesignTool("patches.mjs"),
+	gap: () => cmdDesignTool("gaps.mjs"),
 	sources: () => cmdDesignTool("sources.mjs"),
 	setup: cmdSetup,
 	check: cmdCheck,

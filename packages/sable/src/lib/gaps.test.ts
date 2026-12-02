@@ -1,0 +1,106 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { afterEach, beforeEach, describe, expect, it } from "vitest"
+// @ts-expect-error Plain JS tool shipped with the CLI.
+import { gapChecks, gapId, gapReport, readGaps } from "../../scripts/gaps.mjs"
+
+let pkg: string
+let app: string
+
+const GAP = {
+	id: "signature-pad",
+	need: "a signature pad",
+	search: "signature",
+	found: ["component:FileDropzone"],
+	missing: "a SignaturePad",
+	standIn: ["src/Signature.tsx"],
+	near: "FileDropzone",
+	version: "0.26.0",
+	recorded: "2026-12-02",
+}
+
+function record(gaps: unknown[]) {
+	mkdirSync(join(app, ".sable"), { recursive: true })
+	writeFileSync(join(app, ".sable/gaps.json"), JSON.stringify({ gaps }))
+}
+
+/** A search that returns the same parts whatever it is asked. */
+const returns = (...hits: string[]) => () => hits
+
+beforeEach(() => {
+	pkg = mkdtempSync(join(tmpdir(), "sable-pkg-"))
+	app = mkdtempSync(join(tmpdir(), "sable-app-"))
+	mkdirSync(join(app, "src"))
+	writeFileSync(join(app, "src/Signature.tsx"), "export {}")
+	writeFileSync(join(pkg, "CHANGELOG.md"), "# What's new\n\n## 0.27.0\n\n- **`FileDropzone` takes a drawn signature.** Added.\n\n## 0.26.0\n\n- **Older.** Old.\n")
+})
+afterEach(() => {
+	rmSync(pkg, { recursive: true, force: true })
+	rmSync(app, { recursive: true, force: true })
+})
+
+describe("sable gap", () => {
+	it("names a gap by what is needed, without the filler words", () => {
+		expect(gapId("a signature pad")).toBe("signature-pad")
+		expect(gapId("A multi-line message field for the driver")).toBe("multi-line-message-field-driver")
+		expect(gapId("???")).toBe("gap")
+	})
+
+	it("has nothing to say in a project with no gaps file", () => {
+		expect(readGaps(app)).toEqual([])
+		expect(gapChecks(pkg, app, "0.26.0", returns())).toEqual([])
+	})
+
+	it("notes an open gap on the version it was recorded for, without searching again", () => {
+		record([GAP])
+		const search = () => {
+			throw new Error("searched")
+		}
+		const [check] = gapChecks(pkg, app, "0.26.0", search)
+		expect(check).toMatchObject({ status: "info", name: "gap:signature-pad" })
+		expect(check.detail).toContain("not reported yet")
+	})
+
+	it("warns after an upgrade when the search returns a part it did not before", () => {
+		record([{ ...GAP, near: undefined }])
+		const [check] = gapChecks(pkg, app, "0.27.0", returns("component:FileDropzone", "component:SignaturePad"))
+		expect(check.status).toBe("warn")
+		expect(check.detail).toContain("now returns SignaturePad")
+		expect(check.detail).not.toContain("FileDropzone")
+		expect(check.fix).toContain("sable gap signature-pad --close --with")
+	})
+
+	it("cites the nearest component's changelog since the gap was recorded", () => {
+		record([GAP])
+		const [check] = gapChecks(pkg, app, "0.27.0", returns("component:FileDropzone"))
+		expect(check.status).toBe("warn")
+		expect(check.detail).toContain("0.27.0: `FileDropzone` takes a drawn signature")
+		expect(check.detail).not.toContain("Older")
+	})
+
+	it("stays a note after an upgrade that changed nothing for it", () => {
+		record([{ ...GAP, near: "Card" }])
+		expect(gapChecks(pkg, app, "0.27.0", returns("component:FileDropzone"))[0].status).toBe("info")
+	})
+
+	it("warns when every stand-in file is gone", () => {
+		record([{ ...GAP, standIn: ["src/Removed.tsx"] }])
+		const [check] = gapChecks(pkg, app, "0.26.0", returns())
+		expect(check).toMatchObject({ status: "warn", fix: "sable gap signature-pad --close" })
+	})
+
+	it("fails on a gaps file it cannot read, and never otherwise", () => {
+		mkdirSync(join(app, ".sable"), { recursive: true })
+		writeFileSync(join(app, ".sable/gaps.json"), "{")
+		expect(gapChecks(pkg, app, "0.26.0", returns())[0]).toMatchObject({ status: "fail", name: "gaps" })
+	})
+
+	it("reports the most repeated need first", () => {
+		const twice = { ...GAP, id: "photo-capture", need: "a photo capture", standIn: ["src/A.tsx", "src/B.tsx"] }
+		const text = gapReport([GAP, twice], { version: "0.26.0", issues: "https://example.test/issues" })
+		expect(text.indexOf("## a photo capture")).toBeLessThan(text.indexOf("## a signature pad"))
+		expect(text).toContain("**Stand-ins (2):** `src/A.tsx`, `src/B.tsx`")
+		expect(text).toContain('`sable search "signature"` at 0.26.0 → FileDropzone')
+	})
+})

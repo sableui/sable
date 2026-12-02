@@ -179,7 +179,7 @@ Design and build:
 - [llms/tasks/building-a-chat.md](./llms/tasks/building-a-chat.md) — a real chat on any streaming source: who owns what, the turn lifecycle mapped to props, every failure state, a11y, safe Markdown
 - [llms/tasks/tables-with-tanstack.md](./llms/tasks/tables-with-tanstack.md) — when a table outgrows `DataTable`, and how TanStack Table drives Sable's table parts
 - [llms/tasks/building-an-ios-prototype.md](./llms/tasks/building-an-ios-prototype.md) — a clickable iPhone prototype in the browser: Sable screens, `@sableui/react/ios` chrome
-- [llms/tasks/extending-a-component.md](./llms/tasks/extending-a-component.md) — when a component doesn't do something: `render`, slots, refs and key handling, mentions and slash commands (`useCaretTrigger` + CaretMenu), tokens not overrides, gap or app-owned
+- [llms/tasks/extending-a-component.md](./llms/tasks/extending-a-component.md) — when a component doesn't do something: `render`, slots, refs and key handling, mentions and slash commands (`useCaretTrigger` + CaretMenu), tokens not overrides, gap or app-owned, and recording a gap with `sable gap`
 - [llms/tasks/patching-a-component.md](./llms/tasks/patching-a-component.md) — a defect inside a Sable component that can't wait for a release: `sable patch`, re-checked on every upgrade
 
 Presets, taste and assets:

@@ -19,6 +19,7 @@ In this file, `sable` means the CLI installed with the package, run through the 
 | Which token to reach for | `sable token <name>` · `sable docs token-intent` |
 | A task walkthrough | `sable docs --list --kind tasks` |
 | Is my wiring right? Is my code on-contract? | `sable doctor` · `sable lint` |
+| Sable lacks a part I need | `sable gap "<need>" --search … --missing … --stand-in <file>` |
 
 ## The rules for code you write
 
@@ -34,7 +35,7 @@ library gap to report, not a reason for a native control.
 
 These are short on purpose. Each links to a foundations doc with the full vocabulary, the reasoning, and before/after examples; `sable-lint` catches most violations.
 
-0. **Compose from Sable components; never rebuild one.** Before writing any interactive or recognisable element — a button, a field, a toggle, tabs, a menu, a badge, a card, a search field, a dialog — run `sable search "<what you need>"` and use what it returns. If nothing fits, compose from the nearest component's parts; if it genuinely does not exist, say so in your summary: that is a library gap to report, not a license to invent.
+0. **Compose from Sable components; never rebuild one.** Before writing any interactive or recognisable element — a button, a field, a toggle, tabs, a menu, a badge, a card, a search field, a dialog — run `sable search "<what you need>"` and use what it returns. If nothing fits, compose from the nearest component's parts; if it genuinely does not exist, that is a library gap, not a license to invent: build a stand-in from Sable's parts and record it with `sable gap` (the search that came back short, what is missing, the stand-in's file), so it is on file after your summary is gone and `sable doctor` can say when a later Sable covers it. → `sable docs extending-a-component`
 
    - This binds behaviour and parts, not layouts. Results marked ◇ (patterns, blocks, compositions such as MediaTile) are references: use one when its layout fits the brief, and otherwise compose your own from Sable's parts. A storefront's search panel can look like nothing in the catalog, as long as its field, list keyboard model and rows are Sable's.
    - A raw `<button>`, `<input>` or `<div>` dressed in a component's classes is a reinvention and a bug, even when every class is a semantic token: it misses the component's states, density, focus and keyboard contract, and drifts the moment the component changes. A link that looks like a button is `<Button render={<a href=… />}>`.

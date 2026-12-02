@@ -738,6 +738,14 @@ for (const c of components) {
 			`${c.name}: supersededBy "${c.supersededBy}" is not a component. The replacement must be real.`,
 		)
 	}
+	// A line that names its gate must name a real one: a rule that was renamed
+	// or retired would leave the guidance claiming a check nothing runs.
+	for (const b of bp) {
+		for (const id of b.enforcedBy ?? []) {
+			if (!enforcementRules.some((rule) => rule.id === id))
+				contractErrors.push(`${c.name}: enforcedBy "${id}" is not a sable-lint rule. Name a live rule id (sable lint --rules), or leave enforcedBy off.`)
+		}
+	}
 	// "Use X instead" on a dont: the same rule as supersededBy, so a rename
 	// cannot leave a pointer to nothing.
 	for (const b of bp) {
@@ -1165,8 +1173,9 @@ function renderEntryMd(entry) {
 		const donts = entry.usage.bestPractices?.filter((p) => p.guidance === "dont") ?? []
 		if (dos.length || donts.length) {
 			lines.push("### Best practices", "")
-			for (const d of dos) lines.push(`- Do: ${d.description}`)
-			for (const d of donts) lines.push(`- Don't: ${d.description}${d.instead ? ` → use ${d.instead.map((n) => `**${n}**`).join(", ")}` : ""}`)
+			const gate = (p) => (p.enforcedBy?.length ? ` *Enforced by sable-lint: ${p.enforcedBy.join(", ")}.*` : "")
+			for (const d of dos) lines.push(`- Do: ${d.description}${gate(d)}`)
+			for (const d of donts) lines.push(`- Don't: ${d.description}${d.instead ? ` → use ${d.instead.map((n) => `**${n}**`).join(", ")}` : ""}${gate(d)}`)
 			lines.push("")
 		}
 		if (entry.usage.anatomy?.length) {
@@ -1790,6 +1799,20 @@ for (const task of REQUIRED_TASKS) {
 		if (!existsSync(target)) {
 			contractErrors.push(`llms/tasks/${task}: link to "${m[1]}" does not resolve.`)
 		}
+	}
+}
+
+/* The chooser is the one place that maps a job to a component across the whole
+ * catalog, and it is prose: a rename or a removal left it pointing an agent at
+ * a name that no longer exists, with nothing failing. Every component it names
+ * in code must be one the catalog exports. */
+{
+	const chooser = readFileSync(join(TASKS_DIR, "choosing-a-component.md"), "utf8")
+	const exported = new Set([...insteadNames, ...layoutPrimitives.primitives.map((p) => p.name), ...patternItems.map((p) => p.name), ...blockItems.map((b) => b.name)])
+	const named = new Set([...chooser.matchAll(/`<?([A-Z][A-Za-z0-9]+)\b/g)].map((m) => m[1]))
+	for (const name of named) {
+		if (!exported.has(name))
+			contractErrors.push(`llms/tasks/choosing-a-component.md names \`${name}\`, which the catalog does not export. Point the row at a real component, part, layout primitive, pattern or block.`)
 	}
 }
 

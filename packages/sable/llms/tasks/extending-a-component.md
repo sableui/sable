@@ -154,11 +154,37 @@ It is a library gap when **another app would need the same thing** and none of
 the sections above gets there without fighting the component: a missing
 variant, slot, prop, or piece of behaviour. Then:
 
-1. Show the search: `sable search "<need>"` and what came back.
-2. Name the missing capability and the smallest API that would cover it.
-3. Meanwhile, compose the nearest thing from Sable's parts in the app (not a
-   copy of the component), and say in your summary that it is a stand-in for a
-   reported gap.
+1. Run the search: `sable search "<need>"`, and read what came back.
+2. Compose the nearest thing from Sable's parts in the app (not a copy of the
+   component). That is the stand-in.
+3. Record it, so the gap outlives your summary:
+
+   ```bash
+   pnpm exec sable gap "a signature pad" \
+     --search "signature" \
+     --missing "a SignaturePad: pointer strokes to a path, clear, value as a data URL" \
+     --stand-in src/delivery/Signature.tsx \
+     --near FileDropzone
+   ```
+
+   `--search` is the query that came back short; its results are stored with
+   the record, so "nothing fits" carries its evidence. `--missing` is the
+   smallest part, variant, slot or prop that would cover the need. `--near`
+   names the closest component, so an upgrade can cite its changelog.
+
+The record lives in `.sable/gaps.json`; commit it. From then on:
+
+- `sable check` marks an app-owned surface in a stand-in file `[gap: <id>]`, so
+  a deliberate stand-in reads differently from a reinvention.
+- The same need in another screen is the same command with that file: it joins
+  the record. One stand-in can wait. A need that turns up twice is worth a
+  component.
+- `sable doctor` runs the search again after an upgrade and warns when Sable
+  returns a part it did not before. Use it and run
+  `sable gap <id> --close --with <Name>`, or `sable gap <id> --keep` if it does
+  not do the job.
+- `sable gap --report` prints every gap as markdown, the most repeated first,
+  to send upstream.
 
 In the Sable repository itself, close the gap in the package and then use it
 (`sable docs adding-a-component`).

@@ -40,6 +40,7 @@ export const pillMeta: ComponentMeta = {
 			{
 				guidance: "dont",
 				description: "Do not restyle a Pill with border or background classes to get a quieter chip. That is appearance=\"outline\", or \"ghost\" for no chip at all (and size=\"sm\" for a small one); an override is a look that exists nowhere else in the system. Likewise never set h-* on a Pill to match a neighbour: pick the size that shares its rung.",
+				enforcedBy: ["component-restyle"],
 			},
 		],
 	},

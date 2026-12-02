@@ -38,6 +38,7 @@ export const tableMeta: ComponentMeta = {
 				guidance: "do",
 				description:
 					"Put a table in a card with `<CardContent flush>`. The first and last columns then take the card's own padding (`--table-edge-px`), so they line up with the CardHeader at any density. Never hand-set `pl-6`/`pr-6` on edge cells.",
+				enforcedBy: ["table-edge-padding"],
 			},
 			{
 				guidance: "dont",

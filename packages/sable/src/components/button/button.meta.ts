@@ -89,6 +89,7 @@ export const buttonMeta: ComponentMeta = {
 				guidance: "dont",
 				description:
 					"Use the on-color tiers on the page, a Card, a Note, or a soft tint — there the ink is the page foreground and the normal tiers already fit. And don't restyle a normal variant with bg-*/text-* classNames to make it read on a band; that hard-codes colours per theme and skips the contrast and focus handling on-color carries.",
+				enforcedBy: ["component-restyle"],
 			},
 		],
 		anatomy: [

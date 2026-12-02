@@ -321,6 +321,9 @@ the check turns up more than the fix. Say that you escalated, and why.
    Sable part named beside it or kept your own, and why ("composed our own
    product tile from AspectBox + Badge: the brief wants the price over the
    photo"). Keeping your own layout is fine. Behaviour still comes from Sable.
+   A part Sable lacks is recorded, not only described: `sable gap "<need>"
+   --search "<query>" --missing "<smallest addition>" --stand-in <file>`. The
+   record stays in `.sable/gaps.json` after this session ends.
 7. Record what you learned: `sable docs learning-from-builds`. Keep conditional
    lessons with evidence; never fabricate human approval or preference records.
 
@@ -372,5 +375,6 @@ Iterate on observed defects and recapture changed states. A defect inside a Sabl
 component is patched, not restyled: `sable patch <Component> --reason … --repro …`,
 then the package manager's patch (`sable docs patching-a-component`). When `sable
 doctor` fails on a patch after an upgrade, re-run its repro on Sable's own files
-and keep or drop it. Contract checks cannot judge beauty. Deliver the result, the preset/revision used, the checks performed,
+and keep or drop it. When it warns that a recorded gap may now be covered, try
+the part it names: `sable gap <id> --close --with <Name>`, or `--keep`. Contract checks cannot judge beauty. Deliver the result, the preset/revision used, the checks performed,
 and material limitations.

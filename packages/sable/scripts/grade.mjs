@@ -742,13 +742,22 @@ const logPath = flags.get("cli-log")
 if (typeof logPath === "string" && existsSync(resolve(CWD, logPath))) {
 	const lines = readFileSync(resolve(CWD, logPath), "utf8").split("\n").filter(Boolean)
 	const byCommand = {}
+	/* What the CLI printed, in bytes: the share of the agent's context the
+	 * retrieval surface cost. Null for a log written before the CLI recorded it. */
+	const bytesByCommand = {}
+	let bytes = null
 	for (const l of lines) {
 		try {
 			const e = JSON.parse(l)
-			byCommand[e.command ?? "?"] = (byCommand[e.command ?? "?"] ?? 0) + 1
+			const name = e.command ?? "?"
+			byCommand[name] = (byCommand[name] ?? 0) + 1
+			if (typeof e.bytes === "number") {
+				bytes = (bytes ?? 0) + e.bytes
+				bytesByCommand[name] = (bytesByCommand[name] ?? 0) + e.bytes
+			}
 		} catch {}
 	}
-	cliUsage = { invocations: lines.length, byCommand }
+	cliUsage = { invocations: lines.length, byCommand, bytes, bytesByCommand }
 }
 
 /* ── Score. ────────────────────────────────────────────────────────────────── */
@@ -874,8 +883,9 @@ if (adoption.level !== "empty") {
 }
 if (cliUsage) {
 	L()
-	L(`  sable CLI                   ${cliUsage.invocations} invocation(s)`)
-	for (const [c, n] of Object.entries(cliUsage.byCommand)) L(`    ${String(n).padStart(3)}× ${c}`)
+	const kb = (n) => `${(n / 1024).toFixed(1)} KB`
+	L(`  sable CLI                   ${cliUsage.invocations} invocation(s)${cliUsage.bytes === null ? "" : `, ${kb(cliUsage.bytes)} read`}`)
+	for (const [c, n] of Object.entries(cliUsage.byCommand)) L(`    ${String(n).padStart(3)}× ${c}${cliUsage.bytesByCommand[c] === undefined ? "" : `  ${kb(cliUsage.bytesByCommand[c])}`}`)
 }
 L()
 L(`  static contract ${score}/100 · ${clean ? "pass" : "fail"}`)

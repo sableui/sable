@@ -37,6 +37,12 @@ export interface BestPracticeMeta {
 	 * way of using this same component.
 	 */
 	instead?: string[]
+	/**
+	 * The `sable lint` rule ids that catch a break of this guidance, checked at
+	 * build against the live rule set. With it, an agent knows the line is a gate
+	 * its build will meet; without it, the line rests on judgment and review.
+	 */
+	enforcedBy?: string[]
 }
 
 export interface AnatomyMeta {

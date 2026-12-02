@@ -179,7 +179,7 @@ Design and build:
 - [llms/tasks/building-a-chat.md](./llms/tasks/building-a-chat.md) — a real chat on any streaming source: who owns what, the turn lifecycle mapped to props, every failure state, a11y, safe Markdown
 - [llms/tasks/tables-with-tanstack.md](./llms/tasks/tables-with-tanstack.md) — when a table outgrows `DataTable`, and how TanStack Table drives Sable's table parts
 - [llms/tasks/building-an-ios-prototype.md](./llms/tasks/building-an-ios-prototype.md) — a clickable iPhone prototype in the browser: Sable screens, `@sableui/react/ios` chrome
-- [llms/tasks/extending-a-component.md](./llms/tasks/extending-a-component.md) — when a component doesn't do something: `render`, slots, refs and key handling, mentions and slash commands (`useCaretTrigger` + CaretMenu), tokens not overrides, gap or app-owned
+- [llms/tasks/extending-a-component.md](./llms/tasks/extending-a-component.md) — when a component doesn't do something: `render`, slots, refs and key handling, mentions and slash commands (`useCaretTrigger` + CaretMenu), tokens not overrides, gap or app-owned, and recording a gap with `sable gap`
 - [llms/tasks/patching-a-component.md](./llms/tasks/patching-a-component.md) — a defect inside a Sable component that can't wait for a release: `sable patch`, re-checked on every upgrade
 
 Presets, taste and assets:
@@ -1463,9 +1463,12 @@ skeleton; compose an original layout if its structure does not fit the brief.
 Read [choosing-a-component.md](./llms/tasks/choosing-a-component.md) and
 [designing-a-surface.md](./llms/tasks/designing-a-surface.md).
 
-For a real library gap, record the unsuccessful search and missing capability.
-In the Sable repository, add the capability to the package under `CONTRIBUTING.md`
-before consuming it. In another project, report the gap and preserve the package;
+For a real library gap, record it with `sable gap "<need>" --search "<query>"
+--missing "<smallest addition>" --stand-in <file>`: the search that came back
+short, what is missing, and where the stand-in lives (`sable docs
+extending-a-component`). In the Sable repository, add the capability to the
+package under `CONTRIBUTING.md` before consuming it. In another project, keep
+the record, send `sable gap --report` upstream, and preserve the package;
 implement genuinely app-specific structure without creating parallel controls.
 
 ## Finish the working product
@@ -2554,11 +2557,37 @@ It is a library gap when **another app would need the same thing** and none of
 the sections above gets there without fighting the component: a missing
 variant, slot, prop, or piece of behaviour. Then:
 
-1. Show the search: `sable search "<need>"` and what came back.
-2. Name the missing capability and the smallest API that would cover it.
-3. Meanwhile, compose the nearest thing from Sable's parts in the app (not a
-   copy of the component), and say in your summary that it is a stand-in for a
-   reported gap.
+1. Run the search: `sable search "<need>"`, and read what came back.
+2. Compose the nearest thing from Sable's parts in the app (not a copy of the
+   component). That is the stand-in.
+3. Record it, so the gap outlives your summary:
+
+   ```bash
+   pnpm exec sable gap "a signature pad" \
+     --search "signature" \
+     --missing "a SignaturePad: pointer strokes to a path, clear, value as a data URL" \
+     --stand-in src/delivery/Signature.tsx \
+     --near FileDropzone
+   ```
+
+   `--search` is the query that came back short; its results are stored with
+   the record, so "nothing fits" carries its evidence. `--missing` is the
+   smallest part, variant, slot or prop that would cover the need. `--near`
+   names the closest component, so an upgrade can cite its changelog.
+
+The record lives in `.sable/gaps.json`; commit it. From then on:
+
+- `sable check` marks an app-owned surface in a stand-in file `[gap: <id>]`, so
+  a deliberate stand-in reads differently from a reinvention.
+- The same need in another screen is the same command with that file: it joins
+  the record. One stand-in can wait. A need that turns up twice is worth a
+  component.
+- `sable doctor` runs the search again after an upgrade and warns when Sable
+  returns a part it did not before. Use it and run
+  `sable gap <id> --close --with <Name>`, or `sable gap <id> --keep` if it does
+  not do the job.
+- `sable gap --report` prints every gap as markdown, the most repeated first,
+  to send upstream.
 
 In the Sable repository itself, close the gap in the package and then use it
 (`sable docs adding-a-component`).
@@ -15698,7 +15727,7 @@ Use Avatar to represent a person, team, or account with a compact visual identit
 - Do: Pick the size by the job: 2xs (20px) or xs (24px) in a compact workspace row (an assignee in an issue list, a project mark in a nav item), sm in dense rows and tables, md (the default) beside one line of text, lg in a row with a title and subtitle, xl (96px) for a profile header beside the person's name, 2xl (160px) for an artist or profile hero and roster portraits. Keep one size within a list or group.
 - Do: Use AvatarGroup for a stack of people, and give it an aria-label with the real count ("12 collaborators"). Set `surface` (or `--avatar-group-ring`) to whatever the group sits on, so the separating ring matches a card or popover, not the page. When it shares a row with actions, set `fit` so it gives up avatars to the "+N" count before the row has to wrap.
 - Do: Use `shape="square"` for what is not a person (a workspace, a project, an org, a team), with `tone` set to a palette family so each one keeps its own colour: `<Avatar shape="square" tone="teal" fallback="N" alt="Northwind storefront" size="xs" />`. Circles mean people; keep that distinction across the app.
-- Don't: Do not stand in for an AI agent with initials like "AI" or a glyph fallback. "AI" in a circle reads as a person called A. I. An agent's turns take AgentAvatar, whose states also show the agent working. → use **AgentAvatar**
+- Don't: Do not stand in for an AI agent with initials like "AI" or a glyph fallback. "AI" in a circle reads as a person called A. I. An agent's turns take AgentAvatar, whose states also show the agent working. → use **AgentAvatar** *Enforced by sable-lint: agent-initials.*
 - Don't: Hand-build a stack with negative margins and per-avatar ring classes, or fake the overflow as an Avatar with "+4" initials — screen readers hear "plus 4" with no context. Use AvatarGroup's `max`/`total`, or AvatarGroupCount.
 - Don't: Use avatars as decoration without nearby identity context. They should help users recognize a person or account.
 - Don't: Overload a dense table with large avatars; use sm or omit images when scanning data is more important.
@@ -16678,7 +16707,7 @@ Use Button when the user commits an action, submits a form, opens UI, or confirm
 - Don't: Use destructive for reversible or low-risk actions; reserve it for operations with real loss or danger.
 - Don't: Use a button for plain navigation. Compose with render={<a />} when the element should behave like a link.
 - Don't: Use secondary on a tinted surface — inside a Note, a soft Banner, or any tone fill. `secondary` is a near-background surface token (in some themes within 2% of the page), so on a tint it reads as a hole punched in the fill rather than as a control sitting on it. On a soft tint use outline or ghost; on a full-strength fill use the on-color tiers.
-- Don't: Use the on-color tiers on the page, a Card, a Note, or a soft tint — there the ink is the page foreground and the normal tiers already fit. And don't restyle a normal variant with bg-*/text-* classNames to make it read on a band; that hard-codes colours per theme and skips the contrast and focus handling on-color carries.
+- Don't: Use the on-color tiers on the page, a Card, a Note, or a soft tint — there the ink is the page foreground and the normal tiers already fit. And don't restyle a normal variant with bg-*/text-* classNames to make it read on a band; that hard-codes colours per theme and skips the contrast and focus handling on-color carries. *Enforced by sable-lint: component-restyle.*
 
 ### Anatomy
 
@@ -24119,7 +24148,7 @@ Use Pill for a row of filters or choices a person clicks to narrow or toggle wha
 - Do: In a toolbar where filter chips share a row with a search field ("All 8 · Products 5 · Open source 2 … [Find a project]"), pair Pill size="lg" with SearchInput size="sm", and Button size="sm" for any action beside them. All three stand on --control-sm (32px, 28 compact), the rung the spacing doctrine gives toolbar controls, so the row is one height in either density. Pill md (28px) has no text field of its height in the page register, so md beside a field always reads as a mismatch.
 - Don't: Do not use Pill as a static label. A pressable-looking chip that does nothing is the most common cause of dead clicks in a filter row — that is a Badge. → use **Badge**
 - Don't: Do not use Pill for primary actions or important system status.
-- Don't: Do not restyle a Pill with border or background classes to get a quieter chip. That is appearance="outline", or "ghost" for no chip at all (and size="sm" for a small one); an override is a look that exists nowhere else in the system. Likewise never set h-* on a Pill to match a neighbour: pick the size that shares its rung.
+- Don't: Do not restyle a Pill with border or background classes to get a quieter chip. That is appearance="outline", or "ghost" for no chip at all (and size="sm" for a small one); an override is a look that exists nowhere else in the system. Likewise never set h-* on a Pill to match a neighbour: pick the size that shares its rung. *Enforced by sable-lint: component-restyle.*
 
 ## Props
 
@@ -27501,7 +27530,7 @@ Use Table for structured data with consistent columns and rows. Use DataTable wh
 - Do: Use TableCaption and TableHead so the table has a clear purpose and column semantics.
 - Do: Keep cells concise and scannable; compose Badge, StatusDot, Avatar, or Button only when they clarify the row.
 - Do: Use the built-in horizontal frame for overflow instead of squeezing columns until content becomes unreadable.
-- Do: Put a table in a card with `<CardContent flush>`. The first and last columns then take the card's own padding (`--table-edge-px`), so they line up with the CardHeader at any density. Never hand-set `pl-6`/`pr-6` on edge cells.
+- Do: Put a table in a card with `<CardContent flush>`. The first and last columns then take the card's own padding (`--table-edge-px`), so they line up with the CardHeader at any density. Never hand-set `pl-6`/`pr-6` on edge cells. *Enforced by sable-lint: table-edge-padding.*
 - Don't: Use Table for heterogeneous items with no stable columns. Use Card, Entity, or a list composition instead. → use **Card**, **Entity**
 - Don't: Put every possible action in every row. Use one primary row action, an OverflowMenu, or row detail navigation.
 

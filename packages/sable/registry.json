@@ -4477,6 +4477,9 @@
           {
             "guidance": "dont",
             "description": "Do not stand in for an AI agent with initials like \"AI\" or a glyph fallback. \"AI\" in a circle reads as a person called A. I. An agent's turns take AgentAvatar, whose states also show the agent working.",
+            "enforcedBy": [
+              "agent-initials"
+            ],
             "instead": [
               "AgentAvatar"
             ]
@@ -6147,7 +6150,10 @@
           },
           {
             "guidance": "dont",
-            "description": "Use the on-color tiers on the page, a Card, a Note, or a soft tint — there the ink is the page foreground and the normal tiers already fit. And don't restyle a normal variant with bg-*/text-* classNames to make it read on a band; that hard-codes colours per theme and skips the contrast and focus handling on-color carries."
+            "description": "Use the on-color tiers on the page, a Card, a Note, or a soft tint — there the ink is the page foreground and the normal tiers already fit. And don't restyle a normal variant with bg-*/text-* classNames to make it read on a band; that hard-codes colours per theme and skips the contrast and focus handling on-color carries.",
+            "enforcedBy": [
+              "component-restyle"
+            ]
           }
         ],
         "anatomy": [
@@ -18360,7 +18366,10 @@
           },
           {
             "guidance": "dont",
-            "description": "Do not restyle a Pill with border or background classes to get a quieter chip. That is appearance=\"outline\", or \"ghost\" for no chip at all (and size=\"sm\" for a small one); an override is a look that exists nowhere else in the system. Likewise never set h-* on a Pill to match a neighbour: pick the size that shares its rung."
+            "description": "Do not restyle a Pill with border or background classes to get a quieter chip. That is appearance=\"outline\", or \"ghost\" for no chip at all (and size=\"sm\" for a small one); an override is a look that exists nowhere else in the system. Likewise never set h-* on a Pill to match a neighbour: pick the size that shares its rung.",
+            "enforcedBy": [
+              "component-restyle"
+            ]
           }
         ]
       },
@@ -24010,7 +24019,10 @@
           },
           {
             "guidance": "do",
-            "description": "Put a table in a card with `<CardContent flush>`. The first and last columns then take the card's own padding (`--table-edge-px`), so they line up with the CardHeader at any density. Never hand-set `pl-6`/`pr-6` on edge cells."
+            "description": "Put a table in a card with `<CardContent flush>`. The first and last columns then take the card's own padding (`--table-edge-px`), so they line up with the CardHeader at any density. Never hand-set `pl-6`/`pr-6` on edge cells.",
+            "enforcedBy": [
+              "table-edge-padding"
+            ]
           },
           {
             "guidance": "dont",

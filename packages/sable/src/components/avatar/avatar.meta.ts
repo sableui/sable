@@ -41,6 +41,7 @@ export const avatarMeta: ComponentMeta = {
 				guidance: "dont",
 				description:
 					'Do not stand in for an AI agent with initials like "AI" or a glyph fallback. "AI" in a circle reads as a person called A. I. An agent\'s turns take AgentAvatar, whose states also show the agent working.',
+				enforcedBy: ["agent-initials"],
 				instead: ["AgentAvatar"],
 			},
 			{

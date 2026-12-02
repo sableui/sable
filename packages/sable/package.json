@@ -146,6 +146,7 @@
 		"scripts/agent-setup.mjs",
 		"scripts/design-presets.mjs",
 		"scripts/patches.mjs",
+		"scripts/gaps.mjs",
 		"scripts/sources.mjs",
 		"scripts/wiring.mjs"
 	],

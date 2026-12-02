@@ -412,6 +412,7 @@ describe("global flags", () => {
 		target: ["target", "ios"],
 		preset: ["preset", "--check", "missing.json"],
 		patch: ["patch", "--list"],
+		gap: ["gap", "--list"],
 		sources: ["sources"],
 		setup: ["setup", "--agent", "--dry-run"],
 		manifest: ["manifest"],
