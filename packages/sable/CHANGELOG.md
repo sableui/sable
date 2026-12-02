@@ -1,6 +1,6 @@
 # What's new
 
-## Unreleased
+## 0.27.0
 
 - **`sable gap`: a part Sable lacks goes on record.** A build that needed
   something Sable does not ship used to say so in its summary, and the summary
