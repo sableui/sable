@@ -135,6 +135,11 @@ way without `init`, run `sable setup --agent --update`. When `sable doctor` or
 `sable check` warns that a newer Sable is out, tell the user what it lists and
 offer `sable upgrade`. Do not upgrade unasked: a release can change how things
 render, and that is theirs to accept.
+After an upgrade, `sable upgrade` prints the changelog's breaking and migration
+entries between the two versions (`sable upgrade --since <version>` prints them
+again, or for an app upgraded another way). Read each against the app's code:
+`sable check` catches only some of them. Then run `sable check`, which also
+says when a stylesheet compiled from a preset no longer matches it.
 Keep project-specific preferences in project instructions rather than editing
 package files. Agents without skill discovery can read this file directly.
 

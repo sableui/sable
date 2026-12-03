@@ -1866,7 +1866,12 @@ if (contractErrors.length) {
 /* ── Preserve the hand-authored static blocks; regenerate version + components. */
 const registry = JSON.parse(readFileSync(REGISTRY_PATH, "utf8"))
 registry.version = PKG.version
-registry.iconContract = { ...registry.iconContract, names: [...ICON_NAMES_MOD.ICON_NAMES], aliases: { ...ICON_NAMES_MOD.ICON_ALIASES } }
+// The names the default Reicon set draws solid: everything else needs the solid
+// subpath, which the `solid-icon-outline` lint rule checks against this list.
+const SOLID_CORE_SOURCE = readFileSync(join(PKG_ROOT, "src", "icon-sets", "reicon.generated.ts"), "utf8").split("export const REICON_SOLID_CORE")[1]?.split(/^}/m)[0] ?? ""
+const SOLID_CORE = [...SOLID_CORE_SOURCE.matchAll(/^\t"([a-z0-9-]+)":/gm)].map((m) => m[1])
+if (!SOLID_CORE.length) throw new Error("[build-registry] could not read REICON_SOLID_CORE from src/icon-sets/reicon.generated.ts")
+registry.iconContract = { ...registry.iconContract, names: [...ICON_NAMES_MOD.ICON_NAMES], aliases: { ...ICON_NAMES_MOD.ICON_ALIASES }, solidCore: SOLID_CORE }
 registry.description = "Themeable React components, semantic tokens, layout patterns, presets, and package-owned agent skills. Default theme: Sable."
 // Where and how to install comes from package.json, so the recipe agents read
 // can never disagree with where the package is actually published.

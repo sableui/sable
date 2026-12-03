@@ -61,6 +61,45 @@ export function changelogHeadlines(text) {
 }
 
 /**
+ * The changelog entries an upgrade can break an app on: every bullet that says
+ * Breaking or Migration (and everything under a `### Breaking` heading), for
+ * releases after `after` up to and including `through`. Newest first:
+ * [{ version, text }]. Read from the installed package, so it needs no network.
+ *
+ * `sable upgrade` prints these after the install. An app moved 22 releases in
+ * one step, every check passed, and three of the roughly twenty entries had
+ * broken it: nobody reads 2,500 lines of changelog to find the four that apply.
+ */
+export function changelogBreaking(text, { after, through } = {}) {
+	const out = []
+	for (const section of String(text).replace(/\r\n/g, "\n").split(/^## /m).slice(1)) {
+		const version = section.split(/\s/, 1)[0]
+		if (!/^\d+\.\d+\.\d+/.test(version)) continue
+		if (after && compareVersions(version, after) <= 0) continue
+		if (through && compareVersions(version, through) > 0) continue
+		// Under a "### Breaking" heading every bullet counts; elsewhere the bullet says so itself.
+		for (const part of section.split(/^### /m)) {
+			const underBreaking = /^(?:Breaking|Migration)/i.test(part)
+			for (const bullet of part.split(/\n(?=- )/)) {
+				if (!bullet.startsWith("- ")) continue
+				if (!underBreaking && !/\bBreaking\b|\bMigrat(?:ion|e)\b/.test(bullet)) continue
+				out.push({ version, text: bullet.slice(2).replace(/\s+/g, " ").trim() })
+			}
+		}
+	}
+	return out
+}
+
+/** The entries as text for a terminal: one paragraph each, under its version. */
+export function breakingNotes(entries, { from, to }) {
+	if (!entries.length) return `No breaking or migration entries between ${from} and ${to}.`
+	return [
+		`${entries.length} breaking or migration ${entries.length === 1 ? "entry" : "entries"} between ${from} and ${to}. sable check catches only some of these: read each against the app's code.`,
+		...entries.map((e) => `\n  ${e.version}  ${e.text}`),
+	].join("\n")
+}
+
+/**
  * Ask the network, in a child process so the CLI stays synchronous and a hung
  * socket cannot hold it past the timeout. Returns { latest, changelog } or null.
  */

@@ -92,7 +92,8 @@ export function cssNotes(css) {
 			}
 		}
 		const ladder = decls.filter((d) => LADDER.test(d.prop) && /^\d/.test(d.value))
-		if (ladder.length) {
+		// A compiled preset declares the ladder by design: that is the preset's density.
+		if (ladder.length && !/\[data-sable-theme=/.test(r.selector)) {
 			const where = [...r.context.filter((c) => c.startsWith("@media")), r.selector].join(" ")
 			add(at(ladder[0]), "fixed height", `${where} { ${ladder.map((d) => `${d.prop}: ${d.value}`).join("; ")} } re-declares the density ladder`, "Workspace's density prop or <Density value=…>; the compact and comfortable ladders are already measured")
 		}

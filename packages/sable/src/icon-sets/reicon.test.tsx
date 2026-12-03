@@ -1,11 +1,11 @@
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { render } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { composeIconSets } from "../icon/compose"
 import { brandIconSet } from "./brands"
 import { ICON_ALIASES, ICON_NAMES } from "../icon/names"
-import { reiconIconNames, reiconIconSet, reiconSolidCoreNames } from "./reicon"
+import { outlineForSolidMessage, reiconIconNames, reiconIconSet, reiconSolidCoreNames } from "./reicon"
 import { reiconSolidIconNames, reiconSolidIconSet } from "./reicon-solid"
 
 /**
@@ -83,6 +83,22 @@ describe("solid weight", () => {
 		unmount()
 		return html
 	}
+
+	it("says once, in development, when it draws the outline for a solid request", () => {
+		// A favourite star that looked the same pressed and unpressed passed
+		// doctor, grade and tsc. The outline still draws; the console says why.
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+		try {
+			expect(reiconIconSet({ name: "bell", variant: "solid" })).not.toBeNull()
+			reiconIconSet({ name: "bell", variant: "solid" })
+			reiconIconSet({ name: "heart", variant: "solid" })
+			reiconIconSet({ name: "bell", variant: "regular" })
+			expect(warn.mock.calls).toEqual([[outlineForSolidMessage("bell")]])
+			expect(outlineForSolidMessage("bell")).toContain("composeIconSets(reiconSolidIconSet, reiconIconSet)")
+		} finally {
+			warn.mockRestore()
+		}
+	})
 
 	it("keeps the solid weight for every glyph Sable's own source draws solid", () => {
 		// The default set carries Filled artwork only for these names; a component

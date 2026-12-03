@@ -26,7 +26,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { dirname, join, relative, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url"
-import { ignoreGlob, lintText, makeRules, report } from "../scripts/lint-rules.mjs"
+import { iconSetFacts, ignoreGlob, lintText, makeRules, report } from "../scripts/lint-rules.mjs"
 import { labelContrastScanner, statusTextDrift } from "../scripts/label-contrast.mjs"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -58,7 +58,7 @@ const motionTokens = new Set([
 	REGISTRY.tokens?.motion?.scale,
 ].filter(Boolean))
 
-const rules = makeRules({ semanticTokens, motionTokens, labelContrast: await labelContrastScanner(PKG_ROOT, REGISTRY.themes?.default), statusText: (css) => statusTextDrift(css, REGISTRY.themes?.default) }).filter((r) => r.scope !== "package")
+const rules = makeRules({ semanticTokens, motionTokens, labelContrast: await labelContrastScanner(PKG_ROOT, REGISTRY.themes?.default), statusText: (css) => statusTextDrift(css, REGISTRY.themes?.default), iconContract: REGISTRY.iconContract }).filter((r) => r.scope !== "package")
 
 /* ── Args. ─────────────────────────────────────────────────────────────────── */
 const args = process.argv.slice(2)
@@ -195,15 +195,22 @@ let filesScanned = 0
 // a file threw ENOTDIR. A file is linted as named, extension and all.
 const LINTABLE = /\.(ts|tsx|js|jsx|html|htm|css|scss|vue|svelte|astro|mdx)$/
 const filesIn = (target) => (statSync(target).isFile() ? (LINTABLE.test(target) ? [target] : []) : walk(target))
+// Read first, lint second: a few rules ask something only the whole set of
+// files answers (is the solid icon set composed anywhere?).
+const sources = []
 for (const dir of dirs) {
 	for (const file of filesIn(dir)) {
 		const rel = relative(CWD, file).split(sep).join("/")
 		if (isIgnored(rel)) continue
-		filesScanned++
-		const ctx = { isStylesheet: /\.(css|scss)$/.test(rel) }
-		for (const v of lintText(readFileSync(file, "utf8"), rules, ctx)) {
-			violations.push({ ...v, file: rel })
-		}
+		sources.push({ rel, text: readFileSync(file, "utf8") })
+	}
+}
+const facts = iconSetFacts(sources.map((s) => s.text))
+for (const { rel, text } of sources) {
+	filesScanned++
+	const ctx = { isStylesheet: /\.(css|scss)$/.test(rel), ...facts }
+	for (const v of lintText(text, rules, ctx)) {
+		violations.push({ ...v, file: rel })
 	}
 }
 

@@ -1,5 +1,58 @@
 # What's new
 
+## Unreleased
+
+An app moved from 0.6.2 to 0.28.0 in one step. Doctor passed, grade reported
+nothing and `tsc` failed on one import; three regressions shipped anyway. This
+release is what that upgrade showed.
+
+- **`sable upgrade` prints what the move can break.** After the install it
+  lists the changelog's breaking and migration entries between the two
+  versions, before init's report. `sable upgrade --since 0.24.0` prints them on
+  demand and installs nothing (`--json` returns them as `upgrade.notes`), for
+  an app upgraded another way. It reads the installed changelog, so it needs
+  no network.
+- **Doctor says when a compiled preset has gone stale.** The stylesheet from
+  `sable preset --css` is a copy made once. When the tones were renamed, the
+  preset JSON was read under the new names and `sable preset --check` passed,
+  while the stylesheet the app imported kept declaring `--tone-edition`, which
+  nothing reads. Doctor now compiles each preset in `.sable/presets` again and
+  warns when a stylesheet that carries its tokens differs, naming the tokens.
+- **A solid icon that draws the outline is reported.** `reiconIconSet` carries
+  the solid weight for nine glyphs and draws the outline for the rest, so a
+  favourite star looked the same pressed and unpressed. The set now warns once
+  per name in development, and the new `solid-icon-outline` lint rule flags
+  `<Icon variant="solid">` on any other contract name when the linted files
+  mount `reiconIconSet` and never compose `reiconSolidIconSet`. A name the rule
+  cannot read (`name={item.icon}`) is left to the console warning.
+  `registry.json → iconContract.solidCore` lists the nine.
+- **Two close buttons in a side sheet are reported.** The new
+  `sheet-double-close` lint rule flags a `SheetClose` in the header (or one
+  that draws an x) inside a left or right `SheetContent`, which has shown its
+  own close button since 0.25.0. A labelled footer action is left alone.
+  Remove yours or pass `showCloseButton={false}`.
+- **Slider: `--slider-track` and `--slider-fill`.** The rail and the fill read
+  their own tokens, defaulting to `--secondary` and `--primary`, so a rail that
+  is too faint on a surface or a fill a bright brand colour cannot mark is
+  retuned without rebinding `--primary` on the slider.
+- **Sidebar and SideNav rows: `--nav-item-radius`.** The item, the brand row
+  and the gliding highlight read it, defaulting to the list-row radius, so an
+  all-pill theme sets `--nav-item-radius: 9999px` instead of a border-radius
+  rule aimed at the rail's links.
+- **Icons: `album`, `disc`, `library` and `sort`**, with the spellings other
+  sets use for them (`vinyl`, `cd`, `arrow-up-down`, `library-big` …) as
+  aliases.
+- **Fewer false "rebuilt part" notes in grade.** A font utility
+  (`font-brand`) is no longer read as a rebuilt `SidebarBrand`; a
+  `*-progress` wrapper around a slider is a scrubber, not `Progress`; an app
+  component whose last word matches a part of something else (`QueuePanel`
+  against PanelGroup's `Panel`) is not listed as named for it; and the density
+  ladder a compiled preset declares is not reported as a fixed height.
+- **`inline-color` says how to mark a palette file.** A module that is the
+  brand's source palette opens with `// design-lint-disable inline-color --
+  <why>`; an unclosed disable covers the rest of the file, so it takes one
+  line, not one per colour.
+
 ## 0.28.0
 
 - **Doctor says when a newer Sable is out.** An app stayed on an old release

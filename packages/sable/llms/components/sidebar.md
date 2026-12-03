@@ -14,6 +14,7 @@ Use Sidebar for persistent desktop navigation or application chrome outside the 
 
 - Do: Use it for stable app destinations that should remain visible while content changes.
 - Do: Keep item labels predictable and active state obvious.
+- Do: Reshape the rows with `--nav-item-radius` on the theme or the rail (`[--nav-item-radius:9999px]` for pill rows). The item, the brand row and the gliding highlight all read it; it defaults to the list-row radius. A border-radius rule aimed at the rail's links from outside misses the highlight.
 - Do: Set surface="page" when a full-width top bar sits above the rail. A theme's tinted or dark rail is for a full-height rail that frames the app.
 - Do: Keep surface="rail" inside AppShell frame="inset": the rail's tint becomes the ground the main panel floats on. Do not add a border-r class back — the gap is the divider.
 - Do: Group items with SidebarGroup and end the rail with one SidebarAccount that opens the account menu (settings, appearance, sign out). Every part sits on the same icon and label columns, at either density.

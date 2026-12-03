@@ -148,6 +148,7 @@
 		"scripts/patches.mjs",
 		"scripts/gaps.mjs",
 		"scripts/update-check.mjs",
+		"scripts/preset-drift.mjs",
 		"scripts/sources.mjs",
 		"scripts/wiring.mjs"
 	],

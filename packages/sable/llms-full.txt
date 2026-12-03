@@ -1517,7 +1517,9 @@ full guide.
 - In Claude Code, `pnpm exec sable setup --agent --hook` adds a Stop hook that
   runs `sable check` before a task can end; `sable init` offers it in a terminal.
 - `pnpm exec sable upgrade` updates the package and refreshes the skill entries
-  and the instructions block together.
+  and the instructions block together. It then prints the changelog's breaking
+  and migration entries between the two versions; `sable upgrade --since
+  <version>` prints them on demand.
 - Before the package is installed, the hosted MCP server at
   `https://www.sableui.com/api/mcp` answers the same lookups through `search`,
   `get` and `docs`. Once Sable is installed, use the CLI.
@@ -4143,6 +4145,13 @@ pnpm exec sable upgrade
 pnpm exec sable preset --check .sable/presets/clay.json --json
 pnpm exec sable doctor
 ```
+
+`sable upgrade` prints the breaking and migration entries between the two
+versions. The stylesheet you compiled with `sable preset --css` is a copy made
+once: when Sable renames a token, the preset JSON is read under the new name
+and still validates, and the copy keeps the old one. `sable doctor` compiles
+each preset in `.sable/presets` again and warns when the stylesheet differs;
+compile it again and review both modes.
 
 The skill loads instructions from the installed package on every task. Setup
 refreshes unchanged managed entry files and preserves local edits. Local presets
@@ -26339,6 +26348,7 @@ Use Sidebar for persistent desktop navigation or application chrome outside the 
 
 - Do: Use it for stable app destinations that should remain visible while content changes.
 - Do: Keep item labels predictable and active state obvious.
+- Do: Reshape the rows with `--nav-item-radius` on the theme or the rail (`[--nav-item-radius:9999px]` for pill rows). The item, the brand row and the gliding highlight all read it; it defaults to the list-row radius. A border-radius rule aimed at the rail's links from outside misses the highlight.
 - Do: Set surface="page" when a full-width top bar sits above the rail. A theme's tinted or dark rail is for a full-height rail that frames the app.
 - Do: Keep surface="rail" inside AppShell frame="inset": the rail's tint becomes the ground the main panel floats on. Do not add a border-r class back — the gap is the divider.
 - Do: Group items with SidebarGroup and end the rail with one SidebarAccount that opens the account menu (settings, appearance, sign out). Every part sits on the same icon and label columns, at either density.
@@ -26638,6 +26648,7 @@ Use Slider for bounded numeric choices where approximate adjustment is faster th
 
 - Do: Use visible labels, min/max context, and value output when precision matters.
 - Do: Choose steps that match the real granularity of the setting.
+- Do: Recolour the rail and the fill with `--slider-track` and `--slider-fill`, on the theme or on one slider (`[--slider-fill:var(--foreground)]`). They default to `--secondary` and `--primary`. Use them when the rail is too faint on a surface, or when a bright brand primary cannot mark a thin fill. Rebinding `--primary` or `--secondary` on the slider instead also repaints its focus ring.
 - Don't: Do not use Slider when users must enter an exact arbitrary number; use NumberField.
 - Don't: Do not use it without showing the value. A slider with no numeric readout makes any precise choice guesswork — pair it with a NumberField, or in a panel or toolbar use SliderField, which carries the number inside the track. → use **SliderField**
 - Don't: Do not resize the thumb's box on hover, focus, or drag. The thumb is a fixed-size hit target wrapping a decorative dot; only the dot scales. A target that grows under the cursor is a target nobody can learn, and WCAG 2.5.8 measures target size at rest. Restyle the dot, not the box.

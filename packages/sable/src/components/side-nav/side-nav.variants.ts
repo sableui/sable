@@ -22,15 +22,15 @@ export const sideNavItemVariants = cva(
 	{
 		variants: {
 			size: {
-				md: "gap-2.5 rounded-sm px-3 py-1.5 text-body-sm",
-				lg: "gap-3 rounded-sm px-3 py-2 text-body-md",
+				md: "gap-2.5 rounded-[var(--nav-item-radius,var(--radius-sm))] px-3 py-1.5 text-body-sm",
+				lg: "gap-3 rounded-[var(--nav-item-radius,var(--radius-sm))] px-3 py-2 text-body-md",
 				// The app rail (Sidebar): chrome-weight rows on the label tier.
-				rail: `${RAIL_ROW_INLINE} rounded-sm py-2.5 text-label-lg`,
+				rail: `${RAIL_ROW_INLINE} rounded-[var(--nav-item-radius,var(--radius-sm))] py-2.5 text-label-lg`,
 				// The same rail inside a compact scope (a Workspace): the same
 				// columns, a 20px icon and a 32px row. Sidebar picks it from the
 				// density, so a tool's rail is not a page's 44px rows beside
 				// 28px chrome.
-				"rail-compact": `${RAIL_ROW_INLINE} rounded-sm py-1.5 text-label-lg`,
+				"rail-compact": `${RAIL_ROW_INLINE} rounded-[var(--nav-item-radius,var(--radius-sm))] py-1.5 text-label-lg`,
 			},
 			activeVariant: {
 				content:

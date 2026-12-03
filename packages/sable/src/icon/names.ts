@@ -28,6 +28,8 @@ export const ICON_NAMES = [
 	// A control that opens a menu of choices above or below it: an account
 	// row at the foot of a rail, a workspace switcher.
 	"chevron-up-down",
+	// A music library: a record, a disc, the collection, and a list's order.
+	"album", "disc", "library", "sort",
 ] as const
 
 export type IconName = (typeof ICON_NAMES)[number]
@@ -92,6 +94,16 @@ export const ICON_ALIASES: Readonly<Record<string, IconName>> = {
 	"refresh-cw": "refresh",
 	"refresh-ccw": "replay",
 	funnel: "filter",
+	"arrow-up-down": "sort",
+	"arrows-up-down": "sort",
+	"arrow-down-up": "sort",
+	"disc-3": "album",
+	vinyl: "album",
+	record: "album",
+	cd: "disc",
+	"disc-2": "disc",
+	"library-big": "library",
+	collection: "library",
 	"user-circle": "user",
 	"circle-user": "user",
 	person: "user",

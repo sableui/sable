@@ -23,6 +23,11 @@ export const sliderMeta: ComponentMeta = {
 				description: "Choose steps that match the real granularity of the setting.",
 			},
 			{
+				guidance: "do",
+				description:
+					"Recolour the rail and the fill with `--slider-track` and `--slider-fill`, on the theme or on one slider (`[--slider-fill:var(--foreground)]`). They default to `--secondary` and `--primary`. Use them when the rail is too faint on a surface, or when a bright brand primary cannot mark a thin fill. Rebinding `--primary` or `--secondary` on the slider instead also repaints its focus ring.",
+			},
+			{
 				guidance: "dont",
 				description: "Do not use Slider when users must enter an exact arbitrary number; use NumberField.",
 			},

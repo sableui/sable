@@ -600,6 +600,48 @@ export const A = () => <Tabs><TabsList><TabsTrigger value="a">A</TabsTrigger></T
 		})
 	})
 
+	describe("solid-icon-outline", () => {
+		const mount = `import { reiconIconSet } from "@sableui/react/icons/reicon"\nexport const set = reiconIconSet\n`
+
+		it("catches a solid glyph the default Reicon set only draws in outline", () => {
+			const r = lint(`${mount}export const A = ({ on }) => <Icon name="star" variant={on ? "solid" : "regular"} />`)
+			expect(r.out).toContain("solid-icon-outline")
+			expect(r.out).toContain('<Icon name="star" variant="solid"> draws the outline')
+		})
+
+		it.each([
+			["a glyph the default set does carry solid", `<Icon name="heart" variant="solid" />`],
+			["the regular weight", `<Icon name="star" variant="regular" />`],
+			["a name it cannot read", `<Icon name={item.icon} variant="solid" />`],
+			["an app's own name", `<Icon name="cutrow-mark" variant="solid" />`],
+		])("leaves %s alone", (_, jsx) => {
+			expect(lint(`${mount}export const A = ({ item }) => ${jsx}`).out).not.toContain("solid-icon-outline")
+		})
+
+		it("is quiet once the solid set is composed, and when the linted files never mount the default set", () => {
+			const jsx = `export const A = () => <Icon name="star" variant="solid" />`
+			expect(lint(`${mount}import { reiconSolidIconSet } from "@sableui/react/icons/reicon-solid"\n${jsx}`).out).not.toContain("solid-icon-outline")
+			expect(lint(jsx).out).not.toContain("solid-icon-outline")
+		})
+	})
+
+	describe("sheet-double-close", () => {
+		it("catches a hand-built close button in a side sheet that draws its own", () => {
+			const r = lint(`export const A = () => <Sheet><SheetContent side="right"><SheetHeader><SheetTitle>Queue</SheetTitle><SheetClose render={<Button aria-label="Close queue"><Icon name="xmark" /></Button>} /></SheetHeader></SheetContent></Sheet>`)
+			expect(r.out).toContain("sheet-double-close")
+			expect(lint(`export const A = () => <SheetContent><div><SheetClose><Icon name="xmark" /></SheetClose></div></SheetContent>`).out).toContain("sheet-double-close")
+		})
+
+		it.each([
+			["showCloseButton={false}", `<SheetContent showCloseButton={false}><SheetHeader><SheetClose aria-label="Close" /></SheetHeader></SheetContent>`],
+			["a bottom sheet", `<SheetContent side="bottom"><SheetHeader><SheetClose aria-label="Close" /></SheetHeader></SheetContent>`],
+			["a labelled footer action", `<SheetContent><SheetFooter><SheetClose render={<Button variant="secondary" />}>Cancel</SheetClose></SheetFooter></SheetContent>`],
+			["a sheet with no SheetClose", `<SheetContent><SheetHeader><SheetTitle>Queue</SheetTitle></SheetHeader></SheetContent>`],
+		])("leaves %s alone", (_, jsx) => {
+			expect(lint(`export const A = () => ${jsx}`).out).not.toContain("sheet-double-close")
+		})
+	})
+
 	describe("form-required-error", () => {
 		it("catches a required Field with an error inside a Form that validates for you", () => {
 			const r = lint(`export const A = ({ e }) => <Form onSubmit={save}><Field label="Subject" required error={e.subject}><Input /></Field></Form>`)

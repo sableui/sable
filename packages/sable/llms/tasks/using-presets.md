@@ -107,6 +107,13 @@ pnpm exec sable preset --check .sable/presets/clay.json --json
 pnpm exec sable doctor
 ```
 
+`sable upgrade` prints the breaking and migration entries between the two
+versions. The stylesheet you compiled with `sable preset --css` is a copy made
+once: when Sable renames a token, the preset JSON is read under the new name
+and still validates, and the copy keeps the old one. `sable doctor` compiles
+each preset in `.sable/presets` again and warns when the stylesheet differs;
+compile it again and review both modes.
+
 The skill loads instructions from the installed package on every task. Setup
 refreshes unchanged managed entry files and preserves local edits. Local presets
 and project preferences survive upgrades. `sableVersion` records provenance;

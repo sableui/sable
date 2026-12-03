@@ -89,14 +89,14 @@ export const COMMANDS: Command[] = [
 	{
 		name: "upgrade",
 		run: "pnpm exec sable upgrade",
-		does: "Updates @sableui/react to the latest release, then runs the new version's init: skill entries and the AGENTS.md / CLAUDE.md block refreshed, wiring checked, adoption reported.",
-		when: "Whenever you update Sable. Safe on an app that is already set up. --check only asks whether a newer release is out. Coming from 0.17 or earlier, update the package once by hand and run init instead.",
+		does: "Updates @sableui/react to the latest release, then runs the new version's init: skill entries and the AGENTS.md / CLAUDE.md block refreshed, wiring checked, adoption reported. Prints the breaking and migration entries between the two versions.",
+		when: "Whenever you update Sable. Safe on an app that is already set up. --check only asks whether a newer release is out; --since 0.24.0 prints the breaking entries after that version. Coming from 0.17 or earlier, update the package once by hand and run init instead.",
 		keywords: ["update", "upgrade", "version", "latest", "refresh"],
 	},
 	{
 		name: "doctor",
 		run: "pnpm exec sable doctor",
-		does: "Checks the wiring: imports, @source, fonts, providers, dedupe. Warns when the UI barely uses Sable, and, once a day, when a newer release is out.",
+		does: "Checks the wiring: imports, @source, fonts, providers, dedupe. Warns when the UI barely uses Sable, when a stylesheet compiled from a preset no longer matches it, and, once a day, when a newer release is out.",
 		when: "When something renders unstyled, iconless or in system fonts. --fix repairs what needs no judgment.",
 		keywords: ["wiring", "broken", "unstyled", "fix", "adoption"],
 	},

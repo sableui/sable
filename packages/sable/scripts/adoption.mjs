@@ -124,8 +124,12 @@ function matcher(components) {
 		if (STRUCTURAL.test(appName)) return []
 		const w = words(appName)
 		const candidates = [...new Set([appName, w.slice(-2).join(""), w.at(-1)].filter(Boolean).map(normalize))]
+		const lastWord = w.length > 1 ? normalize(w.at(-1)) : null
 		for (const key of candidates) {
-			if (byName.has(key)) return [byName.get(key)]
+			// One trailing word naming a part of something else is a coincidence:
+			// `QueuePanel` is a sheet, not PanelGroup's Panel. A whole component
+			// name (`SearchDialog`) or two words (`IssuePropertyRow`) still counts.
+			if (byName.has(key) && !(key === lastWord && byName.get(key).partOf)) return [byName.get(key)]
 			const alias = ALIASES[key]?.map((name) => byName.get(name.toLowerCase())).filter(Boolean)
 			if (alias?.length) return alias
 		}

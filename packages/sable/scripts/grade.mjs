@@ -33,7 +33,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs"
 import { createHash } from "node:crypto"
 import { dirname, extname, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
-import { compositionNotes, ignoreGlob, lintText, makeRules, partMirrors, surfaceInventory } from "./lint-rules.mjs"
+import { compositionNotes, iconSetFacts, ignoreGlob, lintText, makeRules, partMirrors, surfaceInventory } from "./lint-rules.mjs"
 import { cssNotes, modeCoverage } from "./app-css.mjs"
 import { labelContrastScanner, statusTextDrift } from "./label-contrast.mjs"
 import { skeletonize } from "./skeleton.mjs"
@@ -111,7 +111,7 @@ const motionTokens = new Set(
 		REGISTRY.tokens?.motion?.scale,
 	].filter(Boolean),
 )
-const RULES = makeRules({ semanticTokens, motionTokens, labelContrast: await labelContrastScanner(PKG_ROOT, REGISTRY.themes?.default), statusText: (css) => statusTextDrift(css, REGISTRY.themes?.default) }).filter((r) => r.scope !== "package")
+const RULES = makeRules({ semanticTokens, motionTokens, labelContrast: await labelContrastScanner(PKG_ROOT, REGISTRY.themes?.default), statusText: (css) => statusTextDrift(css, REGISTRY.themes?.default), iconContract: REGISTRY.iconContract }).filter((r) => r.scope !== "package")
 const PROP_SURFACE = REGISTRY.propSurface?.items ?? {}
 const ICONS = new Set(REGISTRY.iconContract?.names ?? [])
 /** Other sets' names <Icon> resolves to a contract name (`menu` → bars): they draw, so they are not off-contract. */
@@ -460,6 +460,7 @@ function attrsOf(source, from) {
 	return out
 }
 
+const ICON_SET_FACTS = iconSetFacts(files.map((file) => readFileSync(file, "utf8")))
 for (const file of files) {
 	const rel = relative(CWD, file).split(/[\\/]/).join("/")
 	const text = readFileSync(file, "utf8")
@@ -468,7 +469,7 @@ for (const file of files) {
 	/* 1. Same contract as sable-lint. An illustration exception uses the shared
 	      reasoned disable syntax; the presence of a gradient cannot exempt an
 	      unrelated inline color elsewhere on that source line. */
-	const ctx = { isStylesheet: /\.(css|scss)$/.test(rel) }
+	const ctx = { isStylesheet: /\.(css|scss)$/.test(rel), ...ICON_SET_FACTS }
 	for (const v of lintText(text, RULES, ctx)) {
 		findings.contract.push({ ...v, file: rel })
 	}

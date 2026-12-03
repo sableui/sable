@@ -3,7 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 // @ts-expect-error Plain JS tool shipped with the CLI.
-import { changelogHeadlines, updateCheck, updateCheckDisabled, updateSummary } from "../../scripts/update-check.mjs"
+import { breakingNotes, changelogBreaking, changelogHeadlines, updateCheck, updateCheckDisabled, updateSummary } from "../../scripts/update-check.mjs"
 
 const CHANGELOG = [
 	"# What's new",
@@ -105,6 +105,45 @@ describe("update check", () => {
 		const update = updateCheck({ installed: "0.26.0", env: { CI: "true" }, cacheFile, lookup: net.lookup, fresh: true })
 		expect(net.calls).toHaveLength(2)
 		expect(update.behind).toBe(true)
+	})
+
+	it("lists the breaking and migration entries between two versions, and nothing else", () => {
+		const log = [
+			"# What's new",
+			"",
+			"## 0.28.0",
+			"",
+			"- **A feature.** Body.",
+			"- **Breaking: a prop moved.** `a` is\n  now `b`.",
+			"",
+			"## 0.27.0",
+			"",
+			"- **A fix.** Body. Migration: rename the token.",
+			"",
+			"## 0.26.0",
+			"",
+			"### Breaking",
+			"",
+			"- Removed `old`.",
+			"",
+			"### Added",
+			"",
+			"- A new thing.",
+			"",
+			"## 0.25.0",
+			"",
+			"- **Breaking: too old to matter.** Body.",
+			"",
+		].join("\r\n")
+		const entries = changelogBreaking(log, { after: "0.25.0", through: "0.28.0" })
+		expect(entries).toEqual([
+			{ version: "0.28.0", text: "**Breaking: a prop moved.** `a` is now `b`." },
+			{ version: "0.27.0", text: "**A fix.** Body. Migration: rename the token." },
+			{ version: "0.26.0", text: "Removed `old`." },
+		])
+		expect(changelogBreaking(log, { after: "0.26.0", through: "0.27.0" })).toHaveLength(1)
+		expect(breakingNotes(entries, { from: "0.25.0", to: "0.28.0" })).toContain("3 breaking or migration entries between 0.25.0 and 0.28.0")
+		expect(breakingNotes([], { from: "0.27.0", to: "0.28.0" })).toBe("No breaking or migration entries between 0.27.0 and 0.28.0.")
 	})
 
 	it("survives a cache file that is not JSON", () => {

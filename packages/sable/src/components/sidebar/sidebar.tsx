@@ -289,7 +289,7 @@ export function SidebarBrand({ mark, label, render, className, "aria-label": ari
 			// Collapsed shows the mark alone, so a string label still names the link.
 			"aria-label": ariaLabel ?? (collapsed && typeof label === "string" ? label : undefined),
 			className: cn(
-				"flex min-w-0 items-center rounded-sm",
+				"flex min-w-0 items-center rounded-[var(--nav-item-radius,var(--radius-sm))]",
 				// The item row's horizontal geometry, without its height.
 				RAIL_ROW_INLINE,
 				render && "motion-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
@@ -336,7 +336,7 @@ export function SidebarNav({
 				)}
 			{...props}
 		>
-			<HighlightGlide follow="data-active" timing="selection" className="rounded-sm bg-sidebar-accent motion-glide" />
+			<HighlightGlide follow="data-active" timing="selection" className="rounded-[var(--nav-item-radius,var(--radius-sm))] bg-sidebar-accent motion-glide" />
 			{children}
 		</nav>
 	)

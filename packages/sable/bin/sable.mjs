@@ -46,7 +46,8 @@ import { claudeStopHook, installAgentSkill, installClaudeStopHook } from "../scr
 import { adoptionReport, swapLines } from "../scripts/adoption.mjs"
 import { patchChecks } from "../scripts/patches.mjs"
 import { gapChecks, readGaps } from "../scripts/gaps.mjs"
-import { updateCheck, updateSummary } from "../scripts/update-check.mjs"
+import { presetDriftChecks } from "../scripts/preset-drift.mjs"
+import { breakingNotes, changelogBreaking, updateCheck, updateSummary } from "../scripts/update-check.mjs"
 import { sourcesCheck } from "../scripts/sources.mjs"
 import { detectFramework, detectPackageManager, fixWiring, fontsCheck, installCommand, providerSnippet, tailwindBuildCheck } from "../scripts/wiring.mjs"
 
@@ -310,13 +311,14 @@ const COMMANDS = [
 		arg: null,
 		flags: [
 			{ name: "--check", value: null, describe: "Ask npm whether a newer release is out and what changed, and install nothing." },
+			{ name: "--since", value: "version", describe: "Print the changelog's breaking and migration entries after that version, up to the installed one, and install nothing. upgrade prints them itself after an install." },
 			{ name: "--dry-run", value: null, describe: "Print the update command and preview init's changes without installing or writing anything." },
 			{ name: "--no-install", value: null, describe: "Skip the package update (you updated it yourself); just run the installed version's init." },
 			{ name: "--hook", value: null, describe: "Passed to init: add the Claude Code Stop hook." },
 			{ name: "--no-hook", value: null, describe: "Passed to init: don't ask about the Stop hook." },
 			{ name: "--no-instructions", value: null, describe: "Passed to init: skip the AGENTS.md / CLAUDE.md block." },
 		],
-		returns: ["init", "upgrade.check"],
+		returns: ["init", "upgrade.check", "upgrade.notes"],
 	},
 	{
 		name: "grade",
@@ -1696,6 +1698,11 @@ function doctorReport() {
 	 * instead of outliving the reason for it. Notes and warnings, never failures. */
 	checks.push(...gapChecks(PKG_ROOT, CWD, R.version))
 
+	/* Compiled presets: the stylesheet an app imports is a copy of the preset,
+	 * made once. Compile each preset again and say when the copy has drifted,
+	 * which is what a renamed token does to it without failing anything. */
+	checks.push(...presetDriftChecks(PKG_ROOT, CWD, css))
+
 	/* Is a newer Sable out? Nobody remembers to ask, so doctor does, at most
 	 * once a day, and only warns: upgrading is the user's call. Skipped for a
 	 * tarball, link or workspace copy, which "latest" cannot replace. */
@@ -1907,6 +1914,15 @@ function cmdUpgrade() {
 		if (!update) fail("ERR_UPGRADE", "Could not reach the npm registry to look up the latest release.", ["Check the connection and try again", "npm view @sableui/react version"])
 		ok("upgrade.check", update, update.behind ? `${update.installed} installed; ${update.latest} is out.${updateSummary(update)} Run sable upgrade to move to it.` : `${update.installed} is the latest release.`)
 	}
+	/* --since <version>: the breaking and migration entries after that version,
+	 * from the installed changelog. What upgrade prints after an install, on
+	 * demand, for an app that was upgraded some other way. */
+	if (flags.has("since")) {
+		const since = String(flags.get("since"))
+		if (!/^\d+\.\d+\.\d+/.test(since)) fail("ERR_USAGE", "sable upgrade --since takes the version the app was on, e.g. --since 0.24.0.", ["sable upgrade --since 0.24.0"])
+		const entries = changelogBreaking(readFileSync(join(PKG_ROOT, "CHANGELOG.md"), "utf8"), { after: since, through: R.version })
+		ok("upgrade.notes", { from: since, to: R.version, entries }, breakingNotes(entries, { from: since, to: R.version }))
+	}
 	let pkg
 	try {
 		pkg = JSON.parse(readFileSync(join(CWD, "package.json"), "utf8"))
@@ -1937,6 +1953,20 @@ function cmdUpgrade() {
 		const installed = join(dirname(registry), "bin", "sable.mjs")
 		if (existsSync(installed)) bin = installed
 	} catch { /* not resolvable from here (a workspace copy): this CLI's init is the installed one */ }
+	/* What the move can have broken, before init's report: the entries between
+	 * the version this CLI is (the one that was installed) and the one it just
+	 * installed, read from the new package's changelog. Text mode only, so
+	 * --json stays one document; `sable upgrade --since` returns them as data. */
+	if (!JSON_OUT && !dryRun) {
+		try {
+			const root = dirname(dirname(bin))
+			const to = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version
+			if (to !== R.version) {
+				const entries = changelogBreaking(readFileSync(join(root, "CHANGELOG.md"), "utf8"), { after: R.version, through: to })
+				say(`\nsable upgrade — ${R.version} → ${to}. ${breakingNotes(entries, { from: R.version, to })}\n`)
+			}
+		} catch { /* no changelog to read: init still runs */ }
+	}
 	const passed = ["dry-run", "hook", "no-hook", "no-instructions", "json"].filter((f) => flags.has(f)).map((f) => `--${f}`)
 	const r = spawnSync(process.execPath, [bin, "init", ...passed], { cwd: CWD, stdio: "inherit" })
 	logInvocation(r.status ?? 1)

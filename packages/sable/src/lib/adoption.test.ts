@@ -54,6 +54,17 @@ export default function App() { return <main><Property label="Status"><Picker va
 		expect(r.swaps.map((s: { name: string; sable: string[]; partOf?: string }) => [s.name, s.sable[0], s.partOf])).toEqual([["Property", "PropertyRow", "PanelSection"]])
 	})
 
+	it("does not read one trailing word as a part of something else", () => {
+		// A music player's `QueuePanel` is a Sheet; PanelGroup's `Panel` is a
+		// resizable pane. A whole component name at the end still counts.
+		const r = report({
+			"src/App.tsx": `import { Sheet, SheetContent } from "@sableui/react"
+export function QueuePanel({ open }) { return <Sheet open={open}><SheetContent>Queue</SheetContent></Sheet> }
+export function SearchDialog() { return <div className="fixed inset-0"><input /></div> }`,
+		})
+		expect(r.swaps.map((s: { name: string }) => s.name)).toEqual(["SearchDialog"])
+	})
+
 	it("offers a top bar the workspace bar before the mobile header", () => {
 		// A tool's TopBar is desktop chrome; AppHeader alone (hidden at lg) was the
 		// wrong first answer for Glitch's.

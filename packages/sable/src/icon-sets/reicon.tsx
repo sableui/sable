@@ -1,6 +1,8 @@
 import type { IconRenderProps, IconSet } from "../icon/registry"
 import { REICON_OUTLINE, REICON_SOLID_CORE } from "./reicon.generated"
 
+declare const process: { env: { NODE_ENV?: string } }
+
 /**
  * Sable's Reicon set. Components use semantic names through <Icon>; this maps
  * them to Reicon's artwork. It is opt-in: an app imports `reiconIconSet` from
@@ -16,7 +18,8 @@ import { REICON_OUTLINE, REICON_SOLID_CORE } from "./reicon.generated"
  * (LikeButton's pressed heart, the media transport, the overflow dots); the
  * rest of it is `reiconSolidIconSet` from `@sableui/react/icons/reicon-solid`.
  * Asked for a solid glyph it does not carry, this set draws the outline
- * rather than nothing.
+ * rather than nothing, and says so once per name in development: a favourite
+ * star that looks the same pressed and unpressed passed every check.
  */
 
 /**
@@ -58,8 +61,30 @@ export function renderReiconGlyph(markup: string, { spin, className, title }: Om
 	)
 }
 
+/** Names already reported as drawn outline for a solid request: once each. */
+const outlineForSolidWarned = new Set<string>()
+
+/** The development warning for a solid glyph this set does not carry. */
+export function outlineForSolidMessage(name: string): string {
+	// design-lint-disable-next-line self-import -- the warning text names the consumer's import, not an import
+	return `Sable: <Icon name="${name}" variant="solid"> drew the outline. reiconIconSet carries the solid weight for ${Object.keys(REICON_SOLID_CORE).join(", ")} only. For the rest, compose the solid set first: composeIconSets(reiconSolidIconSet, reiconIconSet), with reiconSolidIconSet from "@sableui/react/icons/reicon-solid".`
+}
+
+/** Inside try: bundlers replace the literal, and a build that defines nothing reads as production. */
+function isDevelopment() {
+	try {
+		return process.env.NODE_ENV !== "production"
+	} catch {
+		return false
+	}
+}
+
 export const reiconIconSet: IconSet = ({ name, variant, ...props }: IconRenderProps) => {
 	const markup = (variant === "solid" && REICON_SOLID_CORE[name]) || REICON_OUTLINE[name]
+	if (variant === "solid" && markup && !REICON_SOLID_CORE[name] && !outlineForSolidWarned.has(name) && isDevelopment()) {
+		outlineForSolidWarned.add(name)
+		console.warn(outlineForSolidMessage(name))
+	}
 	// null, not an empty element: that's the signal `composeIconSets` falls
 	// through on, and an empty fragment here would win and render nothing.
 	if (!markup) return null

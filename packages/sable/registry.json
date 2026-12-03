@@ -1869,6 +1869,14 @@
       {
         "id": "tabs-without-panels",
         "fails-on": "A `TabsList` with no `TabsPanel`. Tabs announce a panel for each tab, so a tab row that only switches or filters what is already on the page tells a screen reader about panels that do not exist. For a view switch use `<ToggleGroup appearance=\"segmented\">`."
+      },
+      {
+        "id": "solid-icon-outline",
+        "fails-on": "`<Icon variant=\"solid\">` for a glyph the default Reicon set draws only in outline, so the solid and regular states look identical. reiconIconSet carries the solid weight for a few names only. Compose the full solid set in front of it: `composeIconSets(reiconSolidIconSet, reiconIconSet)`, with `reiconSolidIconSet` from `@sableui/react/icons/reicon-solid`."
+      },
+      {
+        "id": "sheet-double-close",
+        "fails-on": "A side `SheetContent` already shows a close button, and this one holds its own `SheetClose` as well, so the sheet draws two. Remove the hand-built one, or pass `showCloseButton={false}` to keep it."
       }
     ],
     "escapeHatch": {
@@ -1986,7 +1994,11 @@
       "sliders",
       "help",
       "sidebar",
-      "chevron-up-down"
+      "chevron-up-down",
+      "album",
+      "disc",
+      "library",
+      "sort"
     ],
     "aliases": {
       "chevrons-up-down": "chevron-up-down",
@@ -2034,6 +2046,16 @@
       "refresh-cw": "refresh",
       "refresh-ccw": "replay",
       "funnel": "filter",
+      "arrow-up-down": "sort",
+      "arrows-up-down": "sort",
+      "arrow-down-up": "sort",
+      "disc-3": "album",
+      "vinyl": "album",
+      "record": "album",
+      "cd": "disc",
+      "disc-2": "disc",
+      "library-big": "library",
+      "collection": "library",
       "user-circle": "user",
       "circle-user": "user",
       "person": "user",
@@ -2082,7 +2104,18 @@
       "computer-desktop": "desktop",
       "x-mark": "xmark",
       "document-text": "file"
-    }
+    },
+    "solidCore": [
+      "heart",
+      "gem",
+      "ellipsis",
+      "circle-check",
+      "play",
+      "pause",
+      "next",
+      "previous",
+      "stop"
+    ]
   },
   "layoutPrimitives": {
     "doctrine": [
@@ -21971,6 +22004,10 @@
           },
           {
             "guidance": "do",
+            "description": "Reshape the rows with `--nav-item-radius` on the theme or the rail (`[--nav-item-radius:9999px]` for pill rows). The item, the brand row and the gliding highlight all read it; it defaults to the list-row radius. A border-radius rule aimed at the rail's links from outside misses the highlight."
+          },
+          {
+            "guidance": "do",
             "description": "Set surface=\"page\" when a full-width top bar sits above the rail. A theme's tinted or dark rail is for a full-height rail that frames the app."
           },
           {
@@ -22459,6 +22496,10 @@
           {
             "guidance": "do",
             "description": "Choose steps that match the real granularity of the setting."
+          },
+          {
+            "guidance": "do",
+            "description": "Recolour the rail and the fill with `--slider-track` and `--slider-fill`, on the theme or on one slider (`[--slider-fill:var(--foreground)]`). They default to `--secondary` and `--primary`. Use them when the rail is too faint on a surface, or when a bright brand primary cannot mark a thin fill. Rebinding `--primary` or `--secondary` on the slider instead also repaints its focus ring."
           },
           {
             "guidance": "dont",

@@ -371,6 +371,7 @@ export function App({ rows }) {
 		<div className="team-avatars"><span>EL</span></div>
 		<div className="project-tabbar"><Tabs><TabsList /></Tabs></div>
 		<Card className="board-card"><CardContent>Card is Sable's</CardContent></Card>
+		<h1 className="font-brand">Studio</h1><div className="compact-progress"><Slider value={1} /></div>
 		<Glyph name="telescope" /><Glyph name="cauldron" /><IconButton name="zz-orbit-gizmo" label="Display" />
 		<DataTable className="issue-table" columns={[]} data={rows} />
 	</main>
@@ -380,7 +381,8 @@ export function App({ rows }) {
 .issue-table th { height: 25px; padding: 4px 8px; font-size: 11px }
 .issue-table [data-selected] { --muted: #eef0fa }
 .group-bar [aria-expanded=false] svg { transform: rotate(-90deg) }
-@media (max-width: 1099px) { .app { --control-xs: 28px; --control-sm: 32px } }`
+@media (max-width: 1099px) { .app { --control-xs: 28px; --control-sm: 32px } }
+[data-sable-theme="studio"] { --control-md: 40px; --control-sm: 32px }`
 
 	it("lists parts the app rebuilt, by class name, and what its CSS does to Sable, without scoring either", () => {
 		const dir = makeFixture()
@@ -394,6 +396,8 @@ export function App({ rows }) {
 		// wrapper that already holds the part (`project-tabbar` around TabsList).
 		expect(items.find((i) => i.what.includes("crumb"))?.count).toBe(2)
 		expect(items.some((i) => /board-card|project-tabbar|property-label/.test(i.what))).toBe(false)
+		// A font utility, a slider's wrapper and a compiled preset's ladder are not rebuilds.
+		expect(items.some((i) => /font-brand|compact-progress|data-sable-theme/.test(i.what))).toBe(false)
 		expect(items.filter((i) => i.kind === "override").map((i) => i.what)).toEqual([
 			".issue-table th { height, padding, font-size } re-lays a Sable table from outside",
 			".issue-table [data-selected] restyles a Sable state from outside",

@@ -429,13 +429,13 @@ const PART_CLASSES = [
 	[/^(?:spinner|loader)$/, "Spinner"],
 	[/^skeleton$/, "Skeleton"],
 	[/^(?:divider|separator)$/, "Separator"],
-	[/^progress(?:-bar|-track)?$/, "Progress"],
+	[/^progress(?:-bar|-track)?$/, "Progress", undefined, /<\w*Slider(?:Field|Root)?\b/],
 	[/^(?:modal|dialog)$/, "Dialog"],
 	[/^(?:drawer|side-sheet)$/, "Sheet"],
 	[/^segmented(?:-control)?$/, "ToggleGroup"],
 ]
 /** Tailwind utilities, whose last word can look like a part name (`bg-card`). */
-const UTILITY_CLASS = /^(?:bg|text|border|ring|shadow|fill|stroke|outline|from|to|via|divide|accent|caret|decoration|placeholder|size|w|h|min|max|p[xytrbl]?|m[xytrbl]?|gap|rounded|motion|sable)-/
+const UTILITY_CLASS = /^(?:font|leading|tracking|bg|text|border|ring|shadow|fill|stroke|outline|from|to|via|divide|accent|caret|decoration|placeholder|size|w|h|min|max|p[xytrbl]?|m[xytrbl]?|gap|rounded|motion|sable)-/
 
 /**
  * The elements in one file whose class names mirror a Sable part, for the
@@ -455,7 +455,10 @@ export function partMirrors(text, parts) {
 			const candidates = words.map((_, i) => words.slice(i).join("-"))
 			const hit = PART_CLASSES.find(([re]) => candidates.some((c) => re.test(c)))
 			if (!hit || !parts.has(hit[1])) continue
-			if (new RegExp(`<${hit[1]}\\b`).test(elementContent(src, m).inner)) continue
+			const { inner } = elementContent(src, m)
+			// It already holds the part, or a part that makes the name mean
+			// something else (a `seek-progress` wrapping a Slider is a scrubber).
+			if (new RegExp(`<${hit[1]}\\b`).test(inner) || hit[3]?.test(inner)) continue
 			out.push({ index: m.index, tag: m.tag, token, part: hit[1], ...(hit[2] ? { hint: hit[2] } : {}) })
 			break
 		}
@@ -570,7 +573,10 @@ export function compositionNotes(text, parts) {
  *   label-contrast.mjs. They are passed in so this table stays dependency free;
  *   without one its rule is listed and reports nothing.
  */
-export function makeRules({ semanticTokens, motionTokens, labelContrast = null, statusText = null }) {
+export function makeRules({ semanticTokens, motionTokens, labelContrast = null, statusText = null, iconContract = null }) {
+	const iconContractNames = new Set(iconContract?.names ?? [])
+	/** The names reiconIconSet draws solid without the solid subpath. */
+	const solidCoreNames = new Set(iconContract?.solidCore ?? [])
 	// Easing utility names = the theme's motion-ease-* tokens + Tailwind built-ins.
 	const easeNames = new Set([
 		...[...motionTokens]
@@ -613,7 +619,7 @@ export function makeRules({ semanticTokens, motionTokens, labelContrast = null, 
 		{
 			id: "inline-color",
 			scope: "both",
-			why: "Inline oklch()/hex color. Use a semantic token (bg-card, text-tone-1-foreground, bg-overlay…). Literal colors belong only in a theme file.",
+			why: "Inline oklch()/hex color. Use a semantic token (bg-card, text-tone-1-foreground, bg-overlay…). Literal colors belong only in a theme file: a stylesheet's token declarations, or a palette module that opens with `// design-lint-disable inline-color -- <why>` (an unclosed disable covers the rest of the file).",
 			regex: /oklch\s*\(|#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b/g,
 		},
 		{
@@ -1545,6 +1551,67 @@ export function makeRules({ semanticTokens, motionTokens, labelContrast = null, 
 			},
 		},
 		{
+			id: "solid-icon-outline",
+			/* CONSUMER-scoped. The default Reicon set carries the solid weight for
+			 * the few glyphs Sable's own components draw solid, and draws the
+			 * outline for any other solid request. A favourite star that looks the
+			 * same pressed and unpressed, and nav icons that never fill when
+			 * active, shipped through doctor, grade and tsc that way. Judged only
+			 * when the linted files mount reiconIconSet and never name the solid
+			 * set (`ctx.reiconWithoutSolid`, from iconSetFacts), and only for a
+			 * name written as a literal. */
+			scope: "consumer",
+			since: "0.29.0",
+			file: true,
+			code: true,
+			why:
+				"`<Icon variant=\"solid\">` for a glyph the default Reicon set draws only in outline, so the solid and regular states look identical. reiconIconSet carries the solid weight for a few names only. Compose the full solid set in front of it: `composeIconSets(reiconSolidIconSet, reiconIconSet)`, with `reiconSolidIconSet` from `@sableui/react/icons/reicon-solid`.",
+			scan(text, ctx) {
+				if (!ctx?.reiconWithoutSolid || !solidCoreNames.size) return []
+				const out = []
+				for (const m of openingTags(maskMarkupTemplates(text), /^Icon$/)) {
+					const variant = /(?:^|\s)variant\s*=\s*(\{[^}]*\}|"[^"]*"|'[^']*')/.exec(m.attrs)?.[1]
+					if (!variant || !/["']solid["']/.test(variant)) continue
+					const name = /(?:^|\s)name\s*=\s*(\{[^}]*\}|"[^"]*"|'[^']*')/.exec(m.attrs)?.[1]
+					if (!name) continue
+					const outline = [...name.matchAll(/["']([a-z][a-z0-9-]*)["']/g)].map((n) => n[1]).filter((n) => iconContractNames.has(n) && !solidCoreNames.has(n))
+					if (outline.length) out.push({ index: m.index, match: `<Icon name="${outline[0]}" variant="solid"> draws the outline → composeIconSets(reiconSolidIconSet, reiconIconSet)` })
+				}
+				return out
+			},
+		},
+		{
+			id: "sheet-double-close",
+			/* CONSUMER-scoped. A left or right SheetContent shows its own close
+			 * button (0.25.0). An app that already drew one in its header gets two.
+			 * A SheetClose that is a labelled footer action ("Cancel", "Done") is
+			 * not a second close button, so only one in the SheetHeader, or one
+			 * that draws an x, counts. */
+			scope: "consumer",
+			since: "0.29.0",
+			file: true,
+			code: true,
+			why:
+				"A side `SheetContent` already shows a close button, and this one holds its own `SheetClose` as well, so the sheet draws two. Remove the hand-built one, or pass `showCloseButton={false}` to keep it.",
+			scan(text) {
+				const src = maskMarkupTemplates(text)
+				const out = []
+				for (const content of openingTags(src, /^SheetContent$/)) {
+					if (/(?:^|\s)showCloseButton(?![\w-])/.test(content.attrs)) continue
+					if (/(?:^|\s)side\s*=\s*\{?\s*["'](?:top|bottom)["']/.test(content.attrs)) continue
+					const { inner } = elementContent(src, content)
+					const headers = [...openingTags(inner, /^SheetHeader$/)].map((h) => [h.index, h.end + 1 + elementContent(inner, h).inner.length])
+					for (const close of openingTags(inner, /^SheetClose$/)) {
+						const body = close.attrs + elementContent(inner, close).inner
+						const inHeader = headers.some(([a, b]) => close.index > a && close.index < b)
+						if (!inHeader && !/["']xmark["']|aria-label\s*=\s*\{?\s*["'][^"']*\b[Cc]lose/.test(body)) continue
+						out.push({ index: content.end + 1 + close.index, match: "SheetClose inside a side SheetContent that draws its own → remove it, or showCloseButton={false}" })
+					}
+				}
+				return out
+			},
+		},
+		{
 			id: "popup-separator-bleed",
 			/* A separator bled to a popup's edges by a fixed amount. The popup's
 			 * padding is `popup-inset`, which grows with the radius and the density;
@@ -1854,6 +1921,22 @@ export function lintText(text, rules, ctx) {
 	}
 
 	return out
+}
+
+/**
+ * What the linted files say about the app's icon set, for rules one file cannot
+ * answer alone. `reiconWithoutSolid`: the files mount Sable's default Reicon set
+ * and nowhere name the solid one. Unknown (the provider is outside the linted
+ * paths) reads as false, so a rule that needs it stays quiet.
+ */
+export function iconSetFacts(texts) {
+	let reicon = false
+	let solid = false
+	for (const text of texts) {
+		if (!reicon && /\breiconIconSet\b/.test(text)) reicon = true
+		if (!solid && /\breiconSolidIconSet\b/.test(text)) solid = true
+	}
+	return { reiconWithoutSolid: reicon && !solid }
 }
 
 /** Group + print violations. Shared so both linters read identically. */

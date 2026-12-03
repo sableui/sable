@@ -133,6 +133,12 @@ const ICONS = {
 	"volume-off": "VolumeCross",
 	queue: "Playlist",
 	music: "MusicNote",
+	// A music library's shelves: a record, a disc, the collection, and the
+	// order a list is in. A player asked for all four and drew its own.
+	album: "Vinyl2",
+	disc: "Cd",
+	library: "Library",
+	sort: "SortV",
 	// A support inbox's labels, attachments, reports, priority and mentions.
 	tag: "Tag",
 	paperclip: "Paperclip",

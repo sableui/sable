@@ -55,7 +55,7 @@ type TrackProps = Omit<ComponentProps<typeof Base.Track>, "className"> & {
 export function SliderTrack({ className, ...props }: TrackProps) {
 	return (
 		<Base.Track
-			className={cn("h-1.5 w-full rounded-full bg-secondary data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5", className)}
+			className={cn("h-1.5 w-full rounded-full bg-[var(--slider-track,var(--secondary))] data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5", className)}
 			{...props}
 		/>
 	)
@@ -71,7 +71,7 @@ type IndicatorProps = Omit<
 export function SliderIndicator({ className, ...props }: IndicatorProps) {
 	return (
 		<Base.Indicator
-			className={cn("h-full rounded-full bg-primary data-[orientation=vertical]:w-full", className)}
+			className={cn("h-full rounded-full bg-[var(--slider-fill,var(--primary))] data-[orientation=vertical]:w-full", className)}
 			{...props}
 		/>
 	)

@@ -32,6 +32,11 @@ export const sidebarMeta: ComponentMeta = {
 			},
 			{
 				guidance: "do",
+				description:
+					"Reshape the rows with `--nav-item-radius` on the theme or the rail (`[--nav-item-radius:9999px]` for pill rows). The item, the brand row and the gliding highlight all read it; it defaults to the list-row radius. A border-radius rule aimed at the rail's links from outside misses the highlight.",
+			},
+			{
+				guidance: "do",
 				description: "Set surface=\"page\" when a full-width top bar sits above the rail. A theme's tinted or dark rail is for a full-height rail that frames the app.",
 			},
 			{
