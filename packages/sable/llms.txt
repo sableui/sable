@@ -15,7 +15,9 @@ install: that fetches an unrelated package. Details: **Consuming** below.
 over a megabyte: complete, and too large to hold. The installed package ships a
 CLI that serves the same generated contract one piece at a time, offline, at the
 version you have installed. Run it through the package manager (`pnpm exec
-sable`, `npm exec sable`, `yarn sable`):
+sable`, `npm exec sable`, `yarn sable`). Its one network request is `sable
+doctor` asking npm, at most once a day, whether a newer release is out
+(`SABLE_NO_UPDATE_CHECK=1` turns it off):
 
 ```bash
 pnpm exec sable pattern --list                     # the canonical page shells

@@ -1,0 +1,127 @@
+/**
+ * Is a newer Sable out? Asked by `sable doctor`, at most once a day.
+ *
+ * Everything else in the CLI is offline. This is the one question the installed
+ * package cannot answer about itself, and nobody remembers to ask it: an app
+ * stayed on an old release until someone thought to run `sable upgrade`. So
+ * doctor asks, and since init, check and the Stop hook all run doctor, the
+ * answer reaches whoever is building without a new habit.
+ *
+ * What it sends: one GET for the public package's `latest` record on the npm
+ * registry and, only when the project is behind, one GET for that release's
+ * CHANGELOG.md from jsDelivr. No identifiers, nothing about the project.
+ *
+ * What keeps it out of the way:
+ *   - the answer is cached for a day (a failed lookup for an hour) in the OS
+ *     temp directory, never in the project;
+ *   - it is skipped in CI, and wherever SABLE_NO_UPDATE_CHECK or the common
+ *     NO_UPDATE_NOTIFIER is set;
+ *   - offline or slow, it gives up after a few seconds and says nothing;
+ *   - it only ever warns. Upgrading stays a person's decision.
+ */
+import { spawnSync } from "node:child_process"
+import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+
+const PACKAGE = "@sableui/react"
+const DAY = 24 * 60 * 60 * 1000
+const HOUR = 60 * 60 * 1000
+const MAX_HEADLINES = 6
+
+export const UPDATE_CACHE = join(tmpdir(), "sable-update-check.json")
+
+export function compareVersions(a, b) {
+	const x = String(a).split(/[.-]/).map((n) => Number(n) || 0)
+	const y = String(b).split(/[.-]/).map((n) => Number(n) || 0)
+	for (let i = 0; i < 3; i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) < (y[i] ?? 0) ? -1 : 1
+	return 0
+}
+
+/** Why the check is off here, or null when it may run. */
+export function updateCheckDisabled(env = process.env) {
+	if (env.SABLE_NO_UPDATE_CHECK) return "SABLE_NO_UPDATE_CHECK is set"
+	if (env.NO_UPDATE_NOTIFIER) return "NO_UPDATE_NOTIFIER is set"
+	if (env.CI) return "running in CI"
+	return null
+}
+
+/** The lead of every changelog bullet, newest release first: [{ version, lead }]. */
+export function changelogHeadlines(text) {
+	const out = []
+	for (const section of String(text).split(/^## /m).slice(1)) {
+		const version = section.split(/\s/, 1)[0]
+		if (!/^\d+\.\d+\.\d+/.test(version)) continue
+		for (const bullet of section.split(/\n(?=- )/)) {
+			const lead = /^- \*\*(.+?)\*\*/s.exec(bullet)?.[1]
+			if (lead) out.push({ version, lead: lead.replace(/\s+/g, " ").replace(/\.$/, "") })
+		}
+	}
+	return out
+}
+
+/**
+ * Ask the network, in a child process so the CLI stays synchronous and a hung
+ * socket cannot hold it past the timeout. Returns { latest, changelog } or null.
+ */
+function fetchLatest(installed) {
+	const script = `
+		const get = async (url) => { const r = await fetch(url, { signal: AbortSignal.timeout(2500) }); if (!r.ok) throw new Error(String(r.status)); return r };
+		const cmp = (a, b) => { const x = a.split(/[.-]/).map(Number), y = b.split(/[.-]/).map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0) ? -1 : 1; return 0 };
+		(async () => {
+			const latest = (await (await get("https://registry.npmjs.org/${PACKAGE}/latest")).json()).version;
+			let changelog = "";
+			if (cmp(${JSON.stringify(installed)}, latest) < 0) {
+				try { changelog = await (await get("https://cdn.jsdelivr.net/npm/${PACKAGE}@" + latest + "/CHANGELOG.md")).text() } catch {}
+			}
+			process.stdout.write(JSON.stringify({ latest, changelog }));
+		})().catch(() => process.exit(1));
+	`
+	const run = spawnSync(process.execPath, ["-e", script], { encoding: "utf8", timeout: 7000, maxBuffer: 8 * 1024 * 1024 })
+	if (run.status !== 0) return null
+	try {
+		const out = JSON.parse(run.stdout)
+		return typeof out.latest === "string" ? out : null
+	} catch {
+		return null
+	}
+}
+
+function readCache(file) {
+	try {
+		return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null
+	} catch {
+		return null
+	}
+}
+
+/**
+ * The latest release against the installed one, or null when the check is off
+ * or the network gave no answer. `fresh` skips the cache (sable upgrade --check).
+ *
+ *   { installed, latest, behind, headlines: [{ version, lead }], more }
+ */
+export function updateCheck({ installed, env = process.env, now = Date.now(), cacheFile = UPDATE_CACHE, lookup = fetchLatest, fresh = false }) {
+	if (!fresh && updateCheckDisabled(env)) return null
+	let cache = fresh ? null : readCache(cacheFile)
+	const age = cache ? now - cache.checked : Infinity
+	if (!cache || age < 0 || age > (cache.latest ? DAY : HOUR)) {
+		const found = lookup(installed)
+		cache = { checked: now, latest: found?.latest ?? null, headlines: found?.changelog ? changelogHeadlines(found.changelog) : [] }
+		try {
+			writeFileSync(cacheFile, JSON.stringify(cache))
+		} catch {
+			/* A read-only temp directory costs a lookup next time, nothing else. */
+		}
+	}
+	if (!cache.latest) return null
+	const behind = compareVersions(installed, cache.latest) < 0
+	const since = behind ? (cache.headlines ?? []).filter((h) => compareVersions(h.version, installed) > 0 && compareVersions(h.version, cache.latest) <= 0) : []
+	return { installed, latest: cache.latest, behind, headlines: since.slice(0, MAX_HEADLINES), more: Math.max(0, since.length - MAX_HEADLINES) }
+}
+
+/** One line of what changed, for a doctor detail or the upgrade --check text. */
+export function updateSummary(u) {
+	if (!u.headlines.length) return ""
+	return ` Since ${u.installed}: ${u.headlines.map((h) => `${h.lead} (${h.version})`).join(" | ")}${u.more ? ` | … ${u.more} more` : ""}.`
+}

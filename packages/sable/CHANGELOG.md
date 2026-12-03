@@ -1,5 +1,19 @@
 # What's new
 
+## Unreleased
+
+- **Doctor says when a newer Sable is out.** An app stayed on an old release
+  until someone remembered `sable upgrade`. `sable doctor` now asks npm, at
+  most once a day, and warns with what changed since the installed version;
+  `init`, `check` and the Stop hook all run doctor, so the note reaches whoever
+  is building. It only warns: the agent is told to offer `sable upgrade`, not
+  to run it unasked. `sable upgrade --check` asks on demand and installs
+  nothing. This is the CLI's first network request. It sends nothing about the
+  project, caches its answer in the OS temp directory, is skipped in CI and for
+  a linked or workspace copy, stays silent offline, and `SABLE_NO_UPDATE_CHECK=1`
+  (or `NO_UPDATE_NOTIFIER`) turns it off. **Added:** a `warn` at most; no check
+  fails because of it.
+
 ## 0.27.0
 
 - **`sable gap`: a part Sable lacks goes on record.** A build that needed

@@ -23,7 +23,8 @@
  * server (sableui.com/api/mcp, scripts/sable-mcp.mjs in the repo) answers from
  * this same file, run out of the published tarball of whichever version the
  * caller names, so the two can't disagree. The CLI stays the default because
- * it needs no network.
+ * it needs no network. The one exception is `doctor` asking npm, at most once
+ * a day, whether a newer release is out (scripts/update-check.mjs).
  *
  * Three rules this file keeps:
  *   1. **Everything is derivable.** `--json` emits `{ type, data }` with a
@@ -45,6 +46,7 @@ import { claudeStopHook, installAgentSkill, installClaudeStopHook } from "../scr
 import { adoptionReport, swapLines } from "../scripts/adoption.mjs"
 import { patchChecks } from "../scripts/patches.mjs"
 import { gapChecks, readGaps } from "../scripts/gaps.mjs"
+import { updateCheck, updateSummary } from "../scripts/update-check.mjs"
 import { sourcesCheck } from "../scripts/sources.mjs"
 import { detectFramework, detectPackageManager, fixWiring, fontsCheck, installCommand, providerSnippet, tailwindBuildCheck } from "../scripts/wiring.mjs"
 
@@ -307,13 +309,14 @@ const COMMANDS = [
 		summary: "Update @sableui/react to the latest release, then run the new version's init: skill entries and the AGENTS.md / CLAUDE.md block refreshed, wiring checked, adoption reported. Safe on an app that is already set up.",
 		arg: null,
 		flags: [
+			{ name: "--check", value: null, describe: "Ask npm whether a newer release is out and what changed, and install nothing." },
 			{ name: "--dry-run", value: null, describe: "Print the update command and preview init's changes without installing or writing anything." },
 			{ name: "--no-install", value: null, describe: "Skip the package update (you updated it yourself); just run the installed version's init." },
 			{ name: "--hook", value: null, describe: "Passed to init: add the Claude Code Stop hook." },
 			{ name: "--no-hook", value: null, describe: "Passed to init: don't ask about the Stop hook." },
 			{ name: "--no-instructions", value: null, describe: "Passed to init: skip the AGENTS.md / CLAUDE.md block." },
 		],
-		returns: ["init"],
+		returns: ["init", "upgrade.check"],
 	},
 	{
 		name: "grade",
@@ -404,7 +407,7 @@ const ERROR_CODES = [
 	{ code: "ERR_PRESET_CONTRAST", when: "A label on a brand or status fill (primary, sidebar-primary, highlight, destructive, success, tone-warning, tone-info) misses 4.5:1 or APCA Lc 60. Apply the suggested pair, or record an `exceptions` entry with a reason." },
 	{ code: "ERR_AGENT_SETUP", when: "The packaged skill is missing, the destination is linked, or existing local edits would be overwritten." },
 	{ code: "ERR_INIT", when: "sable init ran outside an app root (no package.json)." },
-	{ code: "ERR_UPGRADE", when: "sable upgrade ran where @sableui/react is not a dependency, or the package manager's update failed." },
+	{ code: "ERR_UPGRADE", when: "sable upgrade ran where @sableui/react is not a dependency, the package manager's update failed, or --check could not reach the npm registry." },
 	{ code: "ERR_GAPS_INVALID", when: ".sable/gaps.json is not valid JSON or has no gaps array." },
 	{ code: "ERR_NO_GAP", when: "sable gap --close or --keep named a gap that is not recorded." },
 	{ code: "ERR_UNKNOWN_COMMAND", when: "The first argument is not a command." },
@@ -1693,6 +1696,17 @@ function doctorReport() {
 	 * instead of outliving the reason for it. Notes and warnings, never failures. */
 	checks.push(...gapChecks(PKG_ROOT, CWD, R.version))
 
+	/* Is a newer Sable out? Nobody remembers to ask, so doctor does, at most
+	 * once a day, and only warns: upgrading is the user's call. Skipped for a
+	 * tarball, link or workspace copy, which "latest" cannot replace. */
+	const declaredSable = pkg ? { ...pkg.dependencies, ...pkg.devDependencies }["@sableui/react"] : null
+	if (declaredSable && !LOCAL_SPEC.test(String(declaredSable))) {
+		const update = updateCheck({ installed: R.version })
+		if (update?.behind)
+			add("warn", "update", `${update.installed} installed; ${update.latest} is out.${updateSummary(update)}`, "sable upgrade updates the package and re-runs init. Offer it to the user rather than upgrading unasked: a release can change how things render. SABLE_NO_UPDATE_CHECK=1 turns this check off.")
+		else if (update) add("pass", "update", `${update.installed} is the latest release.`)
+	}
+
 	// Next.js resolves react to its own bundled copy, so there is no second React
 	// to dedupe and no resolve.dedupe to add (the fixer skips it there too).
 	if (pkg && detectFramework(CWD).id !== "next" && !/resolve\s*:\s*\{[^}]*dedupe|dedupe/.test(readConfigs()))
@@ -1882,7 +1896,17 @@ const EXISTING_APP_NEXT = "most of this app's UI isn't built from Sable yet. Tel
  * freshly installed bin rather than running its own init: the skill entries,
  * the instructions block and the checks must be the new release's.
  */
+/** A tarball, link or workspace copy: not something "latest" can replace. */
+const LOCAL_SPEC = /^(?:file:|link:|workspace:|portal:|\.{0,2}\/)/
+
 function cmdUpgrade() {
+	/* --check: ask now, whatever the cache or the off switch says, and change
+	 * nothing. The explicit form of what doctor does once a day. */
+	if (flags.has("check")) {
+		const update = updateCheck({ installed: R.version, fresh: true })
+		if (!update) fail("ERR_UPGRADE", "Could not reach the npm registry to look up the latest release.", ["Check the connection and try again", "npm view @sableui/react version"])
+		ok("upgrade.check", update, update.behind ? `${update.installed} installed; ${update.latest} is out.${updateSummary(update)} Run sable upgrade to move to it.` : `${update.installed} is the latest release.`)
+	}
 	let pkg
 	try {
 		pkg = JSON.parse(readFileSync(join(CWD, "package.json"), "utf8"))
@@ -1893,8 +1917,7 @@ function cmdUpgrade() {
 	if (!spec) fail("ERR_UPGRADE", "@sableui/react is not a dependency of this project.", ["pnpm add @sableui/react, then pnpm exec sable init"])
 	const pm = detectPackageManager(CWD)
 	const dryRun = flags.has("dry-run")
-	// A tarball, link or workspace copy is not something "latest" can replace.
-	const local = /^(?:file:|link:|workspace:|portal:|\.{0,2}\/)/.test(String(spec))
+	const local = LOCAL_SPEC.test(String(spec))
 	const install = installCommand(pm, ["@sableui/react@latest"], { dev: !pkg.dependencies?.["@sableui/react"] })
 	const say = (line) => { if (!JSON_OUT) process.stdout.write(`${line}\n`) }
 

@@ -147,6 +147,7 @@
 		"scripts/design-presets.mjs",
 		"scripts/patches.mjs",
 		"scripts/gaps.mjs",
+		"scripts/update-check.mjs",
 		"scripts/sources.mjs",
 		"scripts/wiring.mjs"
 	],

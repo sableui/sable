@@ -15,5 +15,8 @@ export default defineConfig({
 		// Components import .variants.ts (plain TS), never .css at runtime — the
 		// theme ships separately — so there is no CSS to transform in tests.
 		css: false,
+		// Tests spawn the CLI, and `sable doctor` would ask npm whether a newer
+		// release is out. Tests stay offline and deterministic.
+		env: { SABLE_NO_UPDATE_CHECK: "1" },
 	},
 })

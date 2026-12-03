@@ -131,7 +131,10 @@ The entry files read this installed package's instructions on each task;
 upgrading the package updates the workflow. Upgrade with `sable upgrade`: it
 updates the package and runs the new version's `init`, which refreshes the entry
 files and the instructions block. Only when the package was updated some other
-way without `init`, run `sable setup --agent --update`.
+way without `init`, run `sable setup --agent --update`. When `sable doctor` or
+`sable check` warns that a newer Sable is out, tell the user what it lists and
+offer `sable upgrade`. Do not upgrade unasked: a release can change how things
+render, and that is theirs to accept.
 Keep project-specific preferences in project instructions rather than editing
 package files. Agents without skill discovery can read this file directly.
 
