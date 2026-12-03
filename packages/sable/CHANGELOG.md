@@ -1,6 +1,6 @@
 # What's new
 
-## Unreleased
+## 0.28.0
 
 - **Doctor says when a newer Sable is out.** An app stayed on an old release
   until someone remembered `sable upgrade`. `sable doctor` now asks npm, at
