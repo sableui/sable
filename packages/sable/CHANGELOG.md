@@ -1,6 +1,6 @@
 # What's new
 
-## Unreleased
+## 0.29.0
 
 An app moved from 0.6.2 to 0.28.0 in one step. Doctor passed, grade reported
 nothing and `tsc` failed on one import; three regressions shipped anyway. This
