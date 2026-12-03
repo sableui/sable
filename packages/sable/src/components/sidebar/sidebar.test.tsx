@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import { AppShellFrameProvider } from "../app-shell/app-shell-frame"
 import { Density } from "../../lib/density"
@@ -232,6 +232,36 @@ describe("Sidebar density", () => {
 })
 
 describe("SidebarGroup", () => {
+	it("collapsible: the label is a disclosure button, and an icon rail shows the items regardless", () => {
+		const { unmount } = render(
+			<Sidebar>
+				<SidebarNav>
+					<SidebarGroup label="Workspace" collapsible defaultOpen={false}>
+						<SidebarItem label="Projects" />
+					</SidebarGroup>
+				</SidebarNav>
+			</Sidebar>,
+		)
+		const trigger = screen.getByRole("button", { name: "Workspace" })
+		expect(trigger).toHaveAttribute("aria-expanded", "false")
+		expect(screen.queryByText("Projects")).toBeNull()
+		fireEvent.click(trigger)
+		expect(screen.getByText("Projects")).toBeInTheDocument()
+		expect(screen.getByRole("group", { name: "Workspace" })).toBeInTheDocument()
+		unmount()
+		render(
+			<Sidebar collapsed>
+				<SidebarNav>
+					<SidebarGroup label="Workspace" collapsible defaultOpen={false}>
+						<SidebarItem label="Projects" />
+					</SidebarGroup>
+				</SidebarNav>
+			</Sidebar>,
+		)
+		expect(screen.queryByRole("button", { name: "Workspace" })).toBeNull()
+		expect(screen.getByRole("button", { name: "Projects" })).toBeInTheDocument()
+	})
+
 	it("labels its run of items as a group, on the rail's columns", () => {
 		render(
 			<Sidebar>

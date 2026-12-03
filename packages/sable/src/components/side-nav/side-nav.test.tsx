@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import { SideNav, SideNavGroup, SideNavItem } from "./side-nav"
 
@@ -25,6 +25,35 @@ describe("SideNav", () => {
 			"href",
 			"/a",
 		)
+	})
+
+	it("a collapsible SideNavGroup folds its items behind a disclosure button", () => {
+		const changes: boolean[] = []
+		render(
+			<SideNav>
+				<SideNavGroup label="Forms" collapsible onOpenChange={(open) => changes.push(open)}>
+					<SideNavItem label="Input" />
+				</SideNavGroup>
+				<SideNavGroup label="Overlays" collapsible defaultOpen={false}>
+					<SideNavItem label="Dialog" />
+				</SideNavGroup>
+			</SideNav>,
+		)
+		const forms = screen.getByRole("button", { name: "Forms" })
+		expect(forms).toHaveAttribute("aria-expanded", "true")
+		expect(screen.getByRole("button", { name: "Overlays" })).toHaveAttribute("aria-expanded", "false")
+		expect(screen.getByText("Input")).toBeInTheDocument()
+		expect(screen.queryByText("Dialog")).toBeNull()
+		fireEvent.click(forms)
+		expect(forms).toHaveAttribute("aria-expanded", "false")
+		expect(changes).toEqual([false])
+	})
+
+	it("a controlled collapsible SideNavGroup follows open", () => {
+		const { rerender } = render(<SideNav><SideNavGroup label="Forms" collapsible open={false}><SideNavItem label="Input" /></SideNavGroup></SideNav>)
+		expect(screen.queryByText("Input")).toBeNull()
+		rerender(<SideNav><SideNavGroup label="Forms" collapsible open><SideNavItem label="Input" /></SideNavGroup></SideNav>)
+		expect(screen.getByText("Input")).toBeInTheDocument()
 	})
 
 	it("SideNavGroup renders a section label above its items", () => {

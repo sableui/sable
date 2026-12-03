@@ -1,5 +1,23 @@
 # What's new
 
+## Unreleased
+
+- **SideNavGroup and SidebarGroup: `collapsible`.** A rail too long to scan
+  (a docs or component catalog) folds by section: the group's label becomes a
+  disclosure button with a chevron, and its items leave the page while closed.
+  `defaultOpen` sets the start; `open` with `onOpenChange` controls it. It
+  stays a list of links, which is why this is a prop here and not a Tree:
+  Tree's rows are treeitems walked with the arrow keys, right for files and
+  layers and wrong for site navigation. A Sidebar collapsed to icons shows
+  every group's items, since there is no label to press. sableui.com's own
+  rail uses it: the section holding the current page is open, and arriving in
+  another section folds the rest.
+- **CollapsiblePanel closes smoothly inside a flex column.** As a flex item
+  the panel's automatic minimum height was its content, so it could not
+  shrink: it faded, held its full height, then snapped shut when it unmounted.
+  It now carries `min-h-0` and the height eases to zero. Opening was not
+  affected.
+
 ## 0.29.0
 
 An app moved from 0.6.2 to 0.28.0 in one step. Doctor passed, grade reported

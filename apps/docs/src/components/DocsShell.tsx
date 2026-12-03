@@ -225,6 +225,27 @@ function DocsNav({
 	/** The desktop header carries search; the mobile drawer keeps its own. */
 	showSearch?: boolean
 }) {
+	// A long area (Components) folds by section. One section has nothing to fold.
+	const collapsible = sections.length > 1
+	// One section open at a time by default: the one holding the current page,
+	// which on an area's home is its first. A reader may open more by hand.
+	const currentSection = sections.find((section) => section.items.some((item) => item.slug === current))?.title ?? sections[0]?.title
+	const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set(currentSection ? [currentSection] : []))
+	// Arriving in another section (a link, search, back) folds the rest and
+	// opens that one, so the rail always shows where you are and stays short.
+	const lastSection = useRef(currentSection)
+	useEffect(() => {
+		if (lastSection.current === currentSection) return
+		lastSection.current = currentSection
+		setOpen(new Set(currentSection ? [currentSection] : []))
+	}, [currentSection])
+	const toggle = (title: string, next: boolean) =>
+		setOpen((prev) => {
+			const set = new Set(prev)
+			if (next) set.add(title)
+			else set.delete(title)
+			return set
+		})
 	return (
 		<div className="flex flex-col gap-4">
 			{showSearch ? (
@@ -233,10 +254,17 @@ function DocsNav({
 				// it fires once.
 				<CommandMenuTrigger size="sm" onOpen={onOpenSearch} />
 			) : null}
-			{/* gap-6 separates the groups; each SideNavGroup keeps its items tight. */}
-			<SideNav className="gap-6" activeVariant={activeVariant}>
+			{/* gap-6 separates plain groups. Folding groups sit close: a closed one
+			    is a single row, and its label's own top padding spaces an open one. */}
+			<SideNav className={collapsible ? "gap-1" : "gap-6"} activeVariant={activeVariant}>
 				{sections.map((section) => (
-					<SideNavGroup key={section.title} label={section.title}>
+					<SideNavGroup
+						key={section.title}
+						label={section.title}
+						collapsible={collapsible}
+						open={!collapsible || open.has(section.title)}
+						onOpenChange={(next) => toggle(section.title, next)}
+					>
 						{section.items.map((item) => (
 							<SideNavItem
 								key={item.slug}

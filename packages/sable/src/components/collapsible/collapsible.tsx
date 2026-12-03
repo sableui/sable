@@ -75,7 +75,10 @@ export function CollapsiblePanel({ className, ...props }: PanelProps) {
 	return (
 		<Base.Panel
 			className={cn(
-				"h-[var(--collapsible-panel-height)] text-body-md text-foreground",
+				// min-h-0: as a flex item in a column (a nav group, a card body) the
+				// panel's automatic minimum is its content, so `h-0` could not shrink
+				// it. It faded, held its full height, then snapped shut on unmount.
+				"h-[var(--collapsible-panel-height)] min-h-0 text-body-md text-foreground",
 				"motion-disclosure data-[ending-style]:h-0 data-[starting-style]:h-0",
 				className,
 			)}

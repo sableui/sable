@@ -17,6 +17,7 @@ import { HighlightGlide } from "../../lib/highlight-glide"
 import { type MotionLevel, motionAttribute } from "../../motion/MotionProvider"
 import { useAppShellFrame } from "../app-shell/app-shell-frame"
 import { RAIL_ROW_INLINE, sideNavItemIconVariants, sideNavItemVariants } from "../side-nav/side-nav.variants"
+import { Collapsible, CollapsibleIndicator, CollapsiblePanel, CollapsibleTrigger } from "../collapsible/collapsible"
 import { SimpleTooltip } from "../tooltip"
 
 type SidebarContextValue = {
@@ -452,6 +453,20 @@ SidebarItem.displayName = "SidebarItem"
 export interface SidebarGroupProps extends ComponentPropsWithRef<"div"> {
 	/** The group's name, shown above its items on the rail's columns. Collapsed, a hairline stands in for it. */
 	label?: ReactNode
+	/**
+	 * Make the label a disclosure button that folds the group's items away, for
+	 * a rail too long to scan. Needs a `label`. The items leave the DOM while
+	 * closed, so keep the group holding the current page open. A rail
+	 * collapsed to icons shows every group's items: there is no label to press.
+	 * @default false
+	 */
+	collapsible?: boolean
+	/** Collapsible only: whether the group starts open. @default true */
+	defaultOpen?: boolean
+	/** Collapsible only: the controlled open state. */
+	open?: boolean
+	/** Collapsible only: called when the label is pressed. */
+	onOpenChange?: (open: boolean) => void
 }
 
 /**
@@ -467,9 +482,30 @@ export interface SidebarGroupProps extends ComponentPropsWithRef<"div"> {
  *     </SidebarGroup>
  *   </SidebarNav>
  */
-export function SidebarGroup({ label, className, children, ...props }: SidebarGroupProps) {
+export function SidebarGroup({ label, collapsible = false, defaultOpen = true, open, onOpenChange, className, children, ...props }: SidebarGroupProps) {
 	const { collapsed, rung } = useSidebar()
 	const labelId = useId()
+	const gap = rung === "rail-compact" ? "gap-0.5" : "gap-1"
+	if (collapsible && label && !collapsed) {
+		return (
+			<Collapsible
+				open={open}
+				defaultOpen={defaultOpen}
+				onOpenChange={(next) => onOpenChange?.(next)}
+				// No gap on the group: the space under the label is the panel's first
+				// row's margin, so it closes with the panel instead of jumping at the end.
+				render={<div role="group" aria-labelledby={labelId} className={cn("flex flex-col", className)} {...props} />}
+			>
+				<CollapsibleTrigger
+					className="flex w-full items-center justify-between gap-2 rounded-[var(--nav-item-radius,var(--radius-sm))] mt-2 px-3 py-2 text-start text-caption text-muted-foreground motion-interactive hover:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+				>
+					<span id={labelId} className="min-w-0 truncate">{label}</span>
+					<CollapsibleIndicator direction="end" className="shrink-0" />
+				</CollapsibleTrigger>
+				<CollapsiblePanel className={cn("flex flex-col", gap, rung === "rail-compact" ? "[&>*:first-child]:mt-0.5" : "[&>*:first-child]:mt-1")}>{children}</CollapsiblePanel>
+			</Collapsible>
+		)
+	}
 	return (
 		<div
 			role="group"

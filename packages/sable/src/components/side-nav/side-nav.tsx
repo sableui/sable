@@ -4,6 +4,7 @@ import { useRender } from "@base-ui/react/use-render"
 import { createContext, useContext } from "react"
 import type { ComponentPropsWithRef, ReactNode } from "react"
 import { cn } from "../../lib/cn"
+import { Collapsible, CollapsibleIndicator, CollapsiblePanel, CollapsibleTrigger } from "../collapsible/collapsible"
 import { HighlightGlide } from "../../lib/highlight-glide"
 import { type MotionLevel, motionAttribute } from "../../motion/MotionProvider"
 import { sideNavItemIconVariants, sideNavItemVariants } from "./side-nav.variants"
@@ -101,15 +102,61 @@ SideNav.displayName = "SideNav"
 export interface SideNavGroupProps extends ComponentPropsWithRef<"div"> {
 	/** Optional section heading above the group's items (sentence-case caption). */
 	label?: ReactNode
+	/**
+	 * Make the label a disclosure button that folds the group's items away, for
+	 * a rail too long to scan. Needs a `label`. The items leave the DOM while
+	 * closed, so keep the group holding the current page open.
+	 * @default false
+	 */
+	collapsible?: boolean
+	/** Collapsible only: whether the group starts open. @default true */
+	defaultOpen?: boolean
+	/** Collapsible only: the controlled open state. */
+	open?: boolean
+	/** Collapsible only: called when the label is pressed. */
+	onOpenChange?: (open: boolean) => void
 }
 
-/** A labelled section within a SideNav — for grouping settings into areas. */
+/**
+ * A labelled section within a SideNav — for grouping settings into areas.
+ *
+ * `collapsible` turns the label into a disclosure button: a list of links with
+ * sections that fold, which is what a long docs or catalog rail wants. That is
+ * a different thing from `Tree`, whose rows are `treeitem`s walked with the
+ * arrow keys: right for a file or layer hierarchy, wrong for site navigation,
+ * where each row is a link a reader tabs to.
+ *
+ *   <SideNavGroup label="Forms" collapsible defaultOpen={false}>…</SideNavGroup>
+ */
 export function SideNavGroup({
 	label,
+	collapsible = false,
+	defaultOpen = true,
+	open,
+	onOpenChange,
 	className,
 	children,
 	...props
 }: SideNavGroupProps) {
+	if (collapsible && label) {
+		return (
+			<Collapsible
+				open={open}
+				defaultOpen={defaultOpen}
+				onOpenChange={(next) => onOpenChange?.(next)}
+				// No gap on the group: the space under the label belongs to the panel
+				// (its first row's margin), so it closes with the panel instead of
+				// vanishing in one step when the panel unmounts.
+				render={<div className={cn("flex flex-col", className)} {...props} />}
+			>
+				<CollapsibleTrigger className="flex w-full items-center justify-between gap-2 rounded-[var(--nav-item-radius,var(--radius-sm))] mt-1.5 px-3 py-1.5 text-start text-caption text-muted-foreground motion-interactive hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+					<span className="min-w-0 truncate">{label}</span>
+					<CollapsibleIndicator direction="end" className="shrink-0" />
+				</CollapsibleTrigger>
+				<CollapsiblePanel className="flex flex-col gap-0.5 [&>*:first-child]:mt-0.5">{children}</CollapsiblePanel>
+			</Collapsible>
+		)
+	}
 	return (
 		<div className={cn("flex flex-col gap-0.5", className)} {...props}>
 			{label ? (

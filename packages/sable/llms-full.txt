@@ -26371,7 +26371,7 @@ Use Sidebar for persistent desktop navigation or application chrome outside the 
 | SidebarHeader | div props | The top of the rail, at least 64px tall (the chrome bar's height inside a compact Workspace, so it lines up with the WorkspaceBar beside it). It holds SidebarBrand and may take a second row under it, such as a search field or a notifications button: give that row basis-full and the header grows to hold it instead of clipping. |
 | SidebarBrand | { mark: ReactNode; label: ReactNode; render?: useRender.RenderProp } + div props | The brand row, inside SidebarHeader, on the same grid as SidebarItem: mark in the icons' 24px slot, label on the labels' column, so a logo lines up with the nav below it without copying the rail's inset numbers. Collapsed, it shows the mark alone (named by a string label). render={<Link to="/" />} makes it the home link. |
 | SidebarItem | { label: ReactNode; icon?: ReactNode; active?: boolean; badge?: ReactNode; render?: useRender.RenderProp } + button props | A single nav row, 44px on a page and 32px inside a compact scope such as a Workspace (the rail reads the density; nothing to set). label is the row text (inline when expanded, in a hover tooltip when collapsed); icon is the leading icon node (the consumer swaps fill weight for the active state); active marks the current route (accent fill + aria-current="page"); badge is a trailing node (e.g. a count) pushed to the row end and hidden when collapsed; render composes another element, e.g. render={<Link to="/x" />}. |
-| SidebarGroup | { label?: ReactNode } + div props | A labelled run of SidebarItems inside SidebarNav ("Workspace", "Favorites"). The label starts on the items' icon column; collapsed, a hairline stands in for it and the label stays as the group's accessible name. |
+| SidebarGroup | { label?: ReactNode; collapsible?: boolean; defaultOpen?: boolean; open?: boolean; onOpenChange?: (open: boolean) => void } + div props | A labelled run of SidebarItems inside SidebarNav ("Workspace", "Favorites"). The label starts on the items' icon column; collapsed, a hairline stands in for it and the label stays as the group's accessible name. collapsible makes the label a disclosure button that folds the items away (defaultOpen, or open with onOpenChange); a rail collapsed to icons shows every group's items. |
 | SidebarAccount | { avatar: ReactNode; label: ReactNode; detail?: ReactNode; indicator?: ReactNode \| false; render?: useRender.RenderProp } + button props | The account row at the foot of the rail, inside SidebarFooter: the avatar in the icon slot (Avatar xs on a page rail, 2xs in a compact one), the label on the label column, one muted detail line, and an up-down chevron. Make it the trigger of the account Menu (render it through MenuTrigger render) and put Settings, appearance and sign-out there; it holds its fill while the menu is open. Collapsed, the avatar alone, with the label in a tooltip. |
 
 ## Props
@@ -26467,6 +26467,7 @@ Use SideNav for vertical navigation inside a settings page, documentation area, 
 - Do: Use aria-label on SideNav when a page contains more than one nav landmark.
 - Do: Group related items with SideNavGroup when the rail has more than one conceptual area.
 - Do: Use size='lg' and activeVariant='sidebar' when the nav is part of persistent app chrome.
+- Do: For a rail too long to scan (a docs or component catalog), give each SideNavGroup `collapsible` and keep the group holding the current page open. It stays a list of links with sections that fold; reach for Tree only for a real hierarchy such as files or layers, whose rows are treeitems walked with the arrow keys.
 - Do: Rows are rounded-sm, which nests in the usual rounded-lg p-2 frame. In any other rounded, padded frame give each item rounded-concentric-<outer>/<inset> — a same-radius row inset into a frame reads as a second system.
 - Don't: Use SideNav for bottom mobile navigation; use BottomNav in AppShell's bottomNav slot. → use **BottomNav**
 - Don't: Mix content and sidebar active variants in the same rail unless individual items intentionally override the group.
@@ -26485,7 +26486,7 @@ Use SideNav for vertical navigation inside a settings page, documentation area, 
 | Name | Type | Description |
 | --- | --- | --- |
 | SideNavItem | { label: ReactNode; icon?: ReactNode; active?: boolean; badge?: ReactNode; size?: "md" \| "lg"; activeVariant?: "content" \| "sidebar"; render?: useRender.RenderProp } + button props | A single row. label is the row text; icon is an optional leading icon; active marks the current sub-section (active fill + aria-current="page"); badge is a trailing node (e.g. a count) pushed to the row end; size and activeVariant override the enclosing SideNav per item; render composes another element, e.g. render={<Link to="/x" />}. |
-| SideNavGroup | { label?: ReactNode } + div props | A labelled section within a SideNav - groups settings into areas. label renders an optional sentence-case caption heading above the group's items. |
+| SideNavGroup | { label?: ReactNode; collapsible?: boolean; defaultOpen?: boolean; open?: boolean; onOpenChange?: (open: boolean) => void } + div props | A labelled section within a SideNav - groups settings into areas. label renders an optional sentence-case caption heading above the group's items. collapsible makes that label a disclosure button that folds the items away (defaultOpen, or open with onOpenChange to control it), for a rail too long to scan. |
 
 ## Props
 
@@ -26536,6 +26537,15 @@ import { SideNav, SideNavGroup, SideNavItem } from "@sableui/react"
 // <Link> = your router's link (react-router, next/link, @tanstack/router, …)
 
 <SideNav><SideNavGroup label="Account"><SideNavItem label="Profile" active render={<Link to="/settings/profile" />} /><SideNavItem label="Security" render={<Link to="/settings/security" />} /></SideNavGroup><SideNavGroup label="Workspace"><SideNavItem label="Members" render={<Link to="/settings/members" />} /></SideNavGroup></SideNav>
+```
+
+### Collapsible groups (a long docs rail)
+
+```tsx
+import { SideNav, SideNavGroup, SideNavItem } from "@sableui/react"
+// <Link> = your router's link (react-router, next/link, @tanstack/router, …)
+
+<SideNav><SideNavGroup label="Forms" collapsible><SideNavItem label="Input" active render={<Link to="/input" />} /><SideNavItem label="Select" render={<Link to="/select" />} /></SideNavGroup><SideNavGroup label="Overlays" collapsible defaultOpen={false}><SideNavItem label="Dialog" render={<Link to="/dialog" />} /><SideNavItem label="Sheet" render={<Link to="/sheet" />} /></SideNavGroup></SideNav>
 ```
 
 ### Chrome-weight rail (size=lg)

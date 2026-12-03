@@ -15,6 +15,7 @@ Use SideNav for vertical navigation inside a settings page, documentation area, 
 - Do: Use aria-label on SideNav when a page contains more than one nav landmark.
 - Do: Group related items with SideNavGroup when the rail has more than one conceptual area.
 - Do: Use size='lg' and activeVariant='sidebar' when the nav is part of persistent app chrome.
+- Do: For a rail too long to scan (a docs or component catalog), give each SideNavGroup `collapsible` and keep the group holding the current page open. It stays a list of links with sections that fold; reach for Tree only for a real hierarchy such as files or layers, whose rows are treeitems walked with the arrow keys.
 - Do: Rows are rounded-sm, which nests in the usual rounded-lg p-2 frame. In any other rounded, padded frame give each item rounded-concentric-<outer>/<inset> — a same-radius row inset into a frame reads as a second system.
 - Don't: Use SideNav for bottom mobile navigation; use BottomNav in AppShell's bottomNav slot. → use **BottomNav**
 - Don't: Mix content and sidebar active variants in the same rail unless individual items intentionally override the group.
@@ -33,7 +34,7 @@ Use SideNav for vertical navigation inside a settings page, documentation area, 
 | Name | Type | Description |
 | --- | --- | --- |
 | SideNavItem | { label: ReactNode; icon?: ReactNode; active?: boolean; badge?: ReactNode; size?: "md" \| "lg"; activeVariant?: "content" \| "sidebar"; render?: useRender.RenderProp } + button props | A single row. label is the row text; icon is an optional leading icon; active marks the current sub-section (active fill + aria-current="page"); badge is a trailing node (e.g. a count) pushed to the row end; size and activeVariant override the enclosing SideNav per item; render composes another element, e.g. render={<Link to="/x" />}. |
-| SideNavGroup | { label?: ReactNode } + div props | A labelled section within a SideNav - groups settings into areas. label renders an optional sentence-case caption heading above the group's items. |
+| SideNavGroup | { label?: ReactNode; collapsible?: boolean; defaultOpen?: boolean; open?: boolean; onOpenChange?: (open: boolean) => void } + div props | A labelled section within a SideNav - groups settings into areas. label renders an optional sentence-case caption heading above the group's items. collapsible makes that label a disclosure button that folds the items away (defaultOpen, or open with onOpenChange to control it), for a rail too long to scan. |
 
 ## Props
 
@@ -84,6 +85,15 @@ import { SideNav, SideNavGroup, SideNavItem } from "@sableui/react"
 // <Link> = your router's link (react-router, next/link, @tanstack/router, …)
 
 <SideNav><SideNavGroup label="Account"><SideNavItem label="Profile" active render={<Link to="/settings/profile" />} /><SideNavItem label="Security" render={<Link to="/settings/security" />} /></SideNavGroup><SideNavGroup label="Workspace"><SideNavItem label="Members" render={<Link to="/settings/members" />} /></SideNavGroup></SideNav>
+```
+
+### Collapsible groups (a long docs rail)
+
+```tsx
+import { SideNav, SideNavGroup, SideNavItem } from "@sableui/react"
+// <Link> = your router's link (react-router, next/link, @tanstack/router, …)
+
+<SideNav><SideNavGroup label="Forms" collapsible><SideNavItem label="Input" active render={<Link to="/input" />} /><SideNavItem label="Select" render={<Link to="/select" />} /></SideNavGroup><SideNavGroup label="Overlays" collapsible defaultOpen={false}><SideNavItem label="Dialog" render={<Link to="/dialog" />} /><SideNavItem label="Sheet" render={<Link to="/sheet" />} /></SideNavGroup></SideNav>
 ```
 
 ### Chrome-weight rail (size=lg)

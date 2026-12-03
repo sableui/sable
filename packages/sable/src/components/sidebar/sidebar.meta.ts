@@ -142,9 +142,9 @@ export const sidebarMeta: ComponentMeta = {
 		},
 		{
 			name: "SidebarGroup",
-			type: "{ label?: ReactNode } + div props",
+			type: "{ label?: ReactNode; collapsible?: boolean; defaultOpen?: boolean; open?: boolean; onOpenChange?: (open: boolean) => void } + div props",
 			description:
-				"A labelled run of SidebarItems inside SidebarNav (\"Workspace\", \"Favorites\"). The label starts on the items' icon column; collapsed, a hairline stands in for it and the label stays as the group's accessible name.",
+				"A labelled run of SidebarItems inside SidebarNav (\"Workspace\", \"Favorites\"). The label starts on the items' icon column; collapsed, a hairline stands in for it and the label stays as the group's accessible name. collapsible makes the label a disclosure button that folds the items away (defaultOpen, or open with onOpenChange); a rail collapsed to icons shows every group's items.",
 		},
 		{
 			name: "SidebarAccount",

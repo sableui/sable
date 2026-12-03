@@ -36,6 +36,11 @@ export const sideNavMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description:
+					"For a rail too long to scan (a docs or component catalog), give each SideNavGroup `collapsible` and keep the group holding the current page open. It stays a list of links with sections that fold; reach for Tree only for a real hierarchy such as files or layers, whose rows are treeitems walked with the arrow keys.",
+			},
+			{
+				guidance: "do",
+				description:
 					"Rows are rounded-sm, which nests in the usual rounded-lg p-2 frame. In any other rounded, padded frame give each item rounded-concentric-<outer>/<inset> — a same-radius row inset into a frame reads as a second system.",
 			},
 			{
@@ -113,9 +118,9 @@ export const sideNavMeta: ComponentMeta = {
 		},
 		{
 			name: "SideNavGroup",
-			type: "{ label?: ReactNode } + div props",
+			type: "{ label?: ReactNode; collapsible?: boolean; defaultOpen?: boolean; open?: boolean; onOpenChange?: (open: boolean) => void } + div props",
 			description:
-				"A labelled section within a SideNav - groups settings into areas. label renders an optional sentence-case caption heading above the group's items.",
+				"A labelled section within a SideNav - groups settings into areas. label renders an optional sentence-case caption heading above the group's items. collapsible makes that label a disclosure button that folds the items away (defaultOpen, or open with onOpenChange to control it), for a rail too long to scan.",
 		},
 	],
 	motion: [
@@ -170,6 +175,10 @@ export const sideNavMeta: ComponentMeta = {
 		{
 			label: "Grouped",
 			code: '<SideNav><SideNavGroup label="Account"><SideNavItem label="Profile" active render={<Link to="/settings/profile" />} /><SideNavItem label="Security" render={<Link to="/settings/security" />} /></SideNavGroup><SideNavGroup label="Workspace"><SideNavItem label="Members" render={<Link to="/settings/members" />} /></SideNavGroup></SideNav>',
+		},
+		{
+			label: "Collapsible groups (a long docs rail)",
+			code: '<SideNav><SideNavGroup label="Forms" collapsible><SideNavItem label="Input" active render={<Link to="/input" />} /><SideNavItem label="Select" render={<Link to="/select" />} /></SideNavGroup><SideNavGroup label="Overlays" collapsible defaultOpen={false}><SideNavItem label="Dialog" render={<Link to="/dialog" />} /><SideNavItem label="Sheet" render={<Link to="/sheet" />} /></SideNavGroup></SideNav>',
 		},
 		{
 			label: "Chrome-weight rail (size=lg)",
