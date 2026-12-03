@@ -1,6 +1,6 @@
 # What's new
 
-## Unreleased
+## 0.30.0
 
 - **SideNavGroup and SidebarGroup: `collapsible`.** A rail too long to scan
   (a docs or component catalog) folds by section: the group's label becomes a
