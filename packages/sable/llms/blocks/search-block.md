@@ -51,11 +51,14 @@ const index = [
 // How many rows the list has room for. Loading and empty states fill the same space.
 const rows = 4
 
-const initials = (name: string) =>
-	name
-		.split(" ")
-		.map((part) => part[0])
-		.join("")
+// First and last word, by whole character: an emoji or a CJK name is not cut
+// in half, a suffix (Jr, III) is not a name, and four words are not four letters.
+const SUFFIX = /^(jr|sr|ii|iii|iv|phd|md)\.?$/i
+const initials = (name: string) => {
+	const words = name.split(/\s+/).filter((word) => word && !SUFFIX.test(word))
+	const picked = words.length > 2 ? [words[0], words[words.length - 1]] : words
+	return picked.map((word) => Array.from(word)[0]).join("")
+}
 
 export interface SearchBlockProps {
 	className?: string
@@ -89,7 +92,7 @@ export function SearchBlock({ className, framed = true, onOpen }: SearchBlockPro
 		<Card variant={framed ? "default" : "flat"} className={cn("w-full max-w-xs", className)}>
 			<CardHeader className="gap-3">
 				<SearchInput value={query} onValueChange={setQuery} placeholder="Search the workspace" aria-label="Search the workspace" />
-				<div className="flex gap-1">
+				<div className="flex flex-wrap gap-1">
 					{kinds.map((item) => (
 						<Pill key={item.id} selected={item.id === kind} onClick={() => setKind(item.id)}>
 							{item.label}
@@ -117,7 +120,7 @@ export function SearchBlock({ className, framed = true, onOpen }: SearchBlockPro
 			    rows shares one grid cell with whatever is showing, so a full list
 			    ends exactly on the card's edge at any density or type scale. A
 			    fixed min-height left a strip under the last row, or let it spill. */}
-			<div className="grid *:col-start-1 *:row-start-1">
+			<div className="grid grid-cols-[minmax(0,1fr)] *:col-start-1 *:row-start-1">
 				<CardList divided={false} aria-hidden className={cn(!searching && "invisible")}>
 					{Array.from({ length: rows }, (_, row) => (
 						<Entity
@@ -144,7 +147,12 @@ export function SearchBlock({ className, framed = true, onOpen }: SearchBlockPro
 										<IconTile icon={item.kind === "doc" ? "file" : "paperclip"} size="sm" appearance="muted" />
 									)
 								}
-								title={<span data-title>{item.title}</span>}
+								title={
+									// The full title on hover: Entity only adds it for a plain string.
+									<span data-title title={item.title}>
+										{item.title}
+									</span>
+								}
 								subtitle={item.detail}
 							/>
 						))}

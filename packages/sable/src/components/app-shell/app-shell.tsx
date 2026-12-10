@@ -110,7 +110,7 @@ export function AppShell({
 				// `overflow-x-clip` (not `-hidden`) contains horizontal bleed WITHOUT
 				// establishing a scroll container — `-hidden` forces `overflow-y: auto`,
 				// which breaks `position: sticky` on a descendant Sidebar.
-				"flex min-h-screen flex-col overflow-x-clip bg-background text-foreground",
+				"flex min-h-svh flex-col overflow-x-clip bg-background text-foreground",
 				// Inset, from lg: the shell IS the viewport and never scrolls — main
 				// does. The ground is the rail's surface, so the rail and the gap
 				// around the panel read as one plane. A page-surface rail (Sidebar

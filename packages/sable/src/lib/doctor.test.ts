@@ -62,6 +62,28 @@ describe('doctor first-use consumer wiring', () => {
     expect(report.checks.find((check: { name: string }) => check.name === 'icons').status).toBe('pass')
     expect(report.failed).toBe(0)
   })
+  // The viewport tag: read by a phone before any CSS, and silent when wrong.
+  const viewportOf = (source: string, html?: string) =>
+    inspect(imports, source, html ? { 'index.html': html } : {}).checks.find((check: { name: string }) => check.name === 'viewport')
+  const nav = 'import { BottomNav, IconProvider } from "@sableui/react"\nexport const App = () => <IconProvider><BottomNav /></IconProvider>'
+  it('warns when the app pads for safe areas and the viewport does not cover them', () => {
+    const viewport = viewportOf(nav, '<meta name="viewport" content="width=device-width, initial-scale=1" />')
+    expect(viewport.status).toBe('warn')
+    expect(viewport.fix).toContain('viewport-fit=cover')
+  })
+  it('passes a viewport that covers the safe areas, as a tag or a Next.js export', () => {
+    expect(viewportOf(nav, '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />').status).toBe('pass')
+    expect(viewportOf(`${nav}
+export const viewport = { width: "device-width", viewportFit: "cover" }`).status).toBe('pass')
+  })
+  it('warns about a viewport that locks zoom, whatever else the app does', () => {
+    const viewport = viewportOf('<SableThemeProvider defaultPreference="light" />', '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />')
+    expect(viewport.status).toBe('warn')
+    expect(viewport.detail).toContain('locks zoom')
+  })
+  it('says nothing about the viewport of an app with no safe-area padding', () => {
+    expect(viewportOf('<SableThemeProvider defaultPreference="light" />', '<meta name="viewport" content="width=device-width, initial-scale=1" />')).toBeUndefined()
+  })
   it('accepts a bundled alternate stylesheet', () => {
     expect(inspect(`${imports}\n@import '@sableui/react/theme/prism.css';`).failed).toBe(0)
   })

@@ -83,7 +83,11 @@ export function AgentRunBlock({ className, framed = true, onSend }: AgentRunBloc
 					messageId="answer"
 					avatar={<AgentAvatar size="sm" state={phase === "writing" ? "speaking" : working ? "thinking" : "idle"} />}
 				>
-					<div className="flex flex-col gap-2">
+					{/* The full message column, whatever is in it: the ToolCall is a size
+					    container with no width of its own, so beside a one-word answer it
+					    would otherwise shrink to that word. A long tool title truncates
+					    and a long URL in the answer breaks, rather than widening the card. */}
+					<div className="flex w-full min-w-0 flex-col gap-2">
 						{called ? (
 							<ToolCall
 								name={run.tool.name}
@@ -100,7 +104,7 @@ export function AgentRunBlock({ className, framed = true, onSend }: AgentRunBloc
 							</InlineStatus>
 						) : null}
 						{shown > 0 ? (
-							<StreamingText className="text-body-md" text={words.slice(0, shown).join(" ")} streaming={phase === "writing"} />
+							<StreamingText className="text-body-md wrap-anywhere" text={words.slice(0, shown).join(" ")} streaming={phase === "writing"} />
 						) : null}
 						{!working && halted ? <InlineStatus aria-hidden>Stopped.</InlineStatus> : null}
 					</div>

@@ -16,7 +16,16 @@ roles and supported control behavior rather than recoloring every primitive
 independently. Load fonts through the consuming project's font setup.
 `fonts.display` sets every `text-display-*` tier and `text-heading-1` to `-4`,
 so it reaches PageHeader and SectionHeader titles too, not only a hero.
-Leave it unset to keep headings in `fonts.sans`. Page widths
+Leave it unset to keep headings in `fonts.sans`. Choose the faces by these
+rules (`sable docs typography`): one family can carry the whole product, and
+that is the default. `fonts.sans` sets everything people read, so pick a text
+face with a generous x-height that stays clear at 12 to 15px, not a face drawn
+for headlines. Add `fonts.display` only when it contrasts clearly with the sans
+(a serif over a sans, a wide grotesque over a neutral one); a near-twin looks
+like a mismatch. Where a family ships Text and Display cuts or an optical-size
+axis, put the Text cut in `fonts.sans` and the Display cut in `fonts.display`.
+Load only the weights the tiers use: 400 and 600, plus 700 to 800 if display
+tiers appear. Page widths
 are optional: set `page-inset` and the `region-*` caps (`form`, `feed`, `content`,
 `wide`, `full`) in `tokens.shared` only when the direction calls for a different
 page proportion, and keep each cap's role.
@@ -45,6 +54,33 @@ Preview using real Sable components or import the JSON in Canvas. Inspect both
 light and dark modes and test long text, focus, disabled controls, floating
 surfaces, and errors. Token validation checks the contract and safe CSS structure;
 rendered review establishes contrast, coherence, and suitability.
+
+A reference can depart from a foundation rule: a pure black page, grey
+neutrals under a bright brand colour, a display face used for body copy. Follow
+the reference, since matching it is the task, and list each departure in the
+preset's `direction` with what the foundation would do instead, so the user can
+choose (`sable docs craft-review`).
+
+Colour values follow `sable docs color`. Three of its rules are decided here, in
+the preset, and no check catches them:
+
+- **Neutrals lean toward the brand hue.** Give `background`, `card`, `muted`,
+  `border` and `foreground` a little of the primary's hue rather than pure grey:
+  warm with a warm brand, cool with a cool one. In OKLCH that is a chroma of
+  roughly 0.003 to 0.02 at the brand's hue. An ink-black or white primary has no
+  hue to lean to; take the hue from the direction's one colour instead. The
+  generated `neutral` family is mixed from `background` and `foreground`, so it
+  follows.
+- **Dark mode is authored.** The dark `background` is a dark grey, never
+  `#000`: the bundled themes sit between 14% and 22% lightness. `card` is
+  lighter than `background` and `popover` lighter than `card`. Keep a brand or
+  status colour's hue and chroma and move its lightness; do not desaturate it to
+  calm it. The label check below and the `-mark` tokens hold legibility.
+- **Shadows take the ink.** The template's light shadow ladder is cast in
+  `var(--shadow-tint)`, derived from `foreground`, so tinted ink gives tinted
+  shadows with nothing to set. Keep that reference when you retune the ladder. Set `theme-shadow-color` in `tokens.shared` only when the shadow should be
+  a different colour from the ink. A preset that writes its own
+  `theme-shadow-*` ladder chooses its colours there.
 
 `--check` also measures the label on every filled role against its `-foreground`,
 in both modes: the brand fills `primary`, `sidebar-primary` and `highlight`, and the

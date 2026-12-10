@@ -29,10 +29,10 @@ export function FaqBlock({ className }: FaqBlockProps) {
 		<Region as="section" aria-labelledby={titleId} max="content" className={cn("w-full py-16", className)}>
 			<div className="grid gap-10 md:grid-cols-[1fr_2fr]">
 				<Stack gap={2}>
-					<h2 id={titleId} className="text-balance text-heading-2">
+					<h2 id={titleId} className="text-balance text-heading-2 wrap-anywhere">
 						{intro.title}
 					</h2>
-					<p className="text-body-md text-muted-foreground">
+					<p className="text-body-md text-muted-foreground wrap-anywhere">
 						{intro.lede}{" "}
 						<a href={intro.contact.href} className="text-foreground underline underline-offset-4 motion-interactive hover:text-muted-foreground">
 							{intro.contact.label}

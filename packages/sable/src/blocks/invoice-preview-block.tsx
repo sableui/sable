@@ -23,6 +23,7 @@ const invoice = {
 }
 
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" })
+const percent = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 })
 
 type SendState = "draft" | "sending" | "sent"
 
@@ -66,15 +67,17 @@ export function InvoicePreviewBlock({ className, framed = true, onSend }: Invoic
 					<NumberTicker value={amount} format={{ style: "currency", currency: "USD" }} className="text-mono-xl" />
 				</div>
 				<dl className="flex flex-col gap-2 text-body-sm">
-					{invoice.lines.map((line) => (
-						<div key={line.label} className="flex justify-between gap-3">
-							<dt>{line.label}</dt>
-							<dd className="text-mono-md">{money.format(line.amount)}</dd>
+					{invoice.lines.map((line, index) => (
+						// Two lines can share a label ("Credit"), so the position is part of
+						// the key. A long label wraps; the amount never gives up its width.
+						<div key={`${index}-${line.label}`} className="flex justify-between gap-3">
+							<dt className="min-w-0 wrap-anywhere">{line.label}</dt>
+							<dd className="shrink-0 text-mono-md">{money.format(line.amount)}</dd>
 						</div>
 					))}
 				</dl>
 				<Field
-					label="10% discount"
+					label={`${percent.format(invoice.discount)} discount`}
 					orientation="horizontal"
 					disabled={state === "sending"}
 					trailing={discounted ? <span className="text-mono-md text-muted-foreground">−{money.format(deduction)}</span> : undefined}

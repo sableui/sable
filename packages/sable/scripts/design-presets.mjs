@@ -61,6 +61,8 @@ try {
 			function resolveValue(value, chain = []) {
 				return value.replace(/var\(--([\w-]+)\)/g, (_, name) => {
 					if (name === "motion-scale") return "var(--motion-scale)"
+					// Derived in styles.css from the preset's own ink, so it stays a reference.
+					if (name === "shadow-tint") return "var(--shadow-tint)"
 					if (chain.includes(name) || !values[name]) throw new Error(`Cannot resolve template variable --${name}.`)
 					return resolveValue(values[name], [...chain, name])
 				})

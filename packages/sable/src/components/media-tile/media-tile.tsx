@@ -247,7 +247,7 @@ export function MediaTile({
 					<div
 						data-slot="media-tile-badge"
 						// Above the overlay to be seen; click-through so the cover still opens the tile.
-						className="pointer-events-none absolute start-(--media-tile-inset) top-(--media-tile-inset) z-10 flex"
+						className="pointer-events-none absolute start-(--media-tile-inset) end-(--media-tile-inset) top-(--media-tile-inset) z-10 flex"
 					>
 						{badge}
 					</div>

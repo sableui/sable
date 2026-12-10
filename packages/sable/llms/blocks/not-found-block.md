@@ -39,8 +39,8 @@ export function NotFoundBlock({ className }: NotFoundBlockProps) {
 		<Region as="section" max="form" className={cn("w-full py-16 sm:py-24", className)}>
 			<Stack gap={4} align="center" className="text-center">
 				<p className="text-mono-md text-muted-foreground">{notFound.code}</p>
-				<h1 className="text-balance text-heading-1">{notFound.title}</h1>
-				<p className="text-pretty text-body-md text-muted-foreground">{notFound.body}</p>
+				<h1 className="text-balance text-heading-1 wrap-anywhere">{notFound.title}</h1>
+				<p className="text-pretty text-body-md text-muted-foreground wrap-anywhere">{notFound.body}</p>
 				<Row gap={2} justify="center" wrap className="pt-2">
 					<Button iconStart={<Icon name="home" />} render={<a href={notFound.home.href} />}>
 						{notFound.home.label}

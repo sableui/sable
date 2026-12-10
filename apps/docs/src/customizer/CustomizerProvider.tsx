@@ -11,6 +11,7 @@ import {
 	useRef,
 	useState,
 } from "react"
+import { WIDE } from "../lib/use-media-query"
 import { useTheme } from "../theme"
 import { LOOK_STYLE_ID, writeLook } from "./apply"
 import { resolveTheme } from "./color"
@@ -161,7 +162,7 @@ const CHROME_RESET = `
 [data-canvas-chrome] {
 	--spacing: 0.25rem; --baseline-step: 0.25rem; --leading-scale: 1;
 	--theme-radius-xs: 4px; --theme-radius-sm: 8px; --theme-radius-md: 12px; --theme-radius-lg: 16px; --theme-radius-xl: 20px;
-	--font-sans: "Figtree", system-ui, sans-serif; --font-mono: "DM Mono", ui-monospace, monospace; --font-display: var(--font-sans);
+	--font-sans: "Figtree", "Figtree Fallback", system-ui, sans-serif; --font-mono: "DM Mono", "DM Mono Fallback", ui-monospace, monospace; --font-display: var(--font-sans);
 	--type-title-sm-size: 0.875rem; --type-title-lg-size: 1rem; --type-body-sm-size: 0.8125rem; --type-body-md-size: 0.9375rem;
 	--type-label-lg-size: 0.875rem; --type-label-md-size: 0.75rem; --type-label-sm-size: 0.6875rem; --type-caption-size: 0.75rem; --type-mono-caption-size: 0.75rem;
 	--type-title-weight: 600; --type-label-lg-weight: 600; --type-label-md-weight: 600;
@@ -344,7 +345,16 @@ export function CustomizerProvider({ children }: { children: ReactNode }) {
 	const [initial] = useState(readInitialLook)
 	const [look, setLookState] = useState<Look>(initial.look)
 	const [base, setBase] = useState<ThemeBase>(EMPTY_BASE)
-	const [open, setOpen] = useState(false)
+	// The canvas opens the panel on arrival (CanvasSkeleton, CustomizeCanvasPage).
+	// On a direct load that is known from the URL, so the first render starts
+	// open there: opened after mount, the page painted at full width and then
+	// slid aside as the panel's room eased in.
+	const [open, setOpen] = useState(
+		() =>
+			typeof window !== "undefined" &&
+			window.location.pathname.replace(/^\/+|\/+$/g, "") === "customize" &&
+			window.matchMedia(WIDE).matches,
+	)
 	const [pendingPreset, setPendingPreset] = useState<string | null>(null)
 	const [previous, setPrevious] = useState<PreviousLook | null>(initial.previous)
 

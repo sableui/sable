@@ -40,6 +40,8 @@ const post = {
 	comments: 24,
 }
 
+const count = new Intl.NumberFormat("en-US")
+
 export interface PostBlockProps {
 	className?: string
 	/** false drops the card's surface and border — for a feed column that already frames it. */
@@ -64,7 +66,9 @@ export function PostBlock({ className, framed = true, onLikeChange, onComment, o
 					title={post.author.name}
 					subtitle={
 						<>
-							{post.author.handle} · <RelativeTime date={post.postedAt} />
+							{/* No handle, no separator: the time stands alone. */}
+							{post.author.handle ? `${post.author.handle} · ` : null}
+							<RelativeTime date={post.postedAt} />
 						</>
 					}
 					action={
@@ -93,7 +97,7 @@ export function PostBlock({ className, framed = true, onLikeChange, onComment, o
 				/>
 				{/* Three lines of the post, whatever the type scale; the rest on request. */}
 				<ShowMore collapsedLines={3}>
-					<p className="text-body-md">{post.text}</p>
+					<p className="wrap-anywhere text-body-md">{post.text}</p>
 				</ShowMore>
 				<AspectBox ratio={4 / 3} className="rounded-md">
 					<MediaImage src={post.image} seed={post.id} />
@@ -104,9 +108,14 @@ export function PostBlock({ className, framed = true, onLikeChange, onComment, o
 					<LikeButton bleed="start" count={post.likes} onPressedChange={(liked) => onLikeChange?.(liked)} />
 					{/* The name is one string, "24 comments": a count and a hidden word
 					    in separate nodes ran together as "24comments". */}
-					<Button variant="ghost" size="sm" aria-label={`${post.comments} comments`} onClick={onComment}>
+					<Button
+						variant="ghost"
+						size="sm"
+						aria-label={post.comments === 1 ? "1 comment" : `${count.format(post.comments)} comments`}
+						onClick={onComment}
+					>
 						<Icon name="comment" />
-						{post.comments}
+						{count.format(post.comments)}
 					</Button>
 					<LikeButton
 							className="ms-auto"

@@ -38,7 +38,7 @@ export function AuthPage() {
 
 	return (
 		<main className="grid min-h-dvh bg-background lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-			<Region max="form" safeArea={["top", "bottom"]} className="flex flex-col">
+			<Region max="form" safeArea={["top", "bottom"]} className="flex min-w-0 flex-col">
 				{/* safeArea owns the region's own padding, so the breathing room sits one level in. */}
 				<Stack gap={0} className="flex-1 py-8 sm:py-10">
 					<a href="/" className="flex items-center gap-2.5 self-start rounded-sm motion-interactive motion-press">
@@ -126,8 +126,8 @@ export function AuthPage() {
 								<Badge tone="1" className="self-start">
 									Customer story
 								</Badge>
-								<p className="text-title-lg">
-									“We moved three teams over in a week, and nobody asked for the old tool back.”
+								<p className="sable-quote text-title-lg">
+									We moved three teams over in a week, and nobody asked for the old tool back.
 								</p>
 								<Entity
 									className="p-0"

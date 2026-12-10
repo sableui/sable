@@ -1,7 +1,7 @@
 import type { ComponentPropsWithRef, ReactNode } from "react"
 import { cn } from "../../lib/cn"
 import { isPaletteColor } from "../../lib/palette"
-import { trimLabel } from "../../lib/trim-label"
+import { LABEL_TRUNCATE, trimLabel } from "../../lib/trim-label"
 import { StatusDot } from "../status-dot"
 import { type BadgeAppearance, type BadgeTone, badgeVariants } from "./badge.variants"
 
@@ -50,11 +50,11 @@ export function Badge({
 	return (
 		<span
 			data-palette={isPaletteColor(tone) ? tone : undefined}
-			className={cn(badgeVariants({ appearance, tone, size }), "[&_svg]:shrink-0", className)}
+			className={cn(badgeVariants({ appearance, tone, size }), "max-w-full shrink-0 [&_svg]:shrink-0", className)}
 			{...props}
 		>
 			{dot ? <StatusDot tone={tone} pulse={pulse} size={size === "sm" ? "sm" : "md"} /> : icon}
-			{trimLabel(children)}
+			{trimLabel(children, LABEL_TRUNCATE)}
 		</span>
 	)
 }

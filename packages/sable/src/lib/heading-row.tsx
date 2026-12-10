@@ -67,7 +67,7 @@ export function HeadingRow({
 					<Title
 						id={titleId}
 						className={cn(
-							"min-w-0 text-balance break-words",
+							"min-w-0 text-balance wrap-anywhere",
 							titleClassName,
 							hasControls && band,
 						)}
@@ -77,7 +77,7 @@ export function HeadingRow({
 				) : null}
 			</div>
 			{actions ? (
-				<div className={cn("flex shrink-0 flex-wrap items-center gap-2", BLEED_FIRST_START, BLEED_LAST_END)}>
+				<div className={cn("flex min-w-0 max-w-full flex-wrap items-center gap-2", BLEED_FIRST_START, BLEED_LAST_END)}>
 					{actions}
 				</div>
 			) : null}

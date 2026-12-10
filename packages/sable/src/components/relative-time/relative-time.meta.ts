@@ -41,9 +41,9 @@ export const relativeTimeMeta: ComponentMeta = {
 	props: [
 		{
 			name: "date",
-			type: "Date | string | number",
+			type: "Date | string | number | null | undefined",
 			description:
-				"The instant to render. Accepts a Date, an ISO/parseable string, or an epoch number (ms). Coerced to a Date for date-fns. A value that does not parse renders as its own text, with no tooltip and no dateTime, instead of throwing.",
+				"The instant to render. Accepts a Date, an ISO/parseable string, or an epoch number (ms). Coerced to a Date for date-fns. A value that does not parse renders as its own text, with no tooltip and no dateTime, instead of throwing. null or undefined (a record with no timestamp) renders nothing.",
 		},
 		{
 			name: "now",

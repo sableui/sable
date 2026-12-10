@@ -19,7 +19,9 @@ const usage = [
 	{ id: "cache", label: "Cache", size: 3.1 },
 ]
 
-const gb = (size: number) => `${size.toFixed(1)} GB`
+const tenths = new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const whole = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 })
+const gb = (size: number) => `${tenths.format(size)} GB`
 
 export interface StorageBlockProps {
 	className?: string
@@ -67,23 +69,23 @@ export function StorageBlock({ className, framed = true, onClear }: StorageBlock
 					value={used}
 					max={plan.capacity}
 					tone={share >= 0.9 ? "destructive" : share >= 0.75 ? "warning" : "primary"}
-					getAriaValueText={(_, value) => `${gb(value ?? 0)} of ${plan.capacity} gigabytes used`}
+					getAriaValueText={(_, value) => `${gb(value ?? 0)} of ${whole.format(plan.capacity)} gigabytes used`}
 				>
 					<div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
 						<MeterLabel>Used</MeterLabel>
-						<MeterValue>{(_, value) => `${gb(value ?? 0)} of ${plan.capacity} GB`}</MeterValue>
+						<MeterValue>{(_, value) => `${gb(value ?? 0)} of ${whole.format(plan.capacity)} GB`}</MeterValue>
 					</div>
 					<MeterTrack />
 				</Meter>
 				<ul className="flex flex-col gap-2 text-body-sm">
 					{usage.map((item) => (
 						<li key={item.id} className="flex items-center justify-between gap-3">
-							<span className="text-muted-foreground">{item.label}</span>
+							<span className="min-w-0 wrap-anywhere text-muted-foreground">{item.label}</span>
 							{item.id === "cache" && clearing ? (
 								// Unknown until the clear finishes, so a placeholder the size of the value.
 								<Skeleton className="h-4 w-12" />
 							) : (
-								<span className="text-mono-md">{gb(item.id === "cache" && cleared ? 0 : item.size)}</span>
+								<span className="shrink-0 whitespace-nowrap text-mono-md">{gb(item.id === "cache" && cleared ? 0 : item.size)}</span>
 							)}
 						</li>
 					))}

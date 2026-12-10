@@ -7,9 +7,9 @@ export const poppyTheme: ThemeManifest = {
 	modes: ["light", "dark"],
 	defaultMode: "light",
 	fonts: {
-		sans: '"Albert Sans", ui-sans-serif, system-ui, sans-serif',
-		mono: '"Red Hat Mono", ui-monospace, monospace',
-		display: '"Unbounded", ui-sans-serif, system-ui, sans-serif',
+		sans: '"Albert Sans", "Albert Sans Fallback", ui-sans-serif, system-ui, sans-serif',
+		mono: '"Red Hat Mono", "Red Hat Mono Fallback", ui-monospace, monospace',
+		display: '"Unbounded", "Unbounded Fallback", ui-sans-serif, system-ui, sans-serif',
 	},
 }
 export default poppyTheme

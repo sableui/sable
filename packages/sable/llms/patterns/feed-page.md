@@ -80,6 +80,8 @@ const posts: Post[] = [
 	},
 ]
 
+const count = new Intl.NumberFormat("en-US")
+
 const suggestions = [
 	{ id: "u_01", name: "Mary Shelley", handle: "@mary", initials: "MS" },
 	{ id: "u_02", name: "Nina Simone", handle: "@nina", initials: "NS" },
@@ -109,7 +111,7 @@ const renderPost = (post: Post) => (
 				/>
 			</CardList>
 			<CardContent className="flex flex-col gap-4 pt-0">
-				<p className="text-body-md text-foreground">{post.body}</p>
+				<p dir="auto" className="wrap-anywhere text-body-md text-foreground">{post.body}</p>
 				{post.media ? (
 					<AspectBox ratio={16 / 9} className="overflow-hidden rounded-concentric-lg/6 bg-muted">
 						{/* MediaImage, not a bare img: an image that fails to load paints
@@ -126,11 +128,11 @@ const renderPost = (post: Post) => (
 				) : null}
 				{post.event ? (
 					<Stack gap={1.5}>
-						<Row gap={2} align="center" justify="between">
+						<Row gap={2} align="center" justify="between" wrap>
 							<div className="min-w-0">
 								<p className="text-title-md text-foreground">{post.event.title}</p>
 								<p className="text-body-sm text-muted-foreground">
-									{`${post.event.price} · ${post.event.capacity} seats`}
+									{`${post.event.price} · ${count.format(post.event.capacity)} ${post.event.capacity === 1 ? "seat" : "seats"}`}
 								</p>
 							</div>
 							<Button>{`Register for ${post.event.price}`}</Button>
@@ -142,8 +144,8 @@ const renderPost = (post: Post) => (
 							getAriaValueText={(_, value) => `${value} of ${post.event?.capacity} seats taken`}
 						>
 							<Row gap={2} align="center" justify="between" className="mb-2">
-								<MeterLabel>{`${post.event.registered} registered`}</MeterLabel>
-								<MeterValue>{(_, value) => `${(post.event?.capacity ?? 0) - value} left`}</MeterValue>
+								<MeterLabel>{`${count.format(post.event.registered)} registered`}</MeterLabel>
+								<MeterValue>{(_, value) => `${count.format(Math.max(0, (post.event?.capacity ?? 0) - value))} left`}</MeterValue>
 							</Row>
 							<MeterTrack />
 						</Meter>
@@ -152,13 +154,13 @@ const renderPost = (post: Post) => (
 				{/* bleed="start" pulls the first button out by exactly its own
 				    padding, so its icon lands on the text edge above it. */}
 				<Row gap={0.5}>
-					<Button variant="ghost" size="sm" bleed="start" aria-label={`Like, ${post.likes} likes`}>
+					<Button variant="ghost" size="sm" bleed="start" aria-label={`Like, ${count.format(post.likes)} ${post.likes === 1 ? "like" : "likes"}`}>
 						<Icon name="heart" />
-						{post.likes}
+						{count.format(post.likes)}
 					</Button>
-					<Button variant="ghost" size="sm" aria-label={`Comment, ${post.comments} comments`}>
+					<Button variant="ghost" size="sm" aria-label={`Comment, ${count.format(post.comments)} ${post.comments === 1 ? "comment" : "comments"}`}>
 						<Icon name="comment" />
-						{post.comments}
+						{count.format(post.comments)}
 					</Button>
 					<Button variant="ghost" size="sm" aria-label="Share">
 						<Icon name="share" />

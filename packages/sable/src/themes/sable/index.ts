@@ -10,8 +10,8 @@ export const sableTheme: ThemeManifest = {
 	modes: ["dark", "light"],
 	defaultMode: "dark",
 	fonts: {
-		sans: '"Figtree", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-		mono: '"DM Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace',
+		sans: '"Figtree", "Figtree Fallback", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+		mono: '"DM Mono", "DM Mono Fallback", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace',
 	},
 }
 

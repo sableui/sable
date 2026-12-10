@@ -51,8 +51,9 @@ export function OrderTrackingBlock({ className, framed = true }: OrderTrackingBl
 			</CardHeader>
 			<CardContent>
 				<Stepper orientation="vertical" indicator="dot" current={order.current} aria-label="Delivery status">
-					{steps.map((step) => (
-						<StepperItem key={step.title} title={step.title} description={step.detail} />
+					{steps.map((step, index) => (
+						// A carrier repeats a step ("Delivery attempted"), so the position is part of the key.
+						<StepperItem key={`${index}-${step.title}`} title={step.title} description={step.detail} />
 					))}
 				</Stepper>
 			</CardContent>

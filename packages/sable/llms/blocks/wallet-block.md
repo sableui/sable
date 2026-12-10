@@ -60,9 +60,10 @@ export function WalletBlock({ className, framed = true, onSend, onReceive }: Wal
 					</Button>
 				</div>
 				<div className="flex flex-col">
-					{activity.map((item) => (
+					{activity.map((item, index) => (
 						<Entity
-							key={item.title}
+							// Two rows can share a title (two refunds), so the position is the key.
+							key={index}
 							className="px-0"
 							leading={
 								<span

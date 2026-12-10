@@ -108,6 +108,23 @@ suspected gaps from verified library defects. Keep component/token findings
 separate from visual quality; report the eight review dimensions as `pass`,
 `revise` or `untested`, never a fabricated premium score. Retain what already works.
 
+Shape the report so it can be acted on without a second conversation:
+
+- **Number the findings, worst first**, each with its `file:line`. The user can
+  then answer "fix 1, 3 and 6".
+- **Give each repair as before, after and why**, with the exact value: "`gap-2`
+  → `gap-4`: the form's groups read as one block", not "increase the spacing".
+- **Decisions for you**: findings with more than one right answer (truncate or
+  wrap, paginate or virtualise, keep or drop an animation). One line each, with
+  a recommendation.
+- **What held up**: what you tested and found sound. It shows the audit was
+  real, and it tells the next person what not to touch.
+
+Two passes belong in every audit of a surface that renders real data:
+[testing-with-real-data.md](./testing-with-real-data.md) (the realistic worst
+case for every value) and [layout-stability.md](./layout-stability.md) (what
+moves while it loads and updates). Both report in the same shape.
+
 For authorized fixes, repair observed issues, run relevant checks and recapture
 affected states. Preserve before/after evidence and resolved/remaining findings.
 Use [reviewing-a-journey.md](./reviewing-a-journey.md) for connected flows and
@@ -204,6 +221,14 @@ reason" is what stops you adding motion somewhere it was ruled out.
 
 Anything you compose by hand owns its own slots. The question is not "should this
 animate" but "which of the four does this need, and what fills them".
+
+Then audit in the other direction. A slot can be over-filled, and nothing in the
+linter fires on motion that is present, valid and unwanted. Put what already
+moves through the table in [choosing-motion.md](./choosing-motion.md): motion on
+a keyboard action, on a surface met a hundred times a day, or on data being
+read is a finding, and the repair is a quieter level (`<MotionScope
+level="subtle">`) or removal, following "Look for motion to take away" in
+[reviewing-motion.md](./reviewing-motion.md). Report what you would keep, too.
 
 ## 3. Hand-rolled components that Sable now ships
 

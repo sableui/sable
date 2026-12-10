@@ -147,7 +147,9 @@ package files. Agents without skill discovery can read this file directly.
 
 Before UI code, run `sable manifest --json`, read `sable docs building-with-sable`,
 `sable docs designing-a-surface`, and `sable docs choosing-a-component`. Read relevant
-foundations through `sable docs typography|spacing|shape|surfaces|motion|scrolling|accessibility`.
+foundations through `sable docs typography|color|spacing|shape|surfaces|motion|scrolling|accessibility`.
+These are the defaults for every build: when the brief does not say otherwise,
+follow them without being asked.
 The installed catalog and guides are authoritative for API and token names.
 
 **Required for every build and polish:**
@@ -181,7 +183,9 @@ The installed catalog and guides are authoritative for API and token names.
    beyond the roles (tags, avatars, labels, legends) comes from the generated
    palette, which follows the theme: a family as a component's tone
    (`<Badge tone="teal">`) or the pairs `bg-blue-100 text-blue-800`; never hex or
-   a theme's own ramp (`sable token palette`). Retrieve
+   a theme's own ramp (`sable token palette`). How much colour a screen carries
+   and where it goes is `sable docs color`: mostly neutral, one brand colour on
+   what the view is for, red and green for status only. Retrieve
    `sable utility <name>` and `sable token <group>` rather than guessing names.
    Use paired typography, spacing steps, density/control ladders, relative surfaces,
    concentric geometry, scroll policies, and supported motion recipes.
@@ -314,15 +318,36 @@ the check turns up more than the fix. Say that you escalated, and why.
    project's own build and type checks.
 2. Review the rendered design: `sable docs reviewing-a-design`. Capture desktop and
    mobile in every promised colour mode, and judge brief fit, composition,
-   hierarchy, rhythm, and imagery.
+   hierarchy, rhythm, colour use, and imagery. Run `sable inspect <url>
+   --captures .sable/review` on each route (`--mode both` when the product
+   ships light and dark): it measures what lint cannot see (line length,
+   centred paragraphs, orphaned headings, hung quotes, shared baselines, faint
+   frames and dividers, colour share), reports suggestions, and saves the
+   captures a visual review needs: each width full page, greyscale, and the
+   focus ring. Fix every suggestion the brief did not ask for. Then the
+   captures are judged against `sable docs craft-review`, one written
+   observation per line under "Judged on the rendered screen", each naming
+   the capture it comes from. You built the page, so you will see what you
+   meant: when you can start a subagent, give it only the capture files and
+   that checklist, not your brief or your reasoning, and act on what it
+   reports. Without one, do the pass yourself and say so. No Sable command
+   scores taste; passing lint and the contract grade says nothing about how
+   the screen looks, and the delivery must not imply it does. Report which
+   captures were judged, by whom, and what was not looked at.
 3. Walk the journey: `sable docs reviewing-a-journey`. Operate the primary task and
    its recovery path with keyboard and touch through loading, empty, error, and
    success states.
-4. Review the motion: `sable docs reviewing-motion`. Observe playback and
-   interruption for anything that moves.
-5. Check reduced motion: with `prefers-reduced-motion` (or MotionProvider
+4. Break it with real data: `sable docs testing-with-real-data`. For every
+   value the surface renders, try the realistic worst case (the long and the
+   two-letter name, the missing field, a count of one, the empty and the huge
+   list) at its real container width.
+5. Watch it load: `sable docs layout-stability`. On a slow, cold load and
+   through its updates, nothing moves that the person did not move.
+6. Review the motion: `sable docs reviewing-motion`. Observe playback and
+   interruption for anything that moves, and name what should not move at all.
+7. Check reduced motion: with `prefers-reduced-motion` (or MotionProvider
    `"reduced"`), state still changes and nothing keeps moving.
-6. Write the reuse inventory: the Sable components, parts, utilities, and token
+8. Write the reuse inventory: the Sable components, parts, utilities, and token
    groups used, and every app-owned UI or CSS addition with the catalog search
    that justified it. Start from the app-owned surfaces and rebuilt parts
    `sable check` lists, which are notes, not failures: for each, write one line saying you used the
@@ -332,10 +357,13 @@ the check turns up more than the fix. Say that you escalated, and why.
    A part Sable lacks is recorded, not only described: `sable gap "<need>"
    --search "<query>" --missing "<smallest addition>" --stand-in <file>`. The
    record stays in `.sable/gaps.json` after this session ends.
-7. Record what you learned: `sable docs learning-from-builds`. Keep conditional
+9. Record what you learned: `sable docs learning-from-builds`. Keep conditional
    lessons with evidence; never fabricate human approval or preference records.
+   When the user corrected the design more than once this session, propose
+   those corrections as rules, each with its reason, and write the ones they
+   approve into the project's instructions.
 
-Steps 2–7 are what no tool can verify; `sable check` prints them after its
+Steps 2–9 are what no tool can verify; `sable check` prints them after its
 results, plus any step its notes call for. A passing check is a contract result, not design approval.
 
 ## Verify and deliver
@@ -364,6 +392,25 @@ its `own` primitives; ask whether Sable replaces another `library` or only cover
 new work. Record the answer in the project's instructions, outside the Sable
 block, so the next task doesn't ask again. `sable docs auditing-an-app` has the
 full guide.
+
+**Craft and the user's direction.** Sable's foundations are the default, not a
+veto. When the user gives explicit direction, an example or a reference that
+departs from a foundation rule (a centred paragraph, a coloured heading, a wide
+text column, their brand's black page), build what they asked for. Do not
+quietly correct it toward the rule, and do not drop the rule silently either:
+
+1. Build it their way.
+2. Record each departure so it is not raised again: `sable inspect --accept
+   <check> --reason "<whose direction, in a sentence>"`. For a rule with no
+   check, note it in the brief.
+3. When you deliver, after saying what you built, add one short list: "Built to
+   your direction. Places where Sable's foundations would do it differently, if
+   you want them". Each line says what was built, that it follows their
+   direction, and what the rule would do. At most five, only what a person
+   would notice. Offer; never apply without a yes.
+
+With no direction on a point, there is nothing to report: follow the rule.
+`sable docs craft-review` has the wording and the full list.
 
 Every build and polish ends with the finish checklist above. Notes on it:
 

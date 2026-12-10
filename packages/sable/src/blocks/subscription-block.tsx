@@ -49,7 +49,7 @@ export function SubscriptionBlock({ className, framed = true, onChangePlan, onUp
 				</CardAction>
 			</CardHeader>
 			<CardContent className="flex flex-col gap-5">
-				<div className="flex items-baseline gap-1.5">
+				<div className="flex flex-wrap items-baseline gap-x-1.5">
 					<span className="text-mono-xl">{plan.price}</span>
 					<span className="text-body-sm text-muted-foreground">per {plan.period}</span>
 				</div>

@@ -141,4 +141,18 @@ describe("Entity as a link", () => {
 		renderWithProviders(<Entity interactive selected render={<Link to="/people/ada" />} title="Ada" />)
 		expect(screen.getByRole("link", { name: "Ada" })).toHaveAttribute("aria-current", "page")
 	})
+
+	it("keeps a truncated string title and subtitle readable through title", () => {
+		const { container } = renderWithProviders(
+			<>
+				<Entity title="Christopher Alexander Montgomery III" subtitle="chris@example.com" />
+				<Entity title={<b>Ada</b>} subtitle="A wrapped description" subtitleWrap />
+			</>,
+		)
+		expect(container.querySelector('[title="Christopher Alexander Montgomery III"]')).toHaveClass("truncate")
+		expect(container.querySelector('[title="chris@example.com"]')).toHaveClass("truncate")
+		// An element title has no text to put there, and a wrapped subtitle is not cut.
+		expect(container.querySelectorAll("[title]")).toHaveLength(2)
+		expect(screen.getByText("A wrapped description")).toHaveClass("wrap-anywhere")
+	})
 })

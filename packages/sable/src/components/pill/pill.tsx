@@ -2,7 +2,7 @@ import type { VariantProps } from "class-variance-authority"
 import type { ComponentPropsWithRef, ReactNode } from "react"
 import { cn } from "../../lib/cn"
 import { isPaletteColor } from "../../lib/palette"
-import { trimLabel } from "../../lib/trim-label"
+import { LABEL_TRUNCATE, trimLabel } from "../../lib/trim-label"
 import { pillVariants } from "./pill.variants"
 
 export interface PillProps
@@ -39,11 +39,11 @@ export function Pill({ selected, appearance, size, tone, icon, className, childr
 			type={type ?? "button"}
 			aria-pressed={selected}
 			data-palette={isPaletteColor(tone) ? tone : undefined}
-			className={cn(pillVariants({ appearance, size, selected: selected ?? false, tone }), className)}
+			className={cn(pillVariants({ appearance, size, selected: selected ?? false, tone }), "max-w-full shrink-0", className)}
 			{...props}
 		>
 			{icon}
-			{trimLabel(children)}
+			{trimLabel(children, LABEL_TRUNCATE)}
 		</button>
 	)
 }

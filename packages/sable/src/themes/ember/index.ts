@@ -10,8 +10,8 @@ export const emberTheme: ThemeManifest = {
 	modes: ["dark","light"],
 	defaultMode: "dark",
 	fonts: {
-		sans: "\"Work Sans\", sans-serif",
-		mono: "\"DM Mono\", ui-monospace, monospace",
+		sans: "\"Work Sans\", \"Work Sans Fallback\", sans-serif",
+		mono: "\"DM Mono\", \"DM Mono Fallback\", ui-monospace, monospace",
 	},
 }
 

@@ -45,7 +45,7 @@ export function TeamMembersBlock({ className, framed = true, onInvite, onMemberA
 		<Card variant={framed ? "default" : "flat"} className={cn("w-full max-w-2xl", className)}>
 			<CardHeader>
 				<CardTitle render={<h2 />}>Members</CardTitle>
-				<CardDescription>{members.length} people in this workspace.</CardDescription>
+				<CardDescription>{members.length === 1 ? "1 person in this workspace." : `${members.length} people in this workspace.`}</CardDescription>
 				<CardAction>
 					<Button size="sm" iconStart={<Icon name="plus" />} onClick={onInvite}>
 						Invite

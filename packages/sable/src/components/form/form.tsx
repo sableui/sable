@@ -360,7 +360,7 @@ export function Field({
 	const descriptionNode = description ? (
 		<BaseField.Description
 			id={descId}
-			className="text-body-sm text-muted-foreground"
+			className="text-body-sm text-muted-foreground wrap-anywhere"
 		>
 			{description}
 		</BaseField.Description>

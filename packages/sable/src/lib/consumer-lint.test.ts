@@ -642,6 +642,27 @@ export const A = () => <Tabs><TabsList><TabsTrigger value="a">A</TabsTrigger></T
 		})
 	})
 
+	describe("viewport-height", () => {
+		it.each([
+			["h-screen", `<div className="flex h-screen flex-col" />`],
+			["min-h-screen", `<main className="min-h-screen" />`],
+			["an arbitrary 100vh", `<aside className="h-[calc(100vh-56px)]" />`],
+			["a small-breakpoint prefix", `<div className="md:h-screen" />`],
+		])("catches %s", (_, jsx) => {
+			const r = lint(`export const A = () => ${jsx}`)
+			expect(r.out).toContain("viewport-height")
+		})
+
+		it.each([
+			["h-dvh", `<div className="flex h-dvh flex-col" />`],
+			["min-h-svh", `<section className="min-h-svh" />`],
+			["a desktop-only height", `<aside className="hidden lg:block lg:h-screen lg:h-[calc(100vh-56px)]" />`],
+			["a width", `<div className="w-screen max-w-screen-lg" />`],
+		])("leaves %s alone", (_, jsx) => {
+			expect(lint(`export const A = () => ${jsx}`).out).not.toContain("viewport-height")
+		})
+	})
+
 	describe("form-required-error", () => {
 		it("catches a required Field with an error inside a Form that validates for you", () => {
 			const r = lint(`export const A = ({ e }) => <Form onSubmit={save}><Field label="Subject" required error={e.subject}><Input /></Field></Form>`)

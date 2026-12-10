@@ -37,7 +37,8 @@ Each step is 4px apart, so common insets land on a real step. Themes and the cus
 6. **Actions are full; containers are tight.** The contrast itself says 'this is a control'. A theme flattens buttons through --button-radius, not by editing each one.
 7. **High-contrast outlines (selection, emphasis) are inset rings; hairline chrome is a border.** Rings anti-alias on rounded corners at any display scale; a 1px light border on dark snaps to the pixel grid and looks jagged.
 8. **One edge treatment per boundary: a border, a ring or a shadow.** Stacking all three makes an edge heavier than the content it holds.
-9. **Prefer a tonal step or space over a divider line.** The flattest thing that reads is best.
+9. **A line that structures the screen is drawn at full strength: border-border for an edge, border-border-strong for the frames and rules a dense screen is read by. Never thin one with opacity.** A frame or divider a person has to look for is not doing its job, and a faint one reads as a rendering fault. Dark mode has no shadow to help, so the line is the whole of the separation. If a line feels too heavy at full strength, remove it and use space or a tonal step. *Measured by sable inspect: faint-structure.*
+10. **Prefer a tonal step or space over a divider line.** The flattest thing that reads is best.
 
 ## Never
 

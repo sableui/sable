@@ -54,7 +54,8 @@ export function DeviceComparisonBlock({ className, framed = true }: DeviceCompar
 	// useToday, not new Date(): the server and the reader may be on different days.
 	const today = useToday()
 	const days = useMemo(() => daysTo(today), [today])
-	const totals = Object.fromEntries(series.map((s) => [s.key, days.reduce((sum, d) => sum + d[s.key], 0)]))
+	// A day with no reading counts as nothing, so one gap cannot turn a total into NaN.
+	const totals = Object.fromEntries(series.map((s) => [s.key, days.reduce((sum, d) => sum + (Number.isFinite(d[s.key]) ? d[s.key] : 0), 0)]))
 	const current = series.find((s) => s.key === active) ?? series[0]
 	return (
 		// overflow-hidden: the square tiles meet the card's rounded corner.

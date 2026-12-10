@@ -69,7 +69,8 @@ type Member = {
 	activity: Activity[]
 }
 
-const seats = 10
+const seats: number = 10
+const count = new Intl.NumberFormat("en-US")
 
 const initialMembers: Member[] = [
 	{
@@ -183,7 +184,7 @@ export function ListDetailPage() {
 		<Page as="main" max="wide" gap={4} className="py-6">
 			<PageHeader
 				title="Members"
-				description={`${active} members · ${pending} pending ${pending === 1 ? "invite" : "invites"} · ${members.length} of ${seats} seats used`}
+				description={`${count.format(active)} ${active === 1 ? "member" : "members"} · ${count.format(pending)} pending ${pending === 1 ? "invite" : "invites"} · ${count.format(members.length)} of ${count.format(seats)} ${seats === 1 ? "seat" : "seats"} used`}
 				actions={<Button iconStart={<Icon name="plus" />}>Invite member</Button>}
 			/>
 			<Columns count={{ base: 1, lg: 12 }}>
@@ -222,8 +223,8 @@ export function ListDetailPage() {
 												title={m.name}
 												subtitle={
 													m.pending
-														? `${roleLabel[m.role]} · invite sent ${m.sent?.toLowerCase()}`
-														: `${roleLabel[m.role]} · ${m.handle}`
+														? [roleLabel[m.role], m.sent ? `invite sent ${m.sent.toLowerCase()}` : "invited"].join(" · ")
+														: [roleLabel[m.role], m.handle].filter(Boolean).join(" · ")
 												}
 												action={m.pending ? <Badge tone="info">Invited</Badge> : undefined}
 											/>
@@ -286,7 +287,7 @@ export function ListDetailPage() {
 													{selected.name}
 												</CardTitle>
 												<CardDescription className="truncate">
-													{selected.pending ? "Hasn't joined yet" : `${selected.handle} · ${selected.email}`}
+													{selected.pending ? "Hasn't joined yet" : [selected.handle, selected.email].filter(Boolean).join(" · ")}
 												</CardDescription>
 											</Stack>
 										</Row>
@@ -332,16 +333,33 @@ export function ListDetailPage() {
 													</dl>
 												) : (
 													<dl className="sable-list-dl sable-list-dl-2">
-														<dt>Email</dt>
-														<dd>{selected.email}</dd>
-														<dt>Joined</dt>
-														<dd>{selected.joined}</dd>
-														<dt>Last active</dt>
-														<dd className={selected.lastActive === "Online now" ? "text-success" : undefined}>
-															{selected.lastActive}
-														</dd>
-														<dt>Projects owned</dt>
-														<dd>{selected.projects}</dd>
+														{/* A pair with no value is left out, not shown as an empty line. */}
+														{selected.email ? (
+															<>
+																<dt>Email</dt>
+																<dd>{selected.email}</dd>
+															</>
+														) : null}
+														{selected.joined ? (
+															<>
+																<dt>Joined</dt>
+																<dd>{selected.joined}</dd>
+															</>
+														) : null}
+														{selected.lastActive ? (
+															<>
+																<dt>Last active</dt>
+																<dd className={selected.lastActive === "Online now" ? "text-success" : undefined}>
+																	{selected.lastActive}
+																</dd>
+															</>
+														) : null}
+														{Number.isFinite(selected.projects) ? (
+															<>
+																<dt>Projects owned</dt>
+																<dd>{count.format(selected.projects ?? 0)}</dd>
+															</>
+														) : null}
 													</dl>
 												)}
 											</div>

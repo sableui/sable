@@ -29,9 +29,12 @@ export function ProductCardBlock({ className, framed = true, onCollect }: Produc
 			<CardHeader>
 				<CardTitle render={<h2 />}>{product.title}</CardTitle>
 				<CardDescription>{product.maker}</CardDescription>
-				<CardAction>
-					<Badge tone="1" size="sm">{product.badge}</Badge>
-				</CardAction>
+				{/* No badge text, no badge: an empty one paints a stray dot. */}
+				{product.badge ? (
+					<CardAction>
+						<Badge tone="1" size="sm">{product.badge}</Badge>
+					</CardAction>
+				) : null}
 			</CardHeader>
 			<CardFooter className="justify-between pt-4">
 				<span className="text-mono-lg">{product.price}</span>

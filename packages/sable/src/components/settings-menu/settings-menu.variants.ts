@@ -34,4 +34,4 @@ export const SETTINGS_TRIGGER_SIZE = {
  * not an action glyph.
  */
 export const settingsMenuTriggerClassName =
-	"max-w-full [--button-icon:0.75rem] data-[popup-open]:bg-accent data-[popup-open]:text-accent-foreground"
+	"min-w-0 max-w-full shrink [--button-icon:0.75rem] data-[popup-open]:bg-accent data-[popup-open]:text-accent-foreground"

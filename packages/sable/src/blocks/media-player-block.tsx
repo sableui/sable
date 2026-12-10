@@ -13,9 +13,12 @@ import { cn } from "../lib/cn"
 // `cover` is the artwork URL; left empty, the cover paints art seeded by the title.
 const track = { title: "Low tide, high noon", artist: "Juno Avery", cover: "", duration: 220, position: 84 }
 
-/** Seconds → m:ss, the way the readout and the screen reader both say it. */
+/** Seconds → m:ss, or h:mm:ss from an hour up, the way the readout and the screen reader both say it. */
 function formatTime(seconds: number) {
-	return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`
+	const hours = Math.floor(seconds / 3600)
+	const minutes = Math.floor((seconds % 3600) / 60)
+	const rest = String(Math.floor(seconds % 60)).padStart(2, "0")
+	return hours ? `${hours}:${String(minutes).padStart(2, "0")}:${rest}` : `${minutes}:${rest}`
 }
 
 

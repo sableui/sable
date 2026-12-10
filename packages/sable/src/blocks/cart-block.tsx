@@ -67,7 +67,7 @@ export function CartBlock({ className, framed = true, onQuantityChange, onRemove
 		<Card variant={framed ? "default" : "flat"} className={cn("w-full max-w-sm", className)}>
 			<CardHeader>
 				<CardTitle render={<h2 ref={title} tabIndex={-1} className="outline-none" />}>Your cart</CardTitle>
-				<CardDescription>{count === 1 ? "1 item" : `${count} items`}</CardDescription>
+				<CardDescription>{count === 1 ? "1 item" : `${count.toLocaleString("en-US")} items`}</CardDescription>
 			</CardHeader>
 			{cart.length ? (
 				<CardList divided={false}>
@@ -76,7 +76,8 @@ export function CartBlock({ className, framed = true, onQuantityChange, onRemove
 							key={line.id}
 							leading={<MediaImage src={line.image} seed={line.title} className="size-14 shrink-0 rounded-md" />}
 							title={line.title}
-							subtitle={`${line.detail} · ${money.format(line.price)}`}
+							// A line with no detail shows its price alone, not a leading dot.
+							subtitle={[line.detail, money.format(line.price)].filter(Boolean).join(" · ")}
 							subtitleWrap
 							action={
 								<div className="flex items-center gap-1">

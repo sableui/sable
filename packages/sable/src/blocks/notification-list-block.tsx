@@ -6,8 +6,8 @@ import { cn } from "../lib/cn"
 
 // ---block-code---
 const notifications = [
-	{ initials: "MO", name: "Mara Okafor", what: "invited you to Q3 planning", when: "2m", unread: true },
-	{ initials: "SR", name: "Sam Rivera", what: "left a comment on Dusk", when: "1h", unread: false },
+	{ id: "n1", initials: "MO", name: "Mara Okafor", what: "invited you to Q3 planning", when: "2m", unread: true },
+	{ id: "n2", initials: "SR", name: "Sam Rivera", what: "left a comment on Dusk", when: "1h", unread: false },
 ]
 
 export interface NotificationListBlockProps {
@@ -22,18 +22,21 @@ export function NotificationListBlock({ className, framed = true }: Notification
 			<CardList>
 				{notifications.map((n) => (
 					<Entity
-						key={n.name}
+						// By id, not name: one person sends more than one notification.
+						key={n.id}
 						leading={<Avatar variant="art" size="sm" fallback={n.initials} alt={n.name} />}
-						title={
-							<>
-								{n.name}
-								{n.unread ? <span className="sr-only"> (unread)</span> : null}
-							</>
-						}
+						// A plain string, so a name Entity truncates keeps its full
+						// value on hover. The unread state is said beside its dot.
+						title={n.name}
 						subtitle={n.what}
 						action={
 							<span className="flex items-center gap-1.5 text-caption text-muted-foreground">
-								{n.unread ? <StatusDot tone="info" /> : null}
+								{n.unread ? (
+									<>
+										<StatusDot tone="info" />
+										<span className="sr-only">Unread</span>
+									</>
+								) : null}
 								{n.when}
 							</span>
 						}

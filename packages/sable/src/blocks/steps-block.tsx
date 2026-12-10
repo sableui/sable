@@ -29,9 +29,9 @@ export function StepsBlock({ className }: StepsBlockProps) {
 	return (
 		<Region as="section" aria-labelledby={titleId} max="wide" className={cn("w-full py-16 sm:py-24", className)}>
 			<div className="grid gap-12 lg:grid-cols-[1fr_2fr] lg:gap-16">
-				<Stack gap={2} className="max-w-md">
+				<Stack gap={2} className="max-w-md min-w-0">
 					<p className="text-overline text-muted-foreground">{intro.eyebrow}</p>
-					<h2 id={titleId} className="text-balance text-heading-1">
+					<h2 id={titleId} className="text-balance wrap-anywhere text-heading-1">
 						{intro.title}
 					</h2>
 					<p className="text-body-md text-muted-foreground">{intro.lede}</p>
@@ -41,12 +41,12 @@ export function StepsBlock({ className }: StepsBlockProps) {
 						</Button>
 					</div>
 				</Stack>
-				<ol className="grid gap-10 sm:grid-cols-3 sm:gap-6">
+				<ol className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-10 sm:grid-cols-3 sm:gap-6">
 					{steps.map((step, index) => (
 						<li key={step.title} className="flex flex-col gap-2 border-t border-border-strong pt-6">
 							<span className="text-mono-sm text-muted-foreground">{String(index + 1).padStart(2, "0")}</span>
-							<h3 className="mt-3 text-title-lg sm:mt-6">{step.title}</h3>
-							<p className="text-body-sm text-muted-foreground">{step.body}</p>
+							<h3 className="mt-3 wrap-anywhere text-title-lg sm:mt-6">{step.title}</h3>
+							<p className="wrap-anywhere text-body-sm text-muted-foreground">{step.body}</p>
 						</li>
 					))}
 				</ol>

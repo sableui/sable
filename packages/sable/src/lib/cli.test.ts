@@ -436,6 +436,7 @@ describe("global flags", () => {
 		atlas: ["atlas", "--list"],
 		prefer: ["prefer", "--list"],
 		explore: ["explore", "--template"],
+		inspect: ["inspect", "--list"],
 	}
 
 	it("has an invocation for every command in the manifest", () => {
@@ -613,7 +614,7 @@ describe("sable check", () => {
 			const text = runIn(root, ["check"]).out
 			expect(text).toContain("✓ doctor, lint and grade pass")
 			expect(text).toMatch(/1\. Review the rendered design/)
-			expect(text).toMatch(/6\. Record what you learned/)
+			expect(text).toMatch(/8. Record what you learned/)
 		} finally {
 			rmSync(root, { recursive: true, force: true })
 		}

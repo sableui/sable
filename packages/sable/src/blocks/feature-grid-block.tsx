@@ -33,18 +33,18 @@ export function FeatureGridBlock({ className }: FeatureGridBlockProps) {
 			<Stack gap={10}>
 				<Stack gap={3} className="max-w-2xl">
 					<p className="text-overline text-muted-foreground">{intro.eyebrow}</p>
-					<h2 id={titleId} className="text-balance text-heading-1">
+					<h2 id={titleId} className="text-balance text-heading-1 wrap-anywhere">
 						{intro.title}
 					</h2>
-					<p className="text-body-lg text-muted-foreground">{intro.lede}</p>
+					<p className="text-body-lg text-muted-foreground wrap-anywhere">{intro.lede}</p>
 				</Stack>
 				<Grid cols={{ base: 1, sm: 2, lg: 3 }} gap={4}>
 					{features.map((feature) => (
 						<Card key={feature.title} render={<article />} className="h-full">
 							<CardContent className="flex flex-col gap-3">
 								<IconTile icon={feature.icon} />
-								<h3 className="pt-2 text-title-lg">{feature.title}</h3>
-								<p className="text-body-sm text-muted-foreground">{feature.body}</p>
+								<h3 className="pt-2 text-title-lg wrap-anywhere">{feature.title}</h3>
+								<p className="text-body-sm text-muted-foreground wrap-anywhere">{feature.body}</p>
 							</CardContent>
 						</Card>
 					))}

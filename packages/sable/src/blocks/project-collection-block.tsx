@@ -50,9 +50,16 @@ export function ProjectCollectionBlock({ className, framed = true }: ProjectColl
 							</CardAction>
 						</CardHeader>
 						<CardFooter className="justify-between gap-3">
-							<AvatarGroup aria-label={`${project.people.length} collaborators`} size="sm" surface={framed ? "card" : undefined}>
-								{project.people.map((initials) => (
-									<Avatar variant="art" key={initials} fallback={initials} alt={initials} />
+							{/* Four faces, then a count: a long list must not push the date off the card. */}
+							<AvatarGroup
+								aria-label={project.people.length === 1 ? "1 collaborator" : `${project.people.length} collaborators`}
+								size="sm"
+								max={4}
+								surface={framed ? "card" : undefined}
+							>
+								{project.people.map((initials, index) => (
+									// Two people can share initials, so the position is the key.
+									<Avatar variant="art" key={index} fallback={initials} alt={initials} />
 								))}
 							</AvatarGroup>
 							<span className="text-caption text-muted-foreground">{project.updated}</span>

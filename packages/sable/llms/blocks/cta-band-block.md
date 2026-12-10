@@ -43,10 +43,10 @@ export function CtaBandBlock({ className }: CtaBandBlockProps) {
 			<Card>
 				<CardContent>
 					<Stack gap={4} align="center" className="py-8 text-center sm:py-12">
-						<h2 id={titleId} className="max-w-2xl text-balance text-heading-1">
+						<h2 id={titleId} className="max-w-2xl text-balance text-heading-1 wrap-anywhere">
 							{cta.title}
 						</h2>
-						<p className="max-w-(--measure-prose) text-body-lg text-muted-foreground">{cta.lede}</p>
+						<p className="max-w-(--measure-prose) text-body-lg text-muted-foreground wrap-anywhere">{cta.lede}</p>
 						<Row gap={2} justify="center" wrap className="pt-2">
 							<Button size="cta" render={<a href={cta.primary.href} />}>
 								{cta.primary.label}

@@ -51,4 +51,15 @@ describe("RelativeTime input and reference", () => {
 		)
 		expect(container.querySelector("time")).toHaveTextContent("il y a 3 minutes")
 	})
+
+	it("renders nothing for a missing date, not the epoch or the word undefined", () => {
+		const { container } = render(
+			<TooltipProvider>
+				<RelativeTime date={null} />
+				<RelativeTime date={undefined} />
+			</TooltipProvider>,
+		)
+		expect(container.querySelector("time")).toBeNull()
+		expect(container).toHaveTextContent("")
+	})
 })

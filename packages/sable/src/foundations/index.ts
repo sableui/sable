@@ -1,4 +1,5 @@
 import accessibility from "./accessibility"
+import color from "./color"
 import motion from "./motion"
 import scrolling from "./scrolling"
 import shape from "./shape"
@@ -19,6 +20,7 @@ export type {
 /** Reading order. `build-registry` emits the same order into llms/foundations. */
 export const FOUNDATIONS = [
 	typography,
+	color,
 	spacing,
 	shape,
 	surfaces,
@@ -31,4 +33,4 @@ export const FOUNDATIONS_BY_SLUG: Record<string, Foundation> = Object.fromEntrie
 	FOUNDATIONS.map((foundation) => [foundation.slug, foundation]),
 )
 
-export { accessibility, motion, scrolling, shape, spacing, surfaces, typography }
+export { accessibility, color, motion, scrolling, shape, spacing, surfaces, typography }

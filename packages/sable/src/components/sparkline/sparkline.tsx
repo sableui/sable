@@ -45,7 +45,10 @@ const H = 32
  * stretched to fit, so it follows its container. For values a reader needs
  * to look up, use AreaChart or LineChart.
  */
-export function Sparkline({ data, label, variant = "line", tone = "primary", motion, animate, locale, className, ...props }: SparklineProps) {
+export function Sparkline({ data: series, label, variant = "line", tone = "primary", motion, animate, locale, className, ...props }: SparklineProps) {
+	// A gap in the series (NaN from a missing reading) would put NaN in the
+	// path and draw nothing at all; the line skips it instead.
+	const data = series.every(Number.isFinite) ? series : series.filter(Number.isFinite)
 	const level = chartMotion(motion, animate)
 	// The arrival is expressive: under subtle, off or reduced motion the line is simply there.
 	const { expressive } = useMotionLevel(level)

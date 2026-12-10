@@ -30,7 +30,9 @@ export function InvoiceHistoryBlock({ className, framed = true, onDownload }: In
 				<CardTitle render={<h2 />}>Invoices</CardTitle>
 				<CardDescription>Sent to billing@studio.com on the 1st of each month.</CardDescription>
 			</CardHeader>
-			<CardContent flush className="overflow-x-auto scrollbar-quiet">
+			{/* relative: the visually hidden "Download" heading is absolutely positioned,
+			    and without a positioned scroller it escapes the clip and widens the page. */}
+			<CardContent flush className="relative overflow-x-auto scrollbar-quiet">
 				<Table>
 					<TableHeader>
 						<TableRow>

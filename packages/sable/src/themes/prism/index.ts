@@ -7,9 +7,9 @@ export const prismTheme: ThemeManifest = {
 	modes: ["light", "dark"],
 	defaultMode: "light",
 	fonts: {
-		sans: '"Outfit", ui-sans-serif, system-ui, sans-serif',
-		mono: '"Roboto Mono", ui-monospace, monospace',
-		display: '"Playfair Display", ui-serif, Georgia, serif',
+		sans: '"Outfit", "Outfit Fallback", ui-sans-serif, system-ui, sans-serif',
+		mono: '"Roboto Mono", "Roboto Mono Fallback", ui-monospace, monospace',
+		display: '"Playfair Display", "Playfair Display Fallback", ui-serif, Georgia, serif',
 	},
 }
 export default prismTheme

@@ -319,7 +319,7 @@ Default theme families: **Figtree** (sans) + **DM Mono** (mono). Two weights per
 
 **Scale & intent.** The ramp is a ~1.2 (minor-third) ratio, tuned tight: as size grows, line-height *shrinks* and negative tracking *grows* (display sits at 0.9–1.05 leading with −0.05…−0.03em tracking; body opens to 1.5–1.6 with near-zero tracking) — big type reads as **shape**, body as **texture**. Pick a tier by **role, not pixel size**: a card title is `title-*` even when it renders at the same size as a `body-lg`, because role fixes weight (600 vs 400) and rhythm. Hierarchy is carried by **tier + weight + space**, not size alone — two adjacent sizes a step apart read as one level, so separate levels by a clear jump (heading → title → body), and lean on weight and spacing before reaching for a bigger size.
 
-**Usage.** One `heading-1` per route (the page h1); never skip heading *levels* to get a size — keep the semantic order and restyle with a tier. Cap reading text at `--measure-prose` (≈65ch); past ~75ch the eye loses the line return. Set type color with a semantic token (`text-foreground` / `text-muted-foreground`) — `muted-foreground` for secondary/supporting copy, full `foreground` for primary. Numerals that must align (tables, data, money) use the mono tiers (tabular figures). **Don't** decompose a tier into `text-* + font-* + tracking-*`, stack two display sizes, set reading paragraphs below `body-sm` (12px `body-xs` is a dense-UI floor, not a prose size), justify text, or use a heading tier for non-heading emphasis (use weight/color).
+**Usage.** One `heading-1` per route (the page h1); never skip heading *levels* to get a size — keep the semantic order and restyle with a tier. Cap reading text at `--measure-prose` (≈66 characters, 41.5em); past ~75 characters the eye loses the line return. Set type color with a semantic token (`text-foreground` / `text-muted-foreground`) — `muted-foreground` for secondary/supporting copy, full `foreground` for primary. Numerals that must align (tables, data, money) use the mono tiers (tabular figures). **Don't** decompose a tier into `text-* + font-* + tracking-*`, stack two display sizes, set reading paragraphs below `body-sm` (12px `body-xs` is a dense-UI floor, not a prose size), justify text, or use a heading tier for non-heading emphasis (use weight/color).
 
 ## Spacing
 
@@ -351,7 +351,7 @@ The same 4px scale governs **sizes**, so controls, icons, and avatars all land o
 
 **Align optically when geometric centering looks wrong.** A trailing icon makes symmetric padding look lopsided — take about 2px off the icon side (`padding-inline-end: 14px` against a `16px` start). A play triangle needs roughly `translateX(2px)` to sit centered in a circle, because its visual mass is left of its bounding box. Where the glyph itself is the problem, fix it in the SVG rather than papering over it with wrapper margin, or every consumer inherits the correction.
 
-**Widths** are fluid (see Grid & layout); the only fixed caps are opt-in — `--measure-prose` (65ch reading column) and the named region caps. Control/field max-widths are set per context, never page-global.
+**Widths** are fluid (see Grid & layout); the only fixed caps are opt-in — `--measure-prose` (a ≈66-character reading column) and the named region caps. Control/field max-widths are set per context, never page-global.
 
 **Don't** hardcode an off-scale height (`h-[37px]`), size icons with type utilities, or ship a standalone control under 44px on touch (or any target under 24px) without a padded hit area.
 
@@ -365,7 +365,7 @@ Sable's layout foundation is deliberately fluid: **edge-to-edge, with a fluid pa
 1. **A page's width is a `Region`** — a centered, opt-in, purpose-named cap. Pick by ROLE, not size.
 2. **The 12-column grid is used *within* a region** — for genuinely multi-column content (card grids, paired form fields, list-detail). Never use a column *span* as the page's reading width; that leaves the page uncapped and stretching on wide displays.
 3. **Chrome is not on the grid.** The app `Sidebar` and any secondary rail are fixed-width chrome *outside* the content grid; the grid covers content, not rails. `GridOverlay` covers the content area, not the rails.
-4. **Measure ≠ width.** Cap text line-length (`prose`, in `ch`) independently of a region's layout width — a 1280px dashboard can still hold a 65ch reading column.
+4. **Measure ≠ width.** Cap text line-length (`prose`) independently of a region's layout width — a 1280px dashboard can still hold a 66-character reading column.
 
 **Layout tokens:**
 - `--rhythm-unit` — one baseline step (8px at the default type); every vertical measure is a multiple. Derived, never set: see *Vertical rhythm*.
@@ -377,7 +377,7 @@ Sable's layout foundation is deliberately fluid: **edge-to-edge, with a fluid pa
 
 | `max` | Token | Width | Use |
 |---|---|---|---|
-| `prose` | `--measure-prose` | 65ch | long-form reading text (post body, descriptions, articles) |
+| `prose` | `--measure-prose` | 41.5em (≈66 characters) | long-form reading text (post body, descriptions, articles) |
 | `form` | `--region-form` | 480px | narrow single-column forms, auth, dialogs |
 | `feed` | `--region-feed` | 640px | single-column timeline / reading feed |
 | `content` | `--region-content` | 896px | general content + settings/admin panes (some 2-up fields) |
@@ -439,6 +439,8 @@ Sable is **flat by default** — depth is a step up the neutral surface ladder (
 - **`shadow-md`:** surfaces that open *over* content — dropdowns, popovers, menus, selects.
 - **`shadow-lg`:** focus-stealing surfaces with a scrim — dialogs, sheets, command menu.
 - **`shadow-xl`:** the rare top-most floater — a toast stack, a hero card.
+
+**Shadow colour.** The light ladder is cast in `--shadow-tint`, not black: the theme's `foreground` hue at a low lightness, with its chroma raised and capped (`styles.css`). A preset with warm ink gets warm shadows with nothing to set; `--theme-shadow-color` overrides it. Where the ink is light (dark mode) the tint resolves to black, because a shadow lighter than a near-black page does not read. A theme that writes its own `--theme-shadow-*` ladder (Poppy, Prism, Meridian) owns its colours.
 
 **Guidance.** Raise on **transience**: the more an element floats over content, the higher it sits. Don't elevate a *static* section to make it "stand out" — use a tonal surface step or space instead. **One shadow per surface** — never stack shadows or pair a heavy shadow with a heavy border. For modals the **scrim** (`overlay`) is the primary depth cue; the shadow is secondary. Elevation is a system of ~five steps, not a free dimension — pick the role, don't dial in a custom `box-shadow`.
 

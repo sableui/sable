@@ -1,7 +1,7 @@
 "use client";
 
 import type { ComponentPropsWithRef } from "react"
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { Icon } from "../../icon"
 import { cn } from "../../lib/cn"
 import { useResizeObserver } from "../../lib/use-resize-observer"
@@ -83,6 +83,11 @@ export function ShowMore({
 		)
 	}, [collapsedLines])
 	useResizeObserver(measure, [contentRef])
+	// The first measure lands before paint, but it still changes max-height from
+	// the seed, and a transition would ease that: the region visibly shrank half
+	// a second after mount. The transition joins only once the first paint is out.
+	const [ready, setReady] = useState(false)
+	useEffect(() => setReady(true), [])
 
 	const collapsed = linesHeight ?? collapsedHeight
 	// Only a region taller than the collapsed height needs a toggle + fade;
@@ -94,7 +99,7 @@ export function ShowMore({
 		<div className={cn("flex flex-col gap-2", className)} {...props}>
 			<div className="relative">
 				<div
-					className="overflow-hidden transition-[max-height] duration-(--motion-duration-slow) ease-decelerate"
+					className={cn("overflow-hidden", ready && "transition-[max-height] duration-(--motion-duration-slow) ease-decelerate")}
 					style={{ maxHeight }}
 				>
 					<div ref={contentRef}>{children}</div>

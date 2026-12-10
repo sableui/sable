@@ -28,6 +28,10 @@ const goals = [
 	{ goal: "Revenue", progress: 91 },
 ]
 
+// "A, B, and C": a list of any length reads as a sentence, not "A and B and C".
+const list = new Intl.ListFormat("en-US", { style: "long", type: "conjunction" })
+const percent = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 })
+
 export interface GoalProgressBlockProps {
 	className?: string
 	/** false drops the card's surface and border — for a muted section that already frames it. */
@@ -43,10 +47,10 @@ export function GoalProgressBlock({ className, framed = true }: GoalProgressBloc
 				<CardDescription>Progress toward each target, in percent.</CardDescription>
 			</CardHeader>
 			<CardContent>
-				<RadialChart label="Progress toward quarter goals" data={goals} index="goal" valueKey="progress" max={100} className="h-64" valueFormatter={(v) => `${v}%`} />
+				<RadialChart label="Progress toward quarter goals" data={goals} index="goal" valueKey="progress" max={100} className="h-64" valueFormatter={(v) => `${percent.format(v)}%`} />
 			</CardContent>
 			<CardFooter className="text-body-sm text-muted-foreground">
-				{behind.length ? `${behind.map((g) => g.goal).join(" and ")} behind pace.` : "Every goal on pace."}
+				{behind.length ? `${list.format(behind.map((g) => g.goal))} behind pace.` : "Every goal on pace."}
 			</CardFooter>
 		</Card>
 	)

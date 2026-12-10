@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react"
 import { Avatar, AvatarGroup } from "../components/avatar"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/card"
+import { EmptyState } from "../components/empty-state"
 import { Tabs, TabsList, TabsPanel, TabsTrigger } from "../components/tabs"
 import { TextSwap } from "../components/text-swap"
 import { cn } from "../lib/cn"
@@ -54,6 +55,14 @@ export function ScheduleBlock({ className, framed = true }: ScheduleBlockProps) 
 	const selected = days.find((item) => item.id === day) ?? days[0]
 	// Days hold different numbers of events: the card eases to the new height.
 	const size = useAutoSize<HTMLDivElement, HTMLDivElement>({ axis: "height" })
+	// No days at all: say so, rather than read a day that is not there.
+	if (!selected) {
+		return (
+			<Card variant={framed ? "default" : "flat"} className={cn("w-full max-w-xs", className)}>
+				<EmptyState title="Nothing scheduled" />
+			</Card>
+		)
+	}
 	return (
 		<Card variant={framed ? "default" : "flat"} className={cn("w-full max-w-xs", className)}>
 			<CardHeader>
@@ -85,9 +94,12 @@ export function ScheduleBlock({ className, framed = true }: ScheduleBlockProps) 
 									    own, the event beside it as a block in its calendar's
 									    colour. The block paints from the palette slots its
 									    data-palette fills, so no colour step is named here. */}
-									<ol className="flex flex-col gap-2 pt-4">
-										{item.events.map((event) => (
-											<li key={event.name} className="flex items-center gap-3">
+									{/* A free day says so; an empty list would leave the tabs over nothing. */}
+									{item.events.length ? null : <p className="pt-4 text-body-sm text-muted-foreground">No events</p>}
+									<ol className="flex flex-col gap-2 pt-4 empty:hidden">
+										{item.events.map((event, index) => (
+											// Two events can share a name, so the position is the key.
+											<li key={index} className="flex items-center gap-3">
 												<time className="w-10 shrink-0 text-end text-mono-caption text-muted-foreground tabular-nums">{event.start}</time>
 												<div
 													data-palette={event.tone}
@@ -95,7 +107,9 @@ export function ScheduleBlock({ className, framed = true }: ScheduleBlockProps) 
 													className="flex min-w-0 flex-1 items-center gap-2 rounded-(--card-inner-radius) bg-palette-wash px-3 py-2 text-palette-text [--avatar-group-ring:var(--palette-wash)]"
 												>
 													<div className="flex min-w-0 flex-1 flex-col">
-														<span className="truncate text-title-sm">{event.name}</span>
+														<span className="truncate text-title-sm" title={event.name}>
+															{event.name}
+														</span>
 														<span className="text-body-sm">{event.length}</span>
 													</div>
 													{event.people.length ? (
@@ -104,8 +118,8 @@ export function ScheduleBlock({ className, framed = true }: ScheduleBlockProps) 
 															max={2}
 															aria-label={event.people.length === 1 ? "1 person" : `${event.people.length} people`}
 														>
-															{event.people.map((person) => (
-																<Avatar key={person} variant="art" fallback={person} alt="" />
+															{event.people.map((person, position) => (
+																<Avatar key={position} variant="art" fallback={person} alt="" />
 															))}
 														</AvatarGroup>
 													) : null}

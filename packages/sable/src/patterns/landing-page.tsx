@@ -209,11 +209,11 @@ export function LandingPage() {
 			<main>
 				<Region as="section" max="wide" className="pb-16 pt-16 sm:pt-24">
 					<Stack gap={8} align="center">
-						<Stack gap={4} align="center" className="text-center">
+						<Stack gap={4} align="center" className="max-w-full text-center">
 							<Badge appearance="outline" size="sm" icon={<Icon name="sparkles" />}>
 								Open source · MIT licensed
 							</Badge>
-							<h1 className="max-w-4xl text-balance text-display-lg sm:text-display-2xl">
+							<h1 className="max-w-4xl wrap-anywhere text-balance text-display-lg sm:text-display-2xl">
 								Product UI your agents can't get wrong
 							</h1>
 							<p className="max-w-(--measure-prose) text-pretty text-body-lg text-muted-foreground">
@@ -368,7 +368,7 @@ export function LandingPage() {
 											<CardContent className="flex flex-col gap-3">
 												<IconTile icon={feature.icon} />
 												<h3 className="pt-2 text-title-lg">{feature.title}</h3>
-												<p className="text-body-sm text-muted-foreground">{feature.body}</p>
+												<p className="wrap-anywhere text-body-sm text-muted-foreground">{feature.body}</p>
 											</CardContent>
 										</Card>
 									))}
@@ -389,11 +389,11 @@ export function LandingPage() {
 							</Stack>
 							<ol className="flex flex-col gap-6">
 								{steps.map((step, index) => (
-									<li key={step.title} className="grid grid-cols-[auto_1fr] gap-4">
+									<li key={step.title} className="grid grid-cols-[auto_minmax(0,1fr)] gap-4">
 										<span className="pt-0.5 text-mono-md text-muted-foreground">0{index + 1}</span>
 										<div>
 											<h3 className="text-title-lg">{step.title}</h3>
-											<p className="mt-1 text-body-md text-muted-foreground">{step.body}</p>
+											<p className="mt-1 wrap-anywhere text-body-md text-muted-foreground">{step.body}</p>
 										</div>
 									</li>
 								))}
@@ -435,7 +435,7 @@ export function LandingPage() {
 										the result holds up.
 									</p>
 								</Stack>
-								<ul className="sable-list">
+								<ul className="sable-list wrap-anywhere">
 									{agentPoints.map((point) => (
 										<li key={point}>{point}</li>
 									))}
@@ -494,7 +494,7 @@ export function LandingPage() {
 											<li key={link.label}>
 												<a
 													href={link.href}
-													className="flex min-h-9 items-center text-body-sm motion-interactive hover:text-muted-foreground"
+													className="flex min-h-9 items-center wrap-anywhere text-body-sm motion-interactive hover:text-muted-foreground"
 												>
 													{link.label}
 												</a>

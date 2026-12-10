@@ -20,6 +20,30 @@ an effect that helps once can obstruct a task repeated hundreds of times. Do not
 animate every row on mount, fabricate progress, or delay access until animation
 ends. Preserve deliberate immediate changes.
 
+## Decide whether it moves at all
+
+Put every animation through this before choosing its timing, the ones already
+in the app included. "It is already there" and "it looks nice" are not reasons.
+
+| Ask | Then |
+| --- | --- |
+| Is it triggered from the keyboard: a shortcut, a command menu, arrow keys through a list, a focus jump? | Nothing travels and nothing eases in. The highlight lands with the key. |
+| Is it met a hundred times a day: core navigation, a tab switch, rows the pointer sweeps across, a route change inside the app? | No movement; colour at most. At that frequency any duration reads as delay. |
+| Is it data someone is reading or acting on: a chart, a table, a figure? | It moves only when a value really changed. Redrawing on every mount or refresh is decoration. |
+| Can you name its purpose: response, orientation, continuity or activity? | If not, it stays only as a rare first-time moment (onboarding, a first success, an empty state). |
+| Is it met tens of times a day: a hover, a frequent toggle, a list expanding? | The smallest version that still answers: colour or opacity at the fast step, no scale or lift. |
+
+Sable's own answer to frequency is the level. A surface used all day (a tool
+workspace, a command menu, a data grid) sits in `<MotionScope level="subtle">`
+or takes `motion="subtle"`: glides, rolls, staggers and chart arrival resolve
+at once while press, focus and overlay feedback still answer. Prefer that to
+deleting recipes one by one. A marketing page has more room: one arrival per
+view can stay. A reveal on every section still fails, because it holds content
+back from someone who scrolls fast.
+
+Do not show a spinner or a skeleton for work that settles in under about
+300ms; the flash reads as a glitch.
+
 Choose duration for distance, surface size, input and frequency. Use the existing
 tokens and --motion-scale rather than importing another site's numeric scale.
 Feedback should remain connected to input. A large surface may need more time to
@@ -44,6 +68,7 @@ Test normal speed, rapid reversal, repetition and full/subtle/off settings. Read
 [motion interruption](./motion-interruption.md) and
 [motion performance](./motion-performance.md) before claiming continuity or speed.
 
-Reference: [Emil Kowalski's animation guidance](https://github.com/emilkowalski/skills/tree/main/skills/animate),
+Reference: Emil Kowalski's guidance on [animating](https://github.com/emilkowalski/skills/tree/main/skills/animate)
+and on [removing animation](https://github.com/emilkowalski/skills/tree/main/skills/remove-animations),
 reviewed as MIT-licensed material, never installed or invoked. See
 [third-party notices](../../THIRD_PARTY_NOTICES.md).

@@ -27,6 +27,9 @@ import { Button, Card, CardDescription, CardFooter, CardHeader, CardTitle, cn, D
 
 const account = { handle: "ada", projects: 12 }
 
+// "1 project", "1,284 projects": the count is data, so the noun and the separators follow it.
+const projectCount = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "project" : "projects"}`
+
 export interface DangerZoneBlockProps {
 	className?: string
 	/** false drops the card's surface and border — for a muted section that already frames it. */
@@ -56,7 +59,7 @@ export function DangerZoneBlock({ className, framed = true, onDelete }: DangerZo
 				open={open}
 				onOpenChange={setOpen}
 				title="Delete your account?"
-				description={`This permanently removes your profile, ${account.projects} projects, and billing history. Your final invoice is still sent. This can't be undone.`}
+				description={`This permanently removes your profile, ${projectCount(account.projects)}, and billing history. Your final invoice is still sent. This can't be undone.`}
 				confirmLabel="Delete account"
 				confirmingLabel="Deleting…"
 				confirmText={account.handle}

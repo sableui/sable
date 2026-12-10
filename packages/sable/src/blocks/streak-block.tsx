@@ -27,6 +27,9 @@ const DAY = 86_400_000
 const today = new Date()
 const last = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())
 const span = 16 * 7
+const isoDay = (time: number) => new Date(time).toISOString().slice(0, 10)
+// The grid always spans the sixteen weeks, however many days the log holds.
+const grid = { start: isoDay(last - (span - 1) * DAY), end: isoDay(last) }
 const log = Array.from({ length: span }, (_, index) => {
 	const spread = (index * 37 + 11) % 17
 	const read = index >= span - 12 || (index >= 40 && index < 63) || spread >= 3
@@ -85,7 +88,7 @@ export function StreakBlock({ className, framed = true, onSelectDay }: StreakBlo
 						{runs.longest === 1 ? "Longest 1 day" : `Longest ${runs.longest} days`}
 					</span>
 				</div>
-				<div className="flex gap-1">
+				<div className="flex flex-wrap gap-1">
 					{measures.map((item) => (
 						<Pill key={item.id} selected={item.id === measure} onClick={() => setMeasure(item.id)}>
 							{item.label}
@@ -96,8 +99,8 @@ export function StreakBlock({ className, framed = true, onSelectDay }: StreakBlo
 				<ActivityHeatmap
 					label={`${shown.label} read, last 16 weeks`}
 					data={log.map((entry) => ({ date: entry.date, value: entry[measure] }))}
-					start={log[0].date}
-					end={log[span - 1].date}
+					start={grid.start}
+					end={grid.end}
 					unit={shown.unit}
 					size="sm"
 					weekdayLabels="none"

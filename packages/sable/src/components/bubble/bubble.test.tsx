@@ -62,7 +62,7 @@ describe("Bubble", () => {
 		const { container } = renderWithProviders(<Bubble>hi</Bubble>)
 		const el = surface(container)
 		expect(el.className).toContain("whitespace-pre-wrap")
-		expect(el.className).toContain("break-words")
+		expect(el.className).toContain("wrap-anywhere")
 	})
 })
 

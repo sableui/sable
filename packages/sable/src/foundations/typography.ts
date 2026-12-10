@@ -65,15 +65,36 @@ const typography: Foundation = {
 			why: "Two sizes one step apart read as the same level. Space and weight separate levels more cheaply than another size.",
 		},
 		{
-			rule: "Cap reading text at --measure-prose (65ch).",
-			why: "Past roughly 75 characters the eye loses the line return. A wide region can still hold a 65ch column.",
+			rule: "Cap reading text at --measure-prose (about 66 characters a line).",
+			inspect: ["measure"],
+			why: "Past roughly 75 characters the eye loses the line return; under 45 the eye returns too often. A wide region can still hold a reading column. The token is in em, not ch, so the column keeps its width when the web font replaces the fallback.",
 		},
 		{
 			rule: "Numbers that must align use a mono tier (tabular figures).",
 			why: "Proportional digits change width as values update, so totals and columns shimmy.",
 		},
 		{
+			rule: "Paragraphs align to the start. Centre only a short heading and a lede of up to four lines.",
+			inspect: ["centred-paragraph"],
+			why: "A centred paragraph has no fixed edge for the eye to return to, so every line starts somewhere new. text-start, not text-left, so it mirrors under RTL.",
+		},
+		{
+			rule: "Text of different sizes on one line shares a baseline: <Row align=\"baseline\">, or items-baseline.",
+			inspect: ["shared-baseline"],
+			why: "A 28px value beside a 13px unit, or a title beside its timestamp, looks misaligned when their boxes are centred or top-aligned, because the eye reads the line the letters sit on. Centre only when the neighbour is not text: an icon, an avatar, a control.",
+		},
+		{
+			rule: "One family carries the product. A second face is a display face, and it contrasts clearly with the first.",
+			why: "A theme has a sans, a mono and an optional display (fonts.display, which reaches the display tiers and heading-1 only). A serif over a sans reads as a decision; two similar sans faces read as a mistake. A display face is drawn for large sizes and tires the eye in paragraphs, which is why it never reaches body tiers.",
+		},
+		{
+			rule: "Punctuation hangs outside the text edge: a quotation's opening mark with sable-quote, a list's markers with sable-list.",
+			why: "A quote mark or bullet set inside the column pushes the first letter in, so the left edge of the text looks dented. Hung, the letters share one edge. Only Safari implements hanging-punctuation, so sable-quote draws the marks itself and places the first outside the edge, the same in every browser; write the text without typed quote marks.",
+			inspect: ["hanging-quote"],
+		},
+		{
 			rule: "text-wrap: balance on headings, pretty on ledes, neither on long prose.",
+			inspect: ["orphaned-heading"],
 			why: "balance evens short headlines; pretty only refuses a one-word last line. Both cost layout work that long prose does not repay.",
 		},
 		{
@@ -90,6 +111,13 @@ const typography: Foundation = {
 		},
 	],
 	noGos: [
+		{
+			never: "list-inside on a list, or a bullet typed or drawn inside the text column.",
+			instead: "sable-list or sable-list-numbered on the native <ul> or <ol>.",
+			why: "A marker inside the column indents the first line only, so wrapped lines start to its left and the text edge breaks at every item.",
+			enforcedBy: "sable-lint: list-inside",
+			inspect: ["inline-list-marker"],
+		},
 		{
 			never: "Opacity on text (text-foreground/60, opacity-70 on a paragraph).",
 			instead: "text-muted-foreground.",
@@ -113,8 +141,9 @@ const typography: Foundation = {
 			why: "Display is type as image. In chrome it competes with the content it is supposed to frame.",
 		},
 		{
-			never: "Justified text, or reading copy below body-sm.",
-			instead: "Ragged-right at body-md; body-xs only for dense data.",
+			never: "Justified text, a centred paragraph, or reading copy below body-sm.",
+			inspect: ["justified-text", "small-reading-text"],
+			instead: "Start-aligned and ragged at body-md; body-xs only for dense data.",
 			why: "Justification opens rivers on the web, which has no hyphenation control; 12px prose fails people with low vision.",
 		},
 		{

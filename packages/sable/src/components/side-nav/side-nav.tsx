@@ -150,7 +150,7 @@ export function SideNavGroup({
 				render={<div className={cn("flex flex-col", className)} {...props} />}
 			>
 				<CollapsibleTrigger className="flex w-full items-center justify-between gap-2 rounded-[var(--nav-item-radius,var(--radius-sm))] mt-1.5 px-3 py-1.5 text-start text-caption text-muted-foreground motion-interactive hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-					<span className="min-w-0 truncate">{label}</span>
+					<span title={typeof label === "string" ? label : undefined} className="min-w-0 truncate">{label}</span>
 					<CollapsibleIndicator direction="end" className="shrink-0" />
 				</CollapsibleTrigger>
 				<CollapsiblePanel className="flex flex-col gap-0.5 [&>*:first-child]:mt-0.5">{children}</CollapsiblePanel>
@@ -231,7 +231,7 @@ export function SideNavItem({
 							{icon}
 						</span>
 					) : null}
-					<span className="min-w-0 flex-1 truncate">{label}</span>
+					<span title={typeof label === "string" ? label : undefined} className="min-w-0 flex-1 truncate">{label}</span>
 					{badge ? <span className="ms-auto shrink-0">{badge}</span> : null}
 				</>
 			),

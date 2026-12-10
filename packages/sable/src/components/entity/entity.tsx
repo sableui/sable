@@ -85,14 +85,17 @@ export function Entity({
 				<div className="flex shrink-0 items-center">{leading}</div>
 			) : null}
 			<div className="flex min-w-0 flex-1 flex-col">
-				<span className="truncate text-title-sm text-foreground">{title}</span>
+				<span title={typeof title === "string" ? title : undefined} className="truncate text-title-sm text-foreground">{title}</span>
 				{/* A space between the lines: an interactive row's name is computed
 				    from this text, and two adjacent spans run together ("Refund
 				    policyhelp.atlas.example"). A whitespace-only child of a flex
 				    column takes no layout, so nothing moves visually. */}
 				{subtitle != null ? " " : null}
 				{subtitle != null ? (
-					<span className={cn("text-body-sm text-muted-foreground", !subtitleWrap && "truncate")}>
+					<span
+						title={!subtitleWrap && typeof subtitle === "string" ? subtitle : undefined}
+						className={cn("text-body-sm text-muted-foreground", subtitleWrap ? "wrap-anywhere" : "truncate")}
+					>
 						{subtitle}
 					</span>
 				) : null}

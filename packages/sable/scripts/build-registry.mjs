@@ -164,6 +164,86 @@ for (const file of readdirSync(FOUNDATIONS_DIR)) {
 		themeErrors.push(`src/foundations/${file} is not listed in src/foundations/index.ts → FOUNDATIONS.`)
 }
 
+/* A rule that names a `sable inspect` check must name a real one, and every
+ * check must belong to a rule: a check with no rule is a suggestion nobody can
+ * look up, and a rule naming a retired check claims a measurement nothing makes. */
+const { INSPECT_CHECKS } = await import("./design-inspect.mjs")
+{
+	const known = new Set(INSPECT_CHECKS.map((check) => check.id))
+	const used = new Map()
+	for (const f of foundations) {
+		for (const entry of [...f.rules, ...f.noGos]) {
+			for (const id of entry.inspect ?? []) {
+				if (!known.has(id)) themeErrors.push(`src/foundations/${f.slug}.ts: inspect "${id}" is not a sable inspect check (scripts/design-inspect.mjs → INSPECT_CHECKS).`)
+				used.set(id, f.slug)
+			}
+		}
+	}
+	for (const check of INSPECT_CHECKS) {
+		if (!used.has(check.id)) themeErrors.push(`sable inspect check "${check.id}" belongs to no foundation rule. Add inspect: ["${check.id}"] to the rule it measures in src/foundations/${check.foundation}.ts.`)
+		else if (used.get(check.id) !== check.foundation) themeErrors.push(`sable inspect check "${check.id}" says foundation "${check.foundation}" but the rule that names it is in "${used.get(check.id)}".`)
+	}
+}
+const gateNote = (entry) =>
+	`${entry.enforcedBy ? ` *Enforced by ${entry.enforcedBy}.*` : ""}${entry.inspect?.length ? ` *Measured by sable inspect: ${entry.inspect.join(", ")}.*` : ""}`
+
+/** The review checklist, generated: every rule no build gate holds, by how it
+ * is checked. Hand-written rubrics drifted from the rules each time one was
+ * added; this cannot. → llms/reference/craft-review.md, `sable docs craft-review`. */
+function llmsCraftReview() {
+	const out = [
+		"# Craft review",
+		"",
+		"The foundation rules that no lint rule or test can hold, generated from `src/foundations`. Lint reads source; these are facts about a rendered screen. Rules a build gate enforces are not repeated here: `sable check` reports those.",
+		"",
+		"Craft is what holds in any style: line length, alignment, contrast, where colour sits. It is not a look. A brief, a preset or a user's direction decides the look, and may ask for something a rule here advises against.",
+		"",
+		"## How to use it",
+		"",
+		"1. **Out of the box, follow every rule.** When the brief does not say otherwise, a build meets them without being asked.",
+		"2. **Measure.** `sable inspect <url>` checks the first group on the rendered page, at desktop and mobile widths, and reports suggestions. It never fails a build.",
+		"3. **Look.** The second group needs eyes on the rendered screen, in every colour mode the app ships.",
+		"4. **Direction wins, and is said out loud.** Where the user's direction, example or reference departs from a rule, build what they asked for. Do not quietly correct it, and do not quietly drop the rule either: record the departure (`sable inspect --accept <check> --reason \"<whose direction>\"`) and report it when you deliver.",
+		"",
+		"## Reporting a departure",
+		"",
+		"When a build follows the user's direction against a rule, the delivery message says so, once, after the summary of what was built:",
+		"",
+		"```",
+		"Built to your direction. Three places where Sable's foundations would do it differently, if you want them:",
+		"- The testimonial paragraph is centred over six lines, as in your reference. Start-aligned reads easier past four lines (typography).",
+		"- The hero heading uses the brand colour. Ink keeps that colour meaning \"you can act here\" (colour).",
+		"- Body copy runs about 95 characters a line on desktop. A 66-character column is easier to read (typography).",
+		"Say which, if any, to apply.",
+		"```",
+		"",
+		"Keep it to what a person would notice, at most five, each with what was built, whose direction it follows and what the rule would do. Offer; never apply without a yes. A suggestion the user declines is recorded with `--accept` and not raised again.",
+		"",
+	]
+	for (const f of foundations) {
+		const entries = [
+			...f.rules.map((r) => ({ text: r.rule, why: r.why, enforcedBy: r.enforcedBy, inspect: r.inspect })),
+			...f.noGos.map((n) => ({ text: `Never: ${n.never} Instead: ${n.instead}`, why: n.why, enforcedBy: n.enforcedBy, inspect: n.inspect })),
+		]
+		const measured = entries.filter((e) => e.inspect?.length)
+		const judged = entries.filter((e) => !e.inspect?.length && !e.enforcedBy)
+		const gated = entries.filter((e) => e.enforcedBy && !e.inspect?.length).length
+		if (!measured.length && !judged.length) continue
+		out.push(`## ${f.title}`, "", `\`sable docs ${f.slug}\` has the reasons and the vocabulary.${gated ? ` ${gated} more of its rules are enforced by a gate.` : ""}`, "")
+		if (measured.length) {
+			out.push("**Measured by `sable inspect`**", "")
+			for (const e of measured) out.push(`- ${e.text} (\`${e.inspect.join("`, `")}\`)`)
+			out.push("")
+		}
+		if (judged.length) {
+			out.push("**Judged on the rendered screen**", "")
+			for (const e of judged) out.push(`- ${e.text}`)
+			out.push("")
+		}
+	}
+	return `${out.join("\n").replace(/\n{3,}/g, "\n\n").trim()}\n`
+}
+
 function renderFoundationMd(f) {
 	const out = [`# ${f.title}`, "", f.summary, "", `**${f.headline}**`, ""]
 	for (const v of f.vocabularies) {
@@ -175,11 +255,11 @@ function renderFoundationMd(f) {
 	}
 	out.push("## Rules", "")
 	f.rules.forEach((r, i) => {
-		out.push(`${i + 1}. **${r.rule}** ${r.why}${r.enforcedBy ? ` *Enforced by ${r.enforcedBy}.*` : ""}`)
+		out.push(`${i + 1}. **${r.rule}** ${r.why}${gateNote(r)}`)
 	})
 	out.push("", "## Never", "")
 	for (const n of f.noGos) {
-		out.push(`- **Never:** ${n.never} **Instead:** ${n.instead} ${n.why}${n.enforcedBy ? ` *Enforced by ${n.enforcedBy}.*` : ""}`)
+		out.push(`- **Never:** ${n.never} **Instead:** ${n.instead} ${n.why}${gateNote(n)}`)
 	}
 	if (f.details.length) {
 		out.push("", "## Details", "")
@@ -1690,6 +1770,8 @@ const mirrors = [
 	// Same shape for the utility layer: consulted when styling around a
 	// component, linked from llms.txt rather than inlined into it.
 	{ kind: "reference", slug: "utilities", content: llmsUtilities() },
+	// The review checklist, generated from the foundation rules no gate holds.
+	{ kind: "reference", slug: "craft-review", content: llmsCraftReview() },
 ]
 
 const patterns = {
@@ -1761,6 +1843,8 @@ const REQUIRED_TASKS = [
 	"creating-design-assets.md",
 	"reviewing-a-journey.md",
 	"reviewing-motion.md",
+	"testing-with-real-data.md",
+	"layout-stability.md",
 	"developing-taste.md",
 	"building-with-sable.md",
 	"building-an-ios-prototype.md",
@@ -1772,6 +1856,7 @@ const REQUIRED_TASKS = [
 	"building-a-page.md",
 	"building-a-tool.md",
 	"adding-a-component.md",
+	"adding-a-rule.md",
 	"converting-an-app.md",
 	"migrating-from-shadcn.md",
 	"patching-a-component.md",
@@ -1976,6 +2061,8 @@ registry.consume.designWorkflow = {
 	presets: "sable docs using-presets; sable preset --check <path> --json; sable preset --css <path>",
 	assets: "sable docs creating-design-assets",
 	journey: "sable docs reviewing-a-journey",
+	realData: "sable docs testing-with-real-data",
+	stability: "sable docs layout-stability",
 	motionReview: "sable docs reviewing-motion",
 	visualAtlas: "Optional, project-owned (.sable/atlas/atlas.json); the package ships none. sable atlas --search \"<context>\" --contrast --limit 3 --json; then --show <id> and view the returned evidence paths",
 	exploration: "Optional when alternatives materially affect the brief: sable explore --template; build bounded rendered directions; --check <manifest.json>; --compare <manifest.json>",
@@ -2105,7 +2192,7 @@ function llmsUtilities() {
 function llmsCatalog() {
 	const lines = ["## Catalog", ""]
 	lines.push(
-		`### Foundations (${foundations.length}) — the rules for type, space, shape, surfaces, motion, scrolling and accessibility (registry.json → foundations; \`sable docs <slug>\`)`,
+		`### Foundations (${foundations.length}) — the rules for type, colour, space, shape, surfaces, motion, scrolling and accessibility (registry.json → foundations; \`sable docs <slug>\`)`,
 		"",
 	)
 	for (const f of foundations) {

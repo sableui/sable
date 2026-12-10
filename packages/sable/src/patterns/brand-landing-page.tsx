@@ -142,7 +142,7 @@ export function BrandLandingPage() {
 						className="flex min-h-15 items-center justify-between gap-3 rounded-full border border-border bg-card/90 px-3 py-2 shadow-sm backdrop-blur"
 					>
 						<a href="/" className="flex items-center gap-2 rounded-full px-2 motion-interactive motion-press">
-							<span className="grid size-8 place-items-center rounded-full bg-primary text-primary-foreground">
+							<span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
 								<Icon name="sparkles" className="text-sm" />
 							</span>
 							<span className="text-title-lg">Cove</span>
@@ -171,14 +171,14 @@ export function BrandLandingPage() {
 			<main>
 				<Region as="section" max="wide" className="pb-20 pt-14 sm:pt-20 lg:pb-28">
 					<div className="grid items-center gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-10">
-						<Stack gap={3} className="max-w-2xl">
+						<Stack gap={3} className="min-w-0 max-w-2xl">
 							<Badge appearance="outline" icon={<Icon name="lock" className="text-sm" />}>
 								Private operations, made legible
 							</Badge>
 							<TextReveal
 								as="h1"
 								text="A calmer command center for high-trust work"
-								className="text-balance text-display-lg sm:text-display-2xl"
+								className="wrap-anywhere text-balance text-display-lg sm:text-display-2xl"
 								once
 							/>
 							<p className="max-w-(--measure-prose) text-body-lg text-muted-foreground">
@@ -201,7 +201,7 @@ export function BrandLandingPage() {
 						    are the theme's own dark values in either page mode. It is a
 						    picture of the product, so it stays out of the tab order and
 						    the accessibility tree; the hero copy carries its meaning. */}
-						<div className="dark" aria-hidden inert>
+						<div className="dark min-w-0" aria-hidden inert>
 							<div className="overflow-hidden rounded-xl border border-border-floating bg-popover p-3 text-popover-foreground shadow-xl">
 								{/* Nested surfaces take concentric corners: each level's radius is
 								    the shell's xl minus every inset between it and the shell edge. */}
@@ -311,7 +311,7 @@ export function BrandLandingPage() {
 													<Icon name={value.icon} className="text-xl" />
 												</span>
 												<h3 className="text-title-lg">{value.title}</h3>
-												<p className="text-body-sm text-muted-foreground">{value.body}</p>
+												<p className="wrap-anywhere text-body-sm text-muted-foreground">{value.body}</p>
 											</CardContent>
 										</Card>
 									))}
@@ -343,7 +343,7 @@ export function BrandLandingPage() {
 								<li key={step.number} className="flex flex-col gap-2 border-t border-border-strong pt-6">
 									<span className="text-mono-sm text-muted-foreground">{step.number}</span>
 									<h3 className="mt-3 text-title-lg sm:mt-6">{step.title}</h3>
-									<p className="text-body-sm text-muted-foreground">{step.body}</p>
+									<p className="wrap-anywhere text-body-sm text-muted-foreground">{step.body}</p>
 								</li>
 							))}
 						</ol>
@@ -356,10 +356,10 @@ export function BrandLandingPage() {
 							<CardContent className="flex flex-col justify-between gap-10 sm:p-10">
 								<Stack gap={3}>
 									<p className="text-overline text-muted-foreground">Customer story</p>
-									<blockquote className="text-balance text-heading-3 sm:text-heading-2">
-										“We used to chase approvals across four tools. Now every request
+									<blockquote className="sable-quote text-balance text-heading-3 sm:text-heading-2">
+										We used to chase approvals across four tools. Now every request
 										has an owner, a deadline, and a record, and our auditors stopped
-										asking for screenshots.”
+										asking for screenshots.
 									</blockquote>
 								</Stack>
 								<figcaption className="flex items-center gap-3">
@@ -417,9 +417,9 @@ export function BrandLandingPage() {
 			<footer className="border-t border-border bg-muted/35">
 				<Region max="wide" className="py-12 sm:py-16">
 					<div className="grid gap-10 lg:grid-cols-[1fr_1.35fr_1fr] lg:gap-8">
-						<Stack gap={4} className="max-w-sm">
+						<Stack gap={4} className="min-w-0 max-w-sm">
 							<a href="/" className="flex w-fit items-center gap-2 rounded-full motion-interactive motion-press">
-								<span className="grid size-9 place-items-center rounded-full bg-primary text-primary-foreground">
+								<span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
 									<Icon name="sparkles" className="text-sm" />
 								</span>
 								<span className="text-title-lg">Cove</span>
@@ -433,16 +433,16 @@ export function BrandLandingPage() {
 							</Badge>
 						</Stack>
 
-						<nav aria-label="Footer" className="grid grid-cols-3 gap-6">
+						<nav aria-label="Footer" className="grid min-w-0 grid-cols-3 gap-6">
 							{footerGroups.map((group) => (
 								<div key={group.title}>
-									<h2 className="text-label-md">{group.title}</h2>
+									<h2 className="wrap-anywhere text-label-md">{group.title}</h2>
 									<ul className="mt-3 space-y-1">
 										{group.links.map((link) => (
 											<li key={link.label}>
 												<a
 													href={link.href}
-													className="flex min-h-9 items-center text-body-sm text-muted-foreground motion-interactive hover:text-foreground"
+													className="flex min-h-9 items-center wrap-anywhere text-body-sm text-muted-foreground motion-interactive hover:text-foreground"
 												>
 													{link.label}
 												</a>

@@ -44,7 +44,7 @@ export const PRESET_TOKEN_NAMES: readonly string[] = [...new Set([
 	...LAYERING_TOKENS, ...TYPE_UI_TOKENS,
 	"font-sans", "font-mono", "font-display", "spacing",
 	...PAGE_WIDTH_TOKENS,
-	"theme-shadow-sm", "theme-shadow", "theme-shadow-md", "theme-shadow-lg", "theme-shadow-xl",
+	"theme-shadow-sm", "theme-shadow", "theme-shadow-md", "theme-shadow-lg", "theme-shadow-xl", "theme-shadow-color",
 	// Chart series colours: optional — a preset without them inherits the Sable theme's validated set.
 	"chart-1", "chart-2", "chart-3", "chart-4", "chart-5", "chart-6", "chart-7", "chart-8",
 ])]
@@ -80,6 +80,9 @@ export interface PresetException {
 const tokenNames = new Set(PRESET_TOKEN_NAMES)
 const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value)
 const text = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0
+/** Variables styles.css derives from a preset's own tokens. A value may read one; a preset does not set it. */
+const DERIVED_REFERENCES = new Set(["shadow-tint"])
+
 const safeCss = (value: string) => value.length <= 2048 && !/[;{}<>\\@]|\/\*|\*\/|!important|url\s*\(|expression\s*\(|REPLACE/i.test(value)
 
 /** Structural/contract validation; visual contrast and brief fit still need review. */
@@ -182,7 +185,7 @@ export function validatePreset(raw: unknown): string[] {
 		for (const [name, value] of Object.entries(values)) {
 			if (typeof value !== "string") continue
 			for (const match of value.matchAll(/var\(\s*--([\w-]+)/g)) {
-				if (!tokenNames.has(match[1])) issues.push(`${mode}.${name} depends on an unportable variable: --${match[1]}. Resolve palette values before saving.`)
+				if (!tokenNames.has(match[1]) && !DERIVED_REFERENCES.has(match[1])) issues.push(`${mode}.${name} depends on an unportable variable: --${match[1]}. Resolve palette values before saving.`)
 			}
 		}
 	}

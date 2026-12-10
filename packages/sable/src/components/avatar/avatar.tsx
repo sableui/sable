@@ -271,6 +271,9 @@ export interface AvatarGroupCountProps
  * automatically when `max` or `total` leaves people out — use this part
  * directly only when you lay the stack out yourself.
  */
+// "+1281" does not fit an avatar-sized circle; "+1.3K" does.
+const COMPACT_COUNT = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 })
+
 export function AvatarGroupCount({
 	count,
 	label,
@@ -280,7 +283,7 @@ export function AvatarGroupCount({
 	return (
 		<AvatarRoot className={className} {...props}>
 			<span aria-hidden className="text-muted-foreground">
-				+{count}
+				+{count >= 1000 ? COMPACT_COUNT.format(count) : count}
 			</span>
 			<span className="sr-only">{label ?? `and ${count} more`}</span>
 		</AvatarRoot>

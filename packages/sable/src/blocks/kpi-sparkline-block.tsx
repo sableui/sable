@@ -19,8 +19,9 @@ export interface KpiSparklineBlockProps {
 export function KpiSparklineBlock({ className }: KpiSparklineBlockProps) {
 	return (
 		<Grid cols={{ base: 1, sm: 3 }} gap={3} className={cn("w-full", className)}>
-			{kpis.map((kpi) => (
-				<Card key={kpi.label}>
+			{kpis.map((kpi, index) => (
+				// Two tiles can share a label, so the position is part of the key.
+				<Card key={`${index}-${kpi.label}`}>
 					<CardHeader>
 						<CardDescription>{kpi.label}</CardDescription>
 						<CardTitle className="text-mono-xl">{kpi.value}</CardTitle>

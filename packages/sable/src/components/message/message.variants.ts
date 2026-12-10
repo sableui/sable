@@ -58,7 +58,7 @@ export const messageAvatarVariants = cva("shrink-0", {
  * start of each line. No chat client does it; it only looks plausible until a
  * message runs past one line.
  */
-export const messageBodyVariants = cva("flex min-w-0 flex-col gap-1", {
+export const messageBodyVariants = cva("flex min-w-0 flex-1 flex-col gap-1", {
 	variants: {
 		align: {
 			start: "items-start",

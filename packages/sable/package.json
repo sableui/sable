@@ -1,6 +1,6 @@
 {
 	"name": "@sableui/react",
-	"version": "0.30.0",
+	"version": "0.31.0",
 	"description": "Sable: themeable React components, layout patterns, and tools for coding agents.",
 	"type": "module",
 	"sideEffects": [
@@ -128,6 +128,7 @@
 		"scripts/design-atlas.mjs",
 		"scripts/design-preferences.mjs",
 		"scripts/design-directions.mjs",
+		"scripts/design-inspect.mjs",
 		"AGENTS.md",
 		"CONTRIBUTING.md",
 		"DESIGN.md",

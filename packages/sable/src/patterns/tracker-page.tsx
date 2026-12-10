@@ -163,7 +163,7 @@ export function TrackerPage() {
 	const columns: DataTableColumn<Issue>[] = [
 		{ key: "id", header: "ID", className: "w-20 whitespace-nowrap", cell: (i) => <span className="text-ui-num text-muted-foreground">{i.id}</span> },
 		{ key: "title", header: "Issue", className: "w-full max-w-0", cell: (i) => <span className="block truncate">{i.title}</span> },
-		{ key: "label", header: "Label", className: "w-28 max-sm:hidden", cell: (i) => <Badge appearance="outline" size="sm">{i.label}</Badge> },
+		{ key: "label", header: "Label", className: "w-28 max-sm:hidden", cell: (i) => (i.label ? <Badge appearance="outline" size="sm">{i.label}</Badge> : null) },
 		{ key: "due", header: "Due", className: "w-20 whitespace-nowrap max-sm:hidden", sortValue: (i) => i.due.getTime(), cell: (i) => <span className="text-muted-foreground">{i.due.toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span> },
 		{ key: "assignee", header: <span className="sr-only">Assignee</span>, className: "w-10", cell: (i) => <Avatar size="2xs" fallback={i.assignee} alt={people[i.assignee]} /> },
 	]
@@ -368,7 +368,7 @@ export function TrackerPage() {
 						Saved
 					</span>
 					<span className="max-sm:hidden">
-						{issues.length} issues · {done} done
+						{issues.length} {issues.length === 1 ? "issue" : "issues"} · {done} done
 					</span>
 					<StatusBarGroup align="end">
 						<span className="max-sm:hidden">Ctrl K to search</span>

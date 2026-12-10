@@ -204,7 +204,7 @@ export function SelectTrigger({
 		<Base.Trigger
 			id={id ?? rootId}
 			className={cn(
-				`flex w-full items-center justify-between ${tier.body} text-foreground motion-interactive`,
+				`flex w-full min-w-0 items-center justify-between ${tier.body} text-foreground motion-interactive`,
 				mobileTier,
 				size === "xs" && cn("h-(--control-xs) gap-1 px-1.5", FIELD_SHELL_XS),
 				size === "sm" && "h-(--control-sm) gap-1.5 rounded-sm border border-field-border bg-field px-2.5",
@@ -220,8 +220,8 @@ export function SelectTrigger({
 			)}
 			{...props}
 		>
-			<Base.Value placeholder={placeholder}>{children}</Base.Value>
-			<Base.Icon className="flex items-center justify-center">
+			<Base.Value placeholder={placeholder} className="min-w-0 truncate">{children}</Base.Value>
+			<Base.Icon className="flex shrink-0 items-center justify-center">
 				<Icon
 					name="chevron-down"
 					className="text-xs opacity-60 motion-interactive data-[popup-open]:rotate-180"

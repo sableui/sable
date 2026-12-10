@@ -1,6 +1,8 @@
 import { Grid, Region, Skeleton, cn } from "@sableui/react"
-import { type ReactNode, useEffect } from "react"
+import { type ReactNode, useContext, useLayoutEffect } from "react"
 import { useCustomizerActions } from "../customizer/CustomizerProvider"
+import { markdownTwinFor } from "../lib/markdown-twins"
+import { CurrentRouteContext, PageTrailContext } from "../lib/router"
 import { WIDE } from "../lib/use-media-query"
 
 /*
@@ -35,12 +37,34 @@ function Loading({ children, className }: { children?: ReactNode; className?: st
  * height, since they vary page to page (a playground runs taller), and real
  * content growing down from a short block reads better than collapsing up. */
 export function DocPageSkeleton() {
+	// The two things the page's header (docs-ui PageHeader) decides from the
+	// route: a breadcrumb above the title, and page actions on the title's row.
+	// Asked the same way here, or the title lands a row lower than its bar.
+	const route = useContext(CurrentRouteContext)
+	const trail = useContext(PageTrailContext)
+	const actions = route ? markdownTwinFor(route) !== null : false
 	return (
 		<Loading>
-			<div className="mb-12 flex max-w-(--measure-prose) flex-col gap-2">
-				<Line type="text-heading-2" className="w-40" />
-				<Line type="text-body-md" className="w-full max-w-md" />
-				<Line type="text-body-md sm:hidden" className="w-1/2" />
+			{trail ? (
+				<div className="mb-3">
+					<Line type="text-body-sm" className="w-44" />
+				</div>
+			) : null}
+			<div className="mb-12 flex flex-col gap-2">
+				{/* Sable's title row (lib/heading-row): beside actions the title sits in
+				    a band one control tall, and the actions drop under it when the
+				    row runs out of room, as they do on a phone. */}
+				<div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+					<div className="flex min-w-0 flex-1 basis-[min(100%,20rem)]">
+						<Line type={cn("text-heading-2", actions && "min-h-(--control-md)")} className="w-40" />
+					</div>
+					{actions ? <Skeleton className="h-(--control-sm) w-36 shrink-0 rounded-[var(--button-radius,9999px)]" /> : null}
+				</div>
+				{/* One paragraph, so its lines stack with no gap between them. */}
+				<div className="max-w-(--measure-prose)">
+					<Line type="text-body-md" className="w-full max-w-md" />
+					<Line type="text-body-md sm:hidden" className="w-1/2" />
+				</div>
 			</div>
 			{[0, 1].map((index) => (
 				<section key={index} className="mt-14 first:mt-0">
@@ -95,20 +119,25 @@ export function HomeSkeleton() {
 export function CanvasSkeleton() {
 	// The canvas opens the Customize panel on arrival (CustomizeCanvasPage);
 	// opening it here too makes the room for it now, so the grid doesn't
-	// narrow under the skeleton the moment the page lands.
+	// narrow under the skeleton the moment the page lands. Before the first
+	// paint (a layout effect): after it, the skeleton painted three columns
+	// wide and then slid to two as the panel's room eased in.
 	const { setOpen } = useCustomizerActions()
-	useEffect(() => { if (window.matchMedia(WIDE).matches) setOpen(true) }, [setOpen])
+	useLayoutEffect(() => { if (window.matchMedia(WIDE).matches) setOpen(true) }, [setOpen])
 	return (
 		<Loading>
 			{/* Hidden where the canvas hides its switch: a phone has no iOS view. */}
 			<div className="mb-6 [@media(max-width:47.99rem)_and_(pointer:coarse)]:hidden">
 				<Skeleton className="h-(--control-sm) w-32 rounded-[var(--button-radius,9999px)]" />
 			</div>
-			<Grid minItemWidth="calc(20rem + var(--spacing) * 16)" gap="calc(var(--spacing) * 4)">
-				{[0, 1, 2, 3].map((index) => (
-					<Skeleton key={index} className="h-[29rem] rounded-xl" />
-				))}
-			</Grid>
+			{/* The canvas's grid sits in a TabsPanel, which pads its top (pt-4). */}
+			<div className="pt-4">
+				<Grid minItemWidth="calc(20rem + var(--spacing) * 16)" gap="calc(var(--spacing) * 4)">
+					{[0, 1, 2, 3].map((index) => (
+						<Skeleton key={index} className="h-[29rem] rounded-xl" />
+					))}
+				</Grid>
+			</div>
 		</Loading>
 	)
 }

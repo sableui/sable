@@ -52,7 +52,7 @@ export function BreadcrumbItem({
 	return (
 		<li
 			ref={ref}
-			className={cn("inline-flex items-center gap-1.5", className)}
+			className={cn("inline-flex max-w-full min-w-0 items-center gap-1.5", className)}
 			{...props}
 		/>
 	)
@@ -76,9 +76,11 @@ export function BreadcrumbLink({
 	return useRender({
 		render: render ?? <a />,
 		props: {
+			// A truncated crumb stays readable on hover.
+			title: typeof props.children === "string" ? props.children : undefined,
 			...props,
 			className: cn(
-				"rounded-sm text-muted-foreground motion-interactive hover:text-foreground focus-visible:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+				"min-w-0 truncate rounded-sm text-muted-foreground motion-interactive hover:text-foreground focus-visible:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
 				className,
 			),
 		},
@@ -99,7 +101,8 @@ export function BreadcrumbPage({
 		<span
 			ref={ref}
 			aria-current="page"
-			className={cn("text-foreground", className)}
+			title={typeof props.children === "string" ? props.children : undefined}
+			className={cn("min-w-0 truncate text-foreground", className)}
 			{...props}
 		/>
 	)

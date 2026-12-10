@@ -158,7 +158,13 @@ function PageActions({ href }: { href: string }) {
 	return (
 		<ButtonGroup aria-label="Page actions">
 			<Button variant="outline" size="sm" iconStart={<Icon name={copied ? "check" : "copy"} />} onClick={copy}>
-				{copied ? "Copied" : "Copy page"}
+				{/* Both labels share one grid cell, so the button keeps the width of
+				    the longer one: swapped in place, "Copied" shrank it by 20px and
+				    slid the menu button beside it under the pointer. */}
+				<span className="grid">
+					<span className={cn("col-start-1 row-start-1", copied && "invisible")}>Copy page</span>
+					<span className={cn("col-start-1 row-start-1", !copied && "invisible")}>Copied</span>
+				</span>
 			</Button>
 			<Menu>
 				<MenuTrigger render={<Button variant="outline" size="icon-sm" aria-label="More page actions" />}>
@@ -391,7 +397,19 @@ function LoadedCode({ load }: { load: () => Promise<string> }) {
 			live = false
 		}
 	}, [load])
-	return <CodeBlock code={text ?? ""} showCopy={false} className="max-h-[28rem] min-h-40 rounded-none border-0" />
+	// While the source loads the panel holds the height it will have: every
+	// block's source runs past the 28rem cap, so the loaded panel is that tall.
+	// Left at min-h-40, the frame collapsed on the click and jumped open when
+	// the source arrived, moving every block below it twice. A min-height, not
+	// a height: the Blocks page sets the panel's child to h-full, which wins.
+	return (
+		<CodeBlock
+			code={text ?? ""}
+			showCopy={false}
+			aria-busy={text === null ? true : undefined}
+			className={cn("max-h-[28rem] rounded-none border-0", text === null ? "min-h-[28rem]" : "min-h-40")}
+		/>
+	)
 }
 
 /**

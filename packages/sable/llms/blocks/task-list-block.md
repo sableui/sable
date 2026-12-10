@@ -47,13 +47,14 @@ export function TaskListBlock({ className, framed = true, onAddTask }: TaskListB
 			<CardHeader>
 				<CardTitle render={<h2 />}>This week</CardTitle>
 				<CardAction>
-					<span className="text-caption text-muted-foreground">{left} left</span>
+					<span className="text-caption text-muted-foreground tabular-nums">{left} left</span>
 				</CardAction>
 			</CardHeader>
 			<CardContent>
 				<ul className="flex flex-col gap-1">
 					{tasks.map((task, i) => (
-						<li key={task.title} className="flex items-center gap-3 py-1.5">
+						// Two tasks can share a title, and `done` is kept by position: so is the key.
+						<li key={i} className="flex items-center gap-3 py-1.5">
 							<Checkbox
 								id={`${id}-${i}`}
 								checked={done[i]}
@@ -61,13 +62,16 @@ export function TaskListBlock({ className, framed = true, onAddTask }: TaskListB
 							/>
 							<Label
 								htmlFor={`${id}-${i}`}
-								className={cn("min-w-0 flex-1 motion-interactive", done[i] && "text-muted-foreground line-through")}
+								className={cn("min-w-0 flex-1 wrap-anywhere motion-interactive", done[i] && "text-muted-foreground line-through")}
 							>
 								{task.title}
 							</Label>
-							<Badge tone={task.tone} size="sm">
-								{task.tag}
-							</Badge>
+							{/* An untagged task shows no tag, not an empty one. */}
+							{task.tag ? (
+								<Badge tone={task.tone} size="sm">
+									{task.tag}
+								</Badge>
+							) : null}
 						</li>
 					))}
 				</ul>

@@ -21,7 +21,7 @@ Use RelativeTime to show recent activity or timestamps in conversational relativ
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| date | Date \| string \| number | — | The instant to render. Accepts a Date, an ISO/parseable string, or an epoch number (ms). Coerced to a Date for date-fns. A value that does not parse renders as its own text, with no tooltip and no dateTime, instead of throwing. |
+| date | Date \| string \| number \| null \| undefined | — | The instant to render. Accepts a Date, an ISO/parseable string, or an epoch number (ms). Coerced to a Date for date-fns. A value that does not parse renders as its own text, with no tooltip and no dateTime, instead of throwing. null or undefined (a record with no timestamp) renders nothing. |
 | now | Date \| number | Date.now() | The instant "ago" is measured from. Pass the same value on the server and the client so both render the same words and the page hydrates cleanly; leave it out to measure from the reader's clock. |
 | locale | Locale (date-fns) | en-US | A date-fns locale for the relative words and the absolute time in the tooltip (import { fr } from "date-fns/locale"). |
 | className | string | — | Merged onto the <time> trigger element (the visible relative label). |

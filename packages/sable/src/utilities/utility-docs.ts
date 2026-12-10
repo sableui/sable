@@ -503,6 +503,20 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 		keywords: ["numbered list", "ordered list", "ol", "steps"],
 	},
 	{
+		name: "sable-quote",
+		kind: "utility",
+		family: "text",
+		intent:
+			"A quotation with hanging punctuation: the utility draws the quote marks for the document's language and sets the opening mark outside the text edge, so the first letter lines up with the lines below it.",
+		whenToUse:
+			"A start-aligned quotation set as text: a testimonial, a pull quote, a quoted message. Put it on the element that holds the text (the `<blockquote>`, or the `<p>` inside it) and leave the quote marks out of the text.",
+		insteadOf:
+			"Quote marks typed into the text, which sit inside the column and dent its edge, and `hanging-punctuation`, which only Safari implements. Not for a centred quotation, where there is no edge to hang from.",
+		example: `<blockquote className="sable-quote text-heading-3">We stopped chasing approvals across four tools.</blockquote>`,
+		keywords: ["quote", "blockquote", "pull quote", "testimonial", "hanging punctuation", "quotation marks"],
+		pairsWith: ["sable-list"],
+	},
+	{
 		name: "sable-list-dl",
 		kind: "utility",
 		family: "text",

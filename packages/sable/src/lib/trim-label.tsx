@@ -43,10 +43,19 @@ import type { ReactNode } from "react"
  * until `text-box` is widely available rather than newly so; they are cheap,
  * and removing them early un-centres every label on an un-updated browser.
  */
-export function trimLabel(children: ReactNode): ReactNode {
+/**
+ * For a one-line label in a control capped at its container (`max-w-full`): the
+ * label gives way with an ellipsis. Clipped on the inline axis only. The
+ * trimmed box is cap height, so `overflow-hidden` (what `truncate` sets) would
+ * cut every ascender and descender off.
+ */
+export const LABEL_TRUNCATE = "min-w-0 overflow-x-clip text-ellipsis"
+
+export function trimLabel(children: ReactNode, className?: string): ReactNode {
+	const labelClassName = className ? `sable-label-trim ${className}` : "sable-label-trim"
 	// Fast path: a bare string/number label, which is the overwhelming majority.
 	if (typeof children === "string" || typeof children === "number") {
-		return <span className="sable-label-trim">{children}</span>
+		return <span className={labelClassName}>{children}</span>
 	}
 	if (children == null || typeof children === "boolean") return children
 	if (isValidElement(children)) return children
@@ -62,7 +71,7 @@ export function trimLabel(children: ReactNode): ReactNode {
 		if (!run.length) return
 		wrapped = true
 		out.push(
-			<span className="sable-label-trim" key={`label-${out.length}`}>
+			<span className={labelClassName} key={`label-${out.length}`}>
 				{run.join("")}
 			</span>,
 		)

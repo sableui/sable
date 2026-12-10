@@ -45,6 +45,11 @@ const surfaces: Foundation = {
 			why: "Elevation is a five-step system. A custom box-shadow cannot follow a theme or the light/dark split.",
 		},
 		{
+			rule: "A shadow is cast in the theme's ink, never plain black. The default ladder reads --shadow-tint; a theme that writes its own ladder tints it the same way.",
+			why: "Real shadows pick up the colour around them. Black at low alpha looks grey and dirty on a warm or coloured page. --shadow-tint is derived from foreground; a theme sets --theme-shadow-color to choose another. In dark mode it resolves to black, since nothing lighter reads as a shadow on a near-black page.",
+			enforcedBy: "themes.test.ts",
+		},
+		{
 			rule: "Floating surfaces use bg-popover, resting ones bg-card. Anything with shadow-md or above floats: menus, popovers, selects, tooltips, dialogs, sheets, toasts, a floating panel.",
 			why: "In dark mode popover is guaranteed lighter than card, so a menu opened inside a dialog always reads as on top of it. In light mode several presets make background, card and popover the same colour, so the fill alone never carries elevation.",
 			enforcedBy: "themes.test.ts + sable-lint: floating-surface",

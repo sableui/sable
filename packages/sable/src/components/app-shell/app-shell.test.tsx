@@ -85,14 +85,14 @@ describe("AppShell", () => {
 		const main = screen.getByRole("main")
 		const rail = container.querySelector("aside") as HTMLElement
 		expect(shell).not.toHaveAttribute("data-frame")
-		expect(shell).toHaveClass("min-h-screen")
+		expect(shell).toHaveClass("min-h-svh")
 		expect(shell.className).not.toContain("lg:bg-shell-ground")
 		expect(main.className).not.toContain("overflow-y-auto")
 		// The skip link and a route change focus it, so it takes focus in both frames.
 		expect(main).toHaveAttribute("tabindex", "-1")
 		expect(rail).not.toHaveAttribute("data-frame")
-		expect(rail).toHaveClass("border-r", "lg:self-start")
-		expect(rail.className).not.toContain("lg:border-r-0")
+		expect(rail).toHaveClass("border-e", "lg:self-start")
+		expect(rail.className).not.toContain("lg:border-e-0")
 	})
 
 	it("frame=inset paints the rail ground and makes main a rounded scroll panel from lg", () => {
@@ -126,7 +126,7 @@ describe("AppShell", () => {
 		// The rail in the slot stretches to the row and drops its border.
 		const rail = container.querySelector("aside") as HTMLElement
 		expect(rail).toHaveAttribute("data-frame", "inset")
-		expect(rail).toHaveClass("border-r", "lg:border-r-0", "lg:self-stretch", "lg:h-auto")
+		expect(rail).toHaveClass("border-e", "lg:border-e-0", "lg:self-stretch", "lg:h-auto")
 		// The rail paints the shell's ground, so it and the gap around the panel are one surface.
 		expect(rail).toHaveClass("lg:[--sidebar:var(--shell-ground)]")
 		expect(rail).not.toHaveClass("lg:self-start")
@@ -155,7 +155,7 @@ describe("AppShell", () => {
 		)
 		const rail = container.querySelector("aside") as HTMLElement
 		expect(rail).not.toHaveAttribute("data-frame")
-		expect(rail.className).not.toContain("lg:border-r-0")
+		expect(rail.className).not.toContain("lg:border-e-0")
 	})
 
 	it("frame=inset keeps the mobile bottom-nav reservation below lg", () => {

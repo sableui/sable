@@ -42,8 +42,15 @@ export function ApiKeysBlock({ className, framed = true, onCreate, onKeyAction }
 					<Entity
 						key={k.id}
 						title={
+							// A long name truncates on its own line and the hint wraps under
+							// it: the hint is what tells two keys apart, so it is never the
+							// part that is cut.
 							<span className="flex flex-wrap items-center gap-x-2">
-								{k.name}
+								{k.name ? (
+									<span className="min-w-0 truncate" title={k.name}>
+										{k.name}
+									</span>
+								) : null}
 								<Code>{k.hint}</Code>
 							</span>
 						}

@@ -127,7 +127,7 @@ const INSET_RAIL = "lg:h-auto lg:self-stretch"
  * surface. Re-pointing `--sidebar` carries the ground into SIDEBAR_INK, so the
  * rail's contents ink against it like any other rail.
  */
-const INSET_RAIL_SURFACE = "lg:border-r-0 lg:[--sidebar:var(--shell-ground)]"
+const INSET_RAIL_SURFACE = "lg:border-e-0 lg:[--sidebar:var(--shell-ground)]"
 
 /**
  * Sidebar — the desktop side-navigation rail. An in-flow sticky column, hidden
@@ -210,7 +210,7 @@ export function Sidebar({
 					// content, not a rule and a tonal step.
 					// In an inset AppShell the rail is the ground itself, so from lg its border
 					// goes too: the gap around the main panel is the divider.
-					surface === "rail" ? cn("border-r border-sidebar-border", inset && INSET_RAIL_SURFACE, SIDEBAR_INK) : PAGE_INK,
+					surface === "rail" ? cn("border-e border-sidebar-border", inset && INSET_RAIL_SURFACE, SIDEBAR_INK) : PAGE_INK,
 					SIDEBAR_VARIANT[variant],
 					inset && INSET_RAIL,
 					"w-[var(--sidebar-width,16rem)] data-[collapsed]:w-[var(--sidebar-width-collapsed,4rem)]",
@@ -300,7 +300,7 @@ export function SidebarBrand({ mark, label, render, className, "aria-label": ari
 			children: (
 				<>
 					<span className={sideNavItemIconVariants({ size: rung })}>{mark}</span>
-					{collapsed ? null : <span className={cn("min-w-0 truncate text-title-sm", reopened && LABEL_FADE)}>{label}</span>}
+					{collapsed ? null : <span title={typeof label === "string" ? label : undefined} className={cn("min-w-0 truncate text-title-sm", reopened && LABEL_FADE)}>{label}</span>}
 				</>
 			),
 		},
@@ -429,7 +429,7 @@ export function SidebarItem({
 					) : null}
 					{collapsed ? null : (
 						<>
-							<span className={cn("min-w-0 flex-1 truncate", reopened && LABEL_FADE)}>{label}</span>
+							<span title={typeof label === "string" ? label : undefined} className={cn("min-w-0 flex-1 truncate", reopened && LABEL_FADE)}>{label}</span>
 							{badge ? <span className="ms-auto shrink-0">{badge}</span> : null}
 						</>
 					)}
@@ -499,7 +499,7 @@ export function SidebarGroup({ label, collapsible = false, defaultOpen = true, o
 				<CollapsibleTrigger
 					className="flex w-full items-center justify-between gap-2 rounded-[var(--nav-item-radius,var(--radius-sm))] mt-2 px-3 py-2 text-start text-caption text-muted-foreground motion-interactive hover:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
 				>
-					<span id={labelId} className="min-w-0 truncate">{label}</span>
+					<span id={labelId} title={typeof label === "string" ? label : undefined} className="min-w-0 truncate">{label}</span>
 					<CollapsibleIndicator direction="end" className="shrink-0" />
 				</CollapsibleTrigger>
 				<CollapsiblePanel className={cn("flex flex-col", gap, rung === "rail-compact" ? "[&>*:first-child]:mt-0.5" : "[&>*:first-child]:mt-1")}>{children}</CollapsiblePanel>
@@ -520,7 +520,7 @@ export function SidebarGroup({ label, collapsible = false, defaultOpen = true, o
 						<div aria-hidden className="mx-3 my-2 h-px bg-sidebar-border" />
 					</>
 				) : (
-					<div id={labelId} className="truncate px-3 pt-4 pb-1 text-caption text-muted-foreground">
+					<div id={labelId} title={typeof label === "string" ? label : undefined} className="truncate px-3 pt-4 pb-1 text-caption text-muted-foreground">
 						{label}
 					</div>
 				)
@@ -596,8 +596,8 @@ export function SidebarAccount({
 					{collapsed ? null : (
 						<>
 							<span className={cn("flex min-w-0 flex-1 flex-col", reopened && LABEL_FADE)}>
-								<span className="truncate">{label}</span>
-								{detail ? <span className="truncate text-caption text-muted-foreground">{detail}</span> : null}
+								<span title={typeof label === "string" ? label : undefined} className="truncate">{label}</span>
+								{detail ? <span title={typeof detail === "string" ? detail : undefined} className="truncate text-caption text-muted-foreground">{detail}</span> : null}
 							</span>
 							{indicator === false ? null : (
 								<span className="ms-auto flex shrink-0 text-muted-foreground" aria-hidden>

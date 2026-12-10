@@ -31,6 +31,9 @@ const segments = [
 	{ label: "Resellers", value: 12, tone: "info" },
 ] as const
 
+// A computed share is rarely whole: one decimal at most, never 41.66666666666667.
+const share = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 })
+
 export interface RevenueBreakdownBlockProps {
 	className?: string
 	/** false drops the card's surface and border — for a muted section that already frames it. */
@@ -59,7 +62,7 @@ export function RevenueBreakdownBlock({ className, framed = true }: RevenueBreak
 						<div key={s.label} className="flex items-center gap-2 text-body-sm">
 							<StatusDot tone={s.tone} />
 							<span className="flex-1 text-muted-foreground">{s.label}</span>
-							<span className="text-mono-caption">{s.value}%</span>
+							<span className="text-mono-caption">{share.format(s.value)}%</span>
 						</div>
 					))}
 				</Grid>

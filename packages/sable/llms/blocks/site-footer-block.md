@@ -69,12 +69,12 @@ export function SiteFooterBlock({ className }: SiteFooterBlockProps) {
 					</Stack>
 					<nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-3">
 						{groups.map((group) => (
-							<div key={group.title}>
-								<h2 className="text-label-md text-muted-foreground">{group.title}</h2>
+							<div key={group.title} className="min-w-0">
+								<h2 className="wrap-anywhere text-label-md text-muted-foreground">{group.title}</h2>
 								<ul className="mt-3 flex flex-col gap-1">
 									{group.links.map((link) => (
 										<li key={link.label}>
-											<a href={link.href} className="flex min-h-9 items-center text-body-sm motion-interactive hover:text-muted-foreground">
+											<a href={link.href} className="flex min-h-9 items-center wrap-anywhere text-body-sm motion-interactive hover:text-muted-foreground">
 												{link.label}
 											</a>
 										</li>

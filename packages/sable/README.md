@@ -80,7 +80,7 @@ That `@source` generates the classes of every Sable component: about 49 KB of CS
 
 Alternate presets are separate stylesheets: `@import "@sableui/react/theme/prism.css";` for one, or `@import "@sableui/react/themes.css";` for all of them, after Sable's. Without it, a selected theme silently renders as the Sable theme.
 
-**4. Fonts** — the default theme expects **Figtree** (sans) + **DM Mono** (mono). Each alternate preset declares its own families in its manifest (`registry.json → themes.available[].fonts`). Load whichever stacks you plan to use via `<link>` or `@font-face`; the theme manifests declare the stacks but ship no font files. Apply Tailwind's `antialiased` once on the app root.
+**4. Fonts** — the default theme expects **Figtree** (sans) + **DM Mono** (mono). Each alternate preset declares its own families in its manifest (`registry.json → themes.available[].fonts`). Load whichever stacks you plan to use via `<link>` or `@font-face`; the theme manifests declare the stacks but ship no font files. Each theme CSS also declares a `"<Family> Fallback"` face, a local system font scaled to the web font's metrics and named second in the stack, so text that paints before the file arrives holds its line breaks and heights when it swaps. A stack you write yourself can name the same face (`"Figtree", "Figtree Fallback", sans-serif`). Apply Tailwind's `antialiased` once on the app root.
 
 **5. Providers** — mount them once, at the root:
 

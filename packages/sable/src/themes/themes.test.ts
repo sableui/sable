@@ -271,6 +271,41 @@ describe("theme css contract", () => {
 				).toBe(true)
 			}
 		})
+
+		it(`${theme} declares a metric-matched fallback face for every web font it names`, () => {
+			// The app loads the web font with `display=swap`, so text paints in the
+			// next family of the stack first. That family is "<X> Fallback": a local
+			// system font scaled to X's metrics (scripts/font-fallbacks.mjs), so the
+			// swap does not move the layout. A stack naming a face no @font-face
+			// declares falls straight through to the system font and reflows again;
+			// a face no stack names is dead CSS in every consumer's bundle.
+			const css = cssFor(theme).replace(/\/\*[\s\S]*?\*\//g, "")
+			const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((match) => match[1])
+			const declared = new Set<string>()
+			for (const body of faces) {
+				const family = body.match(/font-family:\s*"([^"]+)"/)?.[1] ?? ""
+				declared.add(family)
+				expect(family, `${theme}: a theme @font-face may only declare a "<X> Fallback" face`).toMatch(/ Fallback$/)
+				// A theme never loads a font file: the fallback is a system font or nothing.
+				expect(body, `${family} must use local() sources only`).toMatch(/src:\s*local\("[^"]+"\)(,\s*local\("[^"]+"\))*;/)
+				for (const descriptor of ["size-adjust", "ascent-override", "descent-override", "line-gap-override"]) {
+					expect(body, `${family} is missing ${descriptor}`).toMatch(new RegExp(`${descriptor}:\\s*[\\d.]+%;`))
+				}
+			}
+
+			const manifest = themeManifests.find((t) => t.id === theme)
+			if (!manifest) throw new Error(`no manifest for ${theme}`)
+			const named = new Set<string>()
+			for (const [role, stack] of Object.entries(manifest.fonts)) {
+				const families = stack.split(",").map((part) => part.trim().replace(/^["']|["']$/g, ""))
+				expect(families[1], `${theme} --font-${role} must name "${families[0]} Fallback" right after "${families[0]}"`).toBe(`${families[0]} Fallback`)
+				for (const family of families.filter((name) => name.endsWith(" Fallback"))) {
+					named.add(family)
+					expect(declared.has(family), `${theme} --font-${role} names "${family}" but ${theme}.css declares no such @font-face`).toBe(true)
+				}
+			}
+			expect([...declared].sort(), `${theme}.css declares a fallback face no stack names`).toEqual([...named].sort())
+		})
 	}
 })
 
@@ -327,6 +362,19 @@ describe("workspace register foundation", () => {
 		// hook a theme may use to tune it.
 		expect(stylesCss).toMatch(/--border-floating\s*:\s*var\(--theme-border-floating,/)
 		expect(stylesCss).toContain("--color-border-floating: var(--border-floating)")
+	})
+
+	it("casts the default shadows in the theme's ink", () => {
+		// Shadows were rgb(0 0 0) in every theme without its own ladder, so a
+		// preset's tinted page kept neutral grey shadows. The ladder reads
+		// --shadow-tint, derived from --foreground, with a hook to choose another.
+		expect(stylesCss).toMatch(/--shadow-tint\s*:\s*var\(--theme-shadow-color,\s*oklch\(from var\(--foreground\)/)
+		const ladder = stylesCss.match(/--shadow(?:-sm|-md|-lg|-xl)?: var\(--theme-shadow[^;]*;/g) ?? []
+		expect(ladder).toHaveLength(5)
+		for (const step of ladder) {
+			expect(step).toContain("var(--shadow-tint)")
+			expect(step).not.toMatch(/rgb\(0 0 0/)
+		}
 	})
 
 	it("derives the field surface for every theme, outlined by default", () => {
@@ -698,6 +746,32 @@ describe("theme contrast", () => {
 				}
 			}
 			expect(failures).toEqual([])
+		},
+	)
+
+	it.each(themeIds)(
+		"%s draws its dark hairline at least as clearly as its light one",
+		(themeId) => {
+			/*
+			 * Dark mode has no shadow to lean on, so the border does more of the
+			 * work of separating a panel from the page, never less. Sable shipped a
+			 * dark `--border` at 1.22:1 on a card against 1.44:1 in light, the
+			 * faintest edge of any theme, and a dark app built on it came out with
+			 * panel frames a person had to look for. Relational on purpose, like the
+			 * form-control test above: the hairline's weight is each theme's choice,
+			 * and this only holds the two modes to the same choice.
+			 */
+			const css = cssFor(themeId)
+			const weakest = (appearance: "light" | "dark") => {
+				const vars = resolveVars(css, appearance)
+				const border = resolve("--border", vars)
+				const ratios = ["background", "card"].flatMap((surface) => {
+					const bg = surfaceOf(surface, vars)
+					return bg && border ? [contrastRatio(painted(border, bg), bg.rgb)] : []
+				})
+				return Math.min(...ratios)
+			}
+			expect(weakest("dark")).toBeGreaterThanOrEqual(weakest("light") - 0.02)
 		},
 	)
 

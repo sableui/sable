@@ -66,6 +66,11 @@ const shape: Foundation = {
 			why: "Stacking all three makes an edge heavier than the content it holds.",
 		},
 		{
+			rule: "A line that structures the screen is drawn at full strength: border-border for an edge, border-border-strong for the frames and rules a dense screen is read by. Never thin one with opacity.",
+			why: "A frame or divider a person has to look for is not doing its job, and a faint one reads as a rendering fault. Dark mode has no shadow to help, so the line is the whole of the separation. If a line feels too heavy at full strength, remove it and use space or a tonal step.",
+			inspect: ["faint-structure"],
+		},
+		{
 			rule: "Prefer a tonal step or space over a divider line.",
 			why: "The flattest thing that reads is best.",
 		},

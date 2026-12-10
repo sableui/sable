@@ -132,13 +132,13 @@ describe("SidebarBrand", () => {
 		const { container, rerender } = render(<Sidebar><SidebarNav /></Sidebar>)
 		const rail = container.querySelector("aside")!
 		expect(rail).toHaveAttribute("data-surface", "rail")
-		expect(rail.className).toContain("border-r")
+		expect(rail.className).toContain("border-e")
 		// The rail re-points the page tokens at its own…
 		expect(rail.className).toContain("[--background:var(--sidebar)]")
 
 		rerender(<Sidebar surface="page"><SidebarNav /></Sidebar>)
 		expect(rail).toHaveAttribute("data-surface", "page")
-		expect(rail.className).not.toContain("border-r")
+		expect(rail.className).not.toContain("border-e")
 		// …and on the page surface the reverse, never both (a token cycle).
 		expect(rail.className).toContain("[--sidebar:var(--background)]")
 		expect(rail.className).not.toContain("[--background:var(--sidebar)]")
@@ -153,7 +153,7 @@ describe("SidebarBrand", () => {
 		const rail = container.querySelector("aside")!
 		expect(rail).toHaveAttribute("data-frame", "inset")
 		// The border stays below lg (where an inline rail can still show) and goes from lg.
-		expect(rail).toHaveClass("border-r", "lg:border-r-0", "lg:h-auto", "lg:self-stretch")
+		expect(rail).toHaveClass("border-e", "lg:border-e-0", "lg:h-auto", "lg:self-stretch")
 		expect(rail.className).not.toContain("lg:h-[calc(100vh")
 
 		rerender(
@@ -161,7 +161,7 @@ describe("SidebarBrand", () => {
 				<Sidebar surface="page"><SidebarNav /></Sidebar>
 			</AppShellFrameProvider>,
 		)
-		expect(rail.className).not.toContain("border-r")
+		expect(rail.className).not.toContain("border-e")
 		expect(rail).toHaveClass("lg:self-stretch")
 
 		// A flush frame is today's rail exactly.
@@ -172,7 +172,7 @@ describe("SidebarBrand", () => {
 		)
 		expect(rail).not.toHaveAttribute("data-frame")
 		expect(rail).toHaveClass("lg:self-start")
-		expect(rail.className).not.toContain("lg:border-r-0")
+		expect(rail.className).not.toContain("lg:border-e-0")
 	})
 })
 

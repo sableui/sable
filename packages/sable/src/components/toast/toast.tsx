@@ -635,7 +635,7 @@ function ToastList({
 									<Icon name={status.name} className={cn("text-base", status.className)} />
 								</span>
 							) : null}
-							<div className="flex min-w-0 flex-1 flex-col gap-1">
+							<div className="flex min-w-0 flex-1 flex-col gap-1 wrap-anywhere">
 								{item.title ? <ToastTitle>{item.title}</ToastTitle> : null}
 								{item.description ? (
 									<ToastDescription>{item.description}</ToastDescription>

@@ -202,12 +202,15 @@ Review and learn:
 - [llms/tasks/auditing-an-app.md](./llms/tasks/auditing-an-app.md) — the `audit` mode: contract and design findings for existing work, adoption, and re-checking after an upgrade
 - [llms/tasks/reviewing-a-design.md](./llms/tasks/reviewing-a-design.md) — inspect desktop/mobile and real interactions; record evidence and repair
 - [llms/tasks/reviewing-a-journey.md](./llms/tasks/reviewing-a-journey.md) — operate a connected sequence of routes and states end to end
+- [llms/tasks/testing-with-real-data.md](./llms/tasks/testing-with-real-data.md) — swap sample data for the realistic worst case of every value a surface renders, and fix what breaks
+- [llms/tasks/layout-stability.md](./llms/tasks/layout-stability.md) — find and fix content that moves on its own while a surface loads and updates
 - [llms/tasks/reviewing-motion.md](./llms/tasks/reviewing-motion.md) — review motion as playable behavior: playback, interruption, reduced motion
 - [llms/tasks/learning-from-builds.md](./llms/tasks/learning-from-builds.md) — retrieve and preserve conditional lessons with `sable learn`
 
 Contributing to the library:
 
 - [llms/tasks/adding-a-component.md](./llms/tasks/adding-a-component.md) — the meta contract and the enforced minima
+- [llms/tasks/adding-a-rule.md](./llms/tasks/adding-a-rule.md) — turn something learned into a foundation rule with the strongest check that fits
 
 Reference, fetch when you need it rather than up front:
 
@@ -314,9 +317,10 @@ export function Providers({ children }: { children: ReactNode }) {
 <!-- generated:catalog:start (build-registry.mjs — do not hand-edit) -->
 ## Catalog
 
-### Foundations (7) — the rules for type, space, shape, surfaces, motion, scrolling and accessibility (registry.json → foundations; `sable docs <slug>`)
+### Foundations (8) — the rules for type, colour, space, shape, surfaces, motion, scrolling and accessibility (registry.json → foundations; `sable docs <slug>`)
 
 - **Typography** — 7 families · 8 everyday tiers · 2 text colors · 1 utility per text node. Type is a closed vocabulary of paired utilities. → [`llms/foundations/typography.md`](./llms/foundations/typography.md)
+- **Colour** — 1 brand colour · neutrals for most of the screen · status hues for status only · every colour a role or a step. Tokens say which colour a thing takes. → [`llms/foundations/color.md`](./llms/foundations/color.md)
 - **Spacing & sizing** — Baseline from the type · 8px steps · 3 roles · 1 control ladder. One scale, derived from the type: the baseline is one line of body text, split into steps every gap, inset and line height lands on. → [`llms/foundations/spacing.md`](./llms/foundations/spacing.md)
 - **Shape** — 7 radius steps · concentric nesting · 1 edge treatment per boundary. Radius signals what something is: tight on containers, full on actions. → [`llms/foundations/shape.md`](./llms/foundations/shape.md)
 - **Surfaces & elevation** — 4 surface tokens · 5 elevation roles · 1 shadow per surface · 1 layer scale. Depth is a step up the surface ladder, chosen by how transient a surface is. → [`llms/foundations/surfaces.md`](./llms/foundations/surfaces.md)
@@ -415,14 +419,14 @@ export function Providers({ children }: { children: ReactNode }) {
 - **SafeArea** — Pads for device safe-areas (notch, home indicator) on fixed or native-shell surfaces. → [`llms/layout/safe-area.md`](./llms/layout/safe-area.md)
 - **GridOverlay** — Dev/docs structure visualizer — overlays the column grid so the layout skeleton is legible. → [`llms/layout/grid-overlay.md`](./llms/layout/grid-overlay.md)
 
-### Utilities (77) — relative surfaces, frames, state variants, scroll policies, chrome type, motion recipes; reach for these before hand-written CSS (registry.json → utilities; `sable utility <name>`) → [`llms/reference/utilities.md`](./llms/reference/utilities.md)
+### Utilities (78) — relative surfaces, frames, state variants, scroll policies, chrome type, motion recipes; reach for these before hand-written CSS (registry.json → utilities; `sable utility <name>`) → [`llms/reference/utilities.md`](./llms/reference/utilities.md)
 
 - **relative surface** — `sable-surface`, `sable-surface-muted`, `sable-surface-popover`, `sable-surface-accent`, `sable-surface-interactive`, `sable-well`
 - **frame** — `sable-frame`, `sable-frame-popover`, `sable-frame-tool`, `sable-frame-borderless`, `sable-frame-r-*`, `sable-frame-p-*`, `sable-frame-inner`
 - **geometry** — `rounded-concentric-*`, `popup-inset`, `rounded-popup-item`, `popup-bleed`
 - **state variant** — `sable-highlighted:`, `sable-selected:`, `sable-open:`, `sable-disabled:`, `sable-invalid:`
 - **scroll** — `scrollbar-quiet`, `scrollbar-hidden`
-- **text** — `sable-list`, `sable-list-numbered`, `sable-list-dl`, `sable-list-dl-2`, `text-overline`, `text-ui-title`, `text-ui-md`, `text-ui-sm`, `text-ui-body`, `text-ui-section`, `text-ui-micro`, `text-ui-num`, `stream-tail`
+- **text** — `sable-list`, `sable-list-numbered`, `sable-quote`, `sable-list-dl`, `sable-list-dl-2`, `text-overline`, `text-ui-title`, `text-ui-md`, `text-ui-sm`, `text-ui-body`, `text-ui-section`, `text-ui-micro`, `text-ui-num`, `stream-tail`
 - **motion** — `motion-swap-in`, `motion-swap-out`, `motion-stack-card`, `motion-interactive`, `motion-press`, `motion-fade`, `motion-pop`, `motion-slide-up`, `motion-slide-down`, `motion-slide-left`, `motion-slide-right`, `motion-disclosure`, `motion-icon-swap`, `motion-glide`, `motion-shake`, `motion-tick`, `motion-appear`, `motion-arrive`, `motion-bloom`, `motion-size`, `motion-spin`, `motion-orbit`, `motion-pulse`, `motion-shimmer`, `motion-text-shimmer`, `motion-dot-bounce`, `motion-ping`, `animate-fade-in`, `animate-fade-up`, `animate-fade-down`, `motion-stream-in`, `motion-caret`, `motion-reveal`, `motion-draw`
 - **helper** — `hit-target`, `reveal-on-hover`, `stretched-link`, `link-underline`, `checkerboard`, `texture-dither`
 - **elsewhere** — paired `text-*` page tiers: registry.json → tokens.typography (also `sable utility text-heading-1`).

@@ -43,6 +43,11 @@ const tiers = [
 	},
 ]
 
+// Whole prices stay whole ($16); a price with cents shows both digits.
+const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 })
+const cents = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" })
+const money = (amount: number) => (Number.isInteger(amount) ? dollars : cents).format(amount)
+
 type Period = "monthly" | "yearly"
 
 export interface PricingTableBlockProps {
@@ -84,15 +89,15 @@ export function PricingTableBlock({ className, onChoose }: PricingTableBlockProp
 								) : null}
 							</CardHeader>
 							<CardContent className="flex flex-1 flex-col gap-5">
-								<div className="flex items-baseline gap-1.5">
-									<span className="text-mono-xl">${tier[period]}</span>
+								<div className="flex flex-wrap items-baseline gap-x-1.5">
+									<span className="text-mono-xl">{money(tier[period])}</span>
 									<span className="text-body-sm text-muted-foreground">per seat / month</span>
 								</div>
 								<ul className="flex flex-col gap-2 text-body-sm">
 									{tier.features.map((feature) => (
 										<li key={feature} className="flex items-center gap-2">
-											<Icon name="check" className="text-success" />
-											{feature}
+											<Icon name="check" className="shrink-0 text-success" />
+											<span className="min-w-0 wrap-anywhere">{feature}</span>
 										</li>
 									))}
 								</ul>

@@ -109,15 +109,15 @@ export function RadioCard({
 		<span className="flex min-w-0 flex-1 flex-col gap-0.5">
 			{trailing != null ? (
 				<span className="flex items-baseline justify-between gap-3">
-					<span className={cn("min-w-0 text-title-sm", titleClassName)}>{title}</span>
+					<span className={cn("min-w-0 text-title-sm wrap-anywhere", titleClassName)}>{title}</span>
 					<span className="shrink-0 text-body-md text-foreground tabular-nums">{trailing}</span>
 				</span>
 			) : (
-				<span className={cn("text-title-sm", titleClassName)}>{title}</span>
+				<span className={cn("text-title-sm wrap-anywhere", titleClassName)}>{title}</span>
 			)}
 			{description ? (
 				<span
-					className={cn("text-body-sm text-muted-foreground", descriptionClassName)}
+					className={cn("text-body-sm text-muted-foreground wrap-anywhere", descriptionClassName)}
 				>
 					{description}
 				</span>

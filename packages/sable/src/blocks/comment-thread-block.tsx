@@ -88,7 +88,7 @@ export function CommentThreadBlock({ className, framed = true, onComment, onLike
 						<RelativeTime date={comment.postedAt} />
 					</span>
 				</div>
-				<p className="text-body-sm">{comment.text}</p>
+				<p className="text-body-sm wrap-anywhere">{comment.text}</p>
 				<div className="flex items-center gap-1">
 					<LikeButton bleed="start" size="sm" count={comment.likes} onPressedChange={(liked) => onLikeChange?.(comment.id, liked)} />
 					<Button

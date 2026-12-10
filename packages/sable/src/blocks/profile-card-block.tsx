@@ -61,8 +61,8 @@ export function ProfileCardBlock({ className, framed = true, onFollowChange, onS
 					<CardTitle render={<h2 />}>{profile.name}</CardTitle>
 					<CardDescription>{profile.handle}</CardDescription>
 				</div>
-				<p className="text-body-sm">{profile.bio}</p>
-				<div className="flex gap-4 text-body-sm">
+				<p className="wrap-anywhere text-body-sm">{profile.bio}</p>
+				<div className="flex flex-wrap gap-x-4 gap-y-1 text-body-sm">
 					{profile.stats.map((s) => (
 						<span key={s.label}>
 							<span className="text-label-lg">{s.value}</span> <span className="text-muted-foreground">{s.label}</span>

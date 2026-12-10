@@ -663,6 +663,14 @@ export function makeRules({ semanticTokens, motionTokens, labelContrast = null, 
 			regex: /\b(?:min-)?h-\[(?:24|28|32|36|40|44|48)px\]/g,
 		},
 		{
+			id: "list-inside",
+			scope: "both",
+			since: "0.31.0",
+			code: true,
+			why: "`list-inside` sets the marker inside the text column, so only the first line of an item is indented and wrapped lines start to its left. Markers hang outside the column: put `sable-list` or `sable-list-numbered` on the native `<ul>` / `<ol>` (sable docs typography).",
+			regex: /(?<![\w-])list-inside(?![\w-])/g,
+		},
+		{
 			id: "raw-black-white",
 			scope: "both",
 			code: true,
@@ -1725,6 +1733,19 @@ export function makeRules({ semanticTokens, motionTokens, labelContrast = null, 
 					if (/data-\[side=[a-z]+\]:$/.test(before)) continue
 					out.push({ match: util })
 				}
+				return out
+			},
+		},
+		{
+			id: "viewport-height",
+			scope: "consumer",
+			since: "0.31.0",
+			code: true,
+			why:
+				"`h-screen` / `min-h-screen` / `100vh` is the tallest the viewport ever gets. On a phone that is the height with the browser's toolbar hidden, so on load the layout overflows by the toolbar and a bar pinned to the bottom sits underneath it. Use `h-dvh` for an app shell or a full-screen overlay (it follows the toolbar), and `min-h-svh` for a page section or hero (the smallest viewport, which never overflows and does not resize mid-scroll). Not flagged behind a `lg:` or wider breakpoint, where there is no collapsing toolbar.",
+			find(line) {
+				const out = []
+				for (const m of line.matchAll(/(?<![\w:-])((?:(?:sm|md):)?(?:min-|max-)?h-screen|(?:(?:sm|md):)?(?:min-|max-)?h-\[[^\]\s]*100vh[^\]\s]*\])(?![\w-])/g)) out.push({ match: m[1] })
 				return out
 			},
 		},

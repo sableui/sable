@@ -91,7 +91,7 @@ The `@utility` and `@custom-variant` layer in `styles.css`: what each one is, wh
     - **Instead of** `scrollbar-quiet` on a vertical list. A vertical region with no bar and no fade tells a reader nothing about how far through they are.
     - `<div className="flex gap-3 overflow-x-auto scrollbar-hidden">…</div>`
 
-### text (13)
+### text (14)
 
 - **`sable-list`** — A bulleted list as typography: body type, a hanging muted marker, and item rhythm. Put it on a native `<ul>`. *Use for:* Running content with bullets: release notes, a feature list, steps that are not ordered.
     - **Instead of** A stack of `<div>`s with a hand-drawn dot, or an unstyled `<ul>` that inherits the reset (no markers, no indent).
@@ -99,6 +99,9 @@ The `@utility` and `@custom-variant` layer in `styles.css`: what each one is, wh
 - **`sable-list-numbered`** — A numbered list as typography: `sable-list` with decimal markers in tabular figures. Put it on a native `<ol>`. *Use for:* Ordered content in running text: setup steps, a ranked list. For a stepped flow with state, use Stepper.
     - **Instead of** Numbers typed into the text, which neither renumber nor read as a list to assistive tech.
     - `<ol className="sable-list-numbered"><li>Install</li><li>Import the styles</li></ol>`
+- **`sable-quote`** — A quotation with hanging punctuation: the utility draws the quote marks for the document's language and sets the opening mark outside the text edge, so the first letter lines up with the lines below it. *Use for:* A start-aligned quotation set as text: a testimonial, a pull quote, a quoted message. Put it on the element that holds the text (the `<blockquote>`, or the `<p>` inside it) and leave the quote marks out of the text.
+    - **Instead of** Quote marks typed into the text, which sit inside the column and dent its edge, and `hanging-punctuation`, which only Safari implements. Not for a centred quotation, where there is no edge to hang from.
+    - `<blockquote className="sable-quote text-heading-3">We stopped chasing approvals across four tools.</blockquote>`
 - **`sable-list-dl`** — Label/value pairs on a native `<dl>`: muted label-tier `<dt>`s and body-tier `<dd>`s on a baseline-aligned two-column grid; long values wrap inside their column. Colour a status value with a `text-*` utility on its `<dd>`. *Use for:* Read-only details: an order summary, a record's metadata, a settings summary, profile stats.
     - **Instead of** A grid of `<div>`s (screen readers lose the term/value pairing), or Table for a single record. For editable values use Form and Field.
     - `<dl className="sable-list-dl"><dt>Plan</dt><dd>Studio</dd><dt>Status</dt><dd className="text-success">Active</dd></dl>`

@@ -11,6 +11,8 @@ const sources = [
 ]
 
 const total = sources.reduce((sum, s) => sum + s.visitors, 0)
+// The largest source, whichever it is: the footer names it from the data.
+const top = sources.reduce<(typeof sources)[number] | undefined>((best, s) => (!best || s.visitors > best.visitors ? s : best), undefined)
 
 export interface TrafficSourcesBlockProps {
 	className?: string
@@ -35,9 +37,12 @@ export function TrafficSourcesBlock({ className, framed = true }: TrafficSources
 					centerLabel={{ value: total, label: "Visitors" }}
 				/>
 			</CardContent>
-			<CardFooter className="text-body-sm text-muted-foreground">
-				Search brings {Math.round((sources[0].visitors / total) * 100)}% of visitors.
-			</CardFooter>
+			{/* Nothing to say about a month with no visitors, or one whose total is unknown. */}
+			{top && total > 0 ? (
+				<CardFooter className="text-body-sm text-muted-foreground">
+					{top.source} brings {Math.round((top.visitors / total) * 100)}% of visitors.
+				</CardFooter>
+			) : null}
 		</Card>
 	)
 }

@@ -66,7 +66,7 @@ export function EmptyState({
 			{/* Title and description are one statement, so they sit closer to each
 			    other than to the glyph above or the action below — with one gap
 			    for everything, nothing read as a group. */}
-			<div className={cn("flex flex-col items-center", size === "lg" ? "gap-2" : "gap-1")}>
+			<div className={cn("flex max-w-full min-w-0 flex-col items-center wrap-anywhere", size === "lg" ? "gap-2" : "gap-1")}>
 				<Title className={size === "lg" ? "text-heading-2" : "text-title-lg"}>{title}</Title>
 				{description != null ? <p className="max-w-md text-body-md text-muted-foreground">{description}</p> : null}
 			</div>

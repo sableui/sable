@@ -191,6 +191,8 @@ function CustomizeToggle({ compact = false, onOpen }: { compact?: boolean; onOpe
 			aria-label={compact ? "Customize" : undefined}
 			// The panel returns focus here when it closes.
 			data-customize-toggle=""
+			// The compact (mobile) button is 40px; hit-target gives it the 44px touch floor.
+			className={compact ? "hit-target" : undefined}
 			onPointerEnter={loadInspector}
 			onFocus={loadInspector}
 			onClick={() => {
@@ -458,6 +460,8 @@ export function DocsShell({
 
 	return (
 		<AppShell
+			// Read by app.css, which keeps the page's scrollbar gutter under this shell.
+			data-docs-shell=""
 			header={
 				<>
 					<TopBar
@@ -486,6 +490,8 @@ export function DocsShell({
 											variant="ghost"
 											size="icon"
 											aria-label="Open navigation"
+											// A 40px button; hit-target gives it the 44px touch floor.
+											className="hit-target"
 										>
 											<Icon name="bars" className="text-lg" />
 										</Button>

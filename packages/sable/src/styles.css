@@ -59,11 +59,11 @@
 
 	/* Elevation — theme-provided so docs/app shells can express a different surface
 	   feel without touching component code. */
-	--shadow-sm: var(--theme-shadow-sm, 0 1px 2px 0 rgb(0 0 0 / 0.05));
-	--shadow: var(--theme-shadow, 0 1px 2px 0 rgb(0 0 0 / 0.05), 0 3px 8px -2px rgb(0 0 0 / 0.08));
-	--shadow-md: var(--theme-shadow-md, 0 1px 2px 0 rgb(0 0 0 / 0.04), 0 4px 8px -2px rgb(0 0 0 / 0.06), 0 12px 24px -6px rgb(0 0 0 / 0.07));
-	--shadow-lg: var(--theme-shadow-lg, 0 2px 4px 0 rgb(0 0 0 / 0.04), 0 8px 16px -4px rgb(0 0 0 / 0.07), 0 24px 48px -12px rgb(0 0 0 / 0.11));
-	--shadow-xl: var(--theme-shadow-xl, 0 2px 4px 0 rgb(0 0 0 / 0.04), 0 12px 24px -6px rgb(0 0 0 / 0.08), 0 32px 64px -16px rgb(0 0 0 / 0.13));
+	--shadow-sm: var(--theme-shadow-sm, 0 1px 2px 0 color-mix(in oklab, var(--shadow-tint) 5%, transparent));
+	--shadow: var(--theme-shadow, 0 1px 2px 0 color-mix(in oklab, var(--shadow-tint) 5%, transparent), 0 3px 8px -2px color-mix(in oklab, var(--shadow-tint) 8%, transparent));
+	--shadow-md: var(--theme-shadow-md, 0 1px 2px 0 color-mix(in oklab, var(--shadow-tint) 4%, transparent), 0 4px 8px -2px color-mix(in oklab, var(--shadow-tint) 6%, transparent), 0 12px 24px -6px color-mix(in oklab, var(--shadow-tint) 7%, transparent));
+	--shadow-lg: var(--theme-shadow-lg, 0 2px 4px 0 color-mix(in oklab, var(--shadow-tint) 4%, transparent), 0 8px 16px -4px color-mix(in oklab, var(--shadow-tint) 7%, transparent), 0 24px 48px -12px color-mix(in oklab, var(--shadow-tint) 11%, transparent));
+	--shadow-xl: var(--theme-shadow-xl, 0 2px 4px 0 color-mix(in oklab, var(--shadow-tint) 4%, transparent), 0 12px 24px -6px color-mix(in oklab, var(--shadow-tint) 8%, transparent), 0 32px 64px -16px color-mix(in oklab, var(--shadow-tint) 13%, transparent));
 
 	/* Semantic color tokens → Tailwind utilities (bg-card, text-muted-foreground…) */
 	--color-background: var(--background);
@@ -478,6 +478,13 @@
 	   and reads as a faint lit edge in dark mode, where shadows barely show. */
 	--border-floating: var(--theme-border-floating, color-mix(in oklab, transparent 92%, var(--foreground)));
 
+	/* The colour a shadow is cast in: the theme's ink, not black, so a shadow on
+	   a warm page is warm. Lightness comes from the ink (a dark ink gives a deep
+	   tint; the light ink of a dark mode gives black, since anything lighter
+	   than a near-black page would not read as a shadow), chroma is the ink's,
+	   raised and capped. A theme sets `--theme-shadow-color` to choose its own. */
+	--shadow-tint: var(--theme-shadow-color, oklch(from var(--foreground) clamp(0, (0.6 - l) * 0.3, 0.12) min(c * 3, 0.05) h));
+
 	/* The text field: its fill and its outline. Outlined on the card by default;
 	   a theme fills its fields instead with `--theme-field: var(--muted)` and
 	   `--theme-field-border: transparent`. Every field reads the pair through
@@ -794,6 +801,8 @@
    - sable-list / sable-list-numbered: body type, a hanging marker in the muted
      ink (the marker is punctuation, not content), and the same rhythm between
      items as between a stacked label and its control.
+   - sable-quote: a quotation with drawn marks, the opening one hung outside
+     the text edge.
    - sable-list-dl: label/value pairs on a two-column grid — muted label tier
      for the <dt>, body tier for the <dd>, aligned on the baseline. A long
      unbroken value (an address, a hash, a URL) wraps inside its column rather
@@ -834,9 +843,34 @@
 		font-variant-numeric: tabular-nums;
 	}
 }
+/* A quotation whose marks hang. The utility draws the marks (so they follow
+   the document language through `quotes: auto`) and sets the opening one just
+   outside the text edge, where the first letter keeps the edge every other
+   line has. `hanging-punctuation` would do this, and only Safari implements
+   it; drawing the mark is the same in every browser. Put it on the element
+   that holds the text and write the text without typed quote marks. The mark
+   is placed from its own position in the line, not from the box, so padding
+   on the element does not move it; it needs about half an em of room at the
+   start, or an ancestor that clips will cut it. */
+@utility sable-quote {
+	quotes: auto;
+	&::before {
+		content: open-quote;
+		position: absolute;
+		translate: -100% 0;
+	}
+	&:dir(rtl)::before {
+		translate: 100% 0;
+	}
+	&::after {
+		content: close-quote;
+	}
+}
 @utility sable-list-dl {
 	display: grid;
-	grid-template-columns: max-content minmax(0, 1fr);
+	/* The term takes its own width up to just over half; past that it wraps, so a
+	   long translated term cannot push the value out of the card. */
+	grid-template-columns: fit-content(55%) minmax(0, 1fr);
 	align-items: baseline;
 	column-gap: --spacing(6);
 	/* Two baseline steps between pairs, so each row starts on the rhythm. */
@@ -854,6 +888,7 @@
 		line-height: round(nearest, calc(var(--type-label-md-leading, 1.2) * 1em), var(--baseline-step, 0.25rem));
 		letter-spacing: var(--type-label-md-tracking, 0);
 		color: var(--muted-foreground);
+		overflow-wrap: anywhere;
 	}
 	& > :where(dd) {
 		margin: 0;
@@ -863,7 +898,7 @@
 }
 @utility sable-list-dl-2 {
 	@container (min-width: 28rem) {
-		grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr);
+		grid-template-columns: fit-content(30%) minmax(0, 1fr) fit-content(30%) minmax(0, 1fr);
 	}
 }
 

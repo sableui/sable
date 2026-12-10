@@ -76,9 +76,9 @@ validation. Each artifact record has these fields:
 | Dimension id | Look for concrete evidence |
 |---|---|
 | `purpose-story` | The user's task is clear, copy is specific, evidence precedes a request to act, and sections advance the story or workflow. |
-| `hierarchy-type` | A clear focal point, meaningful contrast, intentional wrapping, legible real fonts, and a valid heading outline. |
+| `hierarchy-type` | A clear focal point, meaningful contrast, intentional wrapping, legible real fonts, and a valid heading outline. Reading text stays within the prose measure and aligns to the start; mixed sizes on one line share a baseline. The focal point and primary action are still findable in greyscale. |
 | `layout-rhythm` | Shared anchors, coherent spacing relationships, useful density, and appropriate grouping rather than repeated default boxes. |
-| `color-material` | Surface and ink pairs remain legible, accent has a job, imagery fits the direction, and all interactive states work. |
+| `color-material` | Surface and ink pairs remain legible, most of the screen is neutral, the brand colour sits on what the view is for, red and green mean status only, imagery fits the direction, and all interactive states work. |
 | `interaction` | The primary flow completes; hover, focus, loading, errors, empty states, and success communicate what happened. |
 | `motion` | Transitions explain a change, timing suits use frequency, interruption behaves, and reduced motion keeps content available. |
 | `responsive` | Content priority survives narrow widths, controls remain operable, text and media fit, and intended scroll regions are discoverable. |
@@ -90,6 +90,38 @@ characters per line. Choose a readable row/card adaptation or a clearly
 discoverable scroll region, preserving labels and access to the required fields.
 Check long names, not only short placeholders. Inspect edge fades over the first
 and last items too: a scroll hint must not wash out their text or actions.
+
+Long names are one case of a larger pass. A surface that renders data it does
+not own is reviewed with that data's realistic worst case as well as its sample:
+[testing-with-real-data.md](./testing-with-real-data.md) covers the short name,
+the missing field, the count of one, the empty and the huge list, other scripts
+and doubled text size. Record the result under the `overflow` check. A surface
+that loads data, images or web fonts is also watched on a slow, cold load and
+through its updates: [layout-stability.md](./layout-stability.md). Record what
+moved under `interaction`, or `responsive` when it is the phone layout.
+
+## On a phone
+
+A narrow viewport on a desktop browser tests the layout. It does not reproduce
+a stuck hover, the tap delay, the software keyboard, the browser toolbar's
+effect on height, or the notch. Say which of these you checked on a device and
+which you could only read from source.
+
+Sable's stylesheet already removes the tap highlight and the click delay from
+its controls, keeps field text at 16px on touch so iOS does not zoom the page,
+grows lone controls to a 44px target under a coarse pointer, and holds content
+clear of the notch through `SafeArea`, `BottomNav` and the sheet. The app still
+owns these:
+
+| Check | Why |
+|---|---|
+| The viewport tag has `viewport-fit=cover` | Without it every `env(safe-area-inset-*)` is `0`, and `SafeArea` pads nothing. `sable doctor` checks it. |
+| The viewport tag does not lock zoom | `user-scalable=no` and `maximum-scale=1` take zoom away from people who need it. The 16px field text already prevents the zoom they were added for. |
+| `theme-color` has a value for each colour mode | The status bar and browser chrome take one colour otherwise: a white bar over a dark app. Match the top of the page, and update it when the app switches mode itself (`sable docs color-mode`). |
+| Full-height layouts use `h-dvh` or `min-h-svh` | `h-screen` is the tallest the viewport gets, so a bottom bar sits under the browser toolbar. `dvh` for an app shell, `svh` for a page section. Linted: `viewport-height`. |
+| An app shell sets `overscroll-none` on its root; inner scrollers `overscroll-contain` | Pull-to-refresh and the page's rubber band otherwise take over a drag meant for a sheet or a list. Leave a scrolling document alone. |
+| Fields ask for the right keyboard | `inputMode`, `type="email"`, `autoCapitalize="none"` on usernames and codes, `enterKeyHint` so the return key says what it does. |
+| Hover styling is not the only way to reach an action | A row menu that appears on hover does not exist on touch. |
 
 For each dimension use `pass`, `revise`, or `untested`, with a specific observation
 and supporting artifact IDs. Record the required behavioral checks separately:
@@ -116,6 +148,31 @@ Use opaque `focus-visible:ring-ring` or `ring-sidebar-ring`; reducing the ring t
 `faded-focus-ring` rule catches those classes. A token contrast report establishes
 the tested pairs, not the entire rendered product's accessibility.
 
+Measure each captured route with `sable inspect <url>` (add `--mode dark` for
+the other colour mode, `--grayscale <file.png>` for a greyscale capture). It
+reports suggestions from the typography and colour foundations: fix the ones
+the brief did not ask for, and keep the ones the user's direction calls for
+with `--accept`. Then review what it cannot measure against `sable docs
+craft-review`, a checklist generated from the foundation rules.
+
+`sable inspect <url> --captures <dir>` also saves the captures that review
+needs: each width full page (`--mode both` for light and dark), the first
+width in greyscale, and the first width after three presses of Tab, with
+`captures.json` listing them. Judge every one against the checklist's "Judged
+on the rendered screen" lines and write one observation per line, naming the
+capture. The builder of a page sees what was intended, so the stronger review
+is a second agent given only the capture files and the checklist. Hover and
+open states and other routes are not captured; take those yourself.
+
+Run the greyscale check on each captured route: set `filter: grayscale(1)` on
+`<html>` (DevTools, or the rendering emulation of the capture tool) and look
+again. The primary action, the focal point and the order of importance should
+still be readable. If they flatten into one grey, the hierarchy leans on hue;
+fix it with size, weight, space or surface contrast, not with more colour. Then
+remove the filter and check where colour sits against `sable docs color`: a wash
+on every card, a coloured primary on headings or decorative icons, and red or
+green category tags beside real status are findings.
+
 A label on a filled role (a primary or destructive Button, the sidebar's active
 item, a highlight, a success or warning badge) should clear 4.5:1 and APCA Lc 60 in
 both modes. A colour retuned for dark mode often lands where dark ink passes the
@@ -129,6 +186,9 @@ Describe a defect as a visible or behavioral consequence: "The heading wraps to
 six lines at 390px and pushes the action below the intended first decision point."
 Then record the repair and before/after artifact IDs in `iterations`. Avoid vague
 scores such as "feels 9/10 premium." Mark unsupported or uninspected claims untested.
+State a repair as before, after and why, with the exact value and its
+`file:line`: "`text-title-sm` → `text-title-lg` on the plan name: it was the
+same size as the feature list under it." A repair with no value is a wish.
 
 ```bash
 pnpm exec sable grade src --review design/review.json --json --strict

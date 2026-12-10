@@ -93,6 +93,43 @@ result. Test a custom driver directly—Sable's policy cannot disable an unrelat
 animation by itself. Pause or otherwise control meaningful persistent media as
 appropriate to the surface, and verify its static/loading fallback.
 
+## Look for motion to take away
+
+A review that only asks "does this respond?" adds motion and never removes any.
+Put each existing animation through the table in
+[choosing-motion.md](./choosing-motion.md) and report the ones that fail it:
+an entrance on something opened from the keyboard, a hover that scales a row
+the pointer crosses all day, a chart that redraws from zero on every refresh, a
+reveal on every section, a loop on something that is always on screen. Record
+which question decided each one.
+
+Reduce before deleting when the motion has a purpose but is too much for how
+often it is met: the same motion smaller (colour instead of scale, the fast
+step instead of the slow one, one group fade instead of a stagger), never a
+different animation. List up to five animations you considered and kept, each
+with the purpose that saved it. That list is what separates this from deleting
+every transition.
+
+Removing an animation is not a find-and-replace. Check what depended on it:
+
+- **A hidden start state.** A keyframe or reveal class that starts at
+  `opacity-0` leaves the element invisible for good once the animation is gone.
+  Remove the start state with it.
+- **Code that waits for the end.** `onAnimationEnd`, `transitionend`, an exit
+  callback, a timeout sized to the duration. Remove the wait, or the interface
+  keeps pausing for motion that no longer exists.
+- **An exit that delayed unmount.** `Presence` holds content until its exit
+  finishes. Without the exit it unmounts at once; move whatever ran afterwards
+  to the moment of closing.
+- **A layout animation hiding a jump.** Take it away and the jump shows. Keep
+  the animation and report the shift ([layout-stability.md](./layout-stability.md)).
+- **Focus moved in a callback.** It must now move immediately.
+- **Tests that wait on a class or a duration.**
+
+Afterwards delete what was orphaned: unused keyframes and utilities, wrappers
+with nothing left to do, imports. Propose removing a motion dependency that
+nothing imports any more; do not uninstall it unasked.
+
 ## Record conclusions at the right confidence
 
 Separate source-declared timing, runtime measurements, and visual observations.

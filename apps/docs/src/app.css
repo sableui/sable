@@ -84,6 +84,16 @@
 		@apply scrollbar-quiet;
 	}
 
+	/* The page's scrollbar keeps its place. A docs page opens as a skeleton
+	   shorter than the window and grows past it when its code lands, and the
+	   home intro locks scrolling while its curtain is up: each time the bar
+	   came or went, the header and the page moved sideways by its width. Only
+	   under the docs shell (DocsShell marks it): a bare pattern preview owns its
+	   whole window, and a reserved gutter would show beside it as a strip. */
+	html:has([data-docs-shell]) {
+		scrollbar-gutter: stable;
+	}
+
 	body {
 		margin: 0;
 		font-family: var(--font-sans);

@@ -50,7 +50,7 @@ export function CitedAnswerBlock({ className, framed = true, onOpen }: CitedAnsw
 				{/* Each claim carries its citation where it is made, not in a list at
 				    the end: the reader checks the sentence they doubt. A citation is a
 				    link to its source, and hovering or focusing it previews the passage. */}
-				<p className="min-w-0 flex-1 text-body-md">
+				<p className="min-w-0 flex-1 text-body-md wrap-anywhere">
 					{answer.map((run) => (
 						<span key={run.text}>
 							{run.text}

@@ -46,6 +46,7 @@ const DAY = 24 * HOUR
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 })
 const usdCents = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" })
+const count = new Intl.NumberFormat("en-US")
 const shortDate = (offset: number) =>
 	new Date(Date.now() + offset).toLocaleDateString("en-US", { month: "short", day: "numeric" })
 
@@ -67,7 +68,7 @@ const accounts = [
 	{ id: "ac_08", title: "Bluewater", status: "cancelled" as const, used: 72, seats: 120, price: 12, started: -71 * DAY },
 	{ id: "ac_09", title: "Ember & Field", status: "full" as const, used: 80, seats: 80, price: 20, started: -86 * DAY },
 ]
-const accountCount = 312
+const accountCount: number = 312
 
 const payout = {
 	amount: 8862.64,
@@ -170,7 +171,7 @@ export function DashboardPage() {
 					title="Overview"
 					description="Revenue and account activity for the last 30 days."
 					actions={
-						<Row gap={2}>
+						<Row gap={2} wrap>
 							<Button variant="outline">
 								<Icon name="download" />
 								Export
@@ -243,7 +244,7 @@ export function DashboardPage() {
 													className="flex-1"
 												/>
 												<span className="text-mono-caption whitespace-nowrap text-muted-foreground">
-													{row.used}/{row.seats}
+													{count.format(row.used)}/{count.format(row.seats)}
 												</span>
 											</Row>
 										),
@@ -275,7 +276,7 @@ export function DashboardPage() {
 						</CardContent>
 						<CardFooter className="justify-between">
 							<span className="text-caption text-muted-foreground">
-								Showing {accounts.length} of {accountCount} accounts
+								Showing {count.format(accounts.length)} of {count.format(accountCount)} {accountCount === 1 ? "account" : "accounts"}
 							</span>
 							<Button variant="ghost" size="sm" bleed="end" render={<a href="/accounts" />}>
 								View all accounts
@@ -323,7 +324,7 @@ export function DashboardPage() {
 										key={person.id}
 										leading={<Avatar variant="art" size="sm" fallback={person.initials} alt="" />}
 										title={person.name}
-										subtitle={`${person.handle} · ${person.seats} seats`}
+										subtitle={[person.handle, `${count.format(person.seats)} ${person.seats === 1 ? "seat" : "seats"}`].filter(Boolean).join(" · ")}
 										action={<span className="text-mono-md">{usd.format(person.spent)}</span>}
 									/>
 								))}

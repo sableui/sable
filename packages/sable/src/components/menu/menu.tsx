@@ -64,7 +64,7 @@ export function MenuContent({
 				<Base.Popup
 					{...anchoredDensity}
 					className={cn(
-						"min-w-40 rounded-md border border-border-floating bg-popover popup-inset text-popover-foreground shadow-md outline-none",
+						"min-w-40 max-w-80 rounded-md border border-border-floating bg-popover popup-inset text-popover-foreground shadow-md outline-none",
 						// A menu taller than the room under its trigger scrolls inside
 						// itself instead of running off the screen. Rationale for the cap,
 						// the thin scrollbar and the overscroll containment: lib/anchored-scroll.

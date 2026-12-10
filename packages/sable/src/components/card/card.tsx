@@ -172,7 +172,7 @@ export function CardHeader({
 				// No row gap: the title and the description are spaced by their own
 				// leading, as a row's two lines are; a gap on top set them further
 				// apart than any other name-and-detail pair on the page.
-				"grid auto-rows-min grid-cols-1 items-start gap-x-1.5 gap-y-0 p-[var(--card-p,--spacing(6))] pb-0 last:pb-[var(--card-p,--spacing(6))] has-data-[slot=card-action]:grid-cols-[1fr_auto]",
+				"grid auto-rows-min grid-cols-1 items-start gap-x-1.5 gap-y-0 p-[var(--card-p,--spacing(6))] pb-0 last:pb-[var(--card-p,--spacing(6))] has-data-[slot=card-action]:grid-cols-[minmax(0,1fr)_fit-content(50%)]",
 				divided && "pb-[var(--card-p,--spacing(6))] shadow-[inset_0_-1px_0_var(--border)]",
 				className,
 			)}
@@ -199,7 +199,7 @@ export function CardAction({
 		<div
 			data-slot="card-action"
 			className={cn(
-				"col-start-2 row-span-2 row-start-1 self-start justify-self-end",
+				"col-start-2 row-span-2 row-start-1 min-w-0 max-w-full self-start justify-self-end",
 				BLEED_LAST_END,
 				className,
 			)}
@@ -226,7 +226,7 @@ export function CardTitle({ className, render, ref, ...props }: CardTitleProps) 
 	return useRender({
 		render: render ?? <div />,
 		ref,
-		props: { ...props, className: cn("text-title-lg", className) },
+		props: { ...props, className: cn("text-title-lg wrap-anywhere", className) },
 		defaultTagName: "div",
 	})
 }
@@ -238,7 +238,7 @@ export function CardDescription({
 }: ComponentPropsWithRef<"p">) {
 	return (
 		<p
-			className={cn("text-body-sm text-muted-foreground", className)}
+			className={cn("text-body-sm text-muted-foreground wrap-anywhere", className)}
 			{...props}
 		/>
 	)
@@ -431,7 +431,7 @@ export function CardFooter({
 			data-slot="card-footer"
 			data-actions={actions ? (stacked ? "stack" : "row") : undefined}
 			className={cn(
-				"flex items-center gap-2 p-[var(--card-p,--spacing(6))] pt-0",
+				"flex flex-wrap items-center gap-2 p-[var(--card-p,--spacing(6))] pt-0",
 				"[[data-slot=card-header]+&]:pt-[var(--card-p,--spacing(6))]",
 				"[:is([data-slot=card-list][data-divided],[data-slot=card-content][data-flush])+&]:shadow-[inset_0_1px_0_var(--border)] [:is([data-slot=card-list][data-divided],[data-slot=card-content][data-flush])+&]:pt-[var(--card-p,--spacing(6))]",
 				"[:is([data-slot=card-list][data-divided],[data-slot=card-content][data-flush])+.sr-only+&]:shadow-[inset_0_1px_0_var(--border)] [:is([data-slot=card-list][data-divided],[data-slot=card-content][data-flush])+.sr-only+&]:pt-[var(--card-p,--spacing(6))]",

@@ -43,7 +43,7 @@ export function PricingCardBlock({ className, framed = true, onStart }: PricingC
 					</Toggle>
 				</ToggleGroup>
 				<div className="flex flex-col gap-1">
-					<div className="flex items-baseline gap-1.5">
+					<div className="flex flex-wrap items-baseline gap-x-1.5">
 						<span className="text-mono-xl">{plan[period].price}</span>
 						<span className="text-body-sm text-muted-foreground">per seat / month</span>
 					</div>
@@ -52,8 +52,8 @@ export function PricingCardBlock({ className, framed = true, onStart }: PricingC
 				<ul className="flex flex-col gap-2 text-body-sm">
 					{plan.features.map((feature) => (
 						<li key={feature} className="flex items-center gap-2">
-							<Icon name="check" className="text-success" />
-							{feature}
+							<Icon name="check" className="shrink-0 text-success" />
+							<span className="min-w-0 wrap-anywhere">{feature}</span>
 						</li>
 					))}
 				</ul>

@@ -1,5 +1,196 @@
 # What's new
 
+## 0.31.0
+
+- **`sable inspect <url>` measures a rendered page against the foundations.**
+  Lint reads source, so it could ban a class and never know how a screen came
+  out. `sable inspect` loads the page at desktop and mobile widths and reports
+  thirteen things lint cannot see: lines of prose past the measure, reading text
+  under body-sm, centred paragraphs of five lines or more, justified text, a heading that ends on one
+  word, a quotation whose opening mark is not hung, list markers inside the
+  column, mixed type sizes on a line with no shared baseline, saturated colour
+  over more than 30% of the first screen, a coloured action that differs from
+  its background by hue only, a heading in the action colour, a pure black
+  page, and a frame or divider under 1.1:1 against its surface. Every finding is a suggestion naming its rule; the command never exits
+  non-zero for one. `--grayscale <file.png>` saves a greyscale capture and
+  `--mode dark` measures the other colour mode. It drives Puppeteer or
+  Playwright when the project has one; without either, `--probe` prints the
+  in-page script for any browser tool and `--report` formats what it returns.
+  `sable check` lists it among the review steps.
+- **The visual review has a fixed set of captures.** No command can score how
+  a screen looks, and a build that passed lint and the contract grade was
+  being reviewed from whatever single screenshot the agent chose to take.
+  `sable inspect <url> --captures <dir>` saves each width full page, the first
+  width in greyscale and after three presses of Tab (the focus ring), in each
+  mode with `--mode both`, and lists them with what to judge in each. The
+  skill has the captures judged against `sable docs craft-review`, one written
+  observation per line, by a subagent given only the files and the checklist
+  where one is available, and has the delivery say what was and was not
+  looked at.
+- **Sable's dark hairline is as clear as its light one.** The Sable theme's
+  dark `--border` and `--input` measured 1.22:1 on a card, against 1.44:1 in
+  light: the faintest edge of any bundled theme, and panel frames in a dark
+  app were hard to find. Both rise from 40% to 70% of `zinc-700` (1.44:1 on a
+  card). Borders in dark Sable apps get more visible; nothing to migrate. A
+  theme test now holds every theme's dark hairline to at least its light one.
+  New shape rule: a line that structures the screen is drawn at full
+  strength, never thinned with opacity.
+- **Direction wins, and is said out loud.** The foundations are the default for
+  every build. When a user's direction, example or reference departs from one,
+  the skill now builds it their way, records the departure (`sable inspect
+  --accept <check> --reason "..."`, kept in `.sable/inspect.json` and not
+  raised again), and ends the delivery with a short list of what the
+  foundations would do instead, offered and never applied without a yes.
+- **The review checklist is generated from the rules.** A foundation rule can
+  name the `sable inspect` checks that measure it (`inspect: [...]`), beside
+  the existing `enforcedBy`. `sable docs craft-review` lists, per foundation,
+  the rules measured on a rendered page and the ones judged by eye, so adding
+  a rule updates the checklist. The registry build fails when a rule names a
+  check that does not exist or a check belongs to no rule. `sable docs
+  adding-a-rule` is the contributor's path from something learned to a rule
+  with a check.
+- **Hanging punctuation, in every browser.** `sable-quote` on a quotation
+  draws the quote marks for the document's language and sets the opening mark
+  outside the text edge, so the first letter lines up with the lines below.
+  `hanging-punctuation` does this natively and only Safari implements it.
+  Write the text without typed quote marks. `TestimonialBlock`,
+  `BrandLandingPage` and `AuthPage` use it. New lint rule `list-inside`:
+  markers hang outside the column, which `sable-list` already does, so
+  `list-inside` on a list now fails `sable lint`; replace it with `sable-list`
+  or `sable-list-numbered`.
+- **Colour has a foundation.** `sable docs color` holds the rules for how much
+  colour a screen carries and where it goes, which no page stated before:
+  most of a screen neutral, one brand colour on what the view is for, the
+  action colour kept off headings and decoration, red and green kept for
+  status, neutrals that lean toward the brand hue in a preset, and dark mode
+  authored (a dark grey page, tones kept vivid) instead of inverted. The
+  build skill, the agent rules and `sable docs creating-a-preset` point to it.
+  `sable docs reviewing-a-design` gains a greyscale check: turn the captured
+  route grey and confirm the primary action and focal point are still
+  findable. These are judgment rules; no lint rule was added.
+- **Typography says how to set and choose type, not only which tier.** `sable
+  docs typography` gains three rules: paragraphs align to the start and only a
+  short heading or lede is centred; text of different sizes on one line shares
+  a baseline (`<Row align="baseline">`); and one family carries the product,
+  with a display face as the only pairing and only when it contrasts clearly.
+  `sable docs creating-a-preset` says how to pick `fonts.sans` and
+  `fonts.display` by the same rules, and the review rubric checks measure,
+  alignment and baselines. The measure rule and `DESIGN.md` no longer say
+  `65ch`: the token is `41.5em`.
+- **Shadows take the theme's ink.** The default shadow ladder was
+  `rgb(0 0 0)` at low alpha, so a preset with a warm or coloured page kept
+  neutral grey shadows. It is now cast in `--shadow-tint`: the hue of
+  `--foreground` at a low lightness. In dark mode it resolves to black, as
+  before. The Sable theme's light shadows are 12% lightness with the ink's
+  faint tint in place of pure black, a difference you are unlikely to see.
+  Set `--theme-shadow-color` (`theme-shadow-color` in a preset's
+  `tokens.shared`) to choose the colour yourself. A preset or theme that
+  writes its own `theme-shadow-*` values is unchanged, including a preset
+  saved from an earlier template, which carries the old black ladder; delete
+  those five tokens from it to pick up the tint.
+- **The font swap no longer moves the layout.** Fonts load with
+  `display=swap`, so text painted in a system face and reflowed when the web
+  font arrived. Every theme CSS now declares a `"<Family> Fallback"` face for
+  each web font it names (`"Figtree Fallback"`, `"DM Mono Fallback"`, and the
+  same for the other five themes): Arial, Georgia or Courier New, scaled with
+  `size-adjust` and given the web font's ascent, descent and line gap. It sits
+  second in `--font-sans`, `--font-mono` and `--font-display`, with a regular
+  and a bold face where the web font has a bold. Measured in Chrome on Windows
+  against the loaded font: DM Mono's fallback was 8.4% narrow (Consolas) and
+  is now within 0.1%; a line of Figtree body text was 1.5% narrow (Segoe UI)
+  and is now within 0.4%, bold from 2.4% wide to 1.2% narrow; the baseline no
+  longer moves, where it dropped 1 to 5px. Themes with a wider face gain more
+  (Inter 7.2% to 0.2%, Work Sans 10.3% to 0.4%, Unbounded 26% to 0.5%).
+  Single labels still differ by a percent or two, since one scale cannot match
+  every string. Nothing to do if you use a theme's stack. A stack you set
+  yourself is untouched; add `"Figtree Fallback"` after `"Figtree"` to get the
+  same. An app that never loads the web font now renders in Arial and Courier
+  New in place of the platform's system fonts, and `sable doctor` already
+  warns about that app. The numbers come from `@capsizecss/metrics` through
+  `scripts/font-fallbacks.mjs`.
+- **Two review passes join the finish checklist.** `sable docs
+  testing-with-real-data` swaps a surface's sample data for the realistic worst
+  case of every value it renders (the long and the two-letter name, the missing
+  field, a count of one, the empty and the huge list, other scripts, doubled
+  text size) and maps each break to the Sable part that handles it. `sable docs
+  layout-stability` watches a slow, cold load and the updates after it, and
+  names the cause of anything that moves on its own. `sable check` now lists
+  both among the steps no tool can verify, so the checklist has nine steps.
+- **A gate for what should not move.** `sable docs choosing-motion` now starts
+  by asking whether a thing animates at all: nothing eases in on a keyboard
+  action, nothing travels on a surface met a hundred times a day, and data
+  being read moves only when a value changed. `reviewing-motion` and the audit
+  guide look for motion to take away, list what was kept and why, and say what
+  breaks when an animation is removed (a hidden start state, code waiting on
+  its end).
+- **Corrections become rules.** `sable docs learning-from-builds` describes how
+  to collect what the user corrected in a session (said, edited by hand,
+  nudged, reverted), generalise each to a class of component, and propose it
+  with a confirmed reason before writing it into the project's instructions.
+- **Audit reports that can be answered.** Findings are numbered with a
+  `file:line`, each repair is stated as before, after and why with the exact
+  value, and the report ends with "Decisions for you" and "What held up".
+- **`sable doctor` reads the viewport.** It warns when an app pads for safe
+  areas (`SafeArea`, `BottomNav`, `env(safe-area-inset-*)`) without
+  `viewport-fit=cover`, where every inset is 0, and when the viewport locks
+  zoom. `reviewing-a-design` gains an "On a phone" section listing what the
+  stylesheet already handles and what the app still owns, and `color-mode`
+  shows how to keep `theme-color` in step with the mode.
+- **New lint rule: `viewport-height`.** `h-screen`, `min-h-screen` and `100vh`
+  are the viewport with the phone's toolbar hidden, so a bottom bar sits under
+  it. Use `h-dvh` for an app shell and `min-h-svh` for a page section. Heights
+  behind `lg:` or wider are left alone. AppShell's own root moves from
+  `min-h-screen` to `min-h-svh`. **Migration:** `sable lint --since 0.30.0`
+  lists the new rule; replace the class it names.
+- **Parts hold up with long, unbreakable and missing values.** Fed an email
+  address, a long compound word or a translated label in a 280px column: a
+  `SelectTrigger` truncates its value on one line, where it wrapped out of the
+  control; `PageHeader` and `SectionHeader` titles, `Toast` copy, `EmptyState`
+  copy and an `Entity` `subtitleWrap` line break inside a string with no
+  spaces; a `Badge` or `Pill` wider than its container ends in an ellipsis;
+  one long `Breadcrumbs` crumb truncates; a `CardHeader` title keeps its
+  column beside a wide `CardAction` and `CardFooter` buttons wrap; `MenuContent`
+  stops at 20rem and wraps its rows. `RelativeTime` renders nothing for a
+  `null` or `undefined` date, which read "almost 57 years ago" or "undefined".
+  A string label that is cut off in `Entity`, `SideNav`, `Sidebar` and
+  `Breadcrumbs` now carries a `title`. `Sidebar`'s rail border follows the
+  reading direction (`border-e`), so it sits on the content side in RTL.
+  Short labels render as before. If you target the rail with `border-r` in a
+  selector or a test, it is `border-e` now; a `MenuContent` that needs more
+  width takes `className="max-w-…"`.
+- **Blocks and page shells, run against the data they will really get.** Every
+  block and all nine page shells were rendered with long names and compound
+  words, other scripts, missing fields, zero, one and a thousand rows, and
+  numbers in the millions, at 320px and up. Forty-three blocks and eight
+  shells changed. `DeliveryOptionsBlock`, `StreakBlock`, `ScheduleBlock` and
+  `TrafficSourcesBlock` no longer throw on an empty list; counts are plural
+  only when they are ("1 project", "1 member") and carry separators;
+  `InvoicePreviewBlock`'s discount label comes from the data; initials are
+  built from whole characters, so an emoji name is not half a glyph; long
+  headings, links and body copy break inside their card instead of scrolling
+  the page; `InviteTeamBlock` and `ProjectCollectionBlock` cap their avatar
+  stack. Copies you already own are unchanged: `sable block <Name> --code`
+  shows the current source. `NotificationListBlock`'s sample rows gained an
+  `id`.
+- **More parts that keep their shape.** A `CardAction` takes at most half the
+  header, so a long status badge no longer leaves the title one word per
+  line; `CardTitle`, `CardDescription`, a `Field` description, a `RadioCard`
+  title and description and a chat `Bubble` break inside a URL; a `ToolCall`
+  in a `Message` with a short answer keeps its full width, where it collapsed
+  to a sliver; `PageHeader` actions wrap under the title when they do not
+  fit; `BottomNav` items share the bar equally and truncate their labels,
+  where long ones overprinted each other; a `SettingsMenu` trigger shrinks
+  before it pushes the composer's Send button out; the term column of
+  `sable-list-dl` stops at 55% and wraps; `AvatarGroup` writes "+1.3K" past
+  999; `Sparkline` skips a `NaN` reading, which used to draw nothing;
+  `RelativeTime` renders nothing for a `NaN` time.
+- **Two things stopped moving after load.** `ShowMore collapsedLines` paints at
+  its line height, where it painted at 96px and eased to it half a second
+  later, moving everything beneath. The Sable theme's `--measure-prose` is
+  `41.5em`, not `65ch`: `ch` follows the "0" of the face being painted, so
+  paragraphs re-wrapped when the web font arrived. A theme that wants a
+  different measure sets the token.
+
 ## 0.30.0
 
 - **SideNavGroup and SidebarGroup: `collapsible`.** A rail too long to scan

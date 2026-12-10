@@ -10,9 +10,9 @@ export const verdantTheme: ThemeManifest = {
 	modes: ["light","dark"],
 	defaultMode: "light",
 	fonts: {
-		sans: "\"Inter\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
-		mono: "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Courier New\", monospace",
-		display: "\"Instrument Serif\", Georgia, \"Times New Roman\", serif",
+		sans: "\"Inter\", \"Inter Fallback\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+		mono: "\"IBM Plex Mono\", \"IBM Plex Mono Fallback\", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Courier New\", monospace",
+		display: "\"Instrument Serif\", \"Instrument Serif Fallback\", Georgia, \"Times New Roman\", serif",
 	},
 }
 

@@ -10,7 +10,7 @@ import {
 export interface RelativeTimeProps
 	extends Omit<ComponentPropsWithRef<"time">, "dateTime" | "children"> {
 	/** The instant to render. Accepts a Date, an ISO/parseable string, or an epoch number (ms). */
-	date: Date | string | number
+	date: Date | string | number | null | undefined
 	/**
 	 * The instant "ago" is measured from. Pass the same value on the server and
 	 * the client (a request timestamp, a value from your loader) and both render
@@ -55,8 +55,14 @@ function toDate(date: Date | string | number): Date {
  * `suppressHydrationWarning`; pass `now` to make both renders agree.
  */
 export function RelativeTime({ date, now, locale, className, ...props }: RelativeTimeProps) {
+	// A record with no timestamp (an optional field, a null from the API) has
+	// nothing to say: `new Date(null)` is the epoch, which read "57 years ago".
+	if (date == null) return null
 	const parsed = toDate(date)
 	if (Number.isNaN(parsed.getTime())) {
+		// A number or Date that is not a time (NaN from a failed sum) has no
+		// input worth showing; only a string that did not parse is echoed.
+		if (typeof date !== "string") return null
 		return (
 			<time className={className} {...props}>
 				{String(date)}

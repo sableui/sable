@@ -40,6 +40,8 @@ const sessions = [
 
 type Session = (typeof sessions)[number]
 
+const count = new Intl.NumberFormat("en-US")
+
 export interface SecurityBlockProps {
 	className?: string
 	/** false drops the card's surface and border — for a settings section that already frames it. */
@@ -97,7 +99,7 @@ export function SecurityBlock({ className, framed = true, onTwoFactorChange, onM
 				<Entity
 					leading={<IconTile icon="key" size="sm" appearance="muted" />}
 					title="Passkeys"
-					subtitle={protection.passkeys === 1 ? "1 saved" : `${protection.passkeys} saved`}
+					subtitle={protection.passkeys === 1 ? "1 saved" : `${count.format(protection.passkeys)} saved`}
 					action={
 						<Button variant="ghost" size="sm" bleed="end" aria-label="Manage passkeys" onClick={onManagePasskeys}>
 							Manage
@@ -111,13 +113,15 @@ export function SecurityBlock({ className, framed = true, onTwoFactorChange, onM
 					<Entity
 						key={session.id}
 						leading={<IconTile icon="desktop" size="sm" appearance="muted" />}
-						title={`${session.device} · ${session.client}`}
+						// A session with no client or no place drops that part, separator included.
+						title={[session.device, session.client].filter(Boolean).join(" · ")}
 						subtitle={
 							session.current ? (
 								session.place
 							) : (
 								<>
-									{session.place} · <RelativeTime date={session.seen} />
+									{session.place ? `${session.place} · ` : null}
+									<RelativeTime date={session.seen} />
 								</>
 							)
 						}

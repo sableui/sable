@@ -77,7 +77,7 @@ export function BottomNavItem({
 				// motion-press: on a phone there is no hover to say the tap landed, and
 				// a route change can take a beat to paint — the settle is the receipt.
 				// design-lint-disable-next-line raw-control-height -- the WCAG 2.5.5 touch-target floor, deliberately density-independent: a compact register still owes a 44px hit area.
-				"relative flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-lg text-muted-foreground motion-interactive motion-press hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[active]:text-foreground",
+				"relative flex min-h-[44px] min-w-[44px] flex-1 basis-0 flex-col items-center justify-center gap-0.5 rounded-lg text-muted-foreground motion-interactive motion-press hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[active]:text-foreground",
 				className,
 			),
 			children: (
@@ -89,7 +89,7 @@ export function BottomNavItem({
 							<span className="absolute -right-1 -top-1 flex">{badge}</span>
 						) : null}
 					</span>
-					{showLabel ? <span className="text-label-sm">{label}</span> : null}
+					{showLabel ? <span className="max-w-full truncate text-label-sm">{label}</span> : null}
 				</>
 			),
 		},

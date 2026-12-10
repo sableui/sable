@@ -49,7 +49,7 @@ import { gapChecks, readGaps } from "../scripts/gaps.mjs"
 import { presetDriftChecks } from "../scripts/preset-drift.mjs"
 import { breakingNotes, changelogBreaking, updateCheck, updateSummary } from "../scripts/update-check.mjs"
 import { sourcesCheck } from "../scripts/sources.mjs"
-import { detectFramework, detectPackageManager, fixWiring, fontsCheck, installCommand, providerSnippet, tailwindBuildCheck } from "../scripts/wiring.mjs"
+import { detectFramework, detectPackageManager, fixWiring, fontsCheck, installCommand, providerSnippet, tailwindBuildCheck, viewportCheck } from "../scripts/wiring.mjs"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const PKG_ROOT = join(HERE, "..")
@@ -333,6 +333,23 @@ const COMMANDS = [
 			{ name: "--ignore", value: "glob", repeatable: true, describe: "Skip matching paths in the checks, with the same globs as sable-lint --ignore. Repeatable." },
 		],
 		returns: ["grade.score", "grade.template"],
+	},
+	{
+		name: "inspect",
+		summary: "Measure a rendered page against the foundation rules lint cannot see (line length, centred paragraphs, orphaned headings, hung quotes, shared baselines, faint frames and dividers, colour share), and with --captures save the screenshots a visual review needs. Suggestions, never failures.",
+		arg: { name: "url", required: false },
+		flags: [
+			{ name: "--list", value: null, describe: "List the checks and the foundation each comes from." },
+			{ name: "--widths", value: "px,px", describe: "Viewport widths to measure at. Default 1280,390." },
+			{ name: "--mode", value: "light|dark|both", describe: "Colour mode to measure in; both when the product ships light and dark. Default: as served." },
+			{ name: "--captures", value: "dir", describe: "Also save the capture set a visual review needs: each width and mode full page, the first width in greyscale and after three presses of Tab. Lists them with what to judge in each." },
+			{ name: "--grayscale", value: "file.png", describe: "Also save a greyscale capture of the page, to check hierarchy without hue." },
+			{ name: "--probe", value: null, describe: "Print the in-page probe, for a browser tool to evaluate when the project has no Puppeteer or Playwright." },
+			{ name: "--report", value: "file.json", describe: "Format the JSON a --probe evaluation returned." },
+			{ name: "--accept", value: "check", describe: "Record that a finding follows the user's direction, so it is not raised again. Needs --reason." },
+			{ name: "--reason", value: "text", describe: "With --accept: whose direction it follows, in a sentence." },
+		],
+		returns: ["inspect", "inspect.checks", "inspect.probe", "inspect.accepted"],
 	},
 	{
 		name: "learn",
@@ -1686,6 +1703,8 @@ function doctorReport() {
 	if (usesSable || sableImport.test(cssText)) {
 		const html = collectSources(/\.html$/).map((f) => f.text).join("\n")
 		checks.push(fontsCheck({ css: cssText, source: srcText, html, deps: pkg ? { ...pkg.dependencies, ...pkg.devDependencies } : {} }))
+		const viewport = viewportCheck({ css: cssText, source: srcText, html, framework: detectFramework(CWD) })
+		if (viewport) checks.push(viewport)
 	}
 
 	/* Local patches (sable patch): each one is re-checked against the installed
@@ -2075,12 +2094,14 @@ function cmdLint() {
  * that reads "✓" as "done" skips exactly these.
  */
 const MANUAL_REVIEW = [
-	{ step: "Review the rendered design", how: "sable docs reviewing-a-design — capture desktop (≥1024px) and mobile (≤480px), every promised colour mode; judge brief fit, hierarchy, rhythm, imagery." },
+	{ step: "Review the rendered design", how: "sable docs reviewing-a-design — capture desktop (≥1024px) and mobile (≤480px), every promised colour mode; judge brief fit, hierarchy, rhythm, imagery. Run sable inspect <url> --captures .sable/review on each route: it measures line length, centred paragraphs, orphaned headings, hung quotes, shared baselines, faint frames and colour share, reports suggestions, and saves the captures (each width, greyscale, focus ring) to judge against sable docs craft-review, best by a reviewer that did not build the page. No command scores how a screen looks. Fix what the brief did not ask for; keep what the user's direction calls for (--accept) and tell them what the rule would have done (sable docs craft-review)." },
 	{ step: "Walk the journey", how: "sable docs reviewing-a-journey — operate the primary task and its recovery path end to end; loading, empty, error and success states; keyboard and touch." },
-	{ step: "Review the motion", how: "sable docs reviewing-motion — observe playback and interruption for anything that moves." },
+	{ step: "Break it with real data", how: "sable docs testing-with-real-data — for every value the surface renders, the realistic worst case: the long and the two-letter name, the missing field, a count of one, the empty and the huge list, at its real container width." },
+	{ step: "Watch it load", how: "sable docs layout-stability — on a slow, cold load and through its updates, nothing moves that the person did not move." },
+	{ step: "Review the motion", how: "sable docs reviewing-motion — observe playback and interruption for anything that moves, and name what should not move at all." },
 	{ step: "Check reduced motion", how: "Turn on prefers-reduced-motion (or MotionProvider \"reduced\"): state still changes, nothing essential depends on animation, nothing keeps moving." },
 	{ step: "Write the reuse inventory", how: "List the Sable components, parts, utilities and token groups used, and every app-owned UI or CSS addition with the catalog search that justified it. Start from the app-owned surfaces and rebuilt parts sable check lists (sable grade --json → inventory, rebuiltParts) and note, for each, whether you used the Sable part named beside it or kept your own, and why. Either is fine for layout and look. Behaviour (controls, overlays, keyboard handling) comes from Sable. A capability Sable lacks is recorded, not only described: sable gap \"<need>\" --search \"<query>\" --missing \"<smallest addition>\" --stand-in <file>." },
-	{ step: "Record what you learned", how: "sable docs learning-from-builds — keep conditional lessons with evidence (sable learn --record); never record human approval you did not get." },
+	{ step: "Record what you learned", how: "sable docs learning-from-builds — keep conditional lessons with evidence (sable learn --record); never record human approval you did not get. If the user corrected the design more than once, propose those corrections as rules and write the ones they approve." },
 ]
 
 function cmdCheck() {
@@ -2394,6 +2415,7 @@ const HANDLERS = {
 	grade: cmdGrade,
 	learn: cmdLearn,
 	atlas: () => cmdDesignTool("design-atlas.mjs"),
+	inspect: () => cmdDesignTool("design-inspect.mjs"),
 	prefer: () => cmdDesignTool("design-preferences.mjs"),
 	explore: () => cmdDesignTool("design-directions.mjs"),
 	lint: cmdLint,

@@ -177,6 +177,43 @@ export function fontsCheck({ css, source, html, deps }) {
 	}
 }
 
+/**
+ * The viewport declaration, which a phone reads before any CSS. Two things go
+ * wrong silently. Without `viewport-fit=cover` every `env(safe-area-inset-*)`
+ * is 0, so SafeArea, BottomNav and a sheet's bottom padding hold nothing clear
+ * of the notch or the home indicator. And a tag that locks zoom
+ * (`user-scalable=no`, `maximum-scale=1`) takes zoom from people who need it;
+ * it is usually there to stop iOS zooming a focused field, which Sable's 16px
+ * field text already prevents. Reads an HTML tag, a JSX tag, or Next.js's
+ * `export const viewport`. Returns nothing when there is nothing to say.
+ */
+export function viewportCheck({ css, source, html, framework }) {
+	const text = [html, source].join("\n")
+	const tags = [...text.matchAll(/<meta\b[^>]*\bname=["']viewport["'][^>]*>/gi)].map((m) => m[0])
+	const exported = /export\s+const\s+viewport\b[^=]*=\s*\{[^}]*\}/.exec(source)?.[0] ?? ""
+	const declared = [...tags, exported].join("\n")
+	const next = framework?.id === "next"
+	if (/user-scalable\s*=\s*(?:no|0)\b|maximum-scale\s*=\s*1(?:\.0+)?\b|userScalable\s*:\s*false|maximumScale\s*:\s*1\b/i.test(declared))
+		return {
+			status: "warn",
+			name: "viewport",
+			detail: "The viewport declaration locks zoom (user-scalable=no or maximum-scale=1), which takes zoom away from people who need it.",
+			fix: "Remove it. Sable's fields keep 16px text on touch, so iOS does not zoom the page on focus.",
+		}
+	const safeArea = /<(?:SafeArea|BottomNav|IosTabbar|NativeApp)\b|safe-area-inset/.test([source, css].join("\n"))
+	if (!safeArea) return null
+	if (/viewport-fit\s*=\s*cover|viewportFit\s*:\s*["']cover["']/i.test(declared)) return { status: "pass", name: "viewport", detail: "The viewport covers the safe areas, so their insets are real." }
+	if (!declared && !next && !html) return null
+	return {
+		status: "warn",
+		name: "viewport",
+		detail: "The app pads for safe areas, but the viewport does not declare viewport-fit=cover, so every env(safe-area-inset-*) is 0 and nothing is held clear of the notch or the home indicator.",
+		fix: next
+			? 'Export it from the root layout: export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" }'
+			: '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />',
+	}
+}
+
 /* ── Snippets. ───────────────────────────────────────────────────────────────── */
 
 const CSS_BLOCK = (sourceGlob) => ['@import "tailwindcss";', '@import "@sableui/react/styles.css";', `@source "${sourceGlob}";`].join("\n")

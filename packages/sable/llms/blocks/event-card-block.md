@@ -57,7 +57,9 @@ export function EventCardBlock({ className, framed = true, onJoin, onDecline }: 
 					    roomier look leaves no space beside the title, the badge wraps
 					    to its own line instead of squeezing the title onto two. */}
 					<div className="flex flex-wrap items-start justify-between gap-x-2 text-title-lg">
-						<CardTitle render={<h2 />}>{event.title}</CardTitle>
+						<CardTitle render={<h2 />} className="wrap-anywhere">
+							{event.title}
+						</CardTitle>
 						<span className="flex h-[1lh] shrink-0 items-center">
 							<Badge tone="info" size="sm">
 								{event.starts}
@@ -70,9 +72,10 @@ export function EventCardBlock({ className, framed = true, onJoin, onDecline }: 
 			{/* `fit`: when a roomy look tightens the row, the stack gives up
 			    avatars to the count instead of pushing the actions to a new line. */}
 			<CardFooter className="flex-wrap justify-between gap-3">
-				<AvatarGroup aria-label={`${event.total} attendees`} total={event.total} size="sm" surface={framed ? "card" : undefined} fit>
-					{event.attendees.map((initials) => (
-						<Avatar variant="art" key={initials} fallback={initials} alt={initials} />
+				<AvatarGroup aria-label={event.total === 1 ? "1 attendee" : `${event.total.toLocaleString("en-US")} attendees`} total={event.total} size="sm" surface={framed ? "card" : undefined} fit>
+					{event.attendees.map((initials, index) => (
+						// Two people can share initials, so the position is part of the key.
+						<Avatar variant="art" key={`${index}-${initials}`} fallback={initials} alt={initials} />
 					))}
 				</AvatarGroup>
 				<div className="flex gap-2">

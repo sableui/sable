@@ -82,7 +82,20 @@ a colour-modes warning: app colours live in a preset with both modes, and a
 path, and check keyboard focus, fonts, reduced motion, and meaningful states.
 Use [reviewing-a-design.md](./reviewing-a-design.md),
 [reviewing-a-journey.md](./reviewing-a-journey.md), and
-[reviewing-motion.md](./reviewing-motion.md) as applicable.
+[reviewing-motion.md](./reviewing-motion.md) as applicable. A surface that
+renders data it does not own is also run against that data's realistic worst
+case ([testing-with-real-data.md](./testing-with-real-data.md)) and watched on a
+slow, cold load ([layout-stability.md](./layout-stability.md)).
+
+The foundations (`sable docs typography`, `color`, `spacing`, `shape`,
+`surfaces`, `motion`, `scrolling`, `accessibility`) are the default for every
+build: follow them without being asked. `sable inspect <url>` measures the
+rendered page against the ones lint cannot see and reports suggestions; `sable
+docs craft-review` lists the rest. Where the user's direction, example or
+reference departs from a rule, build it their way, record it (`sable inspect
+--accept <check> --reason "..."`), and tell them when you deliver: what you
+built, that it follows their direction, and what the foundation would do
+instead. Offer the alternative; never apply it without a yes.
 
 Passing static checks does not establish visual quality. Review composition,
 hierarchy, rhythm, imagery, and brief fit in the actual product. Deliver the

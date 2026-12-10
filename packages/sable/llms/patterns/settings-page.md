@@ -160,8 +160,8 @@ export function SettingsPage() {
 										<Stack gap={3}>
 											<Row gap={2}>
 												<Avatar variant="art" size="lg" fallback="AL" alt="Ada Lovelace" />
-												<Stack gap={0.5} align="start">
-													<Row gap={1}>
+												<Stack gap={0.5} align="start" className="min-w-0">
+													<Row gap={1} wrap>
 														<Button type="button" variant="outline" size="sm">
 															Upload photo
 														</Button>
@@ -178,7 +178,7 @@ export function SettingsPage() {
 												<Field label="Display name" name="displayName" required>
 													<Input defaultValue="Ada Lovelace" autoComplete="name" />
 												</Field>
-												<Field label="Handle" name="handle" description="atelier.com/@ada" required>
+												<Field label="Handle" name="handle" description={<span className="wrap-anywhere">atelier.com/@ada</span>} required>
 													<Input defaultValue="ada" autoComplete="username" spellCheck={false} />
 												</Field>
 											</Grid>

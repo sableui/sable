@@ -25,9 +25,16 @@ export function InviteTeamBlock({ className, framed = true, onSend }: InviteTeam
 				<CardDescription>Collaborators can edit every project.</CardDescription>
 			</CardHeader>
 			<CardContent className="flex flex-col gap-4">
-				<AvatarGroup aria-label={`${collaborators.length} collaborators`} size="sm" surface={framed ? "card" : undefined}>
-					{collaborators.map((initials) => (
-						<Avatar variant="art" key={initials} fallback={initials} alt={initials} />
+				{/* `fit`: a long team folds into a count instead of running out of the card. */}
+				<AvatarGroup
+					aria-label={collaborators.length === 1 ? "1 collaborator" : `${collaborators.length.toLocaleString("en-US")} collaborators`}
+					size="sm"
+					surface={framed ? "card" : undefined}
+					fit
+				>
+					{collaborators.map((initials, index) => (
+						// Two people can share initials, so the position is part of the key.
+						<Avatar variant="art" key={`${index}-${initials}`} fallback={initials} alt={initials} />
 					))}
 				</AvatarGroup>
 				<form

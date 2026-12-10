@@ -30,6 +30,11 @@ const labels: Record<string, string> = {
 	"👀": "Eyes",
 }
 
+// A face's one letter is the name's first whole character: "🦊 Fox" gives 🦊,
+// where name[0] would give half of it.
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" })
+const initial = (name: string) => graphemes.segment(name)[Symbol.iterator]().next().value?.segment
+
 export interface MessageReactionsBlockProps {
 	className?: string
 	/** false drops the card's surface and border. Unframed, its bubbles stand on the page: the reader's own are a wash over it. */
@@ -89,7 +94,7 @@ export function MessageReactionsBlock({ className, framed = true, onReactionChan
 												active={p.active}
 												avatars={p.people.map((person) => (
 													// One letter: at this size two would run under the next face.
-													<Avatar key={person} variant="art" fallback={person[0]} alt="" />
+													<Avatar key={person} variant="art" fallback={initial(person)} alt="" />
 												))}
 												onClick={() => toggle(m.id, p.emoji)}
 											/>

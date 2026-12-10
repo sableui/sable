@@ -46,6 +46,38 @@ a server-rendered app the provider applies the class after hydration, so render
 apply it before first paint ([nextjs.md](./nextjs.md)). A static `index.html`
 can inline the same script as a string: `sableThemeScript()`.
 
+## The browser's own chrome
+
+On a phone the status bar and the browser toolbar take their colour from
+`<meta name="theme-color">`. With one value, or none, a dark app sits under a
+white bar. Give each mode the colour at the very top of the page (the header's
+background, not the brand colour):
+
+```html
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0b0c" />
+```
+
+Those follow the system. When the app switches mode itself, the system has not
+changed, so set the tag from the mode the provider resolved:
+
+```tsx
+const BAR = { light: "#ffffff", dark: "#0b0b0c" }
+
+function ThemeColor() {
+	const { mode } = useSableTheme()
+	useEffect(() => {
+		for (const tag of document.querySelectorAll('meta[name="theme-color"]')) {
+			tag.removeAttribute("media")
+			tag.setAttribute("content", BAR[mode])
+		}
+	}, [mode])
+	return null
+}
+```
+
+Check it on a phone in both modes; a desktop browser does not show it.
+
 ## Alternate themes
 
 `styles.css` carries the Sable theme only. Every other bundled theme is a
