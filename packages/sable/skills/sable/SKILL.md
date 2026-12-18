@@ -32,6 +32,19 @@ a `build`: that would start the product over. Run `sable check`, show the user
 the Adoption swaps in one short list, ask once which to move, then `polish` them
 a screen at a time without asking again for each. The user should not need to
 know the mode names; route plain requests yourself.
+
+"Use Sable's theme", "make it look like sableui.com", "restyle this with Sable"
+on an app that has its own UI is that same route, and never a palette copy.
+Sable's look is its type tiers, spacing steps, control ladder and components;
+the colours are the smallest part of it. An app that takes the colour tokens
+and keeps its own sizes, paddings and hand-built controls looks nothing like
+Sable, and none of Sable's checks can see it. So: install the package and run
+`sable init`, put the app's own adjustments ("a darker background") in a preset
+rather than in overrides, then run `sable check` and move the screens onto
+Sable's components, the shell and the controls first. Say plainly at the start
+that this replaces the app's own controls and type sizes, and ask once if the
+user wanted only the colours. If they did, say what they will not get: the
+spacing, the sizes and the checks. `sable docs converting-an-app` has the order.
 “Show alternatives” produces bounded rendered studies and stops at comparison when
 the user reserves the choice. Explore only when requested or when competing choices
 materially affect the brief; do not require three designs for every build.
@@ -54,6 +67,16 @@ composing; a records workspace starts from `sable pattern TrackerPage
 list is one grouped DataTable, its inspector is a `Panel narrow="sheet"`, reading
 tabs sit in `<Density value="comfortable">`, and "compact" in the brief means a
 preset with `type-base` 13 or 14, not per-tier type overrides.
+
+A screen that is not a desk monitor or a phone in the hand (a TV, a kiosk, a
+wall display, a handheld console, a projected slide) is the same design at
+another viewing distance, not a set of bigger numbers. Put `data-screen` on
+`<html>`: `kiosk` (1.25), `tv` (1.5) or `presentation` (2) multiplies the type,
+the spacing and the control ladder together. Never per-element multipliers,
+viewport-unit font sizes or zoom. Say which screen each route is for in the
+brief. `sable docs building-a-page` ("Screens at other distances") has the
+table, what does not follow the scale, and what each screen changes besides
+size: focus by remote, no hover, fewer things per screen.
 
 For inspiration, extract useful visual relationships into a preset. For an audit,
 evaluate the target product. A URL does not automatically mean copying its page.
@@ -322,7 +345,8 @@ the check turns up more than the fix. Say that you escalated, and why.
    --captures .sable/review` on each route (`--mode both` when the product
    ships light and dark): it measures what lint cannot see (line length,
    centred paragraphs, orphaned headings, hung quotes, shared baselines, faint
-   frames and dividers, colour share), reports suggestions, and saves the
+   frames and dividers, colour share, how many font sizes and control heights
+   one screen uses, text that runs out of its box), reports suggestions, and saves the
    captures a visual review needs: each width full page, greyscale, and the
    focus ring. Fix every suggestion the brief did not ask for. Then the
    captures are judged against `sable docs craft-review`, one written

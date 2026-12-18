@@ -31,6 +31,7 @@ Keep it to what a person would notice, at most five, each with what was built, w
 
 **Measured by `sable inspect`**
 
+- Hierarchy comes from a clear jump (heading → title → body), then weight and space, before size. One screen needs few sizes: a title, a heading or two, body, a label and a caption. (`type-size-count`)
 - Cap reading text at --measure-prose (about 66 characters a line). (`measure`)
 - Paragraphs align to the start. Centre only a short heading and a lede of up to four lines. (`centred-paragraph`)
 - Text of different sizes on one line shares a baseline: <Row align="baseline">, or items-baseline. (`shared-baseline`)
@@ -44,10 +45,10 @@ Keep it to what a person would notice, at most five, each with what was built, w
 - Pick the tier by role, not by the size it renders at.
 - Two text colors: foreground and muted-foreground.
 - One heading-1 per route; headings descend without skipping levels.
-- Hierarchy comes from a clear jump (heading → title → body), then weight and space, before size.
 - Numbers that must align use a mono tier (tabular figures).
 - One family carries the product. A second face is a display face, and it contrasts clearly with the first.
 - To make all the type smaller or larger, set the base: --type-base: 14 (a unitless px number; 16 is the default). Never retune tiers one by one for it.
+- A screen read from further away is the same scale, larger: data-screen on <html> (kiosk 1.25, tv 1.5, presentation 2), which multiplies the type, the spacing and the control ladder together. Never a per-element multiplier (calc(40px * var(--scale))), viewport-unit font sizes or browser zoom.
 - Inside a Workspace, a panel's title is text-ui-title (14px · 600); compact text-title-lg resolves to it. Code follows too: text-mono-md and text-mono-caption compress to 12 / 11px at their own weight, so a CodeBlock matches the inputs beside it. A reading view inside the tool (an overview, a document, a long form) is wrapped in <Density value="comfortable"> and gets the page tiers back.
 - A mark attached to a line of type (a dot, a bullet, a timeline marker, a leading icon) sits in a box one line tall (h-[1lh] items-center) and is sized in em.
 - Never: Uppercase in product chrome: nav and menu group labels, page eyebrows, table headers, section titles. Instead: Sentence-case text-caption or text-label-md in muted-foreground; hierarchy from size, weight and space.
@@ -79,7 +80,12 @@ Keep it to what a person would notice, at most five, each with what was built, w
 
 ## Spacing & sizing
 
-`sable docs spacing` has the reasons and the vocabulary. 3 more of its rules are enforced by a gate.
+`sable docs spacing` has the reasons and the vocabulary. 2 more of its rules are enforced by a gate.
+
+**Measured by `sable inspect`**
+
+- Control heights read the --control-* ladder. (`control-height-count`)
+- Never: A fixed width sized to an English label. Instead: padding-inline and max-width with wrapping. (`text-overflow`)
 
 **Judged on the rendered screen**
 
@@ -92,7 +98,6 @@ Keep it to what a person would notice, at most five, each with what was built, w
 - Borderless controls get roughly twice the gap of bordered ones.
 - Never: Arbitrary values: p-[15px], gap-[7px], mt-[13px]. Instead: The nearest scale step.
 - Never: Icons sized with type utilities (text-body-md on an <Icon>). Instead: text-{size} scale classes.
-- Never: A fixed width sized to an English label. Instead: padding-inline and max-width with wrapping.
 
 ## Shape
 

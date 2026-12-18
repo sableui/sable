@@ -5,8 +5,10 @@
  *
  * sable-lint reads source, so it can ban a class and never know how a screen
  * came out: how long a line of prose runs, whether a paragraph is centred,
- * whether a heading leaves one word alone on its last line. Those are facts
- * about a rendered page, and this reads them from one.
+ * whether a heading leaves one word alone on its last line, how many font
+ * sizes and control heights one screen ended up with, whether a label runs out
+ * of its box. Those are facts about a rendered page, and this reads them from
+ * one.
  *
  * Every finding is a SUGGESTION. A check names the foundation rule it comes
  * from (src/foundations, `inspect: "<id>"`), and build-registry fails when a
@@ -34,6 +36,9 @@ export const INSPECT_CHECKS = [
 	{ id: "hanging-quote", foundation: "typography", title: "A quotation whose opening mark is not hung", suggestion: "Put sable-quote on the element that holds the text and remove the typed quote marks; the utility draws them and hangs the first." },
 	{ id: "inline-list-marker", foundation: "typography", title: "List markers set inside the text column", suggestion: "Use sable-list or sable-list-numbered, whose markers hang outside the column; drop list-inside." },
 	{ id: "shared-baseline", foundation: "typography", title: "Mixed type sizes on one line without a shared baseline", suggestion: "Align the row on the baseline: <Row align=\"baseline\">, or items-baseline." },
+	{ id: "type-size-count", foundation: "typography", title: "More type sizes on one screen than a scale holds", suggestion: "Set each text by role in a paired tier (text-heading-2, text-title-lg, text-body-md, text-caption) and drop the sizes in between; to make everything larger or smaller, set --type-base once." },
+	{ id: "control-height-count", foundation: "spacing", title: "Controls at more heights than the ladder has", suggestion: "Give each control a size from the ladder (Button size, or h-(--control-sm|md|cta|lg)) so buttons, fields and toggles that sit together share a height." },
+	{ id: "text-overflow", foundation: "spacing", title: "Text that runs outside its box", suggestion: "Let the box follow the text: padding-inline instead of a fixed width, a wrap or truncate on the label, and min-w-0 on the flex child that holds it." },
 	{ id: "faint-structure", foundation: "shape", title: "A frame or divider too faint to see", suggestion: "Draw it at full strength (border-border, or border-border-strong for a dense screen's frames and rules) with no opacity on it, or remove it and separate with space or a tonal step." },
 	{ id: "saturated-share", foundation: "color", title: "Saturated colour over much of the first screen", suggestion: "Keep surfaces neutral and put the colour on the one element the view is for." },
 	{ id: "hue-only-action", foundation: "color", title: "A coloured action that differs from its background by hue only", suggestion: "Give the fill a lightness step away from its backdrop so it survives greyscale: a different surface behind it, or the action's own token pair." },
@@ -160,7 +165,7 @@ export function probe() {
 		if (perLine > 80) add("measure", el, `about ${perLine} characters a line; the measure is about 66`)
 		// The floor follows --type-base: a product set on a 14px base has a smaller
 		// body-sm on purpose, and that is the scale working, not a finding.
-		const base = parseFloat(style.getPropertyValue("--type-base")) || 16
+		const base = (parseFloat(style.getPropertyValue("--type-base")) || 16) * (parseFloat(style.getPropertyValue("--screen-scale")) || 1)
 		if (parseFloat(style.fontSize) < 12.5 * (base / 16)) add("small-reading-text", el, `${count} lines at ${Math.round(parseFloat(style.fontSize) * 10) / 10}px`)
 		if ((align === "center" || align === "-webkit-center") && count > 4) add("centred-paragraph", el, `${count} centred lines`)
 	}
@@ -222,6 +227,88 @@ export function probe() {
 		if (sizes.length < 2 || sizes.length !== el.children.length || sizes.some((item) => item.lines > 1)) continue
 		const all = sizes.map((item) => item.size)
 		if (Math.max(...all) / Math.min(...all) >= 1.25) add("shared-baseline", el, `${Math.round(Math.max(...all))}px beside ${Math.round(Math.min(...all))}px, aligned ${style.alignItems}`)
+	}
+
+	/* ── Consistency: how many sizes the screen uses, and text that escapes ─
+	 * A screen built from the type tiers and the control ladder lands on a
+	 * handful of sizes. One assembled from hand-picked values does not, and it
+	 * reads as cluttered before anyone can say which element is wrong. */
+	const round = (value, step) => Math.round(value / step) * step
+	const typeSizes = new Map()
+	for (const el of doc.querySelectorAll("body *")) {
+		if (el.closest("svg, pre, code, kbd, samp")) continue
+		let own = false
+		for (const node of el.childNodes) if (node.nodeType === 3 && node.nodeValue.trim().length > 1) own = true
+		if (!own || !visible(el)) continue
+		const size = round(parseFloat(getComputedStyle(el).fontSize), 0.5)
+		if (!typeSizes.has(size)) typeSizes.set(size, el)
+	}
+	const TYPE_SIZES = 12
+	if (typeSizes.size > TYPE_SIZES) {
+		const sorted = [...typeSizes.keys()].sort((a, b) => a - b)
+		add("type-size-count", doc.body, `${sorted.length} font sizes: ${sorted.map((size) => `${size}px`).join(", ")}`)
+	}
+
+	// Text controls only: one line of label in a box no taller than a large
+	// control. A card that happens to be a button is not on the ladder.
+	const controlHeights = new Map()
+	for (const el of [...doc.querySelectorAll("button, [role='button'], a[data-slot='button'], input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='hidden']):not([type='file']):not([type='color']), select, [role='combobox'], [role='tab']")].filter(visible)) {
+		const rect = el.getBoundingClientRect()
+		if (rect.height < 20 || rect.height > 80) continue
+		const field = /^(input|select)$/i.test(el.tagName)
+		const label = (el.innerText ?? "").trim()
+		// An icon button, a switch or a swatch is sized by its glyph, not the ladder's text sizes.
+		if (!field && (label.length < 2 || rect.width < rect.height * 1.25)) continue
+		if (!field && el.querySelector("p, h1, h2, h3, h4, img, video")) continue
+		const height = Math.round(rect.height)
+		// Within 1px is the same step, rounded differently.
+		const near = [...controlHeights.keys()].find((known) => Math.abs(known - height) <= 1)
+		if (near === undefined) controlHeights.set(height, el)
+	}
+	const CONTROL_HEIGHTS = 5
+	if (controlHeights.size > CONTROL_HEIGHTS) {
+		const sorted = [...controlHeights.keys()].sort((a, b) => a - b)
+		add("control-height-count", doc.body, `${sorted.length} control heights: ${sorted.map((height) => `${height}px`).join(", ")}`)
+	}
+
+	// Text against the nearest box a person can see: a fill, an edge or a clip.
+	// A label wider than its segment lands on the neighbour; a ghost button that
+	// bleeds past an unpainted wrapper lands on nothing and is left alone.
+	const bounded = (style) => {
+		if (style.overflowX !== "visible") return true
+		if (rgba(style.backgroundColor)[3] > 0.1) return true
+		return ["Left", "Right"].some((side) => style[`border${side}Style`] !== "none" && parseFloat(style[`border${side}Width`]) >= 0.5 && rgba(style[`border${side}Color`])[3] > 0.1)
+	}
+	const SPILL = 8
+	for (const el of doc.querySelectorAll("body *")) {
+		let own = false
+		for (const node of el.childNodes) if (node.nodeType === 3 && node.nodeValue.trim().length > 1) own = true
+		if (!own || el.closest("svg, pre, code, [aria-hidden='true']") || !visible(el)) continue
+		const range = doc.createRange()
+		range.selectNodeContents(el)
+		const ink = range.getBoundingClientRect()
+		if (ink.width < 1) continue
+		let box = null
+		let moving = false
+		for (let node = el, depth = 0; node && node !== doc.body && depth < 4; node = node.parentElement, depth++) {
+			const style = getComputedStyle(node)
+			// Placed or moving on purpose: a badge on a corner, a marquee, a text swap.
+			if (style.position === "absolute" || style.position === "fixed" || style.position === "sticky" || node.getAnimations().length) moving = true
+			if (moving) break
+			if (bounded(style)) {
+				box = { node, style }
+				break
+			}
+		}
+		if (!box || moving) continue
+		const rect = box.node.getBoundingClientRect()
+		if (rect.width < 16) continue
+		const past = Math.max(ink.right - rect.right, rect.left - ink.left)
+		if (past <= SPILL) continue
+		const clips = box.style.overflowX !== "visible"
+		// Truncated with an ellipsis, or scrolled, is a decision. Spilled or cut mid-word is not.
+		if (clips && (box.style.overflowX === "auto" || box.style.overflowX === "scroll" || box.style.textOverflow === "ellipsis" || getComputedStyle(el).textOverflow === "ellipsis")) continue
+		add("text-overflow", el, clips ? `cut off ${Math.round(past)}px short by ${describe(box.node)}, with no ellipsis` : `runs ${Math.round(past)}px past ${box.node === el ? "its own box" : describe(box.node)}`)
 	}
 
 	/* ── Shape: lines that structure the screen ──────────────────────────── */
@@ -313,7 +400,12 @@ export function probe() {
 		mode: doc.documentElement.classList.contains("dark") ? "dark" : "light",
 		findings,
 		counts,
-		stats: { saturatedShare: Math.round(share * 100) / 100, mediaShare: Math.round((media / (COLS * ROWS)) * 100) / 100 },
+		stats: {
+			saturatedShare: Math.round(share * 100) / 100,
+			mediaShare: Math.round((media / (COLS * ROWS)) * 100) / 100,
+			typeSizes: [...typeSizes.keys()].sort((a, b) => a - b),
+			controlHeights: [...controlHeights.keys()].sort((a, b) => a - b),
+		},
 	}
 }
 
@@ -396,6 +488,9 @@ export function render(summary) {
 	}
 	const share = summary.pages[0]?.stats?.saturatedShare
 	if (typeof share === "number") out.push("", `Saturated colour on the first screen: ${Math.round(share * 100)}%.`)
+	// The widest page: the most a single screen asks a reader to tell apart.
+	const most = (key) => Math.max(0, ...summary.pages.map((page) => page.stats?.[key]?.length ?? 0))
+	if (summary.pages.some((page) => Array.isArray(page.stats?.typeSizes))) out.push(`Sizes in use on one screen: ${most("typeSizes")} font sizes, ${most("controlHeights")} control heights. Fewer reads as more ordered; --json lists them.`)
 	out.push("", "Not measured here: whether it looks right. Hierarchy in greyscale, where the brand colour sits, and red or green used as a category. See sable docs craft-review.")
 	return out.join("\n")
 }

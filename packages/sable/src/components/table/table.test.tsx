@@ -65,7 +65,7 @@ describe("Table density", () => {
 		expect(screen.getByRole("cell")).toHaveClass("py-[var(--table-cell-py,--spacing(2.5))]")
 		// Compact sets both; comfortable unsets both so a nested page form gets them back.
 		expect(block('[data-density="compact"]')).toMatch(/--table-head-h: var\(--control-sm\);[\s\S]*--table-cell-py: calc\(var\(--spacing\) \* 2\);/)
-		expect(block(':root,\n[data-density="comfortable"]')).toMatch(/--table-head-h: initial;[\s\S]*--table-cell-py: initial;/)
+		expect(block(':root,\n[data-density="comfortable"],\n[data-screen]:not([data-density="compact"])')).toMatch(/--table-head-h: initial;[\s\S]*--table-cell-py: initial;/)
 	})
 
 	it("sets its rows in the register's reading tier", () => {
@@ -82,7 +82,7 @@ describe("Table density", () => {
 
 	it("gives compact controls the comfortable ladder on a coarse pointer", () => {
 		const coarse = css.slice(css.indexOf("@media (pointer: coarse)"))
-		expect(coarse).toMatch(/^@media \(pointer: coarse\) \{\s*\[data-density="compact"\] \{\s*--control-xs: 28px;\s*--control-sm: 32px;\s*--control-md: 40px;/)
+		expect(coarse).toMatch(/^@media \(pointer: coarse\) \{\s*\[data-density="compact"\] \{\s*--control-xs: calc\(28px \* var\(--screen-scale, 1\)\);\s*--control-sm: calc\(32px \* var\(--screen-scale, 1\)\);\s*--control-md: calc\(40px \* var\(--screen-scale, 1\)\);/)
 	})
 })
 

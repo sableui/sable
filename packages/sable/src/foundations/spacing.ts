@@ -58,6 +58,7 @@ const spacing: Foundation = {
 		},
 		{
 			rule: "Control heights read the --control-* ladder.",
+			inspect: ["control-height-count"],
 			why: "A density scope retunes every control at once. A hardcoded height has to be found and overridden by hand.",
 			enforcedBy: "sable-lint: raw-control-height",
 		},
@@ -97,6 +98,7 @@ const spacing: Foundation = {
 		},
 		{
 			never: "A fixed width sized to an English label.",
+			inspect: ["text-overflow"],
 			instead: "padding-inline and max-width with wrapping.",
 			why: "German and Finnish run 30–50% longer.",
 		},

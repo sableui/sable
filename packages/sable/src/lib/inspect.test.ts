@@ -38,6 +38,16 @@ describe("sable inspect", () => {
 		expect(PROBE_SOURCE).not.toMatch(/\bINSPECT_CHECKS\b|\brequire\(|\bimport\(/)
 	})
 
+	it("reports how many sizes a screen uses, whether or not a check fired", () => {
+		const page = { url: "http://localhost/", viewport: { width: 1280, height: 800 }, mode: "dark", findings: [], counts: {}, stats: { saturatedShare: 0, mediaShare: 0, typeSizes: [12, 14, 16, 24], controlHeights: [32, 40] } }
+		const narrow = { ...page, viewport: { width: 390, height: 844 }, stats: { ...page.stats, typeSizes: [12, 14, 16, 20, 28] } }
+		const text = render(summarize([page, narrow]))
+		expect(text).toContain("5 font sizes, 2 control heights")
+		// A probe result from before the stats existed still formats.
+		expect(render(summarize([{ ...page, stats: { saturatedShare: 0, mediaShare: 0 } }]))).not.toContain("font sizes")
+		for (const id of ["type-size-count", "control-height-count", "text-overflow"]) expect(INSPECT_CHECKS.map((check: { id: string }) => check.id)).toContain(id)
+	})
+
 	it("lists a capture set with what to judge, and never claims to score it", () => {
 		const text = renderCaptures([{ file: ".sable/review/1280-dark.png", what: "1280px, dark, full page" }])
 		expect(text).toContain(".sable/review/1280-dark.png")

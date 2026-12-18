@@ -104,6 +104,74 @@ Pick each route's `max` by what the person mainly does on it:
 
 Always the paired utility. Never `text-sm font-medium` — CI rejects it.
 
+## Screens at other distances: phone, kiosk, TV, slide
+
+A phone in the hand, a desk monitor, a kiosk, a TV and a projected slide are
+one design read from different distances. The rules do not change: tiers by
+role, spacing in steps, controls on the ladder. The scale does, and it is one
+attribute on `<html>`:
+
+```html
+<html data-screen="tv">
+```
+
+| screen | `data-screen` | scale | body-md | default control | how it is driven |
+|---|---|---|---|---|---|
+| phone, tablet, handheld console | none | 1 | 15px | 40px (44 touch floor) | touch, thumbs, a gamepad |
+| desk monitor, laptop | none | 1 | 15px | 40px | pointer and keyboard |
+| kiosk, counter or wall touchscreen | `kiosk` | 1.25 | 18.75px | 50px | touch at arm's length, standing |
+| TV, lobby or dashboard display | `tv` | 1.5 | 22.5px | 60px | a remote or gamepad, three metres away |
+| projected slide | `presentation` | 2 | 30px | 80px | a presenter; the room only reads |
+
+`--screen-scale` multiplies every page type tier, the baseline step and
+spacing that derive from them, and the control ladder with its gaps and bar
+heights. So a `gap-4`, a `p-6`, a `text-heading-1` and a `Button` all grow
+together and keep the proportions they have at a desk. It multiplies the type
+base instead of replacing it: a preset on a 14px base is 21px on a TV. For a
+distance in between, set `--screen-scale` yourself on the `data-screen`
+element (`<html data-screen="tv" style="--screen-scale: 1.75">`).
+
+What does not follow, and what to do about it:
+
+- **Widths written in px or rem**: a sidebar, a `region-*` cap, a fixed column.
+  Widen them for the screen, or names truncate and the page sits in a narrow
+  band. A TV screen usually wants a fluid or `full` region.
+- **Tool chrome**: the `ui-*` tiers and tree geometry inside a Workspace are
+  absolute px. A tool is a desk surface; do not put one on a TV.
+- **A subtree**: on an element below `<html>` the type, spacing and ladder
+  follow, and a menu or dialog portaled out of it does not. Put it on `<html>`
+  and set it per route when one app serves two screens (a TV route and the
+  phone controller beside it).
+- **A viewport that is not 1920 wide**: the named scales assume a TV or kiosk
+  that reports about 1920 CSS px. One that reports 3840 needs twice the scale.
+
+What changes with the distance, beyond size:
+
+- **Phone and tablet.** One column, the primary action within thumb reach,
+  `BottomNav` and `SafeArea`, no hover. The default scale is already right: a
+  finger gets the 44px floor on its own.
+- **Handheld console.** A 7 to 8 inch panel that reports a desktop-width
+  viewport draws desk type too small to read in the hand; start from `kiosk`
+  and check it on the device. Everything is reachable by D-pad, in reading
+  order, and focus is always visible.
+- **Kiosk.** No hover, no keyboard, no small text links: every action is a
+  control on the upper half of the ladder (`size="cta"` or larger). Nothing
+  depends on scrolling far, and an idle screen returns to its start.
+- **TV.** Fewer things per screen: a title, one focused group, one primary
+  action. Focus moves by arrow keys and Enter and the ring is visible from
+  the sofa. Keep content 5% in from every edge, since many sets crop it. Give
+  an empty state real content: a waiting screen is most of what people see.
+- **Slide.** One idea per screen and no controls. Display tiers earn their
+  place here; body text stays under about six lines.
+
+**Never** reach for a per-element multiplier (`calc(40px * var(--scale))`), a
+`vw` font size, or browser zoom to make a screen readable from further away.
+Sizes scaled one at a time drift apart: the screen comes out oversized on a
+laptop and uneven on the TV.
+
+Check it at its real size: `sable inspect <url> --widths 1920 --captures
+.sable/review`, and look at the focus capture.
+
 ## Colour: role, not appearance
 
 `accent`, `secondary` and `muted` are near-identical in most themes and are

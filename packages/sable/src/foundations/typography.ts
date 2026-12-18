@@ -61,8 +61,9 @@ const typography: Foundation = {
 			why: "The heading outline is how screen-reader users navigate a page. Restyle with a tier rather than jumping a level for its size.",
 		},
 		{
-			rule: "Hierarchy comes from a clear jump (heading → title → body), then weight and space, before size.",
-			why: "Two sizes one step apart read as the same level. Space and weight separate levels more cheaply than another size.",
+			rule: "Hierarchy comes from a clear jump (heading → title → body), then weight and space, before size. One screen needs few sizes: a title, a heading or two, body, a label and a caption.",
+			inspect: ["type-size-count"],
+			why: "Two sizes one step apart read as the same level. Space and weight separate levels more cheaply than another size. A screen with a dozen font sizes has no levels left to read, and looks cluttered before anyone can say which element is wrong.",
 		},
 		{
 			rule: "Cap reading text at --measure-prose (about 66 characters a line).",
@@ -100,6 +101,10 @@ const typography: Foundation = {
 		{
 			rule: "To make all the type smaller or larger, set the base: --type-base: 14 (a unitless px number; 16 is the default). Never retune tiers one by one for it.",
 			why: "Every tier is authored on a 16px base and keeps its ratio to it, so one number rebuilds the whole scale, headings to captions, and the baseline step and spacing follow the body. Shrinking tiers individually breaks the ratios between them. Set it on :root, a theme scope or a preset (tokens.shared[\"type-base\"]) so the rhythm follows too.",
+		},
+		{
+			rule: "A screen read from further away is the same scale, larger: data-screen on <html> (kiosk 1.25, tv 1.5, presentation 2), which multiplies the type, the spacing and the control ladder together. Never a per-element multiplier (calc(40px * var(--scale))), viewport-unit font sizes or browser zoom.",
+			why: "A kiosk, a TV and a slide are one design at different viewing distances. At three metres text needs about one and a half times its desk size, and so do the gaps and the controls; one multiplier moves all three, so the proportions that work at a desk still hold. Sizes multiplied one element at a time drift apart, and the screen then looks oversized on a laptop and uneven on the TV. sable docs building-a-page has the table and what does not follow the scale.",
 		},
 		{
 			rule: "Inside a Workspace, a panel's title is text-ui-title (14px · 600); compact text-title-lg resolves to it. Code follows too: text-mono-md and text-mono-caption compress to 12 / 11px at their own weight, so a CodeBlock matches the inputs beside it. A reading view inside the tool (an overview, a document, a long form) is wrapped in <Density value=\"comfortable\"> and gets the page tiers back.",

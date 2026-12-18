@@ -581,6 +581,12 @@ const LAYOUT: Record<string, TokenDoc> = {
 		insteadOf: "Changing the root font-size, which also moves every rem the app wrote and the control ladder; or overriding tier sizes one by one, which breaks the ratios between them. Unitless: `14`, never `14px`.",
 		pairsWith: ["leading-scale", "baseline-step"],
 	},
+	"screen-scale": {
+		intent: "How much larger everything a person reads or hits is drawn for a screen seen from further away, as a unitless multiplier: 1 by default. It multiplies every page type tier (and through them the baseline step and spacing) and the control ladder, so the proportions of the design hold at any distance.",
+		whenToUse: "A screen that is not a desk monitor or a phone in the hand. Put `data-screen` on <html>: `kiosk` is 1.25, `tv` is 1.5, `presentation` is 2. For another distance set `--screen-scale` on that same `data-screen` element.",
+		insteadOf: "Per-element multipliers (calc(40px * var(--scale))), viewport-unit font sizes or browser zoom, which scale some things and not others; or a large `type-base`, which leaves the controls at desk size.",
+		pairsWith: ["type-base", "control-md"],
+	},
 	"leading-scale": {
 		intent: "How open the reading text is set, as a multiple of each reading tier's leading. Compact ↔ Airy in the customizer; a theme sets `--theme-leading-scale`.",
 		whenToUse:

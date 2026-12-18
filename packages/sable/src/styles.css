@@ -315,26 +315,52 @@
    do (and which loses to any competing utility of equal specificity).
    ========================================================================== */
 
+/* ── Screen scale: the same rules, read from further away ────────────────────
+   A desk monitor, a kiosk, a TV and a projected slide are one design at
+   different viewing distances, so they are one scale at different sizes.
+   `--screen-scale` multiplies what a person has to read or hit: every page
+   type tier (and so the baseline step and the spacing scale), and the control
+   ladder with its gaps and bar heights. `data-screen` names the common
+   distances; set `--screen-scale` on a `data-screen` element for any other.
+
+   It multiplies the type base instead of replacing it, so a dense 14px preset
+   on a TV is 14 × 1.5, still denser than a 16px one beside it. The `ui-*`
+   chrome tiers and the tree geometry are absolute px and do not follow: tool
+   chrome is a desk surface.
+
+   Put it on <html>. On a subtree the type, spacing and ladder follow, and
+   anything portaled out of it (a menu, a dialog) does not. */
+[data-screen="kiosk"] {
+	--screen-scale: 1.25; /* arm's length, standing, touch: 20px base, 50px control */
+}
+[data-screen="tv"] {
+	--screen-scale: 1.5; /* three metres, a remote: 24px base, 60px control */
+}
+[data-screen="presentation"] {
+	--screen-scale: 2; /* a projected slide, read from the back of a room: 32px base */
+}
+
 :root,
-[data-density="comfortable"] {
+[data-density="comfortable"],
+[data-screen]:not([data-density="compact"]) {
 	/* Page register — reading surfaces, touch-friendly targets. These values are
 	   exactly what the components hardcoded before the ladder existed, so the
 	   default register renders byte-identical. */
-	--control-xs: 28px;
-	--control-sm: 32px;
-	--control-md: 40px; /* the default control height */
-	--control-cta: 44px; /* prominent / touch-first CTA */
-	--control-lg: 48px;
-	--field-numeric-width: 72px;
-	--control-gap: 8px;
-	--item-px: 8px;
-	--item-gap: 8px;
+	--control-xs: calc(28px * var(--screen-scale, 1));
+	--control-sm: calc(32px * var(--screen-scale, 1));
+	--control-md: calc(40px * var(--screen-scale, 1)); /* the default control height */
+	--control-cta: calc(44px * var(--screen-scale, 1)); /* prominent / touch-first CTA */
+	--control-lg: calc(48px * var(--screen-scale, 1));
+	--field-numeric-width: calc(72px * var(--screen-scale, 1));
+	--control-gap: calc(8px * var(--screen-scale, 1));
+	--item-px: calc(8px * var(--screen-scale, 1));
+	--item-gap: calc(8px * var(--screen-scale, 1));
 
-	--panel-width: 280px;
-	--panel-width-min: 220px;
-	--panel-width-max: 420px;
-	--chrome-bar-height: 48px;
-	--status-bar-height: 28px;
+	--panel-width: calc(280px * var(--screen-scale, 1));
+	--panel-width-min: calc(220px * var(--screen-scale, 1));
+	--panel-width-max: calc(420px * var(--screen-scale, 1));
+	--chrome-bar-height: calc(48px * var(--screen-scale, 1));
+	--status-bar-height: calc(28px * var(--screen-scale, 1));
 
 	/* Tree geometry. --tree-indent MUST equal --tree-column (see _contract.ts). */
 	--tree-rail: 12px;
@@ -363,15 +389,15 @@
    not estimated. Figma's dominant control is 32px, Paper's is 24px, and neither
    uses anything near 40px in chrome. */
 [data-density="compact"] {
-	--control-xs: 24px; /* icon buttons, numeric fields (Paper's dominant size) */
-	--control-sm: 28px;
-	--control-md: 32px; /* the workspace default (Figma's dominant size) */
-	--control-cta: 36px; /* full-width prominent action (Paper's 36px) */
-	--control-lg: 40px;
-	--field-numeric-width: 44px;
-	--control-gap: 6px;
-	--item-px: 6px;
-	--item-gap: 6px;
+	--control-xs: calc(24px * var(--screen-scale, 1)); /* icon buttons, numeric fields (Paper's dominant size) */
+	--control-sm: calc(28px * var(--screen-scale, 1));
+	--control-md: calc(32px * var(--screen-scale, 1)); /* the workspace default (Figma's dominant size) */
+	--control-cta: calc(36px * var(--screen-scale, 1)); /* full-width prominent action (Paper's 36px) */
+	--control-lg: calc(40px * var(--screen-scale, 1));
+	--field-numeric-width: calc(44px * var(--screen-scale, 1));
+	--control-gap: calc(6px * var(--screen-scale, 1));
+	--item-px: calc(6px * var(--screen-scale, 1));
+	--item-gap: calc(6px * var(--screen-scale, 1));
 
 	/* Chrome controls are not pills. DESIGN.md → Registers lists this as one of
 	   the two rules the workspace register deliberately reverses: neither Figma
@@ -380,11 +406,11 @@
 	   such as Meridian's square corners. */
 	--button-radius: var(--theme-button-radius, 5px);
 
-	--panel-width: 240px; /* Figma 241/241, Paper 240 */
-	--panel-width-min: 200px;
-	--panel-width-max: 400px;
-	--chrome-bar-height: 40px;
-	--status-bar-height: 24px;
+	--panel-width: calc(240px * var(--screen-scale, 1)); /* Figma 241/241, Paper 240 */
+	--panel-width-min: calc(200px * var(--screen-scale, 1));
+	--panel-width-max: calc(400px * var(--screen-scale, 1));
+	--chrome-bar-height: calc(40px * var(--screen-scale, 1));
+	--status-bar-height: calc(24px * var(--screen-scale, 1));
 
 	/* Tree geometry. --tree-indent MUST equal --tree-column (see _contract.ts).
 	   20px measured in Figma's layers panel; 18px here because the marks are
@@ -414,11 +440,11 @@
    the wrong question: a touch laptop is wide, a phone with a mouse is narrow. */
 @media (pointer: coarse) {
 	[data-density="compact"] {
-		--control-xs: 28px;
-		--control-sm: 32px;
-		--control-md: 40px;
-		--control-cta: 44px;
-		--control-lg: 48px;
+		--control-xs: calc(28px * var(--screen-scale, 1));
+		--control-sm: calc(32px * var(--screen-scale, 1));
+		--control-md: calc(40px * var(--screen-scale, 1));
+		--control-cta: calc(44px * var(--screen-scale, 1));
+		--control-lg: calc(48px * var(--screen-scale, 1));
 	}
 }
 
@@ -592,14 +618,15 @@
    ========================================================================== */
 
 :root,
-[data-sable-theme] {
+[data-sable-theme],
+[data-screen] {
 	--leading-scale: var(--theme-leading-scale, 1);
 	--baseline-split: var(--theme-baseline-split, 3);
 	--baseline-step: max(
 		2px,
 		round(
 			nearest,
-			calc(var(--type-body-md-size, 0.9375rem) * var(--type-base, 16) / 16 * var(--type-body-md-leading, 1.55) * var(--leading-scale) / var(--baseline-split)),
+			calc(var(--type-body-md-size, 0.9375rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1) * var(--type-body-md-leading, 1.55) * var(--leading-scale) / var(--baseline-split)),
 			1px
 		)
 	);
@@ -653,7 +680,7 @@
    app wrote itself where they were.
 
    Applied where the size is USED — `calc(var(--type-<tier>-size, <rem>) *
-   var(--type-base, 16) / 16)` — not where a theme declares it, so it scales a
+   var(--type-base, 16) / 16 * var(--screen-scale, 1))` — not where a theme declares it, so it scales a
    theme's own tier values and a consumer's per-tier overrides alike, and works
    on any element: set it on :root, a `[data-sable-theme]` scope or a preset
    (`tokens.shared["type-base"]`) and the spacing follows too; on any other
@@ -668,35 +695,35 @@
 
 @utility text-display-4xl {
 	font-family: var(--font-display, var(--font-sans));
-	font-size: calc(var(--type-display-4xl-size, clamp(4.5rem, 12vw, 12rem)) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-display-4xl-size, clamp(4.5rem, 12vw, 12rem)) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-display-4xl-weight, 800);
 	line-height: round(nearest, calc(var(--type-display-4xl-leading, 0.9) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-display-4xl-tracking, -0.05em);
 }
 @utility text-display-3xl {
 	font-family: var(--font-display, var(--font-sans));
-	font-size: calc(var(--type-display-3xl-size, 6rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-display-3xl-size, 6rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-display-3xl-weight, 700);
 	line-height: round(nearest, calc(var(--type-display-3xl-leading, 0.95) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-display-3xl-tracking, -0.045em);
 }
 @utility text-display-2xl {
 	font-family: var(--font-display, var(--font-sans));
-	font-size: calc(var(--type-display-2xl-size, 4.5rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-display-2xl-size, 4.5rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-display-2xl-weight, 700);
 	line-height: round(nearest, calc(var(--type-display-2xl-leading, 1) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-display-2xl-tracking, -0.04em);
 }
 @utility text-display-xl {
 	font-family: var(--font-display, var(--font-sans));
-	font-size: calc(var(--type-display-xl-size, 3.75rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-display-xl-size, 3.75rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-display-xl-weight, 700);
 	line-height: round(nearest, calc(var(--type-display-xl-leading, 1.05) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-display-xl-tracking, -0.035em);
 }
 @utility text-display-lg {
 	font-family: var(--font-display, var(--font-sans));
-	font-size: calc(var(--type-display-lg-size, 3rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-display-lg-size, 3rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-display-lg-weight, 700);
 	line-height: round(nearest, calc(var(--type-display-lg-leading, 1.1) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-display-lg-tracking, -0.03em);
@@ -704,28 +731,28 @@
 
 @utility text-heading-1 {
 	font-family: var(--font-display, var(--font-sans));
-	font-size: calc(var(--type-heading-1-size, 2.25rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-heading-1-size, 2.25rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-heading-weight, 600);
 	line-height: round(nearest, calc(var(--type-heading-1-leading, 1.15) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-heading-1-tracking, -0.025em);
 }
 @utility text-heading-2 {
 	font-family: var(--font-display, var(--font-sans));
-	font-size: calc(var(--type-heading-2-size, 1.75rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-heading-2-size, 1.75rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-heading-weight, 600);
 	line-height: round(nearest, calc(var(--type-heading-2-leading, 1.2) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-heading-2-tracking, -0.02em);
 }
 @utility text-heading-3 {
 	font-family: var(--font-display, var(--font-sans));
-	font-size: calc(var(--type-heading-3-size, 1.375rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-heading-3-size, 1.375rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-heading-weight, 600);
 	line-height: round(nearest, calc(var(--type-heading-3-leading, 1.25) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-heading-3-tracking, -0.015em);
 }
 @utility text-heading-4 {
 	font-family: var(--font-display, var(--font-sans));
-	font-size: calc(var(--type-heading-4-size, 1.125rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-heading-4-size, 1.125rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-heading-weight, 600);
 	line-height: round(nearest, calc(var(--type-heading-4-leading, 1.3) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-heading-4-tracking, -0.01em);
@@ -740,13 +767,13 @@
    (a trading desk, an operator console) needs its own body/label/mono sizes,
    and pinning them in a page's own <style> block is a patch, not a theme. */
 @utility text-title-lg {
-	font-size: calc(var(--type-title-lg-size, 1rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-title-lg-size, 1rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-title-weight, 600);
 	line-height: round(nearest, calc(var(--type-title-leading, 1.4) * var(--leading-scale, 1) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-title-tracking, -0.01em);
 }
 @utility text-title-sm {
-	font-size: calc(var(--type-title-sm-size, 0.875rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-title-sm-size, 0.875rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-title-weight, 600);
 	line-height: round(nearest, calc(var(--type-title-leading, 1.4) * var(--leading-scale, 1) * 1em), calc(var(--baseline-step, 0.25rem) / 2));
 	letter-spacing: var(--type-title-sm-tracking, -0.005em);
@@ -765,20 +792,20 @@
    `pretty` costs layout work over many lines to fix a break nobody reads as an
    error. Ledes are short by definition, so the cost is bounded here. */
 @utility text-body-lg {
-	font-size: calc(var(--type-body-lg-size, 1.0625rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-body-lg-size, 1.0625rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-body-lg-weight, 400);
 	line-height: round(nearest, calc(var(--type-body-lg-leading, 1.6) * var(--leading-scale, 1) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-body-lg-tracking, -0.005em);
 	text-wrap: pretty;
 }
 @utility text-body-md {
-	font-size: calc(var(--type-body-md-size, 0.9375rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-body-md-size, 0.9375rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-body-md-weight, 400);
 	line-height: round(nearest, calc(var(--type-body-md-leading, 1.55) * var(--leading-scale, 1) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-body-md-tracking, -0.005em);
 }
 @utility text-body-sm {
-	font-size: calc(var(--type-body-sm-size, 0.8125rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-body-sm-size, 0.8125rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-body-sm-weight, 400);
 	line-height: round(nearest, calc(var(--type-body-sm-leading, 1.5) * var(--leading-scale, 1) * 1em), calc(var(--baseline-step, 0.25rem) / 2));
 	letter-spacing: var(--type-body-sm-tracking, 0);
@@ -787,7 +814,7 @@
    dense table cells, and metadata. Same size as text-caption but with body
    leading: caption is tuned for one-line annotation, body-xs for wrapping. */
 @utility text-body-xs {
-	font-size: calc(var(--type-body-xs-size, 0.75rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-body-xs-size, 0.75rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-body-xs-weight, 400);
 	line-height: round(nearest, calc(var(--type-body-xs-leading, 1.5) * var(--leading-scale, 1) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-body-xs-tracking, 0);
@@ -817,7 +844,7 @@
 @utility sable-list {
 	list-style: disc;
 	padding-inline-start: 1.25em;
-	font-size: calc(var(--type-body-md-size, 0.9375rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-body-md-size, 0.9375rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	line-height: round(nearest, calc(var(--type-body-md-leading, 1.55) * var(--leading-scale, 1) * 1em), var(--baseline-step, 0.25rem));
 	color: var(--foreground);
 	& > li + li {
@@ -831,7 +858,7 @@
 @utility sable-list-numbered {
 	list-style: decimal;
 	padding-inline-start: 1.5em;
-	font-size: calc(var(--type-body-md-size, 0.9375rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-body-md-size, 0.9375rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	line-height: round(nearest, calc(var(--type-body-md-leading, 1.55) * var(--leading-scale, 1) * 1em), var(--baseline-step, 0.25rem));
 	color: var(--foreground);
 	& > li + li {
@@ -878,12 +905,12 @@
 	/* The values' type and ink live on the list and the <dd>s inherit them, so a
 	   text-* utility on a <dd> (text-success, text-mono-md) simply wins. The term
 	   and the wrapping rules sit in :where(), which adds no specificity. */
-	font-size: calc(var(--type-body-md-size, 0.9375rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-body-md-size, 0.9375rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	line-height: round(nearest, calc(var(--type-body-md-leading, 1.55) * var(--leading-scale, 1) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-body-md-tracking, -0.005em);
 	color: var(--foreground);
 	& > :where(dt) {
-		font-size: calc(var(--type-label-md-size, 0.75rem) * var(--type-base, 16) / 16);
+		font-size: calc(var(--type-label-md-size, 0.75rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 		font-weight: var(--type-label-md-weight, 600);
 		line-height: round(nearest, calc(var(--type-label-md-leading, 1.2) * 1em), var(--baseline-step, 0.25rem));
 		letter-spacing: var(--type-label-md-tracking, 0);
@@ -903,19 +930,19 @@
 }
 
 @utility text-label-lg {
-	font-size: calc(var(--type-label-lg-size, 0.875rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-label-lg-size, 0.875rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-label-lg-weight, 600);
 	line-height: round(nearest, calc(var(--type-label-lg-leading, 1.25) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-label-lg-tracking, -0.005em);
 }
 @utility text-label-md {
-	font-size: calc(var(--type-label-md-size, 0.75rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-label-md-size, 0.75rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-label-md-weight, 600);
 	line-height: round(nearest, calc(var(--type-label-md-leading, 1.2) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-label-md-tracking, 0);
 }
 @utility text-label-sm {
-	font-size: calc(var(--type-label-sm-size, 0.6875rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-label-sm-size, 0.6875rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-label-sm-weight, 600);
 	line-height: round(nearest, calc(var(--type-label-sm-leading, 1.2) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-label-sm-tracking, 0);
@@ -925,14 +952,14 @@
    it (Label `eyebrow`) rather than getting caps from the smallest label. The
    transform stays a themeable hook for a theme that wants caps here. */
 @utility text-label-xs {
-	font-size: calc(var(--type-label-xs-size, 0.6875rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-label-xs-size, 0.6875rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-label-xs-weight, 600);
 	line-height: round(nearest, calc(var(--type-label-xs-leading, 1.2) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-label-xs-tracking, 0.01em);
 	text-transform: var(--type-label-xs-transform, none);
 }
 @utility text-caption {
-	font-size: calc(var(--type-caption-size, 0.75rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-caption-size, 0.75rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-caption-weight, 400);
 	line-height: round(nearest, calc(var(--type-caption-leading, 1.4) * var(--leading-scale, 1) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-caption-tracking, 0);
@@ -943,7 +970,7 @@
    via TYPE_OVERLINE_TOKENS (see _contract.ts); `--type-overline-transform`
    lets a theme opt out of all-caps rather than hardcoding `uppercase`. */
 @utility text-overline {
-	font-size: calc(var(--type-overline-size, 0.75rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-overline-size, 0.75rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-overline-weight, 600);
 	line-height: round(nearest, calc(var(--type-overline-leading, 1.2) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-overline-tracking, 0.08em);
@@ -955,7 +982,7 @@
    the technical voice) rather than a heading tier — headings stay semantic. */
 @utility text-mono-xl {
 	font-family: var(--font-mono);
-	font-size: calc(var(--type-mono-xl-size, 1.75rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-mono-xl-size, 1.75rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-mono-xl-weight, 500);
 	line-height: round(nearest, calc(var(--type-mono-xl-leading, 1.15) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-mono-xl-tracking, -0.01em);
@@ -963,7 +990,7 @@
 }
 @utility text-mono-lg {
 	font-family: var(--font-mono);
-	font-size: calc(var(--type-mono-lg-size, 1.25rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-mono-lg-size, 1.25rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-mono-lg-weight, 500);
 	line-height: round(nearest, calc(var(--type-mono-lg-leading, 1.25) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-mono-lg-tracking, 0);
@@ -971,7 +998,7 @@
 }
 @utility text-mono-md {
 	font-family: var(--font-mono);
-	font-size: calc(var(--type-mono-md-size, 0.8125rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-mono-md-size, 0.8125rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-mono-md-weight, 400);
 	line-height: round(nearest, calc(var(--type-mono-md-leading, 1.5) * var(--leading-scale, 1) * 1em), calc(var(--baseline-step, 0.25rem) / 2));
 	letter-spacing: var(--type-mono-md-tracking, 0);
@@ -982,7 +1009,7 @@
    `font-mono text-caption` recomposition. */
 @utility text-mono-caption {
 	font-family: var(--font-mono);
-	font-size: calc(var(--type-mono-caption-size, 0.75rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-mono-caption-size, 0.75rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-mono-caption-weight, 400);
 	line-height: round(nearest, calc(var(--type-mono-caption-leading, 1.4) * var(--leading-scale, 1) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-mono-caption-tracking, 0);
@@ -990,7 +1017,7 @@
 }
 @utility text-mono-sm {
 	font-family: var(--font-mono);
-	font-size: calc(var(--type-mono-sm-size, 0.6875rem) * var(--type-base, 16) / 16);
+	font-size: calc(var(--type-mono-sm-size, 0.6875rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-mono-sm-weight, 500);
 	line-height: round(nearest, calc(var(--type-mono-sm-leading, 1.2) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-mono-sm-tracking, 0.02em);
@@ -1828,58 +1855,58 @@ html[dir="rtl"]:has([data-sable-sheet="left"]) {
 	 * tier below the ui tier is not grown back up inside compact.
 	 */
 	& .text-body-lg:not([data-density="compact"] [data-density="comfortable"], [data-density="compact"] [data-density="comfortable"] *) {
-		font-size: min(calc(var(--type-body-lg-size, 1.0625rem) * var(--type-base, 16) / 16), var(--type-ui-md-size, 12px));
+		font-size: min(calc(var(--type-body-lg-size, 1.0625rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1)), var(--type-ui-md-size, 12px));
 		line-height: var(--type-ui-leading, 16px);
 	}
 	& .text-body-md:not([data-density="compact"] [data-density="comfortable"], [data-density="compact"] [data-density="comfortable"] *) {
-		font-size: min(calc(var(--type-body-md-size, 0.9375rem) * var(--type-base, 16) / 16), var(--type-ui-md-size, 12px));
+		font-size: min(calc(var(--type-body-md-size, 0.9375rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1)), var(--type-ui-md-size, 12px));
 		line-height: var(--type-ui-leading, 16px);
 	}
 	& .text-body-sm:not([data-density="compact"] [data-density="comfortable"], [data-density="compact"] [data-density="comfortable"] *) {
-		font-size: min(calc(var(--type-body-sm-size, 0.8125rem) * var(--type-base, 16) / 16), var(--type-ui-sm-size, 11px));
+		font-size: min(calc(var(--type-body-sm-size, 0.8125rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1)), var(--type-ui-sm-size, 11px));
 		line-height: var(--type-ui-leading, 16px);
 	}
 	& .text-body-xs:not([data-density="compact"] [data-density="comfortable"], [data-density="compact"] [data-density="comfortable"] *) {
-		font-size: min(calc(var(--type-body-xs-size, 0.75rem) * var(--type-base, 16) / 16), var(--type-ui-sm-size, 11px));
+		font-size: min(calc(var(--type-body-xs-size, 0.75rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1)), var(--type-ui-sm-size, 11px));
 		line-height: var(--type-ui-leading, 16px);
 	}
 	& .text-caption:not([data-density="compact"] [data-density="comfortable"], [data-density="compact"] [data-density="comfortable"] *) {
-		font-size: min(calc(var(--type-caption-size, 0.75rem) * var(--type-base, 16) / 16), var(--type-ui-sm-size, 11px));
+		font-size: min(calc(var(--type-caption-size, 0.75rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1)), var(--type-ui-sm-size, 11px));
 		line-height: var(--type-ui-leading, 16px);
 	}
 	& .text-label-lg:not([data-density="compact"] [data-density="comfortable"], [data-density="compact"] [data-density="comfortable"] *) {
-		font-size: min(calc(var(--type-label-lg-size, 0.875rem) * var(--type-base, 16) / 16), var(--type-ui-md-size, 12px));
+		font-size: min(calc(var(--type-label-lg-size, 0.875rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1)), var(--type-ui-md-size, 12px));
 		font-weight: var(--type-ui-md-weight, 500);
 		line-height: var(--type-ui-leading, 16px);
 	}
 	& .text-label-md:not([data-density="compact"] [data-density="comfortable"], [data-density="compact"] [data-density="comfortable"] *) {
-		font-size: min(calc(var(--type-label-md-size, 0.75rem) * var(--type-base, 16) / 16), var(--type-ui-md-size, 12px));
+		font-size: min(calc(var(--type-label-md-size, 0.75rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1)), var(--type-ui-md-size, 12px));
 		font-weight: var(--type-ui-md-weight, 500);
 		line-height: var(--type-ui-leading, 16px);
 	}
 	/* The list utilities carry their own type, so they follow the same tiers:
 	   items and values as body-md, terms as label-md. */
 	& :is(.sable-list, .sable-list-numbered, .sable-list-dl):not([data-density="compact"] [data-density="comfortable"], [data-density="compact"] [data-density="comfortable"] *) {
-		font-size: min(calc(var(--type-body-md-size, 0.9375rem) * var(--type-base, 16) / 16), var(--type-ui-md-size, 12px));
+		font-size: min(calc(var(--type-body-md-size, 0.9375rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1)), var(--type-ui-md-size, 12px));
 		line-height: var(--type-ui-leading, 16px);
 	}
 	& .sable-list-dl > :where(dt):not([data-density="compact"] [data-density="comfortable"], [data-density="compact"] [data-density="comfortable"] *) {
-		font-size: min(calc(var(--type-label-md-size, 0.75rem) * var(--type-base, 16) / 16), var(--type-ui-md-size, 12px));
+		font-size: min(calc(var(--type-label-md-size, 0.75rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1)), var(--type-ui-md-size, 12px));
 		font-weight: var(--type-ui-md-weight, 500);
 		line-height: var(--type-ui-leading, 16px);
 	}
 	& .text-label-sm:not([data-density="compact"] [data-density="comfortable"], [data-density="compact"] [data-density="comfortable"] *) {
-		font-size: min(calc(var(--type-label-sm-size, 0.6875rem) * var(--type-base, 16) / 16), var(--type-ui-micro-size, 10px));
+		font-size: min(calc(var(--type-label-sm-size, 0.6875rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1)), var(--type-ui-micro-size, 10px));
 		font-weight: var(--type-ui-micro-weight, 450);
 		line-height: 14px;
 	}
 	& .text-label-xs:not([data-density="compact"] [data-density="comfortable"], [data-density="compact"] [data-density="comfortable"] *) {
-		font-size: min(calc(var(--type-label-xs-size, 0.6875rem) * var(--type-base, 16) / 16), var(--type-ui-micro-size, 10px));
+		font-size: min(calc(var(--type-label-xs-size, 0.6875rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1)), var(--type-ui-micro-size, 10px));
 		font-weight: var(--type-ui-micro-weight, 450);
 		line-height: 14px;
 	}
 	& .text-title-sm:not([data-density="compact"] [data-density="comfortable"], [data-density="compact"] [data-density="comfortable"] *) {
-		font-size: min(calc(var(--type-title-sm-size, 0.875rem) * var(--type-base, 16) / 16), var(--type-ui-md-size, 12px));
+		font-size: min(calc(var(--type-title-sm-size, 0.875rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1)), var(--type-ui-md-size, 12px));
 		font-weight: var(--type-ui-section-weight, 550);
 		line-height: var(--type-ui-leading, 16px);
 	}
@@ -1888,7 +1915,7 @@ html[dir="rtl"]:has([data-sable-sheet="left"]) {
 	   ui-md it measured 12px/550 against a 12px description beneath it — the
 	   title and its own body the same size, hierarchy carried by weight alone. */
 	& .text-title-lg:not([data-density="compact"] [data-density="comfortable"], [data-density="compact"] [data-density="comfortable"] *) {
-		font-size: min(calc(var(--type-title-lg-size, 1rem) * var(--type-base, 16) / 16), var(--type-ui-title-size, 14px));
+		font-size: min(calc(var(--type-title-lg-size, 1rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1)), var(--type-ui-title-size, 14px));
 		font-weight: var(--type-ui-title-weight, 600);
 		line-height: var(--type-ui-title-leading, 20px);
 	}
@@ -1897,11 +1924,11 @@ html[dir="rtl"]:has([data-sable-sheet="left"]) {
 	   the same face (Glitch, 2026-10-23). Sizes only: code keeps its own 400
 	   weight, never the chrome's 500, and mono-lg/-xl stay metric display. */
 	& .text-mono-md:not([data-density="compact"] [data-density="comfortable"], [data-density="compact"] [data-density="comfortable"] *) {
-		font-size: min(calc(var(--type-mono-md-size, 0.8125rem) * var(--type-base, 16) / 16), var(--type-ui-md-size, 12px));
+		font-size: min(calc(var(--type-mono-md-size, 0.8125rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1)), var(--type-ui-md-size, 12px));
 		line-height: var(--type-ui-leading, 16px);
 	}
 	& .text-mono-caption:not([data-density="compact"] [data-density="comfortable"], [data-density="compact"] [data-density="comfortable"] *) {
-		font-size: min(calc(var(--type-mono-caption-size, 0.75rem) * var(--type-base, 16) / 16), var(--type-ui-sm-size, 11px));
+		font-size: min(calc(var(--type-mono-caption-size, 0.75rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1)), var(--type-ui-sm-size, 11px));
 		line-height: var(--type-ui-leading, 16px);
 	}
 }

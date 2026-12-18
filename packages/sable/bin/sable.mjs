@@ -336,7 +336,7 @@ const COMMANDS = [
 	},
 	{
 		name: "inspect",
-		summary: "Measure a rendered page against the foundation rules lint cannot see (line length, centred paragraphs, orphaned headings, hung quotes, shared baselines, faint frames and dividers, colour share), and with --captures save the screenshots a visual review needs. Suggestions, never failures.",
+		summary: "Measure a rendered page against the foundation rules lint cannot see (line length, centred paragraphs, orphaned headings, hung quotes, shared baselines, faint frames and dividers, colour share, the number of font sizes and control heights on a screen, text that runs out of its box), and with --captures save the screenshots a visual review needs. Suggestions, never failures.",
 		arg: { name: "url", required: false },
 		flags: [
 			{ name: "--list", value: null, describe: "List the checks and the foundation each comes from." },
@@ -2094,7 +2094,7 @@ function cmdLint() {
  * that reads "✓" as "done" skips exactly these.
  */
 const MANUAL_REVIEW = [
-	{ step: "Review the rendered design", how: "sable docs reviewing-a-design — capture desktop (≥1024px) and mobile (≤480px), every promised colour mode; judge brief fit, hierarchy, rhythm, imagery. Run sable inspect <url> --captures .sable/review on each route: it measures line length, centred paragraphs, orphaned headings, hung quotes, shared baselines, faint frames and colour share, reports suggestions, and saves the captures (each width, greyscale, focus ring) to judge against sable docs craft-review, best by a reviewer that did not build the page. No command scores how a screen looks. Fix what the brief did not ask for; keep what the user's direction calls for (--accept) and tell them what the rule would have done (sable docs craft-review)." },
+	{ step: "Review the rendered design", how: "sable docs reviewing-a-design — capture desktop (≥1024px) and mobile (≤480px), every promised colour mode; judge brief fit, hierarchy, rhythm, imagery. Run sable inspect <url> --captures .sable/review on each route: it measures line length, centred paragraphs, orphaned headings, hung quotes, shared baselines, faint frames, colour share, the number of font sizes and control heights on a screen and text that runs out of its box, reports suggestions, and saves the captures (each width, greyscale, focus ring) to judge against sable docs craft-review, best by a reviewer that did not build the page. No command scores how a screen looks. Fix what the brief did not ask for; keep what the user's direction calls for (--accept) and tell them what the rule would have done (sable docs craft-review)." },
 	{ step: "Walk the journey", how: "sable docs reviewing-a-journey — operate the primary task and its recovery path end to end; loading, empty, error and success states; keyboard and touch." },
 	{ step: "Break it with real data", how: "sable docs testing-with-real-data — for every value the surface renders, the realistic worst case: the long and the two-letter name, the missing field, a count of one, the empty and the huge list, at its real container width." },
 	{ step: "Watch it load", how: "sable docs layout-stability — on a slow, cold load and through its updates, nothing moves that the person did not move." },

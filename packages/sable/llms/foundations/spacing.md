@@ -42,7 +42,7 @@ Comfortable values; data-density="compact" (or <Density>) redefines every step f
 2. **Padding, gaps and insets in a component sit on the spacing scale: a step (p-4, gap-2) or --spacing(n) inside an arbitrary value (p-[var(--card-p,--spacing(6))]).** --spacing derives from the baseline step and the density (Character) control moves the leading it comes from, so anything on the scale moves with it. A literal p-[1.5rem] or padding: "12px" stays put while everything around it tightens. Keep fixed rem/px for what must not scale: a 1px hairline, a ring width. *Enforced by design-lint: fixed-spacing (library source).*
 3. **Related things sit closer than unrelated things.** Proximity groups content without a divider line. Use space first; reach for a border only when space is not enough.
 4. **Space lives on the container (gap), not on children (margins).** gap survives reordering, conditional children and RTL; per-child margins do not.
-5. **Control heights read the --control-* ladder.** A density scope retunes every control at once. A hardcoded height has to be found and overridden by hand. *Enforced by sable-lint: raw-control-height.*
+5. **Control heights read the --control-* ladder.** A density scope retunes every control at once. A hardcoded height has to be found and overridden by hand. *Enforced by sable-lint: raw-control-height.* *Measured by sable inspect: control-height-count.*
 6. **Single-column content inside a card stacks with flex flex-col and a gap, not CSS grid.** A grid track sizes to its widest min-content child, so one long unbreakable string (a URL, a code line, a table) blows the column out past the card. A flex column lets children shrink to the card.
 7. **A compact surface drops one whole step; a spacious one adds one.** Moving in whole steps keeps density changes proportional.
 8. **Every interactive element clears a 44×44px hit area.** WCAG 2.5.5. Use padding or hit-target to grow the hit area; never a bigger glyph.
@@ -53,7 +53,7 @@ Comfortable values; data-density="compact" (or <Density>) redefines every step f
 - **Never:** Arbitrary values: p-[15px], gap-[7px], mt-[13px]. **Instead:** The nearest scale step. Arbitrary values cannot follow density or a customized scale.
 - **Never:** h-[40px] on a control. **Instead:** h-(--control-md). It will not follow <Density>. *Enforced by sable-lint: raw-control-height.*
 - **Never:** Icons sized with type utilities (text-body-md on an <Icon>). **Instead:** text-{size} scale classes. Type utilities carry line-height and tracking that misalign glyphs.
-- **Never:** A fixed width sized to an English label. **Instead:** padding-inline and max-width with wrapping. German and Finnish run 30–50% longer.
+- **Never:** A fixed width sized to an English label. **Instead:** padding-inline and max-width with wrapping. German and Finnish run 30–50% longer. *Measured by sable inspect: text-overflow.*
 
 ## Details
 

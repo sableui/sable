@@ -1,5 +1,49 @@
 # What's new
 
+## 0.32.0
+
+From a first outside build: an agent was told "use this theme instead" with a
+link to sableui.com, copied the colour tokens into the app's stylesheet and
+never installed the package. The app shipped in Sable's colours with 72 font
+sizes, hand-built controls and labels running out of their segments.
+
+- **"Use Sable's theme" is a conversion, not a palette copy.** The skill, the
+  package `AGENTS.md`, `llms.txt` (and so the home page an agent fetches) and
+  the hosted MCP server's instructions now say it: Sable's look is its type
+  tiers, spacing steps, control ladder and components, so a request for the
+  theme or the look on an existing app means install, `sable init`, a preset
+  for the user's adjustments, then `sable check` and moving the screens onto
+  the components. `sable docs converting-an-app` opens with the route and what
+  the palette-only version looked like.
+- **`sable inspect` measures three more things**, sixteen in all:
+  `type-size-count` (more than twelve font sizes on one screen),
+  `control-height-count` (text controls at more than five heights) and
+  `text-overflow` (text that runs more than 8px past the nearest box with a
+  fill, an edge or a clip, or is cut off with no ellipsis). The report also
+  prints how many font sizes and control heights the screen uses whether or not
+  a check fired, and `--json` lists them under each page's `stats`. Like every
+  inspect finding these are suggestions. A screen that was already measured may
+  now show new ones; nothing to migrate.
+- **One scale for every viewing distance: `data-screen`.** A kiosk, a TV and
+  a projected slide are the same design read from further away, so they are
+  the same scale, larger. `<html data-screen="tv">` sets `--screen-scale: 1.5`
+  (`kiosk` 1.25, `presentation` 2), which multiplies every page type tier, the
+  baseline step and spacing that derive from them, and the control ladder with
+  its gaps, panel widths and bar heights. It multiplies the type base instead
+  of replacing it, so a 14px preset is 21px on a TV. `--screen-scale` is a
+  token (`sable token typographyOverrides`) for a distance in between. The
+  `ui-*` chrome tiers and px or rem widths do not follow. At the default scale
+  of 1 nothing renders differently; the ladder tokens are now `calc()`
+  expressions, so code that parsed `--control-md` as a plain `40px` string
+  must read a computed height instead.
+- **A guide to screens that are not a desk.** `sable docs building-a-page`
+  ("Screens at other distances") has the table for phone, tablet, handheld
+  console, desk, kiosk, TV and slide: the scale, the body and control sizes it
+  produces, how each is driven, what does not follow the scale, and what each
+  changes besides size. New typography rule to match, and the skill asks the
+  brief to say which screen each route is for. `sable inspect`'s
+  small-reading-text floor follows the scale.
+
 ## 0.31.0
 
 - **`sable inspect <url>` measures a rendered page against the foundations.**

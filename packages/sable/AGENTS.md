@@ -72,6 +72,8 @@ Pick a theme as a starting point, then override tokens on top of it. Every token
 
 When a component doesn't do something you need — be a link, carry a control, take a key, offer @mentions or /commands — read `sable docs extending-a-component` before restyling or copying it: `render`, slots, controlled state and refs, `useCaretTrigger` + `CaretMenu`, and how to tell a library gap from app-owned work.
 
+**The theme is not the look.** Asked to give an existing app "Sable's theme", install the package and move its screens onto the components (`sable docs converting-an-app`). The colour tokens alone, over an app's own sizes, paddings and hand-built controls, do not look like Sable and are checked by nothing.
+
 ## Wire it up
 
 The machine-readable version of this section is the `consume` block in `registry.json`.

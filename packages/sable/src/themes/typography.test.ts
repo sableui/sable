@@ -60,14 +60,14 @@ describe("typography art direction", () => {
 	})
 
 	it("derives the baseline from the body text, and the spacing scale from the baseline", () => {
-		const block = css.match(/:root,\s*\[data-sable-theme\]\s*\{\s*--leading-scale[^}]+\}/)?.[0] ?? ""
-		expect(block).toContain("var(--type-body-md-size, 0.9375rem) * var(--type-base, 16) / 16 * var(--type-body-md-leading, 1.55) * var(--leading-scale) / var(--baseline-split)")
+		const block = css.match(/:root,\s*\[data-sable-theme\],\s*\[data-screen\]\s*\{\s*--leading-scale[^}]+\}/)?.[0] ?? ""
+		expect(block).toContain("var(--type-body-md-size, 0.9375rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1) * var(--type-body-md-leading, 1.55) * var(--leading-scale) / var(--baseline-split)")
 		expect(block).toContain("--spacing: calc(var(--baseline-step) / 2);")
 		expect(block).toContain("--baseline: calc(var(--baseline-step) * var(--baseline-split));")
 	})
 
 	it("preserves fallback sizes and naming-case while allowing scoped overrides", () => {
-		expect(css).toContain("font-size: calc(var(--type-display-4xl-size, clamp(4.5rem, 12vw, 12rem)) * var(--type-base, 16) / 16)")
+		expect(css).toContain("font-size: calc(var(--type-display-4xl-size, clamp(4.5rem, 12vw, 12rem)) * var(--type-base, 16) / 16 * var(--screen-scale, 1))")
 		expect(css).toContain("font-weight: var(--type-body-md-weight, 400)")
 		expect(css).toContain("font-weight: var(--type-label-md-weight, 600)")
 		// label-xs is sentence case; the uppercase eyebrow is text-overline.
@@ -75,7 +75,7 @@ describe("typography art direction", () => {
 	})
 	describe("the base size rebuilds the page scale", () => {
 		const page = utilities.filter((utility) => !utility[1].startsWith("ui-") && /font-size:/.test(utility[2]))
-		const SIZE = /font-size: calc\(var\(--type-([\w-]+)-size, (clamp\(([\d.]+)rem, [^)]*\)|([\d.]+)rem)\) \* var\(--type-base, 16\) \/ 16\);/
+		const SIZE = /font-size: calc\(var\(--type-([\w-]+)-size, (clamp\(([\d.]+)rem, [^)]*\)|([\d.]+)rem)\) \* var\(--type-base, 16\) \/ 16 \* var\(--screen-scale, 1\)\);/
 
 		it("scales every page tier by --type-base where the size is used", () => {
 			// At the use site, so a theme's declared tier values and a consumer's
@@ -102,8 +102,8 @@ describe("typography art direction", () => {
 		})
 
 		it("carries the rhythm with it: the baseline step reads the scaled body size", () => {
-			const block = css.match(/:root,\s*\[data-sable-theme\]\s*\{\s*--leading-scale[^}]+\}/)?.[0] ?? ""
-			expect(block).toMatch(/var\(--type-body-md-size, 0\.9375rem\) \* var\(--type-base, 16\) \/ 16/)
+			const block = css.match(/:root,\s*\[data-sable-theme\],\s*\[data-screen\]\s*\{\s*--leading-scale[^}]+\}/)?.[0] ?? ""
+			expect(block).toMatch(/var\(--type-body-md-size, 0\.9375rem\) \* var\(--type-base, 16\) \/ 16 \* var\(--screen-scale, 1\)/)
 		})
 
 		it("compresses the compact remaps from the scaled page size, so a smaller base still never grows inside a tool", () => {
@@ -112,7 +112,18 @@ describe("typography art direction", () => {
 			expect(mins.length).toBeGreaterThan(8)
 			// The page side is the page utility's own expression, refinement token
 			// included, so a preset that sets a tier small is not grown back up.
-			for (const page of mins) expect(page).toMatch(/^calc\(var\(--type-[\w-]+-size, [\d.]+rem\) \* var\(--type-base, 16\) \/ 16\)$/)
+			for (const page of mins) expect(page).toMatch(/^calc\(var\(--type-[\w-]+-size, [\d.]+rem\) \* var\(--type-base, 16\) \/ 16 \* var\(--screen-scale, 1\)\)$/)
+		})
+
+		it("multiplies the type and the control ladder by --screen-scale, and names the common distances", () => {
+			// The same linear calc: a tier at tv scale is 1.5 of itself at any base.
+			expect(page.every(([, , block]) => block.includes("* var(--screen-scale, 1)"))).toBe(true)
+			for (const [name, scale] of [["kiosk", "1.25"], ["tv", "1.5"], ["presentation", "2"]]) expect(css).toMatch(new RegExp(`\\[data-screen="${name}"\\]\\s*\\{\\s*--screen-scale: ${scale.replace(".", "\\.")};`))
+			const ladder = css.match(/:root,\s*\[data-density="comfortable"\],\s*\[data-screen\]:not\(\[data-density="compact"\]\)\s*\{[^}]+\}/)?.[0] ?? ""
+			for (const [step, px] of [["xs", 28], ["sm", 32], ["md", 40], ["cta", 44], ["lg", 48]]) expect(ladder).toContain(`--control-${step}: calc(${px}px * var(--screen-scale, 1));`)
+			// The rhythm is declared wherever the scale can be set, or spacing would stay the page's.
+			expect(css).toMatch(/:root,\s*\[data-sable-theme\],\s*\[data-screen\]\s*\{\s*--leading-scale/)
+			expect(tokenDoc("screen-scale")?.whenToUse).toMatch(/data-screen/)
 		})
 
 		it("leaves the ui chrome tiers in absolute px", () => {

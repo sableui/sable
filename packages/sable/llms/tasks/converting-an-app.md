@@ -8,6 +8,37 @@ Coming from **shadcn/ui or Radix**? Do this order, then use
 `asChild` → `render`, array values, renamed parts and events, the tokens and
 icons, and every shadcn component to its Sable counterpart.
 
+## Asked only for the theme or the look?
+
+"Use Sable's theme", "make it look like sableui.com", "this theme instead" is a
+conversion, not a palette swap. What people see on sableui.com is the type
+tiers, the spacing steps, the control ladder and the components; the colours are
+the smallest part. Copying the colour tokens into an app's own stylesheet keeps
+every hand-picked font size, padding and control the app had, in new colours.
+
+One such app shipped with Sable's token names in `:root` and, under them, 72
+font-size declarations, 93 paddings, 64 gaps and no Sable component. Its
+segmented control's labels ran out of their segments, every screen used its own
+sizes, and the user's verdict was that Sable looked bad. None of Sable's checks
+ran, because the package was never installed.
+
+So when the request is for the look:
+
+1. Install and wire the package (step 1). Without it there is no lint, no
+   `sable check` and no `sable inspect`.
+2. Put the user's adjustments ("a bit darker", their brand colour) in a preset
+   (`sable docs using-presets`), not in overrides on `:root`.
+3. Run `sable check`. Its Adoption block lists the app-built controls Sable
+   already ships. Move the shell and the controls first (step 3); they carry
+   the sizes and the spacing.
+4. Run `sable inspect <url>` on each screen. It reports how many font sizes and
+   control heights the screen uses and any text that runs out of its box, which
+   is what a half-converted screen gets wrong.
+
+Tell the user at the start that this replaces the app's own controls and type
+sizes. If they want the colours only, do that, and say what it leaves out: the
+spacing, the sizes and the checks.
+
 ## 0. Classify every surface first
 
 Before touching a component, **list the routes and assign a register to each** —

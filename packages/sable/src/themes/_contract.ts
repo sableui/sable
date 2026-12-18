@@ -206,6 +206,9 @@ export const TYPE_REFINEMENT_TOKENS = [
 	// `14` rebuilds every page tier, and the baseline rhythm, at 14 — see
 	// styles.css → Typography → "The base size".
 	"type-base",
+	// What multiplies the base and the control ladder for a screen read from
+	// further away (default 1) — see styles.css → "Screen scale".
+	"screen-scale",
 	"type-display-4xl-size",
 	"type-title-lg-size",
 	"type-title-sm-size",

@@ -38,6 +38,7 @@ const INSTRUCTIONS = [
 	"If the project already has the package installed, prefer `pnpm exec sable …`: it runs offline at the installed version.",
 	"Otherwise pass `version` (the installed one) so answers match it.",
 	"Not installed yet? `pnpm add @sableui/react`, then `pnpm exec sable init`.",
+	"Asked to give an existing app Sable's theme or look? Install it and move the screens onto the components (`docs` converting-an-app). Copying the colour tokens alone keeps the app's own sizes, spacing and controls and does not look like Sable.",
 ].join(" ")
 
 /* ── Tools. The command each one runs is fixed. Arguments only fill its slots. ── */
