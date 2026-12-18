@@ -27,12 +27,12 @@ export type RegionMax =
 
 const NAMED_MAX: Record<RegionMax, string> = {
 	prose: "var(--measure-prose)",
-	form: "var(--region-form)",
-	feed: "var(--region-feed)",
-	content: "var(--region-content)",
-	wide: "var(--region-wide)",
-	full: "var(--region-full)",
-	ultrawide: "var(--region-ultrawide)",
+	form: "calc(var(--region-form) * var(--screen-scale, 1))",
+	feed: "calc(var(--region-feed) * var(--screen-scale, 1))",
+	content: "calc(var(--region-content) * var(--screen-scale, 1))",
+	wide: "calc(var(--region-wide) * var(--screen-scale, 1))",
+	full: "calc(var(--region-full) * var(--screen-scale, 1))",
+	ultrawide: "calc(var(--region-ultrawide) * var(--screen-scale, 1))",
 }
 
 export interface RegionProps extends ComponentPropsWithRef<"div"> {

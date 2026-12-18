@@ -138,6 +138,25 @@ describe('doctor --fix', () => {
       expect(sable(root, ['doctor', '--fix', '--no-install']).data.fixes).toEqual([])
     } finally { rmSync(root, { recursive: true, force: true }) }
   })
+  // The real starter imports nothing from Sable, so doctor has no fonts or icons
+  // check to flag. init wires both anyway: using Sable is what it is for.
+  it('init wires fonts and IconProvider on a starter that does not import Sable yet', () => {
+    const root = viteApp({ 'src/App.tsx': 'export default function App() { return <h1>Vite + React</h1> }\n' })
+    try {
+      const { type, data } = sable(root, ['init', '--no-install', '--no-agent'])
+      expect(type).toBe('init')
+      expect(fix(data, 'fonts')?.status).toBe('applied')
+      expect(fix(data, 'icons')?.status).toBe('applied')
+      expect(read(root, 'index.html')).toContain('family=DM+Mono')
+      expect(read(root, 'src/main.tsx')).toContain('<IconProvider set={reiconIconSet}>\n      <App />\n    </IconProvider>')
+      // doctor --fix on the same app stays out of it: nothing uses Sable yet.
+      const again = viteApp({ 'src/App.tsx': 'export default function App() { return <h1>Vite + React</h1> }\n' })
+      try {
+        const fixes = sable(again, ['doctor', '--fix', '--no-install']).data.fixes as Fix[]
+        expect(fixes.some((f) => f.check === 'fonts' || f.check === 'icons')).toBe(false)
+      } finally { rmSync(again, { recursive: true, force: true }) }
+    } finally { rmSync(root, { recursive: true, force: true }) }
+  })
   it('writes nothing with --dry-run, and reports what it would change', () => {
     const root = viteApp()
     const files = ['vite.config.ts', 'src/index.css', 'src/main.tsx', 'index.html']

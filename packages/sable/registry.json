@@ -1,7 +1,7 @@
 {
   "$schema": "https://sable.design/registry.schema.json",
   "name": "@sableui/react",
-  "version": "0.32.0",
+  "version": "0.32.1",
   "description": "Themeable React components, semantic tokens, layout patterns, presets, and package-owned agent skills. Default theme: Sable.",
   "engine": {
     "behavior": "@base-ui/react",
@@ -981,7 +981,7 @@
       },
       {
         "name": "screen-scale",
-        "intent": "How much larger everything a person reads or hits is drawn for a screen seen from further away, as a unitless multiplier: 1 by default. It multiplies every page type tier (and through them the baseline step and spacing) and the control ladder, so the proportions of the design hold at any distance.",
+        "intent": "How much larger everything a person reads or hits is drawn for a screen seen from further away, as a unitless multiplier: 1 by default. It multiplies every page type tier (and through them the baseline step and spacing), the control ladder and the named Region width caps, so the proportions of the design hold at any distance.",
         "whenToUse": "A screen that is not a desk monitor or a phone in the hand. Put `data-screen` on <html>: `kiosk` is 1.25, `tv` is 1.5, `presentation` is 2. For another distance set `--screen-scale` on that same `data-screen` element.",
         "insteadOf": "Per-element multipliers (calc(40px * var(--scale))), viewport-unit font sizes or browser zoom, which scale some things and not others; or a large `type-base`, which leaves the controls at desk size.",
         "pairsWith": [

@@ -337,8 +337,14 @@ function addTailwindPlugin(text) {
  * Apply (or, with dryRun, plan) a fix for each failing doctor check that has a
  * mechanical one. Returns one result per check it acted on:
  * `{ check, status: "applied" | "would-apply" | "manual" | "failed", file?, detail, snippet? }`.
+ *
+ * `fresh` is init on an app that does not import Sable yet. Doctor judges
+ * fonts and icons only once something uses Sable, so a new starter has neither
+ * check to flag, and init would leave both for the first build to trip over:
+ * system fonts, and every icon drawing nothing. With `fresh` they are wired
+ * anyway, since using Sable is what init is for.
  */
-export function fixWiring({ root, pkgRoot, report, framework, dryRun = false, install = true, quiet = false }) {
+export function fixWiring({ root, pkgRoot, report, framework, dryRun = false, install = true, quiet = false, fresh = false }) {
 	const results = []
 	// Adoption is how the app is built, not how it is wired: no fix of ours applies.
 	const flagged = new Map(report.checks.filter((c) => c.name !== "adoption" && (c.status === "fail" || c.status === "warn" || (c.status === "info" && c.name === "dedupe"))).map((c) => [c.name, c]))
@@ -451,8 +457,22 @@ export function fixWiring({ root, pkgRoot, report, framework, dryRun = false, in
 		}
 	}
 
+	const unjudged = (name) => fresh && !report.checks.some((c) => c.name === name)
+	const text = (file) => (file ? (read(join(root, file)) ?? "") : "")
+
 	/* Fonts, in the document head. */
-	if (flagged.has("fonts")) {
+	const freshFonts =
+		unjudged("fonts") &&
+		fontsCheck({
+			css: (framework.stylesheets ?? []).map(text).join("\n"),
+			source: text(framework.root),
+			html: text(framework.html),
+			deps: (() => {
+				const pkg = JSON.parse(text("package.json") || "{}")
+				return { ...pkg.dependencies, ...pkg.devDependencies }
+			})(),
+		}).status === "warn"
+	if (flagged.has("fonts") || freshFonts) {
 		const html = framework.html ? read(join(root, framework.html)) : null
 		const head = html ? live(html, /<\/head>/, /<!--[\s\S]*?-->/g) : []
 		if (head.length === 1) {
@@ -473,7 +493,7 @@ export function fixWiring({ root, pkgRoot, report, framework, dryRun = false, in
 
 	/* IconProvider: edited only in the starter's own shape — one <App /> in a
 	 * Vite entry that calls createRoot. Anything else is printed. */
-	if (flagged.has("icons")) {
+	if (flagged.has("icons") || (unjudged("icons") && framework.id === "vite" && !/\bIconProvider\b/.test(text(framework.root)))) {
 		const snippet = providerSnippet(framework)
 		const file = framework.id === "vite" ? framework.root : null
 		const text = file ? read(join(root, file)) : null

@@ -1,5 +1,25 @@
 # What's new
 
+## 0.32.1
+
+Two things a first test build on 0.32.0 showed.
+
+- **The named width caps follow the screen scale.** A page built with
+  `<Region max="full">` under `data-screen="tv"` sat in a desk-width band with
+  a third of the screen empty, because the caps stayed at desk size while the
+  type and controls grew. `Region`, `Center` and `Page` now multiply a named
+  cap (`form`, `feed`, `content`, `wide`, `full`) by `--screen-scale`. `prose`
+  is in em and already followed the type. A custom length and a hand-written
+  `max-w-(--region-*)` class do not follow. Nothing changes at the default
+  scale.
+- **`sable init` wires fonts and `IconProvider` on a new starter.** It did
+  both only when the app already imported Sable, which a fresh `create vite`
+  app never does, so the usual first run left system fonts and printed the
+  provider snippet instead of mounting it. The documented behaviour now
+  holds: on a Vite app `init` adds the font links to `index.html` and wraps
+  `<App />` in `IconProvider`. `sable doctor --fix` is unchanged and still
+  waits until something uses Sable.
+
 ## 0.32.0
 
 From a first outside build: an agent was told "use this theme instead" with a

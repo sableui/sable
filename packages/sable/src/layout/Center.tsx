@@ -3,9 +3,9 @@ import { cn } from "../lib/cn"
 
 const NAMED_MAX: Record<string, string> = {
 	prose: "var(--measure-prose)",
-	feed: "var(--region-feed)",
-	wide: "var(--region-wide)",
-	ultrawide: "var(--region-ultrawide)",
+	feed: "calc(var(--region-feed) * var(--screen-scale, 1))",
+	wide: "calc(var(--region-wide) * var(--screen-scale, 1))",
+	ultrawide: "calc(var(--region-ultrawide) * var(--screen-scale, 1))",
 }
 
 export interface CenterProps extends ComponentPropsWithRef<"div"> {

@@ -10,7 +10,7 @@ describe("Page", () => {
 			</Page>,
 		)
 		const region = container.firstChild as HTMLElement
-		expect(region.style.getPropertyValue("--sable-region-max")).toBe("var(--region-feed)")
+		expect(region.style.getPropertyValue("--sable-region-max")).toBe("calc(var(--region-feed) * var(--screen-scale, 1))")
 		expect(region).toHaveClass("mx-auto", "max-w-(--sable-region-max)")
 
 		const stack = region.firstChild as HTMLElement

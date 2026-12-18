@@ -1822,7 +1822,7 @@ async function cmdInit() {
 	const framework = detectFramework(CWD)
 	const packageManager = detectPackageManager(CWD)
 	const before = doctorReport()
-	const fixes = fixWiring({ root: CWD, pkgRoot: PKG_ROOT, report: before, framework, dryRun, install: !flags.has("no-install"), quiet: JSON_OUT })
+	const fixes = fixWiring({ root: CWD, pkgRoot: PKG_ROOT, report: before, framework, dryRun, install: !flags.has("no-install"), quiet: JSON_OUT, fresh: true })
 
 	let agent
 	if (flags.has("no-agent")) agent = { status: "skipped" }

@@ -124,18 +124,20 @@ attribute on `<html>`:
 | projected slide | `presentation` | 2 | 30px | 80px | a presenter; the room only reads |
 
 `--screen-scale` multiplies every page type tier, the baseline step and
-spacing that derive from them, and the control ladder with its gaps and bar
-heights. So a `gap-4`, a `p-6`, a `text-heading-1` and a `Button` all grow
-together and keep the proportions they have at a desk. It multiplies the type
+spacing that derive from them, the control ladder with its gaps and bar
+heights, and the named width caps (`<Region max="wide">`, `Center`, `Page`).
+So a `gap-4`, a `p-6`, a `text-heading-1`, a `Button` and the column they sit
+in all grow together and keep the proportions they have at a desk. It multiplies the type
 base instead of replacing it: a preset on a 14px base is 21px on a TV. For a
 distance in between, set `--screen-scale` yourself on the `data-screen`
 element (`<html data-screen="tv" style="--screen-scale: 1.75">`).
 
 What does not follow, and what to do about it:
 
-- **Widths written in px or rem**: a sidebar, a `region-*` cap, a fixed column.
-  Widen them for the screen, or names truncate and the page sits in a narrow
-  band. A TV screen usually wants a fluid or `full` region.
+- **Widths written in px or rem**: a sidebar, a fixed column, a custom length
+  in `max`, a `max-w-(--region-wide)` class written by hand. Use the named
+  `max` on `Region`, which follows the scale, or widen them for the screen.
+  The page inset stays as the theme set it; a TV wants more (see below).
 - **Tool chrome**: the `ui-*` tiers and tree geometry inside a Workspace are
   absolute px. A tool is a desk surface; do not put one on a TV.
 - **A subtree**: on an element below `<html>` the type, spacing and ladder

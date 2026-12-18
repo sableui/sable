@@ -319,8 +319,9 @@
    A desk monitor, a kiosk, a TV and a projected slide are one design at
    different viewing distances, so they are one scale at different sizes.
    `--screen-scale` multiplies what a person has to read or hit: every page
-   type tier (and so the baseline step and the spacing scale), and the control
-   ladder with its gaps and bar heights. `data-screen` names the common
+   type tier (and so the baseline step and the spacing scale), the control
+   ladder with its gaps and bar heights, and the named width caps where Region
+   and Center apply them. `data-screen` names the common
    distances; set `--screen-scale` on a `data-screen` element for any other.
 
    It multiplies the type base instead of replacing it, so a dense 14px preset
