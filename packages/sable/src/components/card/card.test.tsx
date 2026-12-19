@@ -50,7 +50,7 @@ describe("Card render", () => {
 		const link = screen.getByRole("link", { name: "Components" })
 		expect(link.getAttribute("href")).toBe("/components")
 		expect(link.className).toContain("bg-card")
-		expect(link.className).toContain("focus-visible:ring-2")
+		expect(link.className).toContain("focus-visible:ring-[length:calc(2px*var(--screen-scale,1))]")
 		expect(link.className).toContain("[&:is(a[href],button)]:motion-interactive")
 		expect(link.className).toContain(
 			"[&:is(a[href],button)]:hover:outline-border-strong",

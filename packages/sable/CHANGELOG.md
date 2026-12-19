@@ -1,5 +1,32 @@
 # What's new
 
+## 0.33.0
+
+An expressive register, and a skill that asks before it builds.
+
+- **`sable docs building-an-expressive-surface`.** Sable's motion and colour
+  guidance is tuned for products used all day, and an agent following it on a
+  game or a consumer app produced a screen that was correct and flat: no
+  entrance, no celebration, one neutral palette. The new guide says which
+  surfaces are expressive (a game's lobby and results, onboarding, a reward, a
+  launch page) and which stay calm (settings, forms, tools), what to turn up
+  and with which part (`Reveal`, `TextReveal`, `NumberTicker`, `Burst`,
+  `Tilt`, palette tones, `GradientArt`), and where to stop. The skill routes
+  such a brief to it, and the motion guides point to it.
+- **The skill asks before a new build, once.** A thin brief gave a generic
+  result. Before a `build` or `inspire` that starts something new, the skill
+  now checks five things (what it is and for whom, where it is seen, how it
+  should feel, the look, what content exists) and asks only for the ones the
+  request left open, in one message with options. It does not ask for a fix,
+  a polish or a follow-up, when told to just build, or with no one to answer.
+- **A link or button `Card` has a hover you can see in dark mode.** The
+  default variant's hover was a stronger edge and a shadow, and a shadow does
+  not show on a dark page. The fill now lifts a step as well, on hover and on
+  keyboard focus.
+- **`Card`'s focus ring follows the screen scale**: 3px under
+  `data-screen="tv"`, 4px under `presentation`, 2px as before otherwise. Other
+  controls' rings do not scale yet.
+
 ## 0.32.1
 
 Two things a first test build on 0.32.0 showed.

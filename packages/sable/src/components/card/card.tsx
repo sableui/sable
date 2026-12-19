@@ -65,9 +65,12 @@ const DENSITY_PAD: Record<NonNullable<CardProps["density"]>, string> = {
  * like the `<div>` every other card is.
  */
 const INTERACTIVE_BASE =
-	"[&:is(a[href],button)]:motion-interactive [&:is(a[href],button)]:cursor-pointer [&:is(button)]:flex [&:is(button)]:w-full [&:is(button)]:flex-col [&:is(button)]:justify-start [&:is(button)]:text-start focus-visible:ring-2 focus-visible:ring-ring"
+	"[&:is(a[href],button)]:motion-interactive [&:is(a[href],button)]:cursor-pointer [&:is(button)]:flex [&:is(button)]:w-full [&:is(button)]:flex-col [&:is(button)]:justify-start [&:is(button)]:text-start focus-visible:ring-[length:calc(2px*var(--screen-scale,1))] focus-visible:ring-ring"
 const INTERACTIVE_HOVER: Record<NonNullable<CardProps["variant"]>, string> = {
-	default: "[&:is(a[href],button)]:hover:outline-border-strong [&:is(a[href],button)]:hover:shadow-md",
+	// The fill lifts a step toward the foreground as well: a shadow alone is
+	// invisible on a dark page, and there the hover used to look like nothing.
+	// Keyboard and remote focus get the same lift, since on a TV focus is the hover.
+	default: "[&:is(a[href],button)]:hover:outline-border-strong [&:is(a[href],button)]:hover:shadow-md [&:is(a[href],button)]:hover:bg-[color-mix(in_oklab,var(--foreground)_5%,var(--card))] [&:is(a[href],button)]:focus-visible:bg-[color-mix(in_oklab,var(--foreground)_5%,var(--card))]",
 	flat: "[&:is(a[href],button)]:hover:bg-muted",
 	// The primary edge IS the state, so hover lifts it without dimming the edge.
 	featured: "[&:is(a[href],button)]:hover:shadow-md",

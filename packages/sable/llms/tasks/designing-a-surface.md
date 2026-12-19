@@ -93,7 +93,10 @@ with context. Do not leave visible primary actions inert.
 
 Use motion to explain change or establish a deliberate reading cadence. Keep
 frequent actions quick. Initial content may remain static. Avoid adding a reveal
-to every section by habit. Any bespoke animation must honor reduced motion and
+to every section by habit. That is the calm default; a game, a consumer or
+playful surface, onboarding or a launch page wants more, and
+[building-an-expressive-surface.md](./building-an-expressive-surface.md) says
+what and how much. Any bespoke animation must honor reduced motion and
 Sable's policy; core primitives cannot control an unrelated animation driver.
 
 For connected routes, use [reviewing-a-journey.md](./reviewing-a-journey.md) to

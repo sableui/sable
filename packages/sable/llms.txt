@@ -187,6 +187,7 @@ Design and build:
 - [llms/tasks/choosing-a-component.md](./llms/tasks/choosing-a-component.md) — look-alike components that do different jobs, and how to pick
 - [llms/tasks/building-a-page.md](./llms/tasks/building-a-page.md) — page register: patterns, regions, type tiers, colour by role
 - [llms/tasks/building-a-tool.md](./llms/tasks/building-a-tool.md) — workspace register: the shell, what to use instead of what, the traps
+- [llms/tasks/building-an-expressive-surface.md](./llms/tasks/building-an-expressive-surface.md) — games, consumer and playful surfaces: what motion, colour and art to turn up, with which parts, and where to stop
 - [llms/tasks/building-a-chat.md](./llms/tasks/building-a-chat.md) — a real chat on any streaming source: who owns what, the turn lifecycle mapped to props, every failure state, a11y, safe Markdown
 - [llms/tasks/tables-with-tanstack.md](./llms/tasks/tables-with-tanstack.md) — when a table outgrows `DataTable`, and how TanStack Table drives Sable's table parts
 - [llms/tasks/building-an-ios-prototype.md](./llms/tasks/building-an-ios-prototype.md) — a clickable iPhone prototype in the browser: Sable screens, `@sableui/react/ios` chrome

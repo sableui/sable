@@ -1855,6 +1855,7 @@ const REQUIRED_TASKS = [
 	"learning-from-builds.md",
 	"building-a-page.md",
 	"building-a-tool.md",
+	"building-an-expressive-surface.md",
 	"adding-a-component.md",
 	"adding-a-rule.md",
 	"converting-an-app.md",

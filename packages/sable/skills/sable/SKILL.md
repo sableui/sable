@@ -78,12 +78,46 @@ brief. `sable docs building-a-page` ("Screens at other distances") has the
 table, what does not follow the scale, and what each screen changes besides
 size: focus by remote, no hover, fewer things per screen.
 
+A surface people open for fun or for a moment (a game, a party or kids' app, a
+consumer feed, onboarding, a reward, a launch page) is **expressive**. Sable's
+motion and colour defaults are tuned for products used all day, and followed
+unchanged they leave such a surface correct and flat. Read `sable docs
+building-an-expressive-surface` before composing: one staggered entrance per
+screen (`Reveal`, `TextReveal`), cards that answer the pointer and focus,
+numbers that roll (`NumberTicker`), a celebration on the event (`Burst`), a
+palette family per category, and art (`GradientArt`, the product's own
+illustrations). Its settings and account screens stay calm. Say in the brief
+which surfaces are expressive.
+
 For inspiration, extract useful visual relationships into a preset. For an audit,
 evaluate the target product. A URL does not automatically mean copying its page.
 An explicit reconstruction request fixes reference fidelity; preserve that scope
 and document necessary departures. Current user instructions override older presets
 and preferences. Infer the target from the project and conversation; ask only for
 missing information that materially changes the work.
+
+### Ask before a new build, once
+
+A thin brief gives a generic result, and the user usually knows more than they
+typed. Before a `build` or an `inspire` that starts something new, check the
+request, the project and the conversation for these five. Ask only for the
+ones still open, all in one message, each with two to four concrete options
+and your recommended one first. Use the host's question tool when it has one.
+
+1. **What it is and who uses it**: the product and the person, in a sentence.
+2. **Where it is seen**: phone, desk, TV, kiosk, slide (this picks `data-screen`).
+3. **How it should feel**: calm product, dense tool, or expressive and playful
+   (this picks the register and how much motion and colour).
+4. **The look**: Sable's default, a named preset, the user's brand (colour,
+   font, logo), or a reference to draw from. Dark, light or both.
+5. **What exists already**: real content, data, illustrations and photos, or
+   placeholders for now.
+
+Then say in two or three lines what you understood and start. Do not ask when
+the request already answers these, for a `fix` or `polish`, for a follow-up in
+a project whose direction is set, or when the user said to just build it; do
+not ask a second round. With no one to answer (an unattended run), choose,
+state the assumptions at the top of the result, and go on.
 
 ## Resolve and set up the installed library
 

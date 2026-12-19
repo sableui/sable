@@ -39,7 +39,9 @@ or takes `motion="subtle"`: glides, rolls, staggers and chart arrival resolve
 at once while press, focus and overlay feedback still answer. Prefer that to
 deleting recipes one by one. A marketing page has more room: one arrival per
 view can stay. A reveal on every section still fails, because it holds content
-back from someone who scrolls fast.
+back from someone who scrolls fast. A game, a party or consumer surface, an
+onboarding or reward moment has more room again:
+[building-an-expressive-surface.md](./building-an-expressive-surface.md).
 
 Do not show a spinner or a skeleton for work that settles in under about
 300ms; the flash reads as a glitch.
