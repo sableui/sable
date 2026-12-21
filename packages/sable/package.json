@@ -103,15 +103,15 @@
 		"typecheck": "tsc --noEmit",
 		"contrast:report": "node scripts/contrast-report.mjs",
 		"design-lint": "node scripts/design-lint.mjs",
-		"build:registry": "node scripts/build-palette.mjs && node scripts/build-registry.mjs && node scripts/build-ios-target.mjs",
-		"build:registry:check": "node scripts/build-palette.mjs --check && node scripts/build-registry.mjs --check && node scripts/build-ios-target.mjs --check",
+		"build:registry": "node scripts/build-palette.mjs && node scripts/build-registry.mjs && node scripts/build-api-surface.mjs && node scripts/build-ios-target.mjs",
+		"build:registry:check": "node scripts/build-palette.mjs --check && node scripts/build-registry.mjs --check && node scripts/build-api-surface.mjs --check && node scripts/build-ios-target.mjs --check",
 		"icons:brands": "node scripts/fetch-brand-icons.mjs",
 		"icons:brands:check": "node scripts/fetch-brand-icons.mjs --check",
 		"icons:reicon": "node scripts/build-reicon-icons.mjs",
 		"icons:reicon:check": "node scripts/build-reicon-icons.mjs --check",
 		"test": "vitest",
 		"test:run": "vitest run",
-		"build": "node scripts/build-palette.mjs && node scripts/build-registry.mjs && node scripts/build-ios-target.mjs && tsup && node scripts/copy-assets.mjs",
+		"build": "node scripts/build-palette.mjs && node scripts/build-registry.mjs && node scripts/build-api-surface.mjs && node scripts/build-ios-target.mjs && tsup && node scripts/copy-assets.mjs",
 		"grade": "node scripts/grade.mjs"
 	},
 	"files": [
@@ -151,7 +151,8 @@
 		"scripts/update-check.mjs",
 		"scripts/preset-drift.mjs",
 		"scripts/sources.mjs",
-		"scripts/wiring.mjs"
+		"scripts/wiring.mjs",
+		"scripts/migrations.mjs"
 	],
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org",

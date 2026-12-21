@@ -16,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # breaking:check compares with the last release tag
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -28,6 +30,8 @@ jobs:
         run: pnpm design-lint
       - name: registry in sync (generated from *.meta.ts)
         run: pnpm registry:check
+      - name: breaking changes since the last release have a migration
+        run: pnpm breaking:check
       - name: iOS target map (real Konsta exports, CLI retrieval)
         run: pnpm ios:check
       - name: typecheck

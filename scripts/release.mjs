@@ -7,7 +7,8 @@
  *
  *   1. working tree is clean and HEAD is pushed to origin
  *   2. tag v<packages/sable version> doesn't already exist
- *   3. create the tag and push it — CI does the rest
+ *   3. every breaking change since the last release has a migration
+ *   4. create the tag and push it — CI does the rest
  */
 import { execSync } from "node:child_process"
 import { readFileSync } from "node:fs"
@@ -29,6 +30,9 @@ const remote = run("git rev-parse origin/main")
 if (head !== remote) fail("HEAD is not pushed to origin/main — push first.")
 
 if (run(`git tag --list ${tag}`) !== "") fail(`${tag} already exists — bump the version in packages/sable/package.json first.`)
+
+// A pushed tag cannot be taken back quietly, so find an unhandled break before it, not in CI after.
+execSync("node packages/sable/scripts/check-breaking.mjs", { stdio: "inherit" })
 
 run(`git tag ${tag}`)
 run(`git push origin ${tag}`)

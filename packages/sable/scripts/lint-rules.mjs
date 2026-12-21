@@ -53,7 +53,7 @@ export const COLOR_PREFIX =
  * Still lexical — it does not parse JSX, and it does not need to. It only has to
  * answer "which text belongs to this tag".
  */
-function* openingTags(text, tagPattern) {
+export function* openingTags(text, tagPattern) {
 	const nameRe = /<([A-Za-z][\w.]*)(?=[\s/>])/g
 	for (const m of text.matchAll(nameRe)) {
 		if (!tagPattern.test(m[1])) continue

@@ -2,7 +2,8 @@
 
 ## 0.33.0
 
-An expressive register, and a skill that asks before it builds.
+An expressive register, a skill that asks before it builds, and upgrades that fix
+your code.
 
 - **`sable docs building-an-expressive-surface`.** Sable's motion and colour
   guidance is tuned for products used all day, and an agent following it on a
@@ -15,8 +16,8 @@ An expressive register, and a skill that asks before it builds.
   such a brief to it, and the motion guides point to it.
 - **The skill asks before a new build, once.** A thin brief gave a generic
   result. Before a `build` or `inspire` that starts something new, the skill
-  now checks five things (what it is and for whom, where it is seen, how it
-  should feel, the look, what content exists) and asks only for the ones the
+  now checks four things (what it is, for whom and where it is seen; how it
+  should feel; the look; what content exists) and asks only for the ones the
   request left open, in one message with options. It does not ask for a fix,
   a polish or a follow-up, when told to just build, or with no one to answer.
 - **A link or button `Card` has a hover you can see in dark mode.** The
@@ -26,6 +27,22 @@ An expressive register, and a skill that asks before it builds.
 - **`Card`'s focus ring follows the screen scale**: 3px under
   `data-screen="tv"`, 4px under `presentation`, 2px as before otherwise. Other
   controls' rings do not scale yet.
+- **`sable migrate` fixes app code a release broke.** `sable upgrade` printed
+  the breaking entries and left the edits to you. It now also makes them:
+  renamed components, props, values, tokens, themes and moved imports are
+  rewritten, and what needs a decision (a removed component, a changed default
+  or callback) is listed at its file and line. It covers releases back to
+  0.2.0. `--dry-run` previews; `sable upgrade --no-migrate` skips it; after
+  updating the package another way, run `sable migrate --from <old version>`.
+  It follows names imported from `@sableui/react`, so a value that arrives
+  through a variable or your own wrapper is left for your type check.
+- **`sable doctor` flags a name Sable no longer has** (a failure in source, a
+  warning in a stylesheet), and
+  `sable doctor --fix` rewrites the ones it can. A removed tone or token fell
+  back without an error, so an app upgraded past a rename only looked wrong.
+- **Two old entries now say they are breaking.** The theme rename in 0.4.0 and
+  Atelier's removal in 0.22.0 were not marked, so `sable upgrade --since`
+  skipped them.
 
 ## 0.32.1
 
@@ -1042,7 +1059,7 @@ Vivid art avatars, and one theme fewer.
   below 4.5:1 on colours this bright. Pass `alt`, which carries the person's
   name. The look comes from a new `GradientArt variant="linear"`, for art at
   avatar and icon sizes.
-- **Atelier is gone.** The deprecated theme is removed, along with
+- **Breaking: Atelier is gone.** The deprecated theme is removed, along with
   `atelierTheme` and the `./theme/atelier` and `./theme/atelier.css` exports.
   To migrate, drop those imports and any `data-sable-theme="atelier"`, or move
   to `sable`, the replacement it already pointed to. A stored `atelier`
@@ -2715,7 +2732,7 @@ Sable components.
 The default theme was called Base, which read too close to Base UI, the
 library Sable's components are built on. It is now **Sable**. It looks the same.
 
-- Theme id `base` → `sable` (`data-sable-theme="sable"`, `setThemeId("sable")`).
+- **Breaking:** theme id `base` → `sable` (`data-sable-theme="sable"`, `setThemeId("sable")`).
 - `@sableui/react/theme/base` and `theme/base.css` → `theme/sable` and
   `theme/sable.css`. `styles.css` still includes it, so most apps import nothing new.
 - `baseTheme` → `sableTheme`.

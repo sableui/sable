@@ -58,7 +58,7 @@ export function GettingStartedPage() {
 		</Section>
 		<Section id="update" title="Update Sable" description="One command updates the package and your agent's setup together. It is safe on an app that already works.">
 			<CodeBlock code="pnpm exec sable upgrade" />
-			<p className="text-body-md text-muted-foreground max-w-(--measure-prose)">It updates @sableui/react, then runs the new version's init: the skill entries and the AGENTS.md and CLAUDE.md block are refreshed and the wiring is checked. Coming from 0.17 or earlier, which has no upgrade command, do it once by hand:</p>
+			<p className="text-body-md text-muted-foreground max-w-(--measure-prose)">It updates @sableui/react, rewrites code that uses something the new version renamed or moved, and lists what needs your decision. Then it runs the new version's init: the skill entries and the AGENTS.md and CLAUDE.md block are refreshed and the wiring is checked. Commit first, so the rewrites are a diff you can read. Coming from 0.17 or earlier, which has no upgrade command, do it once by hand:</p>
 			<CodeBlock code={'pnpm update @sableui/react --latest\npnpm exec sable init'} />
 			<p className="text-body-md text-muted-foreground max-w-(--measure-prose)">If an agent built your UI without Sable's components, tell it to “move this app onto Sable”. It lists what to swap and asks before changing anything. <a className="underline" href={`${hrefFor("build-with-sable")}#adoption`}>How that works</a>.</p>
 		</Section>

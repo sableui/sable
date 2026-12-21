@@ -278,6 +278,30 @@ Two rules that keep the contract unambiguous for consumers reading the registry:
 
 `registry.json`'s `components[]` (with each component's full props/variants/examples) is **generated from the metas** by `scripts/build-registry.mjs` — do **not** hand-edit it. `pnpm build` regenerates it; CI runs `pnpm registry:check` (`build:registry:check`) and **fails** if the committed file is out of sync, so the catalog can't silently drift. Adding a component is therefore: write its `*.meta.ts`, run the build (or `pnpm build:registry`), commit the regenerated `registry.json`. (The static blocks — `consume`, `tokens`, `enforcement`, `iconContract`, `layoutPrimitives` — are hand-authored and preserved by the generator.)
 
+## Breaking changes
+
+Take the better design over the compatible one, and make the break cost the app
+nothing it has to work out for itself. `pnpm breaking:check` (CI, and
+`pnpm release` before it tags) compares `api-surface.json`, the generated list
+of every name an app can depend on, with the copy at the last release tag. It
+fails when a component, export path, prop, value, token, utility, icon or theme
+is gone, or a default or callback type changed, and no migration covers it.
+
+For each break:
+
+1. Add a step to `scripts/migrations.mjs`, under the version that will ship it.
+   Prefer a step that rewrites (`rename-*`, `move-export`). Use one that lists
+   the use (`remove-*`, `change-*`) only when the app has to decide, and make
+   `instead` say what to write. The step kinds are documented at the top of the
+   file; coverage is read from the steps, so there is no list to keep beside them.
+2. Add a `**Breaking:**` bullet with the migration to `CHANGELOG.md`. The gate
+   checks that the version has one.
+3. When the gate reports a difference no app can notice (a reworded default, a
+   callback that accepts more), record it as `compatible` with the reason.
+
+The gate sees names and types. A change in how something looks or behaves
+passes it, so that still depends on you writing the changelog entry.
+
 ## Public release
 
 The public repository is exported from this one. `pnpm public:check` lists open

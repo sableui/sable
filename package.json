@@ -9,6 +9,7 @@
 		"design-lint": "pnpm --filter @sableui/react design-lint && pnpm app-lint",
 		"app-lint": "node packages/sable/bin/sable-lint.mjs apps/docs/src apps/docs/native",
 		"registry:check": "pnpm --filter @sableui/react build:registry:check",
+		"breaking:check": "node packages/sable/scripts/check-breaking.mjs",
 		"test": "pnpm --filter @sableui/react test:run",
 		"docs:dev": "pnpm --filter @sableui/docs dev",
 		"docs:build": "pnpm --filter @sableui/docs build",

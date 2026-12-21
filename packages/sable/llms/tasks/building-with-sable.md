@@ -131,8 +131,9 @@ full guide.
   runs `sable check` before a task can end; `sable init` offers it in a terminal.
 - `pnpm exec sable upgrade` updates the package and refreshes the skill entries
   and the instructions block together. It then prints the changelog's breaking
-  and migration entries between the two versions; `sable upgrade --since
-  <version>` prints them on demand.
+  and migration entries between the two versions (`sable upgrade --since
+  <version>` prints them on demand) and runs `sable migrate`, which rewrites the
+  app code they affect and lists the uses that need a decision.
 - Before the package is installed, the hosted MCP server at
   `https://www.sableui.com/api/mcp` answers the same lookups through `search`,
   `get` and `docs`. Once Sable is installed, use the CLI.

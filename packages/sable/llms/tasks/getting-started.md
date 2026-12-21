@@ -64,9 +64,13 @@ export default function App() {
 pnpm exec sable upgrade
 ```
 
-It updates `@sableui/react`, then runs the new version's `init`: the skill
-entries and the `AGENTS.md` / `CLAUDE.md` block are refreshed and the wiring is
-checked. It is safe on an app that already works. Coming from 0.17 or earlier,
+It updates `@sableui/react`, rewrites app code that uses something the new
+version renamed or moved, lists what needs your decision, then runs the new
+version's `init`: the skill entries and the `AGENTS.md` / `CLAUDE.md` block are
+refreshed and the wiring is checked. Commit first, so the rewrites are a diff
+you can read. `sable upgrade --no-migrate` leaves your code alone. If you
+updated the package another way, run `pnpm exec sable migrate --from <the version
+you were on>`. Coming from 0.17 or earlier,
 which has no `upgrade` command, do it once by hand:
 
 ```bash

@@ -49,6 +49,7 @@ import { gapChecks, readGaps } from "../scripts/gaps.mjs"
 import { presetDriftChecks } from "../scripts/preset-drift.mjs"
 import { breakingNotes, changelogBreaking, updateCheck, updateSummary } from "../scripts/update-check.mjs"
 import { sourcesCheck } from "../scripts/sources.mjs"
+import { migrationChecks, runMigrations } from "../scripts/migrations.mjs"
 import { detectFramework, detectPackageManager, fixWiring, fontsCheck, installCommand, providerSnippet, tailwindBuildCheck, viewportCheck } from "../scripts/wiring.mjs"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -306,14 +307,25 @@ const COMMANDS = [
 		returns: ["init"],
 	},
 	{
+		name: "migrate",
+		summary: "Fix app code that a Sable release broke: rewrites renamed components, props, values, tokens, themes and imports, and lists each use that needs a decision at file:line. upgrade runs it; run it yourself when the package was updated another way.",
+		arg: null,
+		flags: [
+			{ name: "--from", value: "version", describe: "The Sable version the app was on. Limits the run to later releases, and also lists uses of changed defaults and callbacks, which look the same before and after." },
+			{ name: "--dry-run", value: null, describe: "Show every change without writing anything." },
+		],
+		returns: ["migrate"],
+	},
+	{
 		name: "upgrade",
-		summary: "Update @sableui/react to the latest release, then run the new version's init: skill entries and the AGENTS.md / CLAUDE.md block refreshed, wiring checked, adoption reported. Safe on an app that is already set up.",
+		summary: "Update @sableui/react to the latest release, fix the app code its breaking changes affect (sable migrate), then run the new version's init: skill entries and the AGENTS.md / CLAUDE.md block refreshed, wiring checked, adoption reported. Safe on an app that is already set up.",
 		arg: null,
 		flags: [
 			{ name: "--check", value: null, describe: "Ask npm whether a newer release is out and what changed, and install nothing." },
 			{ name: "--since", value: "version", describe: "Print the changelog's breaking and migration entries after that version, up to the installed one, and install nothing. upgrade prints them itself after an install." },
 			{ name: "--dry-run", value: null, describe: "Print the update command and preview init's changes without installing or writing anything." },
-			{ name: "--no-install", value: null, describe: "Skip the package update (you updated it yourself); just run the installed version's init." },
+			{ name: "--no-install", value: null, describe: "Skip the package update (you updated it yourself); just run the installed version's migrate and init." },
+			{ name: "--no-migrate", value: null, describe: "Leave app code alone; sable migrate --from <version> runs that step later." },
 			{ name: "--hook", value: null, describe: "Passed to init: add the Claude Code Stop hook." },
 			{ name: "--no-hook", value: null, describe: "Passed to init: don't ask about the Stop hook." },
 			{ name: "--no-instructions", value: null, describe: "Passed to init: skip the AGENTS.md / CLAUDE.md block." },
@@ -1722,6 +1734,10 @@ function doctorReport() {
 	 * which is what a renamed token does to it without failing anything. */
 	checks.push(...presetDriftChecks(PKG_ROOT, CWD, css))
 
+	/* Names an earlier Sable had: a removed tone or token falls back without an
+	 * error, so an app upgraded past a rename looks wrong and nothing says why. */
+	if (usesSable || sableImport.test(cssText)) checks.push(...migrationChecks(CWD))
+
 	/* Is a newer Sable out? Nobody remembers to ask, so doctor does, at most
 	 * once a day, and only warns: upgrading is the user's call. Skipped for a
 	 * tarball, link or workspace copy, which "latest" cannot replace. */
@@ -1791,7 +1807,13 @@ function fixLines(fixes, indent = "  ") {
 function cmdDoctorFix() {
 	const dryRun = flags.has("dry-run")
 	const before = doctorReport()
-	const fixes = fixWiring({ root: CWD, pkgRoot: PKG_ROOT, report: before, framework: detectFramework(CWD), dryRun, install: !flags.has("no-install"), quiet: JSON_OUT })
+	const wiring = { ...before, checks: before.checks.filter((c) => c.name !== "migrations") }
+	const fixes = fixWiring({ root: CWD, pkgRoot: PKG_ROOT, report: wiring, framework: detectFramework(CWD), dryRun, install: !flags.has("no-install"), quiet: JSON_OUT })
+	if (before.checks.some((c) => c.name === "migrations")) {
+		const run = runMigrations(CWD, { dryRun })
+		if (run.changes.length) fixes.push({ check: "migrations", status: dryRun ? "would-apply" : "applied", detail: `${run.changes.length} rename(s) in ${run.files.join(", ")}` })
+		for (const f of run.findings) fixes.push({ check: "migrations", status: "manual", file: `${f.path}:${f.line}`, detail: `${f.what} ${f.instead}` })
+	}
 	const after = dryRun ? before : doctorReport()
 	verifyFixes(fixes, after)
 	const { failed } = after
@@ -1922,6 +1944,29 @@ const EXISTING_APP_NEXT = "most of this app's UI isn't built from Sable yet. Tel
  * freshly installed bin rather than running its own init: the skill entries,
  * the instructions block and the checks must be the new release's.
  */
+function migrateLines({ from, dryRun, files, changes, findings }) {
+	const show = (s) => s.replace(/\s+/g, " ").trim()
+	const at = (x) => `  ${x.version.padEnd(8)}${x.path}:${x.line}  `
+	return [
+		changes.length
+			? `sable migrate — ${dryRun ? "would change" : "changed"} ${changes.length} place(s) in ${files.length} file(s):\n${changes.map((c) => `${at(c)}${show(c.before)} → ${show(c.after)}`).join("\n")}`
+			: "sable migrate — nothing to rewrite.",
+		...(findings.length ? [`\n${findings.length} for you to decide:\n${findings.map((f) => `${at(f)}${f.what} ${f.instead}`).join("\n")}`] : []),
+		...(dryRun && changes.length ? ["\nDry run: nothing written."] : []),
+		from
+			? `\nIt covers what can be found in code. sable upgrade --since ${from} prints every breaking entry; read those, then run your type check and sable check.`
+			: "\nWithout --from <version> (the Sable the app was on), changed defaults and callbacks are not listed. Then run your type check and sable check.",
+	].join("\n")
+}
+
+function cmdMigrate() {
+	const from = flags.has("from") ? String(flags.get("from")).replace(/^v/, "") : null
+	if (from !== null && !/^\d+\.\d+\.\d+/.test(from)) fail("ERR_USAGE", "sable migrate --from takes the version the app was on, e.g. --from 0.24.0.", ["sable migrate --from 0.24.0 --dry-run"])
+	if (!existsSync(join(CWD, "package.json"))) fail("ERR_USAGE", `No package.json in ${CWD}.`, ["Run sable migrate from your app's root."])
+	const result = runMigrations(CWD, { from, dryRun: flags.has("dry-run") })
+	ok("migrate", result, () => migrateLines(result))
+}
+
 /** A tarball, link or workspace copy: not something "latest" can replace. */
 const LOCAL_SPEC = /^(?:file:|link:|workspace:|portal:|\.{0,2}\/)/
 
@@ -1976,15 +2021,26 @@ function cmdUpgrade() {
 	 * the version this CLI is (the one that was installed) and the one it just
 	 * installed, read from the new package's changelog. Text mode only, so
 	 * --json stays one document; `sable upgrade --since` returns them as data. */
-	if (!JSON_OUT && !dryRun) {
+	const root = dirname(dirname(bin))
+	let to = R.version
+	if (!dryRun) {
 		try {
-			const root = dirname(dirname(bin))
-			const to = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version
-			if (to !== R.version) {
+			to = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version
+			if (to !== R.version && !JSON_OUT) {
 				const entries = changelogBreaking(readFileSync(join(root, "CHANGELOG.md"), "utf8"), { after: R.version, through: to })
 				say(`\nsable upgrade — ${R.version} → ${to}. ${breakingNotes(entries, { from: R.version, to })}\n`)
 			}
-		} catch { /* no changelog to read: init still runs */ }
+		} catch { /* no changelog to read: migrate and init still run */ }
+	}
+	/* Then fix what those entries broke, with the new package's list: only it
+	 * knows its own breaks. A dry run has not installed it, so it can preview
+	 * only what this version already knows. */
+	if (!flags.has("no-migrate") && existsSync(join(root, "scripts", "migrations.mjs"))) {
+		const args = [bin, "migrate", ...(to !== R.version ? ["--from", R.version] : []), ...(dryRun ? ["--dry-run"] : [])]
+		// stdout belongs to init's document under --json, so the report goes to stderr.
+		const m = spawnSync(process.execPath, args, { cwd: CWD, stdio: JSON_OUT ? ["ignore", 2, "inherit"] : "inherit" })
+		if (m.status !== 0) process.stderr.write("[sable] sable migrate did not finish; run it again on its own.\n")
+		say("")
 	}
 	const passed = ["dry-run", "hook", "no-hook", "no-instructions", "json"].filter((f) => flags.has(f)).map((f) => `--${f}`)
 	const r = spawnSync(process.execPath, [bin, "init", ...passed], { cwd: CWD, stdio: "inherit" })
@@ -2411,6 +2467,7 @@ const HANDLERS = {
 	docs: cmdDocs,
 	doctor: cmdDoctor,
 	init: cmdInit,
+	migrate: cmdMigrate,
 	upgrade: cmdUpgrade,
 	grade: cmdGrade,
 	learn: cmdLearn,

@@ -100,17 +100,18 @@ missing information that materially changes the work.
 
 A thin brief gives a generic result, and the user usually knows more than they
 typed. Before a `build` or an `inspire` that starts something new, check the
-request, the project and the conversation for these five. Ask only for the
+request, the project and the conversation for these four. Ask only for the
 ones still open, all in one message, each with two to four concrete options
 and your recommended one first. Use the host's question tool when it has one.
 
-1. **What it is and who uses it**: the product and the person, in a sentence.
-2. **Where it is seen**: phone, desk, TV, kiosk, slide (this picks `data-screen`).
-3. **How it should feel**: calm product, dense tool, or expressive and playful
+1. **What it is, who uses it and where it is seen**: the product and the person,
+   in a sentence, and the screen: phone, desk, TV, kiosk, slide (this picks
+   `data-screen`).
+2. **How it should feel**: calm product, dense tool, or expressive and playful
    (this picks the register and how much motion and colour).
-4. **The look**: Sable's default, a named preset, the user's brand (colour,
+3. **The look**: Sable's default, a named preset, the user's brand (colour,
    font, logo), or a reference to draw from. Dark, light or both.
-5. **What exists already**: real content, data, illustrations and photos, or
+4. **What exists already**: real content, data, illustrations and photos, or
    placeholders for now.
 
 Then say in two or three lines what you understood and start. Do not ask when
@@ -194,8 +195,11 @@ offer `sable upgrade`. Do not upgrade unasked: a release can change how things
 render, and that is theirs to accept.
 After an upgrade, `sable upgrade` prints the changelog's breaking and migration
 entries between the two versions (`sable upgrade --since <version>` prints them
-again, or for an app upgraded another way). Read each against the app's code:
-`sable check` catches only some of them. Then run `sable check`, which also
+again) and runs `sable migrate`, which rewrites the app code they affect and
+lists the uses that need a decision. Settle each listed use, then read the
+remaining entries against the app's code: a change in looks or behaviour is not
+in either list. For an app upgraded another way, run
+`sable migrate --from <old version>`. Then run `sable check`, which also
 says when a stylesheet compiled from a preset no longer matches it.
 Keep project-specific preferences in project instructions rather than editing
 package files. Agents without skill discovery can read this file directly.

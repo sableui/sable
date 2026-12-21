@@ -429,6 +429,7 @@ describe("global flags", () => {
 		docs: ["docs", "--list"],
 		doctor: ["doctor"],
 		init: ["init", "--dry-run", "--no-agent", "--no-install"],
+		migrate: ["migrate", "--dry-run"],
 		upgrade: ["upgrade", "--dry-run", "--no-install"],
 		grade: ["grade", "src"],
 		learn: ["learn", "--search", "motion"],

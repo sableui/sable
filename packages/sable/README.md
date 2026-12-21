@@ -148,7 +148,8 @@ pnpm exec sable component Form --example "Server errors"   # just the example a 
 pnpm exec sable init                               # wire a new app, then doctor
 pnpm exec sable doctor                             # is this project wired correctly? exits 1 if not
 pnpm exec sable doctor --fix                       # apply the fixes doctor can make safely; print the rest
-pnpm exec sable upgrade                            # update the package, then rerun init
+pnpm exec sable upgrade                            # update the package, fix what it broke, then rerun init
+pnpm exec sable migrate --from 0.24.0 --dry-run    # only the fixes: code that earlier releases' breaking changes affect
 pnpm exec sable check src                          # doctor, lint and grade in one pass
 pnpm exec sable docs designing-a-surface           # brief, direction, composition, interaction, adaptation
 pnpm exec sable docs developing-taste              # references, rendered directions, scoped judgment

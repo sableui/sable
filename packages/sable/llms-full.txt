@@ -1821,8 +1821,9 @@ full guide.
   runs `sable check` before a task can end; `sable init` offers it in a terminal.
 - `pnpm exec sable upgrade` updates the package and refreshes the skill entries
   and the instructions block together. It then prints the changelog's breaking
-  and migration entries between the two versions; `sable upgrade --since
-  <version>` prints them on demand.
+  and migration entries between the two versions (`sable upgrade --since
+  <version>` prints them on demand) and runs `sable migrate`, which rewrites the
+  app code they affect and lists the uses that need a decision.
 - Before the package is installed, the hosted MCP server at
   `https://www.sableui.com/api/mcp` answers the same lookups through `search`,
   `get` and `docs`. Once Sable is installed, use the CLI.
@@ -3102,9 +3103,13 @@ export default function App() {
 pnpm exec sable upgrade
 ```
 
-It updates `@sableui/react`, then runs the new version's `init`: the skill
-entries and the `AGENTS.md` / `CLAUDE.md` block are refreshed and the wiring is
-checked. It is safe on an app that already works. Coming from 0.17 or earlier,
+It updates `@sableui/react`, rewrites app code that uses something the new
+version renamed or moved, lists what needs your decision, then runs the new
+version's `init`: the skill entries and the `AGENTS.md` / `CLAUDE.md` block are
+refreshed and the wiring is checked. Commit first, so the rewrites are a diff
+you can read. `sable upgrade --no-migrate` leaves your code alone. If you
+updated the package another way, run `pnpm exec sable migrate --from <the version
+you were on>`. Coming from 0.17 or earlier,
 which has no `upgrade` command, do it once by hand:
 
 ```bash
@@ -4991,7 +4996,7 @@ pnpm exec sable doctor
 ```
 
 `sable upgrade` prints the breaking and migration entries between the two
-versions. The stylesheet you compiled with `sable preset --css` is a copy made
+versions and fixes the app code they affect. The stylesheet you compiled with `sable preset --css` is a copy made
 once: when Sable renames a token, the preset JSON is read under the new name
 and still validates, and the copy keeps the old one. `sable doctor` compiles
 each preset in `.sable/presets` again and warns when the stylesheet differs;
