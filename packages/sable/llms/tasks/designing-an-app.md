@@ -79,6 +79,25 @@ ordinary tools as well as the signature. Give the ordinary parts the same
 care: a table, a control row and a phone tab bar left at their defaults are
 where four different products end up looking alike.
 
+Depth should not cost the calm. Two builds of one deploy dashboard showed
+the trade: the first opened on a sentence and one action and had three
+screens; the second had fourteen real screens and an overview where eight
+vivid site previews and an activity rail outshouted the one failed build.
+Three checks keep both:
+
+- **Weight goes to what needs a decision.** Healthy is the usual state, so a
+  large or saturated mark for "live" drowns the exception. Squint at the
+  screen: the first thing seen should be the thing the person would act on.
+- **Depth goes into destinations before it goes onto the landing screen.**
+  Logs, domains and settings pages add product without adding noise. For
+  each region of an overview, ask what decision it adds that its neighbour
+  does not.
+- **A signature earns its size by the question it answers.** A small bar
+  that compresses stage, duration and outcome works at row scale; the same
+  idea drawn large to say "nothing is wrong" is decoration. When the content
+  is already colourful (customers' images, covers, avatars), the interface
+  around it gets quieter, not louder.
+
 ## Home and overview
 
 The pull is toward a page title, a row of four equal metric cards with trend
