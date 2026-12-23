@@ -33,6 +33,12 @@ describe("preset drift", () => {
 		expect(presetTokens(NOW, "another").base.size).toBe(0)
 	})
 
+	it("leaves the app's own tokens alone, and compares the ones the preset carries", () => {
+		const own = NOW.replaceAll("\t--primary", "\t--app-metal-edge: #fff;\n\t--primary")
+		expect(checks([sheet(own)])[0].status).toBe("pass")
+		expect(checks([sheet(own.replace("#fff", "#eee"))], () => own)[0].status).toBe("warn")
+	})
+
 	it("compares by token, not by how a selector is written or what order things come in", () => {
 		// The CSS an earlier Sable compiled: fewer selectors on the dark and light rules.
 		const earlier = NOW.replace(`${SEL}.dark, ${SEL} .dark, .dark ${SEL}:not(.light)`, `${SEL}.dark, .dark ${SEL}:not(.light)`).replace(`${SEL}.light, ${SEL} .light`, `${SEL}.light`)

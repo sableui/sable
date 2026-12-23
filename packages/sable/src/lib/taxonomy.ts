@@ -99,6 +99,7 @@ export const COMPONENT_TAXONOMY: Record<string, [ComponentGroup, ComponentRegist
 	Form: ["Forms", "either"],
 	Input: ["Forms", "either"],
 	InputGroup: ["Forms", "either"],
+	Knob: ["Forms", "either"],
 	Label: ["Forms", "either"],
 	NumberField: ["Forms", "either"],
 	OtpField: ["Forms", "either"],
@@ -274,6 +275,7 @@ export const COMPONENT_TAXONOMY: Record<string, [ComponentGroup, ComponentRegist
 	   a player, and it sits with the other media now. */
 	Browser: ["Media & mockups", "page"],
 	Carousel: ["Media & mockups", "page"],
+	ColorScope: ["Media & mockups", "either"],
 	GradientArt: ["Media & mockups", "either"],
 	Marquee: ["Media & mockups", "page"],
 	Tilt: ["Media & mockups", "page"],

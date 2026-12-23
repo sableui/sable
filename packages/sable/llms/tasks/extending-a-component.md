@@ -55,6 +55,22 @@ and calls `event.preventDefault()` owns that key, and ChatComposer does not also
 act on it. That is how the suggestion list below takes Enter without the message
 being sent.
 
+### A range control you draw yourself
+
+When the control for a value is not a bar (a needle, a tonearm, a title whose
+letters fill as it plays), do not strip Slider's parts or rebuild its behaviour.
+Draw the thing and take the rest from `useRange({ label, value, onValueChange,
+valueText, map })`: spread `controlProps` on the one element that is the control
+and draw from `fraction` (0 to 1). `map` says how a pointer reads on your
+drawing: `linearRange()`, `angularRange({ from, to, pivot })` in degrees from 12
+o'clock, or your own `(event, element) => fraction`. If the control itself
+moves, put `areaRef` on the still element around it. For playback use
+`MediaScrubber render={…} map={…}`, which keeps spoken time, 5 and 30 second
+steps and one seek per drag; for a rotary control use `Knob render={…}`. The
+visual is yours; the role, value text, keys, pointer mapping, touch and focus are
+Sable's, so leave the focus outline visible and the control at least 24px
+across. Keep a conventional control for the same value within reach.
+
 ## 4. Add behaviour on top: mentions and slash commands
 
 The worked example. Mentions and slash commands are behaviour that sits on a

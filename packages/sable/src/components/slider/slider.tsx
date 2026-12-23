@@ -36,6 +36,10 @@ export function SliderControl({ className, ...props }: ControlProps) {
 		<Base.Control
 			className={cn(
 				"relative flex h-5 w-full items-center data-[disabled]:opacity-50",
+				// A finger along the track drags; across it, the page still scrolls.
+				// Left to `auto`, any ancestor that can scroll sideways takes the drag
+				// after a few pixels and the thumb stops.
+				"[touch-action:pan-y] data-[orientation=vertical]:[touch-action:pan-x]",
 				// Vertical: the same lane turned on its side. Give the slider a
 				// height (h-40, flex-1) — a vertical track has no intrinsic length.
 				"data-[orientation=vertical]:h-full data-[orientation=vertical]:w-5 data-[orientation=vertical]:justify-center",

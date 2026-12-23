@@ -26,6 +26,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { dirname, join, relative, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url"
+import { appTokenFacts, artReport, projectSources } from "../scripts/app-extensions.mjs"
 import { appColorFacts, iconSetFacts, ignoreGlob, lintText, makeRules, report, typeUtilityNames } from "../scripts/lint-rules.mjs"
 import { labelContrastScanner, statusTextDrift } from "../scripts/label-contrast.mjs"
 
@@ -207,12 +208,15 @@ for (const dir of dirs) {
 }
 const texts = sources.map((s) => s.text)
 const lintAll = (facts) =>
-	sources.flatMap(({ rel, text }) => lintText(text, rules, { isStylesheet: /\.(css|scss)$/.test(rel), ...facts }).map((v) => ({ ...v, file: rel })))
+	sources.flatMap(({ rel, text }) => lintText(text, rules, { isStylesheet: /\.(css|scss)$/.test(rel), artOverreach: overreach?.file === rel ? overreach : null, ...facts }).map((v) => ({ ...v, file: rel })))
 filesScanned = sources.length
-let found = lintAll({ ...iconSetFacts(texts), ...appColorFacts(texts) })
+// How much of the app its art regions wrap is a fact about the whole project,
+// so it is read from there, and only when there is a region to ask about.
+const overreach = sources.some((s) => s.text.includes("data-sable-art")) ? artReport(sources, projectSources(dirs, CWD, /\.(?:tsx|jsx)$/)).overreach : null
+let found = lintAll({ ...iconSetFacts(texts), ...appColorFacts(texts), ...appTokenFacts(texts) })
 // A name the app defines is only known from its stylesheets, and `sable lint
 // src/app.tsx` reads none. Before calling a utility unknown, read the app's own.
-if (found.some((v) => v.ruleId === "unknown-color-utility" || v.ruleId === "unknown-type-utility")) {
+if (found.some((v) => v.ruleId === "unknown-color-utility" || v.ruleId === "unknown-type-utility" || (v.ruleId === "palette-ref" && v.match.startsWith("--app-")))) {
 	const roots = new Set()
 	for (const target of dirs) {
 		let at = statSync(target).isFile() ? dirname(target) : target
@@ -220,7 +224,7 @@ if (found.some((v) => v.ruleId === "unknown-color-utility" || v.ruleId === "unkn
 		if (existsSync(join(at, "package.json"))) roots.add(at)
 	}
 	const css = [...roots].flatMap((root) => [...walk(root)].filter((f) => /\.(css|scss)$/.test(f)).map((f) => readFileSync(f, "utf8")))
-	if (css.length) found = lintAll({ ...iconSetFacts(texts), ...appColorFacts([...texts, ...css]) })
+	if (css.length) found = lintAll({ ...iconSetFacts(texts), ...appColorFacts([...texts, ...css]), ...appTokenFacts([...texts, ...css]) })
 }
 violations.push(...found)
 

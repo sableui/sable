@@ -10,6 +10,11 @@ export const sliderMeta: ComponentMeta = {
 		"range",
 		"value",
 		"input",
+		"custom slider",
+		"headless",
+		"headless slider",
+		"useRange",
+		"angular slider",
 	],
 	usage: {
 		description: "Use Slider for bounded numeric choices where approximate adjustment is faster than typing.",
@@ -26,6 +31,11 @@ export const sliderMeta: ComponentMeta = {
 				guidance: "do",
 				description:
 					"Recolour the rail and the fill with `--slider-track` and `--slider-fill`, on the theme or on one slider (`[--slider-fill:var(--foreground)]`). They default to `--secondary` and `--primary`. Use them when the rail is too faint on a surface, or when a bright brand primary cannot mark a thin fill. Rebinding `--primary` or `--secondary` on the slider instead also repaints its focus ring.",
+			},
+			{
+				guidance: "do",
+				description:
+					"When the control is not a bar (a needle, an arm, a title that fills), draw it and take the behaviour from `useRange`: `controlProps` carries role=slider, the spoken value, keys, pointer, touch and focus, `fraction` is what to draw from, and `map` is `linearRange()`, `angularRange({ from, to, pivot })` or your own `(event, element) => fraction`. Do not strip Slider's parts to get there. Keep a conventional control for the same value within reach.",
 			},
 			{
 				guidance: "dont",
@@ -78,6 +88,8 @@ export const sliderMeta: ComponentMeta = {
 		components: [
 			"NumberField",
 			"SliderField",
+			"Knob",
+			"MediaScrubber",
 			"Progress",
 		],
 	},
@@ -226,6 +238,7 @@ export const sliderMeta: ComponentMeta = {
 		"Range sliders get one thumb per value with minStepsBetweenValues honored.",
 		"Pass aria-label (or getAriaLabel for a range) so each handle has an accessible name. On Slider it reaches the thumb inputs; on a bare SliderRoot it only names the role=group — when composing, put aria-label / getAriaLabel on each SliderThumb, or label the Root with aria-labelledby or a Field, which Base UI does carry to the thumbs.",
 		"getAriaValueText sets aria-valuetext for values a number misreads (time, named steps).",
+		"A finger along the track drags it; a finger across the track still scrolls the page.",
 	],
 	examples: [
 		{
@@ -247,6 +260,10 @@ export const sliderMeta: ComponentMeta = {
 		{
 			label: "Vertical",
 			code: '<div className="h-40"><Slider orientation="vertical" defaultValue={40} aria-label="Level" /></div>',
+		},
+		{
+			label: "A control you draw, with useRange",
+			code: "function Threshold() {\n\tconst [value, setValue] = useState(40)\n\tconst range = useRange({\n\t\tlabel: \"Threshold\",\n\t\tvalue,\n\t\tonValueChange: setValue,\n\t\tvalueText: (v) => `${v} percent`,\n\t\tmap: angularRange({ from: -60, to: 60, pivot: { x: 0.5, y: 1 } }),\n\t})\n\treturn (\n\t\t<div\n\t\t\t{...range.controlProps}\n\t\t\tclassName=\"relative h-24 w-48 cursor-pointer overflow-hidden rounded-t-full border border-border bg-card\"\n\t\t>\n\t\t\t<span\n\t\t\t\tclassName=\"absolute bottom-0 left-1/2 -ml-px h-20 w-0.5 origin-bottom bg-primary\"\n\t\t\t\tstyle={{ rotate: `${-60 + range.fraction * 120}deg` }}\n\t\t\t/>\n\t\t</div>\n\t)\n}",
 		},
 		{
 			label: "Composed with a value readout",

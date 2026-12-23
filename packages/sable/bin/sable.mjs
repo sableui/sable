@@ -47,7 +47,8 @@ import { claudeStopHook, installAgentSkill, installClaudeStopHook } from "../scr
 import { adoptionReport, swapLines } from "../scripts/adoption.mjs"
 import { patchChecks } from "../scripts/patches.mjs"
 import { gapChecks, readGaps } from "../scripts/gaps.mjs"
-import { appStylesheets, SKIP_DIRS } from "../scripts/app-files.mjs"
+import { APP_TOKEN, artSummary, appTokenUse, materialReport, materialSummary } from "../scripts/app-extensions.mjs"
+import { appFiles, appStylesheets, SKIP_DIRS } from "../scripts/app-files.mjs"
 import { presetDriftChecks } from "../scripts/preset-drift.mjs"
 import { breakingNotes, changelogBreaking, updateCheck, updateSummary } from "../scripts/update-check.mjs"
 import { sourcesCheck } from "../scripts/sources.mjs"
@@ -262,7 +263,7 @@ const COMMANDS = [
 		summary: "The token contract, with intent — what each token means and what it is NOT.",
 		arg: { name: "group|token|family", required: false },
 		flags: [{ name: "--list", value: null, describe: "List the groups." }],
-		returns: ["token.list", "token.group", "token.detail", "token.family"],
+		returns: ["token.list", "token.group", "token.detail", "token.family", "token.app"],
 	},
 	{
 		name: "utility",
@@ -1557,7 +1558,30 @@ function findTokenFamily(input) {
 	return { family: found.length ? stem : stem.replace(/s$/, ""), tokens: found.length || !/[^s]s$/.test(stem) ? found : under(stem.slice(0, -1)) }
 }
 
+/** `--app-metal-edge`, `app-metal-edge`, `var(--app-metal-edge)` or a class that reads it, as the token's name; `app-metal` as its material. */
+function appTokenName(input) {
+	const name = /(?:^|\(|:)(?:--)?(app-[\w-]+)\)?$/.exec(input)?.[1]
+	return name && APP_TOKEN.test(`--${name}`) ? `--${name}` : null
+}
+
+/**
+ * An app's own token, read from its stylesheets. Sable's registry cannot know
+ * it, and "unknown token" sent agents to rename a colour that was declared.
+ */
+function answerAppToken(name) {
+	const sheets = appFiles(CWD, (file) => /\.(?:css|scss)$/.test(file)).map((file) => ({ rel: relative(CWD, file).replaceAll("\\", "/"), text: readFileSync(file, "utf8") }))
+	const { tokens } = materialReport(sheets)
+	const describe = (t) => [`  ${t.name} — app token, declared in ${[...new Set(t.declared.map((d) => d.file))].join(", ")}`, ...t.declared.map((d) => `      ${d.file}:${d.line}  ${d.selector.replace(/\s+/g, " ")} (${d.mode === "base" ? "every mode" : d.mode}): ${d.value.replace(/\s+/g, " ").slice(0, 90)}`), `      use: ${t.use}`].join("\n")
+	const found = tokens.filter((t) => t.name === name || t.name.startsWith(`${name}-`)).map((t) => ({ ...t, use: appTokenUse(t.name, t.declared[0].value) }))
+	const exact = found.find((t) => t.name === name)
+	if (exact) return ok("token.app", { app: true, ...exact }, () => describe(exact))
+	if (found.length) return ok("token.app", { app: true, material: name, tokens: found }, () => found.map(describe).join("\n\n"))
+	fail("ERR_UNKNOWN_TOKEN_GROUP", `No app token "${name}" is declared on a theme scope in this project. Declare it in the app's theme file, once per mode: :root { ${name}: … } and .dark { ${name}: … }.`, [...nearest(name, tokens.map((t) => t.name)).map((n) => `sable token ${n.slice(2)}`), "sable docs building-an-expressive-surface"])
+}
+
 function cmdToken() {
+	const own = appTokenName(rest[0] ?? [...flags.keys()].find((name) => name.startsWith("app-")) ?? "")
+	if (own) return answerAppToken(own)
 	// A group's own name, then a token's, then another word for a group.
 	const group = rest[0] && !TOKEN_GROUPS.includes(rest[0]) && !findToken(rest[0]) ? (findTokenGroup(rest[0]) ?? rest[0]) : rest[0]
 	if (flags.has("list") || !group) {
@@ -2513,7 +2537,10 @@ function cmdCheck() {
 		...MANUAL_REVIEW,
 		...(doctor.checks.some((c) => c.name === "css:size") ? [{ step: "Ship only the CSS you use", how: "sable sources --write src/sable-sources.css, then @import it in place of the whole-package @source (about 49 KB of CSS, minified and gzipped, down to what the app imports). Re-run it whenever you import something new from Sable; sable check fails while it is stale." }] : []),
 	]
-	const data = { paths, passed: !failed.length, failed, checks, inventory, adoption, rebuiltParts: rebuilt, gaps, manualReview: manual }
+	/* What the app owns on purpose, from grade: its drawn objects and materials. */
+	const art = grade && grade.type !== "error" ? (grade.art ?? null) : null
+	const materials = grade && grade.type !== "error" ? (grade.materials ?? null) : null
+	const data = { paths, passed: !failed.length, failed, checks, inventory, adoption, rebuiltParts: rebuilt, art, materials, gaps, manualReview: manual }
 	const MARK = { pass: "✓", fail: "✗", error: "✗" }
 	const MAX_DETAILS = 12
 	const summaryText = () =>
@@ -2549,6 +2576,18 @@ function cmdCheck() {
 			...(list.length > MAX_DETAILS ? [`      … ${list.length - MAX_DETAILS} more: sable grade ${paths.join(" ")} --json → rebuiltParts.items`] : []),
 			"",
 		].join("\n")
+	}
+	const ownText = () => {
+		const lines = []
+		if (art?.total)
+			lines.push(
+				"",
+				`App-owned art: ${artSummary(art)}. Not judged as interface or counted against the score; list it in the reuse inventory.`,
+				...art.names.map((a) => `      ${a.name} — ${a.markup} markup and ${a.css} CSS lines in ${a.files.join(", ")}`),
+				...(art.overreach ? [`      warn — ${art.overreach.message} → put data-sable-art on the drawn object only (${art.overreach.file}:${art.overreach.line})`] : []),
+			)
+		if (materials?.total) lines.push("", `App materials: ${materialSummary(materials)}.`)
+		return lines.length ? `${lines.join("\n")}\n` : ""
 	}
 	const adoptionText = () => {
 		if (!adoption || adoption.level === "empty" || (adoption.level === "sable" && !adoption.swaps.length)) return ""
@@ -2589,7 +2628,7 @@ function cmdCheck() {
 	}
 
 	if (JSON_OUT) process.stdout.write(`${JSON.stringify({ type: "check", data }, null, DENSE ? 0 : 1)}\n`)
-	else process.stdout.write(`${summaryText()}\n${adoptionText()}${rebuiltText()}${inventoryText()}${manualText()}\n`)
+	else process.stdout.write(`${summaryText()}\n${adoptionText()}${rebuiltText()}${inventoryText()}${ownText()}${manualText()}\n`)
 	logInvocation(failed.length ? 1 : 0, failed.length ? "ERR_CHECK_FAILED" : undefined)
 	process.exit(failed.length ? 1 : 0)
 }

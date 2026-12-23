@@ -198,7 +198,10 @@ try {
 			const unmeasured = labels.unmeasured.length ? `, ${labels.unmeasured.length} unmeasured (${labels.unmeasured.join(", ")})` : ""
 			// Surfaces warn rather than fail: a quiet fill can be a design, and only the page can say.
 			const surfaces = presetSurfaceContrast(preset)
-			const surfaceText = surfaces.map((f) => `\nWarning: ${f.mode} ${f.fill} on ${f.surface} is ${f.ratio.toFixed(2)}:1, under ${f.floor}:1. Controls using it can vanish on that surface.\n  → Move ${f.fill} further from ${f.surface}, then check chips and secondary buttons on a card.`).join("")
+			const surfaceText = surfaces.map((f) => f.fill.startsWith("app-")
+				? `\nWarning: ${f.mode} ${f.fill} on ${f.surface} is ${f.ratio.toFixed(2)}:1, under ${f.floor}:1 at its closest colour. Text on that material is hard to read.\n  → Move the ink further from the ground, or keep text off the material.`
+				: `\nWarning: ${f.mode} ${f.fill} on ${f.surface} is ${f.ratio.toFixed(2)}:1, under ${f.floor}:1. Controls using it can vanish on that surface.\n  → Move ${f.fill} further from ${f.surface}, then check chips and secondary buttons on a card.`).join("")
+			const appTokens = [...new Set(["shared", "light", "dark"].flatMap((group) => Object.keys(preset.appTokens?.[group] ?? {})))].sort()
 			// A passing check is the start of applying a preset, not the end: say what
 			// makes the app use it, so a check does not read as "done".
 			const fonts = [...new Set(Object.values(preset.fonts).filter(Boolean).map(stack => stack.split(",")[0].trim().replace(/^["']|["']$/g, "")))]
@@ -210,8 +213,8 @@ try {
 			]
 			emit(
 				"preset.check",
-				{ valid: true, id: preset.id, revision: preset.revision, authoredWith: preset.sableVersion, installed, warnings, surfaces, labelContrast: { measured: labels.measured, accepted: labels.accepted, unmeasured: labels.unmeasured }, fonts, next },
-				`Valid preset ${preset.id}, revision ${preset.revision}. Labels on filled roles: ${labels.measured} pairs measured${unmeasured}.${accepted}${surfaceText}${warningText}\nReview rendered contrast and brief fit separately.\nTo apply it to an app:\n${next.map(step => `  - ${step}`).join("\n")}`,
+				{ valid: true, id: preset.id, revision: preset.revision, authoredWith: preset.sableVersion, installed, warnings, surfaces, appTokens, labelContrast: { measured: labels.measured, accepted: labels.accepted, unmeasured: labels.unmeasured }, fonts, next },
+				`Valid preset ${preset.id}, revision ${preset.revision}. Labels on filled roles: ${labels.measured} pairs measured${unmeasured}.${appTokens.length ? ` App tokens: ${appTokens.length}.` : ""}${accepted}${surfaceText}${warningText}\nReview rendered contrast and brief fit separately.\nTo apply it to an app:\n${next.map(step => `  - ${step}`).join("\n")}`,
 			)
 		} else {
 			const css = presetCss(preset)

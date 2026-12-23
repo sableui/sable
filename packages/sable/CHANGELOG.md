@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Sable makes room for designs it does not ship.** Three bold player designs on Sable (a metal turntable, a window flooded with each album's colour, a typographic cue sheet) had to work around the rules to exist. Sable still does not ship brushed metal; it now gives it a place to live, so themes, modes, checks and accessibility keep working:
+  - **App tokens.** Materials Sable doesn't ship live in your theme as `--app-<material>-<part>`, per mode, and travel in a preset's `appTokens`. `sable token` finds them.
+  - **Art regions.** `data-sable-art` marks a drawn object: surface rules rest inside; controls, names and reduced motion are still checked, and `sable check` reports art separately and says so when a region wraps most of the app.
+  - **`ColorScope`: colour that comes from the content.** Give it an album cover's colour and everything inside follows, menus and sheets included, with text at 4.5:1 on any cover. `ambient`, `tinted` and `flood` set how much reaches the ground; grey, white and black stay neutral. `deriveColorScope` gives the same tokens without React, and `colorFromArtwork` is an optional sampler that returns null when an image cannot be read.
+  - **Draw your own range control.** `useRange` gives a needle, an arm or a filling title a slider's role, spoken value, keys, pointer, touch and focus. `MediaScrubber` takes `render` and `map`.
+  - **`Knob`: a rotary control** for volume, pan or a threshold, with drag, wheel, keys, reset, a centre-zero mode and `render`.
+- **`sable inspect`** measures text contrast on app materials, and target size and focus in artwork.
+- **Fixed:** a finger dragging a `Slider`, `SliderField` or `MediaScrubber` no longer loses it to a container that scrolls sideways.
+- **Fixed:** pressing `MediaScrubber`'s thumb without moving it no longer jumps to an earlier seek.
+
+- **Bold designs get a usability gate.** The expressive guide now requires that a novel control is never the only way to do a basic thing, that the direction reaches search, settings and lists, that the common tasks are operated by pointer and keyboard and read back by a reviewer with no notes, and that the design is tried on awkward real content. It also says how to ship alternative directions as switchable styles.
+
 - **Parts for media players.** A real music app built on Sable had nothing to build its player from. New: `PlayerBar` with `PlayerTransport`, `VolumeControl` and `useMediaKeys`, which sits in AppShell's `dock` and folds to one row by its own width; `MediaScrubber`, a seek bar with a buffered range, spoken time and five-second arrow steps; `TrackList`, `TrackRow` and `PlayingIndicator`, rows that play, save and open a menu by pointer or keyboard; and `Queue`, with now playing and next up, reorder, remove and clear. A `motion-equalizer` utility drives the indicator.
 - **`AppShellAside`: a panel that docks beside the page.** AppShell's new `aside` slot holds a queue, an inspector or a chat that docks from a chosen width and becomes a Sheet below it.
 - **`FilterBar` takes filters that are not lists.** Give a filter `render` and `summarise` for a date or price range; the bar supplies the trigger, sheet field, chip and Clear.

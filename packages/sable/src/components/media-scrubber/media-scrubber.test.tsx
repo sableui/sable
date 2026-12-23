@@ -104,6 +104,76 @@ describe("MediaScrubber", () => {
 		expect(times(container)).toEqual([])
 	})
 
+	const rail = (container: HTMLElement) => {
+		const control = container.querySelector("[data-slot=media-scrubber-thumb]")?.parentElement?.parentElement as HTMLElement
+		control.getBoundingClientRect = () => ({ left: 0, width: 220, right: 220, top: 0, bottom: 20, height: 20, x: 0, y: 0, toJSON() {} })
+		return control
+	}
+
+	it("follows a drag and seeks once, on release", () => {
+		const onSeek = vi.fn()
+		const onScrub = vi.fn()
+		const { container } = renderWithProviders(<Player onSeek={onSeek} onScrub={onScrub} />)
+		fireEvent.pointerDown(rail(container), { clientX: 100, pointerId: 1, button: 0, buttons: 1 })
+		fireEvent.pointerMove(document, { clientX: 120, pointerId: 1, buttons: 1 })
+		fireEvent.pointerMove(document, { clientX: 150, pointerId: 1, buttons: 1 })
+		expect(slider()).toHaveAttribute("aria-valuenow", "150")
+		expect(onScrub.mock.calls.flat()).toEqual([100, 120, 150])
+		expect(onSeek).not.toHaveBeenCalled()
+		fireEvent.pointerUp(document, { clientX: 150, pointerId: 1 })
+		expect(onSeek).toHaveBeenCalledExactlyOnceWith(150)
+	})
+
+	it("does not seek when the thumb is pressed and not moved", () => {
+		const onSeek = vi.fn()
+		const { container } = renderWithProviders(<Player onSeek={onSeek} />)
+		fireEvent.pointerDown(rail(container), { clientX: 150, pointerId: 1, button: 0, buttons: 1 })
+		fireEvent.pointerUp(document, { clientX: 150, pointerId: 1 })
+		fireEvent.keyDown(slider(), { key: "ArrowRight" })
+		expect(onSeek).toHaveBeenLastCalledWith(155)
+		onSeek.mockClear()
+		// Base UI would commit 150 here: the last value the pointer changed.
+		const thumb = container.querySelector("[data-slot=media-scrubber-thumb]") as HTMLElement
+		fireEvent.pointerDown(thumb, { clientX: 155, pointerId: 1, button: 0, buttons: 1 })
+		fireEvent.pointerUp(document, { clientX: 155, pointerId: 1 })
+		expect(onSeek).not.toHaveBeenCalled()
+		expect(slider()).toHaveAttribute("aria-valuenow", "155")
+	})
+
+	it("keeps a sideways finger from scrolling something behind it", () => {
+		const { container } = renderWithProviders(<Player />)
+		expect(rail(container)).toHaveClass("[touch-action:pan-y]")
+	})
+
+	it("gives a drawn control the time, the steps and one seek per drag", () => {
+		const onSeek = vi.fn()
+		const onScrub = vi.fn()
+		const { container } = renderWithProviders(
+			<Player
+				onSeek={onSeek}
+				onScrub={onScrub}
+				buffered={150}
+				map={(event) => event.clientY / 220}
+				render={({ fraction, position, buffered, dragging, props }) => (
+					<div {...props} data-state={`${position}/${buffered}/${fraction.toFixed(2)}/${dragging}`} />
+				)}
+			/>,
+		)
+		expect(times(container)).toEqual([])
+		expect(slider()).toHaveAttribute("aria-valuetext", "1 minute 24 seconds of 3 minutes 40 seconds")
+		expect(slider()).toHaveAttribute("data-state", "84/150/0.38/false")
+		fireEvent.keyDown(slider(), { key: "ArrowRight" })
+		fireEvent.keyDown(slider(), { key: "PageUp" })
+		expect(onSeek.mock.calls.flat()).toEqual([89, 119])
+		fireEvent.pointerDown(slider(), { clientY: 110, pointerId: 1, button: 0 })
+		fireEvent.pointerMove(window, { clientY: 11, pointerId: 1 })
+		expect(slider()).toHaveAttribute("data-state", "11/150/0.05/true")
+		expect(onSeek).toHaveBeenCalledTimes(2)
+		fireEvent.pointerUp(window, { pointerId: 1 })
+		expect(onSeek).toHaveBeenLastCalledWith(11)
+		expect(onScrub.mock.calls.flat()).toEqual([110, 11])
+	})
+
 	it("is disabled while the length is unknown", () => {
 		const { container } = renderWithProviders(<MediaScrubber position={0} duration={Number.NaN} />)
 		expect(slider()).toBeDisabled()

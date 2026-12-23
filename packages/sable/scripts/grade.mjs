@@ -35,6 +35,7 @@ import { dirname, extname, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { appColorFacts, compositionNotes, iconSetFacts, iconSuggestions, ignoreGlob, lintText, makeRules, partMirrors, surfaceInventory, typeUtilityNames } from "./lint-rules.mjs"
 import { cssNotes, modeCoverage } from "./app-css.mjs"
+import { appTokenFacts, artReport, artSummary, cssWithoutArt, materialReport, materialSummary, projectSources, withoutArt } from "./app-extensions.mjs"
 import { labelContrastScanner, statusTextDrift } from "./label-contrast.mjs"
 import { skeletonize } from "./skeleton.mjs"
 import { assessReview, reviewTemplate } from "./review-evidence.mjs"
@@ -443,7 +444,7 @@ function fingerprintBytes(file) {
 // fingerprint dist; contributors fingerprint src (which their bundler uses).
 const runtimeRoot = join(PKG_ROOT, existsSync(join(PKG_ROOT, "src")) ? "src" : "dist")
 const packageFingerprint = createHash("sha256")
-const packageFiles = [join(PKG_ROOT, "registry.json"), join(HERE, "lint-rules.mjs"), ...(existsSync(runtimeRoot) ? walk(runtimeRoot) : [])].sort()
+const packageFiles = [join(PKG_ROOT, "registry.json"), join(HERE, "lint-rules.mjs"), join(HERE, "app-extensions.mjs"), ...(existsSync(runtimeRoot) ? walk(runtimeRoot) : [])].sort()
 for (const file of packageFiles) packageFingerprint.update(relative(PKG_ROOT, file).replaceAll("\\", "/")).update("\0").update(fingerprintBytes(file)).update("\0")
 const packageHash = packageFingerprint.digest("hex")
 const fingerprint = createHash("sha256")
@@ -523,7 +524,15 @@ function attrsOf(source, from) {
 }
 
 const APP_TEXTS = files.map((file) => readFileSync(file, "utf8"))
-const APP_FACTS = { ...iconSetFacts(APP_TEXTS), ...appColorFacts(APP_TEXTS) }
+const APP_FACTS = { ...iconSetFacts(APP_TEXTS), ...appColorFacts(APP_TEXTS), ...appTokenFacts(APP_TEXTS) }
+/* App-owned art (app-extensions.mjs): drawn objects, reported on their own and
+   left out of the inventories below. `relaxed` is what lint would have said
+   about them, so the exemption is a number someone can question. */
+const ART = (() => {
+	const own = files.map((file, i) => ({ rel: relative(CWD, file).replaceAll("\\", "/"), text: APP_TEXTS[i] }))
+	const used = own.some((s) => s.text.includes("data-sable-art"))
+	return { ...artReport(own, used ? projectSources(targets.map((t) => resolve(CWD, t)), CWD, /\.(?:tsx|jsx)$/) : own), relaxed: 0 }
+})()
 for (const file of files) {
 	const rel = relative(CWD, file).split(/[\\/]/).join("/")
 	const text = readFileSync(file, "utf8")
@@ -532,14 +541,14 @@ for (const file of files) {
 	/* 1. Same contract as sable-lint. An illustration exception uses the shared
 	      reasoned disable syntax; the presence of a gradient cannot exempt an
 	      unrelated inline color elsewhere on that source line. */
-	const ctx = { isStylesheet: /\.(css|scss)$/.test(rel), ...APP_FACTS }
-	for (const v of lintText(text, RULES, ctx)) {
-		findings.contract.push({ ...v, file: rel })
-	}
+	const ctx = { isStylesheet: /\.(css|scss)$/.test(rel), artOverreach: ART.overreach?.file === rel ? ART.overreach : null, ...APP_FACTS }
+	const violations = lintText(text, RULES, ctx)
+	for (const v of violations) findings.contract.push({ ...v, file: rel })
+	if (text.includes("data-sable-art")) ART.relaxed += lintText(text, RULES, { ...ctx, art: false }).length - violations.length
 
 	if (ctx.isStylesheet) {
 		cssSources.push({ rel, text })
-		for (const n of cssNotes(text)) rebuiltParts.push({ file: rel, ...n })
+		for (const n of cssNotes(cssWithoutArt(text))) rebuiltParts.push({ file: rel, ...n })
 	}
 
 	if (!/\.(tsx|jsx|ts|js)$/.test(extname(file) ? file : "")) continue
@@ -597,7 +606,8 @@ for (const file of files) {
 	      Bounded to the ladder's actual range (24-44px, widened to 20-56 for
 	      slack). An unbounded `h-[\d+px]` flags every media box and collage strip
 	      on the page: `h-[380px]` is an illustration, not a control. */
-	for (const m of text.matchAll(/\bh-\[(\d+)px\]/g)) {
+	const ui = withoutArt(text)
+	for (const m of ui.matchAll(/\bh-\[(\d+)px\]/g)) {
 		const px = Number(m[1])
 		if (px >= 20 && px <= 56) findings.hardcodedControl.push({ file: rel, match: m[0], line: lineOf(text, m.index) })
 	}
@@ -615,8 +625,8 @@ for (const file of files) {
 	/* 7. Surfaces the app built itself (informational). */
 	if (/\.(tsx|jsx)$/.test(file)) {
 		uiSources.push({ rel, text })
-		for (const { index, ...s } of surfaceInventory(text)) inventory.push({ file: rel, line: lineOf(text, index), ...s })
-		for (const m of partMirrors(text, PART_NAMES))
+		for (const { index, ...s } of surfaceInventory(ui)) inventory.push({ file: rel, line: lineOf(text, index), ...s })
+		for (const m of partMirrors(ui, PART_NAMES))
 			rebuiltParts.push({ file: rel, line: lineOf(text, m.index), kind: "rebuilt part", what: `<${m.tag} className="${m.token}">`, consider: `${m.part}${m.hint ? ` (${m.hint})` : ""}` })
 		for (const n of compositionNotes(text, PART_NAMES))
 			rebuiltParts.push({ file: rel, line: lineOf(text, n.index), kind: "composition", what: n.what, consider: n.consider })
@@ -863,7 +873,7 @@ try {
 	const pkg = JSON.parse(readFileSync(join(CWD, "package.json"), "utf8"))
 	appDeps = { ...pkg.dependencies, ...pkg.devDependencies }
 } catch { /* no package.json here: imports alone decide */ }
-const adoption = adoptionReport({ files: uiSources, components: REGISTRY.components ?? [], deps: appDeps })
+const adoption = adoptionReport({ files: uiSources.map((s) => ({ ...s, text: withoutArt(s.text) })), components: REGISTRY.components ?? [], deps: appDeps })
 const exitCode = flags.has("strict") && (!clean || review.status !== "review-recorded") ? 1 : 0
 
 const result = {
@@ -889,6 +899,8 @@ const result = {
 	},
 	adoption,
 	rebuiltParts: { informationalOnly: true, meaning: "Elements and styles that stand in for a Sable part or reach into one: use the part (or its variant or prop), or record why the app keeps its own. Not scored.", total: rebuiltParts.length, items: rebuiltParts },
+	art: { meaning: "Drawn objects the app marked with data-sable-art, and the CSS that can only paint inside them. Not part of adoption, the inventories or the score. relaxed: surface and colour findings the regions set aside.", ...ART },
+	materials: { meaning: "App tokens (--app-<material>-<part>) declared on a theme scope. oneMode: a colour written for one mode only. Not scored.", ...materialReport(cssSources) },
 	modes,
 	cliUsage,
 	appIcons: APP_ICONS ? { file: APP_ICONS.file, names: APP_ICONS.names.size } : null,
@@ -936,6 +948,16 @@ if (rebuiltParts.length) {
 	L(`  rebuilt parts and overrides (notes, not scored) — ${rebuiltParts.length}`)
 	for (const r of rebuiltParts.slice(0, 12)) L(`    ${r.file}:${r.line}  ${r.what}${r.count ? ` ×${r.count}` : ""} → ${r.consider}`)
 	if (rebuiltParts.length > 12) L(`    … ${rebuiltParts.length - 12} more (--json → rebuiltParts.items)`)
+}
+if (result.art.total) {
+	L()
+	L(`  app-owned art (not scored) — ${artSummary(result.art)}`)
+	for (const a of result.art.names) L(`    ${a.name}: ${a.markup} markup, ${a.css} CSS — ${a.files.join(", ")}`)
+	if (result.art.overreach) L(`    warning: ${result.art.overreach.message} (${result.art.overreach.file}:${result.art.overreach.line})`)
+}
+if (result.materials.total) {
+	L()
+	L(`  app materials (not scored) — ${materialSummary(result.materials)}`)
 }
 if (modes.status === "warn" || !modeControl) {
 	L()

@@ -298,6 +298,7 @@ const pages: Record<string, ComponentType> = {
 		"CarouselPage",
 	),
 	marquee: page(() => import("./pages/components/MarqueePage"), "MarqueePage"),
+	"color-scope": page(() => import("./pages/components/ColorScopePage"), "ColorScopePage"),
 	"gradient-art": page(() => import("./pages/components/GradientArtPage"), "GradientArtPage"),
 	"media-image": page(() => import("./pages/components/MediaImagePage"), "MediaImagePage"),
 	"media-tile": page(() => import("./pages/components/MediaTilePage"), "MediaTilePage"),
@@ -447,6 +448,7 @@ const pages: Record<string, ComponentType> = {
 		"FontPickerPage",
 	),
 	slider: page(() => import("./pages/components/SliderPage"), "SliderPage"),
+	knob: page(() => import("./pages/components/KnobPage"), "KnobPage"),
 	"slider-field": page(
 		() => import("./pages/components/SliderFieldPage"),
 		"SliderFieldPage",

@@ -144,6 +144,7 @@
 		"third-party",
 		"scripts/adoption.mjs",
 		"scripts/app-css.mjs",
+		"scripts/app-extensions.mjs",
 		"scripts/app-files.mjs",
 		"scripts/agent-setup.mjs",
 		"scripts/design-presets.mjs",

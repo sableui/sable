@@ -4,7 +4,7 @@
 
 Slider over Base UI Slider — pointer + keyboard control, ARIA slider wiring, and range support via multiple thumbs. The default export composes Root + Control + Track + Indicator + Thumb; pass an array value for a range.
 
-**Keywords:** slider, range, value, input
+**Keywords:** slider, range, value, input, custom slider, headless, headless slider, useRange, angular slider
 
 ## Usage
 
@@ -15,6 +15,7 @@ Use Slider for bounded numeric choices where approximate adjustment is faster th
 - Do: Use visible labels, min/max context, and value output when precision matters.
 - Do: Choose steps that match the real granularity of the setting.
 - Do: Recolour the rail and the fill with `--slider-track` and `--slider-fill`, on the theme or on one slider (`[--slider-fill:var(--foreground)]`). They default to `--secondary` and `--primary`. Use them when the rail is too faint on a surface, or when a bright brand primary cannot mark a thin fill. Rebinding `--primary` or `--secondary` on the slider instead also repaints its focus ring.
+- Do: When the control is not a bar (a needle, an arm, a title that fills), draw it and take the behaviour from `useRange`: `controlProps` carries role=slider, the spoken value, keys, pointer, touch and focus, `fraction` is what to draw from, and `map` is `linearRange()`, `angularRange({ from, to, pivot })` or your own `(event, element) => fraction`. Do not strip Slider's parts to get there. Keep a conventional control for the same value within reach.
 - Don't: Do not use Slider when users must enter an exact arbitrary number; use NumberField.
 - Don't: Do not use it without showing the value. A slider with no numeric readout makes any precise choice guesswork — pair it with a NumberField, or in a panel or toolbar use SliderField, which carries the number inside the track. → use **SliderField**
 - Don't: Do not resize the thumb's box on hover, focus, or drag. The thumb is a fixed-size hit target wrapping a decorative dot; only the dot scales. A target that grows under the cursor is a target nobody can learn, and WCAG 2.5.8 measures target size at rest. Restyle the dot, not the box.
@@ -77,10 +78,11 @@ Use Slider for bounded numeric choices where approximate adjustment is faster th
 - Range sliders get one thumb per value with minStepsBetweenValues honored.
 - Pass aria-label (or getAriaLabel for a range) so each handle has an accessible name. On Slider it reaches the thumb inputs; on a bare SliderRoot it only names the role=group — when composing, put aria-label / getAriaLabel on each SliderThumb, or label the Root with aria-labelledby or a Field, which Base UI does carry to the thumbs.
 - getAriaValueText sets aria-valuetext for values a number misreads (time, named steps).
+- A finger along the track drags it; a finger across the track still scrolls the page.
 
 ## Related
 
-- Components: NumberField, SliderField, Progress
+- Components: NumberField, SliderField, Knob, MediaScrubber, Progress
 
 ## Examples
 
@@ -123,6 +125,34 @@ import { Slider } from "@sableui/react"
 import { Slider } from "@sableui/react"
 
 <div className="h-40"><Slider orientation="vertical" defaultValue={40} aria-label="Level" /></div>
+```
+
+### A control you draw, with useRange
+
+```tsx
+import { angularRange, useRange } from "@sableui/react"
+
+function Threshold() {
+	const [value, setValue] = useState(40)
+	const range = useRange({
+		label: "Threshold",
+		value,
+		onValueChange: setValue,
+		valueText: (v) => `${v} percent`,
+		map: angularRange({ from: -60, to: 60, pivot: { x: 0.5, y: 1 } }),
+	})
+	return (
+		<div
+			{...range.controlProps}
+			className="relative h-24 w-48 cursor-pointer overflow-hidden rounded-t-full border border-border bg-card"
+		>
+			<span
+				className="absolute bottom-0 left-1/2 -ml-px h-20 w-0.5 origin-bottom bg-primary"
+				style={{ rotate: `${-60 + range.fraction * 120}deg` }}
+			/>
+		</div>
+	)
+}
 ```
 
 ### Composed with a value readout

@@ -493,6 +493,7 @@
    white fields inside a dark panel. */
 :root,
 [data-sable-theme],
+[data-color-scope],
 .dark {
 	/* The work surface. NOT `background`: the artboard is the subject, not the
 	   page behind the UI. Pulled a touch away from the page so docked panels can
@@ -607,6 +608,36 @@
 	--art-warp: var(--theme-art-warp, 0.8);
 	--art-softness: var(--theme-art-softness, 0.88);
 	--art-grain: var(--theme-art-grain, 0);
+}
+
+/* ==========================================================================
+   Colour scope — the tokens <ColorScope> derives from a cover's colour are
+   inline custom properties, and the main ones are read through `--scope-*`. A
+   browser swaps an ordinary custom property in one frame; registered as a
+   colour it can interpolate, so a new seed eases every surface and label
+   together, from one transition on the scope. Popups opened inside carry the
+   attribute on their portal root and ease with it. The duration is the motion
+   token, so reduced motion makes it 0 and the change is immediate.
+   ========================================================================== */
+@property --scope-background { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --scope-foreground { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --scope-card { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --scope-popover { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --scope-muted { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --scope-muted-foreground { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --scope-border { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --scope-border-strong { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --scope-control-border { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --scope-ring { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --scope-primary { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --scope-primary-foreground { syntax: "<color>"; inherits: false; initial-value: transparent; }
+
+@layer base {
+	[data-color-scope] {
+		transition-property: --scope-background, --scope-foreground, --scope-card, --scope-popover, --scope-muted, --scope-muted-foreground, --scope-border, --scope-border-strong, --scope-control-border, --scope-ring, --scope-primary, --scope-primary-foreground;
+		transition-duration: var(--motion-duration-slower);
+		transition-timing-function: var(--motion-ease-standard);
+	}
 }
 
 /* ==========================================================================

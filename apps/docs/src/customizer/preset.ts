@@ -10,7 +10,7 @@ interface SnapshotOptions extends Pick<SablePreset, "id" | "label" | "direction"
 	 * every consumer's motion at zero.
 	 */
 	motionScale: string
-	/** The imported preset this one revises: its accepted exceptions and page widths carry over. */
+	/** The imported preset this one revises: its accepted exceptions, page widths and app tokens carry over. */
 	source?: SablePreset
 }
 
@@ -73,7 +73,7 @@ export function snapshotPreset({ id, label, direction, defaultMode, revision = 1
 	// Store stacks once as metadata, so fonts and CSS cannot disagree across modes.
 	for (const values of [tokens.light, tokens.dark]) for (const name of ["font-sans", "font-mono", "font-display"]) delete values[name]
 	const exceptions = source?.exceptions?.length ? source.exceptions : undefined
-	return parsePreset({ schemaVersion: 1, id, label, revision, sableVersion: SABLE_UI_VERSION, defaultMode, fonts: { sans, mono, display }, direction, references, ...(exceptions ? { exceptions } : {}), tokens })
+	return parsePreset({ schemaVersion: 1, id, label, revision, sableVersion: SABLE_UI_VERSION, defaultMode, fonts: { sans, mono, display }, direction, references, ...(exceptions ? { exceptions } : {}), ...(source?.appTokens ? { appTokens: source.appTokens } : {}), tokens })
 }
 
 /**

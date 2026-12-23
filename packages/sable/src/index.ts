@@ -184,6 +184,7 @@ export * from "./components/accordion"
 export * from "./components/collapsible"
 export * from "./components/slider"
 export * from "./components/slider-field"
+export * from "./components/knob"
 export * from "./components/combobox"
 export * from "./components/context-menu"
 export * from "./components/breadcrumbs"
@@ -204,6 +205,7 @@ export * from "./components/scrub-field"
 export * from "./components/status-bar"
 export * from "./components/tree"
 export * from "./components/color-field"
+export * from "./components/color-scope"
 // App shell / navigation chrome
 export * from "./components/app-shell"
 export * from "./components/sidebar"
@@ -302,7 +304,31 @@ export {
 	type UseCaretTriggerOptions,
 	type UseCaretTriggerResult,
 } from "./lib/use-caret-trigger"
+// A slider's behaviour for a control the app draws: see lib/use-range.ts.
+export {
+	angularRange,
+	linearRange,
+	useRange,
+	type AngularRangeOptions,
+	type RangeChangeSource,
+	type RangeControlProps,
+	type RangeMap,
+	type RangeMapContext,
+	type UseRangeOptions,
+	type UseRangeResult,
+} from "./lib/use-range"
 export { STATUS_TONES, STATUS_TONE_ICON, type StatusTone } from "./lib/status-tone"
+// The maths behind ColorScope, for an app that writes the tokens itself, and the
+// optional sampler that finds a seed in an image.
+export {
+	deriveColorScope,
+	type ColorScopeInput,
+	type ColorScopeOptions,
+	type ColorScopeResult,
+	type ColorScopeStrength,
+	type ColorScopeToken,
+} from "./lib/color-scope"
+export { colorFromArtwork } from "./lib/color-from-artwork"
 // The generated palette's names, for UIs that list or pick from it (a tag
 // colour picker, a docs swatch book). The colours themselves are CSS.
 export { PALETTE_COLORS, PALETTE_FAMILIES, PALETTE_SCALES, PALETTE_STEPS, PALETTE_TONES, isPaletteColor, type PaletteColor, type PaletteFamily, type PaletteStep } from "./lib/palette"

@@ -109,6 +109,23 @@ keep it and record the decision in the preset rather than overriding it:
 
 An accepted pair is reported with its reason on every check; it is never silent.
 
+A direction with a material Sable does not have, such as a brushed metal or a
+felt, carries it in `appTokens`: the app's own names, `app-<material>-<part>`,
+with a value for `light` and for `dark`, and `shared` for what is the same in
+both. A value may hold a gradient, refer to Sable's tokens or other app tokens, or
+embed a texture as a quoted `url("data:image/svg+xml,…")`. They compile into the
+same rules as the theme, so switching preset or mode swaps them, and a second
+preset that sets the same names restyles the same surface. `--check` requires
+both modes and warns when an `-ink` reads under 4.5:1 on its `-ground`
+(`sable docs building-an-expressive-surface`).
+
+```json
+"appTokens": {
+	"light": { "app-metal-edge": "oklch(100% 0 0 / 0.75)", "app-metal-ink": "oklch(28% 0.01 250)" },
+	"dark": { "app-metal-edge": "oklch(100% 0 0 / 0.13)", "app-metal-ink": "oklch(93% 0.005 250)" }
+}
+```
+
 Canvas's Export view downloads this same format with resolved theme values and
 the current customizations. Enter a name and design guidance, save the JSON, and
 place it in the target project. The browser cannot write into that project for

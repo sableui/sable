@@ -72,6 +72,107 @@ surface carries more, and it still comes from the theme:
   A display tier is welcome here: one per view, on the thing the screen is
   for (a room code, a score, a title).
 
+## Your own materials and artwork
+
+Some directions need what a component library should not carry: brushed metal,
+felt, a turntable. Sable does not ship your brushed metal. It gives it a place
+to live, so themes, modes, checks and accessibility keep working. There are two
+places, and most of a surface needs neither.
+
+**App tokens, for a material.** Name each part `--app-<material>-<part>`: the
+`ground`, the `edge`, the `highlight`, the `shadow` and the `ink` that is read
+on it, plus a `texture` or `mask` if it has one. Any value CSS takes will do,
+gradients and embedded textures included. Declare them once per mode on the
+theme's own selector (`:root` and `.dark`, `[data-sable-theme="deck"]`, or
+`appTokens` in the preset, which writes both). Declared on a component's
+selector they are ordinary literals, and lint says so.
+
+```css
+:root {
+	--app-metal-ground: linear-gradient(oklch(93% 0.004 250), oklch(86% 0.005 250));
+	--app-metal-edge: oklch(100% 0 0 / 0.75);
+	--app-metal-ink: oklch(28% 0.01 250);
+	--app-metal-shadow: 0 2px 6px oklch(25% 0.02 260 / 0.35);
+}
+.dark {
+	--app-metal-ground: linear-gradient(oklch(34% 0.006 250), oklch(27% 0.006 250));
+	--app-metal-edge: oklch(100% 0 0 / 0.13);
+	--app-metal-ink: oklch(93% 0.005 250);
+	--app-metal-shadow: 0 2px 6px oklch(0% 0 0 / 0.55);
+}
+```
+
+Use them by name anywhere: `bg-(image:--app-metal-ground)` for a gradient,
+`bg-(--app-…)` for a flat colour, `border-(--app-metal-edge)`,
+`text-(--app-metal-ink)`, `shadow-(--app-metal-shadow)`. `sable token app-metal`
+lists what is declared, and where. A colour Sable already names stays Sable's:
+text that is not on the metal is still `text-foreground`.
+
+**An art region, for a drawn object.** Put `data-sable-art="<name>"` on the
+object's root element, and write its CSS under `[data-sable-art="<name>"]`.
+Inside, the rules about surfaces, fades, shadows, radii and literal colours
+rest. The rules about people do not:
+
+- A control is Sable's, drawn by you: `render` on `MediaScrubber`, `Knob` or
+  `Button`, or `useRange`'s `controlProps`. A `<div onClick>` or a hand-written
+  drag is a finding (`art-control`).
+- The region says what it is (`art-name`): `role="img"` with an `aria-label`
+  for a picture, `aria-hidden="true"` for decoration, `role="group"` with an
+  `aria-label` when something in it can be operated.
+- Motion follows the person's setting (`art-motion`): time it with
+  `calc(1.8s * var(--motion-scale))` or a duration token.
+- It is an object, not a screen (`art-scope`). Around navigation, a form, or
+  more than 60% of the app's markup, lint says it is not artwork.
+
+The deck, with both: the plinth is a material, and the arm is a seek control.
+
+```tsx
+import { angularRange, MediaScrubber } from "@sableui/react"
+
+// Degrees clockwise from 12 o'clock: the arm hangs down, and swings 26 across the record.
+const sweep = angularRange({ from: 188, to: 214, pivot: { x: 0.85, y: 0.15 } })
+
+export function Deck({ position, duration, seek }: { position: number; duration: number; seek: (seconds: number) => void }) {
+	return (
+		<section className="rounded-xl border border-(--app-metal-edge) bg-(image:--app-metal-ground) p-6 text-(--app-metal-ink) shadow-(--app-metal-shadow)">
+			<div data-sable-art="deck" role="group" aria-label="Turntable">
+				<MediaScrubber
+					position={position}
+					duration={duration}
+					onSeek={seek}
+					map={sweep}
+					render={({ props, areaRef, fraction }) => (
+						<svg ref={areaRef} viewBox="0 0 200 200">
+							<circle cx="90" cy="110" r="80" fill="#17181a" />
+							<g {...props} className="arm" style={{ ...props.style, rotate: `${8 + fraction * 26}deg`, transformOrigin: "85% 15%" }}>
+								<path d="M170 30v110" stroke="#c9ccd0" strokeWidth="6" />
+								<path d="M170 30v110" stroke="transparent" strokeWidth="28" />
+							</g>
+						</svg>
+					)}
+				/>
+			</div>
+		</section>
+	)
+}
+```
+
+```css
+[data-sable-art="deck"] .arm:focus-visible path {
+	stroke: var(--ring);
+}
+```
+
+The second, invisible path is the finger's: the drawing can be 6px wide, the
+target cannot. A component drawn in another file puts the attribute on its own
+root too, since lint reads one file at a time.
+
+`sable check` lists art and materials on their own lines, with their size, and
+counts neither for nor against adoption. `sable inspect` skips the layout
+observations inside art, and there and on any app material it measures the text's
+contrast, the size of each control and whether its focus shows. Neither says the
+drawing is good; look at it in both modes.
+
 ## Where to stop
 
 The motion rules still hold; expressive raises how much, not how.
@@ -87,6 +188,37 @@ The motion rules still hold; expressive raises how much, not how.
 - **Reduced motion still works.** Use Sable's parts and they follow the
   policy on their own. State still changes; nothing keeps moving.
 - **Exits are quick and plain.** Overshoot is for arrivals.
+
+## A bold surface still has to be used
+
+Three bold directions for a music player each failed the same way: striking
+on the signature screen, and unproven everywhere a person does ordinary
+things. Before an expressive design is called done:
+
+- **A novel control is never the only way to do a basic thing.** A tonearm
+  that seeks, a title that is the progress bar, a word that is a button:
+  each needs to show it is a control at rest (cursor, hover, focus ring), to
+  carry a name and a spoken value, and to have the conventional control
+  within reach for the person who does not discover it. Draw it over
+  `useRange`, or `render` on MediaScrubber or Knob, which supply the role,
+  spoken value, keys and pointer (`sable docs extending-a-component`).
+- **The direction reaches the ordinary screens.** Search, settings, lists
+  and queues take the direction's type, colour, shape and density. Left at
+  their defaults they read as another app, and they were every reviewer's
+  first complaint.
+- **Operate the ten most common tasks,** by pointer and by keyboard, at the
+  smallest window, and write down the steps and where you hesitated
+  (`sable docs reviewing-a-journey`). Then give a fresh reviewer the
+  captures and a task list with no notes, and ask what each control does:
+  where they are wrong, the design is wrong.
+- **Test it on the awkward real content,** not the handsome sample: the
+  longest title, the other script, the missing image, the list of 800
+  (`sable docs testing-with-real-data`).
+- **Alternatives can ship as styles.** When two or three directions are
+  worth keeping, offer them as a setting over one shared data and behaviour
+  layer: each style a preset for the whole app plus optional replacements
+  for its signature surfaces, with the same shortcuts and control order in
+  all of them, so switching style is not relearning.
 
 ## Verify
 

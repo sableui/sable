@@ -1,6 +1,6 @@
 # Sable (@sableui/react)
 
-> An owned, themeable React component system. Default theme: **Sable** (designed dark-first, content-first, fluid product UI). Behavior from Base UI; styling via Tailwind v4 + semantic CSS-variable tokens; icons through a pluggable adapter, with Reicon's set ready to mount. 138 components, layout primitives, blocks, and a **patterns** tier of canonical page shells. The full, per-component contract is the generated `registry.json`.
+> An owned, themeable React component system. Default theme: **Sable** (designed dark-first, content-first, fluid product UI). Behavior from Base UI; styling via Tailwind v4 + semantic CSS-variable tokens; icons through a pluggable adapter, with Reicon's set ready to mount. 140 components, layout primitives, blocks, and a **patterns** tier of canonical page shells. The full, per-component contract is the generated `registry.json`.
 
 ## Start here
 
@@ -1797,6 +1797,107 @@ surface carries more, and it still comes from the theme:
   A display tier is welcome here: one per view, on the thing the screen is
   for (a room code, a score, a title).
 
+## Your own materials and artwork
+
+Some directions need what a component library should not carry: brushed metal,
+felt, a turntable. Sable does not ship your brushed metal. It gives it a place
+to live, so themes, modes, checks and accessibility keep working. There are two
+places, and most of a surface needs neither.
+
+**App tokens, for a material.** Name each part `--app-<material>-<part>`: the
+`ground`, the `edge`, the `highlight`, the `shadow` and the `ink` that is read
+on it, plus a `texture` or `mask` if it has one. Any value CSS takes will do,
+gradients and embedded textures included. Declare them once per mode on the
+theme's own selector (`:root` and `.dark`, `[data-sable-theme="deck"]`, or
+`appTokens` in the preset, which writes both). Declared on a component's
+selector they are ordinary literals, and lint says so.
+
+```css
+:root {
+	--app-metal-ground: linear-gradient(oklch(93% 0.004 250), oklch(86% 0.005 250));
+	--app-metal-edge: oklch(100% 0 0 / 0.75);
+	--app-metal-ink: oklch(28% 0.01 250);
+	--app-metal-shadow: 0 2px 6px oklch(25% 0.02 260 / 0.35);
+}
+.dark {
+	--app-metal-ground: linear-gradient(oklch(34% 0.006 250), oklch(27% 0.006 250));
+	--app-metal-edge: oklch(100% 0 0 / 0.13);
+	--app-metal-ink: oklch(93% 0.005 250);
+	--app-metal-shadow: 0 2px 6px oklch(0% 0 0 / 0.55);
+}
+```
+
+Use them by name anywhere: `bg-(image:--app-metal-ground)` for a gradient,
+`bg-(--app-…)` for a flat colour, `border-(--app-metal-edge)`,
+`text-(--app-metal-ink)`, `shadow-(--app-metal-shadow)`. `sable token app-metal`
+lists what is declared, and where. A colour Sable already names stays Sable's:
+text that is not on the metal is still `text-foreground`.
+
+**An art region, for a drawn object.** Put `data-sable-art="<name>"` on the
+object's root element, and write its CSS under `[data-sable-art="<name>"]`.
+Inside, the rules about surfaces, fades, shadows, radii and literal colours
+rest. The rules about people do not:
+
+- A control is Sable's, drawn by you: `render` on `MediaScrubber`, `Knob` or
+  `Button`, or `useRange`'s `controlProps`. A `<div onClick>` or a hand-written
+  drag is a finding (`art-control`).
+- The region says what it is (`art-name`): `role="img"` with an `aria-label`
+  for a picture, `aria-hidden="true"` for decoration, `role="group"` with an
+  `aria-label` when something in it can be operated.
+- Motion follows the person's setting (`art-motion`): time it with
+  `calc(1.8s * var(--motion-scale))` or a duration token.
+- It is an object, not a screen (`art-scope`). Around navigation, a form, or
+  more than 60% of the app's markup, lint says it is not artwork.
+
+The deck, with both: the plinth is a material, and the arm is a seek control.
+
+```tsx
+import { angularRange, MediaScrubber } from "@sableui/react"
+
+// Degrees clockwise from 12 o'clock: the arm hangs down, and swings 26 across the record.
+const sweep = angularRange({ from: 188, to: 214, pivot: { x: 0.85, y: 0.15 } })
+
+export function Deck({ position, duration, seek }: { position: number; duration: number; seek: (seconds: number) => void }) {
+	return (
+		<section className="rounded-xl border border-(--app-metal-edge) bg-(image:--app-metal-ground) p-6 text-(--app-metal-ink) shadow-(--app-metal-shadow)">
+			<div data-sable-art="deck" role="group" aria-label="Turntable">
+				<MediaScrubber
+					position={position}
+					duration={duration}
+					onSeek={seek}
+					map={sweep}
+					render={({ props, areaRef, fraction }) => (
+						<svg ref={areaRef} viewBox="0 0 200 200">
+							<circle cx="90" cy="110" r="80" fill="#17181a" />
+							<g {...props} className="arm" style={{ ...props.style, rotate: `${8 + fraction * 26}deg`, transformOrigin: "85% 15%" }}>
+								<path d="M170 30v110" stroke="#c9ccd0" strokeWidth="6" />
+								<path d="M170 30v110" stroke="transparent" strokeWidth="28" />
+							</g>
+						</svg>
+					)}
+				/>
+			</div>
+		</section>
+	)
+}
+```
+
+```css
+[data-sable-art="deck"] .arm:focus-visible path {
+	stroke: var(--ring);
+}
+```
+
+The second, invisible path is the finger's: the drawing can be 6px wide, the
+target cannot. A component drawn in another file puts the attribute on its own
+root too, since lint reads one file at a time.
+
+`sable check` lists art and materials on their own lines, with their size, and
+counts neither for nor against adoption. `sable inspect` skips the layout
+observations inside art, and there and on any app material it measures the text's
+contrast, the size of each control and whether its focus shows. Neither says the
+drawing is good; look at it in both modes.
+
 ## Where to stop
 
 The motion rules still hold; expressive raises how much, not how.
@@ -1812,6 +1913,37 @@ The motion rules still hold; expressive raises how much, not how.
 - **Reduced motion still works.** Use Sable's parts and they follow the
   policy on their own. State still changes; nothing keeps moving.
 - **Exits are quick and plain.** Overshoot is for arrivals.
+
+## A bold surface still has to be used
+
+Three bold directions for a music player each failed the same way: striking
+on the signature screen, and unproven everywhere a person does ordinary
+things. Before an expressive design is called done:
+
+- **A novel control is never the only way to do a basic thing.** A tonearm
+  that seeks, a title that is the progress bar, a word that is a button:
+  each needs to show it is a control at rest (cursor, hover, focus ring), to
+  carry a name and a spoken value, and to have the conventional control
+  within reach for the person who does not discover it. Draw it over
+  `useRange`, or `render` on MediaScrubber or Knob, which supply the role,
+  spoken value, keys and pointer (`sable docs extending-a-component`).
+- **The direction reaches the ordinary screens.** Search, settings, lists
+  and queues take the direction's type, colour, shape and density. Left at
+  their defaults they read as another app, and they were every reviewer's
+  first complaint.
+- **Operate the ten most common tasks,** by pointer and by keyboard, at the
+  smallest window, and write down the steps and where you hesitated
+  (`sable docs reviewing-a-journey`). Then give a fresh reviewer the
+  captures and a task list with no notes, and ask what each control does:
+  where they are wrong, the design is wrong.
+- **Test it on the awkward real content,** not the handsome sample: the
+  longest title, the other script, the missing image, the list of 800
+  (`sable docs testing-with-real-data`).
+- **Alternatives can ship as styles.** When two or three directions are
+  worth keeping, offer them as a setting over one shared data and behaviour
+  layer: each style a preset for the whole app plus optional replacements
+  for its signature surfaces, with the same shortcuts and control order in
+  all of them, so switching style is not relearning.
 
 ## Verify
 
@@ -2750,6 +2882,23 @@ keep it and record the decision in the preset rather than overriding it:
 ```
 
 An accepted pair is reported with its reason on every check; it is never silent.
+
+A direction with a material Sable does not have, such as a brushed metal or a
+felt, carries it in `appTokens`: the app's own names, `app-<material>-<part>`,
+with a value for `light` and for `dark`, and `shared` for what is the same in
+both. A value may hold a gradient, refer to Sable's tokens or other app tokens, or
+embed a texture as a quoted `url("data:image/svg+xml,…")`. They compile into the
+same rules as the theme, so switching preset or mode swaps them, and a second
+preset that sets the same names restyles the same surface. `--check` requires
+both modes and warns when an `-ink` reads under 4.5:1 on its `-ground`
+(`sable docs building-an-expressive-surface`).
+
+```json
+"appTokens": {
+	"light": { "app-metal-edge": "oklch(100% 0 0 / 0.75)", "app-metal-ink": "oklch(28% 0.01 250)" },
+	"dark": { "app-metal-edge": "oklch(100% 0 0 / 0.13)", "app-metal-ink": "oklch(93% 0.005 250)" }
+}
+```
 
 Canvas's Export view downloads this same format with resolved theme values and
 the current customizations. Enter a name and design guidance, save the JSON, and
@@ -3726,6 +3875,22 @@ extension point in its own right: a key handler on the field that handles a key
 and calls `event.preventDefault()` owns that key, and ChatComposer does not also
 act on it. That is how the suggestion list below takes Enter without the message
 being sent.
+
+### A range control you draw yourself
+
+When the control for a value is not a bar (a needle, a tonearm, a title whose
+letters fill as it plays), do not strip Slider's parts or rebuild its behaviour.
+Draw the thing and take the rest from `useRange({ label, value, onValueChange,
+valueText, map })`: spread `controlProps` on the one element that is the control
+and draw from `fraction` (0 to 1). `map` says how a pointer reads on your
+drawing: `linearRange()`, `angularRange({ from, to, pivot })` in degrees from 12
+o'clock, or your own `(event, element) => fraction`. If the control itself
+moves, put `areaRef` on the still element around it. For playback use
+`MediaScrubber render={…} map={…}`, which keeps spoken time, 5 and 30 second
+steps and one seek per drag; for a rotary control use `Knob render={…}`. The
+visual is yours; the role, value text, keys, pointer mapping, touch and focus are
+Sable's, so leave the focus outline visible and the control at least 24px
+across. Keep a conventional control for the same value within reach.
 
 ## 4. Add behaviour on top: mentions and slash commands
 
@@ -6634,13 +6799,18 @@ these for the whole product and write them in the brief.
 - **Image and interface share a palette.** Either the interface is neutral
   and the images carry all the colour, or the theme is drawn from the imagery.
   A saturated interface around saturated pictures fights them.
-- **Colour drawn from an image has a floor and a ceiling.** An ambient
-  ground taken from artwork works on a rich cover and fails on a pale, grey
-  or near-white one, where it turns a dark screen muddy or a light one
-  blank. Clamp what you take: keep the hue, hold lightness and chroma inside
-  a band that suits the theme, and fall back to the theme's own neutral when
-  the image has too little colour to give. Test on the palest, the darkest
-  and the most saturated image in the set.
+- **Colour drawn from an image has a floor and a ceiling.** Wrap the region in
+  `ColorScope` and give it the cover's colour as `seed`: the one the API
+  sends (Apple Music's `artwork.bgColor`), or `colorFromArtwork(url)` when
+  there is none. It re-inks every component inside, popups included, and
+  holds text and controls to contrast on any cover: grey, white and black
+  stay neutral, a neon or mid-tone is moved until text reads. `ambient`, a
+  neutral that leans toward the cover, is for a page people read, such as an
+  album and its tracks. `tinted` is for a card or panel that should be known
+  by its colour. `flood`, the cover's colour as the ground, is for one
+  full view with little on it, such as now playing. Look at the palest, the
+  darkest and the most saturated image in the set, and pass `mode` when the
+  scope must stay light or dark with the page around it.
 - **Controls over an image belong to the image's quiet part.** Put them
   where the picture is calm, give them their own backing (a blur, a scrim,
   a solid chip) so they pass contrast on any cover, and show them on hover
@@ -21801,6 +21971,127 @@ const parsed = isTransparent(value) ? null : parseHex(value) // null = not a col
 
 ---
 
+# ColorScope
+
+**Status:** beta
+
+Re-colours everything inside it from one colour that arrives with the content, such as an album cover, and keeps every text and control pair at WCAG AA whatever that colour is. Popups opened inside carry the colours too.
+
+**Keywords:** ambient, ambient color, artwork color, album, album art, cover, dynamic color, dynamic colour, tint, flood, now playing, color extraction, adaptive color, theme from image
+
+## Usage
+
+Use it when the colour belongs to the item on screen and not to the product: an album page that leans toward its cover, a now-playing view flooded with it, a card per category. It derives Sable's semantic tokens from the `seed` and paints its own ground, so ordinary components inside follow with no colour classes. Three strengths: `ambient` is a neutral that leans toward the seed, `tinted` is a clear tint, `flood` uses the seed as the ground. A grey, white or black seed stays grey, white or black, and a neon or mid-tone one is moved until text reads on it. For a product's own colours, author a preset.
+
+### Best practices
+
+- Do: Pass the colour the API already sends with the image (Apple Music's `artwork.bgColor`, hex with or without `#`). It is there on the first render, on the server too. Fall back to `colorFromArtwork(url)`, which needs CORS and resolves to null without it.
+- Do: Pass `mode` when the scope sits in a page: `auto` follows the seed, so a white cover opens a light area in a dark app. That suits a whole-window player and rarely suits a card or a page section.
+- Do: Put it around the whole region that shares the colour, controls and menus included, so buttons, focus rings and popups are re-inked together.
+- Don't: Do not use it to give a product its brand colour or a section some variety. A preset is authored for both modes and holds everywhere; a scope is for colour that changes with the content.
+- Don't: Do not override its ground with a `bg-*` class or a photo and keep the text: contrast is guaranteed against the scope's own surfaces. Over an image, give the text a Card or a scrim.
+- Don't: Do not flood a list or a grid of small tiles. Many strong grounds side by side compete with the covers they came from; use `ambient` or `tinted` there, or leave the tiles neutral. → use **MediaTile**
+
+## Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| seed | string \| { l, c, h } \| null | — | The colour to build from: hex (`#` optional), `rgb()`, `hsl()`, `oklch()`, `oklab()`, `color(srgb …)`, or OKLCH channels. Null, or a value it cannot read such as `var()`, leaves the theme's colours in place. |
+| strength | "ambient" \| "tinted" \| "flood" | "ambient" | How much of the seed reaches the ground: a neutral that leans toward it, a clear tint, or the seed itself. |
+| mode | "auto" \| "light" \| "dark" | "auto" | Light or dark surfaces. `auto` follows the seed's own lightness. |
+| accent | string \| { l, c, h } \| null | — | A second colour from the same source, for `primary` and `ring`. Defaults to the seed. |
+| hues | Partial<Record<"neutral" \| "destructive" \| "success" \| "tone-warning" \| "tone-info" \| "tone-1" \| "tone-2" \| "tone-3", string \| { l, c, h }>> | — | Hues to keep from a preset: `neutral` is what a grey seed falls back to, the rest are status and category colours. Defaults to the Sable theme's. |
+| render | ReactElement \| function | — | Put the scope on your own element instead of a `<div>`: `render={<main />}`. |
+
+## Variants
+
+- **strength**: ambient, tinted, flood
+- **mode**: auto, light, dark
+
+## Tokens used
+
+`background`, `foreground`
+
+## Motion
+
+- **arrival** · Root · _no motion_ — The colours are in the first paint, from the server too. A colour that loads later eases in from the theme's, through the transition below.
+- **response** · Root · _no motion_ — A ground, not a control; the components on it keep their own responses.
+- **transition** · Root · _custom (outside the recipe layer)_ — A new seed eases the ground, ink and controls together over --motion-duration-slower, so the next track reads as the same player in a new light instead of a new screen. It runs on registered custom properties, which no recipe covers, and is immediate under reduced motion.
+- **activity** · Root · _no motion_ — It never shows work in progress; without a seed it simply keeps the theme.
+
+## Accessibility
+
+- Holds 4.5:1 for foreground, muted-foreground, primary and status text on background, card, popover and muted, and for every label on its fill; 3:1 for the focus ring and control edges on the same surfaces. Tested over a grid of seeds in every strength and mode.
+- `border` and `input` stay quiet dividers, as in every Sable theme. An edge that is the only sign of a control uses `control-border`, which holds 3:1.
+- Colour is the only thing it changes. Name the item in text; the colour of its cover says nothing to someone who cannot see it.
+
+## Related
+
+- Components: MediaImage, MediaTile, PlayerBar, GradientArt, Card
+
+## Examples
+
+### Album header on an ambient ground
+
+```tsx
+import { Button, ColorScope, MediaImage, Row, Stack } from "@sableui/react"
+
+<ColorScope seed="7a2e1d" mode="dark" className="rounded-lg p-6">
+	<Row gap={3} align="center">
+		<MediaImage src="/covers/low-tide.jpg" alt="" className="size-32 rounded-md" />
+		<Stack gap={1}>
+			<h1 className="text-heading-2">Low Tide, High Noon</h1>
+			<p className="text-body-md text-muted-foreground">Mara Okafor · 2024 · 11 songs</p>
+			<Button>Play</Button>
+		</Stack>
+	</Row>
+</ColorScope>
+```
+
+### Flooded now playing
+
+```tsx
+import { Button, ColorScope, MediaImage, Menu, MenuContent, MenuItem, MenuTrigger, Stack } from "@sableui/react"
+
+<ColorScope seed="f2c230" accent="8c1c13" strength="flood" render={<main />} className="grid min-h-dvh place-items-center p-8">
+	<Stack gap={2} align="center">
+		<MediaImage src="/covers/gold-rush.jpg" alt="" className="size-64 rounded-lg" />
+		<h1 className="text-heading-1">Gold Rush</h1>
+		<p className="text-body-lg text-muted-foreground">The Assay Office</p>
+		<Menu>
+			<MenuTrigger render={<Button variant="secondary">More</Button>} />
+			<MenuContent>
+				<MenuItem>Add to library</MenuItem>
+				<MenuItem>Go to album</MenuItem>
+			</MenuContent>
+		</Menu>
+	</Stack>
+</ColorScope>
+```
+
+### A card per category
+
+```tsx
+import { Card, CardDescription, CardHeader, CardTitle, ColorScope, Grid } from "@sableui/react"
+
+<Grid cols={3} gap={2}>
+	{[
+		{ name: "Field recordings", color: "2f6b4f" },
+		{ name: "Late night", color: "3b2f7a" },
+		{ name: "Brass", color: "b5651d" },
+	].map((category) => (
+		<ColorScope key={category.name} seed={category.color} strength="tinted" mode="light" render={<Card />}>
+			<CardHeader>
+				<CardTitle>{category.name}</CardTitle>
+				<CardDescription>Updated on Friday</CardDescription>
+			</CardHeader>
+		</ColorScope>
+	))}
+</Grid>
+```
+
+---
+
 # Combobox
 
 **Status:** stable
@@ -24980,6 +25271,138 @@ import { Kbd, MenuItem } from "@sableui/react"
 
 ---
 
+# Knob
+
+**Status:** beta
+
+A rotary control for a value set by feel: volume, gain, pan, a threshold. Drag up and down or round the rim, wheel while focused, full slider keys, double-click to reset, and a `render` that swaps in a dial the app draws.
+
+**Keywords:** knob, dial, rotary, volume, gain, pan, balance, threshold, audio, mixer, synth, headless, custom slider
+
+## Usage
+
+Use Knob where several continuous values sit close together and are set by ear or eye, not by number: a mixer channel, an effect's settings, a threshold beside its preview. A Slider shows its range better and is easier to discover, so prefer one when there is room for it.
+
+### Best practices
+
+- Do: Pass `defaultValue` even when the value is controlled. It is what double-click and Delete go back to, which people expect of a knob.
+- Do: Write the unit with `formatValue`, which is shown and spoken. When the shown form is an abbreviation ("L20"), give `valueText` the words ("20 percent left").
+- Do: With `render`, spread `props` on one element that is at least 24px across, show at rest that it can be turned, and leave its focus outline visible. Keep a conventional control for the same value within reach when the drawing does not look like one.
+- Don't: Use it for a value people know as a number, such as a price, a quantity or a pixel size. → use **NumberField**, **SliderField**
+- Don't: Use it to show a reading nobody can change, such as CPU load or a score. → use **Meter**
+- Don't: Use it for a player's position. Seeking needs times, buffering and one seek per drag. → use **MediaScrubber**
+
+### Anatomy
+
+| Part | Required | Description |
+| --- | --- | --- |
+| Dial | yes | The control: an arc filled to the value, and an indicator that turns from 7:30 to 4:30. |
+| Ticks | no | Evenly spaced marks around the dial. |
+| Label | no | The name under the dial, which is also the accessible name. |
+| Value | no | The formatted value under the name. |
+
+## Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| label | string | — | The accessible name, also shown under the dial. Required. |
+| value | number | — | Controlled value. |
+| defaultValue | number | — | The initial value when uncontrolled, and what double-click and Delete go back to. |
+| onValueChange | (value: number) => void | — | Every change, live. |
+| onValueCommitted | (value: number) => void | — | Once per gesture, when it settles: on release, per key press, per wheel step. Record undo here. |
+| min | number | 0 | The value at the start of the turn. |
+| max | number | 100 | The value at the end of the turn. |
+| step | number | 1 | What an arrow key or a wheel notch moves, and what a drag snaps to. |
+| largeStep | number | step * 10 | What Page Up, Page Down, or Shift with an arrow moves. |
+| formatValue | (value: number) => string | — | The value as shown and spoken. |
+| valueText | (value: number) => string | formatValue | What is spoken, when that should differ from what is shown. |
+| bipolar | boolean | false | Fill from zero, or from the centre when zero is not inside the range, for pan, balance, or boost and cut. |
+| ticks | number | 0 | How many marks to draw around the dial, end to end. |
+| size | "sm" \| "md" \| "lg" | "md" | The dial's diameter: 32, 48 or 72px at default spacing. |
+| showLabel | boolean | true | Show the name under the dial. Off only where something beside it already names it. |
+| showValue | boolean | true | Show the value under the dial. |
+| disabled | boolean | false | Dims it and takes it out of the tab order. |
+| readOnly | boolean | false | Focusable and announced, but it cannot be turned. |
+| name | string | — | Submits the value with a form under this name. |
+| render | (state: KnobRenderState) => ReactNode | — | Draw the dial yourself from `{ value, fraction, origin, angle, dragging, props }`. Spread `props` on the element that is the control. |
+| ...div props | ComponentPropsWithRef<"div"> | — | Remaining <div> attributes pass to the root. |
+
+## Variants
+
+- **size**: sm, md, lg
+
+## Tokens used
+
+`primary`, `secondary`, `background`, `input`, `foreground`, `muted-foreground`, `ring`
+
+## Motion
+
+- **arrival** · Root · _no motion_ — It arrives with the panel it sits in.
+- **response** · Dial · `motion-interactive` — The focus ring eases in on the dial, and the cursor closes its grip while turning, so it is clear which of several knobs in a row is held.
+- **transition** · Indicator · _no motion_ — The indicator follows the hand one-to-one. Eased, it would trail the drag and show a value already passed.
+- **activity** · Root · _no motion_ — A knob changes its value as it turns; there is nothing to wait for.
+
+## Accessibility
+
+- The dial is one element with role=slider, its range and value, and the formatted value as aria-valuetext. The name and value drawn under it are hidden from assistive tech, which has both already.
+- Arrows move a step, Shift with an arrow and Page Up and Page Down a large step, Home and End go to the ends, Delete or Backspace resets. Right is always more, in a right-to-left page too, because the dial still turns clockwise.
+- The wheel turns it only while it has focus, so scrolling past a panel of knobs changes none of them.
+- A finger on the dial turns it and does not scroll the page. Leave room to scroll beside it on a phone.
+
+## Related
+
+- Components: Slider, SliderField, VolumeControl, MediaScrubber, Meter
+
+## Examples
+
+### Volume, with marks
+
+```tsx
+import { Knob } from "@sableui/react"
+
+<Knob label="Volume" defaultValue={70} ticks={11} formatValue={(v) => `${v}%`} />
+```
+
+### Pan, filled from the centre
+
+```tsx
+import { Knob } from "@sableui/react"
+
+const side = (v) => (v === 0 ? "Centre" : `${Math.abs(v)} percent ${v < 0 ? "left" : "right"}`)
+
+<Knob
+	label="Pan"
+	bipolar
+	min={-100}
+	max={100}
+	value={pan}
+	defaultValue={0}
+	onValueChange={setPan}
+	formatValue={(v) => (v === 0 ? "C" : `${v < 0 ? "L" : "R"}${Math.abs(v)}`)}
+	valueText={side}
+/>
+```
+
+### A dial you draw
+
+```tsx
+import { Knob } from "@sableui/react"
+
+<Knob
+	label="Threshold"
+	defaultValue={40}
+	render={({ angle, props }) => (
+		<div {...props} className="flex size-16 justify-center rounded-full border border-border bg-card">
+			<span className="h-full" style={{ rotate: `${angle}deg` }}>
+				<span className="block h-1/2 w-0.5 bg-foreground" />
+			</span>
+		</div>
+	)}
+/>
+```
+
+---
+
 # Label
 
 **Status:** stable
@@ -25554,7 +25977,7 @@ import { AspectBox, MediaImage } from "@sableui/react"
 
 The seek bar of a player: elapsed and remaining time, how much has loaded, a time preview under the pointer, and one seek per drag.
 
-**Keywords:** scrubber, seek bar, progress bar, timeline, player, audio, video, podcast, music, playback position, elapsed time, buffered, now playing
+**Keywords:** scrubber, seek bar, seek, scrub, tonearm, custom seek bar, progress bar, timeline, player, audio, video, podcast, music, playback position, elapsed time, buffered, now playing
 
 ## Usage
 
@@ -25564,6 +25987,7 @@ Use MediaScrubber wherever a person moves through audio or video with controls y
 
 - Do: Seek in `onSeek`, which is called once on release. Use `onScrub` only for something cheap that should follow the drag, such as a transcript line or a video still.
 - Do: Pass the length you already have from the catalogue while the media loads its own, so the times do not appear late. An unknown length shows --:-- and disables seeking.
+- Do: When the seek control is a drawing (an arm, a ring, a title that fills), pass `render` and spread its `props` on the one element that is the control, with `map` for anything that is not a straight line. The drawing is yours; the role, spoken time, keys, pointer and focus stay here. Keep an ordinary MediaScrubber or the times within reach for whoever does not discover it.
 - Don't: Use it for an ordinary value such as volume, price or brightness. Its labels and steps are times. → use **Slider**, **SliderField**, **VolumeControl**
 - Don't: Use it for work that is under way and cannot be moved, such as an upload or an export. → use **Progress**
 - Don't: Add it to a video that shows its native controls. Video already has a seek bar. → use **Video**
@@ -25584,6 +26008,8 @@ Use MediaScrubber wherever a person moves through audio or video with controls y
 | disabled | boolean | false | Stops seeking. |
 | label | string | "Seek" | The slider's accessible name. |
 | valueLabel | (position: number, duration: number) => string | "1 minute 24 seconds of 3 minutes 40 seconds" | What is announced for a position. |
+| render | (state: MediaScrubberRenderState) => ReactNode | — | Draw the control yourself, in place of the rail and times, from `{ fraction, position, duration, buffered, dragging, props, areaRef }`. Spread `props` on the control. `areaRef` goes on a still element around it when the control itself moves. |
+| map | RangeMap | linearRange() | With `render`: how a pointer's place becomes a place in the track. `angularRange({ from, to, pivot })` for an arm or a ring, or your own `(event, element) => fraction`. |
 | ...div props | ComponentPropsWithRef<"div"> | — | Remaining <div> attributes pass to the root. |
 
 ## Variants
@@ -25610,7 +26036,7 @@ Use MediaScrubber wherever a person moves through audio or video with controls y
 
 ## Related
 
-- Components: PlayerBar, Slider, Video, Progress
+- Components: PlayerBar, Slider, Knob, Video, Progress
 
 ## Examples
 
@@ -25637,6 +26063,25 @@ function Seek({ audio, position, loaded }) {
 import { MediaScrubber } from "@sableui/react"
 
 <MediaScrubber size="sm" position={84} duration={220} onSeek={seek} />
+```
+
+### A ring you draw
+
+```tsx
+import { angularRange, MediaScrubber } from "@sableui/react"
+
+<MediaScrubber
+	position={position}
+	duration={220}
+	onSeek={seek}
+	map={angularRange({ from: 0, to: 360 })}
+	render={({ fraction, props }) => (
+		<svg {...props} viewBox="0 0 100 100" className="size-32 cursor-pointer rounded-full" fill="none" strokeWidth={6}>
+			<circle cx={50} cy={50} r={44} className="stroke-secondary" />
+			<circle cx={50} cy={50} r={44} pathLength={1} strokeDasharray={`${fraction} 1`} transform="rotate(-90 50 50)" className="stroke-primary" />
+		</svg>
+	)}
+/>
 ```
 
 ### An episode, counting its whole length
@@ -30928,7 +31373,7 @@ import { Skeleton } from "@sableui/react"
 
 Slider over Base UI Slider — pointer + keyboard control, ARIA slider wiring, and range support via multiple thumbs. The default export composes Root + Control + Track + Indicator + Thumb; pass an array value for a range.
 
-**Keywords:** slider, range, value, input
+**Keywords:** slider, range, value, input, custom slider, headless, headless slider, useRange, angular slider
 
 ## Usage
 
@@ -30939,6 +31384,7 @@ Use Slider for bounded numeric choices where approximate adjustment is faster th
 - Do: Use visible labels, min/max context, and value output when precision matters.
 - Do: Choose steps that match the real granularity of the setting.
 - Do: Recolour the rail and the fill with `--slider-track` and `--slider-fill`, on the theme or on one slider (`[--slider-fill:var(--foreground)]`). They default to `--secondary` and `--primary`. Use them when the rail is too faint on a surface, or when a bright brand primary cannot mark a thin fill. Rebinding `--primary` or `--secondary` on the slider instead also repaints its focus ring.
+- Do: When the control is not a bar (a needle, an arm, a title that fills), draw it and take the behaviour from `useRange`: `controlProps` carries role=slider, the spoken value, keys, pointer, touch and focus, `fraction` is what to draw from, and `map` is `linearRange()`, `angularRange({ from, to, pivot })` or your own `(event, element) => fraction`. Do not strip Slider's parts to get there. Keep a conventional control for the same value within reach.
 - Don't: Do not use Slider when users must enter an exact arbitrary number; use NumberField.
 - Don't: Do not use it without showing the value. A slider with no numeric readout makes any precise choice guesswork — pair it with a NumberField, or in a panel or toolbar use SliderField, which carries the number inside the track. → use **SliderField**
 - Don't: Do not resize the thumb's box on hover, focus, or drag. The thumb is a fixed-size hit target wrapping a decorative dot; only the dot scales. A target that grows under the cursor is a target nobody can learn, and WCAG 2.5.8 measures target size at rest. Restyle the dot, not the box.
@@ -31001,10 +31447,11 @@ Use Slider for bounded numeric choices where approximate adjustment is faster th
 - Range sliders get one thumb per value with minStepsBetweenValues honored.
 - Pass aria-label (or getAriaLabel for a range) so each handle has an accessible name. On Slider it reaches the thumb inputs; on a bare SliderRoot it only names the role=group — when composing, put aria-label / getAriaLabel on each SliderThumb, or label the Root with aria-labelledby or a Field, which Base UI does carry to the thumbs.
 - getAriaValueText sets aria-valuetext for values a number misreads (time, named steps).
+- A finger along the track drags it; a finger across the track still scrolls the page.
 
 ## Related
 
-- Components: NumberField, SliderField, Progress
+- Components: NumberField, SliderField, Knob, MediaScrubber, Progress
 
 ## Examples
 
@@ -31047,6 +31494,34 @@ import { Slider } from "@sableui/react"
 import { Slider } from "@sableui/react"
 
 <div className="h-40"><Slider orientation="vertical" defaultValue={40} aria-label="Level" /></div>
+```
+
+### A control you draw, with useRange
+
+```tsx
+import { angularRange, useRange } from "@sableui/react"
+
+function Threshold() {
+	const [value, setValue] = useState(40)
+	const range = useRange({
+		label: "Threshold",
+		value,
+		onValueChange: setValue,
+		valueText: (v) => `${v} percent`,
+		map: angularRange({ from: -60, to: 60, pivot: { x: 0.5, y: 1 } }),
+	})
+	return (
+		<div
+			{...range.controlProps}
+			className="relative h-24 w-48 cursor-pointer overflow-hidden rounded-t-full border border-border bg-card"
+		>
+			<span
+				className="absolute bottom-0 left-1/2 -ml-px h-20 w-0.5 origin-bottom bg-primary"
+				style={{ rotate: `${-60 + range.fraction * 120}deg` }}
+			/>
+		</div>
+	)
+}
 ```
 
 ### Composed with a value readout

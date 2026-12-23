@@ -2157,6 +2157,22 @@
       {
         "id": "unknown-type-utility",
         "fails-on": "A type utility that does not exist, so Tailwind generates nothing and the text keeps the size and weight it inherits. Use a real tier from the same family: the finding names the nearest, and `sable token typography` lists them all. If the name is your own, declare it (`@utility text-<name>`, or `--text-<name>` in `@theme`) in a stylesheet the linter reads."
+      },
+      {
+        "id": "art-control",
+        "fails-on": "A control drawn by hand inside an art region. Artwork may look like anything; it may not rebuild behaviour, because a drawn arm or key with its own pointer handler has no keyboard, no spoken value and no focus. Put the drawing in a Sable control's `render` prop (MediaScrubber or Knob for a value, Button for a press) or inside a SliderThumb, or spread the `controlProps` of Sable's `useRange` on it. Hover handlers that only light the drawing are fine."
+      },
+      {
+        "id": "art-name",
+        "fails-on": "An art region that does not say what it is. A picture takes role=\"img\" and an aria-label; decoration takes aria-hidden=\"true\"; a drawing you can operate takes role=\"group\" and an aria-label, never aria-hidden or role=\"img\", which hide the control inside it."
+      },
+      {
+        "id": "art-motion",
+        "fails-on": "Motion in an art region with a time nothing scales. Artwork still follows reduced motion and MotionProvider: write `calc(1.8s * var(--motion-scale))`, which stops at scale 0, use a `--motion-duration-*` token, or put the animation in `@media (prefers-reduced-motion: no-preference)`."
+      },
+      {
+        "id": "art-scope",
+        "fails-on": "An art region around interface. The region is for one drawn object (a turntable, an illustration, a board); around a screen's structure, or most of the app, it only turns the surface rules off. Move the attribute to the drawing. A product that really is one drawing, such as a full-screen game, disables this rule there with the reason."
       }
     ],
     "escapeHatch": {
@@ -9451,6 +9467,169 @@
       ]
     },
     {
+      "name": "ColorScope",
+      "status": "beta",
+      "group": "Media & mockups",
+      "register": "either",
+      "path": "components/color-scope",
+      "summary": "Re-colours everything inside it from one colour that arrives with the content, such as an album cover, and keeps every text and control pair at WCAG AA whatever that colour is. Popups opened inside carry the colours too.",
+      "keywords": [
+        "ambient",
+        "ambient color",
+        "artwork color",
+        "album",
+        "album art",
+        "cover",
+        "dynamic color",
+        "dynamic colour",
+        "tint",
+        "flood",
+        "now playing",
+        "color extraction",
+        "adaptive color",
+        "theme from image"
+      ],
+      "usage": {
+        "description": "Use it when the colour belongs to the item on screen and not to the product: an album page that leans toward its cover, a now-playing view flooded with it, a card per category. It derives Sable's semantic tokens from the `seed` and paints its own ground, so ordinary components inside follow with no colour classes. Three strengths: `ambient` is a neutral that leans toward the seed, `tinted` is a clear tint, `flood` uses the seed as the ground. A grey, white or black seed stays grey, white or black, and a neon or mid-tone one is moved until text reads on it. For a product's own colours, author a preset.",
+        "bestPractices": [
+          {
+            "guidance": "do",
+            "description": "Pass the colour the API already sends with the image (Apple Music's `artwork.bgColor`, hex with or without `#`). It is there on the first render, on the server too. Fall back to `colorFromArtwork(url)`, which needs CORS and resolves to null without it."
+          },
+          {
+            "guidance": "do",
+            "description": "Pass `mode` when the scope sits in a page: `auto` follows the seed, so a white cover opens a light area in a dark app. That suits a whole-window player and rarely suits a card or a page section."
+          },
+          {
+            "guidance": "do",
+            "description": "Put it around the whole region that shares the colour, controls and menus included, so buttons, focus rings and popups are re-inked together."
+          },
+          {
+            "guidance": "dont",
+            "description": "Do not use it to give a product its brand colour or a section some variety. A preset is authored for both modes and holds everywhere; a scope is for colour that changes with the content."
+          },
+          {
+            "guidance": "dont",
+            "description": "Do not override its ground with a `bg-*` class or a photo and keep the text: contrast is guaranteed against the scope's own surfaces. Over an image, give the text a Card or a scrim."
+          },
+          {
+            "guidance": "dont",
+            "description": "Do not flood a list or a grid of small tiles. Many strong grounds side by side compete with the covers they came from; use `ambient` or `tinted` there, or leave the tiles neutral.",
+            "instead": [
+              "MediaTile"
+            ]
+          }
+        ]
+      },
+      "related": {
+        "components": [
+          "MediaImage",
+          "MediaTile",
+          "PlayerBar",
+          "GradientArt",
+          "Card"
+        ]
+      },
+      "props": [
+        {
+          "name": "seed",
+          "type": "string | { l, c, h } | null",
+          "description": "The colour to build from: hex (`#` optional), `rgb()`, `hsl()`, `oklch()`, `oklab()`, `color(srgb …)`, or OKLCH channels. Null, or a value it cannot read such as `var()`, leaves the theme's colours in place."
+        },
+        {
+          "name": "strength",
+          "type": "\"ambient\" | \"tinted\" | \"flood\"",
+          "default": "\"ambient\"",
+          "description": "How much of the seed reaches the ground: a neutral that leans toward it, a clear tint, or the seed itself."
+        },
+        {
+          "name": "mode",
+          "type": "\"auto\" | \"light\" | \"dark\"",
+          "default": "\"auto\"",
+          "description": "Light or dark surfaces. `auto` follows the seed's own lightness."
+        },
+        {
+          "name": "accent",
+          "type": "string | { l, c, h } | null",
+          "description": "A second colour from the same source, for `primary` and `ring`. Defaults to the seed."
+        },
+        {
+          "name": "hues",
+          "type": "Partial<Record<\"neutral\" | \"destructive\" | \"success\" | \"tone-warning\" | \"tone-info\" | \"tone-1\" | \"tone-2\" | \"tone-3\", string | { l, c, h }>>",
+          "description": "Hues to keep from a preset: `neutral` is what a grey seed falls back to, the rest are status and category colours. Defaults to the Sable theme's."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement | function",
+          "description": "Put the scope on your own element instead of a `<div>`: `render={<main />}`."
+        }
+      ],
+      "variants": {
+        "strength": [
+          "ambient",
+          "tinted",
+          "flood"
+        ],
+        "mode": [
+          "auto",
+          "light",
+          "dark"
+        ]
+      },
+      "tokensUsed": [
+        "background",
+        "foreground"
+      ],
+      "motion": [
+        {
+          "slot": "arrival",
+          "recipe": "none",
+          "part": "Root",
+          "why": "The colours are in the first paint, from the server too. A colour that loads later eases in from the theme's, through the transition below."
+        },
+        {
+          "slot": "response",
+          "recipe": "none",
+          "part": "Root",
+          "why": "A ground, not a control; the components on it keep their own responses."
+        },
+        {
+          "slot": "transition",
+          "recipe": "custom",
+          "part": "Root",
+          "why": "A new seed eases the ground, ink and controls together over --motion-duration-slower, so the next track reads as the same player in a new light instead of a new screen. It runs on registered custom properties, which no recipe covers, and is immediate under reduced motion."
+        },
+        {
+          "slot": "activity",
+          "recipe": "none",
+          "part": "Root",
+          "why": "It never shows work in progress; without a seed it simply keeps the theme."
+        }
+      ],
+      "a11y": [
+        "Holds 4.5:1 for foreground, muted-foreground, primary and status text on background, card, popover and muted, and for every label on its fill; 3:1 for the focus ring and control edges on the same surfaces. Tested over a grid of seeds in every strength and mode.",
+        "`border` and `input` stay quiet dividers, as in every Sable theme. An edge that is the only sign of a control uses `control-border`, which holds 3:1.",
+        "Colour is the only thing it changes. Name the item in text; the colour of its cover says nothing to someone who cannot see it."
+      ],
+      "examples": [
+        {
+          "label": "Album header on an ambient ground",
+          "code": "<ColorScope seed=\"7a2e1d\" mode=\"dark\" className=\"rounded-lg p-6\">\n\t<Row gap={3} align=\"center\">\n\t\t<MediaImage src=\"/covers/low-tide.jpg\" alt=\"\" className=\"size-32 rounded-md\" />\n\t\t<Stack gap={1}>\n\t\t\t<h1 className=\"text-heading-2\">Low Tide, High Noon</h1>\n\t\t\t<p className=\"text-body-md text-muted-foreground\">Mara Okafor · 2024 · 11 songs</p>\n\t\t\t<Button>Play</Button>\n\t\t</Stack>\n\t</Row>\n</ColorScope>",
+          "imports": "import { Button, ColorScope, MediaImage, Row, Stack } from \"@sableui/react\""
+        },
+        {
+          "label": "Flooded now playing",
+          "code": "<ColorScope seed=\"f2c230\" accent=\"8c1c13\" strength=\"flood\" render={<main />} className=\"grid min-h-dvh place-items-center p-8\">\n\t<Stack gap={2} align=\"center\">\n\t\t<MediaImage src=\"/covers/gold-rush.jpg\" alt=\"\" className=\"size-64 rounded-lg\" />\n\t\t<h1 className=\"text-heading-1\">Gold Rush</h1>\n\t\t<p className=\"text-body-lg text-muted-foreground\">The Assay Office</p>\n\t\t<Menu>\n\t\t\t<MenuTrigger render={<Button variant=\"secondary\">More</Button>} />\n\t\t\t<MenuContent>\n\t\t\t\t<MenuItem>Add to library</MenuItem>\n\t\t\t\t<MenuItem>Go to album</MenuItem>\n\t\t\t</MenuContent>\n\t\t</Menu>\n\t</Stack>\n</ColorScope>",
+          "imports": "import { Button, ColorScope, MediaImage, Menu, MenuContent, MenuItem, MenuTrigger, Stack } from \"@sableui/react\""
+        },
+        {
+          "label": "A card per category",
+          "code": "<Grid cols={3} gap={2}>\n\t{[\n\t\t{ name: \"Field recordings\", color: \"2f6b4f\" },\n\t\t{ name: \"Late night\", color: \"3b2f7a\" },\n\t\t{ name: \"Brass\", color: \"b5651d\" },\n\t].map((category) => (\n\t\t<ColorScope key={category.name} seed={category.color} strength=\"tinted\" mode=\"light\" render={<Card />}>\n\t\t\t<CardHeader>\n\t\t\t\t<CardTitle>{category.name}</CardTitle>\n\t\t\t\t<CardDescription>Updated on Friday</CardDescription>\n\t\t\t</CardHeader>\n\t\t</ColorScope>\n\t))}\n</Grid>",
+          "imports": "import { Card, CardDescription, CardHeader, CardTitle, ColorScope, Grid } from \"@sableui/react\""
+        }
+      ]
+    },
+    {
       "name": "Combobox",
       "status": "stable",
       "group": "Selection",
@@ -14757,6 +14936,283 @@
       ]
     },
     {
+      "name": "Knob",
+      "status": "beta",
+      "group": "Forms",
+      "register": "either",
+      "path": "components/knob",
+      "summary": "A rotary control for a value set by feel: volume, gain, pan, a threshold. Drag up and down or round the rim, wheel while focused, full slider keys, double-click to reset, and a `render` that swaps in a dial the app draws.",
+      "keywords": [
+        "knob",
+        "dial",
+        "rotary",
+        "volume",
+        "gain",
+        "pan",
+        "balance",
+        "threshold",
+        "audio",
+        "mixer",
+        "synth",
+        "headless",
+        "custom slider"
+      ],
+      "usage": {
+        "description": "Use Knob where several continuous values sit close together and are set by ear or eye, not by number: a mixer channel, an effect's settings, a threshold beside its preview. A Slider shows its range better and is easier to discover, so prefer one when there is room for it.",
+        "bestPractices": [
+          {
+            "guidance": "do",
+            "description": "Pass `defaultValue` even when the value is controlled. It is what double-click and Delete go back to, which people expect of a knob."
+          },
+          {
+            "guidance": "do",
+            "description": "Write the unit with `formatValue`, which is shown and spoken. When the shown form is an abbreviation (\"L20\"), give `valueText` the words (\"20 percent left\")."
+          },
+          {
+            "guidance": "do",
+            "description": "With `render`, spread `props` on one element that is at least 24px across, show at rest that it can be turned, and leave its focus outline visible. Keep a conventional control for the same value within reach when the drawing does not look like one."
+          },
+          {
+            "guidance": "dont",
+            "description": "Use it for a value people know as a number, such as a price, a quantity or a pixel size.",
+            "instead": [
+              "NumberField",
+              "SliderField"
+            ]
+          },
+          {
+            "guidance": "dont",
+            "description": "Use it to show a reading nobody can change, such as CPU load or a score.",
+            "instead": [
+              "Meter"
+            ]
+          },
+          {
+            "guidance": "dont",
+            "description": "Use it for a player's position. Seeking needs times, buffering and one seek per drag.",
+            "instead": [
+              "MediaScrubber"
+            ]
+          }
+        ],
+        "anatomy": [
+          {
+            "name": "Dial",
+            "required": true,
+            "description": "The control: an arc filled to the value, and an indicator that turns from 7:30 to 4:30."
+          },
+          {
+            "name": "Ticks",
+            "required": false,
+            "description": "Evenly spaced marks around the dial."
+          },
+          {
+            "name": "Label",
+            "required": false,
+            "description": "The name under the dial, which is also the accessible name."
+          },
+          {
+            "name": "Value",
+            "required": false,
+            "description": "The formatted value under the name."
+          }
+        ]
+      },
+      "related": {
+        "components": [
+          "Slider",
+          "SliderField",
+          "VolumeControl",
+          "MediaScrubber",
+          "Meter"
+        ]
+      },
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The accessible name, also shown under the dial. Required."
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "description": "Controlled value."
+        },
+        {
+          "name": "defaultValue",
+          "type": "number",
+          "description": "The initial value when uncontrolled, and what double-click and Delete go back to."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: number) => void",
+          "description": "Every change, live."
+        },
+        {
+          "name": "onValueCommitted",
+          "type": "(value: number) => void",
+          "description": "Once per gesture, when it settles: on release, per key press, per wheel step. Record undo here."
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "default": "0",
+          "description": "The value at the start of the turn."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "default": "100",
+          "description": "The value at the end of the turn."
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "default": "1",
+          "description": "What an arrow key or a wheel notch moves, and what a drag snaps to."
+        },
+        {
+          "name": "largeStep",
+          "type": "number",
+          "default": "step * 10",
+          "description": "What Page Up, Page Down, or Shift with an arrow moves."
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number) => string",
+          "description": "The value as shown and spoken."
+        },
+        {
+          "name": "valueText",
+          "type": "(value: number) => string",
+          "default": "formatValue",
+          "description": "What is spoken, when that should differ from what is shown."
+        },
+        {
+          "name": "bipolar",
+          "type": "boolean",
+          "default": "false",
+          "description": "Fill from zero, or from the centre when zero is not inside the range, for pan, balance, or boost and cut."
+        },
+        {
+          "name": "ticks",
+          "type": "number",
+          "default": "0",
+          "description": "How many marks to draw around the dial, end to end."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "default": "\"md\"",
+          "description": "The dial's diameter: 32, 48 or 72px at default spacing."
+        },
+        {
+          "name": "showLabel",
+          "type": "boolean",
+          "default": "true",
+          "description": "Show the name under the dial. Off only where something beside it already names it."
+        },
+        {
+          "name": "showValue",
+          "type": "boolean",
+          "default": "true",
+          "description": "Show the value under the dial."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Dims it and takes it out of the tab order."
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "default": "false",
+          "description": "Focusable and announced, but it cannot be turned."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "Submits the value with a form under this name."
+        },
+        {
+          "name": "render",
+          "type": "(state: KnobRenderState) => ReactNode",
+          "description": "Draw the dial yourself from `{ value, fraction, origin, angle, dragging, props }`. Spread `props` on the element that is the control."
+        },
+        {
+          "name": "...div props",
+          "type": "ComponentPropsWithRef<\"div\">",
+          "description": "Remaining <div> attributes pass to the root."
+        }
+      ],
+      "variants": {
+        "size": [
+          "sm",
+          "md",
+          "lg"
+        ]
+      },
+      "tokensUsed": [
+        "primary",
+        "secondary",
+        "background",
+        "input",
+        "foreground",
+        "muted-foreground",
+        "ring"
+      ],
+      "motion": [
+        {
+          "slot": "arrival",
+          "recipe": "none",
+          "part": "Root",
+          "why": "It arrives with the panel it sits in."
+        },
+        {
+          "slot": "response",
+          "recipe": "motion-interactive",
+          "part": "Dial",
+          "why": "The focus ring eases in on the dial, and the cursor closes its grip while turning, so it is clear which of several knobs in a row is held."
+        },
+        {
+          "slot": "transition",
+          "recipe": "none",
+          "part": "Indicator",
+          "why": "The indicator follows the hand one-to-one. Eased, it would trail the drag and show a value already passed."
+        },
+        {
+          "slot": "activity",
+          "recipe": "none",
+          "part": "Root",
+          "why": "A knob changes its value as it turns; there is nothing to wait for."
+        }
+      ],
+      "a11y": [
+        "The dial is one element with role=slider, its range and value, and the formatted value as aria-valuetext. The name and value drawn under it are hidden from assistive tech, which has both already.",
+        "Arrows move a step, Shift with an arrow and Page Up and Page Down a large step, Home and End go to the ends, Delete or Backspace resets. Right is always more, in a right-to-left page too, because the dial still turns clockwise.",
+        "The wheel turns it only while it has focus, so scrolling past a panel of knobs changes none of them.",
+        "A finger on the dial turns it and does not scroll the page. Leave room to scroll beside it on a phone."
+      ],
+      "examples": [
+        {
+          "label": "Volume, with marks",
+          "code": "<Knob label=\"Volume\" defaultValue={70} ticks={11} formatValue={(v) => `${v}%`} />",
+          "imports": "import { Knob } from \"@sableui/react\""
+        },
+        {
+          "label": "Pan, filled from the centre",
+          "code": "const side = (v) => (v === 0 ? \"Centre\" : `${Math.abs(v)} percent ${v < 0 ? \"left\" : \"right\"}`)\n\n<Knob\n\tlabel=\"Pan\"\n\tbipolar\n\tmin={-100}\n\tmax={100}\n\tvalue={pan}\n\tdefaultValue={0}\n\tonValueChange={setPan}\n\tformatValue={(v) => (v === 0 ? \"C\" : `${v < 0 ? \"L\" : \"R\"}${Math.abs(v)}`)}\n\tvalueText={side}\n/>",
+          "imports": "import { Knob } from \"@sableui/react\""
+        },
+        {
+          "label": "A dial you draw",
+          "code": "<Knob\n\tlabel=\"Threshold\"\n\tdefaultValue={40}\n\trender={({ angle, props }) => (\n\t\t<div {...props} className=\"flex size-16 justify-center rounded-full border border-border bg-card\">\n\t\t\t<span className=\"h-full\" style={{ rotate: `${angle}deg` }}>\n\t\t\t\t<span className=\"block h-1/2 w-0.5 bg-foreground\" />\n\t\t\t</span>\n\t\t</div>\n\t)}\n/>",
+          "imports": "import { Knob } from \"@sableui/react\""
+        }
+      ]
+    },
+    {
       "name": "Label",
       "status": "stable",
       "group": "Forms",
@@ -15812,6 +16268,10 @@
       "keywords": [
         "scrubber",
         "seek bar",
+        "seek",
+        "scrub",
+        "tonearm",
+        "custom seek bar",
         "progress bar",
         "timeline",
         "player",
@@ -15834,6 +16294,10 @@
           {
             "guidance": "do",
             "description": "Pass the length you already have from the catalogue while the media loads its own, so the times do not appear late. An unknown length shows --:-- and disables seeking."
+          },
+          {
+            "guidance": "do",
+            "description": "When the seek control is a drawing (an arm, a ring, a title that fills), pass `render` and spread its `props` on the one element that is the control, with `map` for anything that is not a straight line. The drawing is yours; the role, spoken time, keys, pointer and focus stay here. Keep an ordinary MediaScrubber or the times within reach for whoever does not discover it."
           },
           {
             "guidance": "dont",
@@ -15864,6 +16328,7 @@
         "components": [
           "PlayerBar",
           "Slider",
+          "Knob",
           "Video",
           "Progress"
         ]
@@ -15937,6 +16402,17 @@
           "description": "What is announced for a position."
         },
         {
+          "name": "render",
+          "type": "(state: MediaScrubberRenderState) => ReactNode",
+          "description": "Draw the control yourself, in place of the rail and times, from `{ fraction, position, duration, buffered, dragging, props, areaRef }`. Spread `props` on the control. `areaRef` goes on a still element around it when the control itself moves."
+        },
+        {
+          "name": "map",
+          "type": "RangeMap",
+          "default": "linearRange()",
+          "description": "With `render`: how a pointer's place becomes a place in the track. `angularRange({ from, to, pivot })` for an arm or a ring, or your own `(event, element) => fraction`."
+        },
+        {
           "name": "...div props",
           "type": "ComponentPropsWithRef<\"div\">",
           "description": "Remaining <div> attributes pass to the root."
@@ -16001,6 +16477,11 @@
           "label": "The rail alone, over a cover",
           "code": "<MediaScrubber size=\"sm\" position={84} duration={220} onSeek={seek} />",
           "imports": "import { MediaScrubber } from \"@sableui/react\""
+        },
+        {
+          "label": "A ring you draw",
+          "code": "<MediaScrubber\n\tposition={position}\n\tduration={220}\n\tonSeek={seek}\n\tmap={angularRange({ from: 0, to: 360 })}\n\trender={({ fraction, props }) => (\n\t\t<svg {...props} viewBox=\"0 0 100 100\" className=\"size-32 cursor-pointer rounded-full\" fill=\"none\" strokeWidth={6}>\n\t\t\t<circle cx={50} cy={50} r={44} className=\"stroke-secondary\" />\n\t\t\t<circle cx={50} cy={50} r={44} pathLength={1} strokeDasharray={`${fraction} 1`} transform=\"rotate(-90 50 50)\" className=\"stroke-primary\" />\n\t\t</svg>\n\t)}\n/>",
+          "imports": "import { angularRange, MediaScrubber } from \"@sableui/react\""
         },
         {
           "label": "An episode, counting its whole length",
@@ -24413,7 +24894,12 @@
         "slider",
         "range",
         "value",
-        "input"
+        "input",
+        "custom slider",
+        "headless",
+        "headless slider",
+        "useRange",
+        "angular slider"
       ],
       "usage": {
         "description": "Use Slider for bounded numeric choices where approximate adjustment is faster than typing.",
@@ -24429,6 +24915,10 @@
           {
             "guidance": "do",
             "description": "Recolour the rail and the fill with `--slider-track` and `--slider-fill`, on the theme or on one slider (`[--slider-fill:var(--foreground)]`). They default to `--secondary` and `--primary`. Use them when the rail is too faint on a surface, or when a bright brand primary cannot mark a thin fill. Rebinding `--primary` or `--secondary` on the slider instead also repaints its focus ring."
+          },
+          {
+            "guidance": "do",
+            "description": "When the control is not a bar (a needle, an arm, a title that fills), draw it and take the behaviour from `useRange`: `controlProps` carries role=slider, the spoken value, keys, pointer, touch and focus, `fraction` is what to draw from, and `map` is `linearRange()`, `angularRange({ from, to, pivot })` or your own `(event, element) => fraction`. Do not strip Slider's parts to get there. Keep a conventional control for the same value within reach."
           },
           {
             "guidance": "dont",
@@ -24483,6 +24973,8 @@
         "components": [
           "NumberField",
           "SliderField",
+          "Knob",
+          "MediaScrubber",
           "Progress"
         ]
       },
@@ -24625,7 +25117,8 @@
         "The rest-to-full transition uses the motion duration/easing tokens, so it collapses to an instant state change under prefers-reduced-motion or MotionProvider off. The size change itself still happens: it reports interaction state, it is not decoration.",
         "Range sliders get one thumb per value with minStepsBetweenValues honored.",
         "Pass aria-label (or getAriaLabel for a range) so each handle has an accessible name. On Slider it reaches the thumb inputs; on a bare SliderRoot it only names the role=group — when composing, put aria-label / getAriaLabel on each SliderThumb, or label the Root with aria-labelledby or a Field, which Base UI does carry to the thumbs.",
-        "getAriaValueText sets aria-valuetext for values a number misreads (time, named steps)."
+        "getAriaValueText sets aria-valuetext for values a number misreads (time, named steps).",
+        "A finger along the track drags it; a finger across the track still scrolls the page."
       ],
       "examples": [
         {
@@ -24652,6 +25145,11 @@
           "label": "Vertical",
           "code": "<div className=\"h-40\"><Slider orientation=\"vertical\" defaultValue={40} aria-label=\"Level\" /></div>",
           "imports": "import { Slider } from \"@sableui/react\""
+        },
+        {
+          "label": "A control you draw, with useRange",
+          "code": "function Threshold() {\n\tconst [value, setValue] = useState(40)\n\tconst range = useRange({\n\t\tlabel: \"Threshold\",\n\t\tvalue,\n\t\tonValueChange: setValue,\n\t\tvalueText: (v) => `${v} percent`,\n\t\tmap: angularRange({ from: -60, to: 60, pivot: { x: 0.5, y: 1 } }),\n\t})\n\treturn (\n\t\t<div\n\t\t\t{...range.controlProps}\n\t\t\tclassName=\"relative h-24 w-48 cursor-pointer overflow-hidden rounded-t-full border border-border bg-card\"\n\t\t>\n\t\t\t<span\n\t\t\t\tclassName=\"absolute bottom-0 left-1/2 -ml-px h-20 w-0.5 origin-bottom bg-primary\"\n\t\t\t\tstyle={{ rotate: `${-60 + range.fraction * 120}deg` }}\n\t\t\t/>\n\t\t</div>\n\t)\n}",
+          "imports": "import { angularRange, useRange } from \"@sableui/react\""
         },
         {
           "label": "Composed with a value readout",
@@ -34857,6 +35355,14 @@
         "transparentLabel",
         "value"
       ],
+      "ColorScope": [
+        "accent",
+        "hues",
+        "mode",
+        "render",
+        "seed",
+        "strength"
+      ],
       "Columns": [
         "count",
         "gap"
@@ -35660,6 +36166,28 @@
         "mod",
         "variant"
       ],
+      "Knob": [
+        "bipolar",
+        "defaultValue",
+        "disabled",
+        "formatValue",
+        "label",
+        "largeStep",
+        "max",
+        "min",
+        "name",
+        "onValueChange",
+        "onValueCommitted",
+        "readOnly",
+        "render",
+        "showLabel",
+        "showValue",
+        "size",
+        "step",
+        "ticks",
+        "value",
+        "valueText"
+      ],
       "Label": [
         "eyebrow",
         "hint",
@@ -35750,9 +36278,11 @@
         "endTime",
         "label",
         "largeStep",
+        "map",
         "onScrub",
         "onSeek",
         "position",
+        "render",
         "size",
         "step",
         "valueLabel"

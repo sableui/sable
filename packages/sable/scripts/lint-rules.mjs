@@ -23,7 +23,13 @@
  * A rule is a lexical matcher, not an AST pass: `regex`, or `find(line)` returning
  * [{ match }]. That is enough for the class-string patterns we police and keeps
  * both linters zero-dependency.
+ *
+ * An app that needs more than Sable's vocabulary has two sanctioned places, app
+ * tokens and art regions. Their design is at the top of app-extensions.mjs;
+ * lintText applies them, and the art-* rules at the end of the table hold them.
  */
+
+import { APP_TOKEN_HINT, ART_RELAXED, appTokenDeclarations, artFindings, blank, cssArt, cssArtMotion, markupArt } from "./app-extensions.mjs"
 
 const STEP = "(?:50|100|200|300|400|500|600|700|800|900|950)"
 /** Every family Tailwind ships, whether or not Sable generates it. */
@@ -83,7 +89,7 @@ export function* openingTags(text, tagPattern) {
  * to another prop (`icon={<span className="…" />}`) are that element's, so only
  * depth zero, outside any string, counts.
  */
-function attrSource(attrs, name) {
+export function attrSource(attrs, name) {
 	const at = new RegExp(`${name}\\s*=\\s*`, "y")
 	for (let i = 0; i < attrs.length; i++) {
 		const c = attrs[i]
@@ -196,7 +202,7 @@ const MEDIA_CHILD = /<(?:img|picture|video|GradientArt|Image)\b/
  * rule must not report the sample. A className template (`grid ${cols}`) carries
  * no `<tag`, so it is kept and its classes still count.
  */
-function maskMarkupTemplates(text) {
+export function maskMarkupTemplates(text) {
 	const out = text.split("")
 	const stack = [] // { from, segs } = inside a template literal; number = brace depth of a ${ } inside one
 	let quote = null
@@ -242,7 +248,7 @@ function maskMarkupTemplates(text) {
 }
 
 /** Index of the `}` closing the `{` at `i`. Strings are skipped; a quote ends at a line break (JSX text). */
-function skipBraces(text, i) {
+export function skipBraces(text, i) {
 	let depth = 0
 	let quote = null
 	for (; i < text.length; i++) {
@@ -260,7 +266,7 @@ function skipBraces(text, i) {
 }
 
 /** Index of the `>` ending the tag that opens at `i`, as openingTags finds it. */
-function tagEnd(text, i) {
+export function tagEnd(text, i) {
 	let depth = 0
 	let quote = null
 	for (i++; i < text.length; i++) {
@@ -677,7 +683,7 @@ function nearestType(name, names) {
 }
 
 /** Split a selector list on its top-level commas. */
-function splitSelectors(list) {
+export function splitSelectors(list) {
 	const out = []
 	let depth = 0
 	let start = 0
@@ -833,7 +839,7 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 		{
 			id: "inline-color",
 			scope: "both",
-			why: "Inline oklch()/hex color. Use a semantic token (bg-card, text-tone-1-foreground, bg-overlay…). Literal colors belong only in a theme file: a stylesheet's token declarations, or a palette module that opens with `// design-lint-disable inline-color -- <why>` (an unclosed disable covers the rest of the file).",
+			why: "Inline oklch()/hex color. Use a semantic token (bg-card, text-tone-1-foreground, bg-overlay…). Literal colors belong only in a theme file: a stylesheet's token declarations, or a palette module that opens with `// design-lint-disable inline-color -- <why>` (an unclosed disable covers the rest of the file)." + APP_TOKEN_HINT,
 			regex: /oklch\s*\(|#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b/g,
 		},
 		{
@@ -1635,7 +1641,7 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 			code: true,
 			why:
 				"A colour hand-mixed from the foreground ink — `color-mix(… var(--foreground) …)`. Sable already derives these from the surface underneath, in every theme and mode: `sable-well` (a recessed track, pad or well), `sable-surface` + `sable-surface-interactive` (hover and selected fills on any surface), `bg-hairline` / `border-hairline` (a faint ink edge or fill). `npx sable search` finds them; `registry.json → utilities` explains each. If none fits, it is a gap — report it, then take the escape hatch with the reason. " +
-				"Exempt: the value of a `--theme-*` hook (`--theme-panel-field: color-mix(…)`), which is how a theme tunes a derived token.",
+				"Exempt: the value of a `--theme-*` hook (`--theme-panel-field: color-mix(…)`), which is how a theme tunes a derived token." + APP_TOKEN_HINT,
 			find(line) {
 				const out = []
 				for (const m of line.matchAll(/color-mix\([^;"'`]*?var\(--foreground\)/g)) {
@@ -1735,7 +1741,7 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 			since: "0.1.0",
 			code: true,
 			why:
-				"A hand-written `mask-image` gradient. For a scroll region, Scroller draws the edge fade — only on the side that has more, following the scroll. For streaming text, StreamingText. For clamped text that expands, ShowMore. If none of these fit, take the escape hatch with the reason.",
+				"A hand-written `mask-image` gradient. For a scroll region, Scroller draws the edge fade — only on the side that has more, following the scroll. For streaming text, StreamingText. For clamped text that expands, ShowMore. If none of these fit, take the escape hatch with the reason." + APP_TOKEN_HINT,
 			find(line, ctx) {
 				const file = ctx?.file ?? ""
 				// The owners, and the catalogue that names the pattern in prose.
@@ -2053,8 +2059,59 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 				return out
 			},
 		},
+		/* ── Art regions (app-extensions.mjs). Each reports only where an app has
+		 * written `data-sable-art`, so an app without one never meets them. ── */
+		{
+			id: "art-control",
+			scope: "consumer",
+			since: "0.34.0",
+			file: true,
+			why:
+				"A control drawn by hand inside an art region. Artwork may look like anything; it may not rebuild behaviour, because a drawn arm or key with its own pointer handler has no keyboard, no spoken value and no focus. Put the drawing in a Sable control's `render` prop (MediaScrubber or Knob for a value, Button for a press) or inside a SliderThumb, or spread the `controlProps` of Sable's `useRange` on it. Hover handlers that only light the drawing are fine.",
+			scan(text, ctx) {
+				return ctx?.isStylesheet ? [] : artFindings(text).control
+			},
+		},
+		{
+			id: "art-name",
+			scope: "consumer",
+			since: "0.34.0",
+			file: true,
+			why:
+				"An art region that does not say what it is. A picture takes role=\"img\" and an aria-label; decoration takes aria-hidden=\"true\"; a drawing you can operate takes role=\"group\" and an aria-label, never aria-hidden or role=\"img\", which hide the control inside it.",
+			scan(text, ctx) {
+				return ctx?.isStylesheet ? [] : artFindings(text).name
+			},
+		},
+		{
+			id: "art-motion",
+			scope: "consumer",
+			since: "0.34.0",
+			file: true,
+			why:
+				"Motion in an art region with a time nothing scales. Artwork still follows reduced motion and MotionProvider: write `calc(1.8s * var(--motion-scale))`, which stops at scale 0, use a `--motion-duration-*` token, or put the animation in `@media (prefers-reduced-motion: no-preference)`.",
+			scan(text, ctx) {
+				return ctx?.isStylesheet ? cssArtMotion(text) : artFindings(text).motion
+			},
+		},
+		{
+			id: "art-scope",
+			scope: "consumer",
+			since: "0.34.0",
+			file: true,
+			why:
+				"An art region around interface. The region is for one drawn object (a turntable, an illustration, a board); around a screen's structure, or most of the app, it only turns the surface rules off. Move the attribute to the drawing. A product that really is one drawing, such as a full-screen game, disables this rule there with the reason.",
+			scan(text, ctx) {
+				if (ctx?.isStylesheet) return []
+				const over = ctx?.artOverreach
+				return [...artFindings(text).scope, ...(over ? [{ index: over.index, match: over.message }] : [])]
+			},
+		},
 	]
 }
+
+/** A tag another behaviour rule already reported is not reported again as art-control. */
+const BEHAVIOUR_RULES = new Set(["clickable-static", "hand-rolled-control", "lookalike-control"])
 
 /* ── Disable-directive parser (with mandatory reason). ─────────────────────────
    A contract still needs a rare, AUDITABLE exception:
@@ -2133,7 +2190,7 @@ export function parseDirectives(lines) {
  * — better they over-report into a visible disable than quietly skip a literal
  * that a comment happens to sit beside.
  */
-function stripComments(src) {
+export function stripComments(src) {
 	return src
 		.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "))
 		.replace(/(^|[^:])\/\/[^\n]*/gm, (m, p) => p + " ".repeat(m.length - p.length))
@@ -2156,7 +2213,18 @@ export function ignoreGlob(glob) {
 
 export function lintText(text, rules, ctx) {
 	const lines = text.split(/\r?\n/)
-	const codeLines = stripComments(text).split(/\r?\n/)
+	/* The app's own places (app-extensions.mjs). A token declared on a theme scope
+	 * is blanked for every line rule, however many lines it takes; an art region
+	 * only for the rules that judge surfaces. Both are empty for most files, and
+	 * then the text is the file. `art: false` measures what a region set aside. */
+	const declared = ctx?.isStylesheet ? appTokenDeclarations(text) : []
+	const art = ctx?.art === false ? [] : ctx?.isStylesheet ? cssArt(text) : markupArt(text)
+	const judged = declared.length ? blank(text, declared) : text
+	const rawLines = declared.length ? judged.split(/\r?\n/) : lines
+	const codeLines = stripComments(judged).split(/\r?\n/)
+	const outside = art.length ? blank(judged, art) : null
+	const outsideLines = outside?.split(/\r?\n/)
+	const outsideCode = outside && stripComments(outside).split(/\r?\n/)
 	const { suppress, missingReason } = parseDirectives(lines)
 	const out = []
 
@@ -2171,7 +2239,7 @@ export function lintText(text, rules, ctx) {
 
 	lines.forEach((line, i) => {
 		const di = line.indexOf("design-lint-")
-		let scanned = di === -1 ? line : line.slice(0, di)
+		const upTo = (value) => (di === -1 ? value : value.slice(0, di))
 
 		/* In a stylesheet, a custom-property DECLARATION is theme authoring, and
 		 * blanking it exempts both halves at once: the name (`--brand-500` is a
@@ -2181,19 +2249,24 @@ export function lintText(text, rules, ctx) {
 		 * match `--zinc-700:` — so borrowing someone's palette step still fires,
 		 * which is the actual rule. Without this, the linter is unusable on the one
 		 * file type where colour literals belong. */
-		if (ctx?.isStylesheet) scanned = scanned.replace(/--[\w-]+\s*:\s*[^;}]*/g, " ")
+		const undeclared = (value) => (ctx?.isStylesheet ? value.replace(/--[\w-]+\s*:\s*[^;}]*/g, " ") : value)
+		const scanned = undeclared(upTo(rawLines[i]))
 		// The same slicing applied to the comment-stripped mirror, for `code` rules.
-		const codeLine = codeLines[i] ?? ""
-		const scannedCode = di === -1 ? codeLine : codeLine.slice(0, di)
+		const scannedCode = upTo(codeLines[i] ?? "")
+		const artless = outside && undeclared(upTo(outsideLines[i]))
+		const artlessCode = outside && upTo(outsideCode[i] ?? "")
 
 		for (const rule of rules) {
 			if (rule.file) continue
 			if (suppress[i].has(rule.id)) continue
-			const subject = rule.code ? scannedCode : scanned
+			const resting = outside !== null && ART_RELAXED.has(rule.id)
+			const subject = rule.code ? (resting ? artlessCode : scannedCode) : resting ? artless : scanned
 			const hits = rule.find
 				? rule.find(subject, ctx)
 				: [...subject.matchAll(rule.regex)].map((m) => ({ match: m[0] }))
 			for (const h of hits) {
+				// `--app-felt-600` looks like a palette step, and is the app's own.
+				if (rule.id === "palette-ref" && ctx?.appTokens?.has(h.match)) continue
 				out.push({ line: i + 1, ruleId: rule.id, match: h.match, why: h.why ?? rule.why })
 			}
 		}
@@ -2223,6 +2296,7 @@ export function lintText(text, rules, ctx) {
 		const strippedText = stripComments(text)
 		for (const rule of fileRules) {
 			for (const h of rule.scan(rule.code ? strippedText : text, ctx)) {
+				if (ART_RELAXED.has(rule.id) && h.index != null && art.some((a) => h.index >= a.start && h.index < a.end)) continue
 				const i = h.line != null ? h.line - 1 : lineOf(h.index ?? 0)
 				if (suppress[i]?.has(rule.id)) continue
 				out.push({ line: i + 1, ruleId: rule.id, match: h.match, why: h.why ?? rule.why })
@@ -2230,7 +2304,9 @@ export function lintText(text, rules, ctx) {
 		}
 	}
 
-	return out
+	if (!art.length) return out
+	const behaviour = new Set(out.filter((v) => BEHAVIOUR_RULES.has(v.ruleId)).map((v) => v.line))
+	return out.filter((v) => v.ruleId !== "art-control" || !behaviour.has(v.line))
 }
 
 /**

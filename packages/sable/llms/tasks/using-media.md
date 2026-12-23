@@ -116,13 +116,18 @@ these for the whole product and write them in the brief.
 - **Image and interface share a palette.** Either the interface is neutral
   and the images carry all the colour, or the theme is drawn from the imagery.
   A saturated interface around saturated pictures fights them.
-- **Colour drawn from an image has a floor and a ceiling.** An ambient
-  ground taken from artwork works on a rich cover and fails on a pale, grey
-  or near-white one, where it turns a dark screen muddy or a light one
-  blank. Clamp what you take: keep the hue, hold lightness and chroma inside
-  a band that suits the theme, and fall back to the theme's own neutral when
-  the image has too little colour to give. Test on the palest, the darkest
-  and the most saturated image in the set.
+- **Colour drawn from an image has a floor and a ceiling.** Wrap the region in
+  `ColorScope` and give it the cover's colour as `seed`: the one the API
+  sends (Apple Music's `artwork.bgColor`), or `colorFromArtwork(url)` when
+  there is none. It re-inks every component inside, popups included, and
+  holds text and controls to contrast on any cover: grey, white and black
+  stay neutral, a neon or mid-tone is moved until text reads. `ambient`, a
+  neutral that leans toward the cover, is for a page people read, such as an
+  album and its tracks. `tinted` is for a card or panel that should be known
+  by its colour. `flood`, the cover's colour as the ground, is for one
+  full view with little on it, such as now playing. Look at the palest, the
+  darkest and the most saturated image in the set, and pass `mode` when the
+  scope must stay light or dark with the page around it.
 - **Controls over an image belong to the image's quiet part.** Put them
   where the picture is calm, give them their own backing (a blur, a scrim,
   a solid chip) so they pass contrast on any cover, and show them on hover

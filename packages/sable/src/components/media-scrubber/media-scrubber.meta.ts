@@ -8,6 +8,10 @@ export const mediaScrubberMeta: ComponentMeta = {
 	keywords: [
 		"scrubber",
 		"seek bar",
+		"seek",
+		"scrub",
+		"tonearm",
+		"custom seek bar",
 		"progress bar",
 		"timeline",
 		"player",
@@ -35,6 +39,11 @@ export const mediaScrubberMeta: ComponentMeta = {
 					"Pass the length you already have from the catalogue while the media loads its own, so the times do not appear late. An unknown length shows --:-- and disables seeking.",
 			},
 			{
+				guidance: "do",
+				description:
+					"When the seek control is a drawing (an arm, a ring, a title that fills), pass `render` and spread its `props` on the one element that is the control, with `map` for anything that is not a straight line. The drawing is yours; the role, spoken time, keys, pointer and focus stay here. Keep an ordinary MediaScrubber or the times within reach for whoever does not discover it.",
+			},
+			{
 				guidance: "dont",
 				description: "Use it for an ordinary value such as volume, price or brightness. Its labels and steps are times.",
 				instead: ["Slider", "SliderField", "VolumeControl"],
@@ -51,7 +60,7 @@ export const mediaScrubberMeta: ComponentMeta = {
 			},
 		],
 	},
-	related: { components: ["PlayerBar", "Slider", "Video", "Progress"] },
+	related: { components: ["PlayerBar", "Slider", "Knob", "Video", "Progress"] },
 	props: [
 		{ name: "position", type: "number", description: "Where playback is, in seconds. Required." },
 		{ name: "duration", type: "number", description: "How long it is, in seconds. NaN, 0 or Infinity disables it. Required." },
@@ -74,6 +83,18 @@ export const mediaScrubberMeta: ComponentMeta = {
 			type: "(position: number, duration: number) => string",
 			default: '"1 minute 24 seconds of 3 minutes 40 seconds"',
 			description: "What is announced for a position.",
+		},
+		{
+			name: "render",
+			type: "(state: MediaScrubberRenderState) => ReactNode",
+			description:
+				"Draw the control yourself, in place of the rail and times, from `{ fraction, position, duration, buffered, dragging, props, areaRef }`. Spread `props` on the control. `areaRef` goes on a still element around it when the control itself moves.",
+		},
+		{
+			name: "map",
+			type: "RangeMap",
+			default: "linearRange()",
+			description: "With `render`: how a pointer's place becomes a place in the track. `angularRange({ from, to, pivot })` for an arm or a ring, or your own `(event, element) => fraction`.",
 		},
 		{ name: "...div props", type: 'ComponentPropsWithRef<"div">', description: "Remaining <div> attributes pass to the root." },
 	],
@@ -128,6 +149,21 @@ export const mediaScrubberMeta: ComponentMeta = {
 		{
 			label: "The rail alone, over a cover",
 			code: '<MediaScrubber size="sm" position={84} duration={220} onSeek={seek} />',
+		},
+		{
+			label: "A ring you draw",
+			code: `<MediaScrubber
+	position={position}
+	duration={220}
+	onSeek={seek}
+	map={angularRange({ from: 0, to: 360 })}
+	render={({ fraction, props }) => (
+		<svg {...props} viewBox="0 0 100 100" className="size-32 cursor-pointer rounded-full" fill="none" strokeWidth={6}>
+			<circle cx={50} cy={50} r={44} className="stroke-secondary" />
+			<circle cx={50} cy={50} r={44} pathLength={1} strokeDasharray={\`\${fraction} 1\`} transform="rotate(-90 50 50)" className="stroke-primary" />
+		</svg>
+	)}
+/>`,
 		},
 		{
 			label: "An episode, counting its whole length",

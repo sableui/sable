@@ -362,6 +362,15 @@
       ],
       "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
     },
+    "ColorScope": {
+      "source": "ColorScope",
+      "strategy": "preserve",
+      "importFrom": "@sableui/react",
+      "components": [
+        "ColorScope"
+      ],
+      "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
+    },
     "Combobox": {
       "source": "Combobox",
       "strategy": "preserve",
@@ -594,6 +603,15 @@
       "importFrom": "@sableui/react",
       "components": [
         "Kbd"
+      ],
+      "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
+    },
+    "Knob": {
+      "source": "Knob",
+      "strategy": "preserve",
+      "importFrom": "@sableui/react",
+      "components": [
+        "Knob"
       ],
       "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
     },

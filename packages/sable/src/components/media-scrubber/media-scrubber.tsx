@@ -1,12 +1,30 @@
 "use client"
 
-import { type ComponentPropsWithRef, type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react"
+import { type ComponentPropsWithRef, type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react"
 import { cn } from "../../lib/cn"
 import { formatMediaTime, speakMediaTime } from "../../lib/media-time"
+import { type RangeControlProps, type RangeMap, useRange } from "../../lib/use-range"
 import { SliderControl, SliderIndicator, SliderRoot, SliderThumb, SliderTrack } from "../slider"
 
 /** A seek the media has not caught up with is dropped after this long. */
 const SETTLE_MS = 1000
+
+/** What a `render` function draws from. */
+export interface MediaScrubberRenderState {
+	/** How far through, from 0 to 1. Follows the drag. */
+	fraction: number
+	/** Where the control stands, in seconds. Follows the drag. */
+	position: number
+	/** In seconds, or 0 while it is not known. */
+	duration: number
+	/** Seconds loaded so far, or 0 when `buffered` is not given. */
+	buffered: number
+	dragging: boolean
+	/** Spread on the one element that is the control. */
+	props: RangeControlProps
+	/** Optional: the still element to measure pointers against, when the control itself moves. */
+	areaRef: (element: Element | null) => void
+}
 
 export interface MediaScrubberProps
 	extends Omit<ComponentPropsWithRef<"div">, "children" | "defaultValue" | "aria-label" | "onChange"> {
@@ -38,6 +56,14 @@ export interface MediaScrubberProps
 	label?: string
 	/** What is announced for a position. @default "1 minute 24 seconds of 3 minutes 40 seconds" */
 	valueLabel?: (position: number, duration: number) => string
+	/**
+	 * Draw the control yourself, in place of the rail and the times: an arm, a
+	 * title that fills. Spread `props` on the element that is the control; it
+	 * carries the role, spoken time, keys, pointer and focus.
+	 */
+	render?: (state: MediaScrubberRenderState) => ReactNode
+	/** With `render`: how a pointer's place becomes a place in the track. @default linearRange() */
+	map?: RangeMap
 }
 
 /**
@@ -53,6 +79,7 @@ export interface MediaScrubberProps
  * `position` next changes, instead of jumping back while the media catches up.
  *
  * Built on Slider's parts, so the pointer, RTL and ARIA behaviour are Slider's.
+ * With `render` the app draws the control and `useRange` supplies the same.
  */
 export function MediaScrubber({
 	position,
@@ -67,12 +94,15 @@ export function MediaScrubber({
 	disabled = false,
 	label = "Seek",
 	valueLabel = (at, total) => `${speakMediaTime(at)} of ${speakMediaTime(total)}`,
+	render,
+	map,
 	className,
 	onPointerMove,
 	onPointerLeave,
 	...props
 }: MediaScrubberProps) {
 	const railRef = useRef<HTMLDivElement>(null)
+	const changed = useRef(false)
 	const [hovered, setHovered] = useState<number | null>(null)
 	// Where the person put the thumb: while dragging, and after release until
 	// `position` moves off the value it had then.
@@ -117,6 +147,28 @@ export function MediaScrubber({
 		seek(shown + by * (event.shiftKey ? largeStep : step))
 	}
 
+	// Fine enough that a drag across a short clip is smooth.
+	const dragStep = total < 120 ? 0.1 : 1
+	const range = useRange({
+		label,
+		value: shown,
+		min: 0,
+		max: total,
+		step,
+		largeStep,
+		pointerStep: dragStep,
+		map,
+		disabled: inert,
+		valueText: (at) => valueLabel(at, total),
+		onValueChange: (at, { source }) => {
+			if (source === "cancel") return setHeld(null)
+			if (source !== "pointer") return
+			setHeld({ at, from: position, dragging: true })
+			onScrub?.(at)
+		},
+		onValueCommitted: seek,
+	})
+
 	const secondsAt = (event: PointerEvent) => {
 		const rail = railRef.current
 		const box = rail?.getBoundingClientRect()
@@ -140,6 +192,29 @@ export function MediaScrubber({
 		</span>
 	)
 	const clock = formatMediaTime(total, total)
+
+	if (render) {
+		return (
+			<div
+				data-slot="media-scrubber"
+				data-disabled={inert ? "" : undefined}
+				className={cn("group/scrubber w-full min-w-0", className)}
+				onPointerMove={onPointerMove}
+				onPointerLeave={onPointerLeave}
+				{...props}
+			>
+				{render({
+					fraction: known ? range.fraction : 0,
+					position: shown,
+					duration: known ? duration : 0,
+					buffered: clamp(buffered ?? 0),
+					dragging: range.dragging,
+					props: range.controlProps,
+					areaRef: range.areaRef,
+				})}
+			</div>
+		)
+	}
 
 	return (
 		<div
@@ -168,16 +243,23 @@ export function MediaScrubber({
 					value={shown}
 					min={0}
 					max={total}
-					// Fine enough that a drag across a short clip is smooth.
-					step={total < 120 ? 0.1 : 1}
+					step={dragStep}
 					largeStep={largeStep}
 					disabled={inert}
 					onValueChange={(next) => {
 						const at = next as number
+						changed.current = true
 						setHeld({ at, from: position, dragging: true })
 						onScrub?.(at)
 					}}
-					onValueCommitted={(next) => seek(next as number)}
+					// A press on the thumb that never moves also commits, and Base UI
+					// then reports the last value it changed, however long ago: a tap
+					// on the thumb sent playback back to the previous seek.
+					onValueCommitted={(next) => {
+						if (!changed.current) return
+						changed.current = false
+						seek(next as number)
+					}}
 				>
 					<SliderControl className={full ? undefined : "h-6"}>
 						<SliderTrack className={full ? undefined : "h-1"}>

@@ -36,6 +36,7 @@ const AXES: Record<string, string> = {
 	surface: "whether it brings its own surface (EmptyState none | card)",
 	status: "a lifecycle state (an upload, a step) — not a severity",
 	mode: "a selection model (Calendar single | range)",
+	strength: "how much of a borrowed colour reaches the ground (ColorScope ambient | tinted | flood)",
 	indicator: "what marks each item in a sequence (Stepper number | dot)",
 	aspect: "a media frame's proportions (MediaTile square | video | poster) — named for CSS aspect-ratio",
 	fit: "how media fills its frame (MediaImage cover | contain) — named for CSS object-fit",

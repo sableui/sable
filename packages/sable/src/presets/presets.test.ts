@@ -181,3 +181,30 @@ describe("labels on preset brand and status fills", () => {
 	})
 })
 
+describe("app tokens", () => {
+	const withApp = (appTokens: unknown) => ({ ...fixture(), appTokens }) as SablePreset
+	const texture = `url("data:image/svg+xml,%3Csvg xmlns='x'%3E;%3C/svg%3E")`
+	it("compile beside Sable's, per mode, and survive a round trip", () => {
+		const preset = parsePreset(JSON.parse(JSON.stringify(withApp({ shared: { "app-metal-texture": texture }, light: { "app-metal-ink": "oklch(20% 0 0)" }, dark: { "app-metal-ink": "var(--foreground)" } }))))
+		const [base, dark, light] = presetCss(preset).split(/^\}$/m)
+		expect(base).toContain(`--app-metal-texture: ${texture};`)
+		expect(base).toContain("--app-metal-ink: oklch(20% 0 0);")
+		expect(dark).toContain("--app-metal-ink: var(--foreground);")
+		expect(light).toContain("--app-metal-ink: oklch(20% 0 0);")
+	})
+	it("need both modes, the app prefix, known references and safe values", () => {
+		const issues = (app: unknown) => validatePreset(withApp(app)).join("\n")
+		expect(issues({ light: { "app-x": "red" }, dark: { "app-x": "blue" } })).toBe("")
+		expect(issues({ light: { "app-x": "red" }, dark: {} })).toContain("has no dark value")
+		expect(issues({ light: { "metal-x": "red" }, dark: { "metal-x": "red" } })).toContain("Invalid app token")
+		expect(issues({ shared: { "app-x": "var(--nope)" }, light: {}, dark: {} })).toContain("unknown variable: --nope")
+		for (const value of ["red; } body { color: red", 'url("https://example.com/a.png")', "url(data:image/png,x)"]) expect(issues({ shared: { "app-x": value }, light: {}, dark: {} }), value).toContain("Unsafe")
+		expect(issues([])).not.toBe("")
+	})
+	it("warn when a material's ink is hard to read on its ground", () => {
+		const material = (ink: string) => presetSurfaceContrast(withApp({ shared: { "app-metal-ground": "linear-gradient(#eeeeee, #888888)", "app-metal-ink": ink }, light: {}, dark: {} })).filter((f) => f.fill.startsWith("app-"))
+		expect(material("#777777")).toHaveLength(2)
+		expect(material("#777777")[0]).toMatchObject({ fill: "app-metal-ink", surface: "app-metal-ground", floor: 4.5 })
+		expect(material("#000000")).toEqual([])
+	})
+})

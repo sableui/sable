@@ -1,4 +1,5 @@
 import {
+	angularRange,
 	Field,
 	Slider,
 	SliderControl,
@@ -8,6 +9,7 @@ import {
 	SliderThumb,
 	SliderTrack,
 	SliderValue,
+	useRange,
 } from "@sableui/react"
 import { useState } from "react"
 import {
@@ -43,6 +45,31 @@ function ValueReadoutSlider() {
 				<SliderValue className="text-mono-sm text-foreground" />
 			</SliderRoot>
 		</Field>
+	)
+}
+
+function Threshold() {
+	const [value, setValue] = useState(40)
+	const range = useRange({
+		label: "Threshold",
+		value,
+		onValueChange: setValue,
+		valueText: (v) => `${v} percent`,
+		map: angularRange({ from: -60, to: 60, pivot: { x: 0.5, y: 1 } }),
+	})
+	return (
+		<div className="flex w-48 flex-col items-center gap-4">
+			<div
+				{...range.controlProps}
+				className="relative h-24 w-48 cursor-pointer overflow-hidden rounded-t-full border border-border bg-card motion-interactive focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+			>
+				<span
+					className="absolute bottom-0 left-1/2 -ml-px h-20 w-0.5 origin-bottom bg-primary"
+					style={{ rotate: `${-60 + range.fraction * 120}deg` }}
+				/>
+			</div>
+			<Slider value={value} onValueChange={setValue} aria-label="Threshold" />
+		</div>
 	)
 }
 
@@ -143,6 +170,28 @@ export function SliderPage() {
 						<Slider defaultValue={50} aria-label="Rest and hover B" />
 						<Slider defaultValue={75} aria-label="Rest and hover C" />
 					</div>
+				</Example>
+			</Section>
+
+			<Section
+				title="Draw your own"
+				description="When the control is not a bar, you draw it and useRange supplies the rest: the role, spoken value, keys, pointer, touch and focus. This needle is set by its angle around the pivot."
+			>
+				<Example
+					code={`const range = useRange({
+  label: "Threshold",
+  value,
+  onValueChange: setValue,
+  valueText: (v) => \`\${v} percent\`,
+  map: angularRange({ from: -60, to: 60, pivot: { x: 0.5, y: 1 } }),
+})
+
+<div {...range.controlProps} className="relative h-24 w-48 …">
+  <span className="… origin-bottom" style={{ rotate: \`\${-60 + range.fraction * 120}deg\` }} />
+</div>
+<Slider value={value} onValueChange={setValue} aria-label="Threshold" />`}
+				>
+					<Threshold />
 				</Example>
 			</Section>
 

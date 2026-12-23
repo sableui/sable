@@ -94,6 +94,19 @@ export const INSPECT_FINISH = [
 ].map((entry) => ({ ...entry, docs: "sable docs design-critique" }))
 
 /**
+ * App-owned materials and artwork (app-extensions.mjs). Sable has tested none of
+ * their colours, so these measure what a theme's own checks would have held:
+ * text on a background painted with an `--app-*` token or inside
+ * `data-sable-art`, and whatever can take focus in a drawing. They report only
+ * on a page that has one.
+ */
+export const INSPECT_ART = [
+	{ id: "material-contrast", title: "Text that is hard to read on an app material or in artwork", suggestion: "Move the material's ink further from its ground, or flatten the ground under the text. The ratio is the lowest over the gradient's own colours." },
+	{ id: "art-target", title: "A control in artwork smaller than 24px", suggestion: "Give the control a transparent hit area of 24px or more (44px on touch); the drawing can stay the size it is." },
+	{ id: "art-focus", title: "A control in artwork with no visible focus", suggestion: "Show focus on the drawing: an outline in var(--ring) on the art when the Sable control inside it matches :focus-visible." },
+].map((entry) => ({ ...entry, docs: "sable docs building-an-expressive-surface" }))
+
+/**
  * Every finish threshold. The ranges in the comments are what the study
  * measured on the six reference products; each limit sits outside its range.
  */
@@ -151,7 +164,7 @@ export const FINISH_LIMITS = {
 	examples: 5,
 }
 
-export const INSPECT_IDS = [...INSPECT_CHECKS, ...INSPECT_BREAKAGE, ...INSPECT_OBSERVATIONS, ...INSPECT_FINISH].map((check) => check.id)
+export const INSPECT_IDS = [...INSPECT_CHECKS, ...INSPECT_BREAKAGE, ...INSPECT_OBSERVATIONS, ...INSPECT_FINISH, ...INSPECT_ART].map((check) => check.id)
 
 /**
  * The finish observations, from plain measurements the probe collected. No DOM,
@@ -396,11 +409,13 @@ export function measureFinish(data, limits) {
 }
 
 /**
- * Focus stops, read after each press of Tab: { text, name, field, ring }. `ring`
+ * Focus stops, read after each press of Tab: { text, name, field, ring, art }. `ring`
  * is what changed on focus: "auto" for the browser's own outline, a description
- * of a designed one, or "none".
+ * of a designed one, or "none". A stop inside artwork (`art`) may draw focus its
+ * own way, so it is not held to the page's usual ring, only to having one.
  */
-export function measureFocus(stops, limits = FINISH_LIMITS) {
+export function measureFocus(all, limits = FINISH_LIMITS) {
+	const stops = all.filter((stop) => !stop.art)
 	const label = (stop) => `"${stop.text}"${stop.name ? ` (${stop.name})` : ""}`
 	const list = (items) => `${items.slice(0, limits.examples).map(label).join(", ")}${items.length > limits.examples ? ` and ${items.length - limits.examples} more` : ""}`
 	const native = stops.filter((stop) => stop.ring === "auto")
@@ -414,8 +429,10 @@ export function measureFocus(stops, limits = FINISH_LIMITS) {
 	if (usual && uses >= 3 && uses > own.length / 2) {
 		for (const ring of new Set(own.map((stop) => stop.ring))) if (ring !== usual) reasons.push(`${ring === "none" ? "no visible change" : ring} on ${list(own.filter((stop) => stop.ring === ring))}`)
 	}
-	if (!reasons.length) return []
-	return [{ check: "inconsistent-focus", selector: "", text: "", detail: `of the first ${stops.length} focus stops, ${reasons.join("; ")}${usual ? `. The usual ring is ${usual}, on ${uses}` : ""}` }]
+	const lost = all.filter((stop) => stop.art && stop.ring === "none")
+	const drawn = lost.length ? [{ check: "art-focus", selector: "", text: "", detail: `no visible change on ${list(lost)}` }] : []
+	if (!reasons.length) return drawn
+	return [...drawn, { check: "inconsistent-focus", selector: "", text: "", detail: `of the first ${stops.length} focus stops, ${reasons.join("; ")}${usual ? `. The usual ring is ${usual}, on ${uses}` : ""}` }]
 }
 
 /* ── The probe. Runs in the page; must stay self-contained: no closures, no
@@ -522,6 +539,11 @@ export function probe(measureFinish, FINISH) {
 		}
 		return { color: pageColor(), owner: doc.body }
 	}
+
+	/* App-owned art is a drawing: the layout observations skip what is inside it.
+	 * A region around the page's structure is not one, and is measured as usual. */
+	const artRoots = [...doc.querySelectorAll("[data-sable-art]")].filter((el) => el !== doc.body && el !== doc.documentElement && !el.querySelector("main, nav, form, [role='main'], [role='navigation']") && !el.matches("main, nav, form, [role='main'], [role='navigation']"))
+	const inArt = (el) => artRoots.some((root) => root.contains(el))
 
 	/* ── Typography ──────────────────────────────────────────────────────── */
 	const blocks = [...doc.querySelectorAll("p, li, blockquote, dd, figcaption")].filter(visible)
@@ -741,7 +763,7 @@ export function probe(measureFinish, FINISH) {
 	const over = (top, under) => [0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3]))
 	const FAINT = 1.1 // the themes' own hairline floor (HAIRLINE_VISIBILITY_FLOOR)
 	for (const el of [...doc.querySelectorAll("body *")]) {
-		if (/^(button|input|select|textarea|a|svg|path|img|video|canvas)$/i.test(el.tagName)) continue
+		if (/^(button|input|select|textarea|a|svg|path|img|video|canvas)$/i.test(el.tagName) || inArt(el)) continue
 		const rect = el.getBoundingClientRect()
 		const rule = el.tagName === "HR" || el.getAttribute("role") === "separator"
 		// A frame around a region, a rule between rows, or a separator; not a chip or a control.
@@ -890,8 +912,8 @@ export function probe(measureFinish, FINISH) {
 			const rect = el.getBoundingClientRect()
 			return Math.max(0, Math.min(rect.right, view.width) - Math.max(rect.left, 0)) * Math.max(0, Math.min(rect.bottom, view.height) - Math.max(rect.top, 0))
 		}
-		const object = [...main.querySelectorAll("table, [role='grid'], [role='table'], [role='tree'], [role='log'], canvas, img, video, iframe, textarea, pre, figure, [contenteditable='true']")].some((el) => drawn(el) && clipped(el) / visibleArea > 0.4)
-		const first = texts.filter((item) => item.text.length > 1 && onFirst(item.rect) && !item.el.closest(CHROME) && !item.el.closest("[aria-hidden='true'] [aria-hidden='true']"))
+		const object = [...main.querySelectorAll("[data-sable-art], table, [role='grid'], [role='table'], [role='tree'], [role='log'], canvas, img, video, iframe, textarea, pre, figure, [contenteditable='true']")].some((el) => drawn(el) && clipped(el) / visibleArea > 0.4)
+		const first = texts.filter((item) => item.text.length > 1 && !inArt(item.el) && onFirst(item.rect) && !item.el.closest(CHROME) && !item.el.closest("[aria-hidden='true'] [aria-hidden='true']"))
 		const sizes = [...new Set(first.map((item) => round(item.size, 0.5)))].sort((a, b) => b - a)
 		if (!object && sizes.length > 1 && sizes[0] >= 18) {
 			const top = first.filter((item) => round(item.size, 0.5) === sizes[0])
@@ -1066,9 +1088,117 @@ export function probe(measureFinish, FINISH) {
 	{
 		const AMOUNT = /^[+\-\u2212\u2013]?\s?(?:[$€£¥₹]\s?\d[\d,.]*\s?[kKmMbB]?|\d[\d,.]*\s?(?:%|[$€£¥₹]))$|^[+\-\u2212\u2013]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/
 		// A bare count only reads as a figure when it is set large; small, it may be an id or a line number.
-		const mono = texts.filter((item) => (AMOUNT.test(item.text) || (item.size >= 20 && /^\d+\s?[a-z]{0,3}$/i.test(item.text))) && /^["']?[^,]*(?:mono|courier|consolas|menlo|monaco)/i.test(item.family) && !item.el.closest("pre, code, kbd, samp, input, textarea, [contenteditable='true']"))
+		const mono = texts.filter((item) => (AMOUNT.test(item.text) || (item.size >= 20 && /^\d+\s?[a-z]{0,3}$/i.test(item.text))) && /^["']?[^,]*(?:mono|courier|consolas|menlo|monaco)/i.test(item.family) && !item.el.closest("pre, code, kbd, samp, input, textarea, [contenteditable='true']") && !inArt(item.el))
 		composition.monoFigures = mono.length
 		if (mono.length >= 2) note("mono-figures", mono[0].el, `${mono.length} amounts in ${mono[0].family.split(",")[0].replace(/["']/g, "")}: ${mono.slice(0, 3).map((item) => item.text).join(", ")}`)
+	}
+
+	/* ── App materials and artwork. ──────────────────────────────────────── */
+	const surfaces = []
+	{
+		/* Which elements an --app-* token paints: only the stylesheet knows, since a
+		 * computed background is already resolved. */
+		const painters = []
+		const collect = (rules, parent) => {
+			for (const rule of rules) {
+				const own = rule.selectorText
+				const selector = own && parent ? (own.includes("&") ? own.replaceAll("&", `:is(${parent})`) : `:is(${parent}) ${own}`) : (own ?? parent)
+				if (rule.style && selector && /(?:^|[;\s])background(?:-image|-color)?\s*:[^;]*var\(\s*--app-/.test(rule.style.cssText)) painters.push(selector)
+				if (rule.cssRules) collect(rule.cssRules, selector)
+			}
+		}
+		for (const sheet of doc.styleSheets) {
+			try {
+				collect(sheet.cssRules)
+			} catch {
+				/* Another origin's stylesheet cannot be read, and is not the app's. */
+			}
+		}
+		const isMaterial = (el) => painters.some((selector) => {
+			try {
+				return el.matches(selector)
+			} catch {
+				return false
+			}
+		})
+		const mix = (top, under) => [0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3]))
+		/** Split computed background-image into layers, and each gradient into its colours. */
+		const layersOf = (value) => {
+			const layers = []
+			let depth = 0
+			let from = 0
+			let quote = null
+			for (let i = 0; i <= value.length; i++) {
+				const c = value[i]
+				if (quote) {
+					if (c === "\\") i++
+					else if (c === quote) quote = null
+				} else if (c === '"' || c === "'") quote = c
+				else if (c === "(") depth++
+				else if (c === ")") depth--
+				else if (c === undefined || (c === "," && depth === 0)) {
+					layers.push(value.slice(from, i).trim())
+					from = i + 1
+				}
+			}
+			return layers.filter((layer) => layer && layer !== "none")
+		}
+		const stopsOf = (layer) => (layer.match(/(?:rgba?|hsla?|oklch|oklab|color|lab|lch)\([^()]*\)|\btransparent\b/g) ?? []).map(rgba)
+		/** Every colour the ground under `el` can be, at its extremes. Null when a photo or an unknown sits in it. */
+		const groundsOf = (el) => {
+			const above = []
+			let material = false
+			let base = null
+			for (let node = el; node && node.nodeType === 1; node = node.parentElement) {
+				if (/^(img|video|canvas|picture|iframe)$/i.test(node.tagName)) return null
+				const style = getComputedStyle(node)
+				const color = rgba(style.backgroundColor)
+				const layers = layersOf(style.backgroundImage)
+				if (layers.length || color[3] > 0.01) material ||= isMaterial(node)
+				for (const layer of layers) {
+					// A texture written into the stylesheet is grain over the ground; a fetched image could be anything.
+					if (/^url\(/.test(layer)) {
+						if (!/^url\(["']?data:/.test(layer)) return null
+						continue
+					}
+					const stops = stopsOf(layer)
+					if (stops.length) above.push(stops)
+				}
+				if (color[3] > 0.99) {
+					base = color
+					break
+				}
+				if (color[3] > 0.01) above.push([color])
+			}
+			let grounds = [base ?? pageColor()]
+			for (const stops of above.reverse()) {
+				const next = grounds.flatMap((ground) => stops.map((stop) => mix(stop, ground))).sort((a, b) => luminance(a) - luminance(b))
+				// The lightest and darkest decide the lowest contrast against either kind of ink, and the middle keeps a mid ink honest.
+				grounds = next.length > 3 ? [next[0], next[Math.floor(next.length / 2)], next[next.length - 1]] : next
+			}
+			return { grounds, material }
+		}
+		if (painters.length || artRoots.length) {
+			for (const item of texts) {
+				// Hidden lettering is part of the drawing.
+				if (!/[\p{L}\d]/u.test(item.text) || item.el.closest("[aria-hidden='true'], :disabled, [aria-disabled='true']")) continue
+				const ground = groundsOf(item.el)
+				if (!ground || !(ground.material || inArt(item.el))) continue
+				const ink = rgba(item.color)
+				const ratio = Math.min(...ground.grounds.map((color) => contrast(mix(ink, color), color)))
+				const floor = item.size >= 24 || (item.size >= 18.66 && item.weight >= 700) ? 3 : 4.5
+				surfaces.push(ratio)
+				if (ratio < floor) add("material-contrast", item.el, `as low as ${Math.round(ratio * 100) / 100}:1; ${floor}:1 is the floor at ${Math.round(item.size)}px`)
+			}
+		}
+		for (const root of doc.querySelectorAll("[data-sable-art]")) for (const el of [root, ...root.querySelectorAll("*")]) {
+			if (!el.matches("a[href], button, input, select, textarea, summary, [tabindex]") || el.disabled || el.type === "hidden" || el.closest("[inert], [hidden]")) continue
+			// A slider's own input is clipped away inside its thumb, which is what a finger meets.
+			const rect = (unseen(el) && el.parentElement ? el.parentElement : el).getBoundingClientRect()
+			if (rect.width < 1 && rect.height < 1) continue
+			if (el.parentElement?.closest("[data-sable-art]") !== root && el !== root) continue
+			if (rect.width < 23.5 || rect.height < 23.5) add("art-target", el, `${Math.round(rect.width)} by ${Math.round(rect.height)}px`)
+		}
 	}
 
 	/* flat-ink: rows of three or more texts, all one colour and weight. */
@@ -1188,7 +1318,7 @@ export function probe(measureFinish, FINISH) {
 			const header = el.closest("header")
 			return header !== null && !main.contains(header) && (header.querySelector("nav") !== null || header.getBoundingClientRect().height < 100)
 		}
-		const body = plain.filter((block) => !block.chrome && !bar(block.el))
+		const body = plain.filter((block) => !block.chrome && !bar(block.el) && !inArt(block.el))
 		const panels = new Map()
 		const isPanel = (el) => {
 			if (!panels.has(el)) {
@@ -1386,6 +1516,7 @@ export function probe(measureFinish, FINISH) {
 		counts,
 		composition,
 		finish: true,
+		...(artRoots.length || surfaces.length ? { art: { regions: artRoots.length, texts: surfaces.length } } : {}),
 		stats: {
 			saturatedShare: Math.round(share * 100) / 100,
 			pageWidth: scroller.scrollWidth,
@@ -1474,6 +1605,8 @@ export function summarize(results, accepted = []) {
 		...(results.some((result) => result.finish) ? [] : INSPECT_FINISH.map((check) => check.id).filter((id) => id !== "inconsistent-focus")),
 		...(results.some((result) => result.focus) ? [] : ["inconsistent-focus"]),
 	].filter((id) => !byCheck.has(id))
+	// Said to be clear only where there was a material or a drawing to measure.
+	const absent = INSPECT_ART.map((check) => check.id).filter((id) => !results.some((result) => (id === "art-focus" ? result.artFocus : result.art)))
 	return {
 		pages: results.map((result) => ({ url: result.url, viewport: result.viewport, mode: result.mode, stats: result.stats, ...(result.composition ? { composition: result.composition } : {}), ...(result.focus ? { focus: result.focus } : {}) })),
 		broken: collect(INSPECT_BREAKAGE),
@@ -1481,7 +1614,8 @@ export function summarize(results, accepted = []) {
 		observations: collect(INSPECT_OBSERVATIONS),
 		accepted: kept,
 		finish: collect(INSPECT_FINISH),
-		clear: INSPECT_IDS.filter((id) => !byCheck.has(id) && !unmeasured.includes(id)),
+		art: collect(INSPECT_ART),
+		clear: INSPECT_IDS.filter((id) => !byCheck.has(id) && !unmeasured.includes(id) && !absent.includes(id)),
 		unmeasured,
 	}
 }
@@ -1540,6 +1674,14 @@ export function render(summary) {
 			out.push(`      → ${suggestion.suggestion} (${suggestion.docs})`)
 		}
 	}
+	const art = summary.art ?? []
+	if (art.length) {
+		out.push("", `Materials and artwork — ${art.length}. The look is yours; reading it and reaching it are not optional.`)
+		for (const item of art) {
+			const items = mergeModes(item.items)
+			out.push("", `  ${item.id} — ${item.title}${item.count > 1 ? ` (${item.count})` : ""}`, ...items.slice(0, 4).map(where), ...(items.length > 4 ? [`      … ${items.length - 4} more: --json`] : []), `      → ${item.suggestion} (${item.docs})`)
+		}
+	}
 	const finish = summary.finish ?? []
 	for (const [observations, heading, advice] of [
 		[summary.observations ?? [], "Composition", "Change the layout, or keep it and record why with --accept <name> --reason \"…\"."],
@@ -1568,7 +1710,7 @@ export function render(summary) {
 	const most = (key) => Math.max(0, ...summary.pages.map((page) => page.stats?.[key]?.length ?? 0))
 	if (summary.pages.some((page) => Array.isArray(page.stats?.typeSizes))) out.push(`Sizes in use on one screen: ${most("typeSizes")} font sizes, ${most("controlHeights")} control heights. Fewer reads as more ordered; --json lists them.`)
 	const unmeasured = summary.unmeasured ?? []
-	const raised = broken.length + summary.suggestions.length + (summary.observations ?? []).length + finish.length + summary.accepted.length
+	const raised = broken.length + summary.suggestions.length + (summary.observations ?? []).length + finish.length + art.length + summary.accepted.length
 	out.push(
 		"",
 		`Measured: type, spacing, colour, a few layout shapes, and finish (${INSPECT_FINISH.map((check) => check.id).filter((id) => !unmeasured.includes(id)).join(", ") || "none of it"}). ${raised ? `${summary.clear.length} of ${INSPECT_IDS.length} checks had nothing to raise` : `None of the ${INSPECT_IDS.length} checks had anything to raise`}. That is not design approval.`,
@@ -1819,7 +1961,7 @@ const RING_SOURCE = `(() => {
 		const before = (rest.get(el) ?? "").split("|")
 		if (s.backgroundColor !== before[2] || s.borderTopColor !== before[3] || s.color !== before[4] || s.textDecorationLine !== before[5]) ring = "a colour change only"
 	}
-	return { text, name, field: /^(input|textarea|select)$/i.test(el.tagName) || el.isContentEditable, ring: ring ?? "none" }
+	return { text, name, field: /^(input|textarea|select)$/i.test(el.tagName) || el.isContentEditable, ring: ring ?? "none", ...(el.closest("[data-sable-art]") ? { art: true } : {}) }
 })()`
 
 /**
@@ -1930,6 +2072,7 @@ export async function inspectUrl(root, url, { widths = [1280, 390], heights = []
 					}
 				}
 				result.focus = stops
+				if (stops.some((stop) => stop.art)) result.artFocus = true
 				for (const finding of measureFocus(stops)) {
 					result.findings.push(finding)
 					result.counts[finding.check] = 1
@@ -1992,7 +2135,7 @@ async function main() {
 	if (flags.has("--list") || (!url && !flags.has("--report"))) {
 		return emit(
 			"inspect.checks",
-			{ checks: INSPECT_CHECKS, breakage: INSPECT_BREAKAGE, observations: INSPECT_OBSERVATIONS, finish: INSPECT_FINISH, accepted: readAccepted(root) },
+			{ checks: INSPECT_CHECKS, breakage: INSPECT_BREAKAGE, observations: INSPECT_OBSERVATIONS, finish: INSPECT_FINISH, art: INSPECT_ART, accepted: readAccepted(root) },
 			[
 				"sable inspect <url> — measure a rendered page against the foundation rules lint cannot see.",
 				"",

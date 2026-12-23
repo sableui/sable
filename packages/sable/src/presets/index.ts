@@ -4,7 +4,7 @@ import {
 	LAYERING_TOKENS, WORKSPACE_SURFACE_TOKENS, DERIVED_EDGE_TOKENS, FIELD_TOKENS, APP_SHELL_TOKENS, MARK_TOKENS, TYPE_UI_TOKENS, ART_TOKENS, PALETTE_TOKENS,
 	type ThemeManifest,
 } from "../themes/_contract"
-import { contrastRatio, HAIRLINE_VISIBILITY_FLOOR, LABEL_CONTRAST_RULE, LABELLED_FILLS, checkLabelledFills, parseColor, type LabelFinding } from "../themes/contrast"
+import { CONTRAST_FLOOR, contrastRatio, HAIRLINE_VISIBILITY_FLOOR, LABEL_CONTRAST_RULE, LABELLED_FILLS, checkLabelledFills, parseColor, type LabelFinding } from "../themes/contrast"
 
 /** Label-on-fill contrast: build a preset's filled colours with these, not a lightness cut. */
 export {
@@ -62,6 +62,13 @@ export interface SablePreset {
 	references?: { source: string; observation: string; method: "measured" | "estimated" | "derived" | "user-edited" }[]
 	tokens: { shared: Record<string, string>; light: Record<string, string>; dark: Record<string, string> }
 	/**
+	 * The app's own tokens (`app-<material>-<part>`, without the `--`): materials
+	 * Sable does not ship, such as a brushed metal, one value per mode. They
+	 * compile into the theme's CSS beside Sable's tokens, so switching preset or
+	 * mode swaps them too. `shared` holds what is the same in both.
+	 */
+	appTokens?: { shared?: Record<string, string>; light: Record<string, string>; dark: Record<string, string> }
+	/**
 	 * Sable's opinions the preset declines, on the record. A check reports an
 	 * accepted finding with its reason instead of failing on it.
 	 */
@@ -84,6 +91,39 @@ const text = (value: unknown): value is string => typeof value === "string" && v
 const DERIVED_REFERENCES = new Set(["shadow-tint"])
 
 const safeCss = (value: string) => value.length <= 2048 && !/[;{}<>\\@]|\/\*|\*\/|!important|url\s*\(|expression\s*\(|REPLACE/i.test(value)
+
+/** The app's own namespace. No Sable token starts with it, and none will. */
+const APP_TOKEN_NAME = /^app-[a-z0-9]+(?:-[a-z0-9]+)*$/
+/** A texture may be an image written into the value. Quoted, and nothing that could close the string or fetch. */
+const EMBEDDED_IMAGE = /url\(\s*(?:"data:image\/[^"\\<>{}@]*"|'data:image\/[^'\\<>{}@]*')\s*\)/g
+const safeAppCss = (value: string) => value.length <= 16384 && safeCss(value.replace(EMBEDDED_IMAGE, "none"))
+
+/** Problems with a preset's own tokens. Every one needs a value in both modes, or a mode switch leaves the other's behind. */
+function appTokenIssues(app: unknown, sable: Record<string, unknown>): string[] {
+	if (!record(app)) return ["appTokens must be an object with light and dark, and optionally shared."]
+	const issues: string[] = []
+	const groups = { shared: app.shared === undefined ? {} : app.shared, light: app.light, dark: app.dark }
+	for (const [group, values] of Object.entries(groups)) {
+		if (!record(values)) { issues.push(`appTokens.${group} must be an object.`); continue }
+		for (const [name, value] of Object.entries(values)) {
+			if (!APP_TOKEN_NAME.test(name)) issues.push(`Invalid app token in ${group}: ${name}. Use app-<material>-<part>, without the -- prefix.`)
+			if (!text(value) || !safeAppCss(value)) issues.push(`Unsafe or empty CSS value for appTokens.${group}.${name}.`)
+		}
+	}
+	const { shared, light, dark } = groups
+	if (!record(shared) || !record(light) || !record(dark)) return issues
+	for (const [mode, own, other] of [["dark", dark, light], ["light", light, dark]] as const)
+		for (const name of Object.keys(other)) if (!(name in own) && !(name in shared)) issues.push(`App token ${name} has no ${mode} value. Set it in both modes, or once in shared.`)
+	for (const mode of ["light", "dark"] as const) {
+		const values = { ...shared, ...groups[mode] as Record<string, unknown> }
+		for (const [name, value] of Object.entries(values)) {
+			if (typeof value !== "string") continue
+			for (const [, ref] of value.matchAll(/var\(\s*--([\w-]+)/g))
+				if (!tokenNames.has(ref) && !DERIVED_REFERENCES.has(ref) && !(ref in values) && !(ref in sable)) issues.push(`appTokens ${mode}.${name} depends on an unknown variable: --${ref}. Refer to a Sable token or another app token in this preset.`)
+		}
+	}
+	return issues
+}
 
 /** Structural/contract validation; visual contrast and brief fit still need review. */
 /**
@@ -166,6 +206,7 @@ export function validatePreset(raw: unknown): string[] {
 				issues.push(`Invalid exception ${index + 1}: needs rule "${LABEL_CONTRAST_RULE}", mode light|dark, token (${LABELLED_FILLS.join(", ")}) and a reason.`)
 		})
 	}
+	if (input.appTokens !== undefined) issues.push(...appTokenIssues(input.appTokens, record(input.tokens) && record(input.tokens.shared) ? input.tokens.shared : {}))
 	if (!record(input.tokens)) return [...issues, "tokens must contain shared, light, and dark objects."]
 	const groups = input.tokens
 	for (const group of ["shared", "light", "dark"] as const) {
@@ -219,8 +260,11 @@ export function presetCss(input: SablePreset): string {
 		const scaled = name.startsWith("motion-duration-") && !/var\(\s*--motion-(?:scale|duration-)/.test(value)
 		return `\t--${name}: ${scaled ? `calc((${value}) * var(--motion-scale, 1))` : value};`
 	}).join("\n")
-	const shared = { ...preset.tokens.shared, "font-sans": preset.fonts.sans, "font-mono": preset.fonts.mono, "font-display": preset.fonts.display ?? preset.fonts.sans }
-	return `${selector} {\n${declarations({ ...shared, ...preset.tokens.light })}\n}\n\n${selector}.dark, ${selector} .dark, .dark ${selector}:not(.light) {\n${declarations(preset.tokens.dark)}\n}\n\n${selector}.light, ${selector} .light {\n${declarations(preset.tokens.light)}\n}\n`
+	// The app's own tokens sit in the same three rules, so they switch with the theme and the mode.
+	const app = { shared: {}, light: {}, dark: {}, ...preset.appTokens }
+	const light = { ...preset.tokens.light, ...app.light }
+	const shared = { ...preset.tokens.shared, ...app.shared, "font-sans": preset.fonts.sans, "font-mono": preset.fonts.mono, "font-display": preset.fonts.display ?? preset.fonts.sans }
+	return `${selector} {\n${declarations({ ...shared, ...light })}\n}\n\n${selector}.dark, ${selector} .dark, .dark ${selector}:not(.light) {\n${declarations({ ...preset.tokens.dark, ...app.dark })}\n}\n\n${selector}.light, ${selector} .light {\n${declarations(light)}\n}\n`
 }
 
 /**
@@ -249,6 +293,27 @@ export interface SurfaceFinding {
 }
 
 /**
+ * An app material's `-ink` on its `-ground` (`app-metal-ink`, `app-metal-ground`):
+ * the lowest contrast over the opaque colours the ground is made of. Translucent
+ * stops and textures show only on the page, where `sable inspect` measures them.
+ */
+function materialContrast(mode: "light" | "dark", all: Record<string, string>): SurfaceFinding[] {
+	const resolve = (value: string, depth = 0): string =>
+		depth > 10 ? value : value.replace(/var\(\s*--([\w-]+)\s*\)/g, (reference, name: string) => (all[name] ? resolve(all[name], depth + 1) : reference))
+	return Object.keys(all).flatMap((fill): SurfaceFinding[] => {
+		const surface = /^app-.+-ink$/.test(fill) ? fill.replace(/-ink$/, "-ground") : ""
+		const ink = parseColor(resolve(all[fill]))
+		if (!all[surface] || !ink) return []
+		const opaque = (resolve(all[surface]).match(/#[0-9a-fA-F]{6}\b|\boklch\([^()/]*\)/g) ?? []).flatMap((colour) => {
+			const parsed = parseColor(colour)
+			return parsed ? [contrastRatio(ink, parsed)] : []
+		})
+		const ratio = Math.min(...opaque)
+		return ratio < CONTRAST_FLOOR ? [{ mode, fill, surface, ratio, floor: CONTRAST_FLOOR }] : []
+	})
+}
+
+/**
  * Fills that nearly vanish on the surface beneath them. A warning rather than a
  * failure: the numbers cannot tell a mistake from a quiet design, but a chip or
  * a secondary button that disappears on a card shows only on the rendered page.
@@ -269,6 +334,7 @@ export function presetSurfaceContrast(input: SablePreset): SurfaceFinding[] {
 		}
 		for (const [fill, surface] of CONTROL_FILLS) measure(fill, surface, HAIRLINE_VISIBILITY_FLOOR)
 		if (mode === "dark") measure("popover", "card", POPOVER_FLOOR)
+		findings.push(...materialContrast(mode, { ...all, ...preset.appTokens?.shared, ...preset.appTokens?.[mode] }))
 	}
 	return findings
 }

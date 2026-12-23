@@ -234,7 +234,7 @@ export function SliderField({
 			)}
 		>
 			{/* A size container, so the handle's travel can be written in cqw. */}
-			<Base.Control className="@container absolute inset-0 cursor-ew-resize rounded-[inherit]">
+			<Base.Control className="@container absolute inset-0 cursor-ew-resize rounded-[inherit] [touch-action:pan-y]">
 				<Base.Track
 					style={{ "--slider-field-value": percent } as CSSProperties}
 					className="h-full w-full rounded-[inherit]"

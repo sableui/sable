@@ -12,6 +12,7 @@
  * the result, token by token, with any stylesheet that declares that preset's
  * theme selector.
  * A difference is a warning: the stylesheet may have been edited on purpose.
+ * An app token (`--app-…`) the preset does not carry is the app's own, never drift.
  */
 import { spawnSync } from "node:child_process"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
@@ -100,7 +101,7 @@ export function presetDriftChecks(pkgRoot, root, sheets, compile = compilePreset
 			// styles something under the theme selector, or sets a few tokens
 			// there, is the app's own and is not compared.
 			if (namesWhere(have, () => true).length < total / 4) continue
-			const stale = namesWhere(have, (name, mode) => !want[mode].has(name))
+			const stale = namesWhere(have, (name, mode) => !want[mode].has(name) && !name.startsWith("--app-"))
 			const missing = namesWhere(want, (name, mode) => !have[mode].has(name))
 			const changed = namesWhere(want, (name, mode) => have[mode].has(name) && have[mode].get(name) !== want[mode].get(name))
 			const unwritten = [...wanted.selectors].filter((selector) => !found.selectors.has(selector))

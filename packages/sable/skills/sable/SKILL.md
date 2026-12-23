@@ -132,6 +132,11 @@ layer; `getting-started` has the stack for an empty one.
    semantic token, app CSS. `className` on a component is for layout. Check names
    (`sable token`, `sable utility`, `sable icon`): an unknown icon draws nothing.
    `building-with-sable` has the detail, and what to do when nothing fits.
+
+   When a signature surface is drawn (a metal faceplate, a turntable), read "Your
+   own materials and artwork" in `building-an-expressive-surface`: its material
+   becomes `--app-*` tokens in the theme, set per mode, and the object an art region
+   (`data-sable-art`). Its controls are still Sable's, drawn through `render`.
 4. **Preset.** The direction becomes the app's own preset in light and dark, with a
    `ThemeSwitcher`, unless the brief rules a mode out (`using-presets`). A new hue
    alone is not a direction. Load its fonts; a preset only names them.
