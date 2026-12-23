@@ -32,11 +32,13 @@ Use AppShell as the outer product frame for authenticated or app-like experience
 | Main | yes | The route content landmark with id main-content. With frame="inset", from lg it is a rounded, bordered panel that scrolls inside itself. |
 | Bottom nav | no | Mobile fixed navigation with reserved bottom space. |
 | Dock | no | Persistent bottom chrome that outlives routes — a now-playing bar, a call bar. Sticky above the bottom nav; the desktop Sidebar shortens to clear it. |
+| Aside | no | A panel beside the page that stays open while a person works: a play queue, a conversation. AppShellAside, docked where there is room and a Sheet where there is not. |
 
 ## Subcomponents
 
 | Name | Type | Description |
 | --- | --- | --- |
+| AppShellAside | { open: boolean; onOpenChange: (open: boolean) => void; title: ReactNode; dockFrom?: "sm" \| "md" \| "lg" \| "xl" \| "2xl"; closeLabel?: string; children?: ReactNode } + <aside> props | The panel for the `aside` slot, with its heading and close button. Docked from `dockFrom` (xl by default) it narrows the page and leaves focus where it was; below, the same content is a Sheet. Narrowing the window past the breakpoint closes it, since a docked panel must not become a modal nobody opened; start it closed on a small screen for the same reason. Each form mounts its own children, so keep state worth keeping above it. --app-shell-aside-width sets the docked width (20rem). Put aria-expanded on the button that toggles it. |
 | SkipLink | ComponentProps<"a"> | AppShell's skip link on its own, for a layout that is not an AppShell (a storefront with a top header). Put it first in the body and give the page's <main> the matching id: `<SkipLink />` then `<main id="main-content" tabIndex={-1}>`. `href` defaults to #main-content, the label to "Skip to content". |
 
 ## Props
@@ -48,6 +50,7 @@ Use AppShell as the outer product frame for authenticated or app-like experience
 | sidebar | ReactNode | — | Desktop side navigation (e.g. Sidebar); expected to hide itself below lg. Leading column of the body row. |
 | bottomNav | ReactNode | — | Mobile bottom navigation (e.g. BottomNav); fixed to the bottom edge. main reserves space for it. |
 | dock | ReactNode | — | Persistent chrome kept on screen across routes (a now-playing bar, an active-call bar, an upload tray). Full width, sticky to the bottom edge and above bottomNav on mobile; its height is published as --dock-height and the app Sidebar subtracts it. In flow, so main needs no reserved space. The contents paint their own surface and top border, and name themselves (e.g. <section aria-label="Player">). Mount AppShell in a layout that survives navigation, or the playback restarts. |
+| aside | ReactNode | — | A panel beside the page: an AppShellAside. It docks at the end of the body row from its breakpoint, clears the dock and the top bar, and is a Sheet below it. In an inset shell it is a second raised panel. |
 | overlays | ReactNode | — | Floating overlays — a message launcher, FAB, or modal mount points. |
 | frame | "flush" \| "inset" | "flush" | How the desktop frame (lg and up) holds the content; below lg both are the same mobile layout with page scroll. "flush": main sits on the page beside the rail and the document scrolls. "inset": the shell fills the viewport and paints the shell-ground token (one step off the rail's surface, tunable with --theme-shell-ground) behind the rail and around the panel; main becomes a rounded-lg panel with a hairline border and shadow-sm, inset by a spacing step from the window edges, that scrolls inside itself (scrollbar-quiet) while the rail stays put. The Sidebar in the sidebar slot drops its right border and fills the row. main stays the #main-content focus target (tabIndex -1 in both frames, so the skip link lands focus in the scroller) and the inline-size query container; sticky children stick to the panel's top; banners and the dock stay in flow, so the panel's bottom gap sits above a dock. With Sidebar surface="page" the ground is the page colour and the panel's border alone lifts it. |
 | mainId | string | "main-content" | The id of the main landmark, which the built-in skip link targets. Change it when another shell on the page already uses main-content (a Workspace nested inside), so the ids do not collide. |
@@ -67,10 +70,37 @@ Use AppShell as the outer product frame for authenticated or app-like experience
 
 ## Related
 
-- Components: AppHeader, TopBar, Sidebar, SideNav, BottomNav, Banner
+- Components: AppHeader, TopBar, Sidebar, SideNav, BottomNav, Banner, PlayerBar, Queue, Sheet
 - Patterns: DashboardPage, FeedPage, SettingsPage
 
 ## Examples
+
+### A panel docked beside the page
+
+```tsx
+import { AppShell, AppShellAside, Button, Textarea, TopBar, TopBarBrand } from "@sableui/react"
+
+function Shell({ children }) {
+	const [open, setOpen] = useState(false)
+	return (
+		<AppShell
+			header={
+				<TopBar
+					brand={<TopBarBrand label="Tidewater" render={<a href="/" />} />}
+					actions={<Button variant="ghost" aria-expanded={open} onClick={() => setOpen(!open)}>Notes</Button>}
+				/>
+			}
+			aside={
+				<AppShellAside open={open} onOpenChange={setOpen} title="Notes">
+					<Textarea aria-label="Notes" className="flex-1" />
+				</AppShellAside>
+			}
+		>
+			{children}
+		</AppShell>
+	)
+}
+```
 
 ### Full frame
 

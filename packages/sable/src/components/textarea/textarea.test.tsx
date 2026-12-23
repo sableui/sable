@@ -11,7 +11,7 @@ describe("Textarea — mobile type floor", () => {
 	it("renders a >=16px paired tier below sm and the designed tier at sm and up", () => {
 		renderWithProviders(<Textarea placeholder="Notes" />)
 		const textarea = screen.getByPlaceholderText("Notes")
-		expect(textarea.className).toContain("max-sm:text-body-lg")
+		expect(textarea.className).toContain("max-sm:pointer-coarse:text-body-lg")
 		expect(textarea.className).toContain("text-body-md")
 	})
 

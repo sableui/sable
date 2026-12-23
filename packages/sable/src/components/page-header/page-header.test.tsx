@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { renderWithProviders, screen } from "../../test/render"
+import { Page } from "../../layout"
 import { Button } from "../button"
 import { PageHeader } from "./page-header"
 
@@ -53,13 +54,31 @@ describe("PageHeader", () => {
 		expect(exportButton.parentElement).toHaveClass("*:last:data-[bleed=auto]:-me-(--button-pe,var(--button-px))")
 	})
 
+	// The arithmetic is CSS, which jsdom does not run; this holds the contract
+	// between the two components.
+	it("takes a Page's gap off its own space below, and a caller's padding still wins", () => {
+		const { container } = renderWithProviders(
+			<Page gap={3}>
+				<PageHeader title="Invoices" />
+			</Page>,
+		)
+		const header = container.querySelector("[data-slot=page-header]") as HTMLElement
+		expect(header.className).toContain("var(--page-header-gap,0px)")
+		expect(header.parentElement?.className).toContain(
+			"*:data-[slot=page-header]:[--page-header-gap:var(--sable-stack-gap)]",
+		)
+		renderWithProviders(<PageHeader title="Own space" className="pb-0" data-testid="own" />)
+		expect(screen.getByTestId("own").className).not.toContain("--page-header-gap")
+		expect(screen.getByTestId("own")).toHaveClass("pb-0")
+	})
+
 	describe("size", () => {
 		it("defaults to md: the heading-2 title over a body-sm description", () => {
 			const { container } = renderWithProviders(<PageHeader title="Invoices" description="Every charge." />)
 			expect(screen.getByRole("heading", { level: 1 })).toHaveClass("text-heading-2")
 			expect(screen.getByText("Every charge.")).toHaveClass("text-body-sm")
 			expect(container.firstChild).toHaveAttribute("data-size", "md")
-			expect(container.firstChild).toHaveClass("gap-2", "pb-4")
+			expect(container.firstChild).toHaveClass("gap-2", "[--page-header-space:--spacing(4)]")
 		})
 
 		it("lg sets a display-tier title over a body-lg lede capped at the prose measure", () => {
@@ -73,7 +92,7 @@ describe("PageHeader", () => {
 			expect(lede).toHaveClass("text-body-lg", "max-w-(--measure-prose)", "text-muted-foreground")
 			expect(lede).not.toHaveClass("text-body-sm")
 			// More air for the larger type, still on the spacing scale.
-			expect(container.firstChild).toHaveClass("gap-3", "pb-6")
+			expect(container.firstChild).toHaveClass("gap-3", "[--page-header-space:--spacing(6)]")
 			expect(container.firstChild).not.toHaveClass("gap-2")
 		})
 

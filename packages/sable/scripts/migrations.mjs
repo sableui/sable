@@ -31,8 +31,9 @@
  * be sure of, such as a value that arrives through a variable or a wrapper.
  * The app's type check catches those.
  */
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
-import { join, relative } from "node:path"
+import { readFileSync, statSync, writeFileSync } from "node:fs"
+import { relative } from "node:path"
+import { appFiles } from "./app-files.mjs"
 import { COLOR_PREFIX, openingTags } from "./lint-rules.mjs"
 import { compareVersions } from "./update-check.mjs"
 
@@ -398,24 +399,9 @@ function applyEdits(text, edits) {
 
 /* ── The run. ──────────────────────────────────────────────────────────────── */
 
-const SKIP = new Set(["node_modules", "dist", "build", "out", "coverage"])
 const MAX_BYTES = 1024 * 1024 // a bundle, not source
 
-/** The app's own source: no dependencies, build output, dot folders, or nested packages. */
-export function appFiles(root) {
-	const out = []
-	const walk = (dir) => {
-		for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
-			if (entry.name.startsWith(".") || SKIP.has(entry.name)) continue
-			const full = join(dir, entry.name)
-			if (entry.isDirectory()) {
-				if (!existsSync(join(full, "package.json"))) walk(full)
-			} else if (entry.isFile() && /\.(?:[cm]?[jt]sx?|mdx|css|scss|html)$/.test(entry.name) && !/\.d\.ts$|\.min\./.test(entry.name) && statSync(full).size <= MAX_BYTES) out.push(full)
-		}
-	}
-	walk(root)
-	return out
-}
+const isSource = (name) => /\.(?:[cm]?[jt]sx?|mdx|css|scss|html)$/.test(name) && !/\.d\.ts$|\.min\./.test(name)
 
 const declares = (rule, name) => new RegExp(`(?<![\\w-])--(?:color-)?${escape(name)}\\s*:`).test(rule)
 
@@ -500,10 +486,14 @@ export function planMigrations(input, { from = null, migrations = MIGRATIONS, wr
 	return { files, changes, findings }
 }
 
-/** Read the app at `root`, plan, and write unless `dryRun`. Paths come back relative to `root`. */
-export function runMigrations(root, { from = null, dryRun = false, migrations = MIGRATIONS } = {}) {
+/**
+ * Read the app at `root`, plan, and write unless `dryRun`. Only the app's own
+ * source is read (app-files.mjs), or what is under `paths`. Paths come back
+ * relative to `root`.
+ */
+export function runMigrations(root, { from = null, dryRun = false, paths = [], migrations = MIGRATIONS } = {}) {
 	// Bytes that are not UTF-8 would not survive the round trip, so such a file is left alone.
-	const input = appFiles(root).map((path) => ({ path, text: readFileSync(path, "utf8") })).filter((f) => !f.text.includes("\uFFFD"))
+	const input = appFiles(root, isSource, paths).filter((path) => statSync(path).size <= MAX_BYTES).map((path) => ({ path, text: readFileSync(path, "utf8") })).filter((f) => !f.text.includes("\uFFFD"))
 	const plan = planMigrations(input, { from, migrations, written: !dryRun })
 	if (!dryRun) for (const f of plan.files) writeFileSync(f.path, f.text)
 	const local = (item) => ({ ...item, path: relative(root, item.path).split("\\").join("/") })

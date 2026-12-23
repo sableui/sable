@@ -139,7 +139,7 @@ The `@utility` and `@custom-variant` layer in `styles.css`: what each one is, wh
     - **Instead of** An animated fade or a hand-written `mask-image` gradient. Use `StreamingText` first; this is for a stream rendered without it.
     - `<span className="stream-tail">{latestChunk}</span>`
 
-### motion (34)
+### motion (35)
 
 - **`motion-swap-in`** — The current visual label resolving in with a small fade, slide and blur; expressive and token-scaled. *Use for:* TextSwap owns replacement and accessibility. Retrieve its component before using these visual classes.
     - **Instead of** Remounting an entire status region, replaying on every render, or announcing both visual labels.
@@ -223,6 +223,9 @@ The `@utility` and `@custom-variant` layer in `styles.css`: what each one is, wh
 - **`motion-dot-bounce`** — A looping vertical bounce for one dot of a typing or waiting indicator. Offset each dot with an animation delay. *Use for:* A three-dot typing indicator in a chat or assistant surface.
     - **Instead of** Tailwind's built-in bounce animation, which ignores --motion-scale.
     - `<span className="motion-dot-bounce size-1.5 rounded-full bg-muted-foreground" />`
+- **`motion-equalizer`** — One bar rising and falling from its base, for a mark that says sound is playing. `--equalizer-pace` sets each bar's loop, so neighbours stay out of step. *Use for:* The bars of a now-playing mark of your own. PlayingIndicator is the finished one.
+    - **Instead of** A bounce or pulse, which reads as loading.
+    - `<span className="motion-equalizer h-4 w-1 origin-bottom rounded-full bg-primary" />`
 - **`motion-ping`** — A looping ring that expands and fades from a point, scaled by --motion-scale. *Use for:* Drawing attention to a live point: a new-activity dot, a location marker, a beacon behind a status dot.
     - **Instead of** Tailwind's built-in ping animation, which ignores --motion-scale.
     - `<span className="motion-ping absolute inset-0 rounded-full bg-success" />`

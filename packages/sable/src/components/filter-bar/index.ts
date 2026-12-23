@@ -1,5 +1,7 @@
 export {
 	FilterBar,
+	type FilterBarControlProps,
+	type FilterBarCustomFilter,
 	type FilterBarFilter,
 	type FilterBarOption,
 	type FilterBarProps,

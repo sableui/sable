@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **Parts for media players.** A real music app built on Sable had nothing to build its player from. New: `PlayerBar` with `PlayerTransport`, `VolumeControl` and `useMediaKeys`, which sits in AppShell's `dock` and folds to one row by its own width; `MediaScrubber`, a seek bar with a buffered range, spoken time and five-second arrow steps; `TrackList`, `TrackRow` and `PlayingIndicator`, rows that play, save and open a menu by pointer or keyboard; and `Queue`, with now playing and next up, reorder, remove and clear. A `motion-equalizer` utility drives the indicator.
+- **`AppShellAside`: a panel that docks beside the page.** AppShell's new `aside` slot holds a queue, an inspector or a chat that docks from a chosen width and becomes a Sheet below it.
+- **`FilterBar` takes filters that are not lists.** Give a filter `render` and `summarise` for a date or price range; the bar supplies the trigger, sheet field, chip and Clear.
+- **`sable migrate` changes only your app's source.** It skips design, docs, output, archive, research and public folders and anything git-ignored, and lists every file. Name a path to limit it.
+- **Declare your window sizes once.** `sable inspect` reads `widths` and `heights` from `.sable/inspect.json`, for desktop apps, TVs and kiosks.
+- **`sable inspect` says which mode a finding is from**, honours `PUPPETEER_EXECUTABLE_PATH` with puppeteer-core, and names one install command when it finds no browser library.
+- **Fixed:** `FilterBar` no longer clips saved views beside its actions in a narrow space, and arrow keys scroll a view into sight.
+- **Fixed:** `PageHeader` no longer adds its own space to `Page`'s gap, so content below it sits about 14px higher; remove any offset you added to compensate. On a narrow row a single primary action fills the width.
+- **Fixed:** fields keep their text size in a narrow desktop window. The larger size that stops iOS zooming now applies to touch screens only.
+- **Fixed:** doctor no longer reports a design preview as the app's stylesheet, or a preset with reordered selectors as missing tokens. `text-overflow` ignores a checkbox's hidden input. An app component named `NewCard` is no longer taken for Sable's Card.
+- **Docs:** a stacked `DataTable`'s sticky headings need `overflow-clip`, not `overflow-hidden`, on any frame around them.
+
+- **Desktop apps and live data are reviewed as what they are.** A desktop app, kiosk or TV writes its window sizes in the brief and the finish steps use its smallest window where they said "phone". The critique now looks at live screens with the source gone: stale values that still look live, controls that move when data changes, and stopped, crashed and never-started states that look alike.
+
 - **`TopBar`, a desktop bar for apps that navigate across the top.** Three test apps built one by hand, and one put it in `AppHeader`, which is mobile only and vanished at `lg`. `TopBar` goes in AppShell's `header` slot with a brand, current-aware links, search and actions, on the page, rail, ink or brand surface. A Sidebar beside it sticks below it. `AppHeader`'s docs now say it is mobile only.
 - **`FilterBar`, the row above a list.** Every test app hand-built this row, and they all looked alike. It holds saved views with counts, search, filters that show their value ("Type: Hotel"), an announced result count and the list's actions. Filter triggers fit their content, and in a narrow space they move into one Filters button and a sheet.
 - **`Board`: a pipeline or kanban board that handles the moving.** Five test apps each hand-built one, and two shipped broken drops or lost focus. `Board`, `BoardColumn` and `BoardCard` own drag (press and hold on touch), keyboard moves, announcements, auto-scroll and focus; you own the data and draw the card. `BoardMoveItems` adds "Move to" to a card's menu, and `accepts` lets a column refuse a card and say why.

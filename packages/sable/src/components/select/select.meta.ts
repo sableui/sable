@@ -48,7 +48,7 @@ export const selectMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description:
-					"Leave the trigger's type alone on mobile. Below the sm breakpoint the md trigger renders text-body-lg (17px) so it matches the Input and Textarea beside it, which carry that tier because iOS Safari zooms the page when a focused field computes under 16px. A custom field in the same row should follow: a second paired tier under a max-sm: variant, never a hand-set font-size.",
+					"Leave the trigger's type alone on mobile. On a touch screen below the sm breakpoint the md trigger renders text-body-lg (17px) so it matches the Input and Textarea beside it, which carry that tier because iOS Safari zooms the page when a focused field computes under 16px. A custom field in the same row should follow: a second paired tier under max-sm:pointer-coarse:, never a hand-set font-size.",
 			},
 			{
 				guidance: "do",

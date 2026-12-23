@@ -27,6 +27,7 @@ const motion: Foundation = {
 				{ name: "motion-slide-{up,down,left,right}", value: "enter base / exit fast", use: "Directional surfaces: sheets, toasts." },
 				{ name: "motion-disclosure", value: "base · standard", use: "Height changes: accordion, collapsible." },
 				{ name: "motion-icon-swap", value: "enter · emphasized cross-fade", use: "Two icons of one control trading places: play/pause, outline/fill, copy/check." },
+				{ name: "motion-equalizer", value: "~900ms loop · standard", use: "The bars of a playing indicator. Continuous, so it stops when paused and under reduced motion. PlayingIndicator uses it; reach for that first." },
 				{ name: "motion-glide", value: "slow · emphasized · expressive", use: "ONE indicator travelling to the selected option: tabs, segmented thumb, active dot." },
 				{ name: "motion-shake", value: "~400ms decaying · expressive", use: "A refused answer: wrong code, invalid submit. Plays while data-shake is set (useShake). Never the only signal." },
 				{ name: "motion-tick", value: "fast fade + base wipe · expressive", use: "A check mark that draws itself in. Exits only fade." },

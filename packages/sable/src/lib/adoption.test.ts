@@ -65,6 +65,12 @@ export function SearchDialog() { return <div className="fixed inset-0"><input />
 		expect(r.swaps.map((s: { name: string }) => s.name)).toEqual(["SearchDialog"])
 	})
 
+	it("does not take a component for Sable's Card because its name ends in Card", () => {
+		const card = (name: string) => `export function ${name}() { return <button className="tile" onClick={() => {}}>New</button> }`
+		expect(report({ "src/a.tsx": card("NewCard"), "src/b.tsx": card("SettingsCard"), "src/c.tsx": card("IssueTag") }).swaps).toEqual([])
+		expect(report({ "src/a.tsx": card("Card") }).swaps.map((s: { sable: string[] }) => s.sable)).toEqual([["Card"]])
+	})
+
 	it("offers a top bar the desktop bars, never the mobile header", () => {
 		// AppHeader is hidden at lg, so it was the wrong answer for desktop chrome:
 		// a product's bar is TopBar, a tool's is WorkspaceBar.

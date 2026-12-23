@@ -192,9 +192,9 @@ export function SelectTrigger({
 	// The 16px iOS floor, shared with Input/Textarea (full rationale in
 	// components/input/input.tsx). This trigger is a <button>, so Safari does not
 	// zoom on IT — but it stands in a form row beside fields that now render
-	// `text-body-lg` (17px) below `sm`, and a select left at 15px reads as a
-	// different control. Below `sm` it takes the same paired tier up; at `sm` and
-	// above the designed tier is restored, so desktop is unchanged. `xs` is the
+	// `text-body-lg` (17px) on a phone, and a select left at 15px reads as a
+	// different control. There it takes the same paired tier up; with a mouse, at
+	// any width, it keeps the designed tier. `xs` is the
 	// 24px property-grid rung — 17px type would not fit its box, and it never
 	// sits in a page-register form row.
 	const density = useDensity()

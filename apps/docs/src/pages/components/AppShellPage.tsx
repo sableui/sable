@@ -66,6 +66,19 @@ export function AppShellPage() {
 			</Section>
 
 			<Section
+				title="A panel beside the page"
+				description="AppShellAside in the aside slot docks a queue, a conversation or an inspector at the end of the shell, clear of the dock. Below its breakpoint (xl by default) the same content is a Sheet."
+			>
+				<Grid cols={{ base: 1, sm: 2 }} gap={[5, 3]}>
+					<PreviewCard
+						href="/preview/media-app"
+						title="Docked queue"
+						caption="Open it full size, then narrow the window to see the sheet"
+					/>
+				</Grid>
+			</Section>
+
+			<Section
 				title="SkipLink without AppShell"
 				description="AppShell renders a skip link to #main-content. A layout of your own, such as a storefront with a top header, takes the same link from SkipLink."
 			>

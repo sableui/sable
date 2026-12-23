@@ -206,7 +206,11 @@ serious problem was found there, after all the automated checks had passed.
    and type on the rendered screen, at desktop and at 390px. Its fifteen checks
    each give a number or a yes or no. Do them in its order and fix each at its
    source (a spacing step, a tier, the preset), not with a nudge. The phone
-   layout gets the same pass; it is a design, not a consequence.
+   layout gets the same pass; it is a design, not a consequence. A desktop
+   app, kiosk or TV has no phone: write its window sizes in the brief
+   (smallest, default, largest), put them in `.sable/inspect.json` as `widths`
+   (`sable inspect` then uses them every time), and
+   read every "390px" and "phone" in the guides as its smallest window.
 4. **Judge.** `sable docs design-critique`, by a second agent given only the
    captures, the direction's seven lines, that guide and
    `sable docs craft-review`: not your reasoning or the code. It returns a

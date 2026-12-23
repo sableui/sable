@@ -187,6 +187,8 @@ function Ledger() {
 	return (
 		<DataTable
 			aria-label="Card charges"
+			// The docs bar is fixed at the top, so the group headings stick below it.
+			className="[--table-sticky-top:var(--nav-height,56px)]"
 			data={charges}
 			rowKey={(c) => c.id}
 			stack

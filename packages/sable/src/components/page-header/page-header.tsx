@@ -32,9 +32,28 @@ export interface PageHeaderProps
 // over the lede tier (body-lg carries text-wrap: pretty), with more air between
 // them and below the block to match the larger type.
 const SIZE = {
-	md: { root: "gap-2 pb-4", gap: "gap-2", title: "text-heading-2", description: "text-body-sm" },
-	lg: { root: "gap-3 pb-6", gap: "gap-3", title: "text-display-lg", description: "max-w-(--measure-prose) text-body-lg" },
+	md: { root: "gap-2 [--page-header-space:--spacing(4)]", gap: "gap-2", title: "text-heading-2", description: "text-body-sm" },
+	lg: { root: "gap-3 [--page-header-space:--spacing(6)]", gap: "gap-3", title: "text-display-lg", description: "max-w-(--measure-prose) text-body-lg" },
 } as const
+
+/**
+ * The space under the header, less the gap a Page already puts there. Page sets
+ * `--page-header-gap` on a header that is its direct child, so the two overlap
+ * (the larger wins) instead of adding up. Anywhere else the header brings its own.
+ */
+const SPACE_BELOW = "pb-[max(0px,calc(var(--page-header-space)-var(--page-header-gap,0px)))]"
+
+/**
+ * One filled button on its own fills the row under 26rem, the width where it no
+ * longer fits beside the title. The percentage is of the row, so this follows
+ * the header's own width: `(26rem - 100%) * 999` is past 100% when the row is
+ * narrower and negative when it is wider. Several actions keep their sizes, and
+ * so does an icon button (it is named by aria-label, not by its text).
+ */
+const LONE_PRIMARY = [
+	"has-[>[data-variant=primary]:only-child:not([aria-label])]:min-w-[clamp(0px,calc((26rem-100%)*999),100%)]",
+	"[&>[data-variant=primary]:only-child:not([aria-label])]:grow",
+].join(" ")
 
 /**
  * PageHeader — an in-flow page heading block: a title row (optional back control
@@ -46,7 +65,7 @@ const SIZE = {
  *
  * The title wraps rather than truncating — a page's name is the one string that
  * must never be cut — and the actions drop under the title and description when
- * the row runs out of room. Beside a back control or actions the title sits in a band one control
+ * the row runs out of room, where a single primary action fills it. Beside a back control or actions the title sits in a band one control
  * tall, so a one-line title centres on the buttons and a wrapped one starts level
  * with them. A title whose line is taller than the controls (`size="lg"`) is
  * lifted by half the difference instead, so its first line still centres on them.
@@ -63,7 +82,12 @@ export function PageHeader({
 	...props
 }: PageHeaderProps) {
 	return (
-		<div data-size={size} className={cn("flex flex-col", SIZE[size].root, className)} {...props}>
+		<div
+			data-slot="page-header"
+			data-size={size}
+			className={cn("flex flex-col", SIZE[size].root, SPACE_BELOW, className)}
+			{...props}
+		>
 			<HeadingRow
 				as={Title}
 				title={title}
@@ -72,6 +96,7 @@ export function PageHeader({
 				titleBasis="basis-[min(100%,20rem)]"
 				leading={back}
 				actions={actions}
+				actionsClassName={LONE_PRIMARY}
 				descriptionGap={SIZE[size].gap}
 				description={
 					description ? (

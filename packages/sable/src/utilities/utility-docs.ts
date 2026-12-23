@@ -942,6 +942,17 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 		keywords: ["typing indicator", "dots", "bounce", "waiting", "chat loading"],
 	},
 	{
+		name: "motion-equalizer",
+		kind: "utility",
+		family: "motion",
+		intent: "One bar rising and falling from its base, for a mark that says sound is playing. `--equalizer-pace` sets each bar's loop, so neighbours stay out of step.",
+		whenToUse: "The bars of a now-playing mark of your own. PlayingIndicator is the finished one.",
+		insteadOf: "A bounce or pulse, which reads as loading.",
+		example: `<span className="motion-equalizer h-4 w-1 origin-bottom rounded-full bg-primary" />`,
+		keywords: ["equalizer", "now playing", "audio", "music", "sound bars"],
+		pairsWith: ["motion-pulse"],
+	},
+	{
 		name: "motion-ping",
 		kind: "utility",
 		family: "motion",

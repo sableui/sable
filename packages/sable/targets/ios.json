@@ -651,6 +651,15 @@
       ],
       "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
     },
+    "MediaScrubber": {
+      "source": "MediaScrubber",
+      "strategy": "preserve",
+      "importFrom": "@sableui/react",
+      "components": [
+        "MediaScrubber"
+      ],
+      "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
+    },
     "MediaTile": {
       "source": "MediaTile",
       "strategy": "preserve",
@@ -861,6 +870,24 @@
       ],
       "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
     },
+    "PlayerBar": {
+      "source": "PlayerBar",
+      "strategy": "preserve",
+      "importFrom": "@sableui/react",
+      "components": [
+        "PlayerBar"
+      ],
+      "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
+    },
+    "PlayingIndicator": {
+      "source": "PlayingIndicator",
+      "strategy": "preserve",
+      "importFrom": "@sableui/react",
+      "components": [
+        "PlayingIndicator"
+      ],
+      "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
+    },
     "Popover": {
       "source": "Popover",
       "strategy": "preserve",
@@ -876,6 +903,15 @@
       "importFrom": "@sableui/react",
       "components": [
         "Progress"
+      ],
+      "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
+    },
+    "Queue": {
+      "source": "Queue",
+      "strategy": "preserve",
+      "importFrom": "@sableui/react",
+      "components": [
+        "Queue"
       ],
       "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
     },
@@ -1277,6 +1313,15 @@
       "importFrom": "@sableui/react",
       "components": [
         "TopBar"
+      ],
+      "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
+    },
+    "TrackList": {
+      "source": "TrackList",
+      "strategy": "preserve",
+      "importFrom": "@sableui/react",
+      "components": [
+        "TrackList"
       ],
       "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
     },

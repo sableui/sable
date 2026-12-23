@@ -25,7 +25,7 @@ export const textareaMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description:
-					"Keep a focusable field at 16px or larger on mobile. iOS Safari zooms the whole page when a focused textarea computes under 16px and never zooms back out. Textarea handles this itself — below the sm breakpoint it renders text-body-lg (17px) and returns to text-body-md at sm and up. Build a custom field the same way: a second paired tier under a max-sm: variant, never a hand-set font-size.",
+					"Keep a focusable field at 16px or larger on mobile. iOS Safari zooms the whole page when a focused textarea computes under 16px and never zooms back out. Textarea handles this itself — on a touch screen below the sm breakpoint it renders text-body-lg (17px), and text-body-md everywhere else, a narrow desktop window included. Build a custom field the same way: a second paired tier under max-sm:pointer-coarse:, never a hand-set font-size.",
 			},
 			{
 				guidance: "dont",

@@ -247,6 +247,11 @@ export * from "./components/board"
 export * from "./components/timeline"
 export * from "./components/media-image"
 export * from "./components/media-tile"
+export * from "./components/media-scrubber"
+export * from "./components/playing-indicator"
+export * from "./components/player-bar"
+export * from "./components/track-list"
+export * from "./components/queue"
 // The conversation layer — AI chat, support inboxes, team threads. Filed apart
 // in the taxonomy (by kind, per its own doctrine) but built as one set.
 export * from "./components/message-scroller"

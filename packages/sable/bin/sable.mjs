@@ -39,7 +39,7 @@
 import { spawnSync } from "node:child_process"
 import { appendFileSync, existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { createRequire } from "node:module"
-import { dirname, join, relative, resolve } from "node:path"
+import { dirname, isAbsolute, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { skeletonize } from "../scripts/skeleton.mjs"
 import { iconSuggestions } from "../scripts/lint-rules.mjs"
@@ -47,6 +47,7 @@ import { claudeStopHook, installAgentSkill, installClaudeStopHook } from "../scr
 import { adoptionReport, swapLines } from "../scripts/adoption.mjs"
 import { patchChecks } from "../scripts/patches.mjs"
 import { gapChecks, readGaps } from "../scripts/gaps.mjs"
+import { appStylesheets, SKIP_DIRS } from "../scripts/app-files.mjs"
 import { presetDriftChecks } from "../scripts/preset-drift.mjs"
 import { breakingNotes, changelogBreaking, updateCheck, updateSummary } from "../scripts/update-check.mjs"
 import { sourcesCheck } from "../scripts/sources.mjs"
@@ -310,11 +311,11 @@ const COMMANDS = [
 	},
 	{
 		name: "migrate",
-		summary: "Fix app code that a Sable release broke: rewrites renamed components, props, values, tokens, themes and imports, and lists each use that needs a decision at file:line. upgrade runs it; run it yourself when the package was updated another way.",
-		arg: null,
+		summary: "Fix app code that a Sable release broke: rewrites renamed components, props, values, tokens, themes and imports, and lists each use that needs a decision at file:line. It reads the app's own source: not design/, docs/, output/, archive/, research/ or public/ beside it, and nothing git-ignored; name a path to limit it, or to include one of those. upgrade runs it; run it yourself when the package was updated another way.",
+		arg: { name: "path...", required: false },
 		flags: [
 			{ name: "--from", value: "version", describe: "The Sable version the app was on. Limits the run to later releases, and also lists uses of changed defaults and callbacks, which look the same before and after." },
-			{ name: "--dry-run", value: null, describe: "Show every change without writing anything." },
+			{ name: "--dry-run", value: null, describe: "List every file and place that would change, without writing anything." },
 		],
 		returns: ["migrate"],
 	},
@@ -354,7 +355,7 @@ const COMMANDS = [
 		arg: { name: "url", required: false },
 		flags: [
 			{ name: "--list", value: null, describe: "List the checks and the foundation each comes from." },
-			{ name: "--widths", value: "px,px", describe: "Viewport widths to measure at. Default 1280,390." },
+			{ name: "--widths", value: "px,px", describe: "Viewport widths to measure at. Default: the widths in .sable/inspect.json, else 1280,390." },
 			{ name: "--mode", value: "light|dark|both", describe: "Colour mode to measure in; both when the product ships light and dark. Default: as served." },
 			{ name: "--captures", value: "dir", describe: "Also save the capture set a visual review needs: each width and mode full page, the first width in greyscale and after three presses of Tab. Lists them with what to judge in each." },
 			{ name: "--grayscale", value: "file.png", describe: "Also save a greyscale capture of the page, to check hierarchy without hue." },
@@ -362,6 +363,10 @@ const COMMANDS = [
 			{ name: "--report", value: "file.json", describe: "Format the JSON a --probe evaluation returned." },
 			{ name: "--accept", value: "check", describe: "Record that a finding follows the user's direction, so it is not raised again. Needs --reason." },
 			{ name: "--reason", value: "text", describe: "With --accept: whose direction it follows, in a sentence." },
+		],
+		notes: [
+			'Sizes: a desktop app, TV or kiosk declares its own once in .sable/inspect.json, e.g. { "widths": [1440, 1024], "heights": [900, 700] }. heights is optional and pairs with widths by position. --widths overrides both.',
+			"Browser: Puppeteer or Playwright (or their -core packages) from the app, else from beside Sable. PUPPETEER_EXECUTABLE_PATH is the full path of the Chrome or Edge to drive; puppeteer-core still has to be installed to drive it.",
 		],
 		returns: ["inspect", "inspect.checks", "inspect.probe", "inspect.accepted"],
 	},
@@ -1802,10 +1807,12 @@ function doctorReport() {
 	}
 
 
-	/* CSS wiring — read every stylesheet in the project, not just a guessed path. */
-	const css = collectSources(/\.(css|scss)$/)
+	/* CSS wiring — read every stylesheet of the app, not just a guessed path, the
+	 * one its entry loads first. A preview in design/ or public/ is not the app's. */
+	const allCss = collectSources(/\.(css|scss)$/)
+	const css = appStylesheets(CWD, allCss)
 	const withoutComments = text => text.replace(/\/\*[\s\S]*?\*\//g, "")
-	const cssByPath = new Map(css.map(file => [file.path, file]))
+	const cssByPath = new Map(allCss.map(file => [file.path, file]))
 	const expandCss = (file, seen = new Set()) => {
 		if (seen.has(file.path)) return ""
 		const next = new Set(seen).add(file.path)
@@ -2085,7 +2092,11 @@ async function cmdInit() {
 	// An app that is wired but built mostly without Sable needs the audit path
 	// next, not a new build: `build` would start the product over.
 	const lowAdoption = after.checks.some((c) => c.name === "adoption" && c.status === "warn")
-	const data = { framework: { id: framework.id, label: framework.label }, packageManager, dryRun, fixes, agent, stopHook: hook, providers, doctor: after, next: lowAdoption ? EXISTING_APP_NEXT : (agent.next ?? null) }
+	/* sable inspect drives a browser library the app has to have. Installing one is
+	 * a choice about the app's dependencies, so init names the command. */
+	const { browserCommand, resolveLibrary } = await import("../scripts/design-inspect.mjs")
+	const inspect = resolveLibrary(CWD) ? { ready: true } : { ready: false, fix: browserCommand(CWD) }
+	const data = { framework: { id: framework.id, label: framework.label }, packageManager, dryRun, fixes, agent, inspect, stopHook: hook, providers, doctor: after, next: lowAdoption ? EXISTING_APP_NEXT : (agent.next ?? null) }
 
 	if (JSON_OUT) process.stdout.write(`${JSON.stringify({ type: "init", data }, null, DENSE ? 0 : 1)}\n`)
 	else {
@@ -2118,6 +2129,7 @@ async function cmdInit() {
 				fixes.length ? `${dryRun ? "Would fix:" : "Fixes:"}\n${fixLines(fixes)}` : "Nothing to fix.\n",
 				agentText,
 				...(hookText ? [hookText] : []),
+				...(inspect.ready ? [] : [`Measuring a page: sable inspect <url> needs a browser library. Run: ${inspect.fix}`]),
 				"",
 				providerText,
 				"",
@@ -2148,7 +2160,7 @@ function migrateLines({ from, dryRun, files, changes, findings }) {
 	const at = (x) => `  ${x.version.padEnd(8)}${x.path}:${x.line}  `
 	return [
 		changes.length
-			? `sable migrate — ${dryRun ? "would change" : "changed"} ${changes.length} place(s) in ${files.length} file(s):\n${changes.map((c) => `${at(c)}${show(c.before)} → ${show(c.after)}`).join("\n")}`
+			? `sable migrate — ${dryRun ? "would change" : "changed"} ${changes.length} place(s) in ${files.length} file(s):\n${files.map((f) => `  ${f}`).join("\n")}\n\n${changes.map((c) => `${at(c)}${show(c.before)} → ${show(c.after)}`).join("\n")}`
 			: "sable migrate — nothing to rewrite.",
 		...(findings.length ? [`\n${findings.length} for you to decide:\n${findings.map((f) => `${at(f)}${f.what} ${f.instead}`).join("\n")}`] : []),
 		...(dryRun && changes.length ? ["\nDry run: nothing written."] : []),
@@ -2162,7 +2174,12 @@ function cmdMigrate() {
 	const from = flags.has("from") ? String(flags.get("from")).replace(/^v/, "") : null
 	if (from !== null && !/^\d+\.\d+\.\d+/.test(from)) fail("ERR_USAGE", "sable migrate --from takes the version the app was on, e.g. --from 0.24.0.", ["sable migrate --from 0.24.0 --dry-run"])
 	if (!existsSync(join(CWD, "package.json"))) fail("ERR_USAGE", `No package.json in ${CWD}.`, ["Run sable migrate from your app's root."])
-	const result = runMigrations(CWD, { from, dryRun: flags.has("dry-run") })
+	const outside = rest.find((path) => {
+		const rel = relative(CWD, resolve(CWD, path))
+		return rel.startsWith("..") || isAbsolute(rel) || !existsSync(resolve(CWD, path))
+	})
+	if (outside) fail("ERR_USAGE", `Not a path in this project: ${outside}`, ["sable migrate src --dry-run"])
+	const result = runMigrations(CWD, { from, dryRun: flags.has("dry-run"), paths: rest })
 	ok("migrate", result, () => migrateLines(result))
 }
 
@@ -2254,10 +2271,6 @@ function doctorLines(checks, indent = "  ") {
 		.join("")
 }
 
-// `.sable` holds Sable's own records (presets, review captures, backups an
-// agent parked there), never app source: a copy of a stylesheet kept in it
-// failed the wiring check for the real one.
-const SKIP_DIRS = new Set(["node_modules", ".next", ".nuxt", "dist", "build", "out", "coverage", ".git", ".turbo", ".sable"])
 function collectSources(match, limit = 4000) {
 	const out = []
 	const walk = (dir) => {
@@ -2697,6 +2710,7 @@ if (!command || flags.has("help") || command === "help") {
 			[
 				`sable ${c.name}${c.arg ? ` <${c.arg.name}>` : ""} — ${c.summary}`,
 				...(c.flags.length ? ["", "Flags:", ...c.flags.map((f) => `  ${(f.name + (f.value ? ` <${f.value}>` : "")).padEnd(24)}${f.describe}`)] : []),
+				...(c.notes ? ["", ...c.notes] : []),
 				"",
 				`Returns: ${c.returns.join(", ")}`,
 				"",

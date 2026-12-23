@@ -163,6 +163,22 @@ reviewer who has not seen the earlier round. Repeat until the verdict is
 "holds up" or the chosen number of rounds runs out. Report what was judged,
 by whom, each round's verdict, what changed and what was left.
 
+### Live data and failure get their own look
+
+On a screen that shows live readings (a console, a dashboard, a player, a
+balance), a reviewer also sees the state where the source has gone away.
+In a review of a real operator console the normal state held up and every
+serious finding was here.
+
+- **Does stale data look live?** When the connection drops, old values lose
+  their colour or carry the time of the last reading. A green figure that is
+  ten minutes old is a false statement.
+- **Do controls move when the data changes?** A button that appears and
+  pushes a panel down by 20px moves the thing the person was about to click.
+  Compare two states at the same scroll position.
+- **Do stopped, crashed and never-started look different?**
+- **Can an action still be pressed when it cannot work?**
+
 ### How many rounds
 
 The rounds happen before the user sees a first version; they are part of
@@ -195,10 +211,19 @@ What changes with depth:
 - **Quick** stops after one round of fixes and says plainly that it is a
   draft: which findings were fixed, which were left.
 - **Standard** stops at the first "holds up".
+- **After every round of fixes, recheck what leads.** In one polish the
+  only late blocker was caused by an earlier fix that shrank the screen's
+  lead. Before the next reviewer sees it, look at each changed screen's
+  first glance yourself.
 - **Thorough** does not stop at the first "holds up". It needs two fresh
-  reviewers in a row to say so, the second judging it beside the named
-  references, and it ends with a round on the final state, so nothing the
-  user receives is unreviewed. After round three, each round also takes the
+  reviewers in a row to say so about the same state, the second judging it
+  beside the named references. Fixes made after a pass reset the count:
+  the state the user receives is one a reviewer has seen, so the last round
+  is a review and not a fix. A reviewer always finds more to polish, so
+  sort every finding as **blocking** (a person would notice, or it breaks
+  the direction) or **optional**, fix the blocking ones, and stop when two
+  reviewers in a row return only optional findings. List the optional ones
+  in the delivery and leave them. After round three, each round also takes the
   phone and the widths between as its main subject in turn, then dark mode,
   then states, so later rounds look where earlier ones did not.
 - At any depth, stop early and ask when two rounds in a row return the same

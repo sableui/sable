@@ -17,12 +17,16 @@ import { useDensity, useTypeTier } from "../../lib/density"
  * is font-size, not box height.)
  *
  * The fix stays inside the tier system, because rule #2 forbids hand-setting a
- * font-size next to a paired utility: below `sm` the field renders the next
- * paired tier UP — `text-body-lg`, 1.0625rem = 17px, which is also iOS's own
- * field size — and the designed tier takes over from `sm`. Written as
- * `max-sm:` rather than `sm:` on purpose: only the mobile arm is a variant, so
- * a consumer's own unprefixed `text-*` on `className` still wins at every width
- * it used to.
+ * font-size next to a paired utility: on a touch screen below `sm` the field
+ * renders the next paired tier UP — `text-body-lg`, 1.0625rem = 17px, which is
+ * also iOS's own field size — and the designed tier everywhere else. Written as
+ * a `max-sm:` variant rather than `sm:` on purpose: only the mobile arm is a
+ * variant, so a consumer's own unprefixed `text-*` on `className` still wins at
+ * every width it used to.
+ *
+ * `pointer-coarse:` is the other half. Every iPhone reports a coarse primary
+ * pointer, and no browser on a mouse zooms, so width alone made the text jump
+ * from 15px to 17px as someone narrowed a desktop window.
  *
  * Do NOT collapse this to one tier and do NOT swap it for a raw `text-base`.
  *

@@ -9,30 +9,50 @@
  * every check green.
  *
  * So doctor compiles each preset again with the installed Sable and compares
- * the result with any stylesheet that declares that preset's theme selector.
+ * the result, token by token, with any stylesheet that declares that preset's
+ * theme selector.
  * A difference is a warning: the stylesheet may have been edited on purpose.
  */
 import { spawnSync } from "node:child_process"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join, relative } from "node:path"
+import { cssRules } from "./app-css.mjs"
 
 export const PRESETS_DIR = join(".sable", "presets")
 
 const posix = (p) => p.split("\\").join("/")
 const squash = (s) => s.replace(/\s+/g, " ").trim()
 
-/** `selector|--token` → value, for the rules a compiled preset writes for `id`. */
-export function presetDeclarations(css, id) {
-	const theme = `[data-sable-theme="${id}"]`
-	const out = new Map()
-	const plain = String(css).replace(/\/\*[\s\S]*?\*\//g, "")
-	for (const rule of plain.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-		const selector = squash(rule[1])
-		if (!selector.includes(theme)) continue
-		for (const d of rule[2].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) out.set(`${selector}|${d[1]}`, squash(d[2]))
+/**
+ * The tokens a stylesheet sets for theme `id`, by mode: { base, light, dark },
+ * each token name → value, and the selectors that set them. Read by name, so
+ * neither the order nor how a selector is written counts as a difference: a
+ * preset compiled before a selector was added once read as "167 missing".
+ * Only a rule on the theme itself counts; one that styles something under it
+ * (`[data-sable-theme="x"] .player`) is the app's own.
+ */
+export function presetTokens(css, id) {
+	const theme = new RegExp(`\\[data-sable-theme\\s*=\\s*(["']?)${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\1\\s*\\]`, "g")
+	const out = { base: new Map(), light: new Map(), dark: new Map(), selectors: new Set() }
+	for (const rule of cssRules(String(css))) {
+		if (rule.context.some((outer) => !outer.startsWith("@layer"))) continue
+		const modes = new Set()
+		for (const part of rule.selector.split(/,(?![^()]*\))/).map(squash)) {
+			if (part.search(theme) === -1) continue
+			const plain = part.replace(theme, "").replace(/:not\([^)]*\)/g, "")
+			if (plain.replace(/\.(?:dark|light)(?![\w-])|:root|\bhtml\b|\s/g, "")) continue
+			modes.add(/\.dark(?![\w-])/.test(plain) ? "dark" : /\.light(?![\w-])/.test(plain) ? "light" : "base")
+			out.selectors.add(part.replace(theme, `[data-sable-theme="${id}"]`))
+		}
+		for (const d of rule.body.matchAll(/(--[\w-]+)\s*:\s*([^;]+)/g)) for (const mode of modes) out[mode].set(d[1], squash(d[2]))
 	}
 	return out
 }
+
+/** What the theme sets with no mode class, in light and in dark: a token a mode does not set keeps its base value. */
+const effective = (tokens) => [tokens.base, new Map([...tokens.base, ...tokens.light]), new Map([...tokens.base, ...tokens.dark])]
+/** The names in any mode that pass `test`, once each. */
+const namesWhere = (modes, test) => [...new Set(modes.flatMap((mode, i) => [...mode.keys()].filter((name) => test(name, i))))]
 
 /** Compile one preset with the installed Sable. Returns its CSS, or null when it does not validate. */
 export function compilePreset(pkgRoot, file) {
@@ -45,7 +65,6 @@ export function compilePreset(pkgRoot, file) {
 	}
 }
 
-const names = (keys) => [...new Set(keys.map((k) => k.split("|")[1]))]
 const some = (list) => `${list.slice(0, 4).join(", ")}${list.length > 4 ? ", …" : ""}`
 
 /**
@@ -70,21 +89,31 @@ export function presetDriftChecks(pkgRoot, root, sheets, compile = compilePreset
 		const css = compile(pkgRoot, file)
 		// An invalid preset is `sable preset --check`'s to report, with the reason.
 		if (css == null) continue
-		const want = presetDeclarations(css, id)
-		const wantNames = new Set(names([...want.keys()]))
+		const wanted = presetTokens(css, id)
+		const want = effective(wanted)
+		const total = namesWhere(want, () => true).length
 		const preset = posix(relative(root, file))
 		for (const sheet of compiled) {
-			const have = presetDeclarations(sheet.text, id)
+			const found = presetTokens(sheet.text, id)
+			const have = effective(found)
 			// A compiled copy carries the preset's tokens. A stylesheet that only
 			// styles something under the theme selector, or sets a few tokens
 			// there, is the app's own and is not compared.
-			if (names([...have.keys()]).length < wantNames.size / 4) continue
-			// Only the rules a preset writes are compared; an app's own rules under the theme selector are its own.
-			const selectors = new Set([...want.keys()].map((k) => k.split("|")[0]))
-			const stale = names([...have.keys()].filter((k) => selectors.has(k.split("|")[0]) && !want.has(k)))
-			const missing = names([...want.keys()].filter((k) => !have.has(k)))
-			const changed = names([...want.keys()].filter((k) => have.has(k) && have.get(k) !== want.get(k)))
+			if (namesWhere(have, () => true).length < total / 4) continue
+			const stale = namesWhere(have, (name, mode) => !want[mode].has(name))
+			const missing = namesWhere(want, (name, mode) => !have[mode].has(name))
+			const changed = namesWhere(want, (name, mode) => have[mode].has(name) && have[mode].get(name) !== want[mode].get(name))
+			const unwritten = [...wanted.selectors].filter((selector) => !found.selectors.has(selector))
 			const where = posix(relative(root, sheet.path))
+			if (!stale.length && !missing.length && !changed.length && unwritten.length) {
+				checks.push({
+					status: "info",
+					name: `preset:${id}`,
+					detail: `${where} sets the same tokens and values as ${preset}, without ${unwritten.length === 1 ? "a selector" : `${unwritten.length} selectors`} the preset now writes (${some(unwritten)}), which cover a colour mode set on a nested element.`,
+					fix: `sable preset --css ${preset} > ${where}`,
+				})
+				continue
+			}
 			if (!stale.length && !missing.length && !changed.length) {
 				checks.push({ status: "pass", name: `preset:${id}`, detail: `${where} matches ${preset}.` })
 				continue

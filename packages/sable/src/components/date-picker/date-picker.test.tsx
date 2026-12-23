@@ -125,7 +125,7 @@ describe("DatePicker", () => {
 		expect(trigger.className).toContain("bg-panel-field")
 		expect(trigger.className).toContain("border-transparent")
 		expect(trigger.className).not.toContain("border-field-border")
-		expect(trigger.className).not.toContain("max-sm:text-body-lg")
+		expect(trigger.className).not.toContain("max-sm:")
 	})
 
 	it("writes the date with formatOptions when given", () => {
@@ -306,7 +306,7 @@ describe("DatePicker trigger", () => {
 		const trigger = screen.getByRole("button", { name: "From" })
 		expect(trigger.className).toContain("h-(--control-sm)")
 		expect(trigger.className).toContain("border-field-border")
-		expect(trigger.className).not.toContain("max-sm:text-body-lg")
+		expect(trigger.className).not.toContain("max-sm:")
 	})
 })
 

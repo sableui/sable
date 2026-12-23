@@ -989,6 +989,7 @@
         "motion-caret",
         "motion-pulse",
         "motion-dot-bounce",
+        "motion-equalizer",
         "motion-ping",
         "animate-fade-in",
         "animate-fade-up",
@@ -4186,6 +4187,11 @@
             "name": "Dock",
             "required": false,
             "description": "Persistent bottom chrome that outlives routes — a now-playing bar, a call bar. Sticky above the bottom nav; the desktop Sidebar shortens to clear it."
+          },
+          {
+            "name": "Aside",
+            "required": false,
+            "description": "A panel beside the page that stays open while a person works: a play queue, a conversation. AppShellAside, docked where there is room and a Sheet where there is not."
           }
         ]
       },
@@ -4196,7 +4202,10 @@
           "Sidebar",
           "SideNav",
           "BottomNav",
-          "Banner"
+          "Banner",
+          "PlayerBar",
+          "Queue",
+          "Sheet"
         ],
         "patterns": [
           "DashboardPage",
@@ -4231,6 +4240,11 @@
           "description": "Persistent chrome kept on screen across routes (a now-playing bar, an active-call bar, an upload tray). Full width, sticky to the bottom edge and above bottomNav on mobile; its height is published as --dock-height and the app Sidebar subtracts it. In flow, so main needs no reserved space. The contents paint their own surface and top border, and name themselves (e.g. <section aria-label=\"Player\">). Mount AppShell in a layout that survives navigation, or the playback restarts."
         },
         {
+          "name": "aside",
+          "type": "ReactNode",
+          "description": "A panel beside the page: an AppShellAside. It docks at the end of the body row from its breakpoint, clears the dock and the top bar, and is a Sheet below it. In an inset shell it is a second raised panel."
+        },
+        {
           "name": "overlays",
           "type": "ReactNode",
           "description": "Floating overlays — a message launcher, FAB, or modal mount points."
@@ -4256,6 +4270,11 @@
       ],
       "subcomponents": [
         {
+          "name": "AppShellAside",
+          "type": "{ open: boolean; onOpenChange: (open: boolean) => void; title: ReactNode; dockFrom?: \"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\"; closeLabel?: string; children?: ReactNode } + <aside> props",
+          "description": "The panel for the `aside` slot, with its heading and close button. Docked from `dockFrom` (xl by default) it narrows the page and leaves focus where it was; below, the same content is a Sheet. Narrowing the window past the breakpoint closes it, since a docked panel must not become a modal nobody opened; start it closed on a small screen for the same reason. Each form mounts its own children, so keep state worth keeping above it. --app-shell-aside-width sets the docked width (20rem). Put aria-expanded on the button that toggles it."
+        },
+        {
           "name": "SkipLink",
           "type": "ComponentProps<\"a\">",
           "description": "AppShell's skip link on its own, for a layout that is not an AppShell (a storefront with a top header). Put it first in the body and give the page's <main> the matching id: `<SkipLink />` then `<main id=\"main-content\" tabIndex={-1}>`. `href` defaults to #main-content, the label to \"Skip to content\"."
@@ -4278,6 +4297,11 @@
         "With frame=\"inset\", <main> is the desktop scroll container and takes tabIndex -1: the skip link moves focus into it, so PageDown and the arrow keys scroll the content, without adding a tab stop."
       ],
       "examples": [
+        {
+          "label": "A panel docked beside the page",
+          "code": "function Shell({ children }) {\n\tconst [open, setOpen] = useState(false)\n\treturn (\n\t\t<AppShell\n\t\t\theader={\n\t\t\t\t<TopBar\n\t\t\t\t\tbrand={<TopBarBrand label=\"Tidewater\" render={<a href=\"/\" />} />}\n\t\t\t\t\tactions={<Button variant=\"ghost\" aria-expanded={open} onClick={() => setOpen(!open)}>Notes</Button>}\n\t\t\t\t/>\n\t\t\t}\n\t\t\taside={\n\t\t\t\t<AppShellAside open={open} onOpenChange={setOpen} title=\"Notes\">\n\t\t\t\t\t<Textarea aria-label=\"Notes\" className=\"flex-1\" />\n\t\t\t\t</AppShellAside>\n\t\t\t}\n\t\t>\n\t\t\t{children}\n\t\t</AppShell>\n\t)\n}",
+          "imports": "import { AppShell, AppShellAside, Button, Textarea, TopBar, TopBarBrand } from \"@sableui/react\""
+        },
         {
           "label": "Full frame",
           "code": "<AppShell\n  banners={<Banner tone=\"warning\">Sync is delayed — changes may be slow to appear.</Banner>}\n  header={<AppHeader title=\"Studio\" />}\n  sidebar={\n    <Sidebar>\n      <SidebarNav>\n        <SidebarItem icon={<Icon name=\"home\" />} label=\"Home\" active render={<Link to=\"/\" />} />\n        <SidebarItem icon={<Icon name=\"bell\" />} label=\"Notifications\" render={<Link to=\"/notifications\" />} />\n        <SidebarItem icon={<Icon name=\"gear\" />} label=\"Settings\" render={<Link to=\"/settings\" />} />\n      </SidebarNav>\n    </Sidebar>\n  }\n  bottomNav={\n    <BottomNav>\n      <BottomNavItem icon={<Icon name=\"home\" />} label=\"Home\" active render={<Link to=\"/\" />} />\n      <BottomNavItem icon={<Icon name=\"bell\" />} label=\"Alerts\" render={<Link to=\"/notifications\" />} />\n    </BottomNav>\n  }\n>\n  <Region max=\"feed\">\n    <PageHeader title=\"Home\" description=\"Latest posts from people you follow.\" />\n  </Region>\n</AppShell>",
@@ -10730,6 +10754,10 @@
           },
           {
             "guidance": "dont",
+            "description": "Wrap a stacked, grouped table in overflow-hidden to round its corners. Hidden makes the wrapper a scroll container, so the sticky group headings stay inside it and scroll away with the rows. Use overflow-clip, which cuts the corners the same way; a flush Card already does."
+          },
+          {
+            "guidance": "dont",
             "description": "Make every row clickable and also fill it with competing buttons. Choose a clear row interaction model."
           },
           {
@@ -10916,7 +10944,7 @@
           "name": "stack",
           "type": "boolean | \"md\" | \"lg\" | \"2xl\"",
           "default": "false",
-          "description": "The phone layout: when the table itself is narrower than 28rem (md, the same as true), 32rem (lg) or 42rem (2xl), each row becomes a list item placed by the columns' stackAs. Group headers stick (set --table-sticky-top to clear a fixed bar), and a Sort control and the select-all box replace the header row. Selection, row click and row menus are unchanged."
+          "description": "The phone layout: when the table itself is narrower than 28rem (md, the same as true), 32rem (lg) or 42rem (2xl), each row becomes a list item placed by the columns' stackAs. Group headers stick (set --table-sticky-top to clear a fixed bar; an ancestor with overflow: hidden stops them, so clip a rounded frame with overflow-clip), and a Sort control and the select-all box replace the header row. Selection, row click and row menus are unchanged."
         },
         {
           "name": "sortLabels",
@@ -13089,7 +13117,11 @@
           },
           {
             "guidance": "do",
-            "description": "Keep actions to one or two size=\"sm\" buttons, with one filled. They stay beside the views on a phone, so put the rest in an OverflowMenu."
+            "description": "Keep actions to one or two size=\"sm\" buttons, with one filled. On a phone they share the views' line when both fit and drop under it when they do not, so put the rest in an OverflowMenu."
+          },
+          {
+            "guidance": "do",
+            "description": "Give a filter that is not a list of options its own control: render draws it (a DatePicker range, two NumberFields) and summarise says the value in a few words. Values stay a list of strings, so a range is its two ends and it survives a URL. Use options whenever the answers can be listed; they are quicker to pick from."
           },
           {
             "guidance": "dont",
@@ -13132,7 +13164,7 @@
           {
             "name": "Filters",
             "required": false,
-            "description": "One Select per filter, as wide as what it says. A Filters button and a sheet when narrow."
+            "description": "One Select per filter, as wide as what it says, or a popover holding the filter's own control. A Filters button and a sheet when narrow."
           },
           {
             "name": "Results",
@@ -13198,8 +13230,8 @@
         },
         {
           "name": "filters",
-          "type": "readonly { id: string; label: string; options: { value: string; label: string }[]; multiple?: boolean; anyLabel?: string }[]",
-          "description": "The filters, in reading order. multiple lets several options be chosen at once; anyLabel names the option that unsets a single-choice filter (\"Any\")."
+          "type": "readonly ({ id: string; label: string; options: { value: string; label: string }[]; multiple?: boolean; anyLabel?: string } | { id: string; label: string; render: (props: { value: readonly string[]; onValueChange: (value: string[]) => void }) => ReactNode; summarise: (value: readonly string[]) => string })[]",
+          "description": "The filters, in reading order. multiple lets several options be chosen at once; anyLabel names the option that unsets a single-choice filter (\"Any\"). For anything else, render supplies the control, shown in a popover under the trigger and in the filter sheet when narrow, and summarise says the set value for the trigger and the chip; report an empty list to unset it."
         },
         {
           "name": "values",
@@ -13302,7 +13334,8 @@
       "a11y": [
         "The bar is a named group. Views are a group of toggle buttons with aria-pressed: one tab stop, and the arrow keys move between them.",
         "results is a polite live region that is in the page from the first render, so a change to it is announced and its first value is not. The filter sheet repeats it, because the bar behind an open sheet is hidden from assistive tech.",
-        "Each filter trigger is a combobox named by the filter's label, with the chosen option as its value. A set filter differs in words as well as colour: \"Type: Hotel\" against \"Type\".",
+        "Each filter with options is a combobox named by the filter's label, with the chosen option as its value. A set filter differs in words as well as colour: \"Type: Hotel\" against \"Type\".",
+        "A filter with its own control is a button that opens a popover named after the filter; in the sheet the control sits in a group of that name. Label the fields inside it when there is more than one.",
         "Clear and the chips disappear when pressed, so focus moves to the first filter, or to the Filters button when the bar is narrow."
       ],
       "examples": [
@@ -13315,6 +13348,11 @@
           "label": "Search and filters, one line",
           "code": "<FilterBar\n\taria-label=\"Suppliers\"\n\tquery={query}\n\tonQueryChange={setQuery}\n\tsearchPlaceholder=\"Search suppliers\"\n\tfilters={[\n\t\t{ id: \"region\", label: \"Region\", options: [{ value: \"eu\", label: \"Europe\" }, { value: \"us\", label: \"United States\" }] },\n\t]}\n\tvalues={values}\n\tonValuesChange={setValues}\n\tresults=\"48 suppliers\"\n/>",
           "imports": "import { FilterBar } from \"@sableui/react\""
+        },
+        {
+          "label": "A date range filter",
+          "code": "/* Values are strings, so they survive a URL. A range is two ISO days. */\nconst toDay = (date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n) => String(n).padStart(2, \"0\")).join(\"-\")\nconst fromDay = (day) => new Date(day + \"T00:00\")\nconst inWords = (day) => fromDay(day).toLocaleDateString(\"en-US\", { month: \"short\", day: \"numeric\" })\n\nconst filters = [\n\t{ id: \"status\", label: \"Status\", options: [{ value: \"confirmed\", label: \"Confirmed\" }, { value: \"pending\", label: \"Pending\" }] },\n\t{\n\t\tid: \"arriving\",\n\t\tlabel: \"Arriving\",\n\t\tsummarise: ([from, to]) => (from === to ? inWords(from) : inWords(from) + \" to \" + inWords(to)),\n\t\trender: ({ value, onValueChange }) => (\n\t\t\t<DatePicker\n\t\t\t\tmode=\"range\"\n\t\t\t\tclassName=\"w-full\"\n\t\t\t\tvalue={value.length ? { from: fromDay(value[0]), to: fromDay(value[1]) } : undefined}\n\t\t\t\tonValueChange={(range) => onValueChange(range?.from && range.to ? [toDay(range.from), toDay(range.to)] : [])}\n\t\t\t/>\n\t\t),\n\t},\n]\n\n<FilterBar\n\taria-label=\"Bookings\"\n\tfilters={filters}\n\tvalues={values}\n\tonValuesChange={setValues}\n\tresults=\"12 bookings\"\n/>",
+          "imports": "import { DatePicker, FilterBar } from \"@sableui/react\""
         },
         {
           "label": "Views only",
@@ -14310,7 +14348,7 @@
           },
           {
             "guidance": "do",
-            "description": "Keep a focusable field at 16px or larger on mobile. iOS Safari zooms the whole page when a focused input computes under 16px and never zooms back out. Input handles this itself — below the sm breakpoint it renders text-body-lg (17px) and returns to text-body-md at sm and up. Build a custom field the same way: a second paired tier under a max-sm: variant, never a hand-set font-size."
+            "description": "Keep a focusable field at 16px or larger on mobile. iOS Safari zooms the whole page when a focused input computes under 16px and never zooms back out. Input handles this itself — on a touch screen below the sm breakpoint it renders text-body-lg (17px), and text-body-md everywhere else, a narrow desktop window included. Build a custom field the same way: a second paired tier under max-sm:pointer-coarse:, never a hand-set font-size."
           },
           {
             "guidance": "do",
@@ -15761,6 +15799,213 @@
           "label": "Crop focus per image",
           "code": "<AspectBox ratio={1} className=\"rounded-md\">\n\t<MediaImage src={project.thumbnail} seed={project.title} position={project.focus ?? \"center\"} />\n</AspectBox>",
           "imports": "import { AspectBox, MediaImage } from \"@sableui/react\""
+        }
+      ]
+    },
+    {
+      "name": "MediaScrubber",
+      "status": "stable",
+      "group": "Media & mockups",
+      "register": "either",
+      "path": "components/media-scrubber",
+      "summary": "The seek bar of a player: elapsed and remaining time, how much has loaded, a time preview under the pointer, and one seek per drag.",
+      "keywords": [
+        "scrubber",
+        "seek bar",
+        "progress bar",
+        "timeline",
+        "player",
+        "audio",
+        "video",
+        "podcast",
+        "music",
+        "playback position",
+        "elapsed time",
+        "buffered",
+        "now playing"
+      ],
+      "usage": {
+        "description": "Use MediaScrubber wherever a person moves through audio or video with controls you draw: a player bar, a podcast page, a clip editor's preview. The app owns the media element or SDK; this shows the position and asks for another. In a PlayerBar pass it to `scrubber`.",
+        "bestPractices": [
+          {
+            "guidance": "do",
+            "description": "Seek in `onSeek`, which is called once on release. Use `onScrub` only for something cheap that should follow the drag, such as a transcript line or a video still."
+          },
+          {
+            "guidance": "do",
+            "description": "Pass the length you already have from the catalogue while the media loads its own, so the times do not appear late. An unknown length shows --:-- and disables seeking."
+          },
+          {
+            "guidance": "dont",
+            "description": "Use it for an ordinary value such as volume, price or brightness. Its labels and steps are times.",
+            "instead": [
+              "Slider",
+              "SliderField",
+              "VolumeControl"
+            ]
+          },
+          {
+            "guidance": "dont",
+            "description": "Use it for work that is under way and cannot be moved, such as an upload or an export.",
+            "instead": [
+              "Progress"
+            ]
+          },
+          {
+            "guidance": "dont",
+            "description": "Add it to a video that shows its native controls. Video already has a seek bar.",
+            "instead": [
+              "Video"
+            ]
+          }
+        ]
+      },
+      "related": {
+        "components": [
+          "PlayerBar",
+          "Slider",
+          "Video",
+          "Progress"
+        ]
+      },
+      "props": [
+        {
+          "name": "position",
+          "type": "number",
+          "description": "Where playback is, in seconds. Required."
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "description": "How long it is, in seconds. NaN, 0 or Infinity disables it. Required."
+        },
+        {
+          "name": "buffered",
+          "type": "number",
+          "description": "Seconds loaded so far, drawn under the played part."
+        },
+        {
+          "name": "onSeek",
+          "type": "(seconds: number) => void",
+          "description": "Seek here. Once per gesture, on release, and once per key press."
+        },
+        {
+          "name": "onScrub",
+          "type": "(seconds: number) => void",
+          "description": "Every position the thumb passes during a drag."
+        },
+        {
+          "name": "endTime",
+          "type": "\"remaining\" | \"total\"",
+          "default": "\"remaining\"",
+          "description": "What the trailing time counts."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\"",
+          "default": "\"md\"",
+          "description": "md has the times either side. sm is a thin rail alone, its thumb shown on hover and focus."
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "default": "5",
+          "description": "Seconds an arrow key moves."
+        },
+        {
+          "name": "largeStep",
+          "type": "number",
+          "default": "30",
+          "description": "Seconds Page Up, Page Down or Shift with an arrow moves."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Stops seeking."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "\"Seek\"",
+          "description": "The slider's accessible name."
+        },
+        {
+          "name": "valueLabel",
+          "type": "(position: number, duration: number) => string",
+          "default": "\"1 minute 24 seconds of 3 minutes 40 seconds\"",
+          "description": "What is announced for a position."
+        },
+        {
+          "name": "...div props",
+          "type": "ComponentPropsWithRef<\"div\">",
+          "description": "Remaining <div> attributes pass to the root."
+        }
+      ],
+      "variants": {
+        "size": [
+          "sm",
+          "md"
+        ]
+      },
+      "tokensUsed": [
+        "primary",
+        "secondary",
+        "foreground",
+        "muted-foreground",
+        "popover",
+        "popover-foreground",
+        "border-floating",
+        "background",
+        "ring"
+      ],
+      "motion": [
+        {
+          "slot": "arrival",
+          "recipe": "none",
+          "part": "Root",
+          "why": "It arrives with the player. The time preview appears at once too: it follows a moving pointer, and a fade would trail behind it."
+        },
+        {
+          "slot": "response",
+          "recipe": "motion-interactive",
+          "part": "Thumb",
+          "why": "Slider's own thumb grows to full size under the pointer, which says the bar can be dragged and not only read."
+        },
+        {
+          "slot": "transition",
+          "recipe": "none",
+          "part": "Played part",
+          "why": "Position is live data that changes several times a second. Easing between readings would always show a time that has passed."
+        },
+        {
+          "slot": "activity",
+          "recipe": "none",
+          "part": "Root",
+          "why": "A stalled player says so on the play button (PlayerTransport loading), where the person is waiting."
+        }
+      ],
+      "a11y": [
+        "One native range input named \"Seek\", announced in words (\"1 minute 24 seconds of 3 minutes 40 seconds\"), since 1:24 alone is read as a ratio.",
+        "Left and Right (and Down and Up) move 5 seconds, Shift with an arrow and Page Down and Page Up move 30, Home and End go to the start and end. Each press seeks.",
+        "The visible times and the hover preview are hidden from assistive tech: the slider says the same thing.",
+        "Left and Right follow the reading direction."
+      ],
+      "examples": [
+        {
+          "label": "Over an audio element",
+          "code": "function Seek({ audio, position, loaded }) {\n\treturn (\n\t\t<MediaScrubber\n\t\t\tposition={position}\n\t\t\tduration={audio.duration}\n\t\t\tbuffered={loaded}\n\t\t\tonSeek={(seconds) => { audio.currentTime = seconds }}\n\t\t/>\n\t)\n}",
+          "imports": "import { MediaScrubber } from \"@sableui/react\""
+        },
+        {
+          "label": "The rail alone, over a cover",
+          "code": "<MediaScrubber size=\"sm\" position={84} duration={220} onSeek={seek} />",
+          "imports": "import { MediaScrubber } from \"@sableui/react\""
+        },
+        {
+          "label": "An episode, counting its whole length",
+          "code": "<MediaScrubber position={1840} duration={4210} endTime=\"total\" step={15} largeStep={60} onSeek={seek} />",
+          "imports": "import { MediaScrubber } from \"@sableui/react\""
         }
       ]
     },
@@ -18387,6 +18632,10 @@
           },
           {
             "guidance": "do",
+            "description": "Make it a direct child of Page and let Page's gap set the space below. The header brings its own space anywhere else, and in a Page the two overlap instead of adding up, so it needs no pb-0."
+          },
+          {
+            "guidance": "do",
             "description": "Use size=\"lg\" for an editorial page (a personal site, a marketing page, an article index): a display-tier title over a body-lg lede. Pair it with SectionHeader size=\"lg\" for the sections below, so the steps stay display → heading-2 → body."
           },
           {
@@ -18434,7 +18683,7 @@
         {
           "name": "actions",
           "type": "ReactNode",
-          "description": "Trailing actions aligned to the title row's end. They drop under the title and its description when those would have less than 20rem beside them (on a phone, nearly always), and the title wraps rather than truncating. A ghost or link Button at either end of the group bleeds by its own padding, so its label meets the content edge (the end on the title row, the start once wrapped); filled buttons keep their edge on the line. Direct children only."
+          "description": "Trailing actions aligned to the title row's end. They drop under the title and its description when those would have less than 20rem beside them (on a phone, nearly always), and the title wraps rather than truncating. On a row under 26rem a single primary button fills it; several actions, or one of another kind, keep their own size. A ghost or link Button at either end of the group bleeds by its own padding, so its label meets the content edge (the end on the title row, the start once wrapped); filled buttons keep their edge on the line. Direct children only."
         },
         {
           "name": "titleAs",
@@ -19632,6 +19881,366 @@
       ]
     },
     {
+      "name": "PlayerBar",
+      "status": "stable",
+      "group": "Media & mockups",
+      "register": "either",
+      "path": "components/player-bar",
+      "summary": "The now-playing bar along the bottom of a media app: what is playing, transport, a scrubber, and queue and volume. It folds to one row by its own width.",
+      "keywords": [
+        "player",
+        "player bar",
+        "now playing",
+        "music player",
+        "audio player",
+        "podcast player",
+        "mini player",
+        "transport",
+        "playback controls",
+        "play pause",
+        "shuffle",
+        "repeat",
+        "volume",
+        "mute",
+        "media keys",
+        "media session",
+        "audio",
+        "podcast",
+        "track",
+        "queue"
+      ],
+      "usage": {
+        "description": "Use PlayerBar when playback carries on while a person does something else: music, podcasts, radio, recorded calls. It is a layout with places for the parts, and it owns no playback: the state and handlers come from your audio element or SDK. Put it in AppShell's `dock`, so it outlives the page.",
+        "bestPractices": [
+          {
+            "guidance": "do",
+            "description": "Keep it in a layout that stays mounted across routes, with the audio element beside it. A bar inside a page stops the music on the next click."
+          },
+          {
+            "guidance": "do",
+            "description": "Call useMediaKeys once, with the handlers the bar already uses, so the keyboard's play key, a headset and the lock screen work. Space is yours to bind: skip it while a field or a button has focus."
+          },
+          {
+            "guidance": "do",
+            "description": "Give the bar an expanded view (a page or a Sheet with the cover large) once there is more to show than fits. Shuffle, repeat and volume are dropped from the narrow bar, so they need to be there."
+          },
+          {
+            "guidance": "dont",
+            "description": "Use it for one clip in a page that ends when the reader leaves.",
+            "instead": [
+              "Video",
+              "MediaScrubber"
+            ]
+          },
+          {
+            "guidance": "dont",
+            "description": "Fill `trailing` with every action the track has. Two or three controls stay; the rest belong in the row's menu.",
+            "instead": [
+              "OverflowMenu"
+            ]
+          },
+          {
+            "guidance": "dont",
+            "description": "Use it for other lasting status, such as an upload or a save bar.",
+            "instead": [
+              "StatusBar",
+              "Banner"
+            ]
+          }
+        ],
+        "anatomy": [
+          {
+            "name": "PlayerBar",
+            "required": true,
+            "description": "The landmark and its layout: artwork, title, subtitle and a save action at the start."
+          },
+          {
+            "name": "PlayerTransport",
+            "required": false,
+            "description": "Previous, play or pause, next, shuffle and repeat, in `transport`."
+          },
+          {
+            "name": "MediaScrubber",
+            "required": false,
+            "description": "The seek bar, in `scrubber`. A line along the top edge when compact."
+          },
+          {
+            "name": "VolumeControl",
+            "required": false,
+            "description": "Mute and a slider, in `trailing`."
+          }
+        ]
+      },
+      "related": {
+        "components": [
+          "MediaScrubber",
+          "TrackList",
+          "Queue",
+          "AppShell",
+          "LikeButton",
+          "MediaImage",
+          "Video"
+        ]
+      },
+      "props": [
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "description": "What is playing. Without it the bar shows emptyLabel."
+        },
+        {
+          "name": "subtitle",
+          "type": "ReactNode",
+          "description": "Who made it."
+        },
+        {
+          "name": "artwork",
+          "type": "ReactNode",
+          "description": "The cover, filling a square the bar sizes: a MediaImage."
+        },
+        {
+          "name": "action",
+          "type": "ReactNode",
+          "description": "One control beside the name: save, usually a LikeButton. Dropped under 28rem."
+        },
+        {
+          "name": "transport",
+          "type": "ReactNode",
+          "description": "Usually a PlayerTransport."
+        },
+        {
+          "name": "scrubber",
+          "type": "ReactNode",
+          "description": "Usually a MediaScrubber. Under 48rem it runs along the top edge without its times."
+        },
+        {
+          "name": "trailing",
+          "type": "ReactNode",
+          "description": "Queue, volume, expand. Two or three controls."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "\"Player\"",
+          "description": "The landmark's name."
+        },
+        {
+          "name": "emptyLabel",
+          "type": "ReactNode",
+          "default": "\"Nothing playing\"",
+          "description": "Shown in place of a title when nothing is loaded."
+        },
+        {
+          "name": "...section props",
+          "type": "ComponentPropsWithRef<\"section\">",
+          "description": "Remaining <section> attributes pass to the root."
+        }
+      ],
+      "subcomponents": [
+        {
+          "name": "PlayerTransport",
+          "type": "{ playing: boolean; onPlayingChange?: (playing: boolean) => void; onPrevious?: () => void; onNext?: () => void; previousDisabled?: boolean; nextDisabled?: boolean; loading?: boolean; disabled?: boolean; shuffle?: boolean; onShuffleChange?: (shuffle: boolean) => void; repeat?: \"off\" | \"all\" | \"one\"; onRepeatChange?: (repeat) => void; label?, playLabel?, pauseLabel?, previousLabel?, nextLabel?, shuffleLabel?: string; repeatLabel?: (repeat) => string } + <div> props",
+          "description": "The playback buttons. Previous, next, shuffle and repeat show when their handlers are given. Repeat goes off, all, one. In a compact PlayerBar shuffle and repeat go, then previous. Works outside a PlayerBar with everything shown."
+        },
+        {
+          "name": "VolumeControl",
+          "type": "{ value?: number; defaultValue?: number; onValueChange?: (value: number) => void; muted?: boolean; defaultMuted?: boolean; onMutedChange?: (muted: boolean) => void; disabled?: boolean; label?, muteLabel?, unmuteLabel?, mutedLabel?: string } + <div> props",
+          "description": "A mute button and a slider, from 0 to 1 as an audio element has it. Muting keeps the volume, raising the slider unmutes. In a compact PlayerBar only the button stays, and under 28rem neither does. The bar's media keys are a hook, useMediaKeys({ track, playing, onPlay, onPause, onPrevious, onNext, onSeek, onSeekBy })."
+        }
+      ],
+      "tokensUsed": [
+        "background",
+        "foreground",
+        "border",
+        "muted-foreground",
+        "primary",
+        "primary-foreground",
+        "secondary",
+        "secondary-foreground",
+        "accent",
+        "ring"
+      ],
+      "motion": [
+        {
+          "slot": "arrival",
+          "recipe": "none",
+          "part": "Root",
+          "why": "It is part of the frame. It is there before anything plays, so the page does not move at the first press."
+        },
+        {
+          "slot": "response",
+          "recipe": "motion-interactive",
+          "part": "Buttons",
+          "why": "Button's hover and press. Playback often lags a press, so the press itself has to be seen to land."
+        },
+        {
+          "slot": "transition",
+          "recipe": "motion-icon-swap",
+          "part": "Play and pause",
+          "why": "One glyph turns into the other in place, so it reads as the same button in its other state."
+        },
+        {
+          "slot": "activity",
+          "recipe": "motion-spin",
+          "part": "Play button",
+          "why": "`loading` puts Button's spinner where the glyph was while the media buffers. A play button that does nothing for a second is pressed twice."
+        }
+      ],
+      "a11y": [
+        "A region landmark named \"Player\", reached from any page by landmark navigation. In AppShell's dock it follows main.",
+        "Transport and volume are named groups. Every control is a named button; play and mute change their name with their state, shuffle and repeat use aria-pressed.",
+        "A control the compact form drops is gone for everyone, not only out of sight, so keep it in the expanded view.",
+        "The bar does not announce a new track. The current row's aria-current and the page title are where to say it."
+      ],
+      "examples": [
+        {
+          "label": "In an app's dock",
+          "code": "function App({ player, children }) {\n\treturn (\n\t\t<AppShell\n\t\t\tdock={\n\t\t\t\t<PlayerBar\n\t\t\t\t\ttitle={player.track.title}\n\t\t\t\t\tsubtitle={player.track.artist}\n\t\t\t\t\tartwork={<MediaImage src={player.track.cover} seed={player.track.title} />}\n\t\t\t\t\taction={<LikeButton label=\"Save track\" pressed={player.saved} onPressedChange={player.setSaved} />}\n\t\t\t\t\ttransport={\n\t\t\t\t\t\t<PlayerTransport\n\t\t\t\t\t\t\tplaying={player.playing}\n\t\t\t\t\t\t\tonPlayingChange={player.setPlaying}\n\t\t\t\t\t\t\tonPrevious={player.previous}\n\t\t\t\t\t\t\tonNext={player.next}\n\t\t\t\t\t\t\tshuffle={player.shuffle}\n\t\t\t\t\t\t\tonShuffleChange={player.setShuffle}\n\t\t\t\t\t\t\trepeat={player.repeat}\n\t\t\t\t\t\t\tonRepeatChange={player.setRepeat}\n\t\t\t\t\t\t/>\n\t\t\t\t\t}\n\t\t\t\t\tscrubber={<MediaScrubber position={player.position} duration={player.track.duration} onSeek={player.seek} />}\n\t\t\t\t\ttrailing={<VolumeControl value={player.volume} onValueChange={player.setVolume} />}\n\t\t\t\t/>\n\t\t\t}\n\t\t>\n\t\t\t{children}\n\t\t</AppShell>\n\t)\n}",
+          "imports": "import { AppShell, LikeButton, MediaImage, MediaScrubber, PlayerBar, PlayerTransport, VolumeControl } from \"@sableui/react\""
+        },
+        {
+          "label": "Media keys and the lock screen",
+          "code": "useMediaKeys({\n\ttrack: { title: \"Low tide, high noon\", artist: \"Juno Avery\" },\n\tplaying,\n\tonPlay: play,\n\tonPause: pause,\n\tonPrevious: previous,\n\tonNext: next,\n\tonSeek: seek,\n})",
+          "imports": "import { useMediaKeys } from \"@sableui/react\""
+        },
+        {
+          "label": "Transport on its own",
+          "code": "<PlayerTransport playing={playing} onPlayingChange={setPlaying} onPrevious={back} onNext={forward} loading={buffering} />",
+          "imports": "import { PlayerTransport } from \"@sableui/react\""
+        },
+        {
+          "label": "Nothing loaded",
+          "code": "<PlayerBar transport={<PlayerTransport playing={false} disabled onNext={next} />} emptyLabel=\"Pick something to play\" />",
+          "imports": "import { PlayerBar, PlayerTransport } from \"@sableui/react\""
+        }
+      ]
+    },
+    {
+      "name": "PlayingIndicator",
+      "status": "stable",
+      "group": "Media & mockups",
+      "register": "either",
+      "path": "components/playing-indicator",
+      "summary": "Three small bars that mark what has sound coming out of it. They move while it plays and lie low while it is paused.",
+      "keywords": [
+        "now playing",
+        "equalizer",
+        "playing",
+        "sound bars",
+        "audio",
+        "music",
+        "player",
+        "track",
+        "podcast",
+        "visualizer",
+        "speaking"
+      ],
+      "usage": {
+        "description": "Use PlayingIndicator to mark the one item that is playing among others: a row, a cover, a room, a tab. TrackRow and Queue already draw it. It takes its size from the text around it and its colour from `text-primary`.",
+        "bestPractices": [
+          {
+            "guidance": "do",
+            "description": "Keep it on the current item while paused, with `playing={false}`, so the person can see where they were."
+          },
+          {
+            "guidance": "do",
+            "description": "Give it a `label` when nothing else says the item is playing. In a row marked aria-current leave it silent."
+          },
+          {
+            "guidance": "dont",
+            "description": "Use it for loading or for work under way. Bars like these mean sound.",
+            "instead": [
+              "Spinner"
+            ]
+          },
+          {
+            "guidance": "dont",
+            "description": "Present it as a level meter. The bars do not follow the audio.",
+            "instead": [
+              "Meter"
+            ]
+          }
+        ]
+      },
+      "related": {
+        "components": [
+          "TrackList",
+          "Queue",
+          "PlayerBar",
+          "Spinner",
+          "StatusDot"
+        ]
+      },
+      "props": [
+        {
+          "name": "playing",
+          "type": "boolean",
+          "default": "true",
+          "description": "Moving bars, or low still ones."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "Said by a screen reader. Without it the mark is hidden from one."
+        },
+        {
+          "name": "...span props",
+          "type": "ComponentPropsWithRef<\"span\">",
+          "description": "Remaining <span> attributes. Size it with a text-{size} class."
+        }
+      ],
+      "tokensUsed": [
+        "primary"
+      ],
+      "motion": [
+        {
+          "slot": "arrival",
+          "recipe": "none",
+          "part": "Root",
+          "why": "It appears where the row's number was, at the press that started the track."
+        },
+        {
+          "slot": "response",
+          "recipe": "none",
+          "part": "Root",
+          "why": "It is a mark, not a control. The row or button around it answers the pointer."
+        },
+        {
+          "slot": "transition",
+          "recipe": "none",
+          "part": "Bars",
+          "why": "Pausing drops the bars at once, as the sound stops at once."
+        },
+        {
+          "slot": "activity",
+          "recipe": "motion-equalizer",
+          "part": "Bars",
+          "why": "Three bars out of step are read as sound from across a list. With motion off they stand still at uneven heights, which still differs from the low, even bars of a pause."
+        }
+      ],
+      "a11y": [
+        "Hidden from assistive tech unless `label` is given, when it is an image with that name.",
+        "Playing and paused differ by shape as well as by movement, so the state survives reduced motion."
+      ],
+      "examples": [
+        {
+          "label": "Beside a title",
+          "code": "<span className=\"flex items-center gap-2 text-title-sm\"><PlayingIndicator />Low tide, high noon</span>",
+          "imports": "import { PlayingIndicator } from \"@sableui/react\""
+        },
+        {
+          "label": "Paused",
+          "code": "<PlayingIndicator playing={false} />",
+          "imports": "import { PlayingIndicator } from \"@sableui/react\""
+        },
+        {
+          "label": "On its own, with a name",
+          "code": "<PlayingIndicator label=\"Playing now\" className=\"text-2xl\" />",
+          "imports": "import { PlayingIndicator } from \"@sableui/react\""
+        }
+      ]
+    },
+    {
       "name": "Popover",
       "status": "stable",
       "group": "Overlays",
@@ -19956,6 +20565,224 @@
           "label": "With label and value",
           "code": "<Progress value={40}><div className=\"mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1\"><ProgressLabel>Uploading</ProgressLabel><ProgressValue /></div><ProgressTrack /></Progress>",
           "imports": "import { Progress, ProgressLabel, ProgressTrack, ProgressValue } from \"@sableui/react\""
+        }
+      ]
+    },
+    {
+      "name": "Queue",
+      "status": "stable",
+      "group": "Media & mockups",
+      "register": "either",
+      "path": "components/queue",
+      "summary": "What is playing and what comes next, in an order the person can change by drag, by keyboard or from each item's menu. Items can be removed and the rest cleared.",
+      "keywords": [
+        "queue",
+        "play queue",
+        "up next",
+        "next up",
+        "playing next",
+        "now playing",
+        "player",
+        "playlist",
+        "track",
+        "podcast",
+        "audio",
+        "music",
+        "reorder",
+        "sortable list"
+      ],
+      "usage": {
+        "description": "Use Queue for the list a player works through: tracks, episodes, videos. It draws what is playing and what is next, and owns moving, removing, focus and announcements. The app owns the list. Put it in AppShell's `aside` with AppShellAside, so it docks beside the page when there is room and is a Sheet when there is not.",
+        "bestPractices": [
+          {
+            "guidance": "do",
+            "description": "Update your list in the same tick `onMove` is called. index counts the list without the moved item: take it out, then insert it at index."
+          },
+          {
+            "guidance": "do",
+            "description": "Give every queued item its own id. The same track can be queued twice, and a track id would move both."
+          },
+          {
+            "guidance": "do",
+            "description": "Offer an undo in a Toast after Clear and after a removal. Both are easy to press by mistake and take one line to put back."
+          },
+          {
+            "guidance": "dont",
+            "description": "Use it to show an album or a saved playlist, whose order is part of what it is.",
+            "instead": [
+              "TrackList"
+            ]
+          },
+          {
+            "guidance": "dont",
+            "description": "Use it for work that moves through stages, or for a list of jobs a machine runs.",
+            "instead": [
+              "Board",
+              "DataTable"
+            ]
+          }
+        ],
+        "anatomy": [
+          {
+            "name": "Queue",
+            "required": true,
+            "description": "Now playing, then Next up with its total and Clear."
+          },
+          {
+            "name": "QueueItem",
+            "required": true,
+            "description": "One item that comes later: draggable, with a menu that moves and removes it."
+          },
+          {
+            "name": "TrackRow",
+            "required": false,
+            "description": "The current item, passed to `current`."
+          }
+        ]
+      },
+      "related": {
+        "components": [
+          "TrackList",
+          "PlayerBar",
+          "Board",
+          "AppShell",
+          "Sheet",
+          "Toast"
+        ]
+      },
+      "props": [
+        {
+          "name": "current",
+          "type": "ReactNode",
+          "description": "What is playing now: a TrackRow with `current`. Left out, the section is not shown."
+        },
+        {
+          "name": "onMove",
+          "type": "(move: { id: string; index: number }) => void",
+          "description": "An item was put somewhere else. index is its place with the item itself taken out. Required."
+        },
+        {
+          "name": "onClear",
+          "type": "() => void",
+          "description": "Shows Clear, which empties what is next and leaves what is playing."
+        },
+        {
+          "name": "summary",
+          "type": "ReactNode",
+          "description": "What is next in total: \"8 songs, 31 min\"."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "QueueItem elements, in order."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "\"Queue\"",
+          "description": "Names the queue."
+        },
+        {
+          "name": "currentLabel",
+          "type": "string",
+          "default": "\"Now playing\"",
+          "description": "The first section's heading."
+        },
+        {
+          "name": "nextLabel",
+          "type": "string",
+          "default": "\"Next up\"",
+          "description": "The second section's heading, used in announcements."
+        },
+        {
+          "name": "clearLabel",
+          "type": "string",
+          "default": "\"Clear\"",
+          "description": "The clear button's text."
+        },
+        {
+          "name": "emptyLabel",
+          "type": "ReactNode",
+          "default": "\"Nothing is queued\"",
+          "description": "Shown when nothing is next."
+        },
+        {
+          "name": "instructionsLabel",
+          "type": "string",
+          "default": "\"Press Space or Enter to pick up this item, the arrow keys to move it, Enter to drop it and Escape to cancel. Delete removes it.\"",
+          "description": "How to move an item from the keyboard, read after each item's name."
+        },
+        {
+          "name": "removedLabel",
+          "type": "(title: string) => string",
+          "default": "\"Removed {title} from the queue.\"",
+          "description": "Announced once an item is gone."
+        },
+        {
+          "name": "...div props",
+          "type": "ComponentPropsWithRef<\"div\">",
+          "description": "Remaining <div> attributes pass to the root. className sizes it."
+        }
+      ],
+      "subcomponents": [
+        {
+          "name": "QueueItem",
+          "type": "{ id: string; title: ReactNode; label?: string; subtitle?: ReactNode; artwork?: ReactNode; duration?: number; onPlay?: () => void; onRemove?: () => void; actions?: ReactNode; playLabel?, menuLabel?: (title: string) => string; playNextLabel?, moveUpLabel?, moveDownLabel?, removeLabel?: string }",
+          "description": "One item that comes later. Its menu has Play next, Move up and Move down, then `actions` (MenuItem elements), then Remove from queue when onRemove is given. Pass label when title is not a string."
+        }
+      ],
+      "tokensUsed": [
+        "foreground",
+        "muted-foreground",
+        "border",
+        "primary",
+        "overlay",
+        "overlay-foreground",
+        "ring"
+      ],
+      "motion": [
+        {
+          "slot": "arrival",
+          "recipe": "none",
+          "part": "Root",
+          "why": "The panel that holds it stages the arrival."
+        },
+        {
+          "slot": "response",
+          "recipe": "motion-interactive",
+          "part": "Item",
+          "why": "The row fills under the pointer and play appears on its cover, before either is pressed."
+        },
+        {
+          "slot": "transition",
+          "recipe": "custom",
+          "part": "Moved item and its neighbours",
+          "why": "Board's own: the item glides from the pointer, or its old place, to its new one and the rest slide apart, so a move of one row in a list of near-identical rows can be followed."
+        },
+        {
+          "slot": "activity",
+          "recipe": "motion-equalizer",
+          "part": "Current item",
+          "why": "TrackRow's bars, on the one row that is playing."
+        }
+      ],
+      "a11y": [
+        "Every item is focusable. Space or Enter picks one up, the arrows (and Home and End) choose a place, Enter drops it, Escape cancels, and each step is announced.",
+        "Dragging is never the only way: every item's menu has Play next, Move up and Move down (WCAG 2.5.7).",
+        "Delete or Backspace removes the focused item. The removal is announced and focus goes to the item that took its place.",
+        "Now playing and Next up are h3 headings. Put the queue under an h2; AppShellAside gives it one.",
+        "On touch an item lifts after a short press and hold, a tap plays it, and a swipe still scrolls."
+      ],
+      "examples": [
+        {
+          "label": "A play queue",
+          "code": "<Queue\n\tcurrent={\n\t\t<TrackRow\n\t\t\tid={now.id}\n\t\t\tartwork={<MediaImage src={now.cover} seed={now.album} />}\n\t\t\ttitle={now.title}\n\t\t\tsubtitle={now.artist}\n\t\t\tduration={now.duration}\n\t\t\tcurrent\n\t\t\tplaying={playing}\n\t\t\tonPlay={toggle}\n\t\t/>\n\t}\n\tsummary=\"8 songs, 31 min\"\n\tonMove={({ id, index }) =>\n\t\tsetNext((list) => {\n\t\t\tconst item = list.find((entry) => entry.id === id)\n\t\t\treturn list.filter((entry) => entry.id !== id).toSpliced(index, 0, item)\n\t\t})\n\t}\n\tonClear={() => setNext([])}\n>\n\t{next.map((entry) => (\n\t\t<QueueItem\n\t\t\tkey={entry.id}\n\t\t\tid={entry.id}\n\t\t\tartwork={<MediaImage src={entry.cover} seed={entry.album} />}\n\t\t\ttitle={entry.title}\n\t\t\tsubtitle={entry.artist}\n\t\t\tduration={entry.duration}\n\t\t\tonPlay={() => skipTo(entry.id)}\n\t\t\tonRemove={() => setNext((list) => list.filter((item) => item.id !== entry.id))}\n\t\t/>\n\t))}\n</Queue>",
+          "imports": "import { MediaImage, Queue, QueueItem, TrackRow } from \"@sableui/react\""
+        },
+        {
+          "label": "Docked beside the page",
+          "code": "<AppShell\n\taside={\n\t\t<AppShellAside open={queueOpen} onOpenChange={setQueueOpen} title=\"Queue\">\n\t\t\t<Queue className=\"min-h-0 flex-1\" onMove={move} onClear={clear}>\n\t\t\t\t<QueueItem id=\"q1\" title=\"Salt line\" subtitle=\"Juno Avery\" duration={201} onRemove={remove} />\n\t\t\t</Queue>\n\t\t</AppShellAside>\n\t}\n\tdock={<PlayerBar title=\"Low tide, high noon\" subtitle=\"Juno Avery\" />}\n>\n\t{children}\n</AppShell>",
+          "imports": "import { AppShell, AppShellAside, PlayerBar, Queue, QueueItem } from \"@sableui/react\""
         }
       ]
     },
@@ -22258,7 +23085,7 @@
           },
           {
             "guidance": "do",
-            "description": "Leave the trigger's type alone on mobile. Below the sm breakpoint the md trigger renders text-body-lg (17px) so it matches the Input and Textarea beside it, which carry that tier because iOS Safari zooms the page when a focused field computes under 16px. A custom field in the same row should follow: a second paired tier under a max-sm: variant, never a hand-set font-size."
+            "description": "Leave the trigger's type alone on mobile. On a touch screen below the sm breakpoint the md trigger renders text-body-lg (17px) so it matches the Input and Textarea beside it, which carry that tier because iOS Safari zooms the page when a focused field computes under 16px. A custom field in the same row should follow: a second paired tier under max-sm:pointer-coarse:, never a hand-set font-size."
           },
           {
             "guidance": "do",
@@ -25556,7 +26383,7 @@
           },
           {
             "guidance": "do",
-            "description": "Keep a focusable field at 16px or larger on mobile. iOS Safari zooms the whole page when a focused textarea computes under 16px and never zooms back out. Textarea handles this itself — below the sm breakpoint it renders text-body-lg (17px) and returns to text-body-md at sm and up. Build a custom field the same way: a second paired tier under a max-sm: variant, never a hand-set font-size."
+            "description": "Keep a focusable field at 16px or larger on mobile. iOS Safari zooms the whole page when a focused textarea computes under 16px and never zooms back out. Textarea handles this itself — on a touch screen below the sm breakpoint it renders text-body-lg (17px), and text-body-md everywhere else, a narrow desktop window included. Build a custom field the same way: a second paired tier under max-sm:pointer-coarse:, never a hand-set font-size."
           },
           {
             "guidance": "dont",
@@ -27900,6 +28727,181 @@
           "label": "Areas across the top, pages down the side",
           "code": "// AppShell publishes the bar's height, so the Sidebar sticks below it.\n<AppShell\n  header={\n    <TopBar\n      visibility=\"always\"\n      brand={<TopBarBrand label=\"Harbor\" render={<Link to=\"/\" />} />}\n      nav={\n        <TopBarNav aria-label=\"Areas\">\n          <TopBarLink active render={<Link to=\"/billing\" />}>Billing</TopBarLink>\n          <TopBarLink render={<Link to=\"/reports\" />}>Reports</TopBarLink>\n        </TopBarNav>\n      }\n    />\n  }\n  sidebar={\n    <Sidebar surface=\"page\">\n      <SidebarNav aria-label=\"Billing\">\n        <SidebarItem label=\"Invoices\" active render={<Link to=\"/billing/invoices\" />} />\n        <SidebarItem label=\"Subscriptions\" render={<Link to=\"/billing/subscriptions\" />} />\n      </SidebarNav>\n    </Sidebar>\n  }\n  bottomNav={\n    <BottomNav aria-label=\"Areas\">\n      <BottomNavItem icon={<Icon name=\"receipt\" />} label=\"Billing\" showLabel active render={<Link to=\"/billing\" />} />\n      <BottomNavItem icon={<Icon name=\"chart\" />} label=\"Reports\" showLabel render={<Link to=\"/reports\" />} />\n    </BottomNav>\n  }\n>\n  <Page max=\"wide\">\n    <PageHeader title=\"Invoices\" />\n  </Page>\n</AppShell>",
           "imports": "import { AppShell, BottomNav, BottomNavItem, Icon, Page, PageHeader, Sidebar, SidebarItem, SidebarNav, TopBar, TopBarBrand, TopBarLink, TopBarNav } from \"@sableui/react\"\n// <Link> = your router's link (react-router, next/link, @tanstack/router, …)"
+        }
+      ]
+    },
+    {
+      "name": "TrackList",
+      "status": "stable",
+      "group": "Media & mockups",
+      "register": "either",
+      "path": "components/track-list",
+      "summary": "The tracks of an album, playlist or feed. Each number turns into a play button under the pointer and into moving bars while it plays, with a length, a save control and a menu.",
+      "keywords": [
+        "track",
+        "tracks",
+        "track list",
+        "tracklist",
+        "playlist",
+        "album",
+        "songs",
+        "song list",
+        "episodes",
+        "podcast",
+        "music",
+        "audio",
+        "now playing",
+        "player"
+      ],
+      "usage": {
+        "description": "Use TrackList for things that are played in order: an album, a playlist, a podcast's episodes, voice notes. It handles the play button, the current row, keyboard movement and selection. What plays is up to the app: rows report `onPlay`, and take `current` and `playing`.",
+        "bestPractices": [
+          {
+            "guidance": "do",
+            "description": "Pass `current` to the loaded row and leave it there while paused, with `playing` from the player. `onPlay` on that row should pause or resume, as its button says."
+          },
+          {
+            "guidance": "do",
+            "description": "Use `number` where the order means something (an album, a chart) and `artwork` where the covers differ (a playlist, a search). On an album the cover is already at the top of the page."
+          },
+          {
+            "guidance": "do",
+            "description": "Name the menu for its track: an OverflowMenu with `label` \"Actions for Low tide\", at size icon-sm."
+          },
+          {
+            "guidance": "dont",
+            "description": "Use it for records a person sorts and compares by column.",
+            "instead": [
+              "DataTable"
+            ]
+          },
+          {
+            "guidance": "dont",
+            "description": "Use it for what plays next. That order is the person's to change.",
+            "instead": [
+              "Queue"
+            ]
+          },
+          {
+            "guidance": "dont",
+            "description": "Use it for albums or playlists to choose from. Those are covers first.",
+            "instead": [
+              "MediaTile"
+            ]
+          }
+        ],
+        "anatomy": [
+          {
+            "name": "TrackList",
+            "required": true,
+            "description": "The grid. One Tab stop, however long."
+          },
+          {
+            "name": "TrackRow",
+            "required": true,
+            "description": "One track: number or cover, title and subtitle, detail, save, length and menu."
+          }
+        ]
+      },
+      "related": {
+        "components": [
+          "PlayerBar",
+          "Queue",
+          "PlayingIndicator",
+          "MediaImage",
+          "LikeButton",
+          "OverflowMenu",
+          "DataTable",
+          "Entity"
+        ]
+      },
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "description": "Names the list: \"Low tide, tracks\". Required."
+        },
+        {
+          "name": "selectedKeys",
+          "type": "ReadonlySet<string>",
+          "description": "The selected rows, by TrackRow id."
+        },
+        {
+          "name": "onSelectedKeysChange",
+          "type": "(keys: Set<string>) => void",
+          "description": "Makes rows selectable: a click selects one, Ctrl or Command adds, Shift takes the range, Space toggles. Pair it with a bar of actions for them."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "TrackRow elements, in order."
+        },
+        {
+          "name": "...div props",
+          "type": "ComponentPropsWithRef<\"div\">",
+          "description": "Remaining <div> attributes pass to the root."
+        }
+      ],
+      "subcomponents": [
+        {
+          "name": "TrackRow",
+          "type": "{ id: string; title: ReactNode; label?: string; subtitle?: ReactNode; number?: number; artwork?: ReactNode; detail?: ReactNode; duration?: number; current?: boolean; playing?: boolean; onPlay?: () => void; saved?: boolean; onSavedChange?: (saved: boolean) => void; menu?: ReactNode; playLabel?, pauseLabel?, saveLabel?: (title: string) => string } + <div> props",
+          "description": "One track. With artwork and no number, play sits on the cover. detail is a second column (the album) shown from 42rem. duration is in seconds. Pass label when title is not a string. Outside a TrackList it is a plain row, as a Queue's current item is."
+        }
+      ],
+      "tokensUsed": [
+        "foreground",
+        "muted-foreground",
+        "primary",
+        "accent",
+        "accent-foreground",
+        "overlay",
+        "overlay-foreground",
+        "ring"
+      ],
+      "motion": [
+        {
+          "slot": "arrival",
+          "recipe": "none",
+          "part": "Rows",
+          "why": "A list opened to be played from. Staggered rows would move under the first click."
+        },
+        {
+          "slot": "response",
+          "recipe": "motion-interactive",
+          "part": "Row and its controls",
+          "why": "The fill eases in under the pointer and the number gives way to play, which says the row can be played before it is pressed."
+        },
+        {
+          "slot": "transition",
+          "recipe": "motion-icon-swap",
+          "part": "Play button",
+          "why": "Play turns into pause in place on the row that was pressed, so the button is seen to have worked before any sound arrives."
+        },
+        {
+          "slot": "activity",
+          "recipe": "motion-equalizer",
+          "part": "PlayingIndicator",
+          "why": "The moving bars find the playing row in a long list at a glance."
+        }
+      ],
+      "a11y": [
+        "A grid with one Tab stop: the current row, or the first. Up, Down, Home and End move between rows; Right and Left move through a row's controls, and Tab reaches them too.",
+        "Enter plays the row, as a double-click does. Space plays too, or toggles selection when rows are selectable; Shift with Up or Down extends it.",
+        "The loaded row has aria-current, and selected rows aria-selected. The bars and the colour repeat it for the eye.",
+        "On a touch screen a tap plays, and the save control and menu are always shown.",
+        "The play button is named for its track (\"Play Low tide\") and changes to Pause on the playing row."
+      ],
+      "examples": [
+        {
+          "label": "An album",
+          "code": "<TrackList label=\"Low tide, tracks\">\n\t{tracks.map((track, index) => (\n\t\t<TrackRow\n\t\t\tkey={track.id}\n\t\t\tid={track.id}\n\t\t\tnumber={index + 1}\n\t\t\ttitle={track.title}\n\t\t\tsubtitle={track.artist}\n\t\t\tduration={track.duration}\n\t\t\tcurrent={track.id === currentId}\n\t\t\tplaying={playing}\n\t\t\tonPlay={() => toggle(track.id)}\n\t\t\tsaved={saved.has(track.id)}\n\t\t\tonSavedChange={(on) => save(track.id, on)}\n\t\t\tmenu={\n\t\t\t\t<OverflowMenu size=\"icon-sm\" label={\"Actions for \" + track.title}>\n\t\t\t\t\t<MenuItem>Play next</MenuItem>\n\t\t\t\t\t<MenuItem>Add to playlist</MenuItem>\n\t\t\t\t</OverflowMenu>\n\t\t\t}\n\t\t/>\n\t))}\n</TrackList>",
+          "imports": "import { MenuItem, OverflowMenu, TrackList, TrackRow } from \"@sableui/react\""
+        },
+        {
+          "label": "A playlist with covers and selection",
+          "code": "<TrackList label=\"Morning playlist\" selectedKeys={selected} onSelectedKeysChange={setSelected}>\n\t{tracks.map((track) => (\n\t\t<TrackRow\n\t\t\tkey={track.id}\n\t\t\tid={track.id}\n\t\t\tartwork={<MediaImage src={track.cover} seed={track.album} />}\n\t\t\ttitle={track.title}\n\t\t\tsubtitle={track.artist}\n\t\t\tdetail={track.album}\n\t\t\tduration={track.duration}\n\t\t\tonPlay={() => play(track.id)}\n\t\t/>\n\t))}\n</TrackList>",
+          "imports": "import { MediaImage, TrackList, TrackRow } from \"@sableui/react\""
         }
       ]
     },
@@ -31167,6 +32169,11 @@
               "use": "Two icons of one control trading places: play/pause, outline/fill, copy/check."
             },
             {
+              "name": "motion-equalizer",
+              "value": "~900ms loop · standard",
+              "use": "The bars of a playing indicator. Continuous, so it stops when paused and under reduced motion. PlayingIndicator uses it; reach for that first."
+            },
+            {
               "name": "motion-glide",
               "value": "slow · emphasized · expressive",
               "use": "ONE indicator travelling to the selected option: tabs, segmented thumb, active dot."
@@ -32824,6 +33831,25 @@
         ]
       },
       {
+        "name": "motion-equalizer",
+        "kind": "utility",
+        "family": "motion",
+        "intent": "One bar rising and falling from its base, for a mark that says sound is playing. `--equalizer-pace` sets each bar's loop, so neighbours stay out of step.",
+        "whenToUse": "The bars of a now-playing mark of your own. PlayingIndicator is the finished one.",
+        "insteadOf": "A bounce or pulse, which reads as loading.",
+        "example": "<span className=\"motion-equalizer h-4 w-1 origin-bottom rounded-full bg-primary\" />",
+        "keywords": [
+          "equalizer",
+          "now playing",
+          "audio",
+          "music",
+          "sound bars"
+        ],
+        "pairsWith": [
+          "motion-pulse"
+        ]
+      },
+      {
         "name": "motion-ping",
         "kind": "utility",
         "family": "motion",
@@ -33256,6 +34282,7 @@
         "title"
       ],
       "AppShell": [
+        "aside",
         "banners",
         "bottomNav",
         "children",
@@ -33266,6 +34293,14 @@
         "overlays",
         "sidebar",
         "skipLinkLabel"
+      ],
+      "AppShellAside": [
+        "children",
+        "closeLabel",
+        "dockFrom",
+        "onOpenChange",
+        "open",
+        "title"
       ],
       "AreaChart": [
         "activeIndex",
@@ -34708,6 +35743,20 @@
         "src",
         "srcSet"
       ],
+      "MediaScrubber": [
+        "buffered",
+        "disabled",
+        "duration",
+        "endTime",
+        "label",
+        "largeStep",
+        "onScrub",
+        "onSeek",
+        "position",
+        "size",
+        "step",
+        "valueLabel"
+      ],
       "MediaTile": [
         "action",
         "alt",
@@ -35227,6 +36276,42 @@
         "size",
         "tone"
       ],
+      "PlayerBar": [
+        "action",
+        "artwork",
+        "emptyLabel",
+        "label",
+        "scrubber",
+        "subtitle",
+        "title",
+        "trailing",
+        "transport"
+      ],
+      "PlayerTransport": [
+        "disabled",
+        "label",
+        "loading",
+        "nextDisabled",
+        "nextLabel",
+        "onNext",
+        "onPlayingChange",
+        "onPrevious",
+        "onRepeatChange",
+        "onShuffleChange",
+        "pauseLabel",
+        "playLabel",
+        "playing",
+        "previousDisabled",
+        "previousLabel",
+        "repeat",
+        "repeatLabel",
+        "shuffle",
+        "shuffleLabel"
+      ],
+      "PlayingIndicator": [
+        "label",
+        "playing"
+      ],
       "Popover": [
         "actionsRef",
         "children",
@@ -35355,6 +36440,37 @@
         "label",
         "scrub",
         "stacked"
+      ],
+      "Queue": [
+        "children",
+        "clearLabel",
+        "current",
+        "currentLabel",
+        "emptyLabel",
+        "instructionsLabel",
+        "label",
+        "nextLabel",
+        "onClear",
+        "onMove",
+        "removedLabel",
+        "summary"
+      ],
+      "QueueItem": [
+        "actions",
+        "artwork",
+        "duration",
+        "id",
+        "label",
+        "menuLabel",
+        "moveDownLabel",
+        "moveUpLabel",
+        "onPlay",
+        "onRemove",
+        "playLabel",
+        "playNextLabel",
+        "removeLabel",
+        "subtitle",
+        "title"
       ],
       "RadarChart": [
         "activeIndex",
@@ -36345,6 +37461,31 @@
       "TopBarNav": [
         "aria-label"
       ],
+      "TrackList": [
+        "children",
+        "label",
+        "onSelectedKeysChange",
+        "selectedKeys"
+      ],
+      "TrackRow": [
+        "artwork",
+        "current",
+        "detail",
+        "duration",
+        "id",
+        "label",
+        "menu",
+        "number",
+        "onPlay",
+        "onSavedChange",
+        "pauseLabel",
+        "playLabel",
+        "playing",
+        "saveLabel",
+        "saved",
+        "subtitle",
+        "title"
+      ],
       "Tree": [
         "motion",
         "selectionFollowsFocus"
@@ -36394,6 +37535,19 @@
       "ViewTransitionName": [
         "as",
         "name"
+      ],
+      "VolumeControl": [
+        "defaultMuted",
+        "defaultValue",
+        "disabled",
+        "label",
+        "muteLabel",
+        "muted",
+        "mutedLabel",
+        "onMutedChange",
+        "onValueChange",
+        "unmuteLabel",
+        "value"
       ],
       "Workspace": [
         "bottomNav",

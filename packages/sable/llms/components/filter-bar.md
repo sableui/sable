@@ -15,7 +15,8 @@ Use FilterBar directly above a DataTable or a list of Entity rows when a reader 
 - Do: Name views after the questions people bring to this list: "Your turn", "Gone quiet", "Arriving this week". Views that repeat a filter's options (Open, Closed) are that filter drawn twice.
 - Do: Label a filter with the property alone, "Type". The trigger writes the value after it, "Type: Hotel", so "Any type" or "Filter by type" would read twice.
 - Do: Pass results in words with the noun of the list ("12 stays"), counted after the view, the search and the filters. It is announced as it changes, which is how a screen-reader user learns that a filter worked.
-- Do: Keep actions to one or two size="sm" buttons, with one filled. They stay beside the views on a phone, so put the rest in an OverflowMenu.
+- Do: Keep actions to one or two size="sm" buttons, with one filled. On a phone they share the views' line when both fit and drop under it when they do not, so put the rest in an OverflowMenu.
+- Do: Give a filter that is not a list of options its own control: render draws it (a DatePicker range, two NumberFields) and summarise says the value in a few words. Values stay a list of strings, so a range is its two ends and it survives a URL. Use options whenever the answers can be listed; they are quicker to pick from.
 - Don't: Use it for a list that only needs finding by name. One field is quicker to read than a bar with one field in it. → use **SearchInput**
 - Don't: Use views to switch between different content, such as Overview, Activity and Files on a record. Views are one list asked different questions; separate panels are tabs. → use **Tabs**
 - Don't: Show an empty table when nothing matches. Pass an EmptyState (DataTable takes it as empty) that offers to clear the filters, using the same onValuesChange({}) and onQueryChange(""). → use **EmptyState**
@@ -27,7 +28,7 @@ Use FilterBar directly above a DataTable or a list of Entity rows when a reader 
 | Views | no | Saved views as a single-select group, first line, with optional counts. |
 | Actions | no | The list's own actions, at the end of the first line. |
 | Search | no | A SearchInput at the toolbar height. Rendered when onQueryChange is passed. |
-| Filters | no | One Select per filter, as wide as what it says. A Filters button and a sheet when narrow. |
+| Filters | no | One Select per filter, as wide as what it says, or a popover holding the filter's own control. A Filters button and a sheet when narrow. |
 | Results | no | What is showing, in words, at the end of the line that touches the list. |
 
 ## Props
@@ -41,7 +42,7 @@ Use FilterBar directly above a DataTable or a list of Entity rows when a reader 
 | query | string | "" | The search text. |
 | onQueryChange | (query: string) => void | — | Called on every keystroke, and with "" when the field is cleared. The search field renders when this is passed. |
 | searchPlaceholder | string | "Search" | The search field's placeholder and accessible name: "Search stays". |
-| filters | readonly { id: string; label: string; options: { value: string; label: string }[]; multiple?: boolean; anyLabel?: string }[] | — | The filters, in reading order. multiple lets several options be chosen at once; anyLabel names the option that unsets a single-choice filter ("Any"). |
+| filters | readonly ({ id: string; label: string; options: { value: string; label: string }[]; multiple?: boolean; anyLabel?: string } \| { id: string; label: string; render: (props: { value: readonly string[]; onValueChange: (value: string[]) => void }) => ReactNode; summarise: (value: readonly string[]) => string })[] | — | The filters, in reading order. multiple lets several options be chosen at once; anyLabel names the option that unsets a single-choice filter ("Any"). For anything else, render supplies the control, shown in a popover under the trigger and in the filter sheet when narrow, and summarise says the set value for the trigger and the chip; report an empty list to unset it. |
 | values | { [filterId: string]: string[] \| undefined } | {} | The chosen option values by filter id, always a list, so one test covers both kinds: !values.type \|\| values.type.includes(row.type). |
 | onValuesChange | (values: FilterBarValues) => void | — | Called with the whole next set of values. An emptied filter's key is removed, so clearing gives {}. |
 | results | ReactNode | — | What is showing, in words: "12 stays". Announced politely when it changes. |
@@ -68,7 +69,8 @@ Use FilterBar directly above a DataTable or a list of Entity rows when a reader 
 
 - The bar is a named group. Views are a group of toggle buttons with aria-pressed: one tab stop, and the arrow keys move between them.
 - results is a polite live region that is in the page from the first render, so a change to it is announced and its first value is not. The filter sheet repeats it, because the bar behind an open sheet is hidden from assistive tech.
-- Each filter trigger is a combobox named by the filter's label, with the chosen option as its value. A set filter differs in words as well as colour: "Type: Hotel" against "Type".
+- Each filter with options is a combobox named by the filter's label, with the chosen option as its value. A set filter differs in words as well as colour: "Type: Hotel" against "Type".
+- A filter with its own control is a button that opens a popover named after the filter; in the sheet the control sits in a group of that name. Label the fields inside it when there is more than one.
 - Clear and the chips disappear when pressed, so focus moves to the first filter, or to the Filters button when the bar is narrow.
 
 ## Related
@@ -148,6 +150,42 @@ import { FilterBar } from "@sableui/react"
 	values={values}
 	onValuesChange={setValues}
 	results="48 suppliers"
+/>
+```
+
+### A date range filter
+
+```tsx
+import { DatePicker, FilterBar } from "@sableui/react"
+
+/* Values are strings, so they survive a URL. A range is two ISO days. */
+const toDay = (date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n) => String(n).padStart(2, "0")).join("-")
+const fromDay = (day) => new Date(day + "T00:00")
+const inWords = (day) => fromDay(day).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+
+const filters = [
+	{ id: "status", label: "Status", options: [{ value: "confirmed", label: "Confirmed" }, { value: "pending", label: "Pending" }] },
+	{
+		id: "arriving",
+		label: "Arriving",
+		summarise: ([from, to]) => (from === to ? inWords(from) : inWords(from) + " to " + inWords(to)),
+		render: ({ value, onValueChange }) => (
+			<DatePicker
+				mode="range"
+				className="w-full"
+				value={value.length ? { from: fromDay(value[0]), to: fromDay(value[1]) } : undefined}
+				onValueChange={(range) => onValueChange(range?.from && range.to ? [toDay(range.from), toDay(range.to)] : [])}
+			/>
+		),
+	},
+]
+
+<FilterBar
+	aria-label="Bookings"
+	filters={filters}
+	values={values}
+	onValuesChange={setValues}
+	results="12 bookings"
 />
 ```
 

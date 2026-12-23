@@ -84,6 +84,12 @@ colour's share (`sable docs setting-a-direction`, commitment 7):
 - Sound, haptics and a moment of ceremony (a reveal, a win) belong here and
   nowhere else in this guide.
 
+**Players** (music, podcasts, recordings) are composed, not drawn from
+scratch: `PlayerBar` with `PlayerTransport`, `MediaScrubber` and
+`VolumeControl` in AppShell's `dock`, `TrackList` for an album or playlist,
+and `Queue` in an `AppShellAside`. They own the controls and the keyboard;
+the audio and the art direction are yours.
+
 ## 3. One hand: art-directing a set
 
 A set of images fails as a set long before any one of them fails alone. Fix
@@ -110,6 +116,19 @@ these for the whole product and write them in the brief.
 - **Image and interface share a palette.** Either the interface is neutral
   and the images carry all the colour, or the theme is drawn from the imagery.
   A saturated interface around saturated pictures fights them.
+- **Colour drawn from an image has a floor and a ceiling.** An ambient
+  ground taken from artwork works on a rich cover and fails on a pale, grey
+  or near-white one, where it turns a dark screen muddy or a light one
+  blank. Clamp what you take: keep the hue, hold lightness and chroma inside
+  a band that suits the theme, and fall back to the theme's own neutral when
+  the image has too little colour to give. Test on the palest, the darkest
+  and the most saturated image in the set.
+- **Controls over an image belong to the image's quiet part.** Put them
+  where the picture is calm, give them their own backing (a blur, a scrim,
+  a solid chip) so they pass contrast on any cover, and show them on hover
+  and on keyboard focus alike. A caption laid over artwork hides the
+  artwork; below it or beside it is usually better for anything a person
+  came to look at.
 - **A real placeholder state.** The frame, a tone from the palette, or
   `GradientArt` with a stable seed, so a missing or slow image is a designed
   state and the layout does not move.
@@ -199,7 +218,27 @@ entertainment work, and it has rules of its own.
 - **Verify by watching and by timing,** not by reading the code:
   `sable docs reviewing-motion`, and frame timing for anything continuous.
 
-## 8. What it costs
+## 8. Windows, not only pages
+
+A desktop app, a docked panel and a widget are sized by their window, not by
+a phone and a laptop.
+
+- Write the sizes in the brief: the smallest window it must work in, the
+  default, the largest. Put them in `.sable/inspect.json` (`{ "widths":
+  [1440, 1120, 420] }`) so `sable inspect` measures those instead of a phone.
+  Review at each.
+- Parts respond to their own width (container queries), because a side
+  panel docking in changes the content's width without changing the window.
+  Sable's `FilterBar`, `DataTable stack`, `PlayerBar` and `Stepper` do this.
+- A narrow desktop window is not a phone: the pointer is fine, hover exists,
+  targets can stay compact, and nothing should enlarge for touch.
+- As the window narrows, give up chrome before content: the sidebar becomes
+  a rail, a docked panel becomes a sheet, and the artwork or the document
+  keeps its size as long as it can.
+- A compact or mini window is its own layout with one job (the player, the
+  timer), designed as carefully as the main one.
+
+## 9. What it costs
 
 Media is where a page's weight and its accessibility failures live.
 

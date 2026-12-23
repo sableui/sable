@@ -1,14 +1,16 @@
 "use client"
 
-import { type ComponentPropsWithRef, type ReactNode, useRef } from "react"
+import { type ComponentPropsWithRef, type ReactNode, useId, useRef } from "react"
 import { Icon } from "../../icon"
 import { cn } from "../../lib/cn"
 import { useTypeTier } from "../../lib/density"
+import { FIELD_SHELL } from "../../lib/field-shell"
 import { useEdgeFade } from "../../lib/use-edge-fade"
 import { Button } from "../button/button"
 import { Field } from "../form/form"
 import { NotificationBadge } from "../notification-badge/notification-badge"
 import { Pill } from "../pill/pill"
+import { Popover, PopoverContent, PopoverTrigger } from "../popover/popover"
 import { SearchInput } from "../search-input/search-input"
 import { Select, SelectContent, SelectItem, SelectTrigger } from "../select/select"
 import {
@@ -49,6 +51,30 @@ export interface FilterBarFilter {
 	anyLabel?: string
 }
 
+/** What a custom filter's control is given. */
+export interface FilterBarControlProps {
+	/** The filter's current value: the strings it last reported, or an empty list when it is not set. */
+	value: readonly string[]
+	/** Report the next value. An empty list unsets the filter. */
+	onValueChange: (value: string[]) => void
+}
+
+/**
+ * A filter that is not a choice from a list: a date range, a price range. It
+ * supplies its own control and says its value in words; the bar supplies the
+ * trigger, the popover it opens in, the sheet field, the chip and Clear.
+ */
+export interface FilterBarCustomFilter {
+	/** The filter's key in `values`. */
+	id: string
+	/** The property it narrows by: "Dates", "Rate". Shown in the trigger, before the value. */
+	label: string
+	/** The control. In a popover under the trigger, and in the filter sheet when the bar is narrow. */
+	render: (props: FilterBarControlProps) => ReactNode
+	/** A set value in a few words, for the trigger and the chip: "Oct 3 to Oct 7". */
+	summarise: (value: readonly string[]) => string
+}
+
 /** The chosen option values by filter id. A filter that is not set has no key. */
 export type FilterBarValues = { [filterId: string]: string[] | undefined }
 
@@ -69,7 +95,7 @@ export interface FilterBarProps<View extends string = string>
 	/** The search field's placeholder and accessible name: "Search stays". @default "Search" */
 	searchPlaceholder?: string
 	/** The filters, in the order they should read. */
-	filters?: readonly FilterBarFilter[]
+	filters?: readonly (FilterBarFilter | FilterBarCustomFilter)[]
 	/** The chosen values by filter id. */
 	values?: FilterBarValues
 	/** Called with the whole next set of values. An emptied filter's key is removed, so clearing gives `{}`. */
@@ -101,6 +127,68 @@ function chosenLabels(filter: FilterBarFilter, chosen: readonly string[]) {
 /** "Hotel", or "Open +2": the first choice and how many more. */
 function summarize(labels: readonly string[]) {
 	return labels.length > 1 ? `${labels[0]} +${labels.length - 1}` : (labels[0] ?? "")
+}
+
+type AnyFilter = FilterBarFilter | FilterBarCustomFilter
+const isCustom = (filter: AnyFilter): filter is FilterBarCustomFilter => "render" in filter
+
+/** A set filter's value in a few words. */
+function valueText(filter: AnyFilter, chosen: readonly string[]) {
+	return isCustom(filter) ? filter.summarise(chosen) : summarize(chosenLabels(filter, chosen))
+}
+
+interface CustomFilterProps {
+	filter: FilterBarCustomFilter
+	chosen: readonly string[]
+	onChosenChange: (next: string[]) => void
+}
+
+/** A custom filter in the wide bar: the same trigger as a Select's, opening the app's control. */
+function CustomFilterTrigger({ filter, chosen, onChosenChange }: CustomFilterProps) {
+	const tier = useTypeTier()
+	const set = chosen.length > 0
+	return (
+		<Popover>
+			<PopoverTrigger
+				data-set={set ? "" : undefined}
+				className={cn(
+					"flex h-(--control-sm) min-w-0 items-center justify-between gap-1.5 px-2.5",
+					tier.body,
+					FIELD_SHELL,
+					"data-[popup-open]:ring-2 data-[popup-open]:ring-ring",
+					filterBarTriggerVariants({ set }),
+				)}
+			>
+				<span className="min-w-0 truncate">
+					{set ? (
+						<>
+							<span className="text-muted-foreground">{filter.label}: </span>
+							{filter.summarise(chosen)}
+						</>
+					) : (
+						filter.label
+					)}
+				</span>
+				<Icon name="chevron-down" className="shrink-0 text-xs opacity-60" />
+			</PopoverTrigger>
+			<PopoverContent align="start" sideOffset={6} aria-label={filter.label}>
+				{filter.render({ value: chosen, onValueChange: onChosenChange })}
+			</PopoverContent>
+		</Popover>
+	)
+}
+
+/** The same control in the sheet, under its name. A group, because it may hold several fields. */
+function CustomFilterField({ filter, chosen, onChosenChange }: CustomFilterProps) {
+	const labelId = useId()
+	return (
+		<div role="group" aria-labelledby={labelId} className="flex flex-col gap-1.5">
+			<span id={labelId} className="text-label-lg">
+				{filter.label}
+			</span>
+			{filter.render({ value: chosen, onValueChange: onChosenChange })}
+		</div>
+	)
 }
 
 interface FilterSelectProps {
@@ -193,7 +281,12 @@ function FilterSelect({ id, filter, chosen, onChosenChange, layout }: FilterSele
  *
  * It follows its own width, not the screen's: under 36rem (a phone, a docked
  * panel) the filters move into one Filters button that opens a sheet, and each
- * set filter shows as a chip that removes it. Search stays in the bar.
+ * set filter shows as a chip that removes it. Search stays in the bar. Views
+ * that do not fit beside the actions there take the line, and the actions go
+ * under them.
+ *
+ * A filter that is not a list of options gives its own control (`render`) and
+ * says its value in words (`summarise`): a date range, a price range.
  */
 export function FilterBar<View extends string = string>({
 	views,
@@ -221,7 +314,7 @@ export function FilterBar<View extends string = string>({
 	const filtersButtonRef = useRef<HTMLButtonElement>(null)
 	const filterRowRef = useRef<HTMLDivElement>(null)
 
-	const chosenFor = (filter: FilterBarFilter) => values[filter.id] ?? []
+	const chosenFor = (filter: AnyFilter) => values[filter.id] ?? []
 	const set = filters.filter((filter) => chosenFor(filter).length > 0)
 
 	function setFilter(id: string, chosen: string[]) {
@@ -247,7 +340,7 @@ export function FilterBar<View extends string = string>({
 	function focusFilters() {
 		filtersButtonRef.current?.focus()
 		if (document.activeElement !== filtersButtonRef.current) {
-			filterRowRef.current?.querySelector<HTMLElement>("[role=combobox]")?.focus()
+			filterRowRef.current?.querySelector<HTMLElement>("button")?.focus()
 		}
 	}
 
@@ -256,7 +349,7 @@ export function FilterBar<View extends string = string>({
 	const hasResults = results !== undefined && results !== null
 	const hasSecondLine = onQueryChange !== undefined || hasFilters || hasResults || (!hasViews && Boolean(actions))
 	const actionSlot = actions ? (
-		<div data-slot="filter-bar-actions" className="flex shrink-0 items-center gap-2">
+		<div data-slot="filter-bar-actions" className="ms-auto flex shrink-0 items-center gap-2">
 			{actions}
 		</div>
 	) : null
@@ -269,14 +362,20 @@ export function FilterBar<View extends string = string>({
 			{...props}
 		>
 			{hasViews ? (
-				<div className="flex min-w-0 items-center justify-between gap-3">
-					{/* Many views scroll sideways and fade at the cut edge. The padding, given
+				// Wraps when narrow, by content: views and actions that fit share the
+				// line, and views that do not take it whole.
+				<div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 @xl/filter-bar:flex-nowrap">
+					{/* Many views scroll sideways and fade at the cut edge, and a view
+					    reached by the arrow keys stops clear of the fade (scroll-px). The padding, given
 					    back by the margin, is room for a focus ring the scroll box would clip. */}
 					<div
 						ref={viewsRef}
 						onScroll={fade.sync}
+						// The arrow keys move focus without scrolling, which left a view
+						// past the edge focused and out of sight.
+						onFocus={(event) => event.target.scrollIntoView?.({ block: "nearest", inline: "nearest" })}
 						style={fade.style}
-						className="-m-0.5 min-w-0 overflow-x-auto p-0.5 scrollbar-hidden"
+						className="-m-0.5 min-w-0 overflow-x-auto scroll-px-7 p-0.5 scrollbar-hidden"
 					>
 						<ToggleGroup
 							aria-label={viewsLabel}
@@ -343,16 +442,19 @@ export function FilterBar<View extends string = string>({
 												</p>
 											) : null}
 										</SheetHeader>
-										{filters.map((filter) => (
-											<Field key={filter.id} label={filter.label}>
-												<FilterSelect
-													layout="field"
-													filter={filter}
-													chosen={chosenFor(filter)}
-													onChosenChange={(chosen) => setFilter(filter.id, chosen)}
-												/>
-											</Field>
-										))}
+										{filters.map((filter) => {
+											const control = {
+												chosen: chosenFor(filter),
+												onChosenChange: (chosen: string[]) => setFilter(filter.id, chosen),
+											}
+											return isCustom(filter) ? (
+												<CustomFilterField key={filter.id} filter={filter} {...control} />
+											) : (
+												<Field key={filter.id} label={filter.label}>
+													<FilterSelect layout="field" filter={filter} {...control} />
+												</Field>
+											)
+										})}
 										<SheetFooter>
 											{/* Disabled, not removed: the sheet keeps its height and focus its place. */}
 											<Button variant="secondary" disabled={set.length === 0} onClick={clearFilters}>
@@ -368,15 +470,17 @@ export function FilterBar<View extends string = string>({
 
 					{hasFilters ? (
 						<div ref={filterRowRef} className="hidden @xl/filter-bar:contents">
-							{filters.map((filter) => (
-								<FilterSelect
-									key={filter.id}
-									layout="bar"
-									filter={filter}
-									chosen={chosenFor(filter)}
-									onChosenChange={(chosen) => setFilter(filter.id, chosen)}
-								/>
-							))}
+							{filters.map((filter) => {
+								const control = {
+									chosen: chosenFor(filter),
+									onChosenChange: (chosen: string[]) => setFilter(filter.id, chosen),
+								}
+								return isCustom(filter) ? (
+									<CustomFilterTrigger key={filter.id} filter={filter} {...control} />
+								) : (
+									<FilterSelect key={filter.id} layout="bar" filter={filter} {...control} />
+								)
+							})}
 						</div>
 					) : null}
 
@@ -385,7 +489,7 @@ export function FilterBar<View extends string = string>({
 							{/* Narrow only: the wide bar's triggers already say this. */}
 							<div data-slot="filter-bar-chips" className="contents @xl/filter-bar:hidden">
 								{set.map((filter) => {
-									const text = `${filter.label}: ${summarize(chosenLabels(filter, chosenFor(filter)))}`
+									const text = `${filter.label}: ${valueText(filter, chosenFor(filter))}`
 									return (
 										<Pill
 											key={filter.id}

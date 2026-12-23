@@ -51,6 +51,7 @@ export function HeadingRow({
 	titleBasis = "basis-48",
 	description,
 	descriptionGap = "gap-2",
+	actionsClassName,
 }: {
 	as: ElementType
 	title?: ReactNode
@@ -67,6 +68,8 @@ export function HeadingRow({
 	description?: ReactNode
 	/** The space between the title and the description, as a gap class. */
 	descriptionGap?: string
+	/** What the actions do once the row is too narrow to share. */
+	actionsClassName?: string
 }) {
 	const hasControls = Boolean(leading || actions)
 	return (
@@ -92,7 +95,7 @@ export function HeadingRow({
 				{description}
 			</div>
 			{actions ? (
-				<div className={cn("flex min-w-0 max-w-full flex-wrap items-center gap-2", BLEED_FIRST_START, BLEED_LAST_END)}>
+				<div className={cn("flex min-w-0 max-w-full flex-wrap items-center gap-2", BLEED_FIRST_START, BLEED_LAST_END, actionsClassName)}>
 					{actions}
 				</div>
 			) : null}

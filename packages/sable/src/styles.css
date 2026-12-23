@@ -2394,6 +2394,24 @@ html[dir="rtl"]:has([data-sable-sheet="left"]) {
 		opacity: 1;
 	}
 }
+/* One bar of a playing indicator. From the bottom, between a low and a full
+   height with a dip on the way, so three of them at different paces read as
+   sound and not as a loader. */
+@keyframes sable-equalizer {
+	0%,
+	100% {
+		scale: 1 0.3;
+	}
+	35% {
+		scale: 1 1;
+	}
+	55% {
+		scale: 1 0.5;
+	}
+	80% {
+		scale: 1 0.85;
+	}
+}
 @keyframes sable-ping {
 	75%,
 	100% {
@@ -3258,6 +3276,10 @@ html[dir="rtl"]:has([data-sable-sheet="left"]) {
 }
 @utility motion-dot-bounce {
 	animation: sable-dot-bounce calc(1400ms * var(--motion-scale))
+		var(--motion-ease-standard) infinite;
+}
+@utility motion-equalizer {
+	animation: sable-equalizer calc(var(--equalizer-pace, 900ms) * var(--motion-scale))
 		var(--motion-ease-standard) infinite;
 }
 @utility motion-ping {

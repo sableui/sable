@@ -106,8 +106,8 @@ const ALIASES = {
 }
 
 /**
- * The Sable components an app-defined name stands for: its whole name or its
- * last word or two, as a Sable name (`Button`, `PrimaryButton`) or an alias
+ * The Sable components an app-defined name stands for: its whole name, its last
+ * two words or, for a component that owns behaviour, its last word, as a Sable name (`Button`, `PrimaryButton`) or an alias
  * (`Modal`, `SearchModal` → Dialog).
  */
 function matcher(components) {
@@ -129,11 +129,15 @@ function matcher(components) {
 			// One trailing word naming a part of something else is a coincidence:
 			// `QueuePanel` is a sheet, not PanelGroup's Panel. A whole component
 			// name (`SearchDialog`) or two words (`IssuePropertyRow`) still counts.
+			// One trailing word counts for behaviour only: a rebuilt dialog shows in
+			// its markup whatever it is called, but `NewCard` is a card about
+			// something new, not Sable's Card.
+			const suffix = key === lastWord
 			// An alias that starts with the same name goes first: an app's `TopBar`
 			// may be a product's top bar or a tool's, so it is offered both.
-			if (byName.has(key) && !ALIASES[key] && !(key === lastWord && byName.get(key).partOf)) return [byName.get(key)]
+			if (byName.has(key) && !ALIASES[key] && !(suffix && (byName.get(key).partOf || !isBehaviour(byName.get(key))))) return [byName.get(key)]
 			const alias = ALIASES[key]?.map((name) => byName.get(name.toLowerCase())).filter(Boolean)
-			if (alias?.length) return alias
+			if (alias?.length && !(suffix && !alias.some(isBehaviour))) return alias
 		}
 		return []
 	}

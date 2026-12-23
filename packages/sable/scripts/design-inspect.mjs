@@ -25,7 +25,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { createRequire } from "node:module"
 import { homedir } from "node:os"
 import { delimiter, dirname, join, resolve } from "node:path"
-import { fileURLToPath } from "node:url"
+import { fileURLToPath, pathToFileURL } from "node:url"
+import { detectPackageManager, installCommand } from "./wiring.mjs"
 
 /** The checks. `foundation` is the `sable docs <slug>` that holds the rule. */
 export const INSPECT_CHECKS = [
@@ -62,12 +63,12 @@ export const INSPECT_BREAKAGE = [
  * when in doubt, so one that fires is worth an answer.
  */
 export const INSPECT_OBSERVATIONS = [
-	{ id: "no-lead", title: "Nothing on the first screen clearly leads", why: "When the largest things are about the same size, the eye has nowhere to start.", question: "What is this screen for, and does that thing lead?" },
+	{ id: "no-lead", title: "Nothing on the first screen clearly leads", why: "When the largest things are about the same size, the eye has nowhere to start.", question: "What is this screen for, and does that thing lead? An instrument strip of equal readings, as on an operator console, is a legitimate answer: keep it and record why with --accept no-lead --reason." },
 	{ id: "boxed-everything", title: "Almost everything sits in a box", why: "Equal boxes give everything equal weight, so grouping stops saying what matters. Space, alignment or one hairline often groups as well.", question: "Which of these borders would the grouping survive without?" },
 	{ id: "metric-card-row", title: "A row of matching metric cards", why: "Equal cards give every number the same weight. Finished products lead with one figure, or fuse the numbers into one divided strip tied to a chart.", question: "Which one number did the person open this screen for?" },
 	{ id: "uniform-sections", title: "Consecutive sections with the same layout", why: "Repeating one arrangement makes different content read as filler, and it is the clearest sign of a template.", question: "Does the content really have the same job each time?" },
 	{ id: "filled-actions", title: "More than one filled primary button on the first screen", why: "The filled button marks the main action. Two of them leave the person to work out which it is.", question: "Which one is the main action, and can the others be outline, grey or text?" },
-	{ id: "mono-figures", title: "Amounts set in a monospace font", why: "Monospace says code. Money and percentages line up just as well in the text font with tabular figures.", question: "Is this a machine value? If not, set it in a text-num-* tier." },
+	{ id: "mono-figures", title: "Amounts set in a monospace font", why: "Monospace says code. Money and percentages line up just as well in the text font with tabular figures.", question: "Is this a machine value? If not, set it in a text-num-* tier. An instrument strip of equal readings, as on an operator console, is a legitimate answer: keep it and record why with --accept mono-figures --reason." },
 	{ id: "flat-ink", title: "Rows where every cell looks the same", why: "With one ink and one weight, no column stands out, so the list has to be read rather than scanned.", question: "Which cell names the row, and can the rest step back to text-muted-foreground?" },
 ].map((entry) => ({ ...entry, docs: "sable docs design-critique" }))
 
@@ -676,14 +677,43 @@ export function probe(measureFinish, FINISH) {
 		return ["Left", "Right"].some((side) => style[`border${side}Style`] !== "none" && parseFloat(style[`border${side}Width`]) >= 0.5 && rgba(style[`border${side}Color`])[3] > 0.1)
 	}
 	const SPILL = 8
+	// Text for a screen reader, or the input behind a drawn checkbox or switch:
+	// out of flow and clipped away, often parked at 0,0. It takes no room.
+	const unseen = (node) => {
+		const style = getComputedStyle(node)
+		if (style.position !== "absolute" && style.position !== "fixed") return false
+		const rect = node.getBoundingClientRect()
+		return rect.width <= 1 || rect.height <= 1 || Number(style.opacity) === 0 || style.clipPath === "inset(50%)" || /^rect\((?:0px|1px)(?:,? (?:0px|1px)){3}\)$/.test(style.clip)
+	}
+	/** The left and right of what `el` draws inside itself. */
+	const inkOf = (el) => {
+		const ink = { left: Infinity, right: -Infinity }
+		const take = (rect) => {
+			if (rect.width < 1 && rect.height < 1) return
+			ink.left = Math.min(ink.left, rect.left)
+			ink.right = Math.max(ink.right, rect.right)
+		}
+		const walk = (parent) => {
+			for (const node of parent.childNodes) {
+				if (node.nodeType === 3 && node.nodeValue.trim()) {
+					const range = doc.createRange()
+					range.selectNodeContents(node)
+					take(range.getBoundingClientRect())
+				} else if (node.nodeType === 1 && !unseen(node)) {
+					if (parent === el) take(node.getBoundingClientRect())
+					walk(node)
+				}
+			}
+		}
+		walk(el)
+		return ink
+	}
 	for (const el of doc.querySelectorAll("body *")) {
 		let own = false
 		for (const node of el.childNodes) if (node.nodeType === 3 && node.nodeValue.trim().length > 1) own = true
 		if (!own || el.closest("svg, pre, code, [aria-hidden='true']") || !visible(el)) continue
-		const range = doc.createRange()
-		range.selectNodeContents(el)
-		const ink = range.getBoundingClientRect()
-		if (ink.width < 1) continue
+		const ink = inkOf(el)
+		if (ink.right - ink.left < 1) continue
 		let box = null
 		let moving = false
 		for (let node = el, depth = 0; node && node !== doc.body && depth < 4; node = node.parentElement, depth++) {
@@ -1371,10 +1401,34 @@ export const PROBE_SOURCE = `(${probe.toString()})(${measureFinish.toString()}, 
 
 /* ── Accepted findings: what the brief or the user asked for on purpose. ──── */
 const ACCEPT_FILE = join(".sable", "inspect.json")
-export function readAccepted(root) {
+function readConfig(root) {
 	const file = join(root, ACCEPT_FILE)
-	if (!existsSync(file)) return []
-	const parsed = JSON.parse(readFileSync(file, "utf8"))
+	if (!existsSync(file)) return {}
+	let parsed
+	try {
+		parsed = JSON.parse(readFileSync(file, "utf8"))
+	} catch (error) {
+		throw Object.assign(new Error(`.sable/inspect.json is not valid JSON: ${error.message}`), { code: "ERR_INSPECT_CONFIG" })
+	}
+	return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {}
+}
+
+const isSize = (value) => Number.isInteger(value) && value >= 240 && value <= 4000
+
+/**
+ * The window sizes this product runs at, from `widths` and optional `heights`
+ * in .sable/inspect.json, or null when it declares none. A desktop app has no
+ * 390px window, and a TV has nothing else than its own size.
+ */
+export function readSizes(root) {
+	const { widths, heights = [] } = readConfig(root)
+	if (widths === undefined) return null
+	if (!Array.isArray(widths) || !widths.length || !widths.every(isSize) || !Array.isArray(heights) || heights.length > widths.length || !heights.every(isSize))
+		throw Object.assign(new Error("widths and heights in .sable/inspect.json are lists of whole px from 240 to 4000, with no more heights than widths."), { code: "ERR_INSPECT_CONFIG", suggestions: ['{ "widths": [1440, 1024], "heights": [900, 700] }'] })
+	return { widths, heights }
+}
+export function readAccepted(root) {
+	const parsed = readConfig(root)
 	return Array.isArray(parsed.accepted) ? parsed.accepted.filter((entry) => INSPECT_IDS.includes(entry?.check) && typeof entry.reason === "string") : []
 }
 export function accept(root, check, reason) {
@@ -1384,7 +1438,7 @@ export function accept(root, check, reason) {
 	accepted.push({ check, reason: reason.trim(), date: new Date().toISOString().slice(0, 10) })
 	const file = join(root, ACCEPT_FILE)
 	mkdirSync(dirname(file), { recursive: true })
-	writeFileSync(file, `${JSON.stringify({ schemaVersion: 1, accepted }, null, "\t")}\n`)
+	writeFileSync(file, `${JSON.stringify({ schemaVersion: 1, ...readConfig(root), accepted }, null, "\t")}\n`)
 	return accepted
 }
 
@@ -1432,22 +1486,42 @@ export function summarize(results, accepted = []) {
 	}
 }
 
-/** One item per width: an observation is about the page, and dark repeats light. */
+/** The same finding in light and dark is one line that names both modes. */
+function mergeModes(items) {
+	const merged = new Map()
+	for (const { mode, ...item } of items) {
+		const key = JSON.stringify([item.width, item.selector, item.text, item.detail])
+		if (!merged.has(key)) merged.set(key, { ...item, modes: [] })
+		if (mode && !merged.get(key).modes.includes(mode)) merged.get(key).modes.push(mode)
+	}
+	return [...merged.values()]
+}
+
+/** One item per width: an observation is about the page. A mode that measured differently is its own line. */
 function perWidth(items) {
 	const seen = new Set()
-	return items.filter((item) => !seen.has(item.width) && seen.add(item.width))
+	return mergeModes(items).filter((item) => {
+		const keys = (item.modes.length ? item.modes : [""]).map((mode) => `${item.width} ${mode}`)
+		const fresh = keys.some((key) => !seen.has(key))
+		for (const key of keys) seen.add(key)
+		return fresh
+	})
 }
 
 export function render(summary) {
 	const out = []
 	const pages = summary.pages.map((page) => `${page.viewport?.width ?? "?"}px ${page.mode ?? ""}`.trim()).join(", ")
 	out.push(`sable inspect — ${summary.pages[0]?.url ?? "no page"}${pages ? ` (${pages})` : ""}`)
-	const where = (item) => `      ${item.width ? `${item.width}px  ` : ""}${item.selector}${item.text ? `  "${item.text}"` : ""}${item.detail ? ` — ${item.detail}` : ""}`
+	// With both modes measured, a finding that does not say which one sends the reader to the wrong theme.
+	const both = new Set(summary.pages.map((page) => page.mode).filter(Boolean)).size > 1
+	const at = (item) => [item.width ? `${item.width}px` : "", both ? item.modes.join(" + ") : ""].filter(Boolean).join(" ")
+	const prefix = (item) => (at(item) ? `${at(item)}  ` : "")
+	const where = (item) => `      ${prefix(item)}${item.selector}${item.text ? `  "${item.text}"` : ""}${item.detail ? ` — ${item.detail}` : ""}`
 	const broken = summary.broken ?? []
 	if (broken.length) {
 		out.push("", `Broken — ${broken.length}. Fix before anything else.`)
 		for (const item of broken) {
-			out.push("", `  ${item.id} — ${item.title}`, ...item.items.slice(0, 4).map(where), `      → ${item.suggestion} (${item.docs})`)
+			out.push("", `  ${item.id} — ${item.title}`, ...mergeModes(item.items).slice(0, 4).map(where), `      → ${item.suggestion} (${item.docs})`)
 		}
 	}
 	if (summary.suggestions.length) {
@@ -1459,8 +1533,10 @@ export function render(summary) {
 		)
 		for (const suggestion of summary.suggestions) {
 			out.push("", `  ${suggestion.foundation} · ${suggestion.id} — ${suggestion.title}${suggestion.count > 1 ? ` (${suggestion.count})` : ""}`)
-			for (const item of suggestion.items.slice(0, 4)) out.push(where(item))
-			if (suggestion.items.length > 4) out.push(`      … ${suggestion.items.length - 4} more: --json`)
+			const items = mergeModes(suggestion.items)
+			for (const item of items.slice(0, 4)) out.push(where(item))
+			const more = items.slice(4)
+			if (more.length) out.push(`      … ${more.length} more${both ? ` (${[...new Set(more.flatMap((item) => item.modes))].join(" + ")})` : ""}: --json`)
 			out.push(`      → ${suggestion.suggestion} (${suggestion.docs})`)
 		}
 	}
@@ -1473,11 +1549,12 @@ export function render(summary) {
 		out.push("", `${heading} — ${observations.length} observation(s). Not rules: each is something to answer before you call the design done.`, advice)
 		for (const item of observations) {
 			out.push("", `  ${item.id} — ${item.title}`)
-			for (const each of perWidth(item.items).slice(0, 3)) out.push(`      ${each.width ? `${each.width}px  ` : ""}${each.detail}`)
+			for (const each of perWidth(item.items).slice(0, 3)) out.push(`      ${prefix(each)}${each.detail}`)
 			out.push(`      Why it matters: ${item.why}`, `      Ask: ${item.question}`)
 		}
 	}
-	if (summary.browser) out.push("", summary.browser)
+	if (summary.sizes) out.push("", summary.sizes)
+	if (summary.browser) out.push(...(summary.sizes ? [] : [""]), summary.browser)
 	if (summary.accepted.length) {
 		out.push("", `Kept by direction — ${summary.accepted.length}. Recorded in .sable/inspect.json; not raised again.`)
 		for (const kept of summary.accepted) out.push(`  ${kept.id} (${kept.count}): ${kept.reason}`)
@@ -1504,12 +1581,14 @@ export function render(summary) {
 
 /* ── Driving a browser. Puppeteer or Playwright, whichever the project has. ── */
 
-/** Chrome or Edge already on this machine: Puppeteer's own cache first (newest), then the installed ones. */
+/** Chrome or Edge already on this machine: PUPPETEER_EXECUTABLE_PATH, then Puppeteer's own cache first (newest), then the installed ones. */
 export function installedBrowsers({ env = process.env, platform = process.platform, home = homedir(), exists = existsSync, list = readdirSync } = {}) {
 	const found = []
 	const add = (name, path) => {
 		if (path && exists(path) && !found.some((entry) => entry.path === path)) found.push({ name, path })
 	}
+	// The one the user named comes first: puppeteer reads this variable, puppeteer-core does not.
+	add("the one PUPPETEER_EXECUTABLE_PATH names", env.PUPPETEER_EXECUTABLE_PATH)
 	const cache = join(env.PUPPETEER_CACHE_DIR ?? join(home, ".cache", "puppeteer"), "chrome")
 	let versions = []
 	try {
@@ -1568,21 +1647,36 @@ export async function launchWithFallback(library, launch, find = installedBrowse
 	}
 }
 
+const LIBRARIES = ["puppeteer", "puppeteer-core", "playwright", "playwright-core"]
+const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+
+/** The browser library to drive: the app's own, else one beside the installed Sable. Null when there is none. */
+export function resolveLibrary(root, find = (base, name) => createRequire(join(base, "package.json")).resolve(name)) {
+	for (const base of [root, PKG_ROOT])
+		for (const name of LIBRARIES)
+			try {
+				return { name, path: find(base, name) }
+			} catch {
+				/* Not there; try the next one. */
+			}
+	return null
+}
+
+/** The one command that makes `sable inspect` work here: the small package when there is a browser to drive, else the one that brings its own. */
+export function browserCommand(root, browsers = installedBrowsers()) {
+	return installCommand(detectPackageManager(root), [browsers.length ? "puppeteer-core" : "puppeteer"], { dev: true }).join(" ")
+}
+
 async function openBrowser(root) {
-	const require = createRequire(join(root, "package.json"))
-	const tried = []
-	for (const name of ["puppeteer", "puppeteer-core", "playwright", "playwright-core"]) {
-		let path
-		try {
-			path = require.resolve(name)
-		} catch {
-			tried.push(name)
-			continue
-		}
-		const module = await import(`file://${path.replace(/\\/g, "/")}`)
-		const library = module.default ?? module
+	const library = resolveLibrary(root)
+	if (library) {
+		const { name, path } = library
+		const { pathname } = pathToFileURL(path)
+		// Written this way because Vite rewrites any other form when the tests load this file.
+		const module = await import(`file://${pathname}`)
+		const api = module.default ?? module
 		if (name.startsWith("puppeteer")) {
-			const { browser, note } = await launchWithFallback(name, (options) => library.launch({ headless: true, ...options }))
+			const { browser, note } = await launchWithFallback(name, (options) => api.launch({ headless: true, ...options }))
 			return {
 				name,
 				note,
@@ -1603,7 +1697,7 @@ async function openBrowser(root) {
 				},
 			}
 		}
-		const { browser, note } = await launchWithFallback(name, (options) => library.chromium.launch(options))
+		const { browser, note } = await launchWithFallback(name, (options) => api.chromium.launch(options))
 		return {
 			name,
 			note,
@@ -1623,9 +1717,10 @@ async function openBrowser(root) {
 			},
 		}
 	}
-	const error = new Error(`No browser library found in this project (tried ${tried.join(", ")}).`)
-	error.code = "ERR_INSPECT_NO_BROWSER"
-	throw error
+	throw Object.assign(new Error(`No browser library found in this project or beside Sable (tried ${LIBRARIES.join(", ")}). PUPPETEER_EXECUTABLE_PATH names a browser, and one of these still has to drive it.`), {
+		code: "ERR_INSPECT_NO_BROWSER",
+		suggestions: [`Run: ${browserCommand(root)}`, "Or evaluate `sable inspect --probe` in the browser tool you have, save the JSON it returns, and run sable inspect --report <file.json>"],
+	})
 }
 
 /** Apply a colour mode the way Sable does: the class on <html>. */
@@ -1778,7 +1873,7 @@ async function accentShare(browser, page) {
  * visual review needs: every width and mode full page, the first width in
  * greyscale, and the first width after three presses of Tab (the focus ring).
  */
-export async function inspectUrl(root, url, { widths = [1280, 390], mode, grayscale, captures } = {}) {
+export async function inspectUrl(root, url, { widths = [1280, 390], heights = [], mode, grayscale, captures } = {}) {
 	const browser = await openBrowser(root)
 	const results = []
 	const saved = []
@@ -1791,8 +1886,8 @@ export async function inspectUrl(root, url, { widths = [1280, 390], mode, graysc
 	}
 	try {
 		for (const each of modes) {
-			for (const width of widths) {
-				const page = await browser.page({ width, height: width < 600 ? 844 : 800, mode: each })
+			for (const [i, width] of widths.entries()) {
+				const page = await browser.page({ width, height: heights[i] ?? (width < 600 ? 844 : 800), mode: each })
 				await page.goto(url)
 				if (each) await page.evaluate(MODE_SOURCE(each))
 				// Scroll-in content is only drawn once it has been on screen, and a mode
@@ -1803,7 +1898,7 @@ export async function inspectUrl(root, url, { widths = [1280, 390], mode, graysc
 				const accent = await accentShare(browser, page)
 				if (accent !== null) result.stats.accentShare = accent
 				results.push(result)
-				const first = width === widths[0]
+				const first = i === 0
 				if (dir) {
 					const stem = `${width}-${result.mode}`
 					await save(page, `${stem}.png`, `${width}px, ${result.mode}, full page`)
@@ -1913,25 +2008,33 @@ async function main() {
 				"Add --captures <dir> to save the set a visual review needs: each width full page, greyscale,",
 				"and the focus ring. --mode both when the product ships light and dark.",
 				"",
-				"Findings are suggestions, never failures. Needs Puppeteer or Playwright in the project;",
-				"without one, evaluate `sable inspect --probe` in any browser tool and pass the JSON to --report.",
+				"A desktop app, TV or kiosk declares its window sizes once in .sable/inspect.json:",
+				'{ "widths": [1440, 1024], "heights": [900, 700] }. Without it: 1280 and 390 wide.',
+				"",
+				"Findings are suggestions, never failures. Needs Puppeteer or Playwright (or a -core package)",
+				"in the project; PUPPETEER_EXECUTABLE_PATH names the browser to drive. Without a library, evaluate `sable inspect --probe` in any browser tool and pass the JSON to --report.",
 			].join("\n"),
 		)
 	}
 
 	let results
+	let sizes = null
 	if (flags.has("--report")) {
 		const parsed = JSON.parse(readFileSync(resolve(root, flags.get("--report")), "utf8"))
 		results = Array.isArray(parsed) ? parsed : [parsed]
 		if (results.some((result) => !result || !Array.isArray(result.findings))) throw Object.assign(new Error("--report needs the JSON the probe returned, or an array of them."), { code: "ERR_INSPECT_REPORT" })
 	} else {
-		const widths = (flags.get("--widths") ?? "1280,390").split(",").map((value) => Number(value.trim()))
-		if (widths.some((width) => !Number.isInteger(width) || width < 240 || width > 4000)) throw Object.assign(new Error("--widths takes viewport widths in px, e.g. 1280,390."), { code: "ERR_BAD_FLAG" })
+		const declared = flags.has("--widths") ? null : readSizes(root)
+		const widths = declared?.widths ?? (flags.get("--widths") ?? "1280,390").split(",").map((value) => Number(value.trim()))
+		if (!widths.every(isSize)) throw Object.assign(new Error("--widths takes viewport widths in px, e.g. 1280,390."), { code: "ERR_BAD_FLAG" })
 		const mode = flags.get("--mode")
 		if (mode !== undefined && mode !== "light" && mode !== "dark" && mode !== "both") throw Object.assign(new Error("--mode is light, dark or both."), { code: "ERR_BAD_FLAG" })
-		results = await inspectUrl(root, url, { widths, mode, grayscale: flags.get("--grayscale"), captures: flags.get("--captures") })
+		results = await inspectUrl(root, url, { widths, heights: declared?.heights, mode, grayscale: flags.get("--grayscale"), captures: flags.get("--captures") })
+		if (declared) sizes = `Sizes: ${widths.map((width, i) => (declared.heights[i] ? `${width}x${declared.heights[i]}` : width)).join(", ")}, from .sable/inspect.json.`
+		else if (!flags.has("--widths")) sizes = 'Sizes: the default 1280 and 390. If this product does not run at those (a desktop app, TV or kiosk), declare its own once in .sable/inspect.json: { "widths": [1440, 1024] }.'
 	}
 	const summary = summarize(results, readAccepted(root))
+	if (sizes) summary.sizes = sizes
 	if (results.browser) summary.browser = results.browser
 	if (flags.get("--grayscale") && !flags.has("--report")) summary.grayscale = flags.get("--grayscale")
 	if (results.captures?.length) summary.captures = results.captures
@@ -1941,10 +2044,7 @@ async function main() {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
 	main().catch((error) => {
 		const code = error.code && String(error.code).startsWith("ERR_") ? error.code : "ERR_INSPECT"
-		const suggestions =
-			code === "ERR_INSPECT_NO_BROWSER"
-				? ["Install one: pnpm add -D puppeteer", "Or evaluate `sable inspect --probe` in the browser tool you have, save the JSON it returns, and run sable inspect --report <file.json>"]
-				: (error.suggestions ?? ["sable inspect --list"])
+		const suggestions = error.suggestions ?? ["sable inspect --list"]
 		process.stderr.write(`${JSON.stringify({ type: "error", code, message: error.message, suggestions })}\n`)
 		process.exitCode = 1
 	})

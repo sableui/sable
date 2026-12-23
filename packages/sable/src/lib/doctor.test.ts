@@ -30,6 +30,22 @@ describe('doctor first-use consumer wiring', () => {
       expect(inspect(css.split('\n').reverse().join('\n'), undefined, extra).checks.find((check: { name: string }) => check.name === 'css:order').status).toBe('fail')
     }
   })
+  const styles = (report: { checks: { name: string; status: string; detail: string }[] }) => {
+    const { status, detail } = report.checks.find((check) => check.name === 'css:styles')!
+    return `${status} ${detail.replaceAll('\\', '/')}`
+  }
+  it('names the stylesheet the entry loads, and never a design preview', () => {
+    const preview = { 'design/review/preview.css': imports, 'public/embed.css': imports, 'docs/site.css': imports }
+    // Alphabetical order used to pick design/ first.
+    expect(styles(inspect(imports, undefined, preview))).toBe('pass src/styles.css')
+    // A preview that is wired does not make the app wired.
+    expect(styles(inspect('body { margin: 0 }', undefined, preview))).toContain('fail')
+    const entry = { ...preview, 'index.html': '<script type="module" src="/src/boot.tsx"></script>', 'src/boot.tsx': "import './theme/global.css'\n", 'src/theme/global.css': imports, 'src/index.css': imports }
+    expect(styles(inspect(imports, undefined, entry))).toBe('pass src/theme/global.css')
+    expect(styles(inspect(imports, undefined, { 'src/index.css': imports }))).toBe('pass src/index.css')
+    // Unless the app itself imports it from there.
+    expect(styles(inspect('', undefined, { 'src/index.css': "@import '../design/tokens.css';", 'design/tokens.css': imports }))).toBe('pass src/index.css')
+  })
   it('accepts single-quoted imports and a portable scoped preset', () => {
     expect(inspect(`${imports}\n[data-sable-theme="personal"] { --background: white; --primary: green; }`).failed).toBe(0)
   })

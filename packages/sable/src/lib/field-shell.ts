@@ -30,12 +30,14 @@ export const FIELD_SHELL =
 
 /**
  * The 16px iOS floor for a text-entry field in the page register: Safari zooms
- * any focused field under 16px, so below `sm` a field takes the 17px lede tier.
+ * any focused field under 16px, so on a touch screen below `sm` a field takes the
+ * 17px lede tier. `pointer-coarse` is half the condition: width alone also
+ * matched a narrow desktop window, where the text only jumped size.
  * Comfortable density only — the reasoning is written down in
  * components/input/input.tsx. Every field that holds typed text wears it, and so
  * does a field-shaped trigger standing in the same form row.
  */
-export const MOBILE_FIELD_TIER = "max-sm:text-body-lg"
+export const MOBILE_FIELD_TIER = "max-sm:pointer-coarse:text-body-lg"
 
 /** The field's error treatment, for the elements that can be invalid. */
 export const FIELD_INVALID =

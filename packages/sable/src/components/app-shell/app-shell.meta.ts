@@ -113,10 +113,16 @@ export const appShellMeta: ComponentMeta = {
 				description:
 					"Persistent bottom chrome that outlives routes — a now-playing bar, a call bar. Sticky above the bottom nav; the desktop Sidebar shortens to clear it.",
 			},
+			{
+				name: "Aside",
+				required: false,
+				description:
+					"A panel beside the page that stays open while a person works: a play queue, a conversation. AppShellAside, docked where there is room and a Sheet where there is not.",
+			},
 		],
 	},
 	related: {
-		components: ["AppHeader", "TopBar", "Sidebar", "SideNav", "BottomNav", "Banner"],
+		components: ["AppHeader", "TopBar", "Sidebar", "SideNav", "BottomNav", "Banner", "PlayerBar", "Queue", "Sheet"],
 		patterns: ["DashboardPage", "FeedPage", "SettingsPage"],
 	},
 	status: "stable",
@@ -152,6 +158,12 @@ export const appShellMeta: ComponentMeta = {
 				"Persistent chrome kept on screen across routes (a now-playing bar, an active-call bar, an upload tray). Full width, sticky to the bottom edge and above bottomNav on mobile; its height is published as --dock-height and the app Sidebar subtracts it. In flow, so main needs no reserved space. The contents paint their own surface and top border, and name themselves (e.g. <section aria-label=\"Player\">). Mount AppShell in a layout that survives navigation, or the playback restarts.",
 		},
 		{
+			name: "aside",
+			type: "ReactNode",
+			description:
+				"A panel beside the page: an AppShellAside. It docks at the end of the body row from its breakpoint, clears the dock and the top bar, and is a Sheet below it. In an inset shell it is a second raised panel.",
+		},
+		{
 			name: "overlays",
 			type: "ReactNode",
 			description:
@@ -180,6 +192,12 @@ export const appShellMeta: ComponentMeta = {
 	],
 	subcomponents: [
 		{
+			name: "AppShellAside",
+			type: '{ open: boolean; onOpenChange: (open: boolean) => void; title: ReactNode; dockFrom?: "sm" | "md" | "lg" | "xl" | "2xl"; closeLabel?: string; children?: ReactNode } + <aside> props',
+			description:
+				"The panel for the `aside` slot, with its heading and close button. Docked from `dockFrom` (xl by default) it narrows the page and leaves focus where it was; below, the same content is a Sheet. Narrowing the window past the breakpoint closes it, since a docked panel must not become a modal nobody opened; start it closed on a small screen for the same reason. Each form mounts its own children, so keep state worth keeping above it. --app-shell-aside-width sets the docked width (20rem). Put aria-expanded on the button that toggles it.",
+		},
+		{
 			name: "SkipLink",
 			type: 'ComponentProps<"a">',
 			description:
@@ -195,6 +213,29 @@ export const appShellMeta: ComponentMeta = {
 	],
 	tokensUsed: ["background", "foreground", "primary", "primary-foreground", "sidebar", "shell-ground", "border"],
 	examples: [
+		{
+			label: "A panel docked beside the page",
+			code: `function Shell({ children }) {
+	const [open, setOpen] = useState(false)
+	return (
+		<AppShell
+			header={
+				<TopBar
+					brand={<TopBarBrand label="Tidewater" render={<a href="/" />} />}
+					actions={<Button variant="ghost" aria-expanded={open} onClick={() => setOpen(!open)}>Notes</Button>}
+				/>
+			}
+			aside={
+				<AppShellAside open={open} onOpenChange={setOpen} title="Notes">
+					<Textarea aria-label="Notes" className="flex-1" />
+				</AppShellAside>
+			}
+		>
+			{children}
+		</AppShell>
+	)
+}`,
+		},
 		{
 			label: "Full frame",
 			code: `<AppShell

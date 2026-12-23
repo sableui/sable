@@ -180,6 +180,32 @@ describe("sable migrate on an app", () => {
 		expect(runMigrations(root).changes).toEqual([])
 	})
 
+	it("leaves reference folders and git-ignored files alone, unless one is named", () => {
+		const skipped = ["design/brand/old.tsx", "docs/a.tsx", "output/a.tsx", "archive/a.tsx", "research/a.tsx", "public/a.tsx", "shots/a.tsx", "tmp/deep/a.tsx", "src/gen/a.tsx", "src/x.local.tsx"]
+		for (const f of skipped) write(f, OLD)
+		write(".gitignore", "# scratch\nshots/\n/tmp/**\n*.local.tsx\n!src/keep.local.tsx\n")
+		write("src/.gitignore", "/gen\n")
+		// The same names inside the source are features and routes.
+		const kept = ["src/App.tsx", "src/design/a.tsx", "src/docs/a.tsx", "src/keep.local.tsx"]
+		for (const f of kept) write(f, OLD)
+		const preview = runMigrations(root, { dryRun: true })
+		expect(preview.files.sort()).toEqual(kept)
+		expect(runMigrations(root, { paths: ["design"], dryRun: true }).files).toEqual(["design/brand/old.tsx"])
+		expect(runMigrations(root, { paths: ["src/docs", "src/App.tsx"], dryRun: true }).files.sort()).toEqual(["src/App.tsx", "src/docs/a.tsx"])
+		expect(runMigrations(root).files.sort()).toEqual(preview.files)
+		for (const f of skipped) expect(read(f), f).toBe(OLD)
+	})
+
+	it("lists each file it would change, and refuses a path outside the project", () => {
+		write("design/a.tsx", OLD)
+		const preview = sable("migrate", "src", "--dry-run")
+		expect(preview.stdout).toContain("would change 1 place(s) in 1 file(s):\n  src/App.tsx\n")
+		expect(preview.stdout).not.toContain("design/")
+		const outside = sable("migrate", "..", "--dry-run")
+		expect(outside.status).toBe(1)
+		expect(outside.stderr).toContain("Not a path in this project")
+	}, 60_000)
+
 	it("previews with --dry-run, then writes, and reports as data", () => {
 		const preview = sable("migrate", "--from", "0.9.0", "--dry-run")
 		expect(preview.status, preview.stderr).toBe(0)

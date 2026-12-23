@@ -16,8 +16,13 @@ describe("Input — mobile type floor", () => {
 	it("renders a >=16px paired tier below sm and the designed tier at sm and up", () => {
 		renderWithProviders(<Input placeholder="Email" />)
 		const input = screen.getByPlaceholderText("Email")
-		expect(input.className).toContain("max-sm:text-body-lg")
+		expect(input.className).toContain("max-sm:pointer-coarse:text-body-lg")
 		expect(input.className).toContain("text-body-md")
+	})
+
+	it("does not enlarge on width alone, so a narrow desktop window keeps its size", () => {
+		renderWithProviders(<Input placeholder="Email" />)
+		expect(screen.getByPlaceholderText("Email").className).not.toMatch(/(^|\s)max-sm:text-/)
 	})
 
 	it("never hand-sets a font-size next to the paired tier", () => {

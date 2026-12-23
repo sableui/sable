@@ -246,6 +246,11 @@ export function Section({
 	)
 }
 
+// clip, not hidden: a hidden frame is a scroll container, which holds anything
+// sticky inside it (a stacked DataTable's group headings) to itself. min-w-0
+// because a clipped grid item no longer shrinks below its content on its own.
+const EXAMPLE_FRAME = "min-w-0 overflow-clip rounded-xl border border-border"
+
 /**
  * A live demo frame with an optional code caption beneath.
  *
@@ -340,7 +345,7 @@ export function Example({
 			{preview}
 		</div>
 	)
-	if (!code) return <div data-docs-example className="overflow-hidden rounded-xl border border-border">{stage}</div>
+	if (!code) return <div data-docs-example className={EXAMPLE_FRAME}>{stage}</div>
 	// Preview first, code one click away — browsing stays visual, and the code is
 	// still the same copyable CodeBlock (copy lives in the header, both tabs).
 	return (
@@ -348,7 +353,7 @@ export function Example({
 			data-docs-example
 			value={tab}
 			onValueChange={(next) => setTab(String(next))}
-			className="overflow-hidden rounded-xl border border-border"
+			className={EXAMPLE_FRAME}
 		>
 			<div className="flex items-center justify-between gap-2 border-b border-border px-2 py-2">
 				{/* Pill tabs take the theme's button shape, so they match the

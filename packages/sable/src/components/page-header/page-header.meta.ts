@@ -28,6 +28,10 @@ export const pageHeaderMeta: ComponentMeta = {
 			},
 			{
 				guidance: "do",
+				description: "Make it a direct child of Page and let Page's gap set the space below. The header brings its own space anywhere else, and in a Page the two overlap instead of adding up, so it needs no pb-0.",
+			},
+			{
+				guidance: "do",
 				description: "Use size=\"lg\" for an editorial page (a personal site, a marketing page, an article index): a display-tier title over a body-lg lede. Pair it with SectionHeader size=\"lg\" for the sections below, so the steps stay display → heading-2 → body.",
 			},
 			{
@@ -71,7 +75,7 @@ export const pageHeaderMeta: ComponentMeta = {
 		{
 			name: "actions",
 			type: "ReactNode",
-			description: "Trailing actions aligned to the title row's end. They drop under the title and its description when those would have less than 20rem beside them (on a phone, nearly always), and the title wraps rather than truncating. A ghost or link Button at either end of the group bleeds by its own padding, so its label meets the content edge (the end on the title row, the start once wrapped); filled buttons keep their edge on the line. Direct children only.",
+			description: "Trailing actions aligned to the title row's end. They drop under the title and its description when those would have less than 20rem beside them (on a phone, nearly always), and the title wraps rather than truncating. On a row under 26rem a single primary button fills it; several actions, or one of another kind, keep their own size. A ghost or link Button at either end of the group bleeds by its own padding, so its label meets the content edge (the end on the title row, the start once wrapped); filled buttons keep their edge on the line. Direct children only.",
 		},
 		{
 			name: "titleAs",

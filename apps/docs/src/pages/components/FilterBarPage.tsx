@@ -3,10 +3,12 @@ import {
 	Card,
 	CardContent,
 	DataTable,
+	DatePicker,
 	EmptyState,
 	Entity,
 	FilterBar,
 	filterBarMeta,
+	type FilterBarCustomFilter,
 	type FilterBarFilter,
 	type FilterBarValues,
 	Icon,
@@ -163,6 +165,63 @@ function Suppliers() {
 	)
 }
 
+/* Sample bookings (invented), arriving in the days around today. */
+const toDay = (date: Date) =>
+	[date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n) => String(n).padStart(2, "0")).join("-")
+const fromDay = (day: string) => new Date(`${day}T00:00`)
+const inWords = (day: string) => fromDay(day).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+const daysFromNow = (n: number) => {
+	const date = new Date()
+	date.setDate(date.getDate() + n)
+	return toDay(date)
+}
+const BOOKINGS = [
+	{ guest: "Ines Moreau", stay: "Harbour House", status: "confirmed", arriving: daysFromNow(1) },
+	{ guest: "Tomas Lind", stay: "Pine Ridge Cabin", status: "pending", arriving: daysFromNow(4) },
+	{ guest: "Asha Rao", stay: "Station Hotel", status: "confirmed", arriving: daysFromNow(12) },
+]
+const ARRIVING: FilterBarCustomFilter = {
+	id: "arriving",
+	label: "Arriving",
+	summarise: ([from, to]) => (from === to ? inWords(from) : `${inWords(from)} to ${inWords(to)}`),
+	render: ({ value, onValueChange }) => (
+		<DatePicker
+			mode="range"
+			className="w-full"
+			value={value.length ? { from: fromDay(value[0]), to: fromDay(value[1]) } : undefined}
+			onValueChange={(range) => onValueChange(range?.from && range.to ? [toDay(range.from), toDay(range.to)] : [])}
+		/>
+	),
+}
+
+function Bookings() {
+	const [values, setValues] = useState<FilterBarValues>({ arriving: [daysFromNow(0), daysFromNow(6)] })
+	const [from, to] = values.arriving ?? []
+	const shown = BOOKINGS.filter(
+		(row) =>
+			(!values.status || values.status.includes(row.status)) && (!from || (row.arriving >= from && row.arriving <= to)),
+	)
+	return (
+		<Stack gap={3} className="w-full">
+			<FilterBar
+				aria-label="Bookings"
+				filters={[
+					{ id: "status", label: "Status", options: optionsOf({ confirmed: "Confirmed", pending: "Pending" }) },
+					ARRIVING,
+				]}
+				values={values}
+				onValuesChange={setValues}
+				results={shown.length === 1 ? "1 booking" : `${shown.length} bookings`}
+			/>
+			<div>
+				{shown.map((row) => (
+					<Entity key={row.guest} title={row.guest} subtitle={`${row.stay}, ${inWords(row.arriving)}`} />
+				))}
+			</div>
+		</Stack>
+	)
+}
+
 function Conversations() {
 	const [view, setView] = useState("yours")
 	return (
@@ -263,6 +322,45 @@ const shown = stays.filter(
 />`}
 				>
 					<Suppliers />
+				</Example>
+			</Section>
+
+			<Section
+				title="A filter with its own control"
+				description="A date or a price range is not a list of options. Give the filter render, which draws the control, and summarise, which says its value for the trigger and the chip. The values are still strings, so a range is its two ends."
+			>
+				<Example
+					code={`/* Values are strings, so they survive a URL. A range is two ISO days. */
+const toDay = (date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n) => String(n).padStart(2, "0")).join("-")
+const fromDay = (day) => new Date(day + "T00:00")
+const inWords = (day) => fromDay(day).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+
+const filters = [
+	{ id: "status", label: "Status", options: [{ value: "confirmed", label: "Confirmed" }, { value: "pending", label: "Pending" }] },
+	{
+		id: "arriving",
+		label: "Arriving",
+		summarise: ([from, to]) => (from === to ? inWords(from) : inWords(from) + " to " + inWords(to)),
+		render: ({ value, onValueChange }) => (
+			<DatePicker
+				mode="range"
+				className="w-full"
+				value={value.length ? { from: fromDay(value[0]), to: fromDay(value[1]) } : undefined}
+				onValueChange={(range) => onValueChange(range?.from && range.to ? [toDay(range.from), toDay(range.to)] : [])}
+			/>
+		),
+	},
+]
+
+<FilterBar
+	aria-label="Bookings"
+	filters={filters}
+	values={values}
+	onValuesChange={setValues}
+	results="2 bookings"
+/>`}
+				>
+					<Bookings />
 				</Example>
 			</Section>
 

@@ -73,6 +73,11 @@ export const dataTableMeta: ComponentMeta = {
 			{
 				guidance: "dont",
 				description:
+					"Wrap a stacked, grouped table in overflow-hidden to round its corners. Hidden makes the wrapper a scroll container, so the sticky group headings stay inside it and scroll away with the rows. Use overflow-clip, which cuts the corners the same way; a flush Card already does.",
+			},
+			{
+				guidance: "dont",
+				description:
 					"Make every row clickable and also fill it with competing buttons. Choose a clear row interaction model.",
 			},
 			{
@@ -273,7 +278,7 @@ export const dataTableMeta: ComponentMeta = {
 			type: 'boolean | "md" | "lg" | "2xl"',
 			default: "false",
 			description:
-				"The phone layout: when the table itself is narrower than 28rem (md, the same as true), 32rem (lg) or 42rem (2xl), each row becomes a list item placed by the columns' stackAs. Group headers stick (set --table-sticky-top to clear a fixed bar), and a Sort control and the select-all box replace the header row. Selection, row click and row menus are unchanged.",
+				"The phone layout: when the table itself is narrower than 28rem (md, the same as true), 32rem (lg) or 42rem (2xl), each row becomes a list item placed by the columns' stackAs. Group headers stick (set --table-sticky-top to clear a fixed bar; an ancestor with overflow: hidden stops them, so clip a rounded frame with overflow-clip), and a Sort control and the select-all box replace the header row. Selection, row click and row menus are unchanged.",
 		},
 		{
 			name: "sortLabels",

@@ -301,6 +301,11 @@ const pages: Record<string, ComponentType> = {
 	"gradient-art": page(() => import("./pages/components/GradientArtPage"), "GradientArtPage"),
 	"media-image": page(() => import("./pages/components/MediaImagePage"), "MediaImagePage"),
 	"media-tile": page(() => import("./pages/components/MediaTilePage"), "MediaTilePage"),
+	"media-scrubber": page(() => import("./pages/components/MediaScrubberPage"), "MediaScrubberPage"),
+	"player-bar": page(() => import("./pages/components/PlayerBarPage"), "PlayerBarPage"),
+	"playing-indicator": page(() => import("./pages/components/PlayingIndicatorPage"), "PlayingIndicatorPage"),
+	queue: page(() => import("./pages/components/QueuePage"), "QueuePage"),
+	"track-list": page(() => import("./pages/components/TrackListPage"), "TrackListPage"),
 	"message-scroller": page(
 		() => import("./pages/components/MessageScrollerPage"),
 		"MessageScrollerPage",

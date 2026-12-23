@@ -38,6 +38,12 @@ export interface AppShellProps extends Omit<ComponentProps<"div">, "title"> {
 	 * the playback it controls restarts.
 	 */
 	dock?: ReactNode
+	/**
+	 * A panel beside the page that stays open while a person works: a play queue,
+	 * a conversation, an inspector. Pass an `<AppShellAside>`: it docks at the
+	 * end of the body row from its breakpoint and is a Sheet below it.
+	 */
+	aside?: ReactNode
 	/** Floating overlays (a message launcher, FAB, modal mount points). */
 	overlays?: ReactNode
 	/**
@@ -98,6 +104,7 @@ export function AppShell({
 	sidebar,
 	bottomNav,
 	dock,
+	aside,
 	overlays,
 	frame = "flush",
 	mainId = "main-content",
@@ -177,6 +184,7 @@ export function AppShell({
 				>
 					{children}
 				</AppShellMain>
+				{aside}
 			</div>
 
 			{dock ? <AppShellDock aboveBottomNav={Boolean(bottomNav)}>{dock}</AppShellDock> : null}

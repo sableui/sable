@@ -1,10 +1,11 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { spawnSync } from "node:child_process"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
 import { describe, expect, it } from "vitest"
 // @ts-expect-error — a plain .mjs script, shipped as-is.
-import { FINISH_LIMITS, INSPECT_BREAKAGE, INSPECT_CHECKS, INSPECT_FINISH, INSPECT_IDS, INSPECT_OBSERVATIONS, PROBE_SOURCE, accept, inspectUrl, installedBrowsers, launchWithFallback, measureFinish, measureFocus, readAccepted, render, renderCaptures, summarize } from "../../scripts/design-inspect.mjs"
+import { FINISH_LIMITS, INSPECT_BREAKAGE, INSPECT_CHECKS, INSPECT_FINISH, INSPECT_IDS, INSPECT_OBSERVATIONS, PROBE_SOURCE, accept, browserCommand, inspectUrl, installedBrowsers, launchWithFallback, measureFinish, measureFocus, readAccepted, readSizes, render, renderCaptures, resolveLibrary, summarize } from "../../scripts/design-inspect.mjs"
 import { FOUNDATIONS } from "../foundations"
 
 const PKG_ROOT = resolve(__dirname, "..", "..")
@@ -164,6 +165,90 @@ describe("sable inspect: finding a browser", () => {
 	})
 })
 
+describe("sable inspect: finding a browser library", () => {
+	it("takes the app's own, then one beside Sable, and otherwise names one command", () => {
+		// The lookup is given, since a real one also finds libraries in the folders above a temp project.
+		const having = (app: string[], sable: string[]) => (base: string, name: string) => {
+			if ((base === "/app" ? app : sable).includes(name)) return `${base}/${name}`
+			throw new Error("not found")
+		}
+		expect(resolveLibrary("/app", having(["puppeteer-core"], ["puppeteer"]))).toEqual({ name: "puppeteer-core", path: "/app/puppeteer-core" })
+		expect(resolveLibrary("/app", having([], ["playwright"])).name).toBe("playwright")
+		expect(resolveLibrary("/app", having([], []))).toBeNull()
+		const root = mkdtempSync(join(tmpdir(), "sable-library-"))
+		try {
+			writeFileSync(join(root, "package.json"), JSON.stringify({ packageManager: "pnpm@10.0.0" }))
+			expect(browserCommand(root, [{ name: "Google Chrome", path: "/chrome" }])).toBe("pnpm add -D puppeteer-core")
+			expect(browserCommand(root, [])).toBe("pnpm add -D puppeteer")
+		} finally {
+			rmSync(root, { recursive: true, force: true })
+		}
+	})
+	it("drives the browser PUPPETEER_EXECUTABLE_PATH names before any other", () => {
+		const found = installedBrowsers({ env: { PUPPETEER_EXECUTABLE_PATH: "/mine/chrome", ProgramFiles: "/pf" }, platform: "win32", home: "/home", exists: () => true, list: () => [] })
+		expect(found[0].path).toBe("/mine/chrome")
+		expect(found.length).toBeGreaterThan(1)
+	})
+	it("documents the variable and the size file in --help", () => {
+		const help = spawnSync(process.execPath, [join(PKG_ROOT, "bin", "sable.mjs"), "inspect", "--help"], { encoding: "utf8" }).stdout
+		expect(help).toContain("PUPPETEER_EXECUTABLE_PATH")
+		expect(help).toContain(".sable/inspect.json")
+	}, 30_000)
+})
+
+describe("sable inspect: colour modes and sizes", () => {
+	const faint = (mode: string, detail: string, width = 1280) => page({ mode, viewport: { width, height: 800 }, findings: [{ check: "faint-structure", selector: "div.panel", text: "", detail }], counts: { "faint-structure": 1 } })
+
+	it("names the mode of every finding when both were measured, and only then", () => {
+		const both = render(summarize([faint("light", "1.02:1"), faint("dark", "1.06:1")]))
+		expect(both).toContain("1280px light  div.panel — 1.02:1")
+		expect(both).toContain("1280px dark  div.panel — 1.06:1")
+		expect(render(summarize([faint("light", "1.02:1"), faint("dark", "1.02:1")]))).toContain("1280px light + dark  div.panel — 1.02:1")
+		expect(render(summarize([faint("dark", "1.02:1")]))).toContain("1280px  div.panel — 1.02:1")
+		const lead = (mode: string) => page({ mode, findings: [{ check: "no-lead", selector: "h1", text: "", detail: "three things" }], counts: { "no-lead": 1 } })
+		expect(render(summarize([lead("light"), lead("dark")]))).toContain("1280px light + dark  three things")
+	})
+
+	it("reads the product's own sizes from .sable/inspect.json, and --accept keeps them", () => {
+		const root = mkdtempSync(join(tmpdir(), "sable-inspect-"))
+		const write = (value: unknown) => writeFileSync(join(root, ".sable", "inspect.json"), JSON.stringify(value))
+		try {
+			expect(readSizes(root)).toBeNull()
+			mkdirSync(join(root, ".sable"))
+			write({ accepted: [] })
+			expect(readSizes(root)).toBeNull()
+			write({ widths: [1440, 1024], heights: [900] })
+			expect(readSizes(root)).toEqual({ widths: [1440, 1024], heights: [900] })
+			accept(root, "no-lead", "An operator console: every reading is equal.")
+			accept(root, "mono-figures", "An operator console: readings are machine values.")
+			expect(readSizes(root)).toEqual({ widths: [1440, 1024], heights: [900] })
+			expect(readAccepted(root).map((entry: { check: string }) => entry.check)).toEqual(["no-lead", "mono-figures"])
+			for (const bad of [{ widths: [] }, { widths: "1440" }, { widths: [12] }, { widths: [1440], heights: [900, 700] }]) {
+				write(bad)
+				expect(() => readSizes(root), JSON.stringify(bad)).toThrow(/widths and heights/)
+			}
+		} finally {
+			rmSync(root, { recursive: true, force: true })
+		}
+	})
+
+	it("says an instrument strip is an answer, and keeps one that was accepted", () => {
+		const root = mkdtempSync(join(tmpdir(), "sable-inspect-"))
+		const ids = ["no-lead", "mono-figures"]
+		try {
+			const result = page({ findings: ids.map((check) => ({ check, selector: "div", text: "", detail: "six readings" })), counts: { "no-lead": 1, "mono-figures": 1 } })
+			const text = render(summarize([result]))
+			for (const id of ids) expect(text).toContain(`legitimate answer: keep it and record why with --accept ${id} --reason`)
+			for (const id of ids) accept(root, id, "An operator console: six equal readings.")
+			const after = summarize([result], readAccepted(root))
+			expect(after.observations).toEqual([])
+			expect(after.accepted.map((item: { id: string }) => item.id)).toEqual(ids)
+		} finally {
+			rmSync(root, { recursive: true, force: true })
+		}
+	})
+})
+
 /** The probe reads layout, so these need a real browser. The repo has Puppeteer; without a Chrome they skip. */
 const REPO_ROOT = resolve(PKG_ROOT, "..", "..")
 const probe = async (body: string, widths = [1280]) => {
@@ -187,6 +272,16 @@ describe.skipIf(!hasBrowser)("sable inspect: on a rendered page", { timeout: 30_
 		const wide = await probe(`<h1>Orders</h1><div id="wide" style="width:642px">Too wide</div>`, [390])
 		expect(wide.summary.broken[0].items[0]).toMatchObject({ selector: expect.stringContaining("#wide"), detail: "the page is 642px wide in 390px" })
 		expect((await probe(`<h1>Orders</h1><div style="overflow-x:auto"><div style="width:900px">Scrolls here</div></div>`, [390])).ids).not.toContain("page-overflow")
+	})
+
+	it("measures text that spills, not the hidden input behind a checkbox", async () => {
+		const hidden = "position:fixed;top:0;left:0;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);border:0;padding:0"
+		const row = (inner: string) => `<h1>Tasks</h1><div style="margin-left:400px"><label style="display:flex;gap:8px;width:200px;padding:4px;background:#eee">${inner}</label></div>`
+		expect((await probe(row(`<input type="checkbox" style="${hidden}"><span style="width:16px;height:16px;border:1px solid #333"></span>Only mine`))).ids).not.toContain("text-overflow")
+		const srOnly = "position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap"
+		expect((await probe(row(`Only mine<span style="${srOnly}">${"filters the list to your own tasks ".repeat(4)}</span>`))).ids).not.toContain("text-overflow")
+		// The same label with text that does run out is still found.
+		expect((await probe(row(`<input type="checkbox" style="${hidden}"><span style="white-space:nowrap;flex:none">${"Only mine and my team's ".repeat(3)}</span>&nbsp;now`))).ids).toContain("text-overflow")
 	})
 
 	it("says so when nothing was drawn", async () => {

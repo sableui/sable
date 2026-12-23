@@ -184,6 +184,25 @@ describe("FilterBar when narrow", () => {
 		expect(screen.getByRole("searchbox").closest(".hidden")).toBeNull()
 	})
 
+	it("gives views that do not fit beside the actions their own line, when narrow only", () => {
+		renderWithProviders(<Stays />)
+		const views = screen.getByRole("group", { name: "Views" }).parentElement as HTMLElement
+		const line = views.parentElement as HTMLElement
+		expect(line).toHaveClass("flex-wrap", "@xl/filter-bar:flex-nowrap")
+		expect(line).toContainElement(screen.getByRole("button", { name: "Add" }))
+	})
+
+	it("scrolls a view reached by the arrow keys into sight", async () => {
+		const user = userEvent.setup()
+		renderWithProviders(<Stays />)
+		const quiet = screen.getByRole("button", { name: "Gone quiet" })
+		quiet.scrollIntoView = vi.fn()
+		screen.getByRole("button", { name: /^All/ }).focus()
+		await user.keyboard("{ArrowRight}")
+		expect(quiet).toHaveFocus()
+		expect(quiet.scrollIntoView).toHaveBeenCalled()
+	})
+
 	it("counts the set filters on the button and opens the same controls in a sheet", async () => {
 		const user = userEvent.setup()
 		renderWithProviders(<Stays initial={{ status: ["open", "paused"] }} />)
@@ -214,6 +233,67 @@ describe("FilterBar when narrow", () => {
 		await user.click(screen.getByRole("button", { name: "Remove Type: Hotel" }))
 		expect(onValues).toHaveBeenLastCalledWith({ status: ["open"] })
 		expect(screen.getByRole("button", { name: /^Filters/ })).toHaveFocus()
+	})
+})
+
+describe("FilterBar custom filters", () => {
+	const onValues = vi.fn()
+	function Rates({ initial = {} }: { initial?: FilterBarValues }) {
+		const [values, setValues] = useState<FilterBarValues>(initial)
+		return (
+			<FilterBar
+				aria-label="Stays"
+				filters={[
+					...FILTERS,
+					{
+						id: "rate",
+						label: "Rate",
+						summarise: ([max]) => `Under $${max}`,
+						render: ({ value, onValueChange }) => (
+							<input
+								aria-label="Highest rate"
+								value={value[0] ?? ""}
+								onChange={(e) => onValueChange(e.target.value ? [e.target.value] : [])}
+							/>
+						),
+					},
+				]}
+				values={values}
+				onValuesChange={(next) => {
+					onValues(next)
+					setValues(next)
+				}}
+			/>
+		)
+	}
+
+	it("opens the control from the same trigger, and says its value there", async () => {
+		const user = userEvent.setup()
+		renderWithProviders(<Rates />)
+		const trigger = screen.getByRole("button", { name: "Rate" })
+		expect(trigger).toHaveClass("w-fit", "h-(--control-sm)")
+		expect(trigger).not.toHaveAttribute("data-set")
+		await user.click(trigger)
+		const popover = await screen.findByRole("dialog", { name: "Rate" })
+		await user.type(within(popover).getByRole("textbox", { name: "Highest rate" }), "9")
+		expect(onValues).toHaveBeenLastCalledWith({ rate: ["9"] })
+		expect(trigger).toHaveTextContent("Rate: Under $9")
+		expect(trigger).toHaveAttribute("data-set")
+		await user.clear(within(popover).getByRole("textbox"))
+		expect(onValues).toHaveBeenLastCalledWith({})
+	})
+
+	it("sits in the sheet under its name, and its chip removes it", async () => {
+		const user = userEvent.setup()
+		renderWithProviders(<Rates initial={{ rate: ["200"] }} />)
+		await user.click(screen.getByRole("button", { name: /^Filters/ }))
+		const sheet = await screen.findByRole("dialog", { name: "Filters" })
+		const group = within(sheet).getByRole("group", { name: "Rate" })
+		expect(within(group).getByRole("textbox")).toHaveValue("200")
+		await user.click(within(sheet).getByRole("button", { name: "Done" }))
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+		await user.click(screen.getByRole("button", { name: "Remove Rate: Under $200" }))
+		expect(onValues).toHaveBeenLastCalledWith({})
 	})
 })
 

@@ -27,7 +27,13 @@ export interface PageProps extends RegionProps {
 export function Page({ gap = 4, align, children, ...regionProps }: PageProps) {
 	return (
 		<Region {...regionProps}>
-			<Stack gap={gap} align={align}>
+			{/* A PageHeader brings space below it, for where nothing else does. Here
+			    the gap does, so the header is told it and takes it off its own. */}
+			<Stack
+				gap={gap}
+				align={align}
+				className="*:data-[slot=page-header]:[--page-header-gap:var(--sable-stack-gap)]"
+			>
 				{children}
 			</Stack>
 		</Region>

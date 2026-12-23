@@ -33,6 +33,10 @@ const previews: Record<string, ComponentType> = {
 	"app-shell-inset": lazyRoute(() =>
 		import("./previews/InsetFramePreview").then((m) => ({ default: m.InsetFramePreview })),
 	),
+	// Not a pattern: a player, a track list and a docked queue, for the media component pages.
+	"media-app": lazyRoute(() =>
+		import("./previews/MediaAppPreview").then((m) => ({ default: m.MediaAppPreview })),
+	),
 	// Not a pattern: a TopBar app at full size, for the Top Bar page.
 	"top-bar-app": lazyRoute(() =>
 		import("./previews/TopBarPreview").then((m) => ({ default: m.TopBarPreview })),

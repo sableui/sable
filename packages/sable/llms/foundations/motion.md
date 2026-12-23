@@ -27,6 +27,7 @@ Reach for one named class before writing a transition.
 | `motion-slide-{up,down,left,right}` | enter base / exit fast | Directional surfaces: sheets, toasts. |
 | `motion-disclosure` | base · standard | Height changes: accordion, collapsible. |
 | `motion-icon-swap` | enter · emphasized cross-fade | Two icons of one control trading places: play/pause, outline/fill, copy/check. |
+| `motion-equalizer` | ~900ms loop · standard | The bars of a playing indicator. Continuous, so it stops when paused and under reduced motion. PlayingIndicator uses it; reach for that first. |
 | `motion-glide` | slow · emphasized · expressive | ONE indicator travelling to the selected option: tabs, segmented thumb, active dot. |
 | `motion-shake` | ~400ms decaying · expressive | A refused answer: wrong code, invalid submit. Plays while data-shake is set (useShake). Never the only signal. |
 | `motion-tick` | fast fade + base wipe · expressive | A check mark that draws itself in. Exits only fade. |

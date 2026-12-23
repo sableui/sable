@@ -81,7 +81,7 @@ describe("SelectTrigger mobile type floor", () => {
 			</Select>,
 		)
 		const trigger = screen.getByRole("combobox")
-		expect(trigger.className).toContain("max-sm:text-body-lg")
+		expect(trigger.className).toContain("max-sm:pointer-coarse:text-body-lg")
 		expect(trigger.className).toContain("text-body-md")
 	})
 

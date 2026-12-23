@@ -33,9 +33,9 @@ export function Textarea({
 }: TextareaProps) {
 	const tier = useTypeTier()
 	// iOS Safari zooms the page when a focused field computes under 16px, and
-	// the page body tier is 15px (0.9375rem at a 16px root). Below `sm` we
-	// render the next paired tier up (`text-body-lg`, 17px) and hand the
-	// designed tier back at `sm` and up, so desktop is unchanged. Never
+	// the page body tier is 15px (0.9375rem at a 16px root). On a touch
+	// screen below `sm` we render the next paired tier up (`text-body-lg`, 17px),
+	// and the designed tier everywhere else, so desktop is unchanged. Never
 	// hand-set font-size here — paired tiers are not decomposed. Full rationale
 	// (including why compact is excluded): components/input/input.tsx.
 	const density = useDensity()

@@ -278,8 +278,13 @@ export const COMPONENT_TAXONOMY: Record<string, [ComponentGroup, ComponentRegist
 	Marquee: ["Media & mockups", "page"],
 	Tilt: ["Media & mockups", "page"],
 	MediaImage: ["Media & mockups", "either"],
+	MediaScrubber: ["Media & mockups", "either"],
 	MediaTile: ["Media & mockups", "page"],
 	Phone: ["Media & mockups", "page"],
+	PlayerBar: ["Media & mockups", "either"],
+	PlayingIndicator: ["Media & mockups", "either"],
+	Queue: ["Media & mockups", "either"],
+	TrackList: ["Media & mockups", "either"],
 	Video: ["Media & mockups", "page"],
 }
 
