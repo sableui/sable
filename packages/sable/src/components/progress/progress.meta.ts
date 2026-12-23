@@ -129,7 +129,7 @@ export const progressMeta: ComponentMeta = {
 				"Formatted value readout. Accepts a render-function child for custom formatting.",
 		},
 	],
-	tokensUsed: ["secondary", "primary", "foreground", "muted-foreground"],
+	tokensUsed: ["secondary", "primary-mark", "foreground", "muted-foreground"],
 	motion: [
 		{
 			slot: "arrival",

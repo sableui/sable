@@ -9,7 +9,7 @@ export default {
 	],
 	dont: [
 		"Use it for state the whole app is in. Use a banner.",
-		"Give it two actions. A choice belongs in a dialog.",
+		"Give it more than two buttons. A set of options belongs in the page or a dialog.",
 		"Stack several in a row. If everything is called out, nothing is.",
 	],
 } satisfies DesignNotes

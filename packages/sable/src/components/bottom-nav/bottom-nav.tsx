@@ -3,6 +3,7 @@
 import { useRender } from "@base-ui/react/use-render"
 import type { ComponentPropsWithRef, ReactNode } from "react"
 import { cn } from "../../lib/cn"
+import { NotificationCountSizeContext } from "../notification-badge/notification-badge"
 
 /**
  * BottomNav — the mobile bottom tab bar. Fixed to the bottom edge, hidden at
@@ -56,7 +57,8 @@ export interface BottomNavItemProps
 
 /**
  * A single bottom-nav tab. 44px minimum touch target. Router-agnostic via
- * `render`; the badge is overlaid on the icon's top-right corner.
+ * `render`; the badge starts at the icon's top-end corner
+ * and grows away from it, so the glyph stays readable.
  */
 export function BottomNavItem({
 	icon,
@@ -87,8 +89,16 @@ export function BottomNavItem({
 					<span className="relative grid size-[1em] place-items-center text-2xl">
 						{icon}
 						{badge ? (
+							// Anchored by its start edge and its middle, so a dot and a wide
+							// count both leave the glyph clear; the ring cuts the bar's colour
+							// around it. Empty (a count of 0) it hides, or the ring would show.
 							// flex, not block: a block wrapper takes the icon's text-2xl line box and drops an inline dot to its baseline, off the corner.
-							<span className="absolute -right-1 -top-1 flex">{badge}</span>
+							<span
+								data-slot="bottom-nav-badge"
+								className="absolute start-full top-0.5 -ms-1.5 flex -translate-y-1/2 rounded-full ring-2 ring-background empty:hidden"
+							>
+								<NotificationCountSizeContext.Provider value="sm">{badge}</NotificationCountSizeContext.Provider>
+							</span>
 						) : null}
 					</span>
 					{showLabel ? <span className="max-w-full truncate text-label-sm">{label}</span> : null}

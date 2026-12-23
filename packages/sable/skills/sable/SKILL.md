@@ -44,10 +44,12 @@ names one defect. Asked for a direction only, stop before implementation.
 
 The user usually knows more than they typed. Before a `build`, an `inspire`, or a
 `polish` whose complaint is the look, find out which of these the request is. Read
-the request, the project and the conversation first; ask only for what is open.
+the request, the project (`design/brief.md` first) and the conversation; ask only
+for what is open.
 
 | The user has | Then |
 | --- | --- |
+| A filled brief at `design/brief.md` | Their answers are fixed input. Build to them, fill only the blanks, and say where you had to interpret (`writing-a-creative-brief`). Skip the questions it answers. Anything marked "Proposed" was the builder's and may change. |
 | An idea and little else | Ask the questions below, propose a direction, build. |
 | Their own designs (a Figma file, screenshots, a mockup folder) | Read them first: a Figma link with the Figma tools, images by viewing them. Their direction is fixed; confirm what is open. Build to the design, not toward Sable's defaults. |
 | A brand (colours, fonts, a logo, an existing site) | The brand fixes colour and type; propose the rest. |
@@ -68,30 +70,40 @@ has one.
    dark or both; anything it must not look like.
 5. **What exists.** A brand, a design file, real content, data, photography,
    or placeholders for now.
-6. **How far to take it.** The number of review rounds before they see it
-   (`design-critique`, "How many rounds"). Offer three choices with the time
-   each adds and recommend one for this work: a quick draft (1 round), the
-   standard (3), or thorough (up to 7, and the final state is reviewed). They
-   may also name a number.
+6. **How far to take it.** Review rounds before they see it (`design-critique`,
+   "How many rounds"): a quick draft (1), standard (3) or thorough (up to 7),
+   each with the time it adds, and your recommendation.
+
+End the same message by offering **three ways to set the look**, in plain words:
+
+> 1. **Fill in the creative brief yourself.** About a page: what your colours
+>    mean, imagery, voice, references, what to avoid. I'll save a blank one at
+>    `design/brief.md` (`sable brief --template` prints it); tell me when it's done.
+> 2. **Answer it with me now,** a few questions at a time.
+> 3. **Skip it.** I'll propose a direction and you correct it.
+
+Recommend 1 or 2 when they have a brand or a strong taste, 3 when they want to
+react to something. For 1, save the template with the answers you already have
+filled in, then wait. For 2, ask sections 3 to 10 in two or three messages with
+options that differ in character, and keep their words as they said them.
+Whichever they pick, `design/brief.md` is the one brief: their answers first,
+blanks marked "Proposed: ...", your part below.
 
 Then **propose the scope and the direction** before building. Scope first
-(`sable docs scoping-a-product`): what the product must do, including the
-moments usually forgotten (onboarding, first run, failure, leaving), what the best in
-its category do that is worth having, and two or three ideas of your own to
-explore, each marked with your recommendation. Then the seven lines from `sable
-docs setting-a-direction`, in plain words. Let the user correct both. When the
-look is open and they want to choose by eye, build the one signature surface in
-two or three named directions first (that guide says how) and build from the one
-they pick.
+(`scoping-a-product`): what the product must do, including the moments usually
+forgotten (onboarding, first run, failure, leaving), what the best in its category
+do, and two or three ideas of your own, each with your recommendation. Then
+the seven lines from `setting-a-direction`, in plain words, naming where you
+interpreted the brief. Let the user correct both. When they want to choose by
+eye, build the one signature surface in two or three named directions first
+(that guide says how).
 
-One round of questions, then one proposal. Do not ask when the request
-already answers these, for a `fix`, for a follow-up in a project whose
-direction is set, or when the user said to just build it. With no one to
-answer (an unattended run), derive the direction from the product with that
-guide's starting points, write it at the top of the brief, state it when you
-deliver, and go on. "Sable's default look" is a fallback for wiring, never a
-direction: a build that takes the default theme and the nearest pattern
-unchanged comes out tidy and interchangeable.
+Do not ask what the request already answers, for a `fix`, for a follow-up in a
+project whose direction is set, or when the user said to just build it. With no
+one to answer, follow the brief if there is one, derive the rest from the
+product, state it when you deliver, and go on. "Sable's default look" is never a
+direction: the default theme and the nearest pattern unchanged come out tidy and
+interchangeable.
 
 ## Set up
 
@@ -110,12 +122,12 @@ layer; `getting-started` has the stack for an empty one.
 
 ## Build
 
-1. **Scope and direction.** `scoping-a-product`, then `setting-a-direction`,
-   then a short brief: audience, primary task, what is built in depth, present
-   or left out,
-   the seven lines, states, each route's width and columns, and the one to three
-   signature surfaces where the identity lives (`designing-a-surface`). Label
-   invented content.
+1. **Scope and direction.** `scoping-a-product`, then `setting-a-direction`.
+   Write both into the builder's part of `design/brief.md` (`sable brief
+   --template` has the headings): scope, the seven lines and how they differ from
+   your habits, and the screens table, where every screen and its phone layout
+   says what the signature idea does there. Design the one to three signature
+   surfaces first (`designing-a-surface`). Label invented content.
 2. **The kind of thing.** `designing-an-app` for product screens or
    `building-a-marketing-site` for a landing, pricing or sign-up page; then
    `building-a-page` (or `building-a-tool`) for the mechanics.
@@ -141,10 +153,8 @@ layer; `getting-started` has the stack for an empty one.
    `ThemeSwitcher`, unless the brief rules a mode out (`using-presets`). A new hue
    alone is not a direction. Load its fonts; a preset only names them.
 5. **Media.** `using-media` whenever the product is about things people look
-   at (a catalogue, a store, a game, media) and for every marketing page:
-   whether imagery, video, 3D or motion leads, supports or is left out, and
-   the one treatment the set shares. A build with no pictures is a decision
-   the brief states, not a default.
+   at (a catalogue, a store, a game, media) and for every marketing page. A build
+   with no pictures is a decision the brief states, not a default.
 6. **As needed:** `choosing-a-component`, `creating-design-assets`,
    `choosing-motion`, and the foundations your screens lean on
    (`typography|color|spacing|shape|surfaces|motion|scrolling|accessibility`).
@@ -178,9 +188,8 @@ has. Read a kind guide (`designing-an-app`, `building-a-tool`,
 `building-a-marketing-site`) only for a section you are restructuring.
 
 1. Capture every screen as it is, desktop and phone, and keep those captures.
-2. Get a critique of that starting state from a fresh reviewer, and run
-   `sable inspect`. This round sets the work and does not count toward the
-   critique rounds in the finish checklist.
+2. Get a critique of that state from a fresh reviewer, and run `sable inspect`.
+   This round sets the work and does not count toward the chosen rounds.
 3. Tell the user what you found and what you will leave alone. Ask only when
    a finding would change the direction, the copy or the product.
 4. Work in this order: what leads on each screen and how far it stands above
@@ -207,23 +216,23 @@ serious problem was found there, after all the automated checks had passed.
    greyscale, and the focus ring (Sable draws it; never add a global
    `:focus-visible` rule). Fix what it reports as broken. Each observation is a
    question: answer it by fixing the screen or by saying why it is intended.
-3. **Finish.** `sable docs finishing-a-design`: a pass over spacing, alignment
-   and type on the rendered screen, at desktop and at 390px. Its fifteen checks
-   each give a number or a yes or no. Do them in its order and fix each at its
-   source (a spacing step, a tier, the preset), not with a nudge. The phone
-   layout gets the same pass; it is a design, not a consequence. A desktop
+3. **Finish.** `sable docs finishing-a-design`: first whether each main screen is
+   useful at 390px (can the person see what they came for, and act on it), then
+   fifteen checks of spacing, alignment and type at desktop and 390px. Fix each
+   at its source (a spacing step, a tier, the preset), not with a nudge. A desktop
    app, kiosk or TV has no phone: write its window sizes in the brief
    (smallest, default, largest), put them in `.sable/inspect.json` as `widths`
    (`sable inspect` then uses them every time), and
    read every "390px" and "phone" in the guides as its smallest window.
 4. **Judge.** `sable docs design-critique`, by a second agent given only the
-   captures, the direction's seven lines, that guide and
-   `sable docs craft-review`: not your reasoning or the code. It returns a
-   verdict (what leads, whose it is, whether it holds up beside its
-   references) and findings. Fix them, recapture, and send the new captures to
-   a fresh agent. Repeat until the verdict is "holds up" or the rounds the
-   user chose run out (three when nobody chose; `design-critique`, "How many
-   rounds"); say which round you stopped at and what was left. A verdict of "tidy
+   captures, the direction's seven lines, the brief's references and what it must
+   not look like, that guide and `sable docs craft-review`: not your reasoning or
+   the code. It returns a verdict and findings. Fix them, recapture, and send the
+   new captures to a fresh agent. Repeat until the verdict is "holds up" or the
+   rounds the user chose run out (three when nobody chose). "Holds up, if these
+   are fixed" is not a pass while any of them is blocking: fix them and have a
+   fresh reviewer check those fixes, in the last round too. Say which round you
+   stopped at and what was left. A verdict of "tidy
    and anyone's" is not answered with defect fixes: go back to the direction
    and recompose the signature surfaces. Without a second agent, do it
    yourself and say so.

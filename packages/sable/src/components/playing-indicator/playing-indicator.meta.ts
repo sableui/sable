@@ -29,7 +29,7 @@ export const playingIndicatorMeta: ComponentMeta = {
 		{ name: "label", type: "string", description: "Said by a screen reader. Without it the mark is hidden from one." },
 		{ name: "...span props", type: 'ComponentPropsWithRef<"span">', description: "Remaining <span> attributes. Size it with a text-{size} class." },
 	],
-	tokensUsed: ["primary"],
+	tokensUsed: ["primary-mark"],
 	motion: [
 		{ slot: "arrival", recipe: "none", part: "Root", why: "It appears where the row's number was, at the press that started the track." },
 		{ slot: "response", recipe: "none", part: "Root", why: "It is a mark, not a control. The row or button around it answers the pointer." },

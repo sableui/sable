@@ -60,7 +60,7 @@ Use Knob where several continuous values sit close together and are set by ear o
 
 ## Tokens used
 
-`primary`, `secondary`, `background`, `input`, `foreground`, `muted-foreground`, `ring`
+`primary-mark`, `secondary`, `background`, `input`, `foreground`, `muted-foreground`, `ring`
 
 ## Motion
 

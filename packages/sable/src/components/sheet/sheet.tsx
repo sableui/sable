@@ -226,6 +226,9 @@ export function SheetContent({
 	const root = useContext(SheetRootContext)
 	const resolvedSide = side ?? "right"
 	const showClose = showCloseButton ?? (resolvedSide === "left" || resolvedSide === "right")
+	// A side sheet with no close button keeps a strip of the page on a phone:
+	// tapping it is then the way out a reader can see.
+	const keepsStrip = !showClose && (resolvedSide === "left" || resolvedSide === "right")
 	const reportSide = root?.reportSide
 	useIsomorphicLayoutEffect(() => {
 		reportSide?.(resolvedSide)
@@ -295,6 +298,7 @@ export function SheetContent({
 						// The close button is pinned over the top-end corner, so the
 						// header leaves it room (Dialog does the same).
 						showClose && "[&_[data-slot=sheet-header]]:pe-8",
+						keepsStrip && "max-sm:[--sheet-w:--spacing(95)] max-sm:[--sheet-max-w:90vw]",
 						className,
 					)}
 					{...props}

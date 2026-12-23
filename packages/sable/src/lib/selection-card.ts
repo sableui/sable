@@ -40,7 +40,7 @@ export type SelectionCardTone = (typeof SELECTION_CARD_TONES)[number]
 
 /** The checked ring per tone (neutral also takes a muted wash). */
 export const SELECTION_CARD_CHECKED: Record<SelectionCardTone, string> = {
-	neutral: "data-[checked]:border-transparent data-[checked]:ring-[1.5px] data-[checked]:ring-inset data-[checked]:ring-primary data-[checked]:bg-muted",
+	neutral: "data-[checked]:border-transparent data-[checked]:ring-[1.5px] data-[checked]:ring-inset data-[checked]:ring-primary-mark data-[checked]:bg-muted",
 	"3": "data-[checked]:border-transparent data-[checked]:ring-[1.5px] data-[checked]:ring-inset data-[checked]:ring-tone-3",
 	"2": "data-[checked]:border-transparent data-[checked]:ring-[1.5px] data-[checked]:ring-inset data-[checked]:ring-tone-2",
 	"1": "data-[checked]:border-transparent data-[checked]:ring-[1.5px] data-[checked]:ring-inset data-[checked]:ring-tone-1",

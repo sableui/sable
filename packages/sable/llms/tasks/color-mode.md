@@ -40,11 +40,42 @@ export function App() {
 }
 ```
 
+**The saved key carries the theme's name.** With Sable's own theme the
+preference is stored under `sable-color-preference`. An app that sets
+`defaultThemeId="parley"` stores it under `sable-color-preference:parley` (and
+the theme under `sable-theme-id:parley`), so two apps on one origin do not
+change each other. A script that sets the bare key in such an app changes
+nothing, and its "dark" captures are light. Set the right key before the page
+loads, then check that `<html>` has the `dark` class:
+
+```js
+localStorage.setItem("sable-color-preference:parley", "dark")
+```
+
 Ship both modes unless the brief rules one out, and review the app in each. In
 a server-rendered app the provider applies the class after hydration, so render
 `<SableThemeScript />` in `<head>`, with the same options as the provider, to
 apply it before first paint ([nextjs.md](./nextjs.md)). A static `index.html`
 can inline the same script as a string: `sableThemeScript()`.
+
+## Large areas of colour in dark mode
+
+Tokens carry small things across modes. A field of colour, a band or a large
+card needs a decision for each mode, made while looking at both.
+
+- **A large colour field is not the brightest thing on a dark page.** One
+  build's band got brighter in dark mode and became a lamp. Give it a darker,
+  less saturated value, or shrink it to an edge. Squint at the dark capture: the
+  lead should still be the first thing seen.
+- **A contrasting band needs its own dark value.** A dark band is structure on a
+  light page and disappears on a dark one: a landing page's closing band
+  measured 1.05:1 against the page and was gone. Raise it to a lighter
+  surface, give it the brand colour, or mark it with a rule. Put it in an
+  `--app-*` token with a value per mode.
+- **One kind of object follows one mode everywhere.** White cards forced to
+  `light` inside a dark section glared. If a thing keeps its colour in both modes
+  (a sheet of paper, a printed ticket), it does so on every screen, a shade
+  lower in dark.
 
 ## The browser's own chrome
 
@@ -58,8 +89,8 @@ background, not the brand colour):
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0b0c" />
 ```
 
-Those follow the system. When the app switches mode itself, the system has not
-changed, so set the tag from the mode the provider resolved:
+Those follow the system. When the app switches mode itself, set the tag from
+the mode the provider resolved:
 
 ```tsx
 const BAR = { light: "#ffffff", dark: "#0b0b0c" }
@@ -115,11 +146,5 @@ transitions for the switch, so controls snap to the new colours instead of
 cross-fading.
 
 Sable's components use no `dark:` utilities; the tokens change with the mode.
-If your own code uses `dark:`, it follows the `dark` class, because Sable's
-stylesheet declares the variant for you:
-
-```css
-@custom-variant dark (&:where(.dark, .dark *));
-```
-
-Prefer a mode-aware token to a `dark:` pair where one exists.
+In your own code `dark:` follows the `dark` class, because Sable's stylesheet
+declares the variant. Prefer a mode-aware token where one exists.

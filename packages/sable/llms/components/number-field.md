@@ -50,7 +50,7 @@ Use NumberField for numeric values that benefit from validation, min/max bounds,
 
 ## Tokens used
 
-`field-border`, `field`, `foreground`, `muted-foreground`, `accent`, `accent-foreground`, `border-strong`, `destructive`, `primary`, `ring`
+`field-border`, `field`, `foreground`, `muted-foreground`, `accent`, `accent-foreground`, `border-strong`, `destructive`, `primary-mark`, `ring`
 
 ## Accessibility
 

@@ -48,7 +48,7 @@ Use OtpField for a short, fixed-length code the user copies from somewhere else 
 
 ## Tokens used
 
-`field-border`, `field`, `foreground`, `muted-foreground`, `border-strong`, `primary`, `ring`, `destructive`
+`field-border`, `field`, `foreground`, `muted-foreground`, `border-strong`, `primary-mark`, `ring`, `destructive`
 
 ## Motion
 

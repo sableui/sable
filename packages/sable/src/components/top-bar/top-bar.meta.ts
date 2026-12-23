@@ -159,6 +159,7 @@ export const topBarMeta: ComponentMeta = {
 		"border",
 		"ring",
 		"primary",
+		"primary-mark",
 		"primary-foreground",
 		"sidebar",
 		"sidebar-foreground",

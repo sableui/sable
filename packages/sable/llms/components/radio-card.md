@@ -50,7 +50,7 @@ Use RadioCard for visual choice cards when users compare a small set of named op
 
 ## Tokens used
 
-`input`, `card`, `foreground`, `primary`, `muted`, `ring`, `muted-foreground`, `tone-3`, `tone-2`, `tone-1`, `tone-info`, `tone-warning`
+`input`, `card`, `foreground`, `primary-mark`, `muted`, `ring`, `muted-foreground`, `tone-3`, `tone-2`, `tone-1`, `tone-info`, `tone-warning`
 
 ## Motion
 

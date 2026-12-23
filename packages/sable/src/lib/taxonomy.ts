@@ -163,6 +163,7 @@ export const COMPONENT_TAXONOMY: Record<string, [ComponentGroup, ComponentRegist
 	   a designer looks for the app header and panels under Layout). The layout
 	   PRIMITIVES — Stack, Row, Region, Grid — are foundations, not components,
 	   and live on the Grid & layout page. */
+	ActionBar: ["Layout", "page"],
 	AppHeader: ["Layout", "page"],
 	AppShell: ["Layout", "page"],
 	PageHeader: ["Layout", "page"],
@@ -207,6 +208,7 @@ export const COMPONENT_TAXONOMY: Record<string, [ComponentGroup, ComponentRegist
 	DataTable: ["Data display", "either"],
 	DateTile: ["Data display", "page"],
 	Entity: ["Data display", "either"],
+	FactList: ["Data display", "either"],
 	IconTile: ["Data display", "either"],
 	GlidingHighlight: ["Data display", "either"],
 	Meter: ["Data display", "either"],
@@ -214,6 +216,7 @@ export const COMPONENT_TAXONOMY: Record<string, [ComponentGroup, ComponentRegist
 	RelativeTime: ["Data display", "either"],
 	SegmentedBar: ["Data display", "either"],
 	Table: ["Data display", "either"],
+	TaskList: ["Data display", "page"],
 	Timeline: ["Data display", "either"],
 
 	/* ── Badges & pills ───────────────────────────────────────────────────────
@@ -231,6 +234,7 @@ export const COMPONENT_TAXONOMY: Record<string, [ComponentGroup, ComponentRegist
 	Code: ["Text & code", "either"],
 	CodeBlock: ["Text & code", "either"],
 	Kbd: ["Text & code", "either"],
+	LogViewer: ["Text & code", "either"],
 	MiddleTruncate: ["Text & code", "either"],
 	TextSwap: ["Text & code", "either"],
 

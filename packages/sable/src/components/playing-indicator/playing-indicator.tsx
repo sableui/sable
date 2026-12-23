@@ -31,7 +31,7 @@ export function PlayingIndicator({ playing = true, label, className, ...props }:
 			role={label ? "img" : undefined}
 			aria-label={label}
 			aria-hidden={label ? undefined : true}
-			className={cn("inline-flex size-[1em] shrink-0 items-end justify-center gap-[0.125em] text-primary", className)}
+			className={cn("inline-flex size-[1em] shrink-0 items-end justify-center gap-[0.125em] text-primary-mark", className)}
 			{...props}
 		>
 			{BARS.map((bar) => (

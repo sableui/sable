@@ -19,10 +19,11 @@ whether it serves this screen.
 ## Who judges
 
 The builder sees what was intended. When you can start a second agent, give
-it only the capture files, the direction's seven lines and this guide: not
-your reasoning, not the code. Ask for the verdict and the findings below. Act
-on what comes back. Without a second agent, do the pass yourself after
-looking at something else first, and say so when you deliver.
+it only the capture files, the direction's seven lines, the brief's "References"
+and "What it must not look like", and this guide: not your reasoning, not the
+code. Ask for the verdict and the findings below. Without a second agent, do
+the pass yourself after looking at something else first, and say so when you
+deliver.
 
 Look at each screen three ways: at full size; small, as a thumbnail or a
 full-page strip; and in greyscale (`sable inspect --captures` saves these).
@@ -39,6 +40,7 @@ Before any detail, answer in one line each:
   not belong to another product?
 - **Would it be chosen?** Beside the two or three products the direction
   names, does it hold up, or does it look like the starter version of them?
+  Is it anything the brief said it must not be?
 
 If the honest answer is "nothing leads", "anyone's" or "the starter version",
 the problem is the direction or its absence, and fixing details will not
@@ -153,15 +155,29 @@ from:
   bar-size page name; balance `text-num-xl` → `text-num-2xl`; drop the card
   around the chart."
 
-Avoid scores and adjectives ("feels premium", "7/10"). End with one of three
-verdicts: **holds up** (beside its references, with the findings fixed),
-**needs another pass** (the direction is right, the execution is not there),
-or **back to direction** (it is tidy and anyone's).
+Avoid scores and adjectives ("feels premium", "7/10"). Mark every finding
+**blocking** (a person would notice, or it breaks the direction) or
+**optional**. End with one of three verdicts: **holds up** (beside its
+references, with nothing blocking left), **needs another pass** (the direction
+is right, the execution is not there), or **back to direction** (it is tidy and
+anyone's).
 
 Then act: fix the findings, recapture, and give the new captures to a fresh
 reviewer who has not seen the earlier round. Repeat until the verdict is
 "holds up" or the chosen number of rounds runs out. Report what was judged,
 by whom, each round's verdict, what changed and what was left.
+
+**"Holds up, if these are fixed" is not a pass while any of them is blocking.**
+Two builds were given that verdict at round two. One stopped with eight fixes
+nobody else had looked at. The other went on, and the next reviewer found four more
+blocking faults. So fix them, then run a **fix check**: a fresh reviewer gets
+the blocking findings and new captures of only the screens the fixes touched,
+and answers two questions. Is each one fixed? Did the fix break anything beside
+it? A clean fix check turns that verdict into "holds up". It takes a few minutes,
+does not count as a round, and is owed at every depth, the last round included,
+whatever that round's verdict was. Nothing is delivered with blocking fixes nobody
+has reviewed. If a second fix check still finds something blocking, stop and
+ask, or with nobody to ask deliver it as not passed and name what is open.
 
 ### Live data and failure get their own look
 
@@ -184,33 +200,31 @@ serious finding was here.
 The rounds happen before the user sees a first version; they are part of
 making it, not something the user has to ask for. How many is the user's
 choice, asked once at the start with a recommendation, written in the brief
-(`Review depth: standard, 3 rounds`) and reused for later work in the project
+(section 12: `Standard, 3 rounds`) and reused for later work in the project
 until they change it. A standing preference ("always thorough") goes into the
 project's instructions.
 
 | Depth | Rounds | What it is for | What it adds |
 | --- | --- | --- | --- |
 | **Quick** | 1 | A draft to react to, an internal tool, exploring a direction | About 5 to 10 minutes |
-| **Standard** | up to 3 | Most product screens. The default when nobody chose | About 15 to 25 minutes |
+| **Standard** | up to 3 | Most product screens. The default when nobody chose | About 25 to 30 minutes |
 | **Thorough** | up to 7 | A marketing page, a launch, a signature surface, anything to be shown as finished | About 40 to 60 minutes |
 
-The times are from test builds of three to five screens, where a round with
-its fixes took six to eight minutes; say them as estimates.
+Say these as estimates. Standard was measured at 26 to 28 minutes from the
+first review to the finish, under load: four builds shared one machine, so one
+alone may be quicker. A reviewer takes about two minutes; the rest is fixing
+and recapturing.
 
-Recommend by what the work is, and say why in a sentence: a first look at an
-idea is a quick draft; a product someone will use is standard; a page that
-represents the brand is thorough. In test builds one round was rarely
-enough (the second reviewer found problems as serious as the first), three
-reached "holds up" in many builds and not all, and a further polish pass
-with its own rounds raised blind scores by up to a step on some builds and
-not at all on others. Say that when the user asks whether more is worth it;
-rounds past the third have not been measured one by one.
+Recommend by what the work is, and say why in a sentence. In test builds one
+round was rarely enough, three reached "holds up" in many and not all, and more
+polish after that raised blind scores on some and not on others. Say that when
+the user asks whether more is worth it.
 
 What changes with depth:
 
-- **Quick** stops after one round of fixes and says plainly that it is a
-  draft: which findings were fixed, which were left.
-- **Standard** stops at the first "holds up".
+- **Quick** stops after one round, its fixes and their fix check, and says
+  plainly that it is a draft: which findings were fixed, which were left.
+- **Standard** stops at the first "holds up" with nothing blocking.
 - **After every round of fixes, recheck what leads.** In one polish the
   only late blocker was caused by an earlier fix that shrank the screen's
   lead. Before the next reviewer sees it, look at each changed screen's
@@ -218,14 +232,10 @@ What changes with depth:
 - **Thorough** does not stop at the first "holds up". It needs two fresh
   reviewers in a row to say so about the same state, the second judging it
   beside the named references. Fixes made after a pass reset the count:
-  the state the user receives is one a reviewer has seen, so the last round
-  is a review and not a fix. A reviewer always finds more to polish, so
-  sort every finding as **blocking** (a person would notice, or it breaks
-  the direction) or **optional**, fix the blocking ones, and stop when two
-  reviewers in a row return only optional findings. List the optional ones
-  in the delivery and leave them. After round three, each round also takes the
-  phone and the widths between as its main subject in turn, then dark mode,
-  then states, so later rounds look where earlier ones did not.
+  the last round is a review and not a fix. A reviewer always finds more to
+  polish, so stop when two in a row return only optional findings, list those
+  in the delivery and leave them. After round three, each round takes a new
+  main subject in turn: the phone and the widths between, dark mode, states.
 - At any depth, stop early and ask when two rounds in a row return the same
   finding (the fix is not working), or when a round's findings would change
   the direction. More rounds do not repair a wrong direction.
@@ -242,17 +252,15 @@ Four things keep the rounds from going in circles:
 - **When two rounds disagree, the direction decides.** Take the reading that
   serves what leads and the device. If the direction does not settle it, it
   is a product question: ask the user, or keep the first choice and say so.
-- **The last fixes get looked at.** If the round limit is reached (quick
-  and standard), capture
-  again and check each finding against the new captures yourself, and report
-  the result as unreviewed by anyone independent. A build no reviewer passed
-  is reported as that, never as finished.
+- **A build no reviewer passed is reported as that,** never as finished.
 - **Check the captures before sending them.** Keep them in the project (a
   folder per round), never in a shared temporary folder another task may
   clear. Look at each one: a chart that had not painted, a fixed bar caught
   mid-page in a full-page capture, or a sidebar that ends at the first screen
-  become findings about faults the product does not have. Capture phones at
-  the viewport, and take a second capture when a chart is blank.
+  become findings about faults the product does not have. `sable capture`
+  takes the whole set, open dialogs and later steps included, from a list in
+  `design/captures.json`. It handles those three cases, retakes one screen with
+  `--only`, and names any picture it is unsure of (`sable capture --help`).
 
 ## When the user has given direction
 

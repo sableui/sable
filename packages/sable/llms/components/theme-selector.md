@@ -47,7 +47,7 @@ Use ThemeSelector wherever a person picks a theme. The default `cards` layout is
 
 ## Tokens used
 
-`input`, `card`, `border`, `background`, `primary`, `primary-foreground`, `accent`, `muted`, `muted-foreground`, `ring`
+`input`, `card`, `border`, `background`, `primary`, `primary-mark`, `primary-foreground`, `accent`, `muted`, `muted-foreground`, `ring`
 
 ## Motion
 

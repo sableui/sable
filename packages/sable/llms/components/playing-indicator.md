@@ -27,7 +27,7 @@ Use PlayingIndicator to mark the one item that is playing among others: a row, a
 
 ## Tokens used
 
-`primary`
+`primary-mark`
 
 ## Motion
 

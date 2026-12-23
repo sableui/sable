@@ -166,7 +166,8 @@ width in greyscale, and the first width after three presses of Tab, with
 on the rendered screen" lines and write one observation per line, naming the
 capture. The builder of a page sees what was intended, so the stronger review
 is a second agent given only the capture files and the checklist. Hover and
-open states and other routes are not captured; take those yourself.
+open states and other routes are not captured there. List them in
+`design/captures.json` and take them with `sable capture`.
 
 Run the greyscale check on each captured route: set `filter: grayscale(1)` on
 `<html>` (DevTools, or the rendering emulation of the capture tool) and look

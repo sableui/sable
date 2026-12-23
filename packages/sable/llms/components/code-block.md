@@ -4,7 +4,7 @@
 
 Multi-line code surface. Optional header bar carries a filename and a copy affordance; the body is a horizontally scrollable monospace pre. Syntax highlighting is opt-in: pass a highlighter per block or once via CodeHighlightProvider (the package ships none).
 
-**Keywords:** code block, snippet, pre, example, logs, build logs, log output, terminal output, console output
+**Keywords:** code block, snippet, pre, example, terminal output, console output
 
 ## Usage
 
@@ -16,6 +16,7 @@ Use CodeBlock for multiline code samples that users may read, inspect, or copy.
 - Do: Keep examples complete enough to teach the intended pattern.
 - Do: Wire highlighting once with CodeHighlightProvider and map token colors to semantic tone tokens (keywords → tone-1, strings → success, comments → muted-foreground), so code follows the theme instead of a fixed palette.
 - Don't: Do not put short inline identifiers in a CodeBlock; use Code for those.
+- Don't: Do not use a CodeBlock for a build, deploy or request log. LogViewer keeps the numbers, times and levels in columns, opens at the first error and follows a running stream. → use **LogViewer**
 - Don't: Do not paste code with the indentation the surrounding file had. A block indented to sit inside your JSX shows the reader leading whitespace that is not part of the example.
 
 ### Anatomy
@@ -63,7 +64,7 @@ Use CodeBlock for multiline code samples that users may read, inspect, or copy.
 
 ## Related
 
-- Components: Code
+- Components: Code, LogViewer
 
 ## Examples
 

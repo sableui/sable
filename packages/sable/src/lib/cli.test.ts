@@ -360,7 +360,8 @@ describe("search", () => {
 
 	it("finds a part by what a product calls it", () => {
 		const first = (query: string) => json(["search", query]).data.results[0].name
-		for (const query of ["logs", "build logs"]) expect(first(query), query).toBe("CodeBlock")
+		for (const query of ["logs", "build logs"]) expect(first(query), query).toBe("LogViewer")
+		for (const query of ["facts", "description list"]) expect(first(query), query).toBe("FactList")
 		for (const query of ["logo", "merchant", "brand mark"]) expect(first(query), query).toBe("Avatar")
 		expect(first("amount")).toBe("NumberField")
 		expect(first("board")).toBe("Board")
@@ -479,6 +480,8 @@ describe("global flags", () => {
 		migrate: ["migrate", "--dry-run"],
 		upgrade: ["upgrade", "--dry-run", "--no-install"],
 		grade: ["grade", "src"],
+		brief: ["brief", "--template"],
+		capture: ["capture", "--template"],
 		learn: ["learn", "--search", "motion"],
 		lint: ["lint", "src"],
 		atlas: ["atlas", "--list"],
@@ -525,6 +528,40 @@ describe("global flags", () => {
 		const out = run(["learn", "--search", "motion", "--json", "--dense"]).out.trim()
 		expect(out.split("\n")).toHaveLength(1)
 		expect(JSON.parse(out).type).toBe("learn.list")
+	})
+})
+
+describe("sable brief", () => {
+	it("prints a blank brief whose every question has examples, what it controls and room to answer", () => {
+		const { type, data } = json(["brief", "--template"])
+		expect(type).toBe("brief.template")
+		expect(data.saveAs).toBe("design/brief.md")
+		expect(run(["brief", "--template"]).out.trim()).toBe(data.markdown.trim())
+		const [answers, builder] = data.markdown.replaceAll("\r\n", "\n").split("# The builder's part")
+		const sections = answers.split(/^## /m).slice(1)
+		expect(sections.map((s: string) => Number.parseInt(s, 10))).toEqual(sections.map((_: string, i: number) => i + 1))
+		for (const section of sections) {
+			expect(section, "examples").toMatch(/^> ".+" \/ "/m)
+			expect(section, "what it controls").toMatch(/^> Controls: /m)
+			expect(section, "room to answer").toMatch(/^Answer:$/m)
+		}
+		expect(sections.filter((s: string) => /^.*\(required/.test(s)).map((s: string) => Number.parseInt(s, 10))).toEqual([1, 2, 11])
+		// The sections the build guides write to.
+		for (const heading of ["Scope", "Direction", "Screens"]) expect(builder).toContain(`\n## ${heading}\n`)
+	})
+
+	it("says what to run when no flag is given", () => {
+		const r = run(["brief", "--json"])
+		expect(r.code).toBe(1)
+		expect(JSON.parse(r.out).code).toBe("ERR_BAD_ARGUMENT")
+	})
+})
+
+describe("sable learn --template", () => {
+	it("shows every value a lesson's register and mode may take", () => {
+		const template = JSON.parse(run(["learn", "--template"]).out)
+		expect(template.register).toBe("<one of: page, workspace, either>")
+		expect(template.mode).toBe("<one of: persuade, operate, read, experience, either>")
 	})
 })
 

@@ -281,7 +281,7 @@ export const treeMeta: ComponentMeta = {
 		"`dimmed` is presentation only. A row switched off must also say so in its actions' aria-pressed or its accessible name; opacity alone is invisible to a screen reader and fails contrast.",
 		"Right-rail controls that appear on hover must also appear on focus-visible, or they are unreachable by keyboard.",
 	],
-	tokensUsed: ["panel-raised", "hairline", "foreground", "muted-foreground", "primary", "ring"],
+	tokensUsed: ["panel-raised", "hairline", "foreground", "muted-foreground", "primary-mark", "ring"],
 	motion: [
 		{
 			slot: "arrival",

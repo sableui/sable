@@ -14,6 +14,9 @@ import {
 	evaluateContrast,
 	evaluateNonTextContrast,
 	checkLabelledFills,
+	checkPrimaryMark,
+	derivePrimaryMark,
+	PRIMARY_MARK_DARK_FLOOR,
 	fitFillToInk,
 	inkFor,
 	inkPolarity,
@@ -70,8 +73,65 @@ describe("markFor — a status or tone at graphic strength", () => {
 		expect(mark.c).toBeGreaterThanOrEqual(fill.c)
 	})
 
-	it("names one graphic-tier pair per mark token", () => {
-		for (const token of MARK_TOKENS) expect(NON_TEXT_PAIRS[token]?.tier).toBe("graphic")
+	it("holds every mark to the graphic tier, and the brand's to a control's 3:1", () => {
+		for (const token of MARK_TOKENS) expect(NON_TEXT_PAIRS[token]?.tier).toBe(token === "primary-mark" ? "control" : "graphic")
+	})
+})
+
+describe("primary-mark — the brand as a line, dot or bar", () => {
+	// A petrol brand lowered in dark mode until its white label read.
+	const petrol = {
+		light: { primary: "oklch(38% 0.066 208)", background: "oklch(98.4% 0.004 208)", card: "oklch(100% 0 0)", muted: "oklch(95% 0.008 208)" },
+		dark: { primary: "oklch(46% 0.077 208)", background: "oklch(19% 0.014 208)", card: "oklch(22% 0.014 208)", muted: "oklch(27% 0.016 208)" },
+	}
+
+	it("lifts a dark-mode primary that is too dark to draw with, and nothing else", () => {
+		expect(derivePrimaryMark({ l: 0.46, c: 0.077, h: 208 }, "dark")).toEqual({ l: PRIMARY_MARK_DARK_FLOOR, c: 0.077, h: 208 })
+		const bright = { l: 0.7, c: 0.1, h: 208 }
+		expect(derivePrimaryMark(bright, "dark")).toBe(bright)
+		const deep = { l: 0.2, c: 0.05, h: 208 }
+		expect(derivePrimaryMark(deep, "light")).toBe(deep)
+	})
+
+	it("clears 3:1 at every hue on a muted fill as dark as Sable's", () => {
+		const muted = oklchToLinearRgb(0.274, 0.006, 286)
+		for (let h = 0; h < 360; h += 10) {
+			const mark = derivePrimaryMark({ l: 0.4, c: Math.min(0.2, maxChromaAt(PRIMARY_MARK_DARK_FLOOR, h) * 0.98), h }, "dark")
+			expect(contrastRatio(oklchToLinearRgb(mark.l, mark.c, mark.h), muted), `hue ${h}`).toBeGreaterThanOrEqual(NON_TEXT_FLOOR)
+		}
+	})
+
+	it("passes a preset that leaves it unset, and fails one that pins it to the dark fill", () => {
+		expect(checkPrimaryMark(petrol)).toEqual({ findings: [], unmeasured: [] })
+		const { findings } = checkPrimaryMark({ ...petrol, dark: { ...petrol.dark, "theme-primary-mark": petrol.dark.primary } })
+		expect(findings).toHaveLength(1)
+		expect(findings[0]).toMatchObject({ mode: "dark", source: "theme-primary-mark" })
+		expect(findings[0].surfaces.map((s) => s.surface)).toEqual(["background", "card", "muted"])
+	})
+
+	it("offers a value that passes: lighter on dark surfaces, darker on light ones", () => {
+		const yellow = "oklch(85% 0.17 90)"
+		const failing = {
+			light: { ...petrol.light, primary: yellow },
+			dark: { ...petrol.dark, muted: "oklch(36% 0.02 208)" },
+		}
+		const { findings } = checkPrimaryMark(failing)
+		expect(findings.map((f) => [f.mode, f.source])).toEqual([["light", "primary"], ["dark", "primary"]])
+		const fixed = {
+			light: { ...failing.light, "theme-primary-mark": findings[0].suggestion },
+			dark: { ...failing.dark, "theme-primary-mark": findings[1].suggestion },
+		}
+		expect(checkPrimaryMark(fixed).findings).toEqual([])
+	})
+
+	it("reads the derivation back from an exported look", () => {
+		const exported = (floor: string) => ({ ...petrol, dark: { ...petrol.dark, "primary-mark": `oklch(from oklch(46% 0.077 208) max(l, ${floor}) c h)` } })
+		expect(checkPrimaryMark(exported("0.58"))).toEqual({ findings: [], unmeasured: [] })
+		expect(checkPrimaryMark(exported("0")).findings).toHaveLength(1)
+	})
+
+	it("lists a value it cannot read instead of guessing", () => {
+		expect(checkPrimaryMark({ ...petrol, dark: { ...petrol.dark, "theme-primary-mark": "var(--brand)" } }).unmeasured).toEqual(["dark.theme-primary-mark"])
 	})
 })
 

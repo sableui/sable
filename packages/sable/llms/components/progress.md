@@ -52,7 +52,7 @@ Use Progress to communicate determinate or indeterminate completion for a task o
 
 ## Tokens used
 
-`secondary`, `primary`, `foreground`, `muted-foreground`
+`secondary`, `primary-mark`, `foreground`, `muted-foreground`
 
 ## Motion
 

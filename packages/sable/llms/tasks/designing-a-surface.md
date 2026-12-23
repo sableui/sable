@@ -12,7 +12,11 @@ accessible behavior, and a coherent interaction policy.
 
 ## 1. Write a short surface brief
 
-Save the brief in the app, for example `design/<surface>/brief.md`. Record:
+The product has one brief, `design/brief.md`: the user's answers first
+([writing-a-creative-brief.md](./writing-a-creative-brief.md)), then the
+builder's part (`sable brief --template` prints both). Only a large new surface
+in an existing product gets its own `design/<surface>/brief.md`, holding what
+differs. Between them they settle:
 
 | Decision | Make it concrete |
 |---|---|
@@ -21,7 +25,8 @@ Save the brief in the app, for example `design/<surface>/brief.md`. Record:
 | Register | Page or workspace, with a reason based on scrolling and task behavior. |
 | Content truth | Real or clearly labeled fictional data; required copy; available assets; unverified claims excluded. |
 | Direction | The seven commitments from [setting-a-direction.md](./setting-a-direction.md), each a visible choice someone could disagree with: what leads, the company it keeps, type character, colour posture, density and shape, the device, the material. |
-| Signature surfaces | The one to three places the product's identity lives (a shop's product card and search, a music app's player and album tile). Design these first, from the direction, composing Sable's parts and behaviour; take a Sable reference for one only when it already matches. Forms, settings, menus and tables take Sable's defaults. |
+| Signature surfaces | The one to three places the product's identity lives (a shop's product card and search, a music app's player and album tile). Design these first, from the direction. Forms, settings, menus and tables take Sable's defaults. |
+| Screens | One row for each screen in the "Screens" table: what leads, what the signature idea does there and on a phone, or that it is left out on purpose. |
 | Width and columns | Each route's Region `max`, or fluid, and why; which content spans which of the 12 columns at which breakpoint, or "one measure, no columns" ([building-a-page.md](./building-a-page.md)). A grid is a choice per route; stating it is not optional. |
 | Story | For each section: the user's question, the evidence or task it supplies, and what follows. |
 | Hierarchy and rhythm | Focal element, type contrast, prose measure, alignment anchors, and section spacing relationships. |

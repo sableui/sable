@@ -168,7 +168,7 @@ export const numberFieldMeta: ComponentMeta = {
 		"accent-foreground",
 		"border-strong",
 		"destructive",
-		"primary",
+		"primary-mark",
 		"ring",
 	],
 	a11y: [

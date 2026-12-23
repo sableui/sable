@@ -15,16 +15,18 @@ Use Note for helpful supporting information that should sit near the relevant co
 - Do: Use it for tips, caveats, or secondary context that improves understanding.
 - Do: Reach for Note rather than Banner when the message qualifies something on the page — a warning inside a dialog, a caveat above a submit button. Banner is a full-width announcement strip for page- or app-level state; inside a form it reads as a slab, and its soft fill carries no border or tone-colored icon, so the severity stops being visible.
 - Do: Keep tone calm and concise so the note does not compete with primary content.
-- Do: When the reader can resolve the state, pass `action` rather than putting a Button in children. The prop is data — label plus handler — so the callout owns the placement and weight; a Button dropped into children inherits neither, floats in the box's padding, and (in `secondary`) punches a near-background hole in the tone fill.
+- Do: When the reader can resolve the state, put the remedy in the box. `action` is a small underlined link, for a pointer such as "Read the docs" or a light retry. `actions` takes one or two `size="sm"` Buttons, for a remedy that is the page's own next step ("Raise limit to $675"). A Button placed under the Note instead reads as belonging to whatever comes next.
+- Do: In `actions`, use the primary Button and `variant="outline"`. `secondary` is a solid pale fill and looks like a hole in the tint. If the page already has its one primary button, make both outline.
 - Don't: Do not use Note for state the whole page or app is in (an outage, an offline session, a blocked account) — that is Banner — or for a message tied to one field, which is the field's own error text. → use **Banner**
-- Don't: Do not give a Note two actions. One remedy reads as the sentence's next move; two make it a decision point, which is a Dialog's job.
+- Don't: Do not give a Note more than two buttons, or two that weigh the same. A remedy and a way to put it off is a callout; a set of options is a decision, which belongs in the page or a Dialog.
 - Don't: Do not stack several in a row. Three notes together are a wall of asides; if everything is called out, nothing is.
 
 ## Props
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| action | { label: string; onClick?: () => void; href?: string } | — | A single remedy, rendered below the body and aligned to the text column. Deliberately data, not a slot: Note owns the placement, weight, ink and motion, so the action cannot be styled into a button that outweighs the sentence explaining it. Use onClick for an in-place action (renders a button, no glyph) or href for a link (renders an anchor with a trailing chevron) — the chevron means navigate, so it appears only when the action genuinely goes somewhere. |
+| action | { label: string; onClick?: () => void; href?: string } | — | A quiet remedy, rendered as a small underlined link below the body and aligned to the text column. It is data, not a slot, so Note owns the placement, weight, ink and motion. For a real Button, use `actions`. Use onClick for an in-place action (renders a button, no glyph) or href for a link (renders an anchor with a trailing chevron) — the chevron means navigate, so it appears only when the action genuinely goes somewhere. |
+| actions | ReactNode | — | One or two `size="sm"` Buttons inside the box, under the body and on the text column, when the remedy is the thing to do next. Primary and `outline` read on every tone. Used with `action`, the link follows the buttons on the same row. |
 | tone | "neutral" \| "info" \| "success" \| "warning" \| "destructive" | "info" | Severity tone — drives the border, fill, and leading icon color/name. The shared status-tone vocabulary (STATUS_TONES). |
 | title | string | — | Optional bold lead-in rendered above the body (text-title-sm). |
 | icon | string \| ReactNode \| null | — | Override the variant glyph: a string swaps the icon name (keeping the tone color), a ReactNode replaces it, null removes it; omit for the variant default. |
@@ -52,7 +54,7 @@ Use Note for helpful supporting information that should sit near the relevant co
 
 ## Related
 
-- Components: Banner, InlineStatus, EmptyState
+- Components: Banner, InlineStatus, EmptyState, Button
 
 ## Examples
 
@@ -78,6 +80,25 @@ import { Note } from "@sableui/react"
 import { Note } from "@sableui/react"
 
 <Note tone="warning" action={{ label: "Unload chat model", onClick: unloadChatModel }}>gemma-4 is holding VRAM — generating now may be slow or fail.</Note>
+```
+
+### With buttons
+
+```tsx
+import { Button, Note } from "@sableui/react"
+
+<Note
+	tone="destructive"
+	title="Figma was declined for $135.00 on Dec 21"
+	actions={
+		<>
+			<Button size="sm" onClick={raiseLimit}>Raise limit to $675</Button>
+			<Button size="sm" variant="outline" onClick={pauseCard}>Pause the card</Button>
+		</>
+	}
+>
+	3 new seats took this card past its $600 monthly limit. Figma will try again on Dec 24.
+</Note>
 ```
 
 ### Custom icon

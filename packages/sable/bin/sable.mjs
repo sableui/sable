@@ -372,6 +372,40 @@ const COMMANDS = [
 		returns: ["inspect", "inspect.checks", "inspect.probe", "inspect.accepted"],
 	},
 	{
+		name: "capture",
+		summary: "Photograph every screen and state a review needs: list them once in design/captures.json, with the steps that reach an open dialog, a later step of a flow or a refused form, and this takes each at desktop and phone width in light and dark, with contact sheets and an index. Reports a picture that may be wrong (a chart that has not drawn, the wrong colour mode) as suspect and a step that did not work as failed.",
+		arg: { name: "file", required: false },
+		flags: [
+			{ name: "--template", value: null, describe: "Print a starter captures file." },
+			{ name: "--base", value: "url", describe: "Where the app is running. Default: base in the file." },
+			{ name: "--serve", value: "dir", describe: "Photograph a built folder (dist) with no server running." },
+			{ name: "--only", value: "name,name", repeatable: true, describe: "Retake these screens and keep the rest of the set. Repeatable." },
+			{ name: "--out", value: "dir", describe: "Where to save. Default: out in the file, else .sable/captures. Use a folder per review round to keep the earlier ones." },
+			{ name: "--mode", value: "light|dark|both", describe: "Only this colour mode. Default: the modes in the file, else both." },
+			{ name: "--widths", value: "px,px", describe: "Only these widths. Default: the widths in the file, else those in .sable/inspect.json, else 1440,390." },
+			{ name: "--jobs", value: "n", describe: "Pages open at once. Default: 4, or half the processors when that is fewer." },
+			{ name: "--motion", value: null, describe: "Leave animation on. Off by default: the page is asked for reduced motion, and what still moves is finished before the picture." },
+			{ name: "--strict", value: null, describe: "Exit 1 for a suspect picture too. A failed one always does." },
+		],
+		notes: [
+			"The file: design/captures.json, or a .mjs with a default export when a step needs code: async (page, { size, width, mode }) => {}, where page is the Puppeteer or Playwright page.",
+			"A screen: name, path, and optionally steps, note, widths, modes, fullPage, motion, storage. The file takes the same defaults, plus base, serve, out, scale and timeout (ms a step may take; 5000).",
+			'A step does one thing: click, hover, scrollTo or waitFor a target; { "type": "text", "into": target }; { "press": "Mod+k" }; { "wait": 500 }. A target is { "role": "button", "name": "Save" }, { "text": "Save" } or { "selector": ".row" }, with "nth" for a later match. "on": "mobile" runs a step at that size only.',
+			"Saved as <name>-<desktop|mobile>-<light|dark>.png, the whole page, or one window when a dialog or menu is open. captures.json lists them.",
+			"Colour mode is set through the preference SableThemeProvider stores, whatever the key. Another stored preference is found where it can be, and otherwise named in storage: { \"my-key\": \"{mode}\" }.",
+			"Browser: the one sable inspect drives.",
+		],
+		returns: ["capture", "capture.template"],
+	},
+	{
+		name: "brief",
+		summary: "Print the creative brief to fill in before a build: twelve plain questions about the product, its look and its limits, each with examples and the part of Sable it controls.",
+		arg: null,
+		flags: [{ name: "--template", value: null, describe: "Print the blank brief as Markdown. Save it as design/brief.md; a build reads it there." }],
+		notes: ["Help with the answers: sable docs writing-a-creative-brief"],
+		returns: ["brief.template"],
+	},
+	{
 		name: "learn",
 		summary: "Retrieve design lessons and record evidence-backed lessons in this project's .sable directory.",
 		arg: null,
@@ -2400,9 +2434,9 @@ const PATTERN_IS_AN_EXAMPLE = [
  * that reads "✓" as "done" skips exactly these.
  */
 const MANUAL_REVIEW = [
-	{ step: "Measure the rendered design", how: "sable inspect <url> --captures .sable/review on every route (--mode both when it ships light and dark), desktop (≥1024px) and mobile (≤480px). It measures what lint cannot see (line length, baselines, gaps, edges, font sizes and weights, colour share, overflow), asks about layouts that often read as generic, and saves the captures the next steps need (each width, greyscale, focus ring). Fix what it reports as broken; answer each observation by fixing the screen or saying why it is intended (--accept keeps what the user's direction calls for)." },
-	{ step: "Finish it", how: "sable docs finishing-a-design — a pass over spacing, alignment and type on the rendered screen at desktop and at 390px: one gap per relationship, shared baselines, exact edges, one dominant size, weight used sparingly, lede in proportion, no stranded last lines. Fix each at its source (a spacing step, a tier, the preset), not with a nudge." },
-	{ step: "Have it judged", how: "sable docs design-critique — by a reviewer that did not build the page, given only the captures, the direction's seven lines, that guide and sable docs craft-review. It returns a verdict and findings. Fix, recapture, and send the new captures to a fresh reviewer until the verdict is \"holds up\", for as many rounds as the review depth chosen for this project allows (quick 1, standard up to 3, thorough up to 7; standard when none was chosen). \"Tidy and anyone's\" sends the build back to its direction. No command scores how a screen looks, and a quiet report is not approval." },
+	{ step: "Measure the rendered design", how: "sable inspect <url> --captures .sable/review on every route (--mode both when it ships light and dark), desktop (≥1024px) and mobile (≤480px). It measures what lint cannot see (line length, baselines, gaps, edges, font sizes and weights, colour share, overflow), asks about layouts that often read as generic, and saves the captures the next steps need (each width, greyscale, focus ring). sable capture photographs the rest of the set: every screen, open dialog and later step, in both modes, with a contact sheet. Fix what it reports as broken; answer each observation by fixing the screen or saying why it is intended (--accept keeps what the user's direction calls for)." },
+	{ step: "Finish it", how: "sable docs finishing-a-design — first, at 390px, whether each main screen shows what the person came for and lets them act on it; then a pass over spacing, alignment and type on the rendered screen at desktop and at 390px: one gap per relationship, shared baselines, exact edges, one dominant size, weight used sparingly, lede in proportion, no stranded last lines. Fix each at its source (a spacing step, a tier, the preset), not with a nudge." },
+	{ step: "Have it judged", how: "sable docs design-critique — by a reviewer that did not build the page, given only the captures, the direction's seven lines, that guide and sable docs craft-review. It returns a verdict and findings. Fix, recapture, and send the new captures to a fresh reviewer until the verdict is \"holds up\", for as many rounds as the review depth chosen for this project allows (quick 1, standard up to 3, thorough up to 7; standard when none was chosen). \"Holds up, if these are fixed\" is not a pass while any is blocking: fix them and have a fresh reviewer check those fixes. \"Tidy and anyone's\" sends the build back to its direction. No command scores how a screen looks, and a quiet report is not approval." },
 	{ step: "Use it", how: "sable docs reviewing-a-journey and sable docs testing-with-real-data — operate the primary task and its recovery path by keyboard and by touch through loading, empty, error and success, with the realistic worst case for every value: the long and the two-letter name, the missing field, a count of one, the empty and the huge list, at its real container width." },
 	{ step: "Watch it", how: "sable docs layout-stability and sable docs reviewing-motion — on a slow, cold load nothing moves that the person did not move; motion explains a change; with prefers-reduced-motion (or MotionProvider \"reduced\") state still changes and nothing keeps moving." },
 	{ step: "Write the reuse inventory", how: "List the Sable components, parts, utilities and token groups used, and every app-owned UI or CSS addition with the catalog search that justified it. Start from the app-owned surfaces and rebuilt parts sable check lists (sable grade --json → inventory, rebuiltParts) and note, for each, whether you used the Sable part named beside it or kept your own, and why. Either is fine for layout and look. Behaviour (controls, overlays, keyboard handling) comes from Sable. A capability Sable lacks is recorded, not only described: sable gap \"<need>\" --search \"<query>\" --missing \"<smallest addition>\" --stand-in <file>." },
@@ -2650,6 +2684,13 @@ function cmdGrade() {
 	process.exit(code)
 }
 
+/** The blank creative brief. The guide that explains it is llms/tasks/writing-a-creative-brief.md. */
+function cmdBrief() {
+	if (!flags.has("template") || rest.length) fail("ERR_BAD_ARGUMENT", "Use sable brief --template, and save what it prints as design/brief.md.", ["sable brief --template", "sable docs writing-a-creative-brief"])
+	const markdown = readFileSync(join(PKG_ROOT, "skills", "sable", "brief-template.md"), "utf8")
+	ok("brief.template", { saveAs: "design/brief.md", guide: "sable docs writing-a-creative-brief", markdown }, markdown)
+}
+
 function cmdLearn() {
 	cmdDesignTool("design-memory.mjs")
 }
@@ -2734,9 +2775,11 @@ const HANDLERS = {
 	migrate: cmdMigrate,
 	upgrade: cmdUpgrade,
 	grade: cmdGrade,
+	brief: cmdBrief,
 	learn: cmdLearn,
 	atlas: () => cmdDesignTool("design-atlas.mjs"),
 	inspect: () => cmdDesignTool("design-inspect.mjs"),
+	capture: () => cmdDesignTool("design-capture.mjs"),
 	prefer: () => cmdDesignTool("design-preferences.mjs"),
 	explore: () => cmdDesignTool("design-directions.mjs"),
 	lint: cmdLint,

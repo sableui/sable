@@ -66,7 +66,7 @@ Use Combobox when users choose from a list that benefits from typing, filtering,
 
 ## Tokens used
 
-`highlight`, `highlight-foreground`, `field-border`, `field`, `foreground`, `muted-foreground`, `ring`, `destructive`, `popover`, `popover-foreground`, `border`, `accent`, `accent-foreground`, `primary`, `secondary`, `secondary-foreground`
+`highlight`, `highlight-foreground`, `field-border`, `field`, `foreground`, `muted-foreground`, `ring`, `destructive`, `popover`, `popover-foreground`, `border`, `accent`, `accent-foreground`, `primary-mark`, `secondary`, `secondary-foreground`
 
 ## Motion
 

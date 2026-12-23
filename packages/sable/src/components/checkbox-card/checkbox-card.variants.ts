@@ -5,14 +5,14 @@ import { SELECTION_CARD_CHECKED } from "../../lib/selection-card"
  * identical tone keys so the two selection-card families pair. Each tone colors
  * the card's checked border, fills the checkbox box on check (with its paired
  * tone-foreground ink on the check mark), and tints the optional leading glyph.
- * `neutral` keeps the primary border + a subtle `muted` wash (a large card fill
+ * `neutral` keeps the brand edge (`primary-mark`) + a subtle `muted` wash (a large card fill
  * stays readable with foreground/muted-foreground ink in every theme, whereas a
  * saturated `accent` would not). Semantic tokens only.
  */
 export const checkboxCardToneClasses = {
 	neutral: {
 		card: SELECTION_CARD_CHECKED.neutral,
-		box: "group-data-[checked]:border-primary group-data-[checked]:bg-primary group-data-[indeterminate]:border-primary group-data-[indeterminate]:bg-primary",
+		box: "group-data-[checked]:border-primary-mark group-data-[checked]:bg-primary group-data-[indeterminate]:border-primary-mark group-data-[indeterminate]:bg-primary",
 		check: "text-primary-foreground",
 		glyph: "text-foreground",
 	},

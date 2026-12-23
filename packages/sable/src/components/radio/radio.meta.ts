@@ -70,7 +70,7 @@ export const radioMeta: ComponentMeta = {
 				"The group container that wraps Radio items and shares selection state across them. Controlled via value + onValueChange; uncontrolled via defaultValue. Lays its Radio items out in a vertical stack.",
 		},
 	],
-	tokensUsed: ["input", "card", "primary", "ring"],
+	tokensUsed: ["input", "card", "primary-mark", "ring"],
 	motion: [
 		{
 			slot: "arrival",

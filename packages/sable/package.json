@@ -129,6 +129,7 @@
 		"scripts/design-preferences.mjs",
 		"scripts/design-directions.mjs",
 		"scripts/design-inspect.mjs",
+		"scripts/design-capture.mjs",
 		"AGENTS.md",
 		"CONTRIBUTING.md",
 		"DESIGN.md",

@@ -67,6 +67,12 @@ export interface TimelineItemProps extends ComponentPropsWithRef<"li"> {
 	event?: ReactNode
 	/** When: a RelativeTime, most often `format="short"`. It ends the line. */
 	time?: ReactNode
+	/**
+	 * What can be done to this event: an OverflowMenu or one or two icon Buttons,
+	 * `size="icon-xs"`. At the end of the line in every item, shown on hover and
+	 * focus, and always on touch. A menu inside `event` lands wherever its words end.
+	 */
+	actions?: ReactNode
 	/** The note, the commit, the changed value. Omit it for an event the line says in full. */
 	children?: ReactNode
 }
@@ -79,6 +85,7 @@ export function TimelineItem({
 	author,
 	event,
 	time,
+	actions,
 	className,
 	children,
 	...props
@@ -88,6 +95,7 @@ export function TimelineItem({
 	return (
 		<li
 			data-slot="timeline-item"
+			data-reveal-scope={actions != null ? "" : undefined}
 			className={cn("group/event relative flex gap-3 last:pb-0", compact ? "gap-2 pb-4" : "pb-6", className)}
 			{...props}
 		>
@@ -134,6 +142,12 @@ export function TimelineItem({
 					</div>
 				) : null}
 			</div>
+			{actions != null ? (
+				// As tall as the mark, so a control centres on the first line and adds no height to it.
+				<div data-slot="timeline-actions" className="reveal-on-hover flex h-(--timeline-mark) shrink-0 items-center">
+					{actions}
+				</div>
+			) : null}
 		</li>
 	)
 }

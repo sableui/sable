@@ -26,16 +26,20 @@ import {
 	NON_TEXT_HARD_FLOOR,
 	NON_TEXT_PAIRS,
 	PERCEPTUAL_FLOOR,
+	PRIMARY_MARK_DARK_FLOOR,
 	type ParsedColor,
 	apcaLc,
 	compositeOver,
 	contrastRatio,
+	derivePrimaryMark,
 	evaluateContrast,
 	evaluateNonTextContrast,
 	gamutExcursion,
 	isInSrgbGamut,
+	linearRgbToOklch,
 	linearToSrgb,
 	luminance,
+	oklchToLinearRgb,
 	parseColorWithAlpha,
 } from "./contrast"
 import {
@@ -392,7 +396,9 @@ describe("workspace register foundation", () => {
 		// The styles.css derivation is a fallback for presets. A bundled theme that
 		// relied on it would ship marks no gate measured (relative colour cannot be
 		// resolved statically), so each one declares its own hooks.
-		for (const token of MARK_TOKENS) {
+		// primary-mark is the exception: it has its own test below.
+		const tuned = MARK_TOKENS.filter((token) => token !== "primary-mark")
+		for (const token of tuned) {
 			expect(stylesCss).toMatch(new RegExp(`--${token}\\s*:\\s*var\\(--theme-${token},`))
 			expect(stylesCss).toContain(`--color-${token}: var(--${token})`)
 		}
@@ -400,11 +406,25 @@ describe("workspace register foundation", () => {
 			const css = cssFor(theme)
 			const light = blockWith(css, `${SABLE_THEME_ATTRIBUTE}="${theme}"`)
 			const dark = blockWith(css, `${SABLE_THEME_ATTRIBUTE}="${theme}"`, ".dark")
-			for (const token of MARK_TOKENS) {
+			for (const token of tuned) {
 				expect(light, `${theme} light must set --theme-${token}`).toContain(`--theme-${token}:`)
 				expect(dark, `${theme} dark must set --theme-${token}`).toContain(`--theme-${token}:`)
 			}
 		}
+	})
+
+	it("derives the brand's mark from primary, so an app that sets only primary keeps its colour", () => {
+		expect(stylesCss).toContain("--color-primary-mark: var(--primary-mark)")
+		expect(stylesCss).toContain("--primary-mark: var(--theme-primary-mark, oklch(from var(--primary) max(l, var(--primary-mark-floor)) c h));")
+		expect(stylesCss).toMatch(new RegExp(`\\n\\.dark \\{\\s*--primary-mark-floor: ${PRIMARY_MARK_DARK_FLOOR};`))
+		// Derived again wherever one element re-points --primary for what is inside it.
+		const scope = stylesCss.match(/([^{}]+)\{\s*--primary-mark: var/)?.[1] ?? ""
+		for (const selector of [":root", "[data-sable-theme]", "[data-color-scope]", ".dark", ".light", '[class*="[--primary:"]', '[style*="--primary:"]']) {
+			expect(scope).toContain(selector)
+		}
+		// Every bundled primary passes as it is. A hook would hold the theme's colour
+		// when an app overrides --primary, so none sets one.
+		for (const theme of themeIds) expect(cssFor(theme), theme).not.toContain("primary-mark")
 	})
 
 	it("derives the inset shell's ground off the rail for every theme", () => {
@@ -526,6 +546,17 @@ describe("workspace register foundation", () => {
 		).toBe(true)
 	})
 
+	it("reaches a mode class inside a theme with every motion policy", () => {
+		// Preset CSS repeats --motion-scale: 1 on `[data-sable-theme] .dark` and
+		// `.light`, and a <ColorScope> carries one of those classes, so a policy
+		// that stops at the theme element lets motion back on inside the scope.
+		const reduce = stylesCss.match(/@media \(prefers-reduced-motion: reduce\) \{\s*([^{]+)\{\s*--motion-scale: 0 !important/)
+		expect(reduce?.[1].split(",").map((s) => s.trim())).toEqual([":root", "[data-sable-theme]", ".dark", ".light"])
+		for (const level of ["full", "reduced", "off", "subtle"]) {
+			expect(stylesCss).toContain(`[data-motion="${level}"] :where(.dark, .light)`)
+		}
+	})
+
 	it("stills the plain-token recipes inside a motion=off or reduced scope", () => {
 		// The theme block declares the duration ladder already multiplied by
 		// --motion-scale, and a custom property inherits as a finished value. So a
@@ -618,6 +649,14 @@ describe("theme contrast", () => {
 		const ref = raw.match(/var\(\s*(--[\w-]+)/)
 		if (ref) return resolve(ref[1], vars, depth + 1)
 		return parseColorWithAlpha(raw)
+	}
+
+	/** `--primary-mark` as styles.css derives it, which no static resolver can read. */
+	function derivedPrimaryMark(vars: Map<string, string>, appearance: "light" | "dark"): ParsedColor | null {
+		const primary = resolve("--primary", vars)
+		if (!primary) return null
+		const { l, c, h } = derivePrimaryMark(linearRgbToOklch(primary.rgb), appearance)
+		return { rgb: oklchToLinearRgb(l, c, h), alpha: primary.alpha }
 	}
 
 	/** A token's literal value with `var()` chains followed, colour or not. */
@@ -748,6 +787,18 @@ describe("theme contrast", () => {
 			expect(failures).toEqual([])
 		},
 	)
+
+	it.each(themeIds)("%s keeps a muted well apart from both the page and a card", (themeId) => {
+		// A filled Board column: cards on `muted`, on the page.
+		for (const appearance of ["light", "dark"] as const) {
+			const vars = resolveVars(cssFor(themeId), appearance)
+			const well = surfaceOf("muted", vars)!
+			for (const surface of ["background", "card"]) {
+				const ratio = contrastRatio(well.rgb, surfaceOf(surface, vars)!.rgb)
+				expect(ratio, `${appearance}: muted on ${surface}`).toBeGreaterThanOrEqual(appearance === "dark" ? 1.12 : 1.1)
+			}
+		}
+	})
 
 	it.each(themeIds)(
 		"%s draws its dark hairline at least as clearly as its light one",
@@ -1137,7 +1188,7 @@ describe("theme contrast", () => {
 				const vars = resolveVars(css, appearance)
 				for (const [token, { surfaces, tier }] of Object.entries(NON_TEXT_PAIRS)) {
 					// A derived token (a mark) is declared by the theme as its `--theme-*` hook.
-					const mark = resolve(`--${token}`, vars) ?? resolve(`--theme-${token}`, vars)
+					const mark = resolve(`--${token}`, vars) ?? resolve(`--theme-${token}`, vars) ?? (token === "primary-mark" ? derivedPrimaryMark(vars, appearance) : null)
 					if (!mark) continue
 					for (const surface of surfaces) {
 						const bg = surfaceOf(surface, vars)

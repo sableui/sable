@@ -800,7 +800,7 @@ export function BoardColumn({
 					<div
 						className={cn(
 							"hidden min-h-20 items-center justify-center rounded-md border border-dashed border-border p-3 text-center text-muted-foreground peer-empty:flex",
-							"motion-interactive group-data-[over=accepted]/column:border-primary",
+							"motion-interactive group-data-[over=accepted]/column:border-primary-mark",
 							compact ? "text-ui-body" : "text-body-sm",
 						)}
 					>
@@ -811,7 +811,7 @@ export function BoardColumn({
 							ref={lineRef}
 							aria-hidden="true"
 							data-slot="board-insertion"
-							className="pointer-events-none absolute inset-x-1 top-0 -mt-px h-0.5 rounded-full bg-primary"
+							className="pointer-events-none absolute inset-x-1 top-0 -mt-px h-0.5 rounded-full bg-primary-mark"
 						/>
 					) : null}
 				</Scroller>

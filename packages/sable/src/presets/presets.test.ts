@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { SEMANTIC_TOKENS } from "../themes/_contract"
-import { LABELLED_FILLS, parsePreset, presetCss, presetLabelContrast, presetManifest, presetSurfaceContrast, validatePreset, type SablePreset } from "./index"
+import { LABELLED_FILLS, parsePreset, presetCss, presetLabelContrast, presetManifest, presetPrimaryMark, presetSurfaceContrast, validatePreset, type SablePreset } from "./index"
 
 const fixture = (): SablePreset => ({
 	schemaVersion: 1, id: "clay", label: "Clay", revision: 1, sableVersion: "0.64.0",
@@ -178,6 +178,20 @@ describe("labels on preset brand and status fills", () => {
 		preset.tokens.dark["primary-foreground"] = "var(--background)"
 		preset.tokens.dark.background = "oklch(99% 0 0)"
 		expect(presetLabelContrast(preset).open).toEqual([])
+	})
+})
+
+describe("the brand as a mark", () => {
+	it("measures what the preset sets, following var(), or what Sable derives", () => {
+		const preset = fixture()
+		// Near-black surfaces under a near-black primary: the derivation lifts it.
+		preset.tokens.light.primary = "oklch(20% 0 0)"
+		expect(presetPrimaryMark(preset)).toEqual({ findings: [], unmeasured: [] })
+		preset.tokens.dark["theme-primary-mark"] = "var(--primary)"
+		expect(presetPrimaryMark(preset).findings).toMatchObject([{ mode: "dark", source: "theme-primary-mark" }])
+		preset.tokens.dark["theme-primary-mark"] = presetPrimaryMark(preset).findings[0].suggestion
+		expect(presetPrimaryMark(parsePreset(preset)).findings).toEqual([])
+		expect(presetCss(preset)).toContain("--theme-primary-mark:")
 	})
 })
 

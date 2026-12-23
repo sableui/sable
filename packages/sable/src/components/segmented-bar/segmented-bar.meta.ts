@@ -73,7 +73,7 @@ export const segmentedBarMeta: ComponentMeta = {
 		"tone-2",
 		"tone-3",
 		"tone-info",
-		"primary",
+		"primary-mark",
 		"muted-foreground",
 		"success",
 		"tone-warning",

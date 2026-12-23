@@ -336,7 +336,7 @@ export function PanelResizer({
 			    cursor doesn't have to find a 1px target. */}
 			<span
 				aria-hidden
-				className="absolute inset-y-0 -left-1 -right-1 block motion-interactive group-hover:bg-hairline-strong group-focus-visible:bg-primary/60"
+				className="absolute inset-y-0 -left-1 -right-1 block motion-interactive group-hover:bg-hairline-strong group-focus-visible:bg-primary-mark/60"
 			/>
 		</div>
 	)

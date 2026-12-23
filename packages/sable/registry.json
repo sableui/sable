@@ -1606,6 +1606,17 @@
         ]
       },
       {
+        "name": "primary-mark",
+        "intent": "The brand colour as a line, dot, ring or bar on the page, a card or a muted fill.",
+        "whenToUse": "The ring and dot of a chosen radio, the edge of a selected card or checked box, a switch track, the filled part of a meter, progress bar or slider, a bar beside the current item. Held to 3:1 on `background`, `card` and `muted`. It is `primary` itself unless a dark-mode primary is too dark to show, and then the same colour lifted. A preset sets `theme-primary-mark` only where the lift is not enough.",
+        "insteadOf": "`bg-primary` or `border-primary` on something with no label in it. The fill is tuned to carry its label, and in dark mode that can leave it under 3:1 on a card. And not the fill of a button or badge: a label on it is measured against `primary`.",
+        "pairsWith": [
+          "background",
+          "card",
+          "muted"
+        ]
+      },
+      {
         "name": "destructive-mark",
         "intent": "`destructive` at graphic strength: the same hue lifted and saturated, for a mark that carries no text.",
         "whenToUse": "A meter's or progress fill, a segmented bar, a status dot, a chart series, and the soft tint behind a badge or note (`bg-destructive-mark/15`). Held to 2:1 on the page — visibility, not a text ratio — because each of these sits beside text that says the same thing. Every bundled theme tunes its own; a preset sets `--theme-destructive-mark` or gets one derived from `destructive`.",
@@ -3537,8 +3548,206 @@
         },
         {
           "label": "Custom indicator (plus-becomes-×)",
-          "code": "<Accordion defaultValue={[\"a\"]}><AccordionItem value=\"a\"><AccordionTrigger indicator={<Icon name=\"plus\" className=\"text-xs text-muted-foreground motion-interactive [[data-panel-open]_&]:rotate-45\" />}>Can I cancel anytime?</AccordionTrigger><AccordionPanel>Yes — from billing settings.</AccordionPanel></AccordionItem></Accordion>",
+          "code": "<Accordion defaultValue={[\"a\"]}><AccordionItem value=\"a\"><AccordionTrigger indicator={<Icon name=\"plus\" className=\"text-muted-foreground motion-interactive [[data-panel-open]_&]:rotate-45\" />}>Can I cancel anytime?</AccordionTrigger><AccordionPanel>Yes — from billing settings.</AccordionPanel></AccordionItem></Accordion>",
           "imports": "import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger, Icon } from \"@sableui/react\""
+        }
+      ]
+    },
+    {
+      "name": "ActionBar",
+      "status": "stable",
+      "group": "Layout",
+      "register": "page",
+      "path": "components/action-bar",
+      "summary": "The actions that finish a page or a step, pinned to the foot of whatever scrolls: a way back at the start, a short note, and one or two end actions. Opaque, with an edge that appears only while content is beneath it. It clears the home indicator, a BottomNav and a dock, and can sit in the flow from a breakpoint up.",
+      "keywords": [
+        "action bar",
+        "sticky footer",
+        "pinned actions",
+        "page foot",
+        "form footer",
+        "approve decline",
+        "decision bar",
+        "save bar",
+        "unsaved changes",
+        "wizard footer",
+        "back and continue",
+        "sticky button",
+        "call to action bar"
+      ],
+      "usage": {
+        "description": "Use ActionBar when the way forward must stay in reach while the content scrolls: Back and Continue in a flow, Save on a long form, Approve and Decline on a phone. Before pinning it, look at what it will cover. A person deciding on a payment needs the amount, the account and the chart, so on a desktop put that decision in the record's header or side column (`staticFrom=\"lg\"`) and pin it only on a phone.",
+        "bestPractices": [
+          {
+            "guidance": "do",
+            "description": "Put one primary Button in `actions`, last, and make the others quieter. Label it with what happens, with the number: \"Approve $22,480.00\", \"Import 48 companies\"."
+          },
+          {
+            "guidance": "do",
+            "description": "Place it last in the column it follows, as a child of the element that holds all of that content. A sticky box travels only within its parent: inside a short side column, or in its own row of a one-column grid, it never pins. For a page that is two columns on a desktop, use `flex flex-col lg:grid` and give the bar its place in the grid with `lg:col-start-2`."
+          },
+          {
+            "guidance": "do",
+            "description": "Pass `max` with the same region name as the content when the bar spans a full-width page, so Continue ends on the content's edge. Use `bleed` instead when the bar sits inside a padded Page."
+          },
+          {
+            "guidance": "do",
+            "description": "Use `note` for the fact that makes the button safe to press (\"Nothing is imported until the last step.\") or for why it is off. One line; an explanation belongs in the page."
+          },
+          {
+            "guidance": "dont",
+            "description": "Pin a decision over its own evidence on a desktop, where there is room beside it. A reviewer who has to scroll the chart out from behind Approve has been asked to decide without it."
+          },
+          {
+            "guidance": "dont",
+            "description": "Use it for moving around the app, or for a row of tools that act on a selection.",
+            "instead": [
+              "BottomNav",
+              "Toolbar"
+            ]
+          },
+          {
+            "guidance": "dont",
+            "description": "Use it inside a Dialog or Sheet that already has a footer for its actions. Two bars stack.",
+            "instead": [
+              "Dialog",
+              "Sheet"
+            ]
+          }
+        ],
+        "anatomy": [
+          {
+            "name": "Start",
+            "required": false,
+            "description": "The way back: a ghost Button whose label sits on the content edge."
+          },
+          {
+            "name": "Note",
+            "required": false,
+            "description": "One line in muted ink. Above the buttons when the bar is narrow."
+          },
+          {
+            "name": "Actions",
+            "required": true,
+            "description": "One or two Buttons at the end edge, the primary last."
+          }
+        ]
+      },
+      "related": {
+        "components": [
+          "Button",
+          "ConfirmButton",
+          "Stepper",
+          "BottomNav",
+          "Toolbar",
+          "AppShell"
+        ],
+        "patterns": [
+          "FlowPage"
+        ]
+      },
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "description": "The end actions: one or two Buttons, one of them primary and last. Required."
+        },
+        {
+          "name": "start",
+          "type": "ReactNode",
+          "description": "The way back, at the start edge: a ghost Button. Its label is pulled onto the content edge."
+        },
+        {
+          "name": "note",
+          "type": "ReactNode",
+          "description": "One short line about what the action will do, or what stops it. It moves above the buttons when the bar is under 28rem wide."
+        },
+        {
+          "name": "max",
+          "type": "\"prose\" | \"form\" | \"feed\" | \"content\" | \"wide\" | \"full\" | string",
+          "description": "The width of the page the bar runs across, by the name its Region or Page uses, with the page inset. For a bar that is a direct child of a full-width column. Leave it out inside a padded column."
+        },
+        {
+          "name": "bleed",
+          "type": "boolean",
+          "default": "false",
+          "description": "For a bar inside a padded Page or Region: runs its surface out through the page inset to both edges, while the actions stay on the column."
+        },
+        {
+          "name": "stretch",
+          "type": "boolean",
+          "default": "false",
+          "description": "Share the bar's width between the actions while it is under 28rem wide, so on a phone one action fills it."
+        },
+        {
+          "name": "staticFrom",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\"",
+          "description": "The viewport width from which the bar stops being pinned and sits where it is placed, with no surface, edge or padding. Left out, it is always pinned."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "\"Actions\"",
+          "description": "Names the group of actions for assistive tech."
+        },
+        {
+          "name": "...div props",
+          "type": "ComponentPropsWithRef<\"div\">",
+          "description": "Remaining <div> attributes pass to the root."
+        }
+      ],
+      "tokensUsed": [
+        "background",
+        "border",
+        "muted-foreground"
+      ],
+      "motion": [
+        {
+          "slot": "arrival",
+          "recipe": "none",
+          "part": "Root",
+          "why": "It is part of the page from the first paint. A bar that slid in would suggest the actions had just become possible."
+        },
+        {
+          "slot": "response",
+          "recipe": "none",
+          "part": "Root",
+          "why": "The bar is a surface. Its Buttons bring their own response."
+        },
+        {
+          "slot": "transition",
+          "recipe": "motion-interactive",
+          "part": "Edge",
+          "why": "The top edge fades in as content passes beneath the bar and out as the end is reached, so it is noticed as depth and not as a line switching on."
+        },
+        {
+          "slot": "activity",
+          "recipe": "none",
+          "part": "Root",
+          "why": "Return a promise from the Button's onClick and the Button shows the wait where the person pressed."
+        }
+      ],
+      "a11y": [
+        "Renders a group named by `label`, not a footer landmark, because it belongs to the step or record above it.",
+        "While pinned it sets the scroller's bottom scroll padding to its own height, so a field reached with Tab stops above the bar. A scroll padding the app has set inline is left alone.",
+        "It comes after the content in the DOM, so focus reaches the actions once the content has been passed.",
+        "On a phone it stands above BottomNav and pads for the home indicator only when nothing below it already does."
+      ],
+      "examples": [
+        {
+          "label": "A step in a flow",
+          "code": "<main className=\"flex min-h-dvh flex-col\">\n\t<Region max=\"content\" className=\"flex-1 py-10\">{step}</Region>\n\t<ActionBar\n\t\tmax=\"content\"\n\t\tstart={<Button variant=\"ghost\" onClick={back}>Back</Button>}\n\t\tnote=\"Nothing is imported until the last step.\"\n\t\tactions={<Button onClick={next}>Continue</Button>}\n\t/>\n</main>",
+          "imports": "import { ActionBar, Button, Region } from \"@sableui/react\""
+        },
+        {
+          "label": "A decision: pinned on a phone, beside the evidence on a desktop",
+          "code": "<Page max=\"wide\">\n\t<div className=\"flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12\">\n\t\t{details}\n\t\t<ActionBar\n\t\t\tbleed\n\t\t\tstretch\n\t\t\tstaticFrom=\"lg\"\n\t\t\tclassName=\"lg:col-start-2 lg:row-start-1\"\n\t\t\tnote=\"Call Bramblewick on a number you already have.\"\n\t\t\tactions={\n\t\t\t\t<>\n\t\t\t\t\t<Button variant=\"secondary\" onClick={decline}>Decline</Button>\n\t\t\t\t\t<Button onClick={approve}>Approve $22,480.00</Button>\n\t\t\t\t</>\n\t\t\t}\n\t\t/>\n\t</div>\n</Page>",
+          "imports": "import { ActionBar, Button, Page } from \"@sableui/react\""
+        },
+        {
+          "label": "Unsaved changes",
+          "code": "<ActionBar\n\tbleed\n\tlabel=\"Unsaved changes\"\n\tnote=\"3 changes not saved\"\n\tactions={\n\t\t<>\n\t\t\t<Button variant=\"ghost\" onClick={discard}>Discard</Button>\n\t\t\t<Button onClick={save}>Save changes</Button>\n\t\t</>\n\t}\n/>",
+          "imports": "import { ActionBar, Button } from \"@sableui/react\""
         }
       ]
     },
@@ -6149,6 +6358,7 @@
         "popover",
         "popover-foreground",
         "primary",
+        "primary-mark",
         "ring"
       ],
       "motion": [
@@ -6262,7 +6472,7 @@
         {
           "name": "BottomNavItem",
           "type": "{ label: string; icon?: ReactNode; active?: boolean; badge?: ReactNode; showLabel?: boolean; render?: useRender.RenderProp } + button props",
-          "description": "A single tab, placed as a child of BottomNav. `label` is the accessible name (aria-label) and optional visible label; `icon` is the glyph node (consumer swaps fill weight for the active state); `active` marks the current route (active ink + aria-current); `badge` overlays a corner dot/count on the icon; `showLabel` shows the label text beneath the icon — defaults to false (icon-only); turn it on when the icons alone are not self-evident; `render` renders as another element, e.g. render={<Link to=\"/x\" />}."
+          "description": "A single tab, placed as a child of BottomNav. `label` is the accessible name (aria-label) and optional visible label; `icon` is the glyph node (consumer swaps fill weight for the active state); `active` marks the current route (active ink + aria-current); `badge` sets a dot or count at the icon's top-end corner, clear of the glyph, and a NotificationBadge count there is the small size unless you set one; `showLabel` shows the label text beneath the icon — defaults to false (icon-only); turn it on when the icons alone are not self-evident; `render` renders as another element, e.g. render={<Link to=\"/x\" />}."
         }
       ],
       "tokensUsed": [
@@ -8590,6 +8800,7 @@
         "card",
         "input",
         "primary",
+        "primary-mark",
         "primary-foreground",
         "ring"
       ],
@@ -8779,6 +8990,7 @@
         "card",
         "ring",
         "primary",
+        "primary-mark",
         "primary-foreground",
         "accent",
         "foreground",
@@ -8929,9 +9141,6 @@
         "snippet",
         "pre",
         "example",
-        "logs",
-        "build logs",
-        "log output",
         "terminal output",
         "console output"
       ],
@@ -8968,13 +9177,21 @@
           },
           {
             "guidance": "dont",
+            "description": "Do not use a CodeBlock for a build, deploy or request log. LogViewer keeps the numbers, times and levels in columns, opens at the first error and follows a running stream.",
+            "instead": [
+              "LogViewer"
+            ]
+          },
+          {
+            "guidance": "dont",
             "description": "Do not paste code with the indentation the surrounding file had. A block indented to sit inside your JSX shows the reader leading whitespace that is not part of the example."
           }
         ]
       },
       "related": {
         "components": [
-          "Code"
+          "Code",
+          "LogViewer"
         ]
       },
       "props": [
@@ -9875,7 +10092,7 @@
         "border",
         "accent",
         "accent-foreground",
-        "primary",
+        "primary-mark",
         "secondary",
         "secondary-foreground"
       ],
@@ -10910,6 +11127,14 @@
           },
           {
             "guidance": "do",
+            "description": "Set bleed on a table that stands on the page, under a heading and outside any card. Its first and last columns' text and its row rules then line up with the heading and the page's other dividers, and only the hover and selected fills run past them."
+          },
+          {
+            "guidance": "dont",
+            "description": "Wrap a table in a negative margin (-mx-3) to line its text up with the page. The row rules move out with it, so they overshoot the headings on both sides and nearly touch the edge of a phone. Use bleed. Do not combine bleed with <CardContent flush>, which already sets the outer columns to the card's padding."
+          },
+          {
+            "guidance": "do",
             "description": "Provide stable rowKey values for dynamic data so selection and sorting do not jump."
           },
           {
@@ -10930,7 +11155,15 @@
           },
           {
             "guidance": "do",
-            "description": "Head a ledger's days with groupBy, groupLabel (the formatted date) and groupSummary (the day's total), with collapsible and groupCount off. When most days hold one row, use a date column instead."
+            "description": "Keep a stacked row to one identifying mark, at most two lines of text and one trailing value, plus the row's menu if it has one. A person's row shows their face, name and company, and when they last spoke; the company's logo and a phone icon wait on the detail page. Every extra mark or line makes the row taller and the list slower to scan: rows of 60 to 70px show about ten people on a phone, rows of 110px show six. Set the rest to stackAs: \"hidden\"."
+          },
+          {
+            "guidance": "do",
+            "description": "Say a value is missing by returning null from cell, and give the column empty: \"–\". The table shows the dash, so a gap in the column reads as deliberate, and a stacked row leaves the line out. A dash returned from cell counts as content and gets a line of its own on a phone."
+          },
+          {
+            "guidance": "do",
+            "description": "Head a ledger's days with groupBy, groupLabel (the formatted date) and groupSummary (the day's total), with collapsible and groupCount off. When another column follows the amount (a row menu, an owner), name the amount in groupSummaryColumn so the total stays over the figures it sums. When most days hold one row, use a date column instead."
           },
           {
             "guidance": "do",
@@ -10973,7 +11206,7 @@
           {
             "name": "Sort control",
             "required": false,
-            "description": "With stack, while the rows are stacked: the select-all box, a column picker and a direction button above the list, in place of the header row."
+            "description": "With stack, while the rows are stacked: the select-all box and one small button that says the sort (\"Sorted by Started\" and an arrow) and opens a menu of columns and directions, above the list in place of the header row."
           },
           {
             "name": "Caption",
@@ -10998,7 +11231,7 @@
         {
           "name": "columns",
           "type": "DataTableColumn<Row>[]",
-          "description": "Column defs: { key, header, cell?, sortValue?, sortable?, align?, className?, leading?, stackAs? }. cell defaults to row[key]; sortValue defaults to row[key]. When cell renders a formatted string (e.g. a date), pass sortValue returning the underlying value (e.g. date.getTime()) so the column sorts by the real value, not the rendered text. align: \"end\" is for numbers (tabular figures). leading(row) puts a mark (an Avatar, a logo) before the content in a slot --table-leading-w wide (32px). stackAs places the column in a stacked row: \"primary\" | \"secondary\" | \"trailing\" | \"meta\" | \"action\" | \"hidden\"; unset, the first column is primary, the last end-aligned one trailing, a last end-aligned column whose header is not text the action, the next column secondary and the rest meta."
+          "description": "Column defs: { key, header, cell?, sortValue?, sortable?, align?, className?, empty?, leading?, stackAs? }. cell defaults to row[key]; sortValue defaults to row[key]. When cell renders a formatted string (e.g. a date), pass sortValue returning the underlying value (e.g. date.getTime()) so the column sorts by the real value, not the rendered text. align: \"end\" is for numbers (tabular figures). empty is what a table cell shows when cell returns null, undefined, false or \"\" (usually \"–\"; blank by default); a stacked row leaves an empty value's line out either way. leading(row) puts a mark (an Avatar, a logo) before the content, starting on the header's text edge in a slot --table-leading-w wide (32px, a sm Avatar; for xs marks set className=\"[--table-leading-w:--spacing(6)]\" on the table). stackAs places the column in a stacked row: \"primary\" | \"secondary\" | \"trailing\" | \"meta\" | \"action\" | \"hidden\"; unset, the first column is primary, the last end-aligned one trailing, a last end-aligned column whose header is not text the action, the next column secondary and the rest meta."
         },
         {
           "name": "data",
@@ -11116,7 +11349,12 @@
         {
           "name": "groupSummary",
           "type": "(key: string, rows: Row[]) => ReactNode",
-          "description": "A figure on the end edge of each group's header row, over the numbers it sums: a day's total."
+          "description": "A figure on the end edge of each group's header row, over the numbers it sums: a day's total. When a column follows those numbers, name theirs in groupSummaryColumn."
+        },
+        {
+          "name": "groupSummaryColumn",
+          "type": "string",
+          "description": "The key of the column groupSummary belongs to: the figure sits in that column with its alignment, whatever follows it. Without it, or for the first column, the figure ends at the row's edge, as it always does in a stacked row. Columns before it must be shown at every width: one hidden by a className shifts it."
         },
         {
           "name": "groupCount",
@@ -11132,15 +11370,21 @@
         },
         {
           "name": "sortLabels",
-          "type": "{ sortBy?: string; none?: string; ascending?: string; descending?: string }",
-          "default": "\"Sort by\", \"Default order\", \"Sort ascending\", \"Sort descending\"",
-          "description": "The words of the stacked layout's Sort control, for translation."
+          "type": "{ sortBy?: string; sortedBy?: string; none?: string; ascending?: string; descending?: string; isAscending?: string; isDescending?: string }",
+          "default": "\"Sort by\", \"Sorted by\", \"Default order\", \"Sort ascending\", \"Sort descending\", \"ascending\", \"descending\"",
+          "description": "The words of the stacked layout's Sort control, for translation. It reads \"Sorted by Started\" with an arrow, and \"Sorted by Started, descending\" to a screen reader (sortedBy, the column's header, isDescending). When sortedBy, isAscending or isDescending is not set, sortBy, ascending or descending stands in if you set it."
         },
         {
           "name": "rowAlign",
           "type": "\"middle\" | \"baseline\"",
           "default": "\"middle\"",
           "description": "How a row's cells line up. baseline puts every cell's first line on one baseline; use it when some cells hold a name over a detail beside cells of one line."
+        },
+        {
+          "name": "bleed",
+          "type": "boolean",
+          "default": "false",
+          "description": "For a table on the page, not in a card: the outer columns' text and the row rules sit on the container's edge, and only the hover and selected fills (and a group's band) run past it, by --table-edge-px (12px)."
         },
         {
           "name": "ref / ...props",
@@ -11196,7 +11440,7 @@
           "slot": "transition",
           "recipe": "motion-interactive",
           "part": "Sort direction",
-          "why": "In the stacked layout one arrow turns between ascending and descending, as the header's arrow does."
+          "why": "In the stacked layout the Sort control's one arrow turns between ascending and descending, as the header's arrow does."
         },
         {
           "slot": "arrival",
@@ -11253,6 +11497,16 @@
           "label": "In a card, edge to edge",
           "code": "<Card><CardHeader><CardTitle>Deployments</CardTitle></CardHeader><CardContent flush><DataTable data={deployments} rowKey={(row) => row.id} columns={[{ key: \"project\", header: \"Project\", sortable: true }, { key: \"duration\", header: \"Duration\", align: \"end\" }]} /></CardContent></Card>",
           "imports": "import { Card, CardContent, CardHeader, CardTitle, DataTable } from \"@sableui/react\""
+        },
+        {
+          "label": "On the page, under a heading",
+          "code": "<Stack gap={3}>\n\t<SectionHeader title=\"Deployments\" />\n\t<DataTable bleed stack data={deployments} rowKey={(d) => d.id} onRowClick={open} columns={[{ key: \"project\", header: \"Project\", sortable: true }, { key: \"branch\", header: \"Branch\", empty: \"–\", cell: (d) => d.branch ?? null }, { key: \"duration\", header: \"Duration\", align: \"end\" }]} />\n</Stack>",
+          "imports": "import { DataTable, SectionHeader, Stack } from \"@sableui/react\""
+        },
+        {
+          "label": "Group totals in their column, before a row menu",
+          "code": "<DataTable bleed data={deals} rowKey={(d) => d.id} groupBy={(d) => d.stage} groupSummary={(_, rows) => formatMoney(rows.reduce((sum, d) => sum + d.value, 0))} groupSummaryColumn=\"value\" columns={[{ key: \"name\", header: \"Deal\" }, { key: \"value\", header: \"Value\", align: \"end\", cell: (d) => formatMoney(d.value) }, { key: \"menu\", header: <span className=\"sr-only\">Actions</span>, align: \"end\", cell: (d) => <OverflowMenu label={`Actions for ${d.name}`}><MenuItem onClick={() => move(d.id)}>Move</MenuItem></OverflowMenu> }]} />",
+          "imports": "import { DataTable, MenuItem, OverflowMenu } from \"@sableui/react\""
         },
         {
           "label": "Issues grouped by status",
@@ -12743,6 +12997,196 @@
       ]
     },
     {
+      "name": "FactList",
+      "status": "stable",
+      "group": "Data display",
+      "register": "either",
+      "path": "components/fact-list",
+      "summary": "Read-only facts about one record, as a description list: a muted term and its value on one baseline, beside each other or stacked. A value can be text, an identifier in mono, a link or any node, and can carry a copy button right after it.",
+      "keywords": [
+        "facts",
+        "fact list",
+        "description list",
+        "definition list",
+        "details",
+        "key value",
+        "label value",
+        "metadata",
+        "properties list",
+        "record details",
+        "dl",
+        "copyable value",
+        "dns record",
+        "review summary"
+      ],
+      "usage": {
+        "description": "Use FactList for what is true about the record on screen: a deployment's branch, commit and duration, a contact's owner and phone number, the review step before a payment. It is for reading. A value people change where it stands is a control in a PropertyRow or a Field.",
+        "bestPractices": [
+          {
+            "guidance": "do",
+            "description": "Set identifiers with `mono` and make the ones people paste elsewhere `copyable`: a commit hash, an address, a DNS value. A branch name or a duration rarely needs it, and a button on every row is noise."
+          },
+          {
+            "guidance": "do",
+            "description": "Keep the list as narrow as a side rail (280 to 400px) or give it its own max width. Terms and values far apart are hard to read across."
+          },
+          {
+            "guidance": "do",
+            "description": "Leave values at `align=\"start\"` in a rail, so the eye runs down one edge. Use `align=\"end\"` with `divided` when the values are amounts in a review or a receipt."
+          },
+          {
+            "guidance": "do",
+            "description": "Keep a fact that could have a value and does not: an empty FactItem says \"Not set\". Put the action there instead when the reader can set it (a \"Set owner\" button). Leave out a fact that does not apply to this record."
+          },
+          {
+            "guidance": "dont",
+            "description": "Do not use it for controls. PropertyRow is the dense label and control line of an inspector, and Field is the form's.",
+            "instead": [
+              "PropertyRow",
+              "Field"
+            ]
+          },
+          {
+            "guidance": "dont",
+            "description": "Do not use it for the same facts about many records. Those are compared down a column, so they belong in a table.",
+            "instead": [
+              "DataTable"
+            ]
+          },
+          {
+            "guidance": "dont",
+            "description": "Do not box each fact in a card or give it an icon. The list is the quiet part of a record page; the term already says what the value is."
+          }
+        ],
+        "anatomy": [
+          {
+            "name": "FactList",
+            "required": true,
+            "description": "The dl. Holds the term column every item shares."
+          },
+          {
+            "name": "FactItem",
+            "required": true,
+            "description": "One term and its value, with an optional copy button."
+          }
+        ]
+      },
+      "related": {
+        "components": [
+          "PropertyRow",
+          "MiddleTruncate",
+          "DataTable",
+          "Entity",
+          "LogViewer"
+        ],
+        "patterns": [
+          "ListDetailPage",
+          "FlowPage"
+        ]
+      },
+      "props": [
+        {
+          "name": "orientation",
+          "type": "\"horizontal\" | \"vertical\"",
+          "default": "\"horizontal\"",
+          "description": "horizontal puts the term beside its value, for a rail or a sheet. vertical puts it above, for long values or a narrow column; add grid-cols-2 in className to set stacked facts side by side."
+        },
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "default": "\"start\"",
+          "description": "Which side of the value column values sit on. Horizontal only."
+        },
+        {
+          "name": "divided",
+          "type": "boolean",
+          "default": "false",
+          "description": "A hairline between facts, for a review or a receipt."
+        },
+        {
+          "name": "termWidth",
+          "type": "string",
+          "description": "A fixed term column (\"7rem\"), so the values of separate lists line up. By default the column fits its longest term, up to 45% of the list, and a longer term wraps."
+        },
+        {
+          "name": "...dl props",
+          "type": "ComponentPropsWithRef<\"dl\">",
+          "description": "Remaining <dl> attributes pass through. Name the list with aria-label or aria-labelledby when no heading sits above it."
+        }
+      ],
+      "subcomponents": [
+        {
+          "name": "FactItem",
+          "type": "{ term: ReactNode; children?: ReactNode; mono?: boolean; copyable?: boolean | string; copyLabel?: string; copiedLabel?: string; truncate?: \"middle\"; emptyLabel?: string } + <div> props",
+          "description": "One fact. children is the value. copyable copies a text value; pass the text itself when the value is a node or is shown shortened. The button is named after both (\"Copy commit bcc73e6\"), or by copyLabel. truncate=\"middle\" keeps a long text value on one line, shortened to the room it has; without it a value wraps. An empty value (null, false or \"\") shows emptyLabel, \"Not set\" by default; 0 is a value."
+        }
+      ],
+      "variants": {
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "align": [
+          "start",
+          "end"
+        ]
+      },
+      "tokensUsed": [
+        "foreground",
+        "muted-foreground",
+        "border"
+      ],
+      "motion": [
+        {
+          "slot": "arrival",
+          "recipe": "none",
+          "part": "Root",
+          "why": "Facts arrive with the record they describe. An entrance of their own would delay the values someone opened it to read."
+        },
+        {
+          "slot": "response",
+          "recipe": "motion-interactive",
+          "part": "Copy button",
+          "why": "The only thing to press in a list of text. Its hover fill separates the control from the value beside it."
+        },
+        {
+          "slot": "transition",
+          "recipe": "motion-icon-swap",
+          "part": "Copy glyph",
+          "why": "The copy mark becoming a check is the visible proof that the value was taken, on the row it was taken from."
+        },
+        {
+          "slot": "activity",
+          "recipe": "none",
+          "part": "Root",
+          "why": "Nothing here works in the background. While a record loads, show a Skeleton in place of the list."
+        }
+      ],
+      "a11y": [
+        "Renders a dl with a dt and dd per fact, so a screen reader pairs each value with its term.",
+        "The copy button's name includes the term and the text it copies, so a list of several never reads as \"Copy, Copy, Copy\". A successful copy is announced as \"Copied\" through a polite status region.",
+        "A value shortened in the middle keeps its full text for assistive technology and in a title.",
+        "An empty value is written out (\"Not set\"), not left blank or marked by a dash alone."
+      ],
+      "examples": [
+        {
+          "label": "Side rail",
+          "code": "<FactList>\n\t<FactItem term=\"Address\" mono copyable>trip-planner-bcc73e6.slipway.example</FactItem>\n\t<FactItem term=\"Branch\" mono>main</FactItem>\n\t<FactItem term=\"Commit\" mono copyable>bcc73e6</FactItem>\n\t<FactItem term=\"Took\">48s</FactItem>\n\t<FactItem term=\"Owner\" />\n</FactList>",
+          "imports": "import { FactItem, FactList } from \"@sableui/react\""
+        },
+        {
+          "label": "Review before sending",
+          "code": "<FactList align=\"end\" divided>\n\t<FactItem term=\"From\">Operating account</FactItem>\n\t<FactItem term=\"To\">Halden Print Works</FactItem>\n\t<FactItem term=\"Fee\"><span className=\"text-num-sm\">$0.00</span></FactItem>\n\t<FactItem term=\"Amount\"><span className=\"text-num-sm\">$4,218.50</span></FactItem>\n</FactList>",
+          "imports": "import { FactItem, FactList } from \"@sableui/react\""
+        },
+        {
+          "label": "Stacked, with a link and a shortened hash",
+          "code": "<FactList orientation=\"vertical\">\n\t<FactItem term=\"Website\" copyable=\"https://halden.example\"><a href=\"https://halden.example\" className=\"underline underline-offset-2\">halden.example</a></FactItem>\n\t<FactItem term=\"Image digest\" mono copyable truncate=\"middle\">sha256:9f2c4e7a1b3d5f60c8e2a4b6d8f0e1c3a5b7d9f2</FactItem>\n</FactList>",
+          "imports": "import { FactItem, FactList } from \"@sableui/react\""
+        }
+      ]
+    },
+    {
       "name": "Feedback",
       "status": "stable",
       "composition": "Popover, Textarea, ToggleGroup, Button",
@@ -13219,6 +13663,7 @@
         "muted-foreground",
         "border-strong",
         "primary",
+        "primary-mark",
         "primary-foreground",
         "accent",
         "accent-foreground",
@@ -15176,7 +15621,7 @@
         ]
       },
       "tokensUsed": [
-        "primary",
+        "primary-mark",
         "secondary",
         "background",
         "input",
@@ -15822,6 +16267,300 @@
           "label": "Dots and labels",
           "code": "<LineChart\n\tlabel=\"Desktop visitors\"\n\tdata={visitors}\n\tindex=\"month\"\n\tseries={[{ key: \"desktop\", label: \"Desktop\" }]}\n\tcurve=\"linear\"\n\tdots\n\tlabels\n\tgrid={false}\n/>",
           "imports": "import { LineChart } from \"@sableui/react\""
+        }
+      ]
+    },
+    {
+      "name": "LogViewer",
+      "status": "stable",
+      "group": "Text & code",
+      "register": "either",
+      "path": "components/log-viewer",
+      "summary": "A build, deploy or request log in its own scrolling frame: numbers, times and levels in columns, an error on a full-width band, following for a running stream, search, and copy for a line or the whole log. Opens at the first error.",
+      "keywords": [
+        "log",
+        "logs",
+        "log viewer",
+        "build log",
+        "build logs",
+        "deploy log",
+        "request log",
+        "log output",
+        "log stream",
+        "tail",
+        "follow",
+        "stdout"
+      ],
+      "usage": {
+        "description": "Use LogViewer for lines a machine wrote, in order: a build's output, a deploy, a service's requests. Give it the lines and it decides where to open, how to follow and what a phone shows.",
+        "bestPractices": [
+          {
+            "guidance": "do",
+            "description": "Set `level` from your data. It inks the line, names it in words and puts an error on a band, and it is what lets a failed log open at the failure instead of at line 1."
+          },
+          {
+            "guidance": "do",
+            "description": "Pass `follow` only while the work is running, for example `follow={status === \"building\"}`. The reader can scroll up to hold their place and return with one press."
+          },
+          {
+            "guidance": "do",
+            "description": "Say what went wrong above the log, in a sentence with the fix. The log is the evidence; a person should not have to read it to learn that a variable is missing."
+          },
+          {
+            "guidance": "do",
+            "description": "Keep `wrap` on for messages people read, and turn it off for output that lines up in columns. Put a status code, method or service in `tag` so it stays beside the time when a long path wraps."
+          },
+          {
+            "guidance": "do",
+            "description": "Give each line an `id` when you drop old lines to cap a stream, so someone reading further up is not moved."
+          },
+          {
+            "guidance": "dont",
+            "description": "Do not use it for source code or a command to copy.",
+            "instead": [
+              "CodeBlock"
+            ]
+          },
+          {
+            "guidance": "dont",
+            "description": "Do not use it for what people did to a record, or for requests that each open, sort and compare by column.",
+            "instead": [
+              "Timeline",
+              "DataTable"
+            ]
+          },
+          {
+            "guidance": "dont",
+            "description": "Do not mark routine lines as warnings to add colour. When half the log is inked, the one line that matters is hidden again."
+          }
+        ]
+      },
+      "related": {
+        "components": [
+          "CodeBlock",
+          "FilterBar",
+          "FactList",
+          "Timeline",
+          "DataTable"
+        ]
+      },
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "description": "Names the scrolling region: \"Build log\". Required."
+        },
+        {
+          "name": "lines",
+          "type": "readonly { text: string; level?: \"info\" | \"warning\" | \"error\"; time?: string; tag?: string; number?: number; id?: string | number }[]",
+          "description": "The log, oldest line first. time is already formatted. tag is one short fact beside it, such as a status code. number defaults to the line's place. Text is plain: strip terminal colour codes first. Past 500 lines only those near the viewport are in the DOM."
+        },
+        {
+          "name": "lineNumbers",
+          "type": "boolean",
+          "default": "true",
+          "description": "Show line numbers. They are left out of selected and copied text."
+        },
+        {
+          "name": "wrap",
+          "type": "boolean",
+          "default": "true",
+          "description": "Wrap long messages under themselves. false keeps each on one line and scrolls the log sideways."
+        },
+        {
+          "name": "follow",
+          "type": "boolean",
+          "default": "false",
+          "description": "Keep the newest line in view as lines arrive. Lets go when the reader scrolls up, shows Jump to latest, and resumes at the end."
+        },
+        {
+          "name": "onFollowChange",
+          "type": "(following: boolean) => void",
+          "description": "Called when following lets go or resumes."
+        },
+        {
+          "name": "initialScroll",
+          "type": "\"error\" | \"top\" | \"bottom\"",
+          "default": "\"error\"",
+          "description": "Where the log opens when it is not following. error is the first error with the lines before it in view, or the top when there is none."
+        },
+        {
+          "name": "searchable",
+          "type": "boolean",
+          "default": "false",
+          "description": "Show a search field in the header."
+        },
+        {
+          "name": "query",
+          "type": "string",
+          "description": "The search text, controlled. Works without searchable, from a FilterBar or a field of your own."
+        },
+        {
+          "name": "onQueryChange",
+          "type": "(query: string) => void",
+          "description": "Called as the search text changes."
+        },
+        {
+          "name": "searchBehavior",
+          "type": "\"filter\" | \"highlight\"",
+          "default": "\"filter\"",
+          "description": "filter leaves only matching lines, with their own numbers. highlight keeps every line and steps through the matches with Enter, Shift+Enter or the header's buttons. Clearing either returns to the line that was in view."
+        },
+        {
+          "name": "showCopy",
+          "type": "boolean",
+          "default": "true",
+          "description": "Show copy for the whole log in the header, and for one line under the pointer or keyboard focus."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "description": "Controls for the end of the header, such as a download."
+        },
+        {
+          "name": "searchLabel",
+          "type": "string",
+          "default": "\"Search log\"",
+          "description": "Placeholder and accessible name of the search field."
+        },
+        {
+          "name": "warningLabel",
+          "type": "string",
+          "default": "\"Warning\"",
+          "description": "The word on a warning line."
+        },
+        {
+          "name": "errorLabel",
+          "type": "string",
+          "default": "\"Error\"",
+          "description": "The word on an error line."
+        },
+        {
+          "name": "countLabel",
+          "type": "(lines: number, errors: number) => string",
+          "default": "\"214 lines, 2 errors\"",
+          "description": "The header's summary."
+        },
+        {
+          "name": "matchCountLabel",
+          "type": "(matches: number, lines: number, current: number) => string",
+          "default": "\"3 of 214 lines\", or \"1 of 3 matches\"",
+          "description": "The header's summary during a search. current is the match being shown, or 0 in a filtered log."
+        },
+        {
+          "name": "previousMatchLabel",
+          "type": "string",
+          "default": "\"Previous match\"",
+          "description": "Accessible name of the previous match button."
+        },
+        {
+          "name": "nextMatchLabel",
+          "type": "string",
+          "default": "\"Next match\"",
+          "description": "Accessible name of the next match button."
+        },
+        {
+          "name": "copyLabel",
+          "type": "string",
+          "default": "\"Copy log\" (\"Copy matching lines\" while filtered)",
+          "description": "Accessible name of the header's copy button."
+        },
+        {
+          "name": "copyLineLabel",
+          "type": "(number: number) => string",
+          "default": "(number) => `Copy line ${number}`",
+          "description": "Accessible name of a line's copy button."
+        },
+        {
+          "name": "copiedLabel",
+          "type": "string",
+          "default": "\"Copied\"",
+          "description": "Announced once text is copied."
+        },
+        {
+          "name": "jumpToLatestLabel",
+          "type": "string",
+          "default": "\"Jump to latest\"",
+          "description": "The button that resumes following."
+        },
+        {
+          "name": "emptyLabel",
+          "type": "string",
+          "default": "\"No output yet.\"",
+          "description": "Shown while there are no lines."
+        },
+        {
+          "name": "noMatchesLabel",
+          "type": "(query: string) => string",
+          "default": "(query) => `No line contains “${query}”.`",
+          "description": "Shown when a filter matches nothing."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Sizes the whole viewer. It is at most 30rem tall by default; max-h-96 or h-full changes that, and the lines scroll inside."
+        }
+      ],
+      "tokensUsed": [
+        "border",
+        "muted",
+        "muted-foreground",
+        "foreground",
+        "destructive",
+        "tone-warning",
+        "ring",
+        "popover",
+        "highlight"
+      ],
+      "motion": [
+        {
+          "slot": "arrival",
+          "recipe": "none",
+          "part": "Line",
+          "why": "Lines can arrive many times a second. Animating each would keep the text moving under someone trying to read it."
+        },
+        {
+          "slot": "response",
+          "recipe": "motion-interactive",
+          "part": "Copy and match buttons",
+          "why": "The controls are quiet icons beside text. Their hover fill says which one a press will reach."
+        },
+        {
+          "slot": "transition",
+          "recipe": "motion-icon-swap",
+          "part": "Copy glyph",
+          "why": "The mark turning into a check is the only visible proof that the text was copied."
+        },
+        {
+          "slot": "activity",
+          "recipe": "none",
+          "part": "Root",
+          "why": "New lines are the activity. Following and every jump move the scroll at once, so nothing here needs a reduced-motion form; put a Spinner or InlineStatus beside the log's heading while it runs."
+        }
+      ],
+      "a11y": [
+        "The lines sit in a focusable, labelled region with role=\"log\" and aria-live=\"off\": it is announced as a log and scrolls with the arrow and page keys, but a running stream is not read out line by line.",
+        "Warnings and errors carry the word as well as the ink, in every layout.",
+        "Line copy is one tab stop, not one per line: Tab from the log reaches the button on the first line in view and Up and Down move it.",
+        "Following stops as soon as the reader scrolls up and never pulls them back; Jump to latest is an ordinary button after the log in tab order, and focus returns to the log when it is used.",
+        "The match count is announced after a search. The line count is not announced while lines arrive.",
+        "With more than 500 lines the browser's own find sees only the lines near the viewport. Turn on searchable for a log that can grow that long."
+      ],
+      "examples": [
+        {
+          "label": "A failed build",
+          "code": "<LogViewer\n\tlabel=\"Build log\"\n\tsearchable\n\tlines={[\n\t\t{ time: \"0.0s\", text: \"Cloning github.example/merrow/trip-planner (main, bcc73e6)\" },\n\t\t{ time: \"5.4s\", text: \"pnpm install --frozen-lockfile\" },\n\t\t{ time: \"11.7s\", level: \"warning\", text: \"1 outdated subdependency found: whatwg-encoding@3.1.1\" },\n\t\t{ time: \"47.4s\", level: \"error\", text: \"Error: MAP_TILES_KEY is required when NODE_ENV is production\" },\n\t\t{ time: \"47.4s\", level: \"error\", text: \"    at src/env.ts:14\" },\n\t]}\n/>",
+          "imports": "import { LogViewer } from \"@sableui/react\""
+        },
+        {
+          "label": "Following a running build",
+          "code": "<LogViewer label=\"Build log\" lines={lines} follow={status === \"building\"} className=\"max-h-96\" />",
+          "imports": "import { LogViewer } from \"@sableui/react\""
+        },
+        {
+          "label": "Requests",
+          "code": "<LogViewer\n\tlabel=\"Requests\"\n\tlineNumbers={false}\n\tsearchable\n\tlines={[\n\t\t{ time: \"14:32:07\", tag: \"200\", text: \"GET /api/routes?from=fell-road&to=quayside\" },\n\t\t{ time: \"14:32:09\", tag: \"504\", level: \"error\", text: \"GET /api/departures/market-cross  upstream timed out after 10s\" },\n\t]}\n/>",
+          "imports": "import { LogViewer } from \"@sableui/react\""
         }
       ]
     },
@@ -17709,7 +18448,7 @@
       },
       "tokensUsed": [
         "secondary",
-        "primary",
+        "primary-mark",
         "tone-3",
         "success",
         "tone-warning",
@@ -18112,7 +18851,11 @@
           },
           {
             "guidance": "do",
-            "description": "When the reader can resolve the state, pass `action` rather than putting a Button in children. The prop is data — label plus handler — so the callout owns the placement and weight; a Button dropped into children inherits neither, floats in the box's padding, and (in `secondary`) punches a near-background hole in the tone fill."
+            "description": "When the reader can resolve the state, put the remedy in the box. `action` is a small underlined link, for a pointer such as \"Read the docs\" or a light retry. `actions` takes one or two `size=\"sm\"` Buttons, for a remedy that is the page's own next step (\"Raise limit to $675\"). A Button placed under the Note instead reads as belonging to whatever comes next."
+          },
+          {
+            "guidance": "do",
+            "description": "In `actions`, use the primary Button and `variant=\"outline\"`. `secondary` is a solid pale fill and looks like a hole in the tint. If the page already has its one primary button, make both outline."
           },
           {
             "guidance": "dont",
@@ -18123,7 +18866,7 @@
           },
           {
             "guidance": "dont",
-            "description": "Do not give a Note two actions. One remedy reads as the sentence's next move; two make it a decision point, which is a Dialog's job."
+            "description": "Do not give a Note more than two buttons, or two that weigh the same. A remedy and a way to put it off is a callout; a set of options is a decision, which belongs in the page or a Dialog."
           },
           {
             "guidance": "dont",
@@ -18135,14 +18878,20 @@
         "components": [
           "Banner",
           "InlineStatus",
-          "EmptyState"
+          "EmptyState",
+          "Button"
         ]
       },
       "props": [
         {
           "name": "action",
           "type": "{ label: string; onClick?: () => void; href?: string }",
-          "description": "A single remedy, rendered below the body and aligned to the text column. Deliberately data, not a slot: Note owns the placement, weight, ink and motion, so the action cannot be styled into a button that outweighs the sentence explaining it. Use onClick for an in-place action (renders a button, no glyph) or href for a link (renders an anchor with a trailing chevron) — the chevron means navigate, so it appears only when the action genuinely goes somewhere."
+          "description": "A quiet remedy, rendered as a small underlined link below the body and aligned to the text column. It is data, not a slot, so Note owns the placement, weight, ink and motion. For a real Button, use `actions`. Use onClick for an in-place action (renders a button, no glyph) or href for a link (renders an anchor with a trailing chevron) — the chevron means navigate, so it appears only when the action genuinely goes somewhere."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "description": "One or two `size=\"sm\"` Buttons inside the box, under the body and on the text column, when the remedy is the thing to do next. Primary and `outline` read on every tone. Used with `action`, the link follows the buttons on the same row."
         },
         {
           "name": "tone",
@@ -18237,6 +18986,11 @@
           "imports": "import { Note } from \"@sableui/react\""
         },
         {
+          "label": "With buttons",
+          "code": "<Note\n\ttone=\"destructive\"\n\ttitle=\"Figma was declined for $135.00 on Dec 21\"\n\tactions={\n\t\t<>\n\t\t\t<Button size=\"sm\" onClick={raiseLimit}>Raise limit to $675</Button>\n\t\t\t<Button size=\"sm\" variant=\"outline\" onClick={pauseCard}>Pause the card</Button>\n\t\t</>\n\t}\n>\n\t3 new seats took this card past its $600 monthly limit. Figma will try again on Dec 24.\n</Note>",
+          "imports": "import { Button, Note } from \"@sableui/react\""
+        },
+        {
           "label": "Custom icon",
           "code": "<Note tone=\"neutral\" icon=\"lock\">Pricing cannot be changed after an order is placed.</Note>",
           "imports": "import { Note } from \"@sableui/react\""
@@ -18316,7 +19070,7 @@
           "name": "size",
           "type": "\"sm\" | \"md\" | \"lg\"",
           "default": "\"md\"",
-          "description": "Scales the dot/pill on the spacing scale (count pill: sm 16px, md 18px, lg 20px at the default density)."
+          "description": "Scales the dot/pill on the spacing scale (count pill: sm 16px, md 18px, lg 20px at the default density). In a BottomNavItem badge a count defaults to sm."
         },
         {
           "name": "overlay",
@@ -18351,6 +19105,7 @@
         "destructive",
         "destructive-foreground",
         "primary",
+        "primary-mark",
         "primary-foreground",
         "secondary",
         "secondary-foreground"
@@ -18576,7 +19331,7 @@
         "accent-foreground",
         "border-strong",
         "destructive",
-        "primary",
+        "primary-mark",
         "ring"
       ],
       "a11y": [
@@ -18937,7 +19692,7 @@
         "foreground",
         "muted-foreground",
         "border-strong",
-        "primary",
+        "primary-mark",
         "ring",
         "destructive"
       ],
@@ -19651,7 +20406,7 @@
         }
       ],
       "tokensUsed": [
-        "primary",
+        "primary-mark",
         "panel",
         "hairline",
         "hairline-strong"
@@ -20714,7 +21469,7 @@
         }
       ],
       "tokensUsed": [
-        "primary"
+        "primary-mark"
       ],
       "motion": [
         {
@@ -21039,7 +21794,7 @@
       },
       "tokensUsed": [
         "secondary",
-        "primary",
+        "primary-mark",
         "foreground",
         "muted-foreground"
       ],
@@ -21838,7 +22593,7 @@
       "tokensUsed": [
         "input",
         "card",
-        "primary",
+        "primary-mark",
         "ring"
       ],
       "motion": [
@@ -22009,7 +22764,7 @@
         "input",
         "card",
         "foreground",
-        "primary",
+        "primary-mark",
         "muted",
         "ring",
         "muted-foreground",
@@ -23340,7 +24095,7 @@
         "muted",
         "muted-foreground",
         "foreground",
-        "primary",
+        "primary-mark",
         "ring",
         "popover",
         "popover-foreground",
@@ -23504,7 +24259,7 @@
         "tone-2",
         "tone-3",
         "tone-info",
-        "primary",
+        "primary-mark",
         "muted-foreground",
         "success",
         "tone-warning",
@@ -24188,7 +24943,7 @@
         {
           "name": "SheetContent",
           "type": "Base UI Drawer.Popup props (initialFocus, finalFocus, …) + side: \"right\" | \"left\" | \"top\" | \"bottom\" + showCloseButton?: boolean + closeLabel?: string + className",
-          "description": "Backdrop + edge-anchored popup; portals to <body>. initialFocus picks what takes focus on open: by default the first control (the panel on touch); \"panel\" for the panel on every input; or a ref to a field. side picks which viewport edge the sheet anchors to and slides in from (defaults to \"right\"). Left/right are full-height side panels; top/bottom span the width up to 80vh. A bottom sheet with snapPoints is as tall as its highest stop allows (the viewport less a top gap), shows a drag handle, and translates down to the active stop; the part below the screen becomes bottom padding, so its scroll area and SheetFooter end at the visible edge. A bottom sheet rides above the on-screen keyboard (measured from visualViewport). On touch it swipes closed toward that same edge (right swipes right, left swipes left, top swipes up, bottom swipes down). showCloseButton renders the same close (X) as Dialog, a ghost icon button in the top-end corner whose touch target grows to 44px, and the SheetHeader leaves room for it; it defaults to true for left/right (a desktop panel no mouse can swipe) and false for top/bottom. closeLabel (default \"Close\") is its accessible name."
+          "description": "Backdrop + edge-anchored popup; portals to <body>. initialFocus picks what takes focus on open: by default the first control (the panel on touch); \"panel\" for the panel on every input; or a ref to a field. side picks which viewport edge the sheet anchors to and slides in from (defaults to \"right\"). Left/right are full-height side panels, 380px wide and the full width of the screen below sm (with showCloseButton={false} a strip of page stays, to tap closed); top/bottom span the width up to 80vh. A bottom sheet with snapPoints is as tall as its highest stop allows (the viewport less a top gap), shows a drag handle, and translates down to the active stop; the part below the screen becomes bottom padding, so its scroll area and SheetFooter end at the visible edge. A bottom sheet rides above the on-screen keyboard (measured from visualViewport). On touch it swipes closed toward that same edge (right swipes right, left swipes left, top swipes up, bottom swipes down). showCloseButton renders the same close (X) as Dialog, a ghost icon button in the top-end corner whose touch target grows to 44px, and the SheetHeader leaves room for it; it defaults to true for left/right (a desktop panel no mouse can swipe) and false for top/bottom. closeLabel (default \"Close\") is its accessible name."
         },
         {
           "name": "SheetTrigger",
@@ -24957,7 +25712,7 @@
           },
           {
             "guidance": "do",
-            "description": "Recolour the rail and the fill with `--slider-track` and `--slider-fill`, on the theme or on one slider (`[--slider-fill:var(--foreground)]`). They default to `--secondary` and `--primary`. Use them when the rail is too faint on a surface, or when a bright brand primary cannot mark a thin fill. Rebinding `--primary` or `--secondary` on the slider instead also repaints its focus ring."
+            "description": "Recolour the rail and the fill with `--slider-track` and `--slider-fill`, on the theme or on one slider (`[--slider-fill:var(--foreground)]`). They default to `--secondary` and `--primary-mark`. Use them when the rail is too faint on a surface, or when a bright brand primary cannot mark a thin fill. Rebinding `--primary` or `--secondary` on the slider instead also repaints its focus ring."
           },
           {
             "guidance": "do",
@@ -25123,7 +25878,7 @@
       ],
       "tokensUsed": [
         "secondary",
-        "primary",
+        "primary-mark",
         "background",
         "ring"
       ],
@@ -26121,6 +26876,7 @@
       },
       "tokensUsed": [
         "primary",
+        "primary-mark",
         "primary-foreground",
         "background",
         "foreground",
@@ -26437,7 +27193,7 @@
       ],
       "tokensUsed": [
         "input",
-        "primary",
+        "primary-mark",
         "ring"
       ],
       "motion": [
@@ -26536,6 +27292,14 @@
             ]
           },
           {
+            "guidance": "do",
+            "description": "Set `bleed` on a table that stands on the page, outside any card. Its outer columns' text and its row rules line up with the heading above, and only the hover and selected fills run past them."
+          },
+          {
+            "guidance": "dont",
+            "description": "Wrap a table in a negative margin to line its text up with the page: the row rules move out with it and overshoot every other line on the page. Use `bleed`."
+          },
+          {
             "guidance": "dont",
             "description": "Use Table for heterogeneous items with no stable columns. Use Card, Entity, or a list composition instead.",
             "instead": [
@@ -26586,6 +27350,12 @@
       },
       "props": [
         {
+          "name": "bleed",
+          "type": "boolean",
+          "default": "false",
+          "description": "For a table on the page, not in a card: the outer columns' text and the row rules sit on the container's edge, and only the hover and selected fills (and a group's or footer's band) run past it, by --table-edge-px (12px)."
+        },
+        {
           "name": "className",
           "type": "string",
           "description": "The root renders a horizontally scrollable frame around a native <table>; forwards all native table attributes plus className. Each subcomponent likewise forwards its element's native attributes + className."
@@ -26594,8 +27364,8 @@
       "subcomponents": [
         {
           "name": "TableGroupHeader",
-          "type": "{ colSpan: number; children: ReactNode; summary?: ReactNode; action?: ReactNode }",
-          "description": "The heading of a group of rows: a quiet band across every column with the group's name (a date, a status) and, on the end edge, its total or controls. Put it first in the group's own TableBody. DataTable renders it for groupBy."
+          "type": "{ colSpan: number; children: ReactNode; summary?: ReactNode; summaryColumn?: number; summaryAlign?: \"start\" | \"center\" | \"end\"; action?: ReactNode }",
+          "description": "The heading of a group of rows: a quiet band across every column with the group's name (a date, a status) and, on the end edge, its total or controls. `summaryColumn` (counting every column from 0) puts the total in the column it sums, with `summaryAlign` (end by default), when another column follows. Put it first in the group's own TableBody. DataTable renders it for groupBy."
         },
         {
           "name": "TableHeader",
@@ -26895,6 +27665,213 @@
           "label": "Subtle motion",
           "code": "<Tabs defaultValue=\"table\" motion=\"subtle\"><TabsList><TabsTrigger value=\"table\">Table</TabsTrigger><TabsTrigger value=\"chart\">Chart</TabsTrigger></TabsList><TabsPanel value=\"table\">Rows</TabsPanel><TabsPanel value=\"chart\">Trend</TabsPanel></Tabs>",
           "imports": "import { Tabs, TabsList, TabsPanel, TabsTrigger } from \"@sableui/react\""
+        }
+      ]
+    },
+    {
+      "name": "TaskList",
+      "status": "stable",
+      "group": "Data display",
+      "register": "page",
+      "path": "components/task-list",
+      "summary": "A page of things someone has to do, grouped by when. Each row has a checkbox, a title, the record it belongs to, a due date that says when it is late, and actions that appear on hover or focus. Ticking a row closes it up and hands it back, and tasks are added in place.",
+      "keywords": [
+        "task list",
+        "todo",
+        "to do list",
+        "work queue",
+        "checklist",
+        "my tasks",
+        "reminders",
+        "follow ups",
+        "overdue",
+        "due date",
+        "quick add",
+        "inline add",
+        "agenda"
+      ],
+      "usage": {
+        "description": "Use TaskList for the screen a person opens to see what they owe and work through it: follow-ups in a CRM, reviews waiting, chores on a job. Each row says what to do, what it is about and when. If the rows have more facts than that, or are sorted and filtered by them, it is a DataTable; if they move through stages, a Board.",
+        "bestPractices": [
+          {
+            "guidance": "do",
+            "description": "Group by when it is due (Overdue, Today, This week, Later), overdue first, and leave out the groups with nothing in them. The headings are small and muted on purpose: the tasks are what is read."
+          },
+          {
+            "guidance": "do",
+            "description": "Give each row a `record`, linked. \"Try again after three\" means nothing until it says Olive & Thread, and opening the record is usually the first step of doing the task."
+          },
+          {
+            "guidance": "do",
+            "description": "Say how late, not only that it is late: `overdue=\"5 days late\"`. Red marks it for people who see red; the words tell everyone."
+          },
+          {
+            "guidance": "do",
+            "description": "Remove the task in `onComplete` and show a Toast with Undo that puts it back. The row waits a moment before it closes, so a wrong tick can also be cleared in place."
+          },
+          {
+            "guidance": "do",
+            "description": "Put rescheduling in `actions`, one press away: an OverflowMenu with Tomorrow, Next week and Pick a date. Moving a task is as common as finishing it."
+          },
+          {
+            "guidance": "dont",
+            "description": "Use it inside a small card on a dashboard. Copy TaskListBlock, which is built for that width.",
+            "instead": [
+              "Card"
+            ]
+          },
+          {
+            "guidance": "dont",
+            "description": "Use it for settings that switch on and off, or to choose items for a bulk action. There a tick does not mean finished.",
+            "instead": [
+              "Checkbox",
+              "DataTable"
+            ]
+          },
+          {
+            "guidance": "dont",
+            "description": "Set the group headings larger than the rows. Four large headings over one row each read as four empty pages."
+          }
+        ],
+        "anatomy": [
+          {
+            "name": "TaskList",
+            "required": true,
+            "description": "The named list. It holds the groups and what shows when there are none."
+          },
+          {
+            "name": "TaskAdd",
+            "required": false,
+            "description": "A field that adds a task: above the groups, or quiet at the foot of one."
+          },
+          {
+            "name": "TaskGroup",
+            "required": true,
+            "description": "A small heading with a count, and its rows."
+          },
+          {
+            "name": "TaskRow",
+            "required": true,
+            "description": "One task."
+          },
+          {
+            "name": "TaskRecord",
+            "required": false,
+            "description": "The linked record a task belongs to, with a small mark."
+          }
+        ]
+      },
+      "related": {
+        "components": [
+          "Checkbox",
+          "DataTable",
+          "Board",
+          "Entity",
+          "OverflowMenu",
+          "Toast",
+          "EmptyState",
+          "Timeline"
+        ]
+      },
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "description": "Names the list: \"Your tasks\". Required."
+        },
+        {
+          "name": "empty",
+          "type": "ReactNode",
+          "description": "What shows when no group has a row, usually an EmptyState. It appears by itself once the last row has left."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "TaskGroup elements, with a TaskAdd above them when tasks are added here."
+        },
+        {
+          "name": "...div props",
+          "type": "ComponentPropsWithRef<\"div\">",
+          "description": "Remaining <div> attributes pass to the root."
+        }
+      ],
+      "subcomponents": [
+        {
+          "name": "TaskGroup",
+          "type": "{ title?: ReactNode; count?: ReactNode; titleAs?: \"h2\" | \"h3\" | \"h4\"; action?: ReactNode; add?: ReactNode; emptyLabel?: ReactNode; children?: ReactNode } + <section> props",
+          "description": "One group of rows under a small muted heading. count is counted from the rows unless given (null shows none). add takes a quiet TaskAdd under the rows. With no rows it draws nothing, unless it has add or emptyLabel. Leave title out for a list with no groups."
+        },
+        {
+          "name": "TaskRow",
+          "type": "{ title: ReactNode; record?: ReactNode; due?: ReactNode; overdue?: boolean | string; overdueLabel?: string; trailing?: ReactNode; actions?: ReactNode; done?: boolean; onDoneChange?: (done: boolean) => void; onComplete?: () => void | Promise<unknown> } + <li> props",
+          "description": "One task; title names its checkbox. onComplete is for a list that finished tasks leave: it is called after the row has closed up (at once with motion off, and also if the row unmounts on the way), and clearing the box first cancels it. If it returns a promise the row stays closed until that settles, and comes back if the task is still there. done with onDoneChange is for a list that keeps finished tasks. trailing takes an xs Avatar on a shared list."
+        },
+        {
+          "name": "TaskRecord",
+          "type": "{ leading?: ReactNode; render?: useRender.RenderProp } + <span> props",
+          "description": "The record a task belongs to: a 2xs Avatar with an empty alt or an Icon in leading, its name as children, and its link in render."
+        },
+        {
+          "name": "TaskAdd",
+          "type": "{ onAdd: (title: string) => void; variant?: \"field\" | \"quiet\"; placeholder?: string; label?: string; addLabel?: string; trailing?: ReactNode } + <form> props",
+          "description": "Adds a task in place. Enter adds and keeps focus for the next one; Escape clears. field is for the top of the list; quiet reads as the next row until it is focused. trailing holds a small Select or DatePicker for the due date, shown while there is text."
+        }
+      ],
+      "tokensUsed": [
+        "foreground",
+        "muted-foreground",
+        "border",
+        "destructive",
+        "ring"
+      ],
+      "motion": [
+        {
+          "slot": "arrival",
+          "recipe": "none",
+          "part": "TaskRow",
+          "why": "The list is opened to be read and worked through. Rows that arrived in turn would hold up the first tick."
+        },
+        {
+          "slot": "response",
+          "recipe": "custom",
+          "part": "TaskRow actions",
+          "why": "A row's actions fade in under the pointer or on focus, so thirty rows do not show thirty sets of controls."
+        },
+        {
+          "slot": "transition",
+          "recipe": "custom",
+          "part": "TaskRow",
+          "why": "A finished row holds while the tick lands, then closes its own height and fades, on the slow and base duration tokens, so the rows below travel up instead of jumping. It animates height in script because the row must finish leaving before the task is handed back. With motion off or reduced it leaves at once."
+        },
+        {
+          "slot": "activity",
+          "recipe": "none",
+          "part": "Root",
+          "why": "A tick is taken at its word and shown at once. Show a failed save in a Toast and put the task back."
+        }
+      ],
+      "a11y": [
+        "Each group is a region named by its heading, and its rows are a list, so a screen reader hears \"Overdue 2\" and then how many items there are.",
+        "Each checkbox is named by its task. Tab reaches the checkbox, the actions and the record's link in every row; Up, Down, Home and End move between checkboxes.",
+        "When a row that has focus leaves, focus moves to the next checkbox, or the one above, or the list itself.",
+        "A late task says so in words as well as in the destructive ink.",
+        "Actions stay in the tab order while hidden and always show on touch. Name each menu for its task: label=\"Reschedule: Try Sofia again\"."
+      ],
+      "examples": [
+        {
+          "label": "A work queue",
+          "code": "<TaskList label=\"Your tasks\" empty={<EmptyState title=\"Nothing due\" description=\"Follow-ups you add to a company appear here on their day.\" />}>\n\t<TaskAdd onAdd={add} />\n\t<TaskGroup title=\"Overdue\">\n\t\t<TaskRow\n\t\t\ttitle=\"Ask the fitters about Monday 30 November\"\n\t\t\trecord={<TaskRecord leading={<Avatar size=\"2xs\" fallback=\"OK\" alt=\"\" />} render={<a href=\"/companies/oru\" />}>Oru Kitchen</TaskRecord>}\n\t\t\toverdue=\"5 days late\"\n\t\t\tdue=\"17 Nov\"\n\t\t\tonComplete={() => complete(task)}\n\t\t\tactions={\n\t\t\t\t<OverflowMenu size=\"icon-sm\" label=\"Reschedule: Ask the fitters\">\n\t\t\t\t\t<MenuItem>Tomorrow</MenuItem>\n\t\t\t\t\t<MenuItem>Next week</MenuItem>\n\t\t\t\t</OverflowMenu>\n\t\t\t}\n\t\t/>\n\t</TaskGroup>\n\t<TaskGroup title=\"Today\" add={<TaskAdd variant=\"quiet\" label=\"Add a task for today\" onAdd={addToday} />}>\n\t\t<TaskRow title=\"Try Sofia again after three\" record={<TaskRecord render={<a href=\"/companies/olive\" />}>Olive & Thread</TaskRecord>} due=\"17:00\" onComplete={() => complete(next)} />\n\t</TaskGroup>\n</TaskList>",
+          "imports": "import { Avatar, EmptyState, MenuItem, OverflowMenu, TaskAdd, TaskGroup, TaskList, TaskRecord, TaskRow } from \"@sableui/react\""
+        },
+        {
+          "label": "Complete, with an undo",
+          "code": "function complete(task) {\n\tsetTasks((all) => all.filter((t) => t.id !== task.id))\n\ttoast.success(\"Done\", {\n\t\tdescription: task.title,\n\t\tactionProps: { children: \"Undo\", onClick: () => setTasks((all) => [...all, task]) },\n\t})\n}",
+          "imports": "import { toast } from \"@sableui/react\""
+        },
+        {
+          "label": "A checklist that keeps what is done",
+          "code": "<TaskList label=\"Before the visit\">\n\t<TaskGroup>\n\t\t{steps.map((step) => (\n\t\t\t<TaskRow key={step.id} title={step.title} done={step.done} onDoneChange={(done) => setDone(step.id, done)} />\n\t\t))}\n\t</TaskGroup>\n</TaskList>",
+          "imports": "import { TaskGroup, TaskList, TaskRow } from \"@sableui/react\""
         }
       ]
     },
@@ -27243,6 +28220,7 @@
         "border",
         "background",
         "primary",
+        "primary-mark",
         "primary-foreground",
         "accent",
         "muted",
@@ -27747,6 +28725,10 @@
             "description": "End the line with <RelativeTime format=\"short\">, and list the newest event first unless the order is itself a story read forwards."
           },
           {
+            "guidance": "do",
+            "description": "Put an event's menu in `actions`, not inside `event`. The slot keeps every menu in one column at the end edge and quiet until the row is hovered or focused; inside the sentence it lands wherever the words stop, and twenty of them are twenty ellipses."
+          },
+          {
             "guidance": "dont",
             "description": "Use it for a flow the reader is moving through, or one with steps still to come (checkout, setup, a delivery on its way).",
             "instead": [
@@ -27785,7 +28767,8 @@
           "RelativeTime",
           "Avatar",
           "Entity",
-          "Message"
+          "Message",
+          "OverflowMenu"
         ],
         "patterns": [
           "ListDetailPage"
@@ -27806,8 +28789,8 @@
       "subcomponents": [
         {
           "name": "TimelineItem",
-          "type": "{ leading?: ReactNode; icon?: string; tone?: \"neutral\" | \"info\" | \"success\" | \"warning\" | \"destructive\"; author?: ReactNode; event?: ReactNode; time?: ReactNode; children?: ReactNode } + <li> props",
-          "description": "One event. leading is the mark, usually an Avatar at size=\"xs\" (\"2xs\" in a compact panel); icon draws a semantic icon in a quiet disc instead, inked by tone; with neither, a dot. author, event and time make the line; children is the body under it. The rail runs to the next item and stops at the last."
+          "type": "{ leading?: ReactNode; icon?: string; tone?: \"neutral\" | \"info\" | \"success\" | \"warning\" | \"destructive\"; author?: ReactNode; event?: ReactNode; time?: ReactNode; actions?: ReactNode; children?: ReactNode } + <li> props",
+          "description": "One event. leading is the mark, usually an Avatar at size=\"xs\" (\"2xs\" in a compact panel); icon draws a semantic icon in a quiet disc instead, inked by tone; with neither, a dot. author, event and time make the line; children is the body under it. actions sits at the end edge of the line (an OverflowMenu or icon Buttons at size=\"icon-xs\"), shown on hover and focus and always on touch. The rail runs to the next item and stops at the last."
         }
       ],
       "tokensUsed": [
@@ -27830,9 +28813,9 @@
         },
         {
           "slot": "response",
-          "recipe": "none",
-          "part": "TimelineItem",
-          "why": "An event is read, not pressed. A link or button inside it brings its own response."
+          "recipe": "custom",
+          "part": "TimelineItem actions",
+          "why": "An event is read, not pressed, so the line itself does not react. Its `actions` fade in on hover and focus, which keeps a long history free of repeated controls."
         },
         {
           "slot": "transition",
@@ -27850,6 +28833,7 @@
       "a11y": [
         "Renders an ordered list, so a screen reader announces how many events there are and each one's position. Name it with aria-label or aria-labelledby.",
         "The rail, the dot and the icon disc are aria-hidden: the line states the event in words, so an outcome never depends on the icon's colour. Say \"deploy failed\", not only tone=\"destructive\".",
+        "Controls in actions stay in the tab order while hidden, and appear when anything in the item has focus. Name each for its event: label=\"Actions for the call on 12 October\".",
         "An Avatar in leading repeats the author beside it, so give it an empty alt."
       ],
       "examples": [
@@ -27857,6 +28841,11 @@
           "label": "Activity on a record",
           "code": "<TooltipProvider>\n\t<Timeline aria-label=\"Activity\">\n\t\t<TimelineItem\n\t\t\tleading={<Avatar size=\"xs\" fallback=\"MK\" alt=\"\" />}\n\t\t\tauthor=\"Mara Kim\"\n\t\t\tevent=\"logged a call\"\n\t\t\ttime={<RelativeTime format=\"short\" date={call.at} />}\n\t\t>\n\t\t\tWants the annual price before Friday.\n\t\t</TimelineItem>\n\t\t<TimelineItem\n\t\t\ticon=\"kanban\"\n\t\t\tauthor=\"Mara Kim\"\n\t\t\tevent=\"moved the deal to Proposal\"\n\t\t\ttime={<RelativeTime format=\"short\" date={move.at} />}\n\t\t/>\n\t</Timeline>\n</TooltipProvider>",
           "imports": "import { Avatar, RelativeTime, Timeline, TimelineItem, TooltipProvider } from \"@sableui/react\""
+        },
+        {
+          "label": "Actions on an event",
+          "code": "<Timeline aria-label=\"Activity\">\n\t<TimelineItem\n\t\tleading={<Avatar size=\"xs\" fallback=\"MK\" alt=\"\" />}\n\t\tauthor=\"Mara Kim\"\n\t\tevent=\"logged a call\"\n\t\ttime=\"20h\"\n\t\tactions={\n\t\t\t<OverflowMenu size=\"icon-xs\" label=\"Actions for Mara's call\">\n\t\t\t\t<MenuItem>Edit note</MenuItem>\n\t\t\t\t<MenuItem variant=\"destructive\">Delete</MenuItem>\n\t\t\t</OverflowMenu>\n\t\t}\n\t>\n\t\tWants the annual price before Friday.\n\t</TimelineItem>\n</Timeline>",
+          "imports": "import { Avatar, MenuItem, OverflowMenu, Timeline, TimelineItem } from \"@sableui/react\""
         },
         {
           "label": "Deploy history",
@@ -29213,6 +30202,7 @@
         "border",
         "ring",
         "primary",
+        "primary-mark",
         "primary-foreground",
         "sidebar",
         "sidebar-foreground",
@@ -29691,7 +30681,7 @@
         "hairline",
         "foreground",
         "muted-foreground",
-        "primary",
+        "primary-mark",
         "ring"
       ],
       "motion": [
@@ -30277,21 +31267,21 @@
           "Each step's h1 is the question (\"Which file?\"), not the step's name again. The step name is already in the bar.",
           "The content is two columns from lg: the step, capped at a readable width, and a summary of what has been chosen so far. A lone 480px column on a 1440px screen reads as unfinished; the summary gives the rest of the page a job. Below lg it stacks under the step.",
           "The summary shows values, not instructions: the file, the row count, the columns in use, where the records go. Values not yet set stay in the list in muted ink so the list does not jump as it fills.",
-          "The foot is pinned and holds the two ways on: Back as a ghost button on the start edge, one primary on the end edge. Continue is never below the fold, on any step, at any height. It pads for the phone's home indicator.",
+          "The foot is an ActionBar: Back as a ghost button on the start edge, one primary on the end edge, and a line saying what the step will and will not do. It is pinned, so Continue is never below the fold, on any step, at any height. Its top edge shows only while the step scrolls beneath it, and it pads for the phone's home indicator. On a phone the line sits above the buttons.",
           "The last step's button says what it does with the number (\"Import 48 companies\"), and the step before it shows the outcome as figures, including what will be left out and why.",
           "Earlier steps in the Stepper take `onSelect` so they can be reopened; later ones do not, so nothing looks reachable that is not.",
           "The primary is disabled only while the step has no answer at all (no file). Wrong answers are reported on the step, not by a dead button.",
           "The finished state replaces the whole flow: what happened in one heading, the one next place to go, and a way to get at anything that was left out."
         ],
         "a11y": [
-          "One <main> with one h1 per step; the bar is a <header>, the foot a <footer>, and the summary an <aside> labelled \"This import so far\".",
+          "One <main> with one h1 per step; the bar is a <header>, the foot a group named \"Import\", and the summary an <aside> labelled \"This import so far\".",
           "The Stepper is an ordered list with aria-current=\"step\" and a hidden status word on every step; the phone's \"Step 1 of 3\" says the same in text.",
           "The close button's accessible name says that closing discards the import.",
           "Each column's Select is named for the column it maps, so the list reads without the visual arrow.",
-          "The sticky bar and foot are opaque, so content never shows through them and focus is never hidden beneath them at the default scroll padding."
+          "The sticky bar and foot are opaque, so content never shows through them. ActionBar sets the page's bottom scroll padding to its own height, so a field reached with Tab stops above the foot."
         ],
-        "imports": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Attachment, Button, Checkbox, Field, FileDropzone, Icon, Region, Row, Select, SelectContent, SelectItem, SelectTrigger, Stack, Stepper, StepperItem } from \"@sableui/react\"",
-        "code": "const steps = [\"File\", \"Columns\", \"Check\"]\n\nconst fields = [\n\t{ value: \"name\", label: \"Company name\" },\n\t{ value: \"site\", label: \"Website\" },\n\t{ value: \"owner\", label: \"Owner\" },\n\t{ value: \"city\", label: \"City\" },\n\t{ value: \"skip\", label: \"Do not import\" },\n]\n\n// What the file holds: its header, one real value from it, and the field we guessed.\nconst columns = [\n\t{ header: \"Account\", sample: \"Oru Kitchen\", guess: \"name\" },\n\t{ header: \"URL\", sample: \"orukitchen.example\", guess: \"site\" },\n\t{ header: \"Rep\", sample: \"Mara Lindqvist\", guess: \"owner\" },\n\t{ header: \"Town\", sample: \"Bristol\", guess: \"city\" },\n\t{ header: \"Legacy ID\", sample: \"00481\", guess: \"skip\" },\n]\n\nconst questions = [\n\t{ title: \"Which file?\", lead: \"A spreadsheet export or the file your last CRM gave you. One company per row.\" },\n\t{ title: \"Which column is which?\", lead: \"We matched what we could from the headings. Change any that are wrong.\" },\n\t{ title: \"Ready to import\", lead: \"Nothing has been added yet. This is what will happen.\" },\n]\n\nexport function FlowPage() {\n\tconst [step, setStep] = useState(0)\n\tconst [file, setFile] = useState<string | null>(null)\n\tconst [mapping, setMapping] = useState<Record<string, string>>(Object.fromEntries(columns.map((c) => [c.header, c.guess])))\n\tconst [update, setUpdate] = useState(true)\n\tconst [done, setDone] = useState(false)\n\n\tconst mapped = columns.filter((c) => mapping[c.header] !== \"skip\").length\n\tconst last = step === steps.length - 1\n\tconst question = questions[step]\n\n\tif (done) {\n\t\treturn (\n\t\t\t<main className=\"flex min-h-dvh flex-col items-center justify-center bg-background p-6\">\n\t\t\t\t<Stack gap={3} align=\"center\" className=\"max-w-sm text-center\">\n\t\t\t\t\t<Icon name=\"circle-check\" className=\"text-4xl text-success\" />\n\t\t\t\t\t<h1 className=\"text-heading-2\">48 companies imported</h1>\n\t\t\t\t\t<p className=\"text-body-md text-muted-foreground\">Three that were already here have been updated. Two rows had no name and were left out.</p>\n\t\t\t\t\t<Row gap={2} justify=\"center\" wrap className=\"pt-2\">\n\t\t\t\t\t\t<Button>See the companies</Button>\n\t\t\t\t\t\t<Button variant=\"ghost\">Download the two rows</Button>\n\t\t\t\t\t</Row>\n\t\t\t\t</Stack>\n\t\t\t</main>\n\t\t)\n\t}\n\n\treturn (\n\t\t<main className=\"flex min-h-dvh flex-col bg-background\">\n\t\t\t{/* The frame: the way out, what this is, and how far along. It never scrolls away. */}\n\t\t\t<header className=\"sticky top-0 z-10 border-b border-border bg-background\">\n\t\t\t\t<Region max=\"content\" className=\"flex h-14 items-center gap-3\">\n\t\t\t\t\t<Button variant=\"ghost\" size=\"icon-sm\" bleed=\"start\" aria-label=\"Close and discard this import\">\n\t\t\t\t\t\t<Icon name=\"xmark\" />\n\t\t\t\t\t</Button>\n\t\t\t\t\t<p className=\"min-w-0 truncate text-title-sm\">Import companies</p>\n\t\t\t\t\t{/* On a phone the step names would crowd the title, so the count says it. */}\n\t\t\t\t\t<p className=\"ms-auto text-body-sm text-muted-foreground lg:hidden\">\n\t\t\t\t\t\tStep {step + 1} of {steps.length}\n\t\t\t\t\t</p>\n\t\t\t\t\t<Stepper current={step} aria-label=\"Import steps\" className=\"ms-auto hidden w-lg lg:flex\">\n\t\t\t\t\t\t{steps.map((title, i) => (\n\t\t\t\t\t\t\t<StepperItem key={title} title={title} onSelect={i < step ? () => setStep(i) : undefined} />\n\t\t\t\t\t\t))}\n\t\t\t\t\t</Stepper>\n\t\t\t\t</Region>\n\t\t\t</header>\n\n\t\t\t<Region max=\"content\" className=\"flex-1 py-10 lg:py-14\">\n\t\t\t\t<div className=\"grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:gap-16\">\n\t\t\t\t\t{/* One question a step. The heading is the question, not the step's name again. */}\n\t\t\t\t\t<Stack gap={6} className=\"min-w-0 max-w-xl\">\n\t\t\t\t\t\t<Stack gap={1.5}>\n\t\t\t\t\t\t\t<h1 className=\"text-heading-2\">{question.title}</h1>\n\t\t\t\t\t\t\t<p className=\"text-body-lg text-muted-foreground\">{question.lead}</p>\n\t\t\t\t\t\t</Stack>\n\n\t\t\t\t\t\t{step === 0 ? (\n\t\t\t\t\t\t\tfile ? (\n\t\t\t\t\t\t\t\t<Attachment\n\t\t\t\t\t\t\t\t\tname={file}\n\t\t\t\t\t\t\t\t\tmeta=\"53 rows, 5 columns\"\n\t\t\t\t\t\t\t\t\ticon=\"file-text\"\n\t\t\t\t\t\t\t\t\tactions={\n\t\t\t\t\t\t\t\t\t\t<Button variant=\"ghost\" size=\"sm\" onClick={() => setFile(null)}>\n\t\t\t\t\t\t\t\t\t\t\tReplace\n\t\t\t\t\t\t\t\t\t\t</Button>\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t\t) : (\n\t\t\t\t\t\t\t\t<Stack gap={3}>\n\t\t\t\t\t\t\t\t\t<FileDropzone\n\t\t\t\t\t\t\t\t\t\taccept=\".csv\"\n\t\t\t\t\t\t\t\t\t\tacceptLabel=\"a CSV file\"\n\t\t\t\t\t\t\t\t\t\tlabel=\"Drop a CSV here or browse\"\n\t\t\t\t\t\t\t\t\t\tdescription=\"Up to 10,000 rows. The first row is read as headings.\"\n\t\t\t\t\t\t\t\t\t\tonFilesAccepted={(files) => setFile(files[0]?.name ?? \"companies.csv\")}\n\t\t\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t\t\t\t<p className=\"text-body-sm text-muted-foreground\">\n\t\t\t\t\t\t\t\t\t\tNo file to hand?{\" \"}\n\t\t\t\t\t\t\t\t\t\t<Button variant=\"link\" size=\"sm\" onClick={() => setFile(\"sample-companies.csv\")}>\n\t\t\t\t\t\t\t\t\t\t\tTry a sample of 53\n\t\t\t\t\t\t\t\t\t\t</Button>\n\t\t\t\t\t\t\t\t\t</p>\n\t\t\t\t\t\t\t\t</Stack>\n\t\t\t\t\t\t\t)\n\t\t\t\t\t\t) : null}\n\n\t\t\t\t\t\t{step === 1 ? (\n\t\t\t\t\t\t\t<ul className=\"divide-y divide-border border-y border-border\">\n\t\t\t\t\t\t\t\t{columns.map((column) => (\n\t\t\t\t\t\t\t\t\t<li key={column.header} className=\"grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 py-3\">\n\t\t\t\t\t\t\t\t\t\t<Stack gap={0} className=\"min-w-0\">\n\t\t\t\t\t\t\t\t\t\t\t<span className=\"truncate text-label-md\">{column.header}</span>\n\t\t\t\t\t\t\t\t\t\t\t<span className=\"truncate text-body-sm text-muted-foreground\">{column.sample}</span>\n\t\t\t\t\t\t\t\t\t\t</Stack>\n\t\t\t\t\t\t\t\t\t\t<Icon name=\"arrow-right\" className=\"text-muted-foreground\" />\n\t\t\t\t\t\t\t\t\t\t<Select\n\t\t\t\t\t\t\t\t\t\t\titems={fields}\n\t\t\t\t\t\t\t\t\t\t\tvalue={mapping[column.header]}\n\t\t\t\t\t\t\t\t\t\t\tonValueChange={(value) => setMapping({ ...mapping, [column.header]: String(value) })}\n\t\t\t\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t\t\t\t<SelectTrigger aria-label={`Field for ${column.header}`} />\n\t\t\t\t\t\t\t\t\t\t\t<SelectContent>\n\t\t\t\t\t\t\t\t\t\t\t\t{fields.map((field) => (\n\t\t\t\t\t\t\t\t\t\t\t\t\t<SelectItem key={field.value} value={field.value}>\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t{field.label}\n\t\t\t\t\t\t\t\t\t\t\t\t\t</SelectItem>\n\t\t\t\t\t\t\t\t\t\t\t\t))}\n\t\t\t\t\t\t\t\t\t\t\t</SelectContent>\n\t\t\t\t\t\t\t\t\t\t</Select>\n\t\t\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t\t\t))}\n\t\t\t\t\t\t\t</ul>\n\t\t\t\t\t\t) : null}\n\n\t\t\t\t\t\t{step === 2 ? (\n\t\t\t\t\t\t\t<Stack gap={5}>\n\t\t\t\t\t\t\t\t<dl className=\"grid grid-cols-3 gap-6 border-y border-border py-5\">\n\t\t\t\t\t\t\t\t\t<Outcome figure=\"48\" label=\"new companies\" />\n\t\t\t\t\t\t\t\t\t<Outcome figure=\"3\" label=\"already here\" />\n\t\t\t\t\t\t\t\t\t<Outcome figure=\"2\" label=\"left out, no name\" />\n\t\t\t\t\t\t\t\t</dl>\n\t\t\t\t\t\t\t\t<Field label=\"Update the 3 that are already here\" description=\"Their owner and city take the file's values. Notes and deals are untouched.\" orientation=\"horizontal\">\n\t\t\t\t\t\t\t\t\t<Checkbox checked={update} onCheckedChange={(value: boolean) => setUpdate(value)} />\n\t\t\t\t\t\t\t\t</Field>\n\t\t\t\t\t\t\t</Stack>\n\t\t\t\t\t\t) : null}\n\t\t\t\t\t</Stack>\n\n\t\t\t\t\t{/* The running record of what has been decided, so the page is never a lone column in a void. */}\n\t\t\t\t\t<aside aria-label=\"This import so far\" className=\"lg:border-s lg:border-border lg:ps-10\">\n\t\t\t\t\t\t<Stack gap={4}>\n\t\t\t\t\t\t\t<h2 className=\"text-label-md text-muted-foreground\">This import</h2>\n\t\t\t\t\t\t\t<dl className=\"flex flex-col gap-3\">\n\t\t\t\t\t\t\t\t<Fact term=\"File\" value={file ?? \"Not chosen yet\"} quiet={!file} />\n\t\t\t\t\t\t\t\t<Fact term=\"Rows\" value={file ? \"53\" : \"–\"} quiet={!file} />\n\t\t\t\t\t\t\t\t<Fact term=\"Columns used\" value={step > 0 ? `${mapped} of ${columns.length}` : \"–\"} quiet={step === 0} />\n\t\t\t\t\t\t\t\t<Fact term=\"Goes to\" value=\"Companies, owned by you\" />\n\t\t\t\t\t\t\t</dl>\n\t\t\t\t\t\t\t<p className=\"text-body-sm text-muted-foreground\">You can undo an import for 30 days from Settings.</p>\n\t\t\t\t\t\t</Stack>\n\t\t\t\t\t</aside>\n\t\t\t\t</div>\n\t\t\t</Region>\n\n\t\t\t{/* The foot holds the two ways on. It stays in view, so Continue is never below the fold. */}\n\t\t\t<footer className=\"sticky bottom-0 border-t border-border bg-background pb-[env(safe-area-inset-bottom,0px)]\">\n\t\t\t\t<Region max=\"content\" className=\"flex h-16 items-center gap-3\">\n\t\t\t\t\t{step > 0 ? (\n\t\t\t\t\t\t<Button variant=\"ghost\" bleed=\"start\" onClick={() => setStep(step - 1)}>\n\t\t\t\t\t\t\tBack\n\t\t\t\t\t\t</Button>\n\t\t\t\t\t) : null}\n\t\t\t\t\t<p className=\"ms-auto hidden text-body-sm text-muted-foreground sm:block\">{last ? \"This adds records to your workspace.\" : \"Nothing is imported until the last step.\"}</p>\n\t\t\t\t\t{/* The last step's button says what it does, with the number. */}\n\t\t\t\t\t<Button className=\"max-sm:ms-auto\" disabled={!file} onClick={() => (last ? setDone(true) : setStep(step + 1))}>\n\t\t\t\t\t\t{last ? \"Import 48 companies\" : \"Continue\"}\n\t\t\t\t\t</Button>\n\t\t\t\t</Region>\n\t\t\t</footer>\n\t\t</main>\n\t)\n}\n\nfunction Outcome({ figure, label }: { figure: string; label: string }) {\n\treturn (\n\t\t<div className=\"flex flex-col-reverse gap-1\">\n\t\t\t<dt className=\"text-body-sm text-muted-foreground\">{label}</dt>\n\t\t\t<dd className=\"text-heading-3 tabular-nums\">{figure}</dd>\n\t\t</div>\n\t)\n}\n\nfunction Fact({ term, value, quiet = false }: { term: string; value: ReactNode; quiet?: boolean }) {\n\treturn (\n\t\t<div className=\"flex items-baseline justify-between gap-4\">\n\t\t\t<dt className=\"text-body-sm text-muted-foreground\">{term}</dt>\n\t\t\t<dd className={quiet ? \"min-w-0 truncate text-body-sm text-muted-foreground\" : \"min-w-0 truncate text-body-sm\"}>{value}</dd>\n\t\t</div>\n\t)\n}"
+        "imports": "\"use client\"\n\nimport { useState } from \"react\"\nimport { ActionBar, Attachment, Button, Checkbox, Field, FileDropzone, Icon, Region, Row, Select, SelectContent, SelectItem, SelectTrigger, Stack, Stepper, StepperItem } from \"@sableui/react\"",
+        "code": "const steps = [\"File\", \"Columns\", \"Check\"]\n\nconst fields = [\n\t{ value: \"name\", label: \"Company name\" },\n\t{ value: \"site\", label: \"Website\" },\n\t{ value: \"owner\", label: \"Owner\" },\n\t{ value: \"city\", label: \"City\" },\n\t{ value: \"skip\", label: \"Do not import\" },\n]\n\n// What the file holds: its header, one real value from it, and the field we guessed.\nconst columns = [\n\t{ header: \"Account\", sample: \"Oru Kitchen\", guess: \"name\" },\n\t{ header: \"URL\", sample: \"orukitchen.example\", guess: \"site\" },\n\t{ header: \"Rep\", sample: \"Mara Lindqvist\", guess: \"owner\" },\n\t{ header: \"Town\", sample: \"Bristol\", guess: \"city\" },\n\t{ header: \"Legacy ID\", sample: \"00481\", guess: \"skip\" },\n]\n\nconst questions = [\n\t{ title: \"Which file?\", lead: \"A spreadsheet export or the file your last CRM gave you. One company per row.\" },\n\t{ title: \"Which column is which?\", lead: \"We matched what we could from the headings. Change any that are wrong.\" },\n\t{ title: \"Ready to import\", lead: \"Nothing has been added yet. This is what will happen.\" },\n]\n\nexport function FlowPage() {\n\tconst [step, setStep] = useState(0)\n\tconst [file, setFile] = useState<string | null>(null)\n\tconst [mapping, setMapping] = useState<Record<string, string>>(Object.fromEntries(columns.map((c) => [c.header, c.guess])))\n\tconst [update, setUpdate] = useState(true)\n\tconst [done, setDone] = useState(false)\n\n\tconst mapped = columns.filter((c) => mapping[c.header] !== \"skip\").length\n\tconst last = step === steps.length - 1\n\tconst question = questions[step]\n\n\tif (done) {\n\t\treturn (\n\t\t\t<main className=\"flex min-h-dvh flex-col items-center justify-center bg-background p-6\">\n\t\t\t\t<Stack gap={3} align=\"center\" className=\"max-w-sm text-center\">\n\t\t\t\t\t<Icon name=\"circle-check\" className=\"text-4xl text-success\" />\n\t\t\t\t\t<h1 className=\"text-heading-2\">48 companies imported</h1>\n\t\t\t\t\t<p className=\"text-body-md text-muted-foreground\">Three that were already here have been updated. Two rows had no name and were left out.</p>\n\t\t\t\t\t<Row gap={2} justify=\"center\" wrap className=\"pt-2\">\n\t\t\t\t\t\t<Button>See the companies</Button>\n\t\t\t\t\t\t<Button variant=\"ghost\">Download the two rows</Button>\n\t\t\t\t\t</Row>\n\t\t\t\t</Stack>\n\t\t\t</main>\n\t\t)\n\t}\n\n\treturn (\n\t\t<main className=\"flex min-h-dvh flex-col bg-background\">\n\t\t\t{/* The frame: the way out, what this is, and how far along. It never scrolls away. */}\n\t\t\t<header className=\"sticky top-0 z-10 border-b border-border bg-background\">\n\t\t\t\t<Region max=\"content\" className=\"flex h-14 items-center gap-3\">\n\t\t\t\t\t<Button variant=\"ghost\" size=\"icon-sm\" bleed=\"start\" aria-label=\"Close and discard this import\">\n\t\t\t\t\t\t<Icon name=\"xmark\" />\n\t\t\t\t\t</Button>\n\t\t\t\t\t<p className=\"min-w-0 truncate text-title-sm\">Import companies</p>\n\t\t\t\t\t{/* On a phone the step names would crowd the title, so the count says it. */}\n\t\t\t\t\t<p className=\"ms-auto text-body-sm text-muted-foreground lg:hidden\">\n\t\t\t\t\t\tStep {step + 1} of {steps.length}\n\t\t\t\t\t</p>\n\t\t\t\t\t<Stepper current={step} aria-label=\"Import steps\" className=\"ms-auto hidden w-lg lg:flex\">\n\t\t\t\t\t\t{steps.map((title, i) => (\n\t\t\t\t\t\t\t<StepperItem key={title} title={title} onSelect={i < step ? () => setStep(i) : undefined} />\n\t\t\t\t\t\t))}\n\t\t\t\t\t</Stepper>\n\t\t\t\t</Region>\n\t\t\t</header>\n\n\t\t\t<Region max=\"content\" className=\"flex-1 py-10 lg:py-14\">\n\t\t\t\t<div className=\"grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:gap-16\">\n\t\t\t\t\t{/* One question a step. The heading is the question, not the step's name again. */}\n\t\t\t\t\t<Stack gap={6} className=\"min-w-0 max-w-xl\">\n\t\t\t\t\t\t<Stack gap={1.5}>\n\t\t\t\t\t\t\t<h1 className=\"text-heading-2\">{question.title}</h1>\n\t\t\t\t\t\t\t<p className=\"text-body-lg text-muted-foreground\">{question.lead}</p>\n\t\t\t\t\t\t</Stack>\n\n\t\t\t\t\t\t{step === 0 ? (\n\t\t\t\t\t\t\tfile ? (\n\t\t\t\t\t\t\t\t<Attachment\n\t\t\t\t\t\t\t\t\tname={file}\n\t\t\t\t\t\t\t\t\tmeta=\"53 rows, 5 columns\"\n\t\t\t\t\t\t\t\t\ticon=\"file-text\"\n\t\t\t\t\t\t\t\t\tactions={\n\t\t\t\t\t\t\t\t\t\t<Button variant=\"ghost\" size=\"sm\" onClick={() => setFile(null)}>\n\t\t\t\t\t\t\t\t\t\t\tReplace\n\t\t\t\t\t\t\t\t\t\t</Button>\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t\t) : (\n\t\t\t\t\t\t\t\t<Stack gap={3}>\n\t\t\t\t\t\t\t\t\t<FileDropzone\n\t\t\t\t\t\t\t\t\t\taccept=\".csv\"\n\t\t\t\t\t\t\t\t\t\tacceptLabel=\"a CSV file\"\n\t\t\t\t\t\t\t\t\t\tlabel=\"Drop a CSV here or browse\"\n\t\t\t\t\t\t\t\t\t\tdescription=\"Up to 10,000 rows. The first row is read as headings.\"\n\t\t\t\t\t\t\t\t\t\tonFilesAccepted={(files) => setFile(files[0]?.name ?? \"companies.csv\")}\n\t\t\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t\t\t\t<p className=\"text-body-sm text-muted-foreground\">\n\t\t\t\t\t\t\t\t\t\tNo file to hand?{\" \"}\n\t\t\t\t\t\t\t\t\t\t<Button variant=\"link\" size=\"sm\" onClick={() => setFile(\"sample-companies.csv\")}>\n\t\t\t\t\t\t\t\t\t\t\tTry a sample of 53\n\t\t\t\t\t\t\t\t\t\t</Button>\n\t\t\t\t\t\t\t\t\t</p>\n\t\t\t\t\t\t\t\t</Stack>\n\t\t\t\t\t\t\t)\n\t\t\t\t\t\t) : null}\n\n\t\t\t\t\t\t{step === 1 ? (\n\t\t\t\t\t\t\t<ul className=\"divide-y divide-border border-y border-border\">\n\t\t\t\t\t\t\t\t{columns.map((column) => (\n\t\t\t\t\t\t\t\t\t<li key={column.header} className=\"grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 py-3\">\n\t\t\t\t\t\t\t\t\t\t<Stack gap={0} className=\"min-w-0\">\n\t\t\t\t\t\t\t\t\t\t\t<span className=\"truncate text-label-md\">{column.header}</span>\n\t\t\t\t\t\t\t\t\t\t\t<span className=\"truncate text-body-sm text-muted-foreground\">{column.sample}</span>\n\t\t\t\t\t\t\t\t\t\t</Stack>\n\t\t\t\t\t\t\t\t\t\t<Icon name=\"arrow-right\" className=\"text-muted-foreground\" />\n\t\t\t\t\t\t\t\t\t\t<Select\n\t\t\t\t\t\t\t\t\t\t\titems={fields}\n\t\t\t\t\t\t\t\t\t\t\tvalue={mapping[column.header]}\n\t\t\t\t\t\t\t\t\t\t\tonValueChange={(value) => setMapping({ ...mapping, [column.header]: String(value) })}\n\t\t\t\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t\t\t\t<SelectTrigger aria-label={`Field for ${column.header}`} />\n\t\t\t\t\t\t\t\t\t\t\t<SelectContent>\n\t\t\t\t\t\t\t\t\t\t\t\t{fields.map((field) => (\n\t\t\t\t\t\t\t\t\t\t\t\t\t<SelectItem key={field.value} value={field.value}>\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t{field.label}\n\t\t\t\t\t\t\t\t\t\t\t\t\t</SelectItem>\n\t\t\t\t\t\t\t\t\t\t\t\t))}\n\t\t\t\t\t\t\t\t\t\t\t</SelectContent>\n\t\t\t\t\t\t\t\t\t\t</Select>\n\t\t\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t\t\t))}\n\t\t\t\t\t\t\t</ul>\n\t\t\t\t\t\t) : null}\n\n\t\t\t\t\t\t{step === 2 ? (\n\t\t\t\t\t\t\t<Stack gap={5}>\n\t\t\t\t\t\t\t\t<dl className=\"grid grid-cols-3 gap-6 border-y border-border py-5\">\n\t\t\t\t\t\t\t\t\t<Outcome figure=\"48\" label=\"new companies\" />\n\t\t\t\t\t\t\t\t\t<Outcome figure=\"3\" label=\"already here\" />\n\t\t\t\t\t\t\t\t\t<Outcome figure=\"2\" label=\"left out, no name\" />\n\t\t\t\t\t\t\t\t</dl>\n\t\t\t\t\t\t\t\t<Field label=\"Update the 3 that are already here\" description=\"Their owner and city take the file's values. Notes and deals are untouched.\" orientation=\"horizontal\">\n\t\t\t\t\t\t\t\t\t<Checkbox checked={update} onCheckedChange={(value: boolean) => setUpdate(value)} />\n\t\t\t\t\t\t\t\t</Field>\n\t\t\t\t\t\t\t</Stack>\n\t\t\t\t\t\t) : null}\n\t\t\t\t\t</Stack>\n\n\t\t\t\t\t{/* The running record of what has been decided, so the page is never a lone column in a void. */}\n\t\t\t\t\t<aside aria-label=\"This import so far\" className=\"lg:border-s lg:border-border lg:ps-10\">\n\t\t\t\t\t\t<Stack gap={4}>\n\t\t\t\t\t\t\t<h2 className=\"text-label-md text-muted-foreground\">This import</h2>\n\t\t\t\t\t\t\t<dl className=\"flex flex-col gap-3\">\n\t\t\t\t\t\t\t\t<Fact term=\"File\" value={file ?? \"Not chosen yet\"} quiet={!file} />\n\t\t\t\t\t\t\t\t<Fact term=\"Rows\" value={file ? \"53\" : \"–\"} quiet={!file} />\n\t\t\t\t\t\t\t\t<Fact term=\"Columns used\" value={step > 0 ? `${mapped} of ${columns.length}` : \"–\"} quiet={step === 0} />\n\t\t\t\t\t\t\t\t<Fact term=\"Goes to\" value=\"Companies, owned by you\" />\n\t\t\t\t\t\t\t</dl>\n\t\t\t\t\t\t\t<p className=\"text-body-sm text-muted-foreground\">You can undo an import for 30 days from Settings.</p>\n\t\t\t\t\t\t</Stack>\n\t\t\t\t\t</aside>\n\t\t\t\t</div>\n\t\t\t</Region>\n\n\t\t\t{/* The foot holds the two ways on. It stays in view, so Continue is never below the fold. */}\n\t\t\t<ActionBar\n\t\t\t\tmax=\"content\"\n\t\t\t\tlabel=\"Import\"\n\t\t\t\tstart={\n\t\t\t\t\tstep > 0 ? (\n\t\t\t\t\t\t<Button variant=\"ghost\" onClick={() => setStep(step - 1)}>\n\t\t\t\t\t\t\tBack\n\t\t\t\t\t\t</Button>\n\t\t\t\t\t) : null\n\t\t\t\t}\n\t\t\t\tnote={last ? \"This adds records to your workspace.\" : \"Nothing is imported until the last step.\"}\n\t\t\t\t// The last step's button says what it does, with the number.\n\t\t\t\tactions={\n\t\t\t\t\t<Button disabled={!file} onClick={() => (last ? setDone(true) : setStep(step + 1))}>\n\t\t\t\t\t\t{last ? \"Import 48 companies\" : \"Continue\"}\n\t\t\t\t\t</Button>\n\t\t\t\t}\n\t\t\t/>\n\t\t</main>\n\t)\n}\n\nfunction Outcome({ figure, label }: { figure: string; label: string }) {\n\treturn (\n\t\t<div className=\"flex flex-col-reverse gap-1\">\n\t\t\t<dt className=\"text-body-sm text-muted-foreground\">{label}</dt>\n\t\t\t<dd className=\"text-heading-3 tabular-nums\">{figure}</dd>\n\t\t</div>\n\t)\n}\n\nfunction Fact({ term, value, quiet = false }: { term: string; value: ReactNode; quiet?: boolean }) {\n\treturn (\n\t\t<div className=\"flex items-baseline justify-between gap-4\">\n\t\t\t<dt className=\"text-body-sm text-muted-foreground\">{term}</dt>\n\t\t\t<dd className={quiet ? \"min-w-0 truncate text-body-sm text-muted-foreground\" : \"min-w-0 truncate text-body-sm\"}>{value}</dd>\n\t\t</div>\n\t)\n}"
       },
       {
         "name": "LandingPage",
@@ -34774,6 +35764,16 @@
         "render",
         "style"
       ],
+      "ActionBar": [
+        "actions",
+        "bleed",
+        "label",
+        "max",
+        "note",
+        "start",
+        "staticFrom",
+        "stretch"
+      ],
       "ActivityHeatmap": [
         "activeDate",
         "categories",
@@ -35865,6 +36865,7 @@
         "style"
       ],
       "DataTable": [
+        "bleed",
         "caption",
         "collapsible",
         "columns",
@@ -35876,6 +36877,7 @@
         "groupCount",
         "groupLabel",
         "groupSummary",
+        "groupSummaryColumn",
         "groups",
         "isRowSelected",
         "locale",
@@ -36084,6 +37086,22 @@
         "title",
         "titleTruncate",
         "titleWrap"
+      ],
+      "FactItem": [
+        "children",
+        "copiedLabel",
+        "copyLabel",
+        "copyable",
+        "emptyLabel",
+        "mono",
+        "term",
+        "truncate"
+      ],
+      "FactList": [
+        "align",
+        "divided",
+        "orientation",
+        "termWidth"
       ],
       "Feedback": [
         "heading",
@@ -36332,6 +37350,34 @@
         "yAxis",
         "yAxisSide",
         "yAxisWidth"
+      ],
+      "LogViewer": [
+        "actions",
+        "copiedLabel",
+        "copyLabel",
+        "copyLineLabel",
+        "countLabel",
+        "emptyLabel",
+        "errorLabel",
+        "follow",
+        "initialScroll",
+        "jumpToLatestLabel",
+        "label",
+        "lineNumbers",
+        "lines",
+        "matchCountLabel",
+        "nextMatchLabel",
+        "noMatchesLabel",
+        "onFollowChange",
+        "onQueryChange",
+        "previousMatchLabel",
+        "query",
+        "searchBehavior",
+        "searchLabel",
+        "searchable",
+        "showCopy",
+        "warningLabel",
+        "wrap"
       ],
       "Marker": [
         "icon",
@@ -36720,6 +37766,7 @@
       ],
       "Note": [
         "action",
+        "actions",
         "icon",
         "title",
         "tone"
@@ -37748,6 +38795,9 @@
         "uncheckedValue",
         "value"
       ],
+      "Table": [
+        "bleed"
+      ],
       "TableCell": [
         "numeric"
       ],
@@ -37755,7 +38805,9 @@
         "action",
         "children",
         "colSpan",
-        "summary"
+        "summary",
+        "summaryAlign",
+        "summaryColumn"
       ],
       "TableHead": [
         "numeric",
@@ -37802,6 +38854,44 @@
         "render",
         "style",
         "value"
+      ],
+      "TaskAdd": [
+        "addLabel",
+        "label",
+        "onAdd",
+        "placeholder",
+        "trailing",
+        "variant"
+      ],
+      "TaskGroup": [
+        "action",
+        "add",
+        "children",
+        "count",
+        "emptyLabel",
+        "title",
+        "titleAs"
+      ],
+      "TaskList": [
+        "children",
+        "empty",
+        "label"
+      ],
+      "TaskRecord": [
+        "leading",
+        "render"
+      ],
+      "TaskRow": [
+        "actions",
+        "done",
+        "due",
+        "onComplete",
+        "onDoneChange",
+        "overdue",
+        "overdueLabel",
+        "record",
+        "title",
+        "trailing"
       ],
       "Textarea": [
         "autoResize"
@@ -37852,6 +38942,7 @@
         "motion"
       ],
       "TimelineItem": [
+        "actions",
         "author",
         "children",
         "event",

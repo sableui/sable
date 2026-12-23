@@ -213,7 +213,7 @@ export const COLOR_SCOPE_EASED = [
 ] as const satisfies readonly SemanticToken[]
 
 /** Roles that share another role's value, so they also ease with it. */
-const SAME_AS: Partial<Record<SemanticToken, (typeof COLOR_SCOPE_EASED)[number]>> = {
+const SAME_AS: Partial<Record<ColorScopeToken, (typeof COLOR_SCOPE_EASED)[number]>> = {
 	"card-foreground": "foreground",
 	"popover-foreground": "foreground",
 	secondary: "muted",
@@ -231,6 +231,8 @@ const SAME_AS: Partial<Record<SemanticToken, (typeof COLOR_SCOPE_EASED)[number]>
 	"sidebar-accent-foreground": "foreground",
 	"sidebar-border": "border",
 	"sidebar-ring": "ring",
+	// `primary` is already held to 4.5:1 on every surface of a scope.
+	"primary-mark": "primary",
 }
 
 /**
@@ -436,14 +438,14 @@ function derive(source: OklchColor, options: ColorScopeOptions): ColorScopeResul
 		}
 		values[`${name}-mark`] = search({ ...base, l: mode === "light" ? 0.66 : 0.68 }, (candidate) => clears(candidate, raised, MARK_FLOOR))
 	}
-	for (const [name, same] of Object.entries(SAME_AS)) values[name as SemanticToken] = values[same]
+	for (const [name, same] of Object.entries(SAME_AS)) values[name as ColorScopeToken] = values[same]
 
 	const tokens = {} as Record<ColorScopeToken, string>
 	const vars: ColorScopeResult["vars"] = {}
 	for (const name of COLOR_SCOPE_EASED) vars[`--scope-${name}`] = write(values[name])
 	for (const name of Object.keys(values) as ColorScopeToken[]) {
 		tokens[name] = write(values[name])
-		const eased = (COLOR_SCOPE_EASED as readonly string[]).includes(name) ? name : SAME_AS[name as SemanticToken]
+		const eased = (COLOR_SCOPE_EASED as readonly string[]).includes(name) ? name : SAME_AS[name]
 		vars[`--${name}`] = eased ? `var(--scope-${eased})` : tokens[name]
 	}
 	for (const name of CLEARED) vars[`--${name}`] = "initial"

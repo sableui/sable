@@ -41,6 +41,16 @@ export const tableMeta: ComponentMeta = {
 				enforcedBy: ["table-edge-padding"],
 			},
 			{
+				guidance: "do",
+				description:
+					"Set `bleed` on a table that stands on the page, outside any card. Its outer columns' text and its row rules line up with the heading above, and only the hover and selected fills run past them.",
+			},
+			{
+				guidance: "dont",
+				description:
+					"Wrap a table in a negative margin to line its text up with the page: the row rules move out with it and overshoot every other line on the page. Use `bleed`.",
+			},
+			{
 				guidance: "dont",
 				description:
 					"Use Table for heterogeneous items with no stable columns. Use Card, Entity, or a list composition instead.",
@@ -86,6 +96,13 @@ export const tableMeta: ComponentMeta = {
 	status: "stable",
 	props: [
 		{
+			name: "bleed",
+			type: "boolean",
+			default: "false",
+			description:
+				"For a table on the page, not in a card: the outer columns' text and the row rules sit on the container's edge, and only the hover and selected fills (and a group's or footer's band) run past it, by --table-edge-px (12px).",
+		},
+		{
 			name: "className",
 			type: "string",
 			description:
@@ -95,9 +112,9 @@ export const tableMeta: ComponentMeta = {
 	subcomponents: [
 		{
 			name: "TableGroupHeader",
-			type: "{ colSpan: number; children: ReactNode; summary?: ReactNode; action?: ReactNode }",
+			type: "{ colSpan: number; children: ReactNode; summary?: ReactNode; summaryColumn?: number; summaryAlign?: \"start\" | \"center\" | \"end\"; action?: ReactNode }",
 			description:
-				"The heading of a group of rows: a quiet band across every column with the group's name (a date, a status) and, on the end edge, its total or controls. Put it first in the group's own TableBody. DataTable renders it for groupBy.",
+				"The heading of a group of rows: a quiet band across every column with the group's name (a date, a status) and, on the end edge, its total or controls. `summaryColumn` (counting every column from 0) puts the total in the column it sums, with `summaryAlign` (end by default), when another column follows. Put it first in the group's own TableBody. DataTable renders it for groupBy.",
 		},
 		{
 			name: "TableHeader",

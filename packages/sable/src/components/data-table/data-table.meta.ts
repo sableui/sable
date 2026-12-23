@@ -38,6 +38,16 @@ export const dataTableMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description:
+					"Set bleed on a table that stands on the page, under a heading and outside any card. Its first and last columns' text and its row rules then line up with the heading and the page's other dividers, and only the hover and selected fills run past them.",
+			},
+			{
+				guidance: "dont",
+				description:
+					"Wrap a table in a negative margin (-mx-3) to line its text up with the page. The row rules move out with it, so they overshoot the headings on both sides and nearly touch the edge of a phone. Use bleed. Do not combine bleed with <CardContent flush>, which already sets the outer columns to the card's padding.",
+			},
+			{
+				guidance: "do",
+				description:
 					"Provide stable rowKey values for dynamic data so selection and sorting do not jump.",
 			},
 			{
@@ -63,7 +73,17 @@ export const dataTableMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description:
-					"Head a ledger's days with groupBy, groupLabel (the formatted date) and groupSummary (the day's total), with collapsible and groupCount off. When most days hold one row, use a date column instead.",
+					"Keep a stacked row to one identifying mark, at most two lines of text and one trailing value, plus the row's menu if it has one. A person's row shows their face, name and company, and when they last spoke; the company's logo and a phone icon wait on the detail page. Every extra mark or line makes the row taller and the list slower to scan: rows of 60 to 70px show about ten people on a phone, rows of 110px show six. Set the rest to stackAs: \"hidden\".",
+			},
+			{
+				guidance: "do",
+				description:
+					"Say a value is missing by returning null from cell, and give the column empty: \"–\". The table shows the dash, so a gap in the column reads as deliberate, and a stacked row leaves the line out. A dash returned from cell counts as content and gets a line of its own on a phone.",
+			},
+			{
+				guidance: "do",
+				description:
+					"Head a ledger's days with groupBy, groupLabel (the formatted date) and groupSummary (the day's total), with collapsible and groupCount off. When another column follows the amount (a row menu, an owner), name the amount in groupSummaryColumn so the total stays over the figures it sums. When most days hold one row, use a date column instead.",
 			},
 			{
 				guidance: "do",
@@ -115,7 +135,7 @@ export const dataTableMeta: ComponentMeta = {
 				name: "Sort control",
 				required: false,
 				description:
-					"With stack, while the rows are stacked: the select-all box, a column picker and a direction button above the list, in place of the header row.",
+					"With stack, while the rows are stacked: the select-all box and one small button that says the sort (\"Sorted by Started\" and an arrow) and opens a menu of columns and directions, above the list in place of the header row.",
 			},
 			{
 				name: "Caption",
@@ -135,7 +155,7 @@ export const dataTableMeta: ComponentMeta = {
 			name: "columns",
 			type: "DataTableColumn<Row>[]",
 			description:
-				"Column defs: { key, header, cell?, sortValue?, sortable?, align?, className?, leading?, stackAs? }. cell defaults to row[key]; sortValue defaults to row[key]. When cell renders a formatted string (e.g. a date), pass sortValue returning the underlying value (e.g. date.getTime()) so the column sorts by the real value, not the rendered text. align: \"end\" is for numbers (tabular figures). leading(row) puts a mark (an Avatar, a logo) before the content in a slot --table-leading-w wide (32px). stackAs places the column in a stacked row: \"primary\" | \"secondary\" | \"trailing\" | \"meta\" | \"action\" | \"hidden\"; unset, the first column is primary, the last end-aligned one trailing, a last end-aligned column whose header is not text the action, the next column secondary and the rest meta.",
+				"Column defs: { key, header, cell?, sortValue?, sortable?, align?, className?, empty?, leading?, stackAs? }. cell defaults to row[key]; sortValue defaults to row[key]. When cell renders a formatted string (e.g. a date), pass sortValue returning the underlying value (e.g. date.getTime()) so the column sorts by the real value, not the rendered text. align: \"end\" is for numbers (tabular figures). empty is what a table cell shows when cell returns null, undefined, false or \"\" (usually \"–\"; blank by default); a stacked row leaves an empty value's line out either way. leading(row) puts a mark (an Avatar, a logo) before the content, starting on the header's text edge in a slot --table-leading-w wide (32px, a sm Avatar; for xs marks set className=\"[--table-leading-w:--spacing(6)]\" on the table). stackAs places the column in a stacked row: \"primary\" | \"secondary\" | \"trailing\" | \"meta\" | \"action\" | \"hidden\"; unset, the first column is primary, the last end-aligned one trailing, a last end-aligned column whose header is not text the action, the next column secondary and the rest meta.",
 		},
 		{
 			name: "data",
@@ -265,7 +285,13 @@ export const dataTableMeta: ComponentMeta = {
 		{
 			name: "groupSummary",
 			type: "(key: string, rows: Row[]) => ReactNode",
-			description: "A figure on the end edge of each group's header row, over the numbers it sums: a day's total.",
+			description: "A figure on the end edge of each group's header row, over the numbers it sums: a day's total. When a column follows those numbers, name theirs in groupSummaryColumn.",
+		},
+		{
+			name: "groupSummaryColumn",
+			type: "string",
+			description:
+				"The key of the column groupSummary belongs to: the figure sits in that column with its alignment, whatever follows it. Without it, or for the first column, the figure ends at the row's edge, as it always does in a stacked row. Columns before it must be shown at every width: one hidden by a className shifts it.",
 		},
 		{
 			name: "groupCount",
@@ -282,9 +308,9 @@ export const dataTableMeta: ComponentMeta = {
 		},
 		{
 			name: "sortLabels",
-			type: "{ sortBy?: string; none?: string; ascending?: string; descending?: string }",
-			default: '"Sort by", "Default order", "Sort ascending", "Sort descending"',
-			description: "The words of the stacked layout's Sort control, for translation.",
+			type: "{ sortBy?: string; sortedBy?: string; none?: string; ascending?: string; descending?: string; isAscending?: string; isDescending?: string }",
+			default: '"Sort by", "Sorted by", "Default order", "Sort ascending", "Sort descending", "ascending", "descending"',
+			description: "The words of the stacked layout's Sort control, for translation. It reads \"Sorted by Started\" with an arrow, and \"Sorted by Started, descending\" to a screen reader (sortedBy, the column's header, isDescending). When sortedBy, isAscending or isDescending is not set, sortBy, ascending or descending stands in if you set it.",
 		},
 		{
 			name: "rowAlign",
@@ -292,6 +318,13 @@ export const dataTableMeta: ComponentMeta = {
 			default: '"middle"',
 			description:
 				"How a row's cells line up. baseline puts every cell's first line on one baseline; use it when some cells hold a name over a detail beside cells of one line.",
+		},
+		{
+			name: "bleed",
+			type: "boolean",
+			default: "false",
+			description:
+				"For a table on the page, not in a card: the outer columns' text and the row rules sit on the container's edge, and only the hover and selected fills (and a group's band) run past it, by --table-edge-px (12px).",
 		},
 		{
 			name: "ref / ...props",
@@ -341,7 +374,7 @@ export const dataTableMeta: ComponentMeta = {
 			slot: "transition",
 			recipe: "motion-interactive",
 			part: "Sort direction",
-			why: "In the stacked layout one arrow turns between ascending and descending, as the header's arrow does.",
+			why: "In the stacked layout the Sort control's one arrow turns between ascending and descending, as the header's arrow does.",
 		},
 		{
 			slot: "arrival",
@@ -391,6 +424,14 @@ export const dataTableMeta: ComponentMeta = {
 		{
 			label: "In a card, edge to edge",
 			code: '<Card><CardHeader><CardTitle>Deployments</CardTitle></CardHeader><CardContent flush><DataTable data={deployments} rowKey={(row) => row.id} columns={[{ key: "project", header: "Project", sortable: true }, { key: "duration", header: "Duration", align: "end" }]} /></CardContent></Card>',
+		},
+		{
+			label: "On the page, under a heading",
+			code: '<Stack gap={3}>\n\t<SectionHeader title="Deployments" />\n\t<DataTable bleed stack data={deployments} rowKey={(d) => d.id} onRowClick={open} columns={[{ key: "project", header: "Project", sortable: true }, { key: "branch", header: "Branch", empty: "–", cell: (d) => d.branch ?? null }, { key: "duration", header: "Duration", align: "end" }]} />\n</Stack>',
+		},
+		{
+			label: "Group totals in their column, before a row menu",
+			code: '<DataTable bleed data={deals} rowKey={(d) => d.id} groupBy={(d) => d.stage} groupSummary={(_, rows) => formatMoney(rows.reduce((sum, d) => sum + d.value, 0))} groupSummaryColumn="value" columns={[{ key: "name", header: "Deal" }, { key: "value", header: "Value", align: "end", cell: (d) => formatMoney(d.value) }, { key: "menu", header: <span className="sr-only">Actions</span>, align: "end", cell: (d) => <OverflowMenu label={`Actions for ${d.name}`}><MenuItem onClick={() => move(d.id)}>Move</MenuItem></OverflowMenu> }]} />',
 		},
 		{
 			label: "Issues grouped by status",

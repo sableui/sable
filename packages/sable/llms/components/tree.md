@@ -70,7 +70,7 @@ Use Tree for the hierarchy panel in a workspace: layers, objects, an inspector o
 
 ## Tokens used
 
-`panel-raised`, `hairline`, `foreground`, `muted-foreground`, `primary`, `ring`
+`panel-raised`, `hairline`, `foreground`, `muted-foreground`, `primary-mark`, `ring`
 
 ## Motion
 

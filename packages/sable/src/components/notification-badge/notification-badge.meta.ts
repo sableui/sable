@@ -69,7 +69,7 @@ export const notificationBadgeMeta: ComponentMeta = {
 			name: "size",
 			type: '"sm" | "md" | "lg"',
 			default: '"md"',
-			description: "Scales the dot/pill on the spacing scale (count pill: sm 16px, md 18px, lg 20px at the default density).",
+			description: "Scales the dot/pill on the spacing scale (count pill: sm 16px, md 18px, lg 20px at the default density). In a BottomNavItem badge a count defaults to sm.",
 		},
 		{
 			name: "overlay",
@@ -95,6 +95,7 @@ export const notificationBadgeMeta: ComponentMeta = {
 		"destructive",
 		"destructive-foreground",
 		"primary",
+		"primary-mark",
 		"primary-foreground",
 		"secondary",
 		"secondary-foreground",

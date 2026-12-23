@@ -96,6 +96,27 @@ describe("preset CLI", () => {
 			expect(tokens[mode]).not.toHaveProperty("theme-tone-2-mark")
 		}
 	})
+	it("stops on a brand mark too faint to draw a control with, naming the token and value that fix it", () => {
+		const root = mkdtempSync(join(tmpdir(), "sable-preset-cli-"))
+		try {
+			const preset = template()
+			Object.assign(preset.tokens.dark, { primary: "oklch(46% 0.077 208)", "primary-foreground": "oklch(98% 0.008 208)" })
+			const file = join(root, "keel.json")
+			const check = () => {
+				writeFileSync(file, JSON.stringify(preset))
+				return spawnSync(process.execPath, [cli, "preset", "--check", file, "--json"], { cwd: root, encoding: "utf8" })
+			}
+			expect(check().status).toBe(0)
+			preset.tokens.dark["theme-primary-mark"] = "var(--primary)"
+			const failed = check()
+			expect(failed.status).toBe(1)
+			const error = JSON.parse(failed.stderr)
+			expect(error.code).toBe("ERR_PRESET_PRIMARY_MARK")
+			expect(error.message).toContain('set tokens.dark["theme-primary-mark"]')
+			preset.tokens.dark["theme-primary-mark"] = error.data.findings[0].suggestion
+			expect(check().status).toBe(0)
+		} finally { rmSync(root, { recursive: true, force: true }) }
+	})
 	it.each([["--template", "--unknown"], ["--check"], ["--template", "--css", "x.json"]])("reports invalid flags and missing input: %j", (...args) => {
 		const result = spawnSync(process.execPath, [cli, "preset", ...args, "--json"], { encoding: "utf8" })
 		expect(result.status).toBe(1)

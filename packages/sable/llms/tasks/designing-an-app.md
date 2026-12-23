@@ -75,17 +75,13 @@ as a pitch ([scoping-a-product.md](./scoping-a-product.md) is how to find
 what is missing). Used software has breadth around the idea: search, filters that
 match the data, the secondary destinations a real team would need (a bank
 has bill pay, statements and team access; a host has domains, logs and
-usage), settings, and the dull states. You need not build them all; the frame
-should show they exist, and the screens you do build should carry the
-ordinary tools as well as the signature. Give the ordinary parts the same
-care: a table, a control row and a phone tab bar left at their defaults are
-where four different products end up looking alike.
+usage), settings, and the dull states. Give the ordinary parts the same care:
+a table, a control row and a phone tab bar left at their defaults are where
+four different products end up looking alike.
 
-Depth should not cost the calm. Two builds of one deploy dashboard showed
-the trade: the first opened on a sentence and one action and had three
-screens; the second had fourteen real screens and an overview where eight
-vivid site previews and an activity rail outshouted the one failed build.
-Three checks keep both:
+Depth should not cost the calm. One deploy dashboard had fourteen real screens
+and an overview where eight vivid site previews and an activity rail outshouted
+the one failed build. Four checks keep both:
 
 - **Weight goes to what needs a decision.** Healthy is the usual state, so a
   large or saturated mark for "live" drowns the exception. Squint at the
@@ -94,11 +90,21 @@ Three checks keep both:
   Logs, domains and settings pages add product without adding noise. For
   each region of an overview, ask what decision it adds that its neighbour
   does not.
-- **A signature earns its size by the question it answers.** A small bar
-  that compresses stage, duration and outcome works at row scale; the same
-  idea drawn large to say "nothing is wrong" is decoration. When the content
-  is already colourful (customers' images, covers, avatars), the interface
-  around it gets quieter, not louder.
+- **Each fact is said once.** The same number in a chart, a sentence and a label
+  makes the person check whether they agree. Pick the form that answers fastest
+  and let the others go, or have them add something. On an overview, count the
+  facts on one card and the rows of controls above the content; start from two
+  to four facts and one row. A CRM pipeline with seven facts on every card under
+  two rows of controls was judged too far. The rest belongs on the record.
+- **A signature earns its size by the question it answers.** A bar that
+  compresses stage, duration and outcome works at row scale; drawn large to say
+  "nothing is wrong" it is decoration. Around content that is already colourful
+  (customers' images, covers), the interface gets quieter.
+
+The idea has to reach the ordinary screens too. The brief's "Screens" table says
+what it does on each one and on a phone
+([setting-a-direction.md](./setting-a-direction.md), "Carry the idea to every
+screen"); build from that table, not from memory of the home screen.
 
 ## Home and overview
 
@@ -115,14 +121,12 @@ What they do instead:
   change beside it on the same baseline. The page title shrinks or moves into
   the bar. A sentence ("3 deployments need attention") is the right lead on a
   screen that exists to explain a problem; as the opening of every screen it
-  turns a product into a report, and it designs the product around its failure
-  when most days nothing has failed. Design the healthy state first: what is
-  here, what it is doing, what it produced.
-- **Put the frequent verbs beside the thing they change.** People open a bank
-  to check or to move money: Mercury puts five move-money actions beside the
-  balance, Revolut four. Visit, Redeploy and Rollback sit on the deployment.
-  One quiet button in the page corner under-serves the reason the person came.
-  Fewer is right for a view-only role, or when one action dominates.
+  turns a product into a report about failure, when most days nothing has
+  failed. Design the healthy state first.
+- **Put the frequent verbs beside the thing they change.** Mercury puts five
+  move-money actions beside the balance, Revolut four. Visit, Redeploy and
+  Rollback sit on the deployment. Fewer is right for a view-only role, or when
+  one action dominates.
 - **Fuse supporting metrics to what they describe.** If several numbers
   matter, put them in one strip with dividers, attached to the chart they
   summarise (each can select a series), not in separate boxes. No icon per
@@ -157,6 +161,11 @@ What they do instead:
 
 ## Lists and tables
 
+- **An object gets its large form once:** on its own page, or in a list of one
+  or two. In a collection it is a thumbnail in a row with its figures beside it,
+  so the objects can be compared. A bank's cards page showed six near-identical
+  cards at full size and ran seven phone screens tall. A gallery is the exception,
+  when the pictures themselves are what people choose between.
 - **The page name can be small.** On a list the name of the page sits in the
   bar or breadcrumb at UI size; the list is the content. `PageHeader`'s title
   is for pages that are documents: settings, reports, a record.
@@ -176,7 +185,14 @@ What they do instead:
 - **A table has a phone layout.** Set `stack` on `DataTable`: below 28rem of its
   own width each row becomes a list item, and a Sort control replaces the
   header. Place the columns with `stackAs` (`primary`, `secondary`, `trailing`,
-  `meta`, `action`, `hidden`) instead of building a second list.
+  `meta`, `action`, `hidden`) instead of building a second list. A stacked row
+  holds one identifying mark, at most two lines of text and one trailing value:
+  a face, a name over a company, when they last spoke. A second logo or a third
+  line takes the row from about 65px to over 100, and a phone then shows half as
+  many. Hide the rest; the detail page has it.
+- **A stream of requests** read in order is a `LogViewer`, with the status code
+  as each line's `tag`, under a `FilterBar` when it has more than a search. When
+  people open, sort or compare single requests, it is a `DataTable`.
 - **Dividers are optional.** At 44px and above, row height separates rows on
   its own. Use hairlines at full token strength where the data is dense, and
   nothing where it is not.
@@ -200,11 +216,58 @@ Identity, then story, then facts.
   related records, the content itself), newest first, flat on the page.
   `Timeline` for activity.
 - **Facts in a rail** of about 280 to 400px: label in muted ink, value in
-  primary ink, no boxes (`PropertyRow`, or a definition list). Unset values
-  read as actions: "Set owner", "Add label".
+  primary ink, no boxes. This is `FactList`: `mono` for identifiers, and
+  `copyable` on the few that people paste elsewhere (a commit, an address, a
+  DNS value), which puts the copy button right after the value. `PropertyRow`
+  is for controls in an inspector, not for reading. A value the reader can set
+  shows the action instead ("Set owner", "Add label"); one they cannot reads
+  "Not set".
+- **A machine's record has a log:** a build, a deploy, a job. Use `LogViewer`,
+  and give each line its `level` so a failed one opens at the error instead of
+  at line 1. Pass `follow` only while the work is running. The page still says
+  what went wrong, and the fix, in a sentence above it: the log is the
+  evidence.
 - A record reached from a dense tool is a reading view: wrap it in
   `<Density value="comfortable">`, and keep its controls at the size the rest
   of the tool uses so it does not look like another product.
+
+### Where a decision goes
+
+When a record asks for a yes or a no (approve a payment, accept a quote, merge
+a change), its buttons must never cover what the answer is based on. A test
+bank pinned Approve over the chart of what the payment would do to the balance,
+so the one thing worth checking was the thing it hid.
+
+- **On a desktop, beside the evidence:** in the record's header when the facts
+  fit on one screen, or at the top of the side column when they do not, with
+  the warning that bears on it just above. There is room, so nothing needs pinning.
+- **On a phone, in a pinned `ActionBar`** above the tab bar. There the evidence
+  is taller than the screen and the person has to read it first, so the bar
+  holds only the buttons and at most one line.
+- `ActionBar` does both: `staticFrom="lg"` pins it below that width and leaves
+  it where you placed it above. Put it in the column that holds the evidence
+  (`flex flex-col lg:grid`), or it has nothing to travel along.
+
+## A work queue
+
+The screen someone opens to see what they owe: follow-ups, reviews, chores. A
+column of checkboxes and titles is a note to self. `TaskList` has the parts;
+these decide whether it is useful:
+
+- **Each item carries its context.** "Try again after three" is only a task once
+  it says who. Show the record it belongs to, linked, with its small mark, and
+  the time if it has one.
+- **Overdue comes first and says how late:** "5 days late", in words as well as
+  ink. Then Today, This week, Later. Those headings are signposts, so keep them
+  small and muted; the tasks are what is read.
+- **Everything ordinary happens in the row.** Tick it, move it to tomorrow, open
+  the record. A task that has to be opened to be rescheduled gets left to go
+  stale. Finishing one offers an undo.
+- **Adding is one field, in place,** and it stays ready for the next one.
+- **Use the room on a quiet day.** With four tasks on a wide screen, put beside
+  the list what helps the person do them: the selected task's record with its last
+  conversation, or what is coming up on the calendar. When nothing is due, say so
+  and show the next date something is.
 
 ## A focused flow
 
@@ -225,7 +288,7 @@ assemble the frame by hand.
   what it will cause: the file and its rows, the recipient and the arrival
   date, the repository and the address it will get. Values, not instructions.
   It stacks under the step on a phone.
-- **Back and the way forward sit in a pinned foot,** Back quiet at the start
+- **Back and the way forward sit in a pinned foot** (`ActionBar`), Back quiet at the start
   edge, one filled button at the end. The way forward is never below the
   fold. The last step's button says what it does, with the number: "Import
   48 companies", "Send $6,200.00".
@@ -244,13 +307,12 @@ assemble the frame by hand.
 ## Chrome and the small things
 
 - **A product with many areas has a frame, and the frame is part of its
-  identity.** Vercel's wide labelled sidebar with a team and project switcher,
-  Supabase's icon rail with a panel per tool, a bank's short list of accounts
-  with their balances: the navigation says what the product is and how big it
-  is before any content loads. A breadcrumb and a search box are enough for
-  two or three areas or a focused flow; on a platform they make every screen
-  read as a standalone report. Choose the frame's form for this product (rail,
-  labelled sidebar, top tabs, switchers) and do not reuse the last build's.
+  identity.** Vercel's wide labelled sidebar with switchers, Supabase's icon
+  rail with a panel per tool, a bank's short list of accounts with their
+  balances: it says what the product is before any content loads. A breadcrumb
+  and a search box are enough only for two or three areas. Choose the frame's
+  form for this product (rail, labelled sidebar, top tabs, switchers) and do not
+  reuse the last build's.
   For navigation across the top on desktop (a bank, a payments tool), pass
   `TopBar` to AppShell's `header` slot and pair it with `BottomNav` on a phone.
   `AppHeader` is the mobile bar and disappears at `lg`.

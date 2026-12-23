@@ -170,7 +170,7 @@ export const otpFieldMeta: ComponentMeta = {
 		"foreground",
 		"muted-foreground",
 		"border-strong",
-		"primary",
+		"primary-mark",
 		"ring",
 		"destructive",
 	],

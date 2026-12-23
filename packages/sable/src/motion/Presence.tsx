@@ -19,7 +19,7 @@ function motionScale(node: HTMLElement): number {
  * plain time and a product of times and numbers; anything else is null and the
  * caller falls back.
  */
-function durationToken(node: HTMLElement, name: string): number | null {
+export function durationToken(node: HTMLElement, name: string): number | null {
 	const raw = getComputedStyle(node).getPropertyValue(name).trim()
 	if (!raw) return null
 	// Only products are understood, so grouping does not matter: drop it.
@@ -47,7 +47,7 @@ function easingToken(node: HTMLElement, name: string): string | null {
 }
 
 /** The curve an exit leaves on: accelerate. The contract has no token for it. */
-const EXIT_EASING = "cubic-bezier(0.4, 0, 1, 1)"
+export const EXIT_EASING = "cubic-bezier(0.4, 0, 1, 1)"
 
 export interface PresenceProps {
 	/** When false, the child animates out, then unmounts. */

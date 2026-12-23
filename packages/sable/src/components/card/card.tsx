@@ -120,7 +120,7 @@ export function Card({
 				// Featured: the same surface, its edge drawn in primary and doubled
 				// outward by a ring (2px in all), so it reads at a glance in a row of
 				// default cards without a heavier shadow.
-				variant === "featured" && "outline-1 -outline-offset-1 outline-primary ring-1 ring-primary bg-card shadow-sm [--sable-surface-bg:var(--card)]",
+				variant === "featured" && "outline-1 -outline-offset-1 outline-primary-mark ring-1 ring-primary-mark bg-card shadow-sm [--sable-surface-bg:var(--card)]",
 				// A CardList or a flush CardContent (an edge-to-edge Table) runs its
 				// rows to the card's edges, and a row's hover fill or a TableFooter's
 				// tint would otherwise poke square corners out past the card's

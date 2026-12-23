@@ -145,7 +145,7 @@ export const panelGroupMeta: ComponentMeta = {
 		"Arrow keys resize by `step`; Home and End jump to the minimum and maximum.",
 		"Each Panel renders an <aside> with an accessible name from `label`, so panels are navigable landmarks.",
 	],
-	tokensUsed: ["primary", "panel", "hairline", "hairline-strong"],
+	tokensUsed: ["primary-mark", "panel", "hairline", "hairline-strong"],
 	examples: [
 		{
 			label: "Tool body with a resizable left panel",

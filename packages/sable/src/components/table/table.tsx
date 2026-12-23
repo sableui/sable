@@ -1,10 +1,42 @@
 "use client"
 
-import type { ComponentPropsWithRef, ReactNode } from "react"
+import { type ComponentPropsWithRef, createContext, type ReactNode, useContext } from "react"
 import { Icon } from "../../icon"
 import { cn } from "../../lib/cn"
 import { useDensity } from "../../lib/density"
 import { Button } from "../button/button"
+
+/** Whether the enclosing Table bleeds; its rows and cells then draw their rules themselves. */
+const TableBleedContext = createContext(false)
+
+/**
+ * A bleeding table's row runs past the container so its fill can, while the
+ * rule under it stops at the container's edge. A tr's border cannot be inset,
+ * so each cell draws its stretch of the rule and the outer two start and end at
+ * the text. Each group's last row has none, as its border has none.
+ */
+const BLEED_CELL = [
+	"relative after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border after:content-['']",
+	"first:after:start-[var(--table-edge-px,--spacing(3))] last:after:end-[var(--table-edge-px,--spacing(3))]",
+	"[tbody>tr:last-child>&]:after:hidden [tfoot>tr:last-child>&]:after:hidden",
+].join(" ")
+
+/** The rule above a group heading or a footer. It lies on the rule of the row above, so two never show. */
+const BLEED_CELL_TOP = [
+	"before:pointer-events-none before:absolute before:inset-x-0 before:-top-px before:h-px before:bg-border before:content-['']",
+	"first:before:start-[var(--table-edge-px,--spacing(3))] last:before:end-[var(--table-edge-px,--spacing(3))]",
+].join(" ")
+
+export interface TableProps extends ComponentPropsWithRef<"table"> {
+	/**
+	 * For a table that stands on the page, not in a card: the outer columns' text
+	 * and the row rules sit on the container's edge, in line with the heading
+	 * above, and only the hover and selected fills (and a group's band) run past
+	 * it, by `--table-edge-px`. In a card, use `<CardContent flush>` instead.
+	 * @default false
+	 */
+	bleed?: boolean
+}
 
 /**
  * Styled native table. Wraps the <table> in a horizontally scrollable frame so
@@ -18,7 +50,7 @@ import { Button } from "../button/button"
  * tracker is read for, so it takes prose weight, not the 11px supporting tier
  * the compact remap would otherwise give body-sm.
  */
-export function Table({ className, ...props }: ComponentPropsWithRef<"table">) {
+export function Table({ className, bleed = false, ...props }: TableProps) {
 	const tier = useDensity() === "compact" ? "text-ui-body" : "text-body-sm"
 	return (
 		// Thin scrollbar so a wide table's horizontal bar reads as part of the
@@ -27,11 +59,21 @@ export function Table({ className, ...props }: ComponentPropsWithRef<"table">) {
 		// so it contains what is positioned inside it: a cell's sr-only text is
 		// absolute, and without this it escaped the frame's clipping and widened
 		// the page itself (642px at 390).
-		<div data-slot="table-frame" className="relative w-full overflow-x-auto overscroll-x-contain scrollbar-quiet">
-			<table
-				className={cn("w-full caption-bottom", tier, className)}
-				{...props}
-			/>
+		<div
+			data-slot="table-frame"
+			data-bleed={bleed ? "" : undefined}
+			className={cn(
+				"relative w-full overflow-x-auto overscroll-x-contain scrollbar-quiet",
+				bleed &&
+					"mx-[calc(-1*var(--table-edge-px,--spacing(3)))] w-[calc(100%+2*var(--table-edge-px,--spacing(3)))]",
+			)}
+		>
+			<TableBleedContext.Provider value={bleed}>
+				<table
+					className={cn("w-full caption-bottom", tier, className)}
+					{...props}
+				/>
+			</TableBleedContext.Provider>
 		</div>
 	)
 }
@@ -41,7 +83,8 @@ export function TableHeader({
 	className,
 	...props
 }: ComponentPropsWithRef<"thead">) {
-	return <thead className={cn("[&_tr]:border-b", className)} {...props} />
+	const bleed = useContext(TableBleedContext)
+	return <thead className={cn(!bleed && "[&_tr]:border-b", className)} {...props} />
 }
 TableHeader.displayName = "TableHeader"
 
@@ -55,14 +98,22 @@ export function TableBody({
 }
 TableBody.displayName = "TableBody"
 
+/** The footer's rule, drawn by its first row's cells as BLEED_CELL_TOP draws a group heading's. */
+const BLEED_FOOTER = [
+	"[&>tr:first-child>*]:before:pointer-events-none [&>tr:first-child>*]:before:absolute [&>tr:first-child>*]:before:inset-x-0 [&>tr:first-child>*]:before:-top-px [&>tr:first-child>*]:before:h-px [&>tr:first-child>*]:before:bg-border [&>tr:first-child>*]:before:content-['']",
+	"[&>tr:first-child>*:first-child]:before:start-[var(--table-edge-px,--spacing(3))] [&>tr:first-child>*:last-child]:before:end-[var(--table-edge-px,--spacing(3))]",
+].join(" ")
+
 export function TableFooter({
 	className,
 	...props
 }: ComponentPropsWithRef<"tfoot">) {
+	const bleed = useContext(TableBleedContext)
 	return (
 		<tfoot
 			className={cn(
-				"border-t border-border bg-muted/50 text-label-md [&>tr]:last:border-b-0",
+				"border-border bg-muted/50 text-label-md [&>tr]:last:border-b-0",
+				bleed ? BLEED_FOOTER : "border-t",
 				className,
 			)}
 			{...props}
@@ -84,10 +135,12 @@ TableFooter.displayName = "TableFooter"
  * not show. Hover stays on the row: it is translucent, where an overlap would.
  */
 export function TableRow({ className, ...props }: ComponentPropsWithRef<"tr">) {
+	const bleed = useContext(TableBleedContext)
 	return (
 		<tr
 			className={cn(
-				"border-b border-border motion-interactive [tbody>&:hover]:bg-muted/50",
+				"border-border motion-interactive [tbody>&:hover]:bg-muted/50",
+				!bleed && "border-b",
 				"*:motion-interactive data-[selected]:*:bg-muted data-[selected]:*:shadow-[1px_0_0_var(--muted)]",
 				className,
 			)}
@@ -137,6 +190,7 @@ export function TableHead({
 	children,
 	...props
 }: TableHeadProps) {
+	const bleed = useContext(TableBleedContext)
 	return (
 		<th
 			aria-sort={
@@ -144,6 +198,7 @@ export function TableHead({
 			}
 			className={cn(
 				"h-[var(--table-head-h,--spacing(10))] px-3 text-start align-middle text-label-md text-muted-foreground first:ps-[var(--table-edge-px,--spacing(3))] last:pe-[var(--table-edge-px,--spacing(3))]",
+				bleed && BLEED_CELL,
 				numeric && NUMERIC,
 				className,
 			)}
@@ -199,10 +254,12 @@ export interface TableCellProps extends ComponentPropsWithRef<"td"> {
 
 /** A body cell. */
 export function TableCell({ className, numeric = false, ...props }: TableCellProps) {
+	const bleed = useContext(TableBleedContext)
 	return (
 		<td
 			className={cn(
 				"px-3 py-[var(--table-cell-py,--spacing(2.5))] align-middle first:ps-[var(--table-edge-px,--spacing(3))] last:pe-[var(--table-edge-px,--spacing(3))]",
+				bleed && BLEED_CELL,
 				numeric && NUMERIC,
 				className,
 			)}
@@ -219,9 +276,18 @@ export interface TableGroupHeaderProps extends Omit<ComponentPropsWithRef<"tr">,
 	children: ReactNode
 	/** A figure for the group on the end edge, over the numbers it sums (a day's total). */
 	summary?: ReactNode
+	/**
+	 * Which column the summary sits under, counting every column from 0 (a
+	 * checkbox column too). Without it, or at 0, the summary ends at the row's edge.
+	 */
+	summaryColumn?: number
+	/** How that column's values line up. @default "end" */
+	summaryAlign?: "start" | "center" | "end"
 	/** Trailing controls, after the summary. */
 	action?: ReactNode
 }
+
+const SUMMARY_ALIGN = { start: "text-start", center: "text-center", end: "text-end" } as const
 
 /**
  * The heading of a group of rows: a quiet band across every column, holding the
@@ -235,40 +301,69 @@ export function TableGroupHeader({
 	colSpan,
 	children,
 	summary,
+	summaryColumn = 0,
+	summaryAlign = "end",
 	action,
 	className,
 	...props
 }: TableGroupHeaderProps) {
-	const trailing = summary != null || Boolean(action)
+	const bleed = useContext(TableBleedContext)
+	const inColumn = summary != null && summaryColumn > 0 && summaryColumn < colSpan
+	// What is left of the row after the summary's column holds the controls; with
+	// nothing left they stay beside the name.
+	const rest = inColumn ? colSpan - summaryColumn - 1 : 0
+	const ownSummary = summary != null && !inColumn
+	const ownAction = action && rest === 0 ? action : null
+	const band = cn(
+		"h-auto bg-muted/50 py-1 text-label-md text-foreground table-stacked:bg-muted",
+		bleed && BLEED_CELL_TOP,
+	)
 	return (
 		// The band is painted by the cell and the row's hover is cancelled: the
 		// header row answers through what is in it, not as a row.
 		<TableRow
 			data-group-header=""
 			className={cn(
-				"border-t [tbody>&:hover]:bg-transparent",
+				"[tbody>&:hover]:bg-transparent",
+				!bleed && "border-t",
 				"table-stacked:sticky table-stacked:top-(--table-sticky-top,0px) table-stacked:z-10 table-stacked:flex",
 				className,
 			)}
 			{...props}
 		>
-			{/* Stacked, the band is opaque: rows scroll under it. */}
+			{/* Stacked, the band is opaque: rows scroll under it. Beside a summary
+			    cell it spills 1px, as TableRow's selected fill does, so no seam shows. */}
 			<TableHead
 				role="rowheader"
 				scope="rowgroup"
-				colSpan={colSpan}
-				className="h-auto bg-muted/50 py-1 text-foreground table-stacked:w-full table-stacked:bg-muted"
+				colSpan={inColumn ? summaryColumn : colSpan}
+				className={cn(band, inColumn ? "table-stacked:min-w-0 table-stacked:flex-1 table-stacked:shadow-[1px_0_0_var(--muted)]" : "table-stacked:w-full")}
 			>
 				<div className="flex min-w-0 items-center justify-between gap-2 table-stacked:min-h-(--control-xs)">
 					{children}
-					{trailing ? (
+					{ownSummary || ownAction ? (
 						<div className="flex shrink-0 items-center gap-1">
-							{summary != null ? <span className="tabular-nums">{summary}</span> : null}
-							{action}
+							{ownSummary ? <span className="tabular-nums">{summary}</span> : null}
+							{ownAction}
 						</div>
 					) : null}
 				</div>
 			</TableHead>
+			{inColumn ? (
+				<TableCell
+					role="cell"
+					data-slot="group-summary"
+					className={cn(band, "tabular-nums table-stacked:content-center", SUMMARY_ALIGN[summaryAlign])}
+				>
+					{summary}
+				</TableCell>
+			) : null}
+			{rest > 0 ? (
+				// Stacked, there are no columns left to stand for.
+				<TableCell role="cell" colSpan={rest} className={cn(band, !action && "table-stacked:hidden")}>
+					{action ? <div className="flex items-center justify-end gap-1">{action}</div> : null}
+				</TableCell>
+			) : null}
 		</TableRow>
 	)
 }
@@ -286,10 +381,15 @@ export function TableCaption({
 	className,
 	...props
 }: ComponentPropsWithRef<"caption">) {
+	const bleed = useContext(TableBleedContext)
 	return (
 		<caption
 			className={cn(
-				"border-t border-border py-3 ps-[var(--table-edge-px,--spacing(3))] pe-[var(--table-edge-px,--spacing(3))] text-start text-caption text-muted-foreground",
+				"border-t border-border py-3 text-start text-caption text-muted-foreground",
+				// Bleeding, its rule stops at the text like every other.
+				bleed
+					? "mx-[var(--table-edge-px,--spacing(3))]"
+					: "ps-[var(--table-edge-px,--spacing(3))] pe-[var(--table-edge-px,--spacing(3))]",
 				className,
 			)}
 			{...props}

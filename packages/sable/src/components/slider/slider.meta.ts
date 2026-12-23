@@ -30,7 +30,7 @@ export const sliderMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description:
-					"Recolour the rail and the fill with `--slider-track` and `--slider-fill`, on the theme or on one slider (`[--slider-fill:var(--foreground)]`). They default to `--secondary` and `--primary`. Use them when the rail is too faint on a surface, or when a bright brand primary cannot mark a thin fill. Rebinding `--primary` or `--secondary` on the slider instead also repaints its focus ring.",
+					"Recolour the rail and the fill with `--slider-track` and `--slider-fill`, on the theme or on one slider (`[--slider-fill:var(--foreground)]`). They default to `--secondary` and `--primary-mark`. Use them when the rail is too faint on a surface, or when a bright brand primary cannot mark a thin fill. Rebinding `--primary` or `--secondary` on the slider instead also repaints its focus ring.",
 			},
 			{
 				guidance: "do",
@@ -203,7 +203,7 @@ export const sliderMeta: ComponentMeta = {
 				"Formatted value readout for custom compositions (e.g. a live number beside the control).",
 		},
 	],
-	tokensUsed: ["secondary", "primary", "background", "ring"],
+	tokensUsed: ["secondary", "primary-mark", "background", "ring"],
 	motion: [
 		{
 			slot: "arrival",

@@ -153,7 +153,7 @@ function CustomFilterTrigger({ filter, chosen, onChosenChange }: CustomFilterPro
 				data-set={set ? "" : undefined}
 				className={cn(
 					"flex h-(--control-sm) min-w-0 items-center justify-between gap-1.5 px-2.5",
-					tier.body,
+					tier.control,
 					FIELD_SHELL,
 					"data-[popup-open]:ring-2 data-[popup-open]:ring-ring",
 					filterBarTriggerVariants({ set }),
@@ -205,13 +205,14 @@ function FilterSelect({ id, filter, chosen, onChosenChange, layout }: FilterSele
 	const { label, options, multiple = false, anyLabel = "Any" } = filter
 	const labels = chosenLabels(filter, chosen)
 	const inBar = layout === "bar"
+	const tier = useTypeTier()
 	const content = (
 		<>
 			<SelectTrigger
 				size={inBar ? "sm" : "md"}
 				aria-label={inBar ? label : undefined}
 				data-set={labels.length > 0 ? "" : undefined}
-				className={inBar ? filterBarTriggerVariants({ set: labels.length > 0 }) : undefined}
+				className={inBar ? cn(tier.control, filterBarTriggerVariants({ set: labels.length > 0 })) : undefined}
 			>
 				{() =>
 					inBar ? (
@@ -411,6 +412,9 @@ export function FilterBar<View extends string = string>({
 									placeholder={searchPlaceholder}
 									aria-label={searchPlaceholder}
 									className="min-w-0 flex-1 @xl/filter-bar:w-56 @xl/filter-bar:flex-none"
+									// The views' tier. SearchInput's touch tier (16px and up, so iOS
+									// does not zoom) is a separate class and still applies on a phone.
+									inputClassName={tier.control}
 								/>
 							) : null}
 							{hasFilters ? (
@@ -508,7 +512,7 @@ export function FilterBar<View extends string = string>({
 							<Button
 								variant="ghost"
 								size="sm"
-								className="text-muted-foreground"
+								className={cn(tier.control, "text-muted-foreground")}
 								onClick={() => {
 									clearFilters()
 									focusFilters()

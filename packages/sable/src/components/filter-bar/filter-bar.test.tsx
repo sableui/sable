@@ -175,6 +175,19 @@ describe("FilterBar clear", () => {
 	})
 })
 
+describe("FilterBar type", () => {
+	it("sets triggers and search in the views' tier, and keeps the touch size for typing", () => {
+		renderWithProviders(<Stays />)
+		const search = screen.getByRole("searchbox")
+		for (const el of [screen.getByRole("button", { name: /^All/ }), screen.getByRole("combobox", { name: "Type" }), search]) {
+			expect(el).toHaveClass("text-label-md")
+			expect(el).not.toHaveClass("text-body-md")
+		}
+		// 16px and up on a phone, or iOS zooms the page on focus.
+		expect(search).toHaveClass("max-sm:pointer-coarse:text-body-lg")
+	})
+})
+
 describe("FilterBar when narrow", () => {
 	it("swaps the triggers for one button at the container's width, and keeps search", () => {
 		renderWithProviders(<Stays initial={{ type: ["hotel"] }} />)

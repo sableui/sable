@@ -201,7 +201,7 @@ With no one to answer (an unattended run): build the floor as sorted, take
 the parity items marked Expected, take at most one exploration, and label it
 as an exploration in the brief and the delivery so the user can remove it.
 
-Record the three lists in the brief. They are what `explore` reads the next
+Record the three lists under "Scope" in `design/brief.md`. They are what `explore` reads the next
 time, and what stops the same ideas being proposed twice.
 
 ## 5. `explore`: the same, for a product that exists
@@ -238,9 +238,9 @@ time, and what stops the same ideas being proposed twice.
    A. On a preview, list variables Preview has and Production lacks.
       Not working if people ignore it.   I'd try this first
    ```
-5. Write the lists and the user's picks into the project's brief (or a new
-   `design/<name>/scope.md` when there is none). That is the only file
-   `explore` writes; it is what stops the same proposal being made twice.
+5. Write the lists and the user's picks under "Scope" in `design/brief.md`,
+   creating it when there is none. That is the only file `explore` writes; it
+   stops the same proposal being made twice.
 6. Stop. What the user picks becomes a `build` of that feature inside the
    existing direction, or a `polish` when it reworks a screen. An idea that
    would change what the product is for goes back to the user as a question,

@@ -2,6 +2,8 @@ import {
 	Avatar,
 	Code,
 	Density,
+	MenuItem,
+	OverflowMenu,
 	PanelSection,
 	RelativeTime,
 	Timeline,
@@ -116,6 +118,53 @@ export function TimelinePage() {
 							event="opened fix/rounding"
 							time={<RelativeTime format="short" date={ago(5)} />}
 						/>
+					</Timeline>
+				</Example>
+			</Section>
+
+			<Section
+				title="Actions on an event"
+				description="What can be done to an event sits at the end of its line, in one column. It shows on hover or focus, and always on touch."
+			>
+				<Example
+					code={`<TimelineItem
+	leading={<Avatar size="xs" fallback="MK" alt="" />}
+	author="Mara Kim"
+	event="logged a call"
+	time={…}
+	actions={
+		<OverflowMenu size="icon-xs" label="Actions for Mara's call">
+			<MenuItem>Edit note</MenuItem>
+			<MenuItem variant="destructive">Delete</MenuItem>
+		</OverflowMenu>
+	}
+>
+	Finance wants the annual price before Friday.
+</TimelineItem>`}
+				>
+					<Timeline aria-label="Activity" className="max-w-md">
+						{(
+							[
+								["Mara Kim", "MK", "logged a call", 20, "Finance wants the annual price before Friday."],
+								["Jonas Reyes", "JR", "sent the quote", 75, null],
+							] as const
+						).map(([author, initials, event, hours, note]) => (
+							<TimelineItem
+								key={event}
+								leading={<Avatar size="xs" fallback={initials} alt="" />}
+								author={author}
+								event={event}
+								time={<RelativeTime format="short" date={ago(hours)} />}
+								actions={
+									<OverflowMenu size="icon-xs" label={`Actions: ${author} ${event}`}>
+										<MenuItem>Edit</MenuItem>
+										<MenuItem variant="destructive">Delete</MenuItem>
+									</OverflowMenu>
+								}
+							>
+								{note}
+							</TimelineItem>
+						))}
 					</Timeline>
 				</Example>
 			</Section>

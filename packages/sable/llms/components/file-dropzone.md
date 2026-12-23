@@ -52,7 +52,7 @@ Use FileDropzone where adding files is the main job of a section — an upload s
 
 ## Tokens used
 
-`card`, `foreground`, `muted`, `muted-foreground`, `border-strong`, `primary`, `primary-foreground`, `accent`, `accent-foreground`, `ring`, `destructive`
+`card`, `foreground`, `muted`, `muted-foreground`, `border-strong`, `primary`, `primary-mark`, `primary-foreground`, `accent`, `accent-foreground`, `ring`, `destructive`
 
 ## Motion
 

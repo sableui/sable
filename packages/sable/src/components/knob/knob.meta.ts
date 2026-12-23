@@ -96,7 +96,7 @@ export const knobMeta: ComponentMeta = {
 		{ name: "...div props", type: 'ComponentPropsWithRef<"div">', description: "Remaining <div> attributes pass to the root." },
 	],
 	variants: { size: ["sm", "md", "lg"] },
-	tokensUsed: ["primary", "secondary", "background", "input", "foreground", "muted-foreground", "ring"],
+	tokensUsed: ["primary-mark", "secondary", "background", "input", "foreground", "muted-foreground", "ring"],
 	motion: [
 		{ slot: "arrival", recipe: "none", part: "Root", why: "It arrives with the panel it sits in." },
 		{

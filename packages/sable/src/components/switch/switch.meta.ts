@@ -87,7 +87,7 @@ export const switchMeta: ComponentMeta = {
 			description: "Identifies the field when the enclosing form is submitted.",
 		},
 	],
-	tokensUsed: ["input", "primary", "ring"],
+	tokensUsed: ["input", "primary-mark", "ring"],
 	motion: [
 		{
 			slot: "arrival",

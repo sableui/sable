@@ -58,7 +58,7 @@ Use Board when records move through stages and moving them is the work: deals, i
 
 ## Tokens used
 
-`card`, `card-foreground`, `foreground`, `muted`, `muted-foreground`, `border`, `border-strong`, `popover`, `popover-foreground`, `primary`, `ring`
+`card`, `card-foreground`, `foreground`, `muted`, `muted-foreground`, `border`, `border-strong`, `popover`, `popover-foreground`, `primary`, `primary-mark`, `ring`
 
 ## Motion
 

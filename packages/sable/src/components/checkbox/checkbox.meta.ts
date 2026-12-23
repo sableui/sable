@@ -111,6 +111,7 @@ export const checkboxMeta: ComponentMeta = {
 		"card",
 		"input",
 		"primary",
+		"primary-mark",
 		"primary-foreground",
 		"ring",
 	],

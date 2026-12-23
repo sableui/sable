@@ -267,8 +267,8 @@ describe("TreeRow selection", () => {
 		)
 		// Select on the bar's own fill: a row reserves an aria-hidden disclosure
 		// slot too, so "any hidden span" would match whether or not the bar drew.
-		expect(withBar.querySelector("span.bg-primary")).toBeInTheDocument()
-		expect(without.querySelector("span.bg-primary")).not.toBeInTheDocument()
+		expect(withBar.querySelector("span.bg-primary-mark")).toBeInTheDocument()
+		expect(without.querySelector("span.bg-primary-mark")).not.toBeInTheDocument()
 		// The fill and the ARIA state are the signal that must survive.
 		expect(without.firstElementChild).toHaveClass("bg-panel-raised")
 		expect(without.firstElementChild).toHaveAttribute("aria-current", "true")

@@ -126,6 +126,7 @@ export const themeSelectorMeta: ComponentMeta = {
 		"border",
 		"background",
 		"primary",
+		"primary-mark",
 		"primary-foreground",
 		"accent",
 		"muted",

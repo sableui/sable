@@ -36,6 +36,11 @@ export const timelineMeta: ComponentMeta = {
 					"End the line with <RelativeTime format=\"short\">, and list the newest event first unless the order is itself a story read forwards.",
 			},
 			{
+				guidance: "do",
+				description:
+					"Put an event's menu in `actions`, not inside `event`. The slot keeps every menu in one column at the end edge and quiet until the row is hovered or focused; inside the sentence it lands wherever the words stop, and twenty of them are twenty ellipses.",
+			},
+			{
 				guidance: "dont",
 				description:
 					"Use it for a flow the reader is moving through, or one with steps still to come (checkout, setup, a delivery on its way).",
@@ -59,7 +64,7 @@ export const timelineMeta: ComponentMeta = {
 		],
 	},
 	related: {
-		components: ["Stepper", "RelativeTime", "Avatar", "Entity", "Message"],
+		components: ["Stepper", "RelativeTime", "Avatar", "Entity", "Message", "OverflowMenu"],
 		patterns: ["ListDetailPage"],
 	},
 	props: [
@@ -77,9 +82,9 @@ export const timelineMeta: ComponentMeta = {
 	subcomponents: [
 		{
 			name: "TimelineItem",
-			type: '{ leading?: ReactNode; icon?: string; tone?: "neutral" | "info" | "success" | "warning" | "destructive"; author?: ReactNode; event?: ReactNode; time?: ReactNode; children?: ReactNode } + <li> props',
+			type: '{ leading?: ReactNode; icon?: string; tone?: "neutral" | "info" | "success" | "warning" | "destructive"; author?: ReactNode; event?: ReactNode; time?: ReactNode; actions?: ReactNode; children?: ReactNode } + <li> props',
 			description:
-				"One event. leading is the mark, usually an Avatar at size=\"xs\" (\"2xs\" in a compact panel); icon draws a semantic icon in a quiet disc instead, inked by tone; with neither, a dot. author, event and time make the line; children is the body under it. The rail runs to the next item and stops at the last.",
+				"One event. leading is the mark, usually an Avatar at size=\"xs\" (\"2xs\" in a compact panel); icon draws a semantic icon in a quiet disc instead, inked by tone; with neither, a dot. author, event and time make the line; children is the body under it. actions sits at the end edge of the line (an OverflowMenu or icon Buttons at size=\"icon-xs\"), shown on hover and focus and always on touch. The rail runs to the next item and stops at the last.",
 		},
 	],
 	tokensUsed: ["foreground", "muted", "muted-foreground", "border", "border-strong", "success", "tone-info", "tone-warning", "destructive"],
@@ -92,9 +97,9 @@ export const timelineMeta: ComponentMeta = {
 		},
 		{
 			slot: "response",
-			recipe: "none",
-			part: "TimelineItem",
-			why: "An event is read, not pressed. A link or button inside it brings its own response.",
+			recipe: "custom",
+			part: "TimelineItem actions",
+			why: "An event is read, not pressed, so the line itself does not react. Its `actions` fade in on hover and focus, which keeps a long history free of repeated controls.",
 		},
 		{
 			slot: "transition",
@@ -112,6 +117,7 @@ export const timelineMeta: ComponentMeta = {
 	a11y: [
 		"Renders an ordered list, so a screen reader announces how many events there are and each one's position. Name it with aria-label or aria-labelledby.",
 		"The rail, the dot and the icon disc are aria-hidden: the line states the event in words, so an outcome never depends on the icon's colour. Say \"deploy failed\", not only tone=\"destructive\".",
+		"Controls in actions stay in the tab order while hidden, and appear when anything in the item has focus. Name each for its event: label=\"Actions for the call on 12 October\".",
 		"An Avatar in leading repeats the author beside it, so give it an empty alt.",
 	],
 	examples: [
@@ -135,6 +141,25 @@ export const timelineMeta: ComponentMeta = {
 		/>
 	</Timeline>
 </TooltipProvider>`,
+		},
+		{
+			label: "Actions on an event",
+			code: `<Timeline aria-label="Activity">
+	<TimelineItem
+		leading={<Avatar size="xs" fallback="MK" alt="" />}
+		author="Mara Kim"
+		event="logged a call"
+		time="20h"
+		actions={
+			<OverflowMenu size="icon-xs" label="Actions for Mara's call">
+				<MenuItem>Edit note</MenuItem>
+				<MenuItem variant="destructive">Delete</MenuItem>
+			</OverflowMenu>
+		}
+	>
+		Wants the annual price before Friday.
+	</TimelineItem>
+</Timeline>`,
 		},
 		{
 			label: "Deploy history",

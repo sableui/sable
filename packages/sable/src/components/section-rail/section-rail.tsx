@@ -73,7 +73,7 @@ const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home
  */
 const GLIDE_HANDOFF = "[&[data-glide]_[data-active]>[data-section-rail-mark]]:opacity-0"
 const GLIDE_MARK =
-	"flex items-center justify-center motion-glide after:h-5 after:w-1 after:rounded-full after:bg-primary"
+	"flex items-center justify-center motion-glide after:h-5 after:w-1 after:rounded-full after:bg-primary-mark"
 
 /**
  * SectionRail — a slim vertical rail of dots, one per section of a long page,
@@ -223,7 +223,7 @@ export function SectionRail({
 								<span
 									aria-hidden
 									data-section-rail-mark=""
-									className="size-1 rounded-full bg-current motion-interactive group-hover/rail-link:scale-150 group-focus-visible/rail-link:scale-150 group-data-[active]/rail-link:h-5 group-data-[active]/rail-link:bg-primary"
+									className="size-1 rounded-full bg-current motion-interactive group-hover/rail-link:scale-150 group-focus-visible/rail-link:scale-150 group-data-[active]/rail-link:h-5 group-data-[active]/rail-link:bg-primary-mark"
 								/>
 							</a>
 						</SimpleTooltip>

@@ -166,6 +166,7 @@ export const fileDropzoneMeta: ComponentMeta = {
 		"muted-foreground",
 		"border-strong",
 		"primary",
+		"primary-mark",
 		"primary-foreground",
 		"accent",
 		"accent-foreground",

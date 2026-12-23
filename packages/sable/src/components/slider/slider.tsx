@@ -99,7 +99,7 @@ type IndicatorProps = Omit<
 export function SliderIndicator({ className, ...props }: IndicatorProps) {
 	return (
 		<Base.Indicator
-			className={cn("h-full rounded-full bg-[var(--slider-fill,var(--primary))] data-[orientation=vertical]:w-full", className)}
+			className={cn("h-full rounded-full bg-[var(--slider-fill,var(--primary-mark))] data-[orientation=vertical]:w-full", className)}
 			{...props}
 		/>
 	)
@@ -144,7 +144,7 @@ export function SliderThumb({ className, children, ...props }: ThumbProps) {
 			<span
 				aria-hidden
 				className={cn(
-					"pointer-events-none absolute inset-0 rounded-full border-2 border-primary bg-background shadow-(--knob-shadow)",
+					"pointer-events-none absolute inset-0 rounded-full border-2 border-primary-mark bg-background shadow-(--knob-shadow)",
 					// The only thing that resizes. Scale (not width/height) so the box
 					// metrics — and the row height around them — never move.
 					"scale-75 motion-interactive ease-spring",

@@ -186,7 +186,7 @@ export const meterMeta: ComponentMeta = {
 	},
 	tokensUsed: [
 		"secondary",
-		"primary",
+		"primary-mark",
 		"tone-3",
 		"success",
 		"tone-warning",

@@ -16,6 +16,8 @@ Use Table for structured data with consistent columns and rows. Use DataTable wh
 - Do: Keep cells concise and scannable; compose Badge, StatusDot, Avatar, or Button only when they clarify the row.
 - Do: Use the built-in horizontal frame for overflow instead of squeezing columns until content becomes unreadable.
 - Do: Put a table in a card with `<CardContent flush>`. The first and last columns then take the card's own padding (`--table-edge-px`), so they line up with the CardHeader at any density. Never hand-set `pl-6`/`pr-6` on edge cells. *Enforced by sable-lint: table-edge-padding.*
+- Do: Set `bleed` on a table that stands on the page, outside any card. Its outer columns' text and its row rules line up with the heading above, and only the hover and selected fills run past them.
+- Don't: Wrap a table in a negative margin to line its text up with the page: the row rules move out with it and overshoot every other line on the page. Use `bleed`.
 - Don't: Use Table for heterogeneous items with no stable columns. Use Card, Entity, or a list composition instead. → use **Card**, **Entity**
 - Don't: Put every possible action in every row. Use one primary row action, an OverflowMenu, or row detail navigation.
 
@@ -32,7 +34,7 @@ Use Table for structured data with consistent columns and rows. Use DataTable wh
 
 | Name | Type | Description |
 | --- | --- | --- |
-| TableGroupHeader | { colSpan: number; children: ReactNode; summary?: ReactNode; action?: ReactNode } | The heading of a group of rows: a quiet band across every column with the group's name (a date, a status) and, on the end edge, its total or controls. Put it first in the group's own TableBody. DataTable renders it for groupBy. |
+| TableGroupHeader | { colSpan: number; children: ReactNode; summary?: ReactNode; summaryColumn?: number; summaryAlign?: "start" \| "center" \| "end"; action?: ReactNode } | The heading of a group of rows: a quiet band across every column with the group's name (a date, a status) and, on the end edge, its total or controls. `summaryColumn` (counting every column from 0) puts the total in the column it sums, with `summaryAlign` (end by default), when another column follows. Put it first in the group's own TableBody. DataTable renders it for groupBy. |
 | TableHeader | ComponentPropsWithRef<"thead"> | The header row group (thead). |
 | TableBody | ComponentPropsWithRef<"tbody"> | The data row group (tbody). |
 | TableFooter | ComponentPropsWithRef<"tfoot"> | Summary row group (tfoot) with a muted fill. |
@@ -45,6 +47,7 @@ Use Table for structured data with consistent columns and rows. Use DataTable wh
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
+| bleed | boolean | false | For a table on the page, not in a card: the outer columns' text and the row rules sit on the container's edge, and only the hover and selected fills (and a group's or footer's band) run past it, by --table-edge-px (12px). |
 | className | string | — | The root renders a horizontally scrollable frame around a native <table>; forwards all native table attributes plus className. Each subcomponent likewise forwards its element's native attributes + className. |
 
 ## Tokens used

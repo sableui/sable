@@ -609,7 +609,7 @@ export function TreeRow({
 			{selected && accent ? (
 				<span
 					aria-hidden
-					className="absolute inset-y-0.5 start-0 w-0.5 rounded-full bg-primary"
+					className="absolute inset-y-0.5 start-0 w-0.5 rounded-full bg-primary-mark"
 				/>
 			) : null}
 

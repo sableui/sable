@@ -1,6 +1,6 @@
 # Sable (@sableui/react)
 
-> An owned, themeable React component system. Default theme: **Sable** (designed dark-first, content-first, fluid product UI). Behavior from Base UI; styling via Tailwind v4 + semantic CSS-variable tokens; icons through a pluggable adapter, with Reicon's set ready to mount. 140 components, layout primitives, blocks, and a **patterns** tier of canonical page shells. The full, per-component contract is the generated `registry.json`.
+> An owned, themeable React component system. Default theme: **Sable** (designed dark-first, content-first, fluid product UI). Behavior from Base UI; styling via Tailwind v4 + semantic CSS-variable tokens; icons through a pluggable adapter, with Reicon's set ready to mount. 144 components, layout primitives, blocks, and a **patterns** tier of canonical page shells. The full, per-component contract is the generated `registry.json`.
 
 ## Start here
 
@@ -186,6 +186,7 @@ Design and build:
 
 - [llms/tasks/building-with-sable.md](./llms/tasks/building-with-sable.md) — the agent workflow: build, inspire, audit, polish, fix; required library use
 - [llms/tasks/setting-a-direction.md](./llms/tasks/setting-a-direction.md) — the seven commitments every build makes before composing: what leads, the company it keeps, type, colour, density, the device, the material; where a direction comes from (an idea, the user's designs, a brand, a reference, an unhappy build)
+- [llms/tasks/writing-a-creative-brief.md](./llms/tasks/writing-a-creative-brief.md) — the creative brief a person fills in before a build (sable brief --template): what each answer controls, strong and weak answers, how the build applies it, what the builder still decides
 - [llms/tasks/scoping-a-product.md](./llms/tasks/scoping-a-product.md) — what the product does, before how it looks: the floor any product of its kind needs, parity with the category leaders, and two or three ideas worth exploring, proposed for the user to pick; also the `explore` mode for an existing app.
 - [llms/tasks/using-media.md](./llms/tasks/using-media.md) — imagery, video, 3D and motion as material: what each is for, whether media leads or supports, art-directing a set, sources and rights, when video and WebGL earn their cost, and expressive motion; for marketing pages, catalogues, stores, games and media.
 - [llms/tasks/designing-an-app.md](./llms/tasks/designing-an-app.md) — what strong product screens do, with reasons: home, lists and tables, a record, a focused flow, chrome
@@ -993,9 +994,8 @@ sections that change shape as the argument changes. Motion and display type
 are welcome here (`sable docs building-an-expressive-surface`); the pricing
 table and the sign-up form under them stay calm.
 
-The numbers below were measured on live pages (Mercury, Stripe, Attio, Notion
-and others). They are starting ranges with reasons, to be bent by the
-direction.
+The numbers below were measured on live pages and are starting ranges, to be
+bent by the direction.
 
 ## Decide the page's idea first
 
@@ -1022,12 +1022,11 @@ Before any section, answer three questions in the brief.
 
 A marketing site is visual design, and most of its quality is typographic. The
 safe and the strong version are the same thing here: a small system, held
-exactly, with one deliberate move on top. Measured on Linear, Stripe, Vercel,
-Notion, Ableton and PlanetScale, and on a test build that an owner called
-"struggling typographically": the test build did not have more styles than
-the references (14 against 4 to 19). It assigned them badly. Two faces shared
-three sizes, five section headings used four sizes, and one size did five
-jobs. So the discipline is in the assignment.
+exactly, with one deliberate move on top. Measured against Linear, Stripe,
+Vercel, Notion, Ableton and PlanetScale, a test build its owner called
+"struggling typographically" did not have more styles. It assigned them badly:
+two faces shared three sizes and five section headings used four. The
+discipline is in the assignment.
 
 Write the type system down before composing: each style, its size, and the
 one job it does. Then build from that list only.
@@ -1067,9 +1066,9 @@ one job it does. Then build from that list only.
    on two to four of them; aim for two thirds of the text on three left edges.
    The grid is what lets layouts vary and still read as one page. *Break it*
    with one object that visibly ignores the grid.
-10. **Vertical space repeats.** One interval above every section heading (the
-    references use 150 to 260px) and a clearly smaller one below it.
-    *Break it* to isolate one statement.
+10. **Vertical space repeats.** One interval between sections ("Sections",
+    below) and a clearly smaller one under each heading. *Break it* to isolate
+    one statement.
 11. **Align to the start.** Most references centre under a sixth of their
     text blocks; centring gives up the shared edge. *Break it* for a short
     hero or the close.
@@ -1122,22 +1121,27 @@ and size. Merge every difference you cannot explain.
   the number of text blocks.
 - **Left-align after the hero.** Centre the hero, one statement and the close
   at most. Long centred text has no edge to scan.
-- **Hold one content width, and a small set of section spacings** (about 1024
-  to 1280px wide; 96 to 160px between sections). Two spacings are enough: the
-  larger around the sections that carry the argument, the smaller around a
-  band that already separates itself with colour. Space divides sections; a
+- **Hold one content width** (about 1024 to 1280px) **and two section gaps.**
+  A gap is the whole distance between two neighbours: from the last line of one
+  to the first line of the next. About 160 to 256px where the argument moves
+  on, about 96 around a band that already separates itself with colour. Padding
+  on both sections adds up: one build put 160px on each and its sections stood
+  320px apart. Measure it on the render, bottom of one to top of the next. A
   hairline between every pair is usually redundant.
+- **A reserved column is used or given back.** A margin or side column kept
+  empty for notes, numbers or art earns its width when most sections put
+  something in it. Used in one or two, it makes the rest of the page look
+  pushed to one side: return the width to the content there.
 - **Pace the page with layout and space, not with new type sizes.** A long
   page reads as even when every section is a heading, a block and the same
   gap. Vary what the sections are (a full-width figure, a two-column
   comparison, one statement alone in a band), cut what repeats an earlier
   section, and let one section in the page break the pattern. Do not make the
   peak by inventing a size: a quote at 76px under a 42px heading outranks the
-  heading, and three more one-off sizes later the page has no scale. Emphasis
-  comes from the sizes the scale already has, from position and from the
-  space around a thing.
+  heading. Emphasis comes from the scale's own sizes, position and space.
 - **Dark is structural:** one long band or the whole page, not alternating
-  stripes.
+  stripes. The band needs a dark-mode value of its own
+  ([color-mode.md](./llms/tasks/color-mode.md), "Large areas of colour").
 - **Colour stays in the imagery and the one action.** Text, chrome and
   grounds are neutral, so the colour that appears is the product's.
 - **Eyebrows, announcement pills, icon columns and gradient type** are all in
@@ -1174,8 +1178,10 @@ and size. Merge every difference you cannot explain.
   fewest fields that work, one filled button.
 - Say what happens next and what it costs beside the button ("No card
   needed").
-- The other half of the page can restate the product in one image or one
-  quote. It does not need the navigation.
+- **The other half earns its place or goes.** It shows the product at real size:
+  a piece of it large enough to read, filled to the height of the screen. A
+  colour with one line in it is a half-blank page, and one build shipped that.
+  With nothing to show, use one centred column.
 
 ## Footer and navigation
 
@@ -1194,6 +1200,8 @@ Capture the full page at desktop and phone and look at it small, as a strip.
 3. Is the art readable at the size it is shown, and is it this product's?
 4. Read only the headlines top to bottom. Do they make the argument alone?
 5. Delete every line that restates the one above it.
+6. Read every screen's copy at 390px. Words about position ("over here", "on
+   the right", "in the margin") are wrong once the layout stacks.
 
 Then run `sable inspect` and the critique (`sable docs design-critique`).
 
@@ -2115,7 +2123,9 @@ content, information architecture, and behavior. Inspiration is optional.
    product asks for it.
 2. Choose a bundled preset, customize one in Canvas, or use `inspire` to develop
    an original preset from references. See [creating-a-preset.md](./llms/tasks/creating-a-preset.md).
-   Starting directly from an idea is equally valid.
+   Starting directly from an idea is equally valid. To steer the look yourself,
+   fill in the creative brief first (`sable brief --template`, saved as
+   `design/brief.md`): [writing-a-creative-brief.md](./llms/tasks/writing-a-creative-brief.md).
 3. Put a downloaded preset in `.sable/presets/<id>.json` in the target project.
    Ask the agent to build your idea using that exact file. Read
    [using-presets.md](./llms/tasks/using-presets.md) for validation, CSS, and fonts.
@@ -2516,11 +2526,42 @@ export function App() {
 }
 ```
 
+**The saved key carries the theme's name.** With Sable's own theme the
+preference is stored under `sable-color-preference`. An app that sets
+`defaultThemeId="parley"` stores it under `sable-color-preference:parley` (and
+the theme under `sable-theme-id:parley`), so two apps on one origin do not
+change each other. A script that sets the bare key in such an app changes
+nothing, and its "dark" captures are light. Set the right key before the page
+loads, then check that `<html>` has the `dark` class:
+
+```js
+localStorage.setItem("sable-color-preference:parley", "dark")
+```
+
 Ship both modes unless the brief rules one out, and review the app in each. In
 a server-rendered app the provider applies the class after hydration, so render
 `<SableThemeScript />` in `<head>`, with the same options as the provider, to
 apply it before first paint ([nextjs.md](./llms/tasks/nextjs.md)). A static `index.html`
 can inline the same script as a string: `sableThemeScript()`.
+
+## Large areas of colour in dark mode
+
+Tokens carry small things across modes. A field of colour, a band or a large
+card needs a decision for each mode, made while looking at both.
+
+- **A large colour field is not the brightest thing on a dark page.** One
+  build's band got brighter in dark mode and became a lamp. Give it a darker,
+  less saturated value, or shrink it to an edge. Squint at the dark capture: the
+  lead should still be the first thing seen.
+- **A contrasting band needs its own dark value.** A dark band is structure on a
+  light page and disappears on a dark one: a landing page's closing band
+  measured 1.05:1 against the page and was gone. Raise it to a lighter
+  surface, give it the brand colour, or mark it with a rule. Put it in an
+  `--app-*` token with a value per mode.
+- **One kind of object follows one mode everywhere.** White cards forced to
+  `light` inside a dark section glared. If a thing keeps its colour in both modes
+  (a sheet of paper, a printed ticket), it does so on every screen, a shade
+  lower in dark.
 
 ## The browser's own chrome
 
@@ -2534,8 +2575,8 @@ background, not the brand colour):
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0b0c" />
 ```
 
-Those follow the system. When the app switches mode itself, the system has not
-changed, so set the tag from the mode the provider resolved:
+Those follow the system. When the app switches mode itself, set the tag from
+the mode the provider resolved:
 
 ```tsx
 const BAR = { light: "#ffffff", dark: "#0b0b0c" }
@@ -2591,14 +2632,8 @@ transitions for the switch, so controls snap to the new colours instead of
 cross-fading.
 
 Sable's components use no `dark:` utilities; the tokens change with the mode.
-If your own code uses `dark:`, it follows the `dark` class, because Sable's
-stylesheet declares the variant for you:
-
-```css
-@custom-variant dark (&:where(.dark, .dark *));
-```
-
-Prefer a mode-aware token to a `dark:` pair where one exists.
+In your own code `dark:` follows the `dark` class, because Sable's stylesheet
+declares the variant. Prefer a mode-aware token where one exists.
 
 ---
 
@@ -2872,7 +2907,7 @@ the preset, and no check catches them:
   `#000`: the bundled themes sit between 14% and 22% lightness. `card` is
   lighter than `background` and `popover` lighter than `card`. Keep a brand or
   status colour's hue and chroma and move its lightness; do not desaturate it to
-  calm it. The label check below and the `-mark` tokens hold legibility.
+  calm it. The label check and the `-mark` tokens, both below, hold legibility.
 - **Shadows take the ink.** The template's light shadow ladder is cast in
   `var(--shadow-tint)`, derived from `foreground`, so tinted ink gives tinted
   shadows with nothing to set. Keep that reference when you retune the ladder. Set `theme-shadow-color` in `tokens.shared` only when the shadow should be
@@ -2888,6 +2923,27 @@ clear 4.5:1 and APCA Lc 60, because a pair can pass the ratio and still read mud
 moved and its hue kept. A fill keeps the ink its light-mode colour takes, so a
 colour with a white label keeps white in dark mode and its fill comes down to meet
 it. Offer that pair to the user.
+
+A fill lowered for its label can be too dark to draw with. The same `primary`
+would be the ring of a chosen radio, the edge of a selected card, a switch track
+and the filled part of a meter, and at 46% lightness a teal is about 2.5:1 on a
+dark card where a control's edge needs 3:1. So when you darken a dark-mode
+`primary`, think of the mark as well: `primary-mark` is the brand as a line, dot,
+ring or bar. Left unset it follows `primary`, and in dark mode Sable lifts it to
+58% lightness when `primary` is darker than that, which clears 3:1 for
+nearly any hue on a `muted` up to about 27%. Set `theme-primary-mark` in `tokens.dark` when your dark surfaces are
+lighter, or when you want a livelier colour than the lift gives, such as the
+brand's own lighter step. In light mode it is `primary` as written, so a pale
+brand with a dark label (a yellow) needs a deeper `theme-primary-mark` in
+`tokens.light`.
+
+`--check` measures it at 3:1 on `background`, `card` and `muted` in both modes and
+stops with `ERR_PRESET_PRIMARY_MARK` and a value that passes. The fix never moves
+the brand fill, so there is no exception to record.
+
+```json
+"dark": { "primary": "oklch(46% 0.077 208)", "primary-foreground": "oklch(98% 0.008 208)", "theme-primary-mark": "oklch(66% 0.09 208)" }
+```
 
 Each status colour has two tokens. The fill (`destructive`) carries its label;
 `destructive-text` is the same colour drawn on a surface, and `text-destructive`,
@@ -3054,10 +3110,11 @@ whether it serves this screen.
 ## Who judges
 
 The builder sees what was intended. When you can start a second agent, give
-it only the capture files, the direction's seven lines and this guide: not
-your reasoning, not the code. Ask for the verdict and the findings below. Act
-on what comes back. Without a second agent, do the pass yourself after
-looking at something else first, and say so when you deliver.
+it only the capture files, the direction's seven lines, the brief's "References"
+and "What it must not look like", and this guide: not your reasoning, not the
+code. Ask for the verdict and the findings below. Without a second agent, do
+the pass yourself after looking at something else first, and say so when you
+deliver.
 
 Look at each screen three ways: at full size; small, as a thumbnail or a
 full-page strip; and in greyscale (`sable inspect --captures` saves these).
@@ -3074,6 +3131,7 @@ Before any detail, answer in one line each:
   not belong to another product?
 - **Would it be chosen?** Beside the two or three products the direction
   names, does it hold up, or does it look like the starter version of them?
+  Is it anything the brief said it must not be?
 
 If the honest answer is "nothing leads", "anyone's" or "the starter version",
 the problem is the direction or its absence, and fixing details will not
@@ -3188,15 +3246,29 @@ from:
   bar-size page name; balance `text-num-xl` → `text-num-2xl`; drop the card
   around the chart."
 
-Avoid scores and adjectives ("feels premium", "7/10"). End with one of three
-verdicts: **holds up** (beside its references, with the findings fixed),
-**needs another pass** (the direction is right, the execution is not there),
-or **back to direction** (it is tidy and anyone's).
+Avoid scores and adjectives ("feels premium", "7/10"). Mark every finding
+**blocking** (a person would notice, or it breaks the direction) or
+**optional**. End with one of three verdicts: **holds up** (beside its
+references, with nothing blocking left), **needs another pass** (the direction
+is right, the execution is not there), or **back to direction** (it is tidy and
+anyone's).
 
 Then act: fix the findings, recapture, and give the new captures to a fresh
 reviewer who has not seen the earlier round. Repeat until the verdict is
 "holds up" or the chosen number of rounds runs out. Report what was judged,
 by whom, each round's verdict, what changed and what was left.
+
+**"Holds up, if these are fixed" is not a pass while any of them is blocking.**
+Two builds were given that verdict at round two. One stopped with eight fixes
+nobody else had looked at. The other went on, and the next reviewer found four more
+blocking faults. So fix them, then run a **fix check**: a fresh reviewer gets
+the blocking findings and new captures of only the screens the fixes touched,
+and answers two questions. Is each one fixed? Did the fix break anything beside
+it? A clean fix check turns that verdict into "holds up". It takes a few minutes,
+does not count as a round, and is owed at every depth, the last round included,
+whatever that round's verdict was. Nothing is delivered with blocking fixes nobody
+has reviewed. If a second fix check still finds something blocking, stop and
+ask, or with nobody to ask deliver it as not passed and name what is open.
 
 ### Live data and failure get their own look
 
@@ -3219,33 +3291,31 @@ serious finding was here.
 The rounds happen before the user sees a first version; they are part of
 making it, not something the user has to ask for. How many is the user's
 choice, asked once at the start with a recommendation, written in the brief
-(`Review depth: standard, 3 rounds`) and reused for later work in the project
+(section 12: `Standard, 3 rounds`) and reused for later work in the project
 until they change it. A standing preference ("always thorough") goes into the
 project's instructions.
 
 | Depth | Rounds | What it is for | What it adds |
 | --- | --- | --- | --- |
 | **Quick** | 1 | A draft to react to, an internal tool, exploring a direction | About 5 to 10 minutes |
-| **Standard** | up to 3 | Most product screens. The default when nobody chose | About 15 to 25 minutes |
+| **Standard** | up to 3 | Most product screens. The default when nobody chose | About 25 to 30 minutes |
 | **Thorough** | up to 7 | A marketing page, a launch, a signature surface, anything to be shown as finished | About 40 to 60 minutes |
 
-The times are from test builds of three to five screens, where a round with
-its fixes took six to eight minutes; say them as estimates.
+Say these as estimates. Standard was measured at 26 to 28 minutes from the
+first review to the finish, under load: four builds shared one machine, so one
+alone may be quicker. A reviewer takes about two minutes; the rest is fixing
+and recapturing.
 
-Recommend by what the work is, and say why in a sentence: a first look at an
-idea is a quick draft; a product someone will use is standard; a page that
-represents the brand is thorough. In test builds one round was rarely
-enough (the second reviewer found problems as serious as the first), three
-reached "holds up" in many builds and not all, and a further polish pass
-with its own rounds raised blind scores by up to a step on some builds and
-not at all on others. Say that when the user asks whether more is worth it;
-rounds past the third have not been measured one by one.
+Recommend by what the work is, and say why in a sentence. In test builds one
+round was rarely enough, three reached "holds up" in many and not all, and more
+polish after that raised blind scores on some and not on others. Say that when
+the user asks whether more is worth it.
 
 What changes with depth:
 
-- **Quick** stops after one round of fixes and says plainly that it is a
-  draft: which findings were fixed, which were left.
-- **Standard** stops at the first "holds up".
+- **Quick** stops after one round, its fixes and their fix check, and says
+  plainly that it is a draft: which findings were fixed, which were left.
+- **Standard** stops at the first "holds up" with nothing blocking.
 - **After every round of fixes, recheck what leads.** In one polish the
   only late blocker was caused by an earlier fix that shrank the screen's
   lead. Before the next reviewer sees it, look at each changed screen's
@@ -3253,14 +3323,10 @@ What changes with depth:
 - **Thorough** does not stop at the first "holds up". It needs two fresh
   reviewers in a row to say so about the same state, the second judging it
   beside the named references. Fixes made after a pass reset the count:
-  the state the user receives is one a reviewer has seen, so the last round
-  is a review and not a fix. A reviewer always finds more to polish, so
-  sort every finding as **blocking** (a person would notice, or it breaks
-  the direction) or **optional**, fix the blocking ones, and stop when two
-  reviewers in a row return only optional findings. List the optional ones
-  in the delivery and leave them. After round three, each round also takes the
-  phone and the widths between as its main subject in turn, then dark mode,
-  then states, so later rounds look where earlier ones did not.
+  the last round is a review and not a fix. A reviewer always finds more to
+  polish, so stop when two in a row return only optional findings, list those
+  in the delivery and leave them. After round three, each round takes a new
+  main subject in turn: the phone and the widths between, dark mode, states.
 - At any depth, stop early and ask when two rounds in a row return the same
   finding (the fix is not working), or when a round's findings would change
   the direction. More rounds do not repair a wrong direction.
@@ -3277,17 +3343,15 @@ Four things keep the rounds from going in circles:
 - **When two rounds disagree, the direction decides.** Take the reading that
   serves what leads and the device. If the direction does not settle it, it
   is a product question: ask the user, or keep the first choice and say so.
-- **The last fixes get looked at.** If the round limit is reached (quick
-  and standard), capture
-  again and check each finding against the new captures yourself, and report
-  the result as unreviewed by anyone independent. A build no reviewer passed
-  is reported as that, never as finished.
+- **A build no reviewer passed is reported as that,** never as finished.
 - **Check the captures before sending them.** Keep them in the project (a
   folder per round), never in a shared temporary folder another task may
   clear. Look at each one: a chart that had not painted, a fixed bar caught
   mid-page in a full-page capture, or a sidebar that ends at the first screen
-  become findings about faults the product does not have. Capture phones at
-  the viewport, and take a second capture when a chart is blank.
+  become findings about faults the product does not have. `sable capture`
+  takes the whole set, open dialogs and later steps included, from a list in
+  `design/captures.json`. It handles those three cases, retakes one screen with
+  `--only`, and names any picture it is unsure of (`sable capture --help`).
 
 ## When the user has given direction
 
@@ -3311,7 +3375,11 @@ accessible behavior, and a coherent interaction policy.
 
 ## 1. Write a short surface brief
 
-Save the brief in the app, for example `design/<surface>/brief.md`. Record:
+The product has one brief, `design/brief.md`: the user's answers first
+([writing-a-creative-brief.md](./llms/tasks/writing-a-creative-brief.md)), then the
+builder's part (`sable brief --template` prints both). Only a large new surface
+in an existing product gets its own `design/<surface>/brief.md`, holding what
+differs. Between them they settle:
 
 | Decision | Make it concrete |
 |---|---|
@@ -3320,7 +3388,8 @@ Save the brief in the app, for example `design/<surface>/brief.md`. Record:
 | Register | Page or workspace, with a reason based on scrolling and task behavior. |
 | Content truth | Real or clearly labeled fictional data; required copy; available assets; unverified claims excluded. |
 | Direction | The seven commitments from [setting-a-direction.md](./llms/tasks/setting-a-direction.md), each a visible choice someone could disagree with: what leads, the company it keeps, type character, colour posture, density and shape, the device, the material. |
-| Signature surfaces | The one to three places the product's identity lives (a shop's product card and search, a music app's player and album tile). Design these first, from the direction, composing Sable's parts and behaviour; take a Sable reference for one only when it already matches. Forms, settings, menus and tables take Sable's defaults. |
+| Signature surfaces | The one to three places the product's identity lives (a shop's product card and search, a music app's player and album tile). Design these first, from the direction. Forms, settings, menus and tables take Sable's defaults. |
+| Screens | One row for each screen in the "Screens" table: what leads, what the signature idea does there and on a phone, or that it is left out on purpose. |
 | Width and columns | Each route's Region `max`, or fluid, and why; which content spans which of the 12 columns at which breakpoint, or "one measure, no columns" ([building-a-page.md](./llms/tasks/building-a-page.md)). A grid is a choice per route; stating it is not optional. |
 | Story | For each section: the user's question, the evidence or task it supplies, and what follows. |
 | Hierarchy and rhythm | Focal element, type contrast, prose measure, alignment anchors, and section spacing relationships. |
@@ -3505,17 +3574,13 @@ as a pitch ([scoping-a-product.md](./llms/tasks/scoping-a-product.md) is how to 
 what is missing). Used software has breadth around the idea: search, filters that
 match the data, the secondary destinations a real team would need (a bank
 has bill pay, statements and team access; a host has domains, logs and
-usage), settings, and the dull states. You need not build them all; the frame
-should show they exist, and the screens you do build should carry the
-ordinary tools as well as the signature. Give the ordinary parts the same
-care: a table, a control row and a phone tab bar left at their defaults are
-where four different products end up looking alike.
+usage), settings, and the dull states. Give the ordinary parts the same care:
+a table, a control row and a phone tab bar left at their defaults are where
+four different products end up looking alike.
 
-Depth should not cost the calm. Two builds of one deploy dashboard showed
-the trade: the first opened on a sentence and one action and had three
-screens; the second had fourteen real screens and an overview where eight
-vivid site previews and an activity rail outshouted the one failed build.
-Three checks keep both:
+Depth should not cost the calm. One deploy dashboard had fourteen real screens
+and an overview where eight vivid site previews and an activity rail outshouted
+the one failed build. Four checks keep both:
 
 - **Weight goes to what needs a decision.** Healthy is the usual state, so a
   large or saturated mark for "live" drowns the exception. Squint at the
@@ -3524,11 +3589,21 @@ Three checks keep both:
   Logs, domains and settings pages add product without adding noise. For
   each region of an overview, ask what decision it adds that its neighbour
   does not.
-- **A signature earns its size by the question it answers.** A small bar
-  that compresses stage, duration and outcome works at row scale; the same
-  idea drawn large to say "nothing is wrong" is decoration. When the content
-  is already colourful (customers' images, covers, avatars), the interface
-  around it gets quieter, not louder.
+- **Each fact is said once.** The same number in a chart, a sentence and a label
+  makes the person check whether they agree. Pick the form that answers fastest
+  and let the others go, or have them add something. On an overview, count the
+  facts on one card and the rows of controls above the content; start from two
+  to four facts and one row. A CRM pipeline with seven facts on every card under
+  two rows of controls was judged too far. The rest belongs on the record.
+- **A signature earns its size by the question it answers.** A bar that
+  compresses stage, duration and outcome works at row scale; drawn large to say
+  "nothing is wrong" it is decoration. Around content that is already colourful
+  (customers' images, covers), the interface gets quieter.
+
+The idea has to reach the ordinary screens too. The brief's "Screens" table says
+what it does on each one and on a phone
+([setting-a-direction.md](./llms/tasks/setting-a-direction.md), "Carry the idea to every
+screen"); build from that table, not from memory of the home screen.
 
 ## Home and overview
 
@@ -3545,14 +3620,12 @@ What they do instead:
   change beside it on the same baseline. The page title shrinks or moves into
   the bar. A sentence ("3 deployments need attention") is the right lead on a
   screen that exists to explain a problem; as the opening of every screen it
-  turns a product into a report, and it designs the product around its failure
-  when most days nothing has failed. Design the healthy state first: what is
-  here, what it is doing, what it produced.
-- **Put the frequent verbs beside the thing they change.** People open a bank
-  to check or to move money: Mercury puts five move-money actions beside the
-  balance, Revolut four. Visit, Redeploy and Rollback sit on the deployment.
-  One quiet button in the page corner under-serves the reason the person came.
-  Fewer is right for a view-only role, or when one action dominates.
+  turns a product into a report about failure, when most days nothing has
+  failed. Design the healthy state first.
+- **Put the frequent verbs beside the thing they change.** Mercury puts five
+  move-money actions beside the balance, Revolut four. Visit, Redeploy and
+  Rollback sit on the deployment. Fewer is right for a view-only role, or when
+  one action dominates.
 - **Fuse supporting metrics to what they describe.** If several numbers
   matter, put them in one strip with dividers, attached to the chart they
   summarise (each can select a series), not in separate boxes. No icon per
@@ -3587,6 +3660,11 @@ What they do instead:
 
 ## Lists and tables
 
+- **An object gets its large form once:** on its own page, or in a list of one
+  or two. In a collection it is a thumbnail in a row with its figures beside it,
+  so the objects can be compared. A bank's cards page showed six near-identical
+  cards at full size and ran seven phone screens tall. A gallery is the exception,
+  when the pictures themselves are what people choose between.
 - **The page name can be small.** On a list the name of the page sits in the
   bar or breadcrumb at UI size; the list is the content. `PageHeader`'s title
   is for pages that are documents: settings, reports, a record.
@@ -3606,7 +3684,14 @@ What they do instead:
 - **A table has a phone layout.** Set `stack` on `DataTable`: below 28rem of its
   own width each row becomes a list item, and a Sort control replaces the
   header. Place the columns with `stackAs` (`primary`, `secondary`, `trailing`,
-  `meta`, `action`, `hidden`) instead of building a second list.
+  `meta`, `action`, `hidden`) instead of building a second list. A stacked row
+  holds one identifying mark, at most two lines of text and one trailing value:
+  a face, a name over a company, when they last spoke. A second logo or a third
+  line takes the row from about 65px to over 100, and a phone then shows half as
+  many. Hide the rest; the detail page has it.
+- **A stream of requests** read in order is a `LogViewer`, with the status code
+  as each line's `tag`, under a `FilterBar` when it has more than a search. When
+  people open, sort or compare single requests, it is a `DataTable`.
 - **Dividers are optional.** At 44px and above, row height separates rows on
   its own. Use hairlines at full token strength where the data is dense, and
   nothing where it is not.
@@ -3630,11 +3715,58 @@ Identity, then story, then facts.
   related records, the content itself), newest first, flat on the page.
   `Timeline` for activity.
 - **Facts in a rail** of about 280 to 400px: label in muted ink, value in
-  primary ink, no boxes (`PropertyRow`, or a definition list). Unset values
-  read as actions: "Set owner", "Add label".
+  primary ink, no boxes. This is `FactList`: `mono` for identifiers, and
+  `copyable` on the few that people paste elsewhere (a commit, an address, a
+  DNS value), which puts the copy button right after the value. `PropertyRow`
+  is for controls in an inspector, not for reading. A value the reader can set
+  shows the action instead ("Set owner", "Add label"); one they cannot reads
+  "Not set".
+- **A machine's record has a log:** a build, a deploy, a job. Use `LogViewer`,
+  and give each line its `level` so a failed one opens at the error instead of
+  at line 1. Pass `follow` only while the work is running. The page still says
+  what went wrong, and the fix, in a sentence above it: the log is the
+  evidence.
 - A record reached from a dense tool is a reading view: wrap it in
   `<Density value="comfortable">`, and keep its controls at the size the rest
   of the tool uses so it does not look like another product.
+
+### Where a decision goes
+
+When a record asks for a yes or a no (approve a payment, accept a quote, merge
+a change), its buttons must never cover what the answer is based on. A test
+bank pinned Approve over the chart of what the payment would do to the balance,
+so the one thing worth checking was the thing it hid.
+
+- **On a desktop, beside the evidence:** in the record's header when the facts
+  fit on one screen, or at the top of the side column when they do not, with
+  the warning that bears on it just above. There is room, so nothing needs pinning.
+- **On a phone, in a pinned `ActionBar`** above the tab bar. There the evidence
+  is taller than the screen and the person has to read it first, so the bar
+  holds only the buttons and at most one line.
+- `ActionBar` does both: `staticFrom="lg"` pins it below that width and leaves
+  it where you placed it above. Put it in the column that holds the evidence
+  (`flex flex-col lg:grid`), or it has nothing to travel along.
+
+## A work queue
+
+The screen someone opens to see what they owe: follow-ups, reviews, chores. A
+column of checkboxes and titles is a note to self. `TaskList` has the parts;
+these decide whether it is useful:
+
+- **Each item carries its context.** "Try again after three" is only a task once
+  it says who. Show the record it belongs to, linked, with its small mark, and
+  the time if it has one.
+- **Overdue comes first and says how late:** "5 days late", in words as well as
+  ink. Then Today, This week, Later. Those headings are signposts, so keep them
+  small and muted; the tasks are what is read.
+- **Everything ordinary happens in the row.** Tick it, move it to tomorrow, open
+  the record. A task that has to be opened to be rescheduled gets left to go
+  stale. Finishing one offers an undo.
+- **Adding is one field, in place,** and it stays ready for the next one.
+- **Use the room on a quiet day.** With four tasks on a wide screen, put beside
+  the list what helps the person do them: the selected task's record with its last
+  conversation, or what is coming up on the calendar. When nothing is due, say so
+  and show the next date something is.
 
 ## A focused flow
 
@@ -3655,7 +3787,7 @@ assemble the frame by hand.
   what it will cause: the file and its rows, the recipient and the arrival
   date, the repository and the address it will get. Values, not instructions.
   It stacks under the step on a phone.
-- **Back and the way forward sit in a pinned foot,** Back quiet at the start
+- **Back and the way forward sit in a pinned foot** (`ActionBar`), Back quiet at the start
   edge, one filled button at the end. The way forward is never below the
   fold. The last step's button says what it does, with the number: "Import
   48 companies", "Send $6,200.00".
@@ -3674,13 +3806,12 @@ assemble the frame by hand.
 ## Chrome and the small things
 
 - **A product with many areas has a frame, and the frame is part of its
-  identity.** Vercel's wide labelled sidebar with a team and project switcher,
-  Supabase's icon rail with a panel per tool, a bank's short list of accounts
-  with their balances: the navigation says what the product is and how big it
-  is before any content loads. A breadcrumb and a search box are enough for
-  two or three areas or a focused flow; on a platform they make every screen
-  read as a standalone report. Choose the frame's form for this product (rail,
-  labelled sidebar, top tabs, switchers) and do not reuse the last build's.
+  identity.** Vercel's wide labelled sidebar with switchers, Supabase's icon
+  rail with a panel per tool, a bank's short list of accounts with their
+  balances: it says what the product is before any content loads. A breadcrumb
+  and a search box are enough only for two or three areas. Choose the frame's
+  form for this product (rail, labelled sidebar, top tabs, switchers) and do not
+  reuse the last build's.
   For navigation across the top on desktop (a bank, a payments tool), pass
   `TopBar` to AppShell's `header` slot and pair it with `BottomNav` on a phone.
   `AppHeader` is the mobile bar and disappears at `lg`.
@@ -4104,20 +4235,16 @@ done on the rendered screen after the design holds together and before the
 [design critique](./llms/tasks/design-critique.md).
 
 The difference is rarely the big structure. In builds measured against Linear,
-Vercel, Stripe, Mercury, Attio and Notion, the layouts and ideas were sound, and
-the screens still read as junior because **small decisions did not agree with
-each other**: the same kind of gap was five different sizes, two labels side by
-side sat 14px apart in height, five text sizes within a pixel of each other were
-all in use. Each one is minor. Together they are what a reader feels as "not
-quite finished" before reading a word.
+Vercel, Stripe, Mercury, Attio and Notion, the ideas were sound and the screens
+still read as junior because **small decisions did not agree with each other**:
+one kind of gap in five sizes, two labels side by side 14px apart in height.
 
 So finishing is mostly making things agree. Work from captures and measured
 values, at desktop and at 390px, in this order. The earlier items show on every
 screen at a glance; the later ones show when the eye travels along an edge.
 
-Every range below was measured on those products. Each comes with the case
-where strong work breaks it, because these are habits with reasons, not rules. A
-break is fine when you can name why. A near miss never is.
+Every range below was measured on those products, with the case where strong work
+breaks it. A break is fine when you can name why. A near miss never is.
 
 ## 1. Space: a few distances, used the same way every time
 
@@ -4188,12 +4315,20 @@ edges 1 to 10px apart are a miss: a table whose text starts half a pixel off the
 heading above it, a list indented by its own padding. Align the letters, not the
 boxes.
 
-**Decoration hangs outside the text edge.** A highlight, a selected row, a
-band or a card border goes around the text without moving it: the fill extends
-past the column edge and the text stays on it. A highlighted line that starts
-8px to the right of the lines around it has been pushed by its own padding (use
-a negative margin equal to the padding, or `box-decoration-clone` with an
-outset). Text never touches the edge of its own fill.
+**Fills hang outside the text edge; text and lines stay on it.** A hovered or
+selected row, a highlight or a band goes around the text without moving it: the
+fill extends past the column edge and the text stays on it. A highlighted line
+that starts 8px to the right of the lines around it has been pushed by its own
+padding (use a negative margin equal to the padding, or `box-decoration-clone`
+with an outset). Text never touches the edge of its own fill.
+
+A divider is not a fill. It is read against the headings and the other dividers
+on the page, so a row rule starts and ends where the text does. A list pulled out
+by a negative margin takes its rules with it: they overshoot the heading above by
+12px on each side, and on a phone they nearly touch the screen. For a table on
+the page set `bleed` on `DataTable` or `Table`, which hangs only the hover and
+selected fills outside. In a card use `<CardContent flush>`: there the card's
+border is the edge, so the rules run to it and the text keeps the card's padding.
 
 **Right edges too.** Every block in the main column ends on the content edge or
 on one named inner column. Three different right edges on one page (a card, a
@@ -4266,14 +4401,13 @@ times.
 at 16px/600 is a tie. Make the larger clearly win, or drop the page title when
 the navigation already says where you are.
 
-**The scale has a middle.** A dominant size is not the same as two sizes. The
-builds that reviewers scored a step below the references all had one large
-headline and then 13 or 14px for everything else, which reads flat however
-good the headline is. A screen wants three or four levels you can see at arm's
-length: the lead, a second focal point (the figure, quote or line the lead is
-about, at roughly half the lead's size), section titles a clear step above
-the text (18px over 14, not 15 over 14), and the working size. The dominant
-size still carries most of the text; the middle levels are a few lines each.
+**The scale has a middle.** One large headline and then 13 or 14px for
+everything else reads flat, however good the headline is. A screen wants three
+or four levels you can see at arm's length: the lead, a second focal point (the
+figure, quote or line the lead is about, at roughly half the lead's size),
+section titles a clear step above the text (18px over 14, not 15 over 14), and
+the working size. The dominant size still carries most of the text; the middle
+levels are a few lines each.
 
 ## 4. Detail
 
@@ -4300,11 +4434,10 @@ tokens give you; one grey blur looks like a default.
 stops: the same ring on each, including the logo link and anything you built
 yourself.
 
-**The phone is a design, not a consequence.** Every critic of the measured
-builds marked the phone layout as the weak part: the product's device hidden
-below 640px, a table crushed until the names disappeared, a switch grown
-oversized. At 390px, check that what leads still leads, that the device is still
-there, that nothing is truncated to nothing, and run sections 1 and 2 again.
+**The phone is a design, not a consequence.** Critics marked it the weak part of
+every measured build. At 390px, check that what leads still leads, that the
+device is still there, that nothing is truncated to nothing, and run sections 1
+and 2 again.
 
 What the phone layouts that passed review had in common: the reading size
 stayed at 14 to 16px (a compact desktop density carried over shrinks it to
@@ -4317,19 +4450,35 @@ was left with a hole.
 
 **Look at the widths between, too.** 768 and 1024 are where a two-column
 layout is at its narrowest: names crushed to one letter and columns that
-should have stacked passed every overflow check. Capture them and look.
+should have stacked passed every overflow check. Capture them
+(`sable capture --widths 768,1024`) and look.
+
+## First: is it useful?
+
+Measurements do not catch this. Four builds passed all of theirs, and between them
+still shipped a failed-build log cut off at the error, a sign-up page half
+blank, and a record panel that hid the board it came from. On each main screen, at phone
+width first, finish the sentence "I came here to..." and look:
+
+- **Can I see it?** The thing the person came for is in the first screen, whole.
+  A log opens at the error, scrolled to it, with the line readable to its end.
+  A list opens on what needs them.
+- **Can I act on it?** The action is on the screen, in reach, and works.
+- **Do I know where I am?** A detail keeps its context: what it belongs to, and
+  the way back to the same place. A task of several steps shows which step this
+  is and how many are left.
+- **Does every large area have a job?** Half a screen of nothing is a leftover.
+
+A "no" is fixed before anything below. Aligning a screen that does not do its
+job is wasted.
 
 ## The pass
 
-Run it on the real render, at 1440 and 390, after `sable inspect`. A clean
-inspect is not a finished design: on builds where it raised nothing, a
-reviewer found 13 to 18 faults, among them a 10px baseline miss across table
-cells, which it does not measure. It does measure several of the checks below
-and reports them as observations (`near-miss-baseline`,
-`uneven-heading-gap`, `near-edge`, `no-dominant-size`, `mixed-heading-sizes`,
-`faces-share-size`, `one-off-sizes`, `heavy-small-text`, `short-last-line`,
-`ragged-figures`, `uneven-row-pitch`, `inconsistent-focus`).
-Each check gives a number or a yes or no. A failure means explain it or fix it.
+Run it on the real render, at 1440 and 390, after `sable inspect`, which
+measures several of these and reports them as observations. A clean inspect is
+not a finished design: where it raised nothing, a reviewer found 13 to 18
+faults. Each check gives a number or a yes or no. A failure means explain it or
+fix it.
 
 1. **Gap per relationship.** The gap under every heading of one level: one
    value, or two with a stated reason.
@@ -4340,8 +4489,8 @@ Each check gives a number or a yes or no. A failure means explain it or fix it.
 4. **Parallel columns.** Name, price, button and first item at the same height
    in every column.
 5. **Left edges.** No two text starts 1 to 10px apart.
-6. **Decoration.** Fills and borders hang outside; text stays on its edge and
-   off the edge of its fill.
+6. **Decoration.** Fills hang outside; text and divider lines stay on the page
+   edge, and text stays off the edge of its fill.
 7. **Right edges.** Every block ends on the content edge or one inner column.
 8. **Dominant size.** One size carries 40% or more; no two sizes within 1px
    doing the same job.
@@ -4357,10 +4506,9 @@ Each check gives a number or a yes or no. A failure means explain it or fix it.
 14. **Bars.** One control height, at most two text sizes, one weight for peers.
 15. **States.** One focus ring on every stop; siblings hover alike.
 
-Do 1 to 4 first, then 5 to 7, then 8 and 9: these are what make a screen look
-junior. Fix each at its source: a gap as one spacing step used everywhere, a
-size as a tier, a weight or tracking in the preset. A one-off pixel nudge fixes
-one instance and leaves the disagreement in place.
+Do 1 to 4 first, then 5 to 7, then 8 and 9. Fix each at its source: a gap as
+one spacing step used everywhere, a size as a tier, a weight or tracking in the
+preset. A one-off nudge leaves the disagreement in place.
 
 Then say what you changed. A finishing pass that changed nothing was not run.
 
@@ -4692,7 +4840,8 @@ avoid duplicates. Record the failed hypothesis too when it explains a boundary.
 pnpm exec sable learn --template > design/lesson.json
 ```
 
-Fill the template with a specific id, searchable tags, mode/register, principle,
+Fill the template with a specific id, searchable tags, one of the listed values
+for `register` and `mode`, principle,
 conditions for applying and avoiding it, observed before/after change, date,
 reviewer, source build, and Sable version. Evidence paths are relative to the
 project root, unlike review artifacts which are relative to their review JSON.
@@ -5597,7 +5746,8 @@ width in greyscale, and the first width after three presses of Tab, with
 on the rendered screen" lines and write one observation per line, naming the
 capture. The builder of a page sees what was intended, so the stronger review
 is a second agent given only the capture files and the checklist. Hover and
-open states and other routes are not captured; take those yourself.
+open states and other routes are not captured there. List them in
+`design/captures.json` and take them with `sable capture`.
 
 Run the greyscale check on each captured route: set `filter: grayscale(1)` on
 `<html>` (DevTools, or the rendering emulation of the capture tool) and look
@@ -6083,7 +6233,7 @@ With no one to answer (an unattended run): build the floor as sorted, take
 the parity items marked Expected, take at most one exploration, and label it
 as an exploration in the brief and the delivery so the user can remove it.
 
-Record the three lists in the brief. They are what `explore` reads the next
+Record the three lists under "Scope" in `design/brief.md`. They are what `explore` reads the next
 time, and what stops the same ideas being proposed twice.
 
 ## 5. `explore`: the same, for a product that exists
@@ -6120,9 +6270,9 @@ time, and what stops the same ideas being proposed twice.
    A. On a preview, list variables Preview has and Production lacks.
       Not working if people ignore it.   I'd try this first
    ```
-5. Write the lists and the user's picks into the project's brief (or a new
-   `design/<name>/scope.md` when there is none). That is the only file
-   `explore` writes; it is what stops the same proposal being made twice.
+5. Write the lists and the user's picks under "Scope" in `design/brief.md`,
+   creating it when there is none. That is the only file `explore` writes; it
+   stops the same proposal being made twice.
 6. Stop. What the user picks becomes a `build` of that feature inside the
    existing direction, or a `polish` when it reworks a screen. An idea that
    would change what the product is for goes back to the user as a question,
@@ -6165,14 +6315,13 @@ Before building, each of these has an answer:
 # Task: set a design direction before you build
 
 Sable's components and foundations make a screen correct. They do not make it
-this product's. A build that takes the default theme, the nearest pattern and
-the stock cards comes out tidy, legible and interchangeable with every other
-build that did the same. The difference between that and work people remember
-is a direction: a short set of commitments, made before composing, that every
-later choice answers to.
+this product's: the default theme, the nearest pattern and the stock cards come
+out tidy and interchangeable. The difference is a direction: a short set of
+commitments, made before composing, that every later choice answers to.
 
 A direction is required for every `build` and for any `polish` whose complaint
-is "it looks generic". It is seven lines in the brief, not a document.
+is "it looks generic". It is seven lines under "Direction" in `design/brief.md`,
+not a document.
 
 ## Where the direction comes from
 
@@ -6182,6 +6331,7 @@ conversation").
 
 | The user has | Route |
 |---|---|
+| A filled brief: `design/brief.md` with their answers | Those answers are the direction. Write the seven commitments from them, propose only what is blank, and note under "How I read it" where you had to interpret ([writing-a-creative-brief.md](./llms/tasks/writing-a-creative-brief.md)). |
 | An idea and little else | Ask about the product, the person using it and the feeling, then propose a direction in a few lines and let them correct it. People react better to a proposal than to a questionnaire. |
 | Their own designs: a Figma file, screenshots, a folder of mockups | The direction is theirs. Read the designs first (a Figma link through the Figma tools, images by viewing them, a folder by opening it), write down the seven commitments you observe, and confirm what is fixed and what is open. Build to them; do not "improve" a decided design toward Sable's defaults. |
 | A brand: colours, fonts, a logo, a site that already exists | The brand fixes colour and type. The rest of the direction (density, containment, what leads, the device) is still yours to propose. |
@@ -6219,14 +6369,10 @@ page" does.
    posture (tight and technical, soft and consumer), and what gets a container
    versus what sits flat on the page.
 6. **The device.** One thing that belongs to this product, given one full
-   treatment where it matters most and then used sparingly, only where it
-   still says something (reviewers marked down every test build that applied
-   its device to each row, card and screen: an idea repeated until it shouts).
-   It might be a status glyph family, raised cents on every amount,
-   a numbered spine down the page, a ruled grid, a corner glow, a house chart
-   style. These are examples of the kind of thing, not a list to pick from: a
-   device found in a guide is by definition not this product's own.
-   Correct components with no device read as a template.
+   treatment where it matters most and then used only where it still says
+   something. Repeated on every row and card it shouts; every test build that
+   did that was marked down. It might be a status glyph family, a numbered
+   spine, a house chart style; one copied from a guide is not this product's.
 7. **The objects and the material.** First the product's own objects: what
    the person holds, moves and proves (accounts, cards and receipts; projects,
    deployments and logs; people, messages and deals). Name the two or three
@@ -6239,20 +6385,39 @@ page" does.
    is led by its pictures. And the sample world: one
    coherent fictional customer with uneven, believable data on every screen.
 
+## Carry the idea to every screen
+
+In all four builds of one trial the idea was strong on the main screen and faded
+on the rest. So before composing, fill the "Screens" table in the brief
+with a row for each secondary screen, not only the signature ones: what leads,
+what the idea does there, and what it does on a phone. "Left out on purpose:
+settings is a plain form" is a good entry. A blank one is the fade starting.
+
+| Screen | What leads | The idea here | The idea on a phone |
+|---|---|---|---|
+| Home | The balance | The line runs past today to its lowest point | The same line, under the total, in the first screen |
+| Pay, review | The amount | The line redrawn with this payment in it | One sentence with the new lowest point |
+| Settings | The form | Left out on purpose | Left out |
+
 ## Test it before building
 
-- **Swap the name.** Put a competitor's name on the direction. If every line
-  still fits, it describes a category, not this product. Rewrite the lines
-  that survived.
-- **Swap the product.** Put the direction on a different kind of product: a
-  CRM's on a bank, a bank's on a deploy tool. If the frame, the neutrals, the
-  type, the row and the small graphic all still fit, the direction describes
-  a house style and not this product. In test builds a CRM and a banking app
-  made from separate directions matched in sidebar width, mark shape, row
-  height, hairlines and tick graphics, and their owner saw one design twice.
-  Change at least the parts that carry the category: the objects' forms, the
-  frame, and where colour or imagery is spent. Products in one suite are the
-  exception; sameness helps there.
+- **Swap the name.** Put a competitor's name on the direction. Rewrite every
+  line that still fits: it describes a category, not this product.
+- **Swap the product.** Put it on a different kind of product: a CRM's on a
+  bank. If the frame, the type, the row and the small graphic still fit, it is
+  a house style. Change the parts that carry the category: the objects' forms,
+  the frame, where colour or imagery is spent. (In one suite, sameness helps.)
+- **Say how it differs from your own habits.** A builder has a default, and
+  works alone, so it cannot see the last product that came out the same. In four
+  recent builds from separate directions two chose nearly the same dark teal,
+  two the same typeface (Instrument Sans) and a similar top bar, and all four one
+  big plain-spoken headline and clipped sentences. None of these is wrong. Write
+  how this direction differs from them on at least two of colour, typeface,
+  frame and headline voice, and why that suits this product: "A sidebar of sites, not
+  a top bar, because an engineer switches site forty times a day. Headings are
+  labels, not sentences, because the status is the headline." If the honest
+  reason for a choice is "it is tasteful", that is the habit. When the user
+  chose one of these themselves, it stays.
 - **Find the disagreement.** Each commitment should rule something out. If
   nobody could object to a line, it is not doing work.
 - **Trace it to a token or a component.** Each commitment has to land
@@ -6268,28 +6433,25 @@ product, and let them pick.
 - **Each direction differs on a named axis:** density, type character,
   containment, what leads, colour posture. Say the axis before building it.
   Two versions that differ only in accent colour or copy are one direction.
-- **Name them for what they are** ("Quiet ledger", "Dense console", "Editorial"),
-  not A, B and C, and say when each is the right choice and what it costs.
+- **Name them for what they are** ("Quiet ledger", "Dense console"), not A and
+  B, and say when each is right and what it costs.
 - **Same content, full size, working,** in every mode promised. A direction
   judged from a thumbnail or with dead buttons teaches nothing.
 - Do not pick for them in the comparison. After they choose, build from the
   winner and remove the others. `sable docs developing-taste` and `sable
   explore` cover recording the comparison.
 
-Skip this when the user gave designs, a brand or a clear reference, said to
-just build it, or nobody is there to choose.
+Skip this when the user gave designs, a filled brief or a clear reference,
+said to just build it, or nobody is there to choose.
 
 ## Taking from a reference
 
 Take the reason, not the look. A detail transfers only when the constraint
-behind it holds for this product too: Linear's 13px type suits people who
-live in the tool all day; it does not suit a booking page opened twice a
-year. For each thing you take, say why it worked there and why it applies
-here. Measure a reference in the browser or view its captures; what you
-remember of a product tells you where to look, not what is there. Public
-"DESIGN.md" write-ups of well-known brands mostly describe their marketing
-sites and are often out of date: do not apply one to an app screen, and check
-it against the live site before using it at all.
+behind it holds here too: Linear's 13px type suits people who live in the tool
+all day, not a booking page opened twice a year. Measure a reference in the
+browser or view its captures; memory tells you where to look, not what is
+there. Public "DESIGN.md" write-ups of brands mostly describe marketing sites
+and are often out of date.
 
 ## Put it where the build can read it
 
@@ -6299,12 +6461,12 @@ using-presets`), so every component follows it without per-screen overrides:
 
 | Commitment | Lands in |
 |---|---|
-| Type character | `fonts.sans`, `fonts.display`, `fonts.mono`; `tokens.shared["type-base"]` (the base the whole scale is built from, not the size of UI text: at the default 16, `text-body-md` is 15px and `text-body-sm`, the tier of table cells and rows, is 13px, which is already the 13 to 14px a dense tool wants; 15 makes them 14 and 12; 17 suits a reading product; lowering it to 13 or 14 puts cell text near 11px); `type-display-*-weight` and `-tracking` (the bundled display weights are 700 to 800; many strong marketing pages sit at 400 to 600); `type-heading-weight` |
+| Type character | `fonts.sans`, `fonts.display`, `fonts.mono`; `tokens.shared["type-base"]` (the base of the scale, not the size of UI text: at the default 16, table cells are already 13px; 17 suits a reading product; 13 or 14 puts cells near 11px); `type-display-*-weight` and `-tracking` (the bundled display weights are 700 to 800; many strong marketing pages sit at 400 to 600); `type-heading-weight` |
 | Colour posture | The neutral tokens (`background`, `card`, `muted`, `border`, `foreground`, tinted toward one hue), `primary` (a brand colour, or ink), the `sidebar-*` tokens (close to the page, not a contrast block) |
 | Shape | `theme-radius-*`. The default ladder is soft (12 to 20px on containers). A technical product may want 4/6/8/12; a consumer one may keep or enlarge it |
 | Density | `<Density>` and the Workspace register; row heights chosen per table. Inside a Workspace, chrome text is `text-ui-md` (12px) and `text-ui-sm` (11px) on a 16px line: set `type-ui-md-size`, `type-ui-sm-size` and `type-ui-leading` in the preset when the direction calls for 13px rows there |
 | The device | A small app-owned part composed from Sable's parts, used everywhere the thing appears |
-| What leads | The brief, per screen, and then the screen's composition, at 390px as well as on a desktop: say how the lead and the device appear on a phone before building, because that is where they are most often lost |
+| What leads | The brief's "Screens" table, then the screen's composition, at 390px as well as on a desktop |
 
 Then record the seven lines in the preset's `direction` field and in the brief.
 `sable preset --list` shows the bundled themes; each is a worked example of a
@@ -6313,11 +6475,9 @@ direction, and a fair starting point when its character matches.
 ## Starting points by kind of product
 
 The strongest products of each kind share a little and disagree about a lot.
-The table gives both, from measured screens. What they share is where to
-start; what they disagree about is a decision you have to make, and "the
-quiet option" is not a neutral answer to it. A direction that takes the
-shared column and skips the choice is how every build comes out flat,
-off-white and hairlined.
+The table gives both, from measured screens. Start from what they share; what
+they disagree about is a decision you have to make. Skipping it is how every
+build comes out flat, off-white and hairlined.
 
 | Product | Its own objects | What the best share | What they disagree about: choose |
 |---|---|---|---|
@@ -7176,6 +7336,114 @@ refreshes unchanged managed entry files and preserves local edits. Local presets
 and project preferences survive upgrades. `sableVersion` records provenance;
 validation uses the current installed token vocabulary. Review the changelog
 and recheck the product when upgrading.
+
+---
+
+# Task: write a creative brief
+
+A build with no direction from you is still a designed build, but the design is
+the builder's. In a trial of four products from one-line requests, the results
+were sound and came out related: two had nearly the same dark teal, two the same
+typeface and top bar, all four the same large plain headline. The brief is where you put what only you know: the brand,
+the taste, the pictures, the thing you would hate.
+
+```bash
+pnpm exec sable brief --template    # save it as design/brief.md
+```
+
+Twelve questions, about a page. Three are required: who it is for, the brand,
+and what already exists. The rest you can leave blank, and the builder proposes
+an answer marked "Proposed" that you can change. Fill it in yourself, or ask
+your agent to go through it with you.
+
+## If you only have ten minutes
+
+Answer in this order. These are the answers a builder cannot make up, and the
+ones that move the result most.
+
+1. **What it must not look like** (section 10). One line removes a whole family of
+   safe choices.
+2. **What each colour means** (section 3). A colour with a job shapes every screen; a
+   list of hex values shapes a stylesheet.
+3. **Real material** (sections 5 and 11): photographs, a logo, real text, real data. Nothing
+   makes a product look less generated.
+4. **One reference from outside software** (section 9): a timetable, a record sleeve, a
+   shop. References from the same category pull the design toward the category.
+5. **One heading in your own voice** (section 7). A single real line sets the tone
+   better than three adjectives.
+
+## Strong and weak answers
+
+A weak answer fits any product. A strong one rules something out, and someone
+could disagree with it. It does not have to be quiet: loud, strange and ugly on
+purpose are all directions.
+
+| Section | Tells the build nothing | Gives it something to do | What it changes |
+| --- | --- | --- | --- |
+| 1. Who and what | "Small businesses" | "A baker at 5am with floury hands, on a tablet on the wall: what do I make today?" | What leads, target sizes, `data-screen` |
+| 2. Brand | "Professional" | "Logo in brand/. Druk for headings, because our boxes are printed in it." | `fonts.*`, display weight and tracking |
+| 3. Colour | "Blue, trustworthy" | "Red is ours and fills the top half. So an error cannot be red: use black with a mark." | `primary`, `highlight`, status tones, each mode |
+| 4. Shape and density | "Clean, lots of white space" | "Thirty rows on a laptop. Square. Only the ticket gets a box, and it has a torn edge." | Radii, row heights, which object gets a form |
+| 5. Imagery | "High-quality images" | "Black-and-white portraits, cropped at the chin, on yellow. 12 files in assets/people." | Media posture, one treatment for the set |
+| 6. Motion | "Smooth animations" | "The wheel spins for as long as it takes to draw breath. Nothing else moves." | Motion tokens, the one moment that gets it |
+| 7. Voice | "Friendly" | "'You owe Sam £12. Sam has noticed.'" | Every heading, button, empty and error state |
+| 8. Signature idea | "Something innovative" | "The month is a shelf, and money is jars on it." | The device and the surfaces designed first |
+| 9. References | "Like Apple" | "Dutch train signs: one size of type, arrows as pictures. Not the blue and yellow." | What is taken, what reviewers compare with |
+| 10. Must not | "Not boring" | "No cards in a grid. Nothing that looks like a dashboard." | A check in every review |
+| 11. What exists | "Some content" | "Menu in data/menu.csv, final. Photos are placeholders." | What is used as it is, what is labelled sample |
+| 12. How far | "Make it great" | "Thorough. This is what investors see." | Review rounds |
+
+"Modern and clean" appears in most briefs and changes nothing, because every
+builder already believes it is doing that. When you catch yourself writing it,
+name a place that has the quality and say what it is made of there.
+
+Two answers may pull apart ("calm" and "fills the screen with orange"). Leave
+them. Say which wins, or let the builder say how it settled them.
+
+## What Sable does with direction, and what it needs from you
+
+| Direction | How far it goes |
+| --- | --- |
+| Colour in both modes, typefaces, heading weight, corner radius, motion speed | All the way. These are preset tokens, so every component changes at once. |
+| Layout, what leads, density, which objects get a form of their own | All the way. Sable supplies the parts and does not fix the composition. |
+| An area that takes its colour from what is in it (a cover, a team, a class) | `ColorScope` re-colours the region from that one colour and keeps its text readable. |
+| A drawn material or object (a faceplate, a ticket, a turntable) | Built for your product as an art region. Say what it is made of; it takes real time, so ask for one, not five. |
+| Photography, film, 3D, character illustration, a logo | Needs files, or your agreement to generate them. Without either you get a labelled placeholder. The builder never draws a logo. |
+| Custom icons | The interface set stays; send your own for the product's nouns. |
+| How a menu, field or dialog behaves | Stays Sable's: keyboard, focus and touch targets. Its look follows the theme. |
+
+## How the builder applies a filled brief
+
+1. **Your answers are fixed.** They come before Sable's defaults, the category's
+   habits and the builder's taste. Where one breaks a foundation rule it is built
+   your way, and the delivery says what the rule would have done.
+2. **Blanks become proposals.** Each is written under its question as
+   "Proposed: ..." and shown to you with the scope, before building. A build
+   with nobody to ask goes on and lists them in the delivery.
+3. **Interpretations are written down** under "How I read it": "'Loud' taken as
+   one full-screen colour and 96px type, not motion."
+4. **Each answer lands somewhere that can be pointed at:** sections 2, 3, 4 and
+   6 in the preset; 1, 5, 7 and 8 in the seven commitments
+   ([setting-a-direction.md](./llms/tasks/setting-a-direction.md)) and the screens table;
+   9 and 10 with the reviewer; 12 as the review depth.
+5. **The reviewer gets sections 9 and 10** with the captures and is asked
+   whether the result is what you said you would reject.
+
+## What the builder still decides
+
+The brief says what the product should be like. These stay with the builder,
+who writes them in the second half of the same file:
+
+- what the product does beyond the main task, and what is left out;
+- what leads on each screen, and what the signature idea does on secondary
+  screens and on a phone, including where it is left out;
+- exact sizes, spacing and contrast, the dark version of a light-only palette,
+  and every empty, loading and error state;
+- what to do when an answer does not work on screen. It is shown to you with an
+  alternative, not quietly changed.
+
+One product has one `design/brief.md`. A large new surface can have its own
+short `design/<surface>/brief.md` with only what differs.
 
 ---
 
@@ -9983,7 +10251,7 @@ A multi-step task on a page of its own (a three-step CSV import): a pinned bar w
 - Each step's h1 is the question ("Which file?"), not the step's name again. The step name is already in the bar.
 - The content is two columns from lg: the step, capped at a readable width, and a summary of what has been chosen so far. A lone 480px column on a 1440px screen reads as unfinished; the summary gives the rest of the page a job. Below lg it stacks under the step.
 - The summary shows values, not instructions: the file, the row count, the columns in use, where the records go. Values not yet set stay in the list in muted ink so the list does not jump as it fills.
-- The foot is pinned and holds the two ways on: Back as a ghost button on the start edge, one primary on the end edge. Continue is never below the fold, on any step, at any height. It pads for the phone's home indicator.
+- The foot is an ActionBar: Back as a ghost button on the start edge, one primary on the end edge, and a line saying what the step will and will not do. It is pinned, so Continue is never below the fold, on any step, at any height. Its top edge shows only while the step scrolls beneath it, and it pads for the phone's home indicator. On a phone the line sits above the buttons.
 - The last step's button says what it does with the number ("Import 48 companies"), and the step before it shows the outcome as figures, including what will be left out and why.
 - Earlier steps in the Stepper take `onSelect` so they can be reopened; later ones do not, so nothing looks reachable that is not.
 - The primary is disabled only while the step has no answer at all (no file). Wrong answers are reported on the step, not by a dead button.
@@ -9991,11 +10259,11 @@ A multi-step task on a page of its own (a three-step CSV import): a pinned bar w
 
 ## Accessibility
 
-- One <main> with one h1 per step; the bar is a <header>, the foot a <footer>, and the summary an <aside> labelled "This import so far".
+- One <main> with one h1 per step; the bar is a <header>, the foot a group named "Import", and the summary an <aside> labelled "This import so far".
 - The Stepper is an ordered list with aria-current="step" and a hidden status word on every step; the phone's "Step 1 of 3" says the same in text.
 - The close button's accessible name says that closing discards the import.
 - Each column's Select is named for the column it maps, so the list reads without the visual arrow.
-- The sticky bar and foot are opaque, so content never shows through them and focus is never hidden beneath them at the default scroll padding.
+- The sticky bar and foot are opaque, so content never shows through them. ActionBar sets the page's bottom scroll padding to its own height, so a field reached with Tab stops above the foot.
 
 ## Source
 
@@ -10003,7 +10271,7 @@ A multi-step task on a page of its own (a three-step CSV import): a pinned bar w
 "use client"
 
 import { useState } from "react"
-import { Attachment, Button, Checkbox, Field, FileDropzone, Icon, Region, Row, Select, SelectContent, SelectItem, SelectTrigger, Stack, Stepper, StepperItem } from "@sableui/react"
+import { ActionBar, Attachment, Button, Checkbox, Field, FileDropzone, Icon, Region, Row, Select, SelectContent, SelectItem, SelectTrigger, Stack, Stepper, StepperItem } from "@sableui/react"
 
 const steps = ["File", "Columns", "Check"]
 
@@ -10177,20 +10445,24 @@ export function FlowPage() {
 			</Region>
 
 			{/* The foot holds the two ways on. It stays in view, so Continue is never below the fold. */}
-			<footer className="sticky bottom-0 border-t border-border bg-background pb-[env(safe-area-inset-bottom,0px)]">
-				<Region max="content" className="flex h-16 items-center gap-3">
-					{step > 0 ? (
-						<Button variant="ghost" bleed="start" onClick={() => setStep(step - 1)}>
+			<ActionBar
+				max="content"
+				label="Import"
+				start={
+					step > 0 ? (
+						<Button variant="ghost" onClick={() => setStep(step - 1)}>
 							Back
 						</Button>
-					) : null}
-					<p className="ms-auto hidden text-body-sm text-muted-foreground sm:block">{last ? "This adds records to your workspace." : "Nothing is imported until the last step."}</p>
-					{/* The last step's button says what it does, with the number. */}
-					<Button className="max-sm:ms-auto" disabled={!file} onClick={() => (last ? setDone(true) : setStep(step + 1))}>
+					) : null
+				}
+				note={last ? "This adds records to your workspace." : "Nothing is imported until the last step."}
+				// The last step's button says what it does, with the number.
+				actions={
+					<Button disabled={!file} onClick={() => (last ? setDone(true) : setStep(step + 1))}>
 						{last ? "Import 48 companies" : "Continue"}
 					</Button>
-				</Region>
-			</footer>
+				}
+			/>
 		</main>
 	)
 }
@@ -18704,7 +18976,137 @@ import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "@sab
 ```tsx
 import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger, Icon } from "@sableui/react"
 
-<Accordion defaultValue={["a"]}><AccordionItem value="a"><AccordionTrigger indicator={<Icon name="plus" className="text-xs text-muted-foreground motion-interactive [[data-panel-open]_&]:rotate-45" />}>Can I cancel anytime?</AccordionTrigger><AccordionPanel>Yes — from billing settings.</AccordionPanel></AccordionItem></Accordion>
+<Accordion defaultValue={["a"]}><AccordionItem value="a"><AccordionTrigger indicator={<Icon name="plus" className="text-muted-foreground motion-interactive [[data-panel-open]_&]:rotate-45" />}>Can I cancel anytime?</AccordionTrigger><AccordionPanel>Yes — from billing settings.</AccordionPanel></AccordionItem></Accordion>
+```
+
+---
+
+# ActionBar
+
+**Status:** stable
+
+The actions that finish a page or a step, pinned to the foot of whatever scrolls: a way back at the start, a short note, and one or two end actions. Opaque, with an edge that appears only while content is beneath it. It clears the home indicator, a BottomNav and a dock, and can sit in the flow from a breakpoint up.
+
+**Keywords:** action bar, sticky footer, pinned actions, page foot, form footer, approve decline, decision bar, save bar, unsaved changes, wizard footer, back and continue, sticky button, call to action bar
+
+## Usage
+
+Use ActionBar when the way forward must stay in reach while the content scrolls: Back and Continue in a flow, Save on a long form, Approve and Decline on a phone. Before pinning it, look at what it will cover. A person deciding on a payment needs the amount, the account and the chart, so on a desktop put that decision in the record's header or side column (`staticFrom="lg"`) and pin it only on a phone.
+
+### Best practices
+
+- Do: Put one primary Button in `actions`, last, and make the others quieter. Label it with what happens, with the number: "Approve $22,480.00", "Import 48 companies".
+- Do: Place it last in the column it follows, as a child of the element that holds all of that content. A sticky box travels only within its parent: inside a short side column, or in its own row of a one-column grid, it never pins. For a page that is two columns on a desktop, use `flex flex-col lg:grid` and give the bar its place in the grid with `lg:col-start-2`.
+- Do: Pass `max` with the same region name as the content when the bar spans a full-width page, so Continue ends on the content's edge. Use `bleed` instead when the bar sits inside a padded Page.
+- Do: Use `note` for the fact that makes the button safe to press ("Nothing is imported until the last step.") or for why it is off. One line; an explanation belongs in the page.
+- Don't: Pin a decision over its own evidence on a desktop, where there is room beside it. A reviewer who has to scroll the chart out from behind Approve has been asked to decide without it.
+- Don't: Use it for moving around the app, or for a row of tools that act on a selection. → use **BottomNav**, **Toolbar**
+- Don't: Use it inside a Dialog or Sheet that already has a footer for its actions. Two bars stack. → use **Dialog**, **Sheet**
+
+### Anatomy
+
+| Part | Required | Description |
+| --- | --- | --- |
+| Start | no | The way back: a ghost Button whose label sits on the content edge. |
+| Note | no | One line in muted ink. Above the buttons when the bar is narrow. |
+| Actions | yes | One or two Buttons at the end edge, the primary last. |
+
+## Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| actions | ReactNode | — | The end actions: one or two Buttons, one of them primary and last. Required. |
+| start | ReactNode | — | The way back, at the start edge: a ghost Button. Its label is pulled onto the content edge. |
+| note | ReactNode | — | One short line about what the action will do, or what stops it. It moves above the buttons when the bar is under 28rem wide. |
+| max | "prose" \| "form" \| "feed" \| "content" \| "wide" \| "full" \| string | — | The width of the page the bar runs across, by the name its Region or Page uses, with the page inset. For a bar that is a direct child of a full-width column. Leave it out inside a padded column. |
+| bleed | boolean | false | For a bar inside a padded Page or Region: runs its surface out through the page inset to both edges, while the actions stay on the column. |
+| stretch | boolean | false | Share the bar's width between the actions while it is under 28rem wide, so on a phone one action fills it. |
+| staticFrom | "sm" \| "md" \| "lg" \| "xl" \| "2xl" | — | The viewport width from which the bar stops being pinned and sits where it is placed, with no surface, edge or padding. Left out, it is always pinned. |
+| label | string | "Actions" | Names the group of actions for assistive tech. |
+| ...div props | ComponentPropsWithRef<"div"> | — | Remaining <div> attributes pass to the root. |
+
+## Tokens used
+
+`background`, `border`, `muted-foreground`
+
+## Motion
+
+- **arrival** · Root · _no motion_ — It is part of the page from the first paint. A bar that slid in would suggest the actions had just become possible.
+- **response** · Root · _no motion_ — The bar is a surface. Its Buttons bring their own response.
+- **transition** · Edge · `motion-interactive` — The top edge fades in as content passes beneath the bar and out as the end is reached, so it is noticed as depth and not as a line switching on.
+- **activity** · Root · _no motion_ — Return a promise from the Button's onClick and the Button shows the wait where the person pressed.
+
+## Accessibility
+
+- Renders a group named by `label`, not a footer landmark, because it belongs to the step or record above it.
+- While pinned it sets the scroller's bottom scroll padding to its own height, so a field reached with Tab stops above the bar. A scroll padding the app has set inline is left alone.
+- It comes after the content in the DOM, so focus reaches the actions once the content has been passed.
+- On a phone it stands above BottomNav and pads for the home indicator only when nothing below it already does.
+
+## Related
+
+- Components: Button, ConfirmButton, Stepper, BottomNav, Toolbar, AppShell
+- Patterns: FlowPage
+
+## Examples
+
+### A step in a flow
+
+```tsx
+import { ActionBar, Button, Region } from "@sableui/react"
+
+<main className="flex min-h-dvh flex-col">
+	<Region max="content" className="flex-1 py-10">{step}</Region>
+	<ActionBar
+		max="content"
+		start={<Button variant="ghost" onClick={back}>Back</Button>}
+		note="Nothing is imported until the last step."
+		actions={<Button onClick={next}>Continue</Button>}
+	/>
+</main>
+```
+
+### A decision: pinned on a phone, beside the evidence on a desktop
+
+```tsx
+import { ActionBar, Button, Page } from "@sableui/react"
+
+<Page max="wide">
+	<div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
+		{details}
+		<ActionBar
+			bleed
+			stretch
+			staticFrom="lg"
+			className="lg:col-start-2 lg:row-start-1"
+			note="Call Bramblewick on a number you already have."
+			actions={
+				<>
+					<Button variant="secondary" onClick={decline}>Decline</Button>
+					<Button onClick={approve}>Approve $22,480.00</Button>
+				</>
+			}
+		/>
+	</div>
+</Page>
+```
+
+### Unsaved changes
+
+```tsx
+import { ActionBar, Button } from "@sableui/react"
+
+<ActionBar
+	bleed
+	label="Unsaved changes"
+	note="3 changes not saved"
+	actions={
+		<>
+			<Button variant="ghost" onClick={discard}>Discard</Button>
+			<Button onClick={save}>Save changes</Button>
+		</>
+	}
+/>
 ```
 
 ---
@@ -20232,7 +20634,7 @@ Use Board when records move through stages and moving them is the work: deals, i
 
 ## Tokens used
 
-`card`, `card-foreground`, `foreground`, `muted`, `muted-foreground`, `border`, `border-strong`, `popover`, `popover-foreground`, `primary`, `ring`
+`card`, `card-foreground`, `foreground`, `muted`, `muted-foreground`, `border`, `border-strong`, `popover`, `popover-foreground`, `primary`, `primary-mark`, `ring`
 
 ## Motion
 
@@ -20359,7 +20761,7 @@ Use BottomNav for a small set of top-level mobile destinations that should remai
 
 | Name | Type | Description |
 | --- | --- | --- |
-| BottomNavItem | { label: string; icon?: ReactNode; active?: boolean; badge?: ReactNode; showLabel?: boolean; render?: useRender.RenderProp } + button props | A single tab, placed as a child of BottomNav. `label` is the accessible name (aria-label) and optional visible label; `icon` is the glyph node (consumer swaps fill weight for the active state); `active` marks the current route (active ink + aria-current); `badge` overlays a corner dot/count on the icon; `showLabel` shows the label text beneath the icon — defaults to false (icon-only); turn it on when the icons alone are not self-evident; `render` renders as another element, e.g. render={<Link to="/x" />}. |
+| BottomNavItem | { label: string; icon?: ReactNode; active?: boolean; badge?: ReactNode; showLabel?: boolean; render?: useRender.RenderProp } + button props | A single tab, placed as a child of BottomNav. `label` is the accessible name (aria-label) and optional visible label; `icon` is the glyph node (consumer swaps fill weight for the active state); `active` marks the current route (active ink + aria-current); `badge` sets a dot or count at the icon's top-end corner, clear of the glyph, and a NotificationBadge count there is the small size unless you set one; `showLabel` shows the label text beneath the icon — defaults to false (icon-only); turn it on when the icons alone are not self-evident; `render` renders as another element, e.g. render={<Link to="/x" />}. |
 
 ## Tokens used
 
@@ -21726,7 +22128,7 @@ Use Checkbox for independent boolean choices or for selecting multiple options i
 
 ## Tokens used
 
-`card`, `input`, `primary`, `primary-foreground`, `ring`
+`card`, `input`, `primary`, `primary-mark`, `primary-foreground`, `ring`
 
 ## Motion
 
@@ -21843,7 +22245,7 @@ Use CheckboxCard when an option needs more visual weight, supporting text, or ic
 
 ## Tokens used
 
-`input`, `card`, `ring`, `primary`, `primary-foreground`, `accent`, `foreground`, `muted-foreground`, `tone-3`, `tone-3-foreground`, `tone-2`, `tone-2-foreground`, `tone-1`, `tone-1-foreground`, `tone-info`, `tone-info-foreground`, `tone-warning`, `tone-warning-foreground`
+`input`, `card`, `ring`, `primary`, `primary-mark`, `primary-foreground`, `accent`, `foreground`, `muted-foreground`, `tone-3`, `tone-3-foreground`, `tone-2`, `tone-2-foreground`, `tone-1`, `tone-1-foreground`, `tone-info`, `tone-info-foreground`, `tone-warning`, `tone-warning-foreground`
 
 ## Motion
 
@@ -21970,7 +22372,7 @@ Install with <Code>pnpm add @sableui/react</Code>          {/* ✗ they will wan
 
 Multi-line code surface. Optional header bar carries a filename and a copy affordance; the body is a horizontally scrollable monospace pre. Syntax highlighting is opt-in: pass a highlighter per block or once via CodeHighlightProvider (the package ships none).
 
-**Keywords:** code block, snippet, pre, example, logs, build logs, log output, terminal output, console output
+**Keywords:** code block, snippet, pre, example, terminal output, console output
 
 ## Usage
 
@@ -21982,6 +22384,7 @@ Use CodeBlock for multiline code samples that users may read, inspect, or copy.
 - Do: Keep examples complete enough to teach the intended pattern.
 - Do: Wire highlighting once with CodeHighlightProvider and map token colors to semantic tone tokens (keywords → tone-1, strings → success, comments → muted-foreground), so code follows the theme instead of a fixed palette.
 - Don't: Do not put short inline identifiers in a CodeBlock; use Code for those.
+- Don't: Do not use a CodeBlock for a build, deploy or request log. LogViewer keeps the numbers, times and levels in columns, opens at the first error and follows a running stream. → use **LogViewer**
 - Don't: Do not paste code with the indentation the surrounding file had. A block indented to sit inside your JSX shows the reader leading whitespace that is not part of the example.
 
 ### Anatomy
@@ -22029,7 +22432,7 @@ Use CodeBlock for multiline code samples that users may read, inspect, or copy.
 
 ## Related
 
-- Components: Code
+- Components: Code, LogViewer
 
 ## Examples
 
@@ -22486,7 +22889,7 @@ Use Combobox when users choose from a list that benefits from typing, filtering,
 
 ## Tokens used
 
-`highlight`, `highlight-foreground`, `field-border`, `field`, `foreground`, `muted-foreground`, `ring`, `destructive`, `popover`, `popover-foreground`, `border`, `accent`, `accent-foreground`, `primary`, `secondary`, `secondary-foreground`
+`highlight`, `highlight-foreground`, `field-border`, `field`, `foreground`, `muted-foreground`, `ring`, `destructive`, `popover`, `popover-foreground`, `border`, `accent`, `accent-foreground`, `primary-mark`, `secondary`, `secondary-foreground`
 
 ## Motion
 
@@ -23056,13 +23459,17 @@ Use DataTable when a data array and column definition should render a sortable, 
 ### Best practices
 
 - Do: Put a table that fills a card in <CardContent flush>. The table runs edge to edge and its first and last columns inset to the card padding on their own; do not hand-set pl-6 / pr-6 on columns.
+- Do: Set bleed on a table that stands on the page, under a heading and outside any card. Its first and last columns' text and its row rules then line up with the heading and the page's other dividers, and only the hover and selected fills run past them.
 - Do: Provide stable rowKey values for dynamic data so selection and sorting do not jump.
 - Do: Use sortable only on columns where ordering is obvious and useful.
 - Do: For server-side sorting and paging, control the sort (sort + onSortChange), set manualSorting, and pass the page the server returned with Pagination beside it. Without manualSorting a sortable header reorders only the rows on the current page.
 - Do: Group rows by status for an issue tracker (or by owner, by day) with groupBy + groups on ONE DataTable: every group shares the header and the column widths, each header row carries the group's count and an add action, and sorting applies within each group. Do not stack one DataTable per group inside Collapsibles; the header repeats and the columns stop lining up.
 - Do: Set stack on a table people will open on a phone, and check each column's place in the row (stackAs): the name as primary, the amount or time as trailing, one or two facts as secondary, the rest hidden. Do not build a second list for small screens or hide the sorted column with a className; the Sort control reaches every sortable column, shown or not.
-- Do: Head a ledger's days with groupBy, groupLabel (the formatted date) and groupSummary (the day's total), with collapsible and groupCount off. When most days hold one row, use a date column instead.
+- Do: Keep a stacked row to one identifying mark, at most two lines of text and one trailing value, plus the row's menu if it has one. A person's row shows their face, name and company, and when they last spoke; the company's logo and a phone icon wait on the detail page. Every extra mark or line makes the row taller and the list slower to scan: rows of 60 to 70px show about ten people on a phone, rows of 110px show six. Set the rest to stackAs: "hidden".
+- Do: Say a value is missing by returning null from cell, and give the column empty: "–". The table shows the dash, so a gap in the column reads as deliberate, and a stacked row leaves the line out. A dash returned from cell counts as content and gets a line of its own on a phone.
+- Do: Head a ledger's days with groupBy, groupLabel (the formatted date) and groupSummary (the day's total), with collapsible and groupCount off. When another column follows the amount (a row menu, an owner), name the amount in groupSummaryColumn so the total stays over the figures it sums. When most days hold one row, use a date column instead.
 - Do: Move to TanStack Table, rendered with Sable's Table parts, once the table needs server-side sorting or filtering, column visibility or resizing, nested or aggregated grouping, or virtualised rows. DataTable stays dependency-free and does not grow into a data grid; `sable docs tables-with-tanstack` maps one onto the other.
+- Don't: Wrap a table in a negative margin (-mx-3) to line its text up with the page. The row rules move out with it, so they overshoot the headings on both sides and nearly touch the edge of a phone. Use bleed. Do not combine bleed with <CardContent flush>, which already sets the outer columns to the card's padding.
 - Don't: Wrap a stacked, grouped table in overflow-hidden to round its corners. Hidden makes the wrapper a scroll container, so the sticky group headings stay inside it and scroll away with the rows. Use overflow-clip, which cuts the corners the same way; a flush Card already does.
 - Don't: Make every row clickable and also fill it with competing buttons. Choose a clear row interaction model.
 - Don't: Use DataTable for heterogeneous cards or timeline content. A list or card layout will scan better.
@@ -23075,14 +23482,14 @@ Use DataTable when a data array and column definition should render a sortable, 
 | Rows | yes | The data array rendered through the column definitions. |
 | Empty state | no | Content spanning all columns when the row array is empty. |
 | Group header row | no | With groupBy: one row per group heading its own tbody (a th with scope=rowgroup across every column) holding the disclosure toggle, the group's icon, label and count, and an optional trailing action. |
-| Sort control | no | With stack, while the rows are stacked: the select-all box, a column picker and a direction button above the list, in place of the header row. |
+| Sort control | no | With stack, while the rows are stacked: the select-all box and one small button that says the sort ("Sorted by Started" and an arrow) and opens a menu of columns and directions, above the list in place of the header row. |
 | Caption | no | Accessible table caption rendered by the underlying Table. |
 
 ## Props
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| columns | DataTableColumn<Row>[] | — | Column defs: { key, header, cell?, sortValue?, sortable?, align?, className?, leading?, stackAs? }. cell defaults to row[key]; sortValue defaults to row[key]. When cell renders a formatted string (e.g. a date), pass sortValue returning the underlying value (e.g. date.getTime()) so the column sorts by the real value, not the rendered text. align: "end" is for numbers (tabular figures). leading(row) puts a mark (an Avatar, a logo) before the content in a slot --table-leading-w wide (32px). stackAs places the column in a stacked row: "primary" \| "secondary" \| "trailing" \| "meta" \| "action" \| "hidden"; unset, the first column is primary, the last end-aligned one trailing, a last end-aligned column whose header is not text the action, the next column secondary and the rest meta. |
+| columns | DataTableColumn<Row>[] | — | Column defs: { key, header, cell?, sortValue?, sortable?, align?, className?, empty?, leading?, stackAs? }. cell defaults to row[key]; sortValue defaults to row[key]. When cell renders a formatted string (e.g. a date), pass sortValue returning the underlying value (e.g. date.getTime()) so the column sorts by the real value, not the rendered text. align: "end" is for numbers (tabular figures). empty is what a table cell shows when cell returns null, undefined, false or "" (usually "–"; blank by default); a stacked row leaves an empty value's line out either way. leading(row) puts a mark (an Avatar, a logo) before the content, starting on the header's text edge in a slot --table-leading-w wide (32px, a sm Avatar; for xs marks set className="[--table-leading-w:--spacing(6)]" on the table). stackAs places the column in a stacked row: "primary" \| "secondary" \| "trailing" \| "meta" \| "action" \| "hidden"; unset, the first column is primary, the last end-aligned one trailing, a last end-aligned column whose header is not text the action, the next column secondary and the rest meta. |
 | data | Row[] | — | The rows to render. |
 | rowKey | (row, index) => string \| number | index in data | Stable key per row, used for the React key and for selection. index is always the row's place in data, never its sorted or grouped position. |
 | onRowClick | (row) => void | — | Row click handler — makes rows pointer-interactive, and a keyboard stop (Enter or Space opens the row). A click on a control in the row (a button, a link, a field, a menu it opened) belongs to that control and never fires it, so a row menu needs no stopPropagation wrapper. |
@@ -23104,11 +23511,13 @@ Use DataTable when a data array and column definition should render a sortable, 
 | expandedGroups | ReadonlySet<string> | — | The open groups, by key (controlled). Without it each group starts at its defaultExpanded and the table holds the state. |
 | onExpandedGroupsChange | (keys: Set<string>) => void | — | Called with the new set of open group keys when a group header is toggled. |
 | groupLabel | (key: string, rows: Row[]) => ReactNode | the key | A group's name from its key, for groups not listed in groups: a day, formatted. |
-| groupSummary | (key: string, rows: Row[]) => ReactNode | — | A figure on the end edge of each group's header row, over the numbers it sums: a day's total. |
+| groupSummary | (key: string, rows: Row[]) => ReactNode | — | A figure on the end edge of each group's header row, over the numbers it sums: a day's total. When a column follows those numbers, name theirs in groupSummaryColumn. |
+| groupSummaryColumn | string | — | The key of the column groupSummary belongs to: the figure sits in that column with its alignment, whatever follows it. Without it, or for the first column, the figure ends at the row's edge, as it always does in a stacked row. Columns before it must be shown at every width: one hidden by a className shifts it. |
 | groupCount | boolean | true | Show how many rows a group holds beside its name. |
 | stack | boolean \| "md" \| "lg" \| "2xl" | false | The phone layout: when the table itself is narrower than 28rem (md, the same as true), 32rem (lg) or 42rem (2xl), each row becomes a list item placed by the columns' stackAs. Group headers stick (set --table-sticky-top to clear a fixed bar; an ancestor with overflow: hidden stops them, so clip a rounded frame with overflow-clip), and a Sort control and the select-all box replace the header row. Selection, row click and row menus are unchanged. |
-| sortLabels | { sortBy?: string; none?: string; ascending?: string; descending?: string } | "Sort by", "Default order", "Sort ascending", "Sort descending" | The words of the stacked layout's Sort control, for translation. |
+| sortLabels | { sortBy?: string; sortedBy?: string; none?: string; ascending?: string; descending?: string; isAscending?: string; isDescending?: string } | "Sort by", "Sorted by", "Default order", "Sort ascending", "Sort descending", "ascending", "descending" | The words of the stacked layout's Sort control, for translation. It reads "Sorted by Started" with an arrow, and "Sorted by Started, descending" to a screen reader (sortedBy, the column's header, isDescending). When sortedBy, isAscending or isDescending is not set, sortBy, ascending or descending stands in if you set it. |
 | rowAlign | "middle" \| "baseline" | "middle" | How a row's cells line up. baseline puts every cell's first line on one baseline; use it when some cells hold a name over a detail beside cells of one line. |
+| bleed | boolean | false | For a table on the page, not in a card: the outer columns' text and the row rules sit on the container's edge, and only the hover and selected fills (and a group's band) run past it, by --table-edge-px (12px). |
 | ref / ...props | ComponentPropsWithRef<"table"> | — | Remaining DOM props (aria-label, id, data-*) and the ref land on the <table>. |
 
 ## Tokens used
@@ -23124,7 +23533,7 @@ Use DataTable when a data array and column definition should render a sortable, 
 - **transition** · Sort arrow · `motion-interactive` — One arrow turns to show direction instead of two glyphs swapping, so ascending to descending reads as the same column reversing. A column that is not the sort shows a quiet up-and-down mark instead, so only one column ever points a way.
 - **transition** · Row · `motion-interactive` — A checked row's fill eases in across its cells, so selecting by checkbox reads as the row being picked rather than a band stamped over it.
 - **transition** · Group chevron · `motion-interactive` — A group's chevron turns from pointing along the reading direction (closed) to down (open), so the group reads as folding rather than a glyph being swapped.
-- **transition** · Sort direction · `motion-interactive` — In the stacked layout one arrow turns between ascending and descending, as the header's arrow does.
+- **transition** · Sort direction · `motion-interactive` — In the stacked layout the Sort control's one arrow turns between ascending and descending, as the header's arrow does.
 - **activity** · Root · _no motion_ — DataTable has no loading state. While data is fetched, render Skeleton rows (motion-shimmer) in its place — only the caller knows a fetch is in flight.
 
 ## Accessibility
@@ -23234,6 +23643,25 @@ import { Avatar, Badge, DataTable, Entity } from "@sableui/react"
 import { Card, CardContent, CardHeader, CardTitle, DataTable } from "@sableui/react"
 
 <Card><CardHeader><CardTitle>Deployments</CardTitle></CardHeader><CardContent flush><DataTable data={deployments} rowKey={(row) => row.id} columns={[{ key: "project", header: "Project", sortable: true }, { key: "duration", header: "Duration", align: "end" }]} /></CardContent></Card>
+```
+
+### On the page, under a heading
+
+```tsx
+import { DataTable, SectionHeader, Stack } from "@sableui/react"
+
+<Stack gap={3}>
+	<SectionHeader title="Deployments" />
+	<DataTable bleed stack data={deployments} rowKey={(d) => d.id} onRowClick={open} columns={[{ key: "project", header: "Project", sortable: true }, { key: "branch", header: "Branch", empty: "–", cell: (d) => d.branch ?? null }, { key: "duration", header: "Duration", align: "end" }]} />
+</Stack>
+```
+
+### Group totals in their column, before a row menu
+
+```tsx
+import { DataTable, MenuItem, OverflowMenu } from "@sableui/react"
+
+<DataTable bleed data={deals} rowKey={(d) => d.id} groupBy={(d) => d.stage} groupSummary={(_, rows) => formatMoney(rows.reduce((sum, d) => sum + d.value, 0))} groupSummaryColumn="value" columns={[{ key: "name", header: "Deal" }, { key: "value", header: "Value", align: "end", cell: (d) => formatMoney(d.value) }, { key: "menu", header: <span className="sr-only">Actions</span>, align: "end", cell: (d) => <OverflowMenu label={`Actions for ${d.name}`}><MenuItem onClick={() => move(d.id)}>Move</MenuItem></OverflowMenu> }]} />
 ```
 
 ### Issues grouped by status
@@ -24182,6 +24610,121 @@ import { Avatar, Entity } from "@sableui/react"
 
 ---
 
+# FactList
+
+**Status:** stable
+
+Read-only facts about one record, as a description list: a muted term and its value on one baseline, beside each other or stacked. A value can be text, an identifier in mono, a link or any node, and can carry a copy button right after it.
+
+**Keywords:** facts, fact list, description list, definition list, details, key value, label value, metadata, properties list, record details, dl, copyable value, dns record, review summary
+
+## Usage
+
+Use FactList for what is true about the record on screen: a deployment's branch, commit and duration, a contact's owner and phone number, the review step before a payment. It is for reading. A value people change where it stands is a control in a PropertyRow or a Field.
+
+### Best practices
+
+- Do: Set identifiers with `mono` and make the ones people paste elsewhere `copyable`: a commit hash, an address, a DNS value. A branch name or a duration rarely needs it, and a button on every row is noise.
+- Do: Keep the list as narrow as a side rail (280 to 400px) or give it its own max width. Terms and values far apart are hard to read across.
+- Do: Leave values at `align="start"` in a rail, so the eye runs down one edge. Use `align="end"` with `divided` when the values are amounts in a review or a receipt.
+- Do: Keep a fact that could have a value and does not: an empty FactItem says "Not set". Put the action there instead when the reader can set it (a "Set owner" button). Leave out a fact that does not apply to this record.
+- Don't: Do not use it for controls. PropertyRow is the dense label and control line of an inspector, and Field is the form's. → use **PropertyRow**, **Field**
+- Don't: Do not use it for the same facts about many records. Those are compared down a column, so they belong in a table. → use **DataTable**
+- Don't: Do not box each fact in a card or give it an icon. The list is the quiet part of a record page; the term already says what the value is.
+
+### Anatomy
+
+| Part | Required | Description |
+| --- | --- | --- |
+| FactList | yes | The dl. Holds the term column every item shares. |
+| FactItem | yes | One term and its value, with an optional copy button. |
+
+## Subcomponents
+
+| Name | Type | Description |
+| --- | --- | --- |
+| FactItem | { term: ReactNode; children?: ReactNode; mono?: boolean; copyable?: boolean \| string; copyLabel?: string; copiedLabel?: string; truncate?: "middle"; emptyLabel?: string } + <div> props | One fact. children is the value. copyable copies a text value; pass the text itself when the value is a node or is shown shortened. The button is named after both ("Copy commit bcc73e6"), or by copyLabel. truncate="middle" keeps a long text value on one line, shortened to the room it has; without it a value wraps. An empty value (null, false or "") shows emptyLabel, "Not set" by default; 0 is a value. |
+
+## Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| orientation | "horizontal" \| "vertical" | "horizontal" | horizontal puts the term beside its value, for a rail or a sheet. vertical puts it above, for long values or a narrow column; add grid-cols-2 in className to set stacked facts side by side. |
+| align | "start" \| "end" | "start" | Which side of the value column values sit on. Horizontal only. |
+| divided | boolean | false | A hairline between facts, for a review or a receipt. |
+| termWidth | string | — | A fixed term column ("7rem"), so the values of separate lists line up. By default the column fits its longest term, up to 45% of the list, and a longer term wraps. |
+| ...dl props | ComponentPropsWithRef<"dl"> | — | Remaining <dl> attributes pass through. Name the list with aria-label or aria-labelledby when no heading sits above it. |
+
+## Variants
+
+- **orientation**: horizontal, vertical
+- **align**: start, end
+
+## Tokens used
+
+`foreground`, `muted-foreground`, `border`
+
+## Motion
+
+- **arrival** · Root · _no motion_ — Facts arrive with the record they describe. An entrance of their own would delay the values someone opened it to read.
+- **response** · Copy button · `motion-interactive` — The only thing to press in a list of text. Its hover fill separates the control from the value beside it.
+- **transition** · Copy glyph · `motion-icon-swap` — The copy mark becoming a check is the visible proof that the value was taken, on the row it was taken from.
+- **activity** · Root · _no motion_ — Nothing here works in the background. While a record loads, show a Skeleton in place of the list.
+
+## Accessibility
+
+- Renders a dl with a dt and dd per fact, so a screen reader pairs each value with its term.
+- The copy button's name includes the term and the text it copies, so a list of several never reads as "Copy, Copy, Copy". A successful copy is announced as "Copied" through a polite status region.
+- A value shortened in the middle keeps its full text for assistive technology and in a title.
+- An empty value is written out ("Not set"), not left blank or marked by a dash alone.
+
+## Related
+
+- Components: PropertyRow, MiddleTruncate, DataTable, Entity, LogViewer
+- Patterns: ListDetailPage, FlowPage
+
+## Examples
+
+### Side rail
+
+```tsx
+import { FactItem, FactList } from "@sableui/react"
+
+<FactList>
+	<FactItem term="Address" mono copyable>trip-planner-bcc73e6.slipway.example</FactItem>
+	<FactItem term="Branch" mono>main</FactItem>
+	<FactItem term="Commit" mono copyable>bcc73e6</FactItem>
+	<FactItem term="Took">48s</FactItem>
+	<FactItem term="Owner" />
+</FactList>
+```
+
+### Review before sending
+
+```tsx
+import { FactItem, FactList } from "@sableui/react"
+
+<FactList align="end" divided>
+	<FactItem term="From">Operating account</FactItem>
+	<FactItem term="To">Halden Print Works</FactItem>
+	<FactItem term="Fee"><span className="text-num-sm">$0.00</span></FactItem>
+	<FactItem term="Amount"><span className="text-num-sm">$4,218.50</span></FactItem>
+</FactList>
+```
+
+### Stacked, with a link and a shortened hash
+
+```tsx
+import { FactItem, FactList } from "@sableui/react"
+
+<FactList orientation="vertical">
+	<FactItem term="Website" copyable="https://halden.example"><a href="https://halden.example" className="underline underline-offset-2">halden.example</a></FactItem>
+	<FactItem term="Image digest" mono copyable truncate="middle">sha256:9f2c4e7a1b3d5f60c8e2a4b6d8f0e1c3a5b7d9f2</FactItem>
+</FactList>
+```
+
+---
+
 # Feedback
 
 **Status:** stable
@@ -24452,7 +24995,7 @@ Use FileDropzone where adding files is the main job of a section — an upload s
 
 ## Tokens used
 
-`card`, `foreground`, `muted`, `muted-foreground`, `border-strong`, `primary`, `primary-foreground`, `accent`, `accent-foreground`, `ring`, `destructive`
+`card`, `foreground`, `muted`, `muted-foreground`, `border-strong`, `primary`, `primary-mark`, `primary-foreground`, `accent`, `accent-foreground`, `ring`, `destructive`
 
 ## Motion
 
@@ -25669,7 +26212,7 @@ Use Knob where several continuous values sit close together and are set by ear o
 
 ## Tokens used
 
-`primary`, `secondary`, `background`, `input`, `foreground`, `muted-foreground`, `ring`
+`primary-mark`, `secondary`, `background`, `input`, `foreground`, `muted-foreground`, `ring`
 
 ## Motion
 
@@ -26016,6 +26559,131 @@ import { LineChart } from "@sableui/react"
 	dots
 	labels
 	grid={false}
+/>
+```
+
+---
+
+# LogViewer
+
+**Status:** stable
+
+A build, deploy or request log in its own scrolling frame: numbers, times and levels in columns, an error on a full-width band, following for a running stream, search, and copy for a line or the whole log. Opens at the first error.
+
+**Keywords:** log, logs, log viewer, build log, build logs, deploy log, request log, log output, log stream, tail, follow, stdout
+
+## Usage
+
+Use LogViewer for lines a machine wrote, in order: a build's output, a deploy, a service's requests. Give it the lines and it decides where to open, how to follow and what a phone shows.
+
+### Best practices
+
+- Do: Set `level` from your data. It inks the line, names it in words and puts an error on a band, and it is what lets a failed log open at the failure instead of at line 1.
+- Do: Pass `follow` only while the work is running, for example `follow={status === "building"}`. The reader can scroll up to hold their place and return with one press.
+- Do: Say what went wrong above the log, in a sentence with the fix. The log is the evidence; a person should not have to read it to learn that a variable is missing.
+- Do: Keep `wrap` on for messages people read, and turn it off for output that lines up in columns. Put a status code, method or service in `tag` so it stays beside the time when a long path wraps.
+- Do: Give each line an `id` when you drop old lines to cap a stream, so someone reading further up is not moved.
+- Don't: Do not use it for source code or a command to copy. → use **CodeBlock**
+- Don't: Do not use it for what people did to a record, or for requests that each open, sort and compare by column. → use **Timeline**, **DataTable**
+- Don't: Do not mark routine lines as warnings to add colour. When half the log is inked, the one line that matters is hidden again.
+
+## Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| label | string | — | Names the scrolling region: "Build log". Required. |
+| lines | readonly { text: string; level?: "info" \| "warning" \| "error"; time?: string; tag?: string; number?: number; id?: string \| number }[] | — | The log, oldest line first. time is already formatted. tag is one short fact beside it, such as a status code. number defaults to the line's place. Text is plain: strip terminal colour codes first. Past 500 lines only those near the viewport are in the DOM. |
+| lineNumbers | boolean | true | Show line numbers. They are left out of selected and copied text. |
+| wrap | boolean | true | Wrap long messages under themselves. false keeps each on one line and scrolls the log sideways. |
+| follow | boolean | false | Keep the newest line in view as lines arrive. Lets go when the reader scrolls up, shows Jump to latest, and resumes at the end. |
+| onFollowChange | (following: boolean) => void | — | Called when following lets go or resumes. |
+| initialScroll | "error" \| "top" \| "bottom" | "error" | Where the log opens when it is not following. error is the first error with the lines before it in view, or the top when there is none. |
+| searchable | boolean | false | Show a search field in the header. |
+| query | string | — | The search text, controlled. Works without searchable, from a FilterBar or a field of your own. |
+| onQueryChange | (query: string) => void | — | Called as the search text changes. |
+| searchBehavior | "filter" \| "highlight" | "filter" | filter leaves only matching lines, with their own numbers. highlight keeps every line and steps through the matches with Enter, Shift+Enter or the header's buttons. Clearing either returns to the line that was in view. |
+| showCopy | boolean | true | Show copy for the whole log in the header, and for one line under the pointer or keyboard focus. |
+| actions | ReactNode | — | Controls for the end of the header, such as a download. |
+| searchLabel | string | "Search log" | Placeholder and accessible name of the search field. |
+| warningLabel | string | "Warning" | The word on a warning line. |
+| errorLabel | string | "Error" | The word on an error line. |
+| countLabel | (lines: number, errors: number) => string | "214 lines, 2 errors" | The header's summary. |
+| matchCountLabel | (matches: number, lines: number, current: number) => string | "3 of 214 lines", or "1 of 3 matches" | The header's summary during a search. current is the match being shown, or 0 in a filtered log. |
+| previousMatchLabel | string | "Previous match" | Accessible name of the previous match button. |
+| nextMatchLabel | string | "Next match" | Accessible name of the next match button. |
+| copyLabel | string | "Copy log" ("Copy matching lines" while filtered) | Accessible name of the header's copy button. |
+| copyLineLabel | (number: number) => string | (number) => `Copy line ${number}` | Accessible name of a line's copy button. |
+| copiedLabel | string | "Copied" | Announced once text is copied. |
+| jumpToLatestLabel | string | "Jump to latest" | The button that resumes following. |
+| emptyLabel | string | "No output yet." | Shown while there are no lines. |
+| noMatchesLabel | (query: string) => string | (query) => `No line contains “${query}”.` | Shown when a filter matches nothing. |
+| className | string | — | Sizes the whole viewer. It is at most 30rem tall by default; max-h-96 or h-full changes that, and the lines scroll inside. |
+
+## Tokens used
+
+`border`, `muted`, `muted-foreground`, `foreground`, `destructive`, `tone-warning`, `ring`, `popover`, `highlight`
+
+## Motion
+
+- **arrival** · Line · _no motion_ — Lines can arrive many times a second. Animating each would keep the text moving under someone trying to read it.
+- **response** · Copy and match buttons · `motion-interactive` — The controls are quiet icons beside text. Their hover fill says which one a press will reach.
+- **transition** · Copy glyph · `motion-icon-swap` — The mark turning into a check is the only visible proof that the text was copied.
+- **activity** · Root · _no motion_ — New lines are the activity. Following and every jump move the scroll at once, so nothing here needs a reduced-motion form; put a Spinner or InlineStatus beside the log's heading while it runs.
+
+## Accessibility
+
+- The lines sit in a focusable, labelled region with role="log" and aria-live="off": it is announced as a log and scrolls with the arrow and page keys, but a running stream is not read out line by line.
+- Warnings and errors carry the word as well as the ink, in every layout.
+- Line copy is one tab stop, not one per line: Tab from the log reaches the button on the first line in view and Up and Down move it.
+- Following stops as soon as the reader scrolls up and never pulls them back; Jump to latest is an ordinary button after the log in tab order, and focus returns to the log when it is used.
+- The match count is announced after a search. The line count is not announced while lines arrive.
+- With more than 500 lines the browser's own find sees only the lines near the viewport. Turn on searchable for a log that can grow that long.
+
+## Related
+
+- Components: CodeBlock, FilterBar, FactList, Timeline, DataTable
+
+## Examples
+
+### A failed build
+
+```tsx
+import { LogViewer } from "@sableui/react"
+
+<LogViewer
+	label="Build log"
+	searchable
+	lines={[
+		{ time: "0.0s", text: "Cloning github.example/merrow/trip-planner (main, bcc73e6)" },
+		{ time: "5.4s", text: "pnpm install --frozen-lockfile" },
+		{ time: "11.7s", level: "warning", text: "1 outdated subdependency found: whatwg-encoding@3.1.1" },
+		{ time: "47.4s", level: "error", text: "Error: MAP_TILES_KEY is required when NODE_ENV is production" },
+		{ time: "47.4s", level: "error", text: "    at src/env.ts:14" },
+	]}
+/>
+```
+
+### Following a running build
+
+```tsx
+import { LogViewer } from "@sableui/react"
+
+<LogViewer label="Build log" lines={lines} follow={status === "building"} className="max-h-96" />
+```
+
+### Requests
+
+```tsx
+import { LogViewer } from "@sableui/react"
+
+<LogViewer
+	label="Requests"
+	lineNumbers={false}
+	searchable
+	lines={[
+		{ time: "14:32:07", tag: "200", text: "GET /api/routes?from=fell-road&to=quayside" },
+		{ time: "14:32:09", tag: "504", level: "error", text: "GET /api/departures/market-cross  upstream timed out after 10s" },
+	]}
 />
 ```
 
@@ -27198,7 +27866,7 @@ Use Meter to show a static measurement against a known maximum — storage used,
 
 ## Tokens used
 
-`secondary`, `primary`, `tone-3`, `success`, `tone-warning`, `destructive`, `foreground`, `muted-foreground`, `destructive-mark`, `success-mark`, `tone-warning-mark`, `tone-3-mark`
+`secondary`, `primary-mark`, `tone-3`, `success`, `tone-warning`, `destructive`, `foreground`, `muted-foreground`, `destructive-mark`, `success-mark`, `tone-warning-mark`, `tone-3-mark`
 
 ## Motion
 
@@ -27497,16 +28165,18 @@ Use Note for helpful supporting information that should sit near the relevant co
 - Do: Use it for tips, caveats, or secondary context that improves understanding.
 - Do: Reach for Note rather than Banner when the message qualifies something on the page — a warning inside a dialog, a caveat above a submit button. Banner is a full-width announcement strip for page- or app-level state; inside a form it reads as a slab, and its soft fill carries no border or tone-colored icon, so the severity stops being visible.
 - Do: Keep tone calm and concise so the note does not compete with primary content.
-- Do: When the reader can resolve the state, pass `action` rather than putting a Button in children. The prop is data — label plus handler — so the callout owns the placement and weight; a Button dropped into children inherits neither, floats in the box's padding, and (in `secondary`) punches a near-background hole in the tone fill.
+- Do: When the reader can resolve the state, put the remedy in the box. `action` is a small underlined link, for a pointer such as "Read the docs" or a light retry. `actions` takes one or two `size="sm"` Buttons, for a remedy that is the page's own next step ("Raise limit to $675"). A Button placed under the Note instead reads as belonging to whatever comes next.
+- Do: In `actions`, use the primary Button and `variant="outline"`. `secondary` is a solid pale fill and looks like a hole in the tint. If the page already has its one primary button, make both outline.
 - Don't: Do not use Note for state the whole page or app is in (an outage, an offline session, a blocked account) — that is Banner — or for a message tied to one field, which is the field's own error text. → use **Banner**
-- Don't: Do not give a Note two actions. One remedy reads as the sentence's next move; two make it a decision point, which is a Dialog's job.
+- Don't: Do not give a Note more than two buttons, or two that weigh the same. A remedy and a way to put it off is a callout; a set of options is a decision, which belongs in the page or a Dialog.
 - Don't: Do not stack several in a row. Three notes together are a wall of asides; if everything is called out, nothing is.
 
 ## Props
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| action | { label: string; onClick?: () => void; href?: string } | — | A single remedy, rendered below the body and aligned to the text column. Deliberately data, not a slot: Note owns the placement, weight, ink and motion, so the action cannot be styled into a button that outweighs the sentence explaining it. Use onClick for an in-place action (renders a button, no glyph) or href for a link (renders an anchor with a trailing chevron) — the chevron means navigate, so it appears only when the action genuinely goes somewhere. |
+| action | { label: string; onClick?: () => void; href?: string } | — | A quiet remedy, rendered as a small underlined link below the body and aligned to the text column. It is data, not a slot, so Note owns the placement, weight, ink and motion. For a real Button, use `actions`. Use onClick for an in-place action (renders a button, no glyph) or href for a link (renders an anchor with a trailing chevron) — the chevron means navigate, so it appears only when the action genuinely goes somewhere. |
+| actions | ReactNode | — | One or two `size="sm"` Buttons inside the box, under the body and on the text column, when the remedy is the thing to do next. Primary and `outline` read on every tone. Used with `action`, the link follows the buttons on the same row. |
 | tone | "neutral" \| "info" \| "success" \| "warning" \| "destructive" | "info" | Severity tone — drives the border, fill, and leading icon color/name. The shared status-tone vocabulary (STATUS_TONES). |
 | title | string | — | Optional bold lead-in rendered above the body (text-title-sm). |
 | icon | string \| ReactNode \| null | — | Override the variant glyph: a string swaps the icon name (keeping the tone color), a ReactNode replaces it, null removes it; omit for the variant default. |
@@ -27534,7 +28204,7 @@ Use Note for helpful supporting information that should sit near the relevant co
 
 ## Related
 
-- Components: Banner, InlineStatus, EmptyState
+- Components: Banner, InlineStatus, EmptyState, Button
 
 ## Examples
 
@@ -27560,6 +28230,25 @@ import { Note } from "@sableui/react"
 import { Note } from "@sableui/react"
 
 <Note tone="warning" action={{ label: "Unload chat model", onClick: unloadChatModel }}>gemma-4 is holding VRAM — generating now may be slow or fail.</Note>
+```
+
+### With buttons
+
+```tsx
+import { Button, Note } from "@sableui/react"
+
+<Note
+	tone="destructive"
+	title="Figma was declined for $135.00 on Dec 21"
+	actions={
+		<>
+			<Button size="sm" onClick={raiseLimit}>Raise limit to $675</Button>
+			<Button size="sm" variant="outline" onClick={pauseCard}>Pause the card</Button>
+		</>
+	}
+>
+	3 new seats took this card past its $600 monthly limit. Figma will try again on Dec 24.
+</Note>
 ```
 
 ### Custom icon
@@ -27600,7 +28289,7 @@ Use NotificationBadge to show a compact unread count, alert count, or attention 
 | count | number | — | Unread count. Renders nothing when <= 0 and dot is unset. |
 | max | number | 99 | Cap before showing "{max}+". |
 | tone | "destructive" \| "primary" \| "neutral" | "destructive" | Fill color. destructive for alarming counts; primary/neutral for non-alarming ones. |
-| size | "sm" \| "md" \| "lg" | "md" | Scales the dot/pill on the spacing scale (count pill: sm 16px, md 18px, lg 20px at the default density). |
+| size | "sm" \| "md" \| "lg" | "md" | Scales the dot/pill on the spacing scale (count pill: sm 16px, md 18px, lg 20px at the default density). In a BottomNavItem badge a count defaults to sm. |
 | overlay | boolean | false | Pin to the top-end corner of the nearest relative host (an icon button) — one placement for every caller instead of hand-tuned absolute offsets. |
 | motion | "full" \| "subtle" \| "off" | "full" | How much motion this component uses: `full` (default) inherits the app's policy, `subtle` keeps feedback and drops the flourish, `off` stills it. It can only turn motion down — it never overrides a reader's reduce-motion setting. Under `subtle` the count updates in place and the badge fades in without the pop. |
 
@@ -27612,7 +28301,7 @@ Use NotificationBadge to show a compact unread count, alert count, or attention 
 
 ## Tokens used
 
-`destructive`, `destructive-foreground`, `primary`, `primary-foreground`, `secondary`, `secondary-foreground`
+`destructive`, `destructive-foreground`, `primary`, `primary-mark`, `primary-foreground`, `secondary`, `secondary-foreground`
 
 ## Motion
 
@@ -27702,7 +28391,7 @@ Use NumberField for numeric values that benefit from validation, min/max bounds,
 
 ## Tokens used
 
-`field-border`, `field`, `foreground`, `muted-foreground`, `accent`, `accent-foreground`, `border-strong`, `destructive`, `primary`, `ring`
+`field-border`, `field`, `foreground`, `muted-foreground`, `accent`, `accent-foreground`, `border-strong`, `destructive`, `primary-mark`, `ring`
 
 ## Accessibility
 
@@ -27899,7 +28588,7 @@ Use OtpField for a short, fixed-length code the user copies from somewhere else 
 
 ## Tokens used
 
-`field-border`, `field`, `foreground`, `muted-foreground`, `border-strong`, `primary`, `ring`, `destructive`
+`field-border`, `field`, `foreground`, `muted-foreground`, `border-strong`, `primary-mark`, `ring`, `destructive`
 
 ## Motion
 
@@ -28376,7 +29065,7 @@ Use PanelGroup for the body of a tool workspace: fixed-width Panels docked left 
 
 ## Tokens used
 
-`primary`, `panel`, `hairline`, `hairline-strong`
+`primary-mark`, `panel`, `hairline`, `hairline-strong`
 
 ## Motion
 
@@ -29136,7 +29825,7 @@ Use PlayingIndicator to mark the one item that is playing among others: a row, a
 
 ## Tokens used
 
-`primary`
+`primary-mark`
 
 ## Motion
 
@@ -29318,7 +30007,7 @@ Use Progress to communicate determinate or indeterminate completion for a task o
 
 ## Tokens used
 
-`secondary`, `primary`, `foreground`, `muted-foreground`
+`secondary`, `primary-mark`, `foreground`, `muted-foreground`
 
 ## Motion
 
@@ -29762,7 +30451,7 @@ Use Radio when a user must choose exactly one option from a visible set.
 
 ## Tokens used
 
-`input`, `card`, `primary`, `ring`
+`input`, `card`, `primary-mark`, `ring`
 
 ## Motion
 
@@ -29870,7 +30559,7 @@ Use RadioCard for visual choice cards when users compare a small set of named op
 
 ## Tokens used
 
-`input`, `card`, `foreground`, `primary`, `muted`, `ring`, `muted-foreground`, `tone-3`, `tone-2`, `tone-1`, `tone-info`, `tone-warning`
+`input`, `card`, `foreground`, `primary-mark`, `muted`, `ring`, `muted-foreground`, `tone-3`, `tone-2`, `tone-1`, `tone-info`, `tone-warning`
 
 ## Motion
 
@@ -30719,7 +31408,7 @@ Use SectionRail beside a long, single-column read — a case study, an essay, a 
 
 ## Tokens used
 
-`muted`, `muted-foreground`, `foreground`, `primary`, `ring`, `popover`, `popover-foreground`, `border-floating`
+`muted`, `muted-foreground`, `foreground`, `primary-mark`, `ring`, `popover`, `popover-foreground`, `border-floating`
 
 ## Motion
 
@@ -30819,7 +31508,7 @@ Use SegmentedBar when a stat card or row needs to show how a total divides into 
 
 ## Tokens used
 
-`tone-1`, `tone-2`, `tone-3`, `tone-info`, `primary`, `muted-foreground`, `success`, `tone-warning`, `destructive`, `destructive-mark`, `success-mark`, `tone-warning-mark`, `tone-info-mark`, `tone-1-mark`, `tone-2-mark`, `tone-3-mark`
+`tone-1`, `tone-2`, `tone-3`, `tone-info`, `primary-mark`, `muted-foreground`, `success`, `tone-warning`, `destructive`, `destructive-mark`, `success-mark`, `tone-warning-mark`, `tone-info-mark`, `tone-1-mark`, `tone-2-mark`, `tone-3-mark`
 
 ## Motion
 
@@ -31244,7 +31933,7 @@ Use Sheet for secondary workflows that slide in while preserving context from th
 
 | Name | Type | Description |
 | --- | --- | --- |
-| SheetContent | Base UI Drawer.Popup props (initialFocus, finalFocus, …) + side: "right" \| "left" \| "top" \| "bottom" + showCloseButton?: boolean + closeLabel?: string + className | Backdrop + edge-anchored popup; portals to <body>. initialFocus picks what takes focus on open: by default the first control (the panel on touch); "panel" for the panel on every input; or a ref to a field. side picks which viewport edge the sheet anchors to and slides in from (defaults to "right"). Left/right are full-height side panels; top/bottom span the width up to 80vh. A bottom sheet with snapPoints is as tall as its highest stop allows (the viewport less a top gap), shows a drag handle, and translates down to the active stop; the part below the screen becomes bottom padding, so its scroll area and SheetFooter end at the visible edge. A bottom sheet rides above the on-screen keyboard (measured from visualViewport). On touch it swipes closed toward that same edge (right swipes right, left swipes left, top swipes up, bottom swipes down). showCloseButton renders the same close (X) as Dialog, a ghost icon button in the top-end corner whose touch target grows to 44px, and the SheetHeader leaves room for it; it defaults to true for left/right (a desktop panel no mouse can swipe) and false for top/bottom. closeLabel (default "Close") is its accessible name. |
+| SheetContent | Base UI Drawer.Popup props (initialFocus, finalFocus, …) + side: "right" \| "left" \| "top" \| "bottom" + showCloseButton?: boolean + closeLabel?: string + className | Backdrop + edge-anchored popup; portals to <body>. initialFocus picks what takes focus on open: by default the first control (the panel on touch); "panel" for the panel on every input; or a ref to a field. side picks which viewport edge the sheet anchors to and slides in from (defaults to "right"). Left/right are full-height side panels, 380px wide and the full width of the screen below sm (with showCloseButton={false} a strip of page stays, to tap closed); top/bottom span the width up to 80vh. A bottom sheet with snapPoints is as tall as its highest stop allows (the viewport less a top gap), shows a drag handle, and translates down to the active stop; the part below the screen becomes bottom padding, so its scroll area and SheetFooter end at the visible edge. A bottom sheet rides above the on-screen keyboard (measured from visualViewport). On touch it swipes closed toward that same edge (right swipes right, left swipes left, top swipes up, bottom swipes down). showCloseButton renders the same close (X) as Dialog, a ghost icon button in the top-end corner whose touch target grows to 44px, and the SheetHeader leaves room for it; it defaults to true for left/right (a desktop panel no mouse can swipe) and false for top/bottom. closeLabel (default "Close") is its accessible name. |
 | SheetTrigger | Base UI Drawer.Trigger props (render) | Element that opens the sheet. Compose via render prop. |
 | SheetClose | Base UI Drawer.Close props (render) | Element that dismisses the sheet. Compose via render prop. |
 | SheetHeader | ComponentProps<"div"> | Top section holding SheetTitle/SheetDescription. |
@@ -31731,7 +32420,7 @@ Use Slider for bounded numeric choices where approximate adjustment is faster th
 
 - Do: Use visible labels, min/max context, and value output when precision matters.
 - Do: Choose steps that match the real granularity of the setting.
-- Do: Recolour the rail and the fill with `--slider-track` and `--slider-fill`, on the theme or on one slider (`[--slider-fill:var(--foreground)]`). They default to `--secondary` and `--primary`. Use them when the rail is too faint on a surface, or when a bright brand primary cannot mark a thin fill. Rebinding `--primary` or `--secondary` on the slider instead also repaints its focus ring.
+- Do: Recolour the rail and the fill with `--slider-track` and `--slider-fill`, on the theme or on one slider (`[--slider-fill:var(--foreground)]`). They default to `--secondary` and `--primary-mark`. Use them when the rail is too faint on a surface, or when a bright brand primary cannot mark a thin fill. Rebinding `--primary` or `--secondary` on the slider instead also repaints its focus ring.
 - Do: When the control is not a bar (a needle, an arm, a title that fills), draw it and take the behaviour from `useRange`: `controlProps` carries role=slider, the spoken value, keys, pointer, touch and focus, `fraction` is what to draw from, and `map` is `linearRange()`, `angularRange({ from, to, pivot })` or your own `(event, element) => fraction`. Do not strip Slider's parts to get there. Keep a conventional control for the same value within reach.
 - Don't: Do not use Slider when users must enter an exact arbitrary number; use NumberField.
 - Don't: Do not use it without showing the value. A slider with no numeric readout makes any precise choice guesswork — pair it with a NumberField, or in a panel or toolbar use SliderField, which carries the number inside the track. → use **SliderField**
@@ -31777,7 +32466,7 @@ Use Slider for bounded numeric choices where approximate adjustment is faster th
 
 ## Tokens used
 
-`secondary`, `primary`, `background`, `ring`
+`secondary`, `primary-mark`, `background`, `ring`
 
 ## Motion
 
@@ -32384,7 +33073,7 @@ Use Stepper above or beside a flow that is split into a known, small number of n
 
 ## Tokens used
 
-`primary`, `primary-foreground`, `background`, `foreground`, `muted-foreground`, `border-strong`, `destructive`, `destructive-foreground`, `ring`, `destructive-mark`
+`primary`, `primary-mark`, `primary-foreground`, `background`, `foreground`, `muted-foreground`, `border-strong`, `destructive`, `destructive-foreground`, `ring`, `destructive-mark`
 
 ## Motion
 
@@ -32583,7 +33272,7 @@ Use Switch for immediate on/off settings that take effect as a persistent prefer
 
 ## Tokens used
 
-`input`, `primary`, `ring`
+`input`, `primary-mark`, `ring`
 
 ## Motion
 
@@ -32657,6 +33346,8 @@ Use Table for structured data with consistent columns and rows. Use DataTable wh
 - Do: Keep cells concise and scannable; compose Badge, StatusDot, Avatar, or Button only when they clarify the row.
 - Do: Use the built-in horizontal frame for overflow instead of squeezing columns until content becomes unreadable.
 - Do: Put a table in a card with `<CardContent flush>`. The first and last columns then take the card's own padding (`--table-edge-px`), so they line up with the CardHeader at any density. Never hand-set `pl-6`/`pr-6` on edge cells. *Enforced by sable-lint: table-edge-padding.*
+- Do: Set `bleed` on a table that stands on the page, outside any card. Its outer columns' text and its row rules line up with the heading above, and only the hover and selected fills run past them.
+- Don't: Wrap a table in a negative margin to line its text up with the page: the row rules move out with it and overshoot every other line on the page. Use `bleed`.
 - Don't: Use Table for heterogeneous items with no stable columns. Use Card, Entity, or a list composition instead. → use **Card**, **Entity**
 - Don't: Put every possible action in every row. Use one primary row action, an OverflowMenu, or row detail navigation.
 
@@ -32673,7 +33364,7 @@ Use Table for structured data with consistent columns and rows. Use DataTable wh
 
 | Name | Type | Description |
 | --- | --- | --- |
-| TableGroupHeader | { colSpan: number; children: ReactNode; summary?: ReactNode; action?: ReactNode } | The heading of a group of rows: a quiet band across every column with the group's name (a date, a status) and, on the end edge, its total or controls. Put it first in the group's own TableBody. DataTable renders it for groupBy. |
+| TableGroupHeader | { colSpan: number; children: ReactNode; summary?: ReactNode; summaryColumn?: number; summaryAlign?: "start" \| "center" \| "end"; action?: ReactNode } | The heading of a group of rows: a quiet band across every column with the group's name (a date, a status) and, on the end edge, its total or controls. `summaryColumn` (counting every column from 0) puts the total in the column it sums, with `summaryAlign` (end by default), when another column follows. Put it first in the group's own TableBody. DataTable renders it for groupBy. |
 | TableHeader | ComponentPropsWithRef<"thead"> | The header row group (thead). |
 | TableBody | ComponentPropsWithRef<"tbody"> | The data row group (tbody). |
 | TableFooter | ComponentPropsWithRef<"tfoot"> | Summary row group (tfoot) with a muted fill. |
@@ -32686,6 +33377,7 @@ Use Table for structured data with consistent columns and rows. Use DataTable wh
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
+| bleed | boolean | false | For a table on the page, not in a card: the outer columns' text and the row rules sit on the container's edge, and only the hover and selected fills (and a group's or footer's band) run past it, by --table-edge-px (12px). |
 | className | string | — | The root renders a horizontally scrollable frame around a native <table>; forwards all native table attributes plus className. Each subcomponent likewise forwards its element's native attributes + className. |
 
 ## Tokens used
@@ -32907,6 +33599,140 @@ import { Tabs, TabsList, TabsPanel, TabsTrigger } from "@sableui/react"
 
 ---
 
+# TaskList
+
+**Status:** stable
+
+A page of things someone has to do, grouped by when. Each row has a checkbox, a title, the record it belongs to, a due date that says when it is late, and actions that appear on hover or focus. Ticking a row closes it up and hands it back, and tasks are added in place.
+
+**Keywords:** task list, todo, to do list, work queue, checklist, my tasks, reminders, follow ups, overdue, due date, quick add, inline add, agenda
+
+## Usage
+
+Use TaskList for the screen a person opens to see what they owe and work through it: follow-ups in a CRM, reviews waiting, chores on a job. Each row says what to do, what it is about and when. If the rows have more facts than that, or are sorted and filtered by them, it is a DataTable; if they move through stages, a Board.
+
+### Best practices
+
+- Do: Group by when it is due (Overdue, Today, This week, Later), overdue first, and leave out the groups with nothing in them. The headings are small and muted on purpose: the tasks are what is read.
+- Do: Give each row a `record`, linked. "Try again after three" means nothing until it says Olive & Thread, and opening the record is usually the first step of doing the task.
+- Do: Say how late, not only that it is late: `overdue="5 days late"`. Red marks it for people who see red; the words tell everyone.
+- Do: Remove the task in `onComplete` and show a Toast with Undo that puts it back. The row waits a moment before it closes, so a wrong tick can also be cleared in place.
+- Do: Put rescheduling in `actions`, one press away: an OverflowMenu with Tomorrow, Next week and Pick a date. Moving a task is as common as finishing it.
+- Don't: Use it inside a small card on a dashboard. Copy TaskListBlock, which is built for that width. → use **Card**
+- Don't: Use it for settings that switch on and off, or to choose items for a bulk action. There a tick does not mean finished. → use **Checkbox**, **DataTable**
+- Don't: Set the group headings larger than the rows. Four large headings over one row each read as four empty pages.
+
+### Anatomy
+
+| Part | Required | Description |
+| --- | --- | --- |
+| TaskList | yes | The named list. It holds the groups and what shows when there are none. |
+| TaskAdd | no | A field that adds a task: above the groups, or quiet at the foot of one. |
+| TaskGroup | yes | A small heading with a count, and its rows. |
+| TaskRow | yes | One task. |
+| TaskRecord | no | The linked record a task belongs to, with a small mark. |
+
+## Subcomponents
+
+| Name | Type | Description |
+| --- | --- | --- |
+| TaskGroup | { title?: ReactNode; count?: ReactNode; titleAs?: "h2" \| "h3" \| "h4"; action?: ReactNode; add?: ReactNode; emptyLabel?: ReactNode; children?: ReactNode } + <section> props | One group of rows under a small muted heading. count is counted from the rows unless given (null shows none). add takes a quiet TaskAdd under the rows. With no rows it draws nothing, unless it has add or emptyLabel. Leave title out for a list with no groups. |
+| TaskRow | { title: ReactNode; record?: ReactNode; due?: ReactNode; overdue?: boolean \| string; overdueLabel?: string; trailing?: ReactNode; actions?: ReactNode; done?: boolean; onDoneChange?: (done: boolean) => void; onComplete?: () => void \| Promise<unknown> } + <li> props | One task; title names its checkbox. onComplete is for a list that finished tasks leave: it is called after the row has closed up (at once with motion off, and also if the row unmounts on the way), and clearing the box first cancels it. If it returns a promise the row stays closed until that settles, and comes back if the task is still there. done with onDoneChange is for a list that keeps finished tasks. trailing takes an xs Avatar on a shared list. |
+| TaskRecord | { leading?: ReactNode; render?: useRender.RenderProp } + <span> props | The record a task belongs to: a 2xs Avatar with an empty alt or an Icon in leading, its name as children, and its link in render. |
+| TaskAdd | { onAdd: (title: string) => void; variant?: "field" \| "quiet"; placeholder?: string; label?: string; addLabel?: string; trailing?: ReactNode } + <form> props | Adds a task in place. Enter adds and keeps focus for the next one; Escape clears. field is for the top of the list; quiet reads as the next row until it is focused. trailing holds a small Select or DatePicker for the due date, shown while there is text. |
+
+## Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| label | string | — | Names the list: "Your tasks". Required. |
+| empty | ReactNode | — | What shows when no group has a row, usually an EmptyState. It appears by itself once the last row has left. |
+| children | ReactNode | — | TaskGroup elements, with a TaskAdd above them when tasks are added here. |
+| ...div props | ComponentPropsWithRef<"div"> | — | Remaining <div> attributes pass to the root. |
+
+## Tokens used
+
+`foreground`, `muted-foreground`, `border`, `destructive`, `ring`
+
+## Motion
+
+- **arrival** · TaskRow · _no motion_ — The list is opened to be read and worked through. Rows that arrived in turn would hold up the first tick.
+- **response** · TaskRow actions · _custom (outside the recipe layer)_ — A row's actions fade in under the pointer or on focus, so thirty rows do not show thirty sets of controls.
+- **transition** · TaskRow · _custom (outside the recipe layer)_ — A finished row holds while the tick lands, then closes its own height and fades, on the slow and base duration tokens, so the rows below travel up instead of jumping. It animates height in script because the row must finish leaving before the task is handed back. With motion off or reduced it leaves at once.
+- **activity** · Root · _no motion_ — A tick is taken at its word and shown at once. Show a failed save in a Toast and put the task back.
+
+## Accessibility
+
+- Each group is a region named by its heading, and its rows are a list, so a screen reader hears "Overdue 2" and then how many items there are.
+- Each checkbox is named by its task. Tab reaches the checkbox, the actions and the record's link in every row; Up, Down, Home and End move between checkboxes.
+- When a row that has focus leaves, focus moves to the next checkbox, or the one above, or the list itself.
+- A late task says so in words as well as in the destructive ink.
+- Actions stay in the tab order while hidden and always show on touch. Name each menu for its task: label="Reschedule: Try Sofia again".
+
+## Related
+
+- Components: Checkbox, DataTable, Board, Entity, OverflowMenu, Toast, EmptyState, Timeline
+
+## Examples
+
+### A work queue
+
+```tsx
+import { Avatar, EmptyState, MenuItem, OverflowMenu, TaskAdd, TaskGroup, TaskList, TaskRecord, TaskRow } from "@sableui/react"
+
+<TaskList label="Your tasks" empty={<EmptyState title="Nothing due" description="Follow-ups you add to a company appear here on their day." />}>
+	<TaskAdd onAdd={add} />
+	<TaskGroup title="Overdue">
+		<TaskRow
+			title="Ask the fitters about Monday 30 November"
+			record={<TaskRecord leading={<Avatar size="2xs" fallback="OK" alt="" />} render={<a href="/companies/oru" />}>Oru Kitchen</TaskRecord>}
+			overdue="5 days late"
+			due="17 Nov"
+			onComplete={() => complete(task)}
+			actions={
+				<OverflowMenu size="icon-sm" label="Reschedule: Ask the fitters">
+					<MenuItem>Tomorrow</MenuItem>
+					<MenuItem>Next week</MenuItem>
+				</OverflowMenu>
+			}
+		/>
+	</TaskGroup>
+	<TaskGroup title="Today" add={<TaskAdd variant="quiet" label="Add a task for today" onAdd={addToday} />}>
+		<TaskRow title="Try Sofia again after three" record={<TaskRecord render={<a href="/companies/olive" />}>Olive & Thread</TaskRecord>} due="17:00" onComplete={() => complete(next)} />
+	</TaskGroup>
+</TaskList>
+```
+
+### Complete, with an undo
+
+```tsx
+import { toast } from "@sableui/react"
+
+function complete(task) {
+	setTasks((all) => all.filter((t) => t.id !== task.id))
+	toast.success("Done", {
+		description: task.title,
+		actionProps: { children: "Undo", onClick: () => setTasks((all) => [...all, task]) },
+	})
+}
+```
+
+### A checklist that keeps what is done
+
+```tsx
+import { TaskGroup, TaskList, TaskRow } from "@sableui/react"
+
+<TaskList label="Before the visit">
+	<TaskGroup>
+		{steps.map((step) => (
+			<TaskRow key={step.id} title={step.title} done={step.done} onDoneChange={(done) => setDone(step.id, done)} />
+		))}
+	</TaskGroup>
+</TaskList>
+```
+
+---
+
 # Textarea
 
 **Status:** stable
@@ -33110,7 +33936,7 @@ Use ThemeSelector wherever a person picks a theme. The default `cards` layout is
 
 ## Tokens used
 
-`input`, `card`, `border`, `background`, `primary`, `primary-foreground`, `accent`, `muted`, `muted-foreground`, `ring`
+`input`, `card`, `border`, `background`, `primary`, `primary-mark`, `primary-foreground`, `accent`, `muted`, `muted-foreground`, `ring`
 
 ## Motion
 
@@ -33469,6 +34295,7 @@ Use Timeline for the events behind one thing: the calls and stage changes on a d
 - Do: Write each line as a sentence that starts with its author: author="Mara Kim" event="moved the deal to Proposal". Put the note itself in the body, not in the line.
 - Do: Pick one kind of mark by what a reader scans for: avatars when who matters (a deal several people work on), icons when what matters (a deploy history). An icon for system events among avatars is fine.
 - Do: End the line with <RelativeTime format="short">, and list the newest event first unless the order is itself a story read forwards.
+- Do: Put an event's menu in `actions`, not inside `event`. The slot keeps every menu in one column at the end edge and quiet until the row is hovered or focused; inside the sentence it lands wherever the words stop, and twenty of them are twenty ellipses.
 - Don't: Use it for a flow the reader is moving through, or one with steps still to come (checkout, setup, a delivery on its way). → use **Stepper**
 - Don't: Use it for records a reader opens, sorts or filters. A long deploy list with a status, a branch and a duration per row is a table. → use **DataTable**, **Entity**
 - Don't: Give every event a tone. Colour marks the outcome worth finding, one failed deploy in twenty; the rest stay neutral.
@@ -33484,7 +34311,7 @@ Use Timeline for the events behind one thing: the calls and stage changes on a d
 
 | Name | Type | Description |
 | --- | --- | --- |
-| TimelineItem | { leading?: ReactNode; icon?: string; tone?: "neutral" \| "info" \| "success" \| "warning" \| "destructive"; author?: ReactNode; event?: ReactNode; time?: ReactNode; children?: ReactNode } + <li> props | One event. leading is the mark, usually an Avatar at size="xs" ("2xs" in a compact panel); icon draws a semantic icon in a quiet disc instead, inked by tone; with neither, a dot. author, event and time make the line; children is the body under it. The rail runs to the next item and stops at the last. |
+| TimelineItem | { leading?: ReactNode; icon?: string; tone?: "neutral" \| "info" \| "success" \| "warning" \| "destructive"; author?: ReactNode; event?: ReactNode; time?: ReactNode; actions?: ReactNode; children?: ReactNode } + <li> props | One event. leading is the mark, usually an Avatar at size="xs" ("2xs" in a compact panel); icon draws a semantic icon in a quiet disc instead, inked by tone; with neither, a dot. author, event and time make the line; children is the body under it. actions sits at the end edge of the line (an OverflowMenu or icon Buttons at size="icon-xs"), shown on hover and focus and always on touch. The rail runs to the next item and stops at the last. |
 
 ## Props
 
@@ -33500,7 +34327,7 @@ Use Timeline for the events behind one thing: the calls and stage changes on a d
 ## Motion
 
 - **arrival** · Root · _no motion_ — A history renders with the page it belongs to. Staggering events in delays reading something opened to be scanned; wrap one new event in Reveal when it lands while the reader is watching.
-- **response** · TimelineItem · _no motion_ — An event is read, not pressed. A link or button inside it brings its own response.
+- **response** · TimelineItem actions · _custom (outside the recipe layer)_ — An event is read, not pressed, so the line itself does not react. Its `actions` fade in on hover and focus, which keeps a long history free of repeated controls.
 - **transition** · TimelineItem · _no motion_ — What happened does not change state.
 - **activity** · Root · _no motion_ — Work still running is not history yet. Put an InlineStatus or a Spinner in the item's leading slot while it runs.
 
@@ -33508,11 +34335,12 @@ Use Timeline for the events behind one thing: the calls and stage changes on a d
 
 - Renders an ordered list, so a screen reader announces how many events there are and each one's position. Name it with aria-label or aria-labelledby.
 - The rail, the dot and the icon disc are aria-hidden: the line states the event in words, so an outcome never depends on the icon's colour. Say "deploy failed", not only tone="destructive".
+- Controls in actions stay in the tab order while hidden, and appear when anything in the item has focus. Name each for its event: label="Actions for the call on 12 October".
 - An Avatar in leading repeats the author beside it, so give it an empty alt.
 
 ## Related
 
-- Components: Stepper, RelativeTime, Avatar, Entity, Message
+- Components: Stepper, RelativeTime, Avatar, Entity, Message, OverflowMenu
 - Patterns: ListDetailPage
 
 ## Examples
@@ -33540,6 +34368,29 @@ import { Avatar, RelativeTime, Timeline, TimelineItem, TooltipProvider } from "@
 		/>
 	</Timeline>
 </TooltipProvider>
+```
+
+### Actions on an event
+
+```tsx
+import { Avatar, MenuItem, OverflowMenu, Timeline, TimelineItem } from "@sableui/react"
+
+<Timeline aria-label="Activity">
+	<TimelineItem
+		leading={<Avatar size="xs" fallback="MK" alt="" />}
+		author="Mara Kim"
+		event="logged a call"
+		time="20h"
+		actions={
+			<OverflowMenu size="icon-xs" label="Actions for Mara's call">
+				<MenuItem>Edit note</MenuItem>
+				<MenuItem variant="destructive">Delete</MenuItem>
+			</OverflowMenu>
+		}
+	>
+		Wants the annual price before Friday.
+	</TimelineItem>
+</Timeline>
 ```
 
 ### Deploy history
@@ -34292,7 +35143,7 @@ Use TopBar when a product's primary navigation runs across the top on desktop: a
 
 ## Tokens used
 
-`background`, `foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `border`, `ring`, `primary`, `primary-foreground`, `sidebar`, `sidebar-foreground`, `sidebar-accent`, `sidebar-accent-foreground`, `sidebar-border`, `sidebar-ring`
+`background`, `foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `border`, `ring`, `primary`, `primary-mark`, `primary-foreground`, `sidebar`, `sidebar-foreground`, `sidebar-accent`, `sidebar-accent-foreground`, `sidebar-border`, `sidebar-ring`
 
 ## Motion
 
@@ -34623,7 +35474,7 @@ Use Tree for the hierarchy panel in a workspace: layers, objects, an inspector o
 
 ## Tokens used
 
-`panel-raised`, `hairline`, `foreground`, `muted-foreground`, `primary`, `ring`
+`panel-raised`, `hairline`, `foreground`, `muted-foreground`, `primary-mark`, `ring`
 
 ## Motion
 
@@ -35486,7 +36337,7 @@ Which token to reach for, and what it is most often confused with. Generated fro
 - **`type-mono-sm-tracking`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
     - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
 
-### derived (28)
+### derived (29)
 
 - **`canvas`** — The WORK surface — the artboard, the document being edited. *Use for:* Behind the thing the tool operates on. `WorkspaceCanvas` uses it.
     - **Not** `background`. The thing being edited is not the page behind the UI, and collapsing the two makes the document indistinguishable from its chrome.
@@ -35514,6 +36365,8 @@ Which token to reach for, and what it is most often confused with. Generated fro
     - **Not** `input` on a text field. `input` stays the theme's outline colour for form chrome; this is the field's outline, which a filled theme turns off.
 - **`shell-ground`** — The ground of an inset app frame: the rail and the gap around the raised main panel. *Use for:* Painted by `<AppShell frame="inset">` and the Sidebar in its slot; you rarely name it. Derived for every theme as one step off `sidebar` toward its ink, so the panel reads as lifted even where the rail is the page colour. Tune it with `--theme-shell-ground`.
     - **Not** `sidebar` or `canvas` behind an inset panel. `sidebar` is the page colour in most themes, so the panel would sit on itself; `canvas` is a workspace's artboard, not app chrome.
+- **`primary-mark`** — The brand colour as a line, dot, ring or bar on the page, a card or a muted fill. *Use for:* The ring and dot of a chosen radio, the edge of a selected card or checked box, a switch track, the filled part of a meter, progress bar or slider, a bar beside the current item. Held to 3:1 on `background`, `card` and `muted`. It is `primary` itself unless a dark-mode primary is too dark to show, and then the same colour lifted. A preset sets `theme-primary-mark` only where the lift is not enough.
+    - **Not** `bg-primary` or `border-primary` on something with no label in it. The fill is tuned to carry its label, and in dark mode that can leave it under 3:1 on a card. And not the fill of a button or badge: a label on it is measured against `primary`.
 - **`destructive-mark`** — `destructive` at graphic strength: the same hue lifted and saturated, for a mark that carries no text. *Use for:* A meter's or progress fill, a segmented bar, a status dot, a chart series, and the soft tint behind a badge or note (`bg-destructive-mark/15`). Held to 2:1 on the page — visibility, not a text ratio — because each of these sits beside text that says the same thing. Every bundled theme tunes its own; a preset sets `--theme-destructive-mark` or gets one derived from `destructive`.
     - **Not** `bg-destructive` on a mark. The fill is pinned dark enough to carry a white label, so a meter or dot painted with it reads brown, forest or plum. And not for text — that is `text-destructive` — nor for a graphic that is the only carrier of its meaning, which owes 3:1 (WCAG 1.4.11): use the fill or add the text.
 - **`success-mark`** — `success` at graphic strength: the same hue lifted and saturated, for a mark that carries no text. *Use for:* A meter's or progress fill, a segmented bar, a status dot, a chart series, and the soft tint behind a badge or note (`bg-success-mark/15`). Held to 2:1 on the page — visibility, not a text ratio — because each of these sits beside text that says the same thing. Every bundled theme tunes its own; a preset sets `--theme-success-mark` or gets one derived from `success`.

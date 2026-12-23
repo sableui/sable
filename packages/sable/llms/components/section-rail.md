@@ -44,7 +44,7 @@ Use SectionRail beside a long, single-column read — a case study, an essay, a 
 
 ## Tokens used
 
-`muted`, `muted-foreground`, `foreground`, `primary`, `ring`, `popover`, `popover-foreground`, `border-floating`
+`muted`, `muted-foreground`, `foreground`, `primary-mark`, `ring`, `popover`, `popover-foreground`, `border-floating`
 
 ## Motion
 

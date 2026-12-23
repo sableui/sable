@@ -32,7 +32,7 @@ Use Switch for immediate on/off settings that take effect as a persistent prefer
 
 ## Tokens used
 
-`input`, `primary`, `ring`
+`input`, `primary-mark`, `ring`
 
 ## Motion
 

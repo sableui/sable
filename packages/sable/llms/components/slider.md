@@ -14,7 +14,7 @@ Use Slider for bounded numeric choices where approximate adjustment is faster th
 
 - Do: Use visible labels, min/max context, and value output when precision matters.
 - Do: Choose steps that match the real granularity of the setting.
-- Do: Recolour the rail and the fill with `--slider-track` and `--slider-fill`, on the theme or on one slider (`[--slider-fill:var(--foreground)]`). They default to `--secondary` and `--primary`. Use them when the rail is too faint on a surface, or when a bright brand primary cannot mark a thin fill. Rebinding `--primary` or `--secondary` on the slider instead also repaints its focus ring.
+- Do: Recolour the rail and the fill with `--slider-track` and `--slider-fill`, on the theme or on one slider (`[--slider-fill:var(--foreground)]`). They default to `--secondary` and `--primary-mark`. Use them when the rail is too faint on a surface, or when a bright brand primary cannot mark a thin fill. Rebinding `--primary` or `--secondary` on the slider instead also repaints its focus ring.
 - Do: When the control is not a bar (a needle, an arm, a title that fills), draw it and take the behaviour from `useRange`: `controlProps` carries role=slider, the spoken value, keys, pointer, touch and focus, `fraction` is what to draw from, and `map` is `linearRange()`, `angularRange({ from, to, pivot })` or your own `(event, element) => fraction`. Do not strip Slider's parts to get there. Keep a conventional control for the same value within reach.
 - Don't: Do not use Slider when users must enter an exact arbitrary number; use NumberField.
 - Don't: Do not use it without showing the value. A slider with no numeric readout makes any precise choice guesswork — pair it with a NumberField, or in a panel or toolbar use SliderField, which carries the number inside the track. → use **SliderField**
@@ -60,7 +60,7 @@ Use Slider for bounded numeric choices where approximate adjustment is faster th
 
 ## Tokens used
 
-`secondary`, `primary`, `background`, `ring`
+`secondary`, `primary-mark`, `background`, `ring`
 
 ## Motion
 

@@ -56,4 +56,19 @@ describe("Timeline", () => {
 		)
 		expect(screen.getByRole("list")).toHaveClass("[--timeline-mark:--spacing(5)]")
 	})
+
+	it("puts an event's actions at the end of the item, revealed by the item", () => {
+		renderWithProviders(
+			<Timeline aria-label="Activity">
+				<TimelineItem event="logged a call" actions={<button type="button">Edit</button>} />
+				<TimelineItem event="created the deal" />
+			</Timeline>,
+		)
+		const [call, created] = screen.getAllByRole("listitem")
+		const slot = within(call).getByRole("button", { name: "Edit" }).parentElement
+		expect(slot).toBe(call.lastElementChild)
+		expect(slot).toHaveClass("reveal-on-hover")
+		expect(call).toHaveAttribute("data-reveal-scope")
+		expect(created).not.toHaveAttribute("data-reveal-scope")
+	})
 })

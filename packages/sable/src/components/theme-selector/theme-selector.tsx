@@ -203,7 +203,7 @@ export function ThemeSelector({
 						{/* The name in the app's face: the tile already shows the theme's,
 						    and names set in six faces made a ragged column. */}
 						<span className="min-w-0 flex-1 truncate text-ui-md">{theme.label}</span>
-						<Icon name="check" className="shrink-0 text-xs text-primary opacity-0 motion-interactive group-aria-checked:opacity-100" />
+						<Icon name="check" className="shrink-0 text-xs text-primary-mark opacity-0 motion-interactive group-aria-checked:opacity-100" />
 					</RadioBase.Root>
 				))}
 			</RadioGroup>

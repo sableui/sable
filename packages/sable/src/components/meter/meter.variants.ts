@@ -2,7 +2,7 @@ import { cva } from "class-variance-authority"
 
 /** The tone fills, shared by the continuous indicator and the segmented ticks. */
 const meterToneFill = {
-	primary: "bg-primary",
+	primary: "bg-primary-mark",
 	"3": "bg-tone-3-mark",
 	success: "bg-success-mark",
 	warning: "bg-tone-warning-mark",

@@ -78,7 +78,7 @@ the preset, and no check catches them:
   `#000`: the bundled themes sit between 14% and 22% lightness. `card` is
   lighter than `background` and `popover` lighter than `card`. Keep a brand or
   status colour's hue and chroma and move its lightness; do not desaturate it to
-  calm it. The label check below and the `-mark` tokens hold legibility.
+  calm it. The label check and the `-mark` tokens, both below, hold legibility.
 - **Shadows take the ink.** The template's light shadow ladder is cast in
   `var(--shadow-tint)`, derived from `foreground`, so tinted ink gives tinted
   shadows with nothing to set. Keep that reference when you retune the ladder. Set `theme-shadow-color` in `tokens.shared` only when the shadow should be
@@ -94,6 +94,27 @@ clear 4.5:1 and APCA Lc 60, because a pair can pass the ratio and still read mud
 moved and its hue kept. A fill keeps the ink its light-mode colour takes, so a
 colour with a white label keeps white in dark mode and its fill comes down to meet
 it. Offer that pair to the user.
+
+A fill lowered for its label can be too dark to draw with. The same `primary`
+would be the ring of a chosen radio, the edge of a selected card, a switch track
+and the filled part of a meter, and at 46% lightness a teal is about 2.5:1 on a
+dark card where a control's edge needs 3:1. So when you darken a dark-mode
+`primary`, think of the mark as well: `primary-mark` is the brand as a line, dot,
+ring or bar. Left unset it follows `primary`, and in dark mode Sable lifts it to
+58% lightness when `primary` is darker than that, which clears 3:1 for
+nearly any hue on a `muted` up to about 27%. Set `theme-primary-mark` in `tokens.dark` when your dark surfaces are
+lighter, or when you want a livelier colour than the lift gives, such as the
+brand's own lighter step. In light mode it is `primary` as written, so a pale
+brand with a dark label (a yellow) needs a deeper `theme-primary-mark` in
+`tokens.light`.
+
+`--check` measures it at 3:1 on `background`, `card` and `muted` in both modes and
+stops with `ERR_PRESET_PRIMARY_MARK` and a value that passes. The fix never moves
+the brand fill, so there is no exception to record.
+
+```json
+"dark": { "primary": "oklch(46% 0.077 208)", "primary-foreground": "oklch(98% 0.008 208)", "theme-primary-mark": "oklch(66% 0.09 208)" }
+```
 
 Each status colour has two tokens. The fill (`destructive`) carries its label;
 `destructive-text` is the same colour drawn on a surface, and `text-destructive`,

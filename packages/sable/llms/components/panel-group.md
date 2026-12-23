@@ -39,7 +39,7 @@ Use PanelGroup for the body of a tool workspace: fixed-width Panels docked left 
 
 ## Tokens used
 
-`primary`, `panel`, `hairline`, `hairline-strong`
+`primary-mark`, `panel`, `hairline`, `hairline-strong`
 
 ## Motion
 

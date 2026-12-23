@@ -169,7 +169,7 @@ export const sectionRailMeta: ComponentMeta = {
 		"The tooltip opens on focus as well as hover; the dots are 44×32 targets.",
 		"Under reduced motion the jump is instant and the marker moves without travel.",
 	],
-	tokensUsed: ["muted", "muted-foreground", "foreground", "primary", "ring", "popover", "popover-foreground", "border-floating"],
+	tokensUsed: ["muted", "muted-foreground", "foreground", "primary-mark", "ring", "popover", "popover-foreground", "border-floating"],
 	examples: [
 		{
 			label: "Fixed beside a long read",

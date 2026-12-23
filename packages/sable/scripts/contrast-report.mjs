@@ -8,7 +8,7 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import {
 	CONTRAST_FLOOR, NON_TEXT_FLOOR, NON_TEXT_PAIRS,
-	compositeOver, evaluateContrast, evaluateNonTextContrast, parseColorWithAlpha,
+	compositeOver, derivePrimaryMark, evaluateContrast, linearRgbToOklch, oklchToLinearRgb, evaluateNonTextContrast, parseColorWithAlpha,
 } from "../src/themes/contrast.ts"
 import { TOKEN_DOCS } from "../src/themes/token-docs.ts"
 
@@ -48,8 +48,17 @@ for (const entry of readdirSync(themeRoot, { withFileTypes: true }).filter((entr
 	for (const mode of ["light", "dark"]) {
 		const vars = variables(css, mode)
 		const page = resolve("background", vars)
+		// A mark is declared by the theme as its `--theme-*` hook; primary-mark, unset, is derived from primary.
+		const color = (token) => {
+			const own = resolve(token, vars) ?? resolve(`theme-${token}`, vars)
+			if (own || token !== "primary-mark") return own
+			const primary = resolve("primary", vars)
+			if (!primary) return null
+			const { l, c, h } = derivePrimaryMark(linearRgbToOklch(primary.rgb), mode)
+			return { rgb: oklchToLinearRgb(l, c, h), alpha: primary.alpha }
+		}
 		const measure = (token, surface, kind, tier) => {
-			const mark = resolve(token, vars)
+			const mark = color(token)
 			const background = resolve(surface, vars)
 			if (!mark || !background || !page) {
 				unresolved.push({ theme, mode, token, surface, kind })

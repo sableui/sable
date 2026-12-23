@@ -10,9 +10,6 @@ export const codeBlockMeta: ComponentMeta = {
 		"snippet",
 		"pre",
 		"example",
-		"logs",
-		"build logs",
-		"log output",
 		"terminal output",
 		"console output",
 	],
@@ -41,6 +38,11 @@ export const codeBlockMeta: ComponentMeta = {
 			},
 			{
 				guidance: "dont",
+				description: "Do not use a CodeBlock for a build, deploy or request log. LogViewer keeps the numbers, times and levels in columns, opens at the first error and follows a running stream.",
+				instead: ["LogViewer"],
+			},
+			{
+				guidance: "dont",
 				description: "Do not paste code with the indentation the surrounding file had. A block indented to sit inside your JSX shows the reader leading whitespace that is not part of the example.",
 			},
 		],
@@ -48,6 +50,7 @@ export const codeBlockMeta: ComponentMeta = {
 	related: {
 		components: [
 			"Code",
+			"LogViewer",
 		],
 	},
 	props: [

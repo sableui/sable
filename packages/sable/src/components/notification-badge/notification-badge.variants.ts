@@ -12,7 +12,7 @@ export const notificationDotVariants = cva("inline-block rounded-full", {
 	variants: {
 		tone: {
 			destructive: "bg-destructive",
-			primary: "bg-primary",
+			primary: "bg-primary-mark",
 			neutral: "bg-muted-foreground", // StatusDot's neutral, so the two dots are one grey
 		},
 		size: {

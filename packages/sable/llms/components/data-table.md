@@ -13,13 +13,17 @@ Use DataTable when a data array and column definition should render a sortable, 
 ### Best practices
 
 - Do: Put a table that fills a card in <CardContent flush>. The table runs edge to edge and its first and last columns inset to the card padding on their own; do not hand-set pl-6 / pr-6 on columns.
+- Do: Set bleed on a table that stands on the page, under a heading and outside any card. Its first and last columns' text and its row rules then line up with the heading and the page's other dividers, and only the hover and selected fills run past them.
 - Do: Provide stable rowKey values for dynamic data so selection and sorting do not jump.
 - Do: Use sortable only on columns where ordering is obvious and useful.
 - Do: For server-side sorting and paging, control the sort (sort + onSortChange), set manualSorting, and pass the page the server returned with Pagination beside it. Without manualSorting a sortable header reorders only the rows on the current page.
 - Do: Group rows by status for an issue tracker (or by owner, by day) with groupBy + groups on ONE DataTable: every group shares the header and the column widths, each header row carries the group's count and an add action, and sorting applies within each group. Do not stack one DataTable per group inside Collapsibles; the header repeats and the columns stop lining up.
 - Do: Set stack on a table people will open on a phone, and check each column's place in the row (stackAs): the name as primary, the amount or time as trailing, one or two facts as secondary, the rest hidden. Do not build a second list for small screens or hide the sorted column with a className; the Sort control reaches every sortable column, shown or not.
-- Do: Head a ledger's days with groupBy, groupLabel (the formatted date) and groupSummary (the day's total), with collapsible and groupCount off. When most days hold one row, use a date column instead.
+- Do: Keep a stacked row to one identifying mark, at most two lines of text and one trailing value, plus the row's menu if it has one. A person's row shows their face, name and company, and when they last spoke; the company's logo and a phone icon wait on the detail page. Every extra mark or line makes the row taller and the list slower to scan: rows of 60 to 70px show about ten people on a phone, rows of 110px show six. Set the rest to stackAs: "hidden".
+- Do: Say a value is missing by returning null from cell, and give the column empty: "–". The table shows the dash, so a gap in the column reads as deliberate, and a stacked row leaves the line out. A dash returned from cell counts as content and gets a line of its own on a phone.
+- Do: Head a ledger's days with groupBy, groupLabel (the formatted date) and groupSummary (the day's total), with collapsible and groupCount off. When another column follows the amount (a row menu, an owner), name the amount in groupSummaryColumn so the total stays over the figures it sums. When most days hold one row, use a date column instead.
 - Do: Move to TanStack Table, rendered with Sable's Table parts, once the table needs server-side sorting or filtering, column visibility or resizing, nested or aggregated grouping, or virtualised rows. DataTable stays dependency-free and does not grow into a data grid; `sable docs tables-with-tanstack` maps one onto the other.
+- Don't: Wrap a table in a negative margin (-mx-3) to line its text up with the page. The row rules move out with it, so they overshoot the headings on both sides and nearly touch the edge of a phone. Use bleed. Do not combine bleed with <CardContent flush>, which already sets the outer columns to the card's padding.
 - Don't: Wrap a stacked, grouped table in overflow-hidden to round its corners. Hidden makes the wrapper a scroll container, so the sticky group headings stay inside it and scroll away with the rows. Use overflow-clip, which cuts the corners the same way; a flush Card already does.
 - Don't: Make every row clickable and also fill it with competing buttons. Choose a clear row interaction model.
 - Don't: Use DataTable for heterogeneous cards or timeline content. A list or card layout will scan better.
@@ -32,14 +36,14 @@ Use DataTable when a data array and column definition should render a sortable, 
 | Rows | yes | The data array rendered through the column definitions. |
 | Empty state | no | Content spanning all columns when the row array is empty. |
 | Group header row | no | With groupBy: one row per group heading its own tbody (a th with scope=rowgroup across every column) holding the disclosure toggle, the group's icon, label and count, and an optional trailing action. |
-| Sort control | no | With stack, while the rows are stacked: the select-all box, a column picker and a direction button above the list, in place of the header row. |
+| Sort control | no | With stack, while the rows are stacked: the select-all box and one small button that says the sort ("Sorted by Started" and an arrow) and opens a menu of columns and directions, above the list in place of the header row. |
 | Caption | no | Accessible table caption rendered by the underlying Table. |
 
 ## Props
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| columns | DataTableColumn<Row>[] | — | Column defs: { key, header, cell?, sortValue?, sortable?, align?, className?, leading?, stackAs? }. cell defaults to row[key]; sortValue defaults to row[key]. When cell renders a formatted string (e.g. a date), pass sortValue returning the underlying value (e.g. date.getTime()) so the column sorts by the real value, not the rendered text. align: "end" is for numbers (tabular figures). leading(row) puts a mark (an Avatar, a logo) before the content in a slot --table-leading-w wide (32px). stackAs places the column in a stacked row: "primary" \| "secondary" \| "trailing" \| "meta" \| "action" \| "hidden"; unset, the first column is primary, the last end-aligned one trailing, a last end-aligned column whose header is not text the action, the next column secondary and the rest meta. |
+| columns | DataTableColumn<Row>[] | — | Column defs: { key, header, cell?, sortValue?, sortable?, align?, className?, empty?, leading?, stackAs? }. cell defaults to row[key]; sortValue defaults to row[key]. When cell renders a formatted string (e.g. a date), pass sortValue returning the underlying value (e.g. date.getTime()) so the column sorts by the real value, not the rendered text. align: "end" is for numbers (tabular figures). empty is what a table cell shows when cell returns null, undefined, false or "" (usually "–"; blank by default); a stacked row leaves an empty value's line out either way. leading(row) puts a mark (an Avatar, a logo) before the content, starting on the header's text edge in a slot --table-leading-w wide (32px, a sm Avatar; for xs marks set className="[--table-leading-w:--spacing(6)]" on the table). stackAs places the column in a stacked row: "primary" \| "secondary" \| "trailing" \| "meta" \| "action" \| "hidden"; unset, the first column is primary, the last end-aligned one trailing, a last end-aligned column whose header is not text the action, the next column secondary and the rest meta. |
 | data | Row[] | — | The rows to render. |
 | rowKey | (row, index) => string \| number | index in data | Stable key per row, used for the React key and for selection. index is always the row's place in data, never its sorted or grouped position. |
 | onRowClick | (row) => void | — | Row click handler — makes rows pointer-interactive, and a keyboard stop (Enter or Space opens the row). A click on a control in the row (a button, a link, a field, a menu it opened) belongs to that control and never fires it, so a row menu needs no stopPropagation wrapper. |
@@ -61,11 +65,13 @@ Use DataTable when a data array and column definition should render a sortable, 
 | expandedGroups | ReadonlySet<string> | — | The open groups, by key (controlled). Without it each group starts at its defaultExpanded and the table holds the state. |
 | onExpandedGroupsChange | (keys: Set<string>) => void | — | Called with the new set of open group keys when a group header is toggled. |
 | groupLabel | (key: string, rows: Row[]) => ReactNode | the key | A group's name from its key, for groups not listed in groups: a day, formatted. |
-| groupSummary | (key: string, rows: Row[]) => ReactNode | — | A figure on the end edge of each group's header row, over the numbers it sums: a day's total. |
+| groupSummary | (key: string, rows: Row[]) => ReactNode | — | A figure on the end edge of each group's header row, over the numbers it sums: a day's total. When a column follows those numbers, name theirs in groupSummaryColumn. |
+| groupSummaryColumn | string | — | The key of the column groupSummary belongs to: the figure sits in that column with its alignment, whatever follows it. Without it, or for the first column, the figure ends at the row's edge, as it always does in a stacked row. Columns before it must be shown at every width: one hidden by a className shifts it. |
 | groupCount | boolean | true | Show how many rows a group holds beside its name. |
 | stack | boolean \| "md" \| "lg" \| "2xl" | false | The phone layout: when the table itself is narrower than 28rem (md, the same as true), 32rem (lg) or 42rem (2xl), each row becomes a list item placed by the columns' stackAs. Group headers stick (set --table-sticky-top to clear a fixed bar; an ancestor with overflow: hidden stops them, so clip a rounded frame with overflow-clip), and a Sort control and the select-all box replace the header row. Selection, row click and row menus are unchanged. |
-| sortLabels | { sortBy?: string; none?: string; ascending?: string; descending?: string } | "Sort by", "Default order", "Sort ascending", "Sort descending" | The words of the stacked layout's Sort control, for translation. |
+| sortLabels | { sortBy?: string; sortedBy?: string; none?: string; ascending?: string; descending?: string; isAscending?: string; isDescending?: string } | "Sort by", "Sorted by", "Default order", "Sort ascending", "Sort descending", "ascending", "descending" | The words of the stacked layout's Sort control, for translation. It reads "Sorted by Started" with an arrow, and "Sorted by Started, descending" to a screen reader (sortedBy, the column's header, isDescending). When sortedBy, isAscending or isDescending is not set, sortBy, ascending or descending stands in if you set it. |
 | rowAlign | "middle" \| "baseline" | "middle" | How a row's cells line up. baseline puts every cell's first line on one baseline; use it when some cells hold a name over a detail beside cells of one line. |
+| bleed | boolean | false | For a table on the page, not in a card: the outer columns' text and the row rules sit on the container's edge, and only the hover and selected fills (and a group's band) run past it, by --table-edge-px (12px). |
 | ref / ...props | ComponentPropsWithRef<"table"> | — | Remaining DOM props (aria-label, id, data-*) and the ref land on the <table>. |
 
 ## Tokens used
@@ -81,7 +87,7 @@ Use DataTable when a data array and column definition should render a sortable, 
 - **transition** · Sort arrow · `motion-interactive` — One arrow turns to show direction instead of two glyphs swapping, so ascending to descending reads as the same column reversing. A column that is not the sort shows a quiet up-and-down mark instead, so only one column ever points a way.
 - **transition** · Row · `motion-interactive` — A checked row's fill eases in across its cells, so selecting by checkbox reads as the row being picked rather than a band stamped over it.
 - **transition** · Group chevron · `motion-interactive` — A group's chevron turns from pointing along the reading direction (closed) to down (open), so the group reads as folding rather than a glyph being swapped.
-- **transition** · Sort direction · `motion-interactive` — In the stacked layout one arrow turns between ascending and descending, as the header's arrow does.
+- **transition** · Sort direction · `motion-interactive` — In the stacked layout the Sort control's one arrow turns between ascending and descending, as the header's arrow does.
 - **activity** · Root · _no motion_ — DataTable has no loading state. While data is fetched, render Skeleton rows (motion-shimmer) in its place — only the caller knows a fetch is in flight.
 
 ## Accessibility
@@ -191,6 +197,25 @@ import { Avatar, Badge, DataTable, Entity } from "@sableui/react"
 import { Card, CardContent, CardHeader, CardTitle, DataTable } from "@sableui/react"
 
 <Card><CardHeader><CardTitle>Deployments</CardTitle></CardHeader><CardContent flush><DataTable data={deployments} rowKey={(row) => row.id} columns={[{ key: "project", header: "Project", sortable: true }, { key: "duration", header: "Duration", align: "end" }]} /></CardContent></Card>
+```
+
+### On the page, under a heading
+
+```tsx
+import { DataTable, SectionHeader, Stack } from "@sableui/react"
+
+<Stack gap={3}>
+	<SectionHeader title="Deployments" />
+	<DataTable bleed stack data={deployments} rowKey={(d) => d.id} onRowClick={open} columns={[{ key: "project", header: "Project", sortable: true }, { key: "branch", header: "Branch", empty: "–", cell: (d) => d.branch ?? null }, { key: "duration", header: "Duration", align: "end" }]} />
+</Stack>
+```
+
+### Group totals in their column, before a row menu
+
+```tsx
+import { DataTable, MenuItem, OverflowMenu } from "@sableui/react"
+
+<DataTable bleed data={deals} rowKey={(d) => d.id} groupBy={(d) => d.stage} groupSummary={(_, rows) => formatMoney(rows.reduce((sum, d) => sum + d.value, 0))} groupSummaryColumn="value" columns={[{ key: "name", header: "Deal" }, { key: "value", header: "Value", align: "end", cell: (d) => formatMoney(d.value) }, { key: "menu", header: <span className="sr-only">Actions</span>, align: "end", cell: (d) => <OverflowMenu label={`Actions for ${d.name}`}><MenuItem onClick={() => move(d.id)}>Move</MenuItem></OverflowMenu> }]} />
 ```
 
 ### Issues grouped by status

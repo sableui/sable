@@ -413,7 +413,7 @@ describe("DataTable stack", () => {
 		expect(container.querySelector("[class*='@container/table']")).toBeNull()
 		expect(container.querySelector("td")).not.toHaveAttribute("role")
 		expect(container.querySelector("td")?.className).not.toContain("table-stacked")
-		expect(screen.queryByRole("combobox")).toBeNull()
+		expect(screen.queryByRole("button", { name: /^Sort/ })).toBeNull()
 	})
 
 	it("infers each column's place: title, detail, meta, value and the row's menu", () => {
@@ -457,24 +457,23 @@ describe("DataTable stack", () => {
 		renderWithProviders(
 			<DataTable data={charges} columns={chargeColumns} stack defaultSort={{ key: "amount", direction: "desc" }} onSortChange={onSortChange} />,
 		)
-		const picker = screen.getByRole("combobox", { name: "Sort by" })
-		expect(picker).toHaveTextContent("Amount")
+		const picker = screen.getByRole("button", { name: "Sorted by Amount, descending" })
 		expect(merchants()).toEqual(["Northline Rail", "Paper & Co", "Alder Cafe"])
 
-		await user.click(screen.getByRole("button", { name: "Sort ascending" }))
+		await user.click(picker)
+		await user.click(await screen.findByRole("menuitemradio", { name: "Sort ascending" }))
 		expect(merchants()).toEqual(["Alder Cafe", "Paper & Co", "Northline Rail"])
-		expect(screen.getByRole("button", { name: "Sort descending" })).toBeEnabled()
+		expect(picker).toHaveAccessibleName("Sorted by Amount, ascending")
 
 		await user.click(picker)
-		await user.click(await screen.findByRole("option", { name: "Merchant" }))
+		await user.click(await screen.findByRole("menuitemradio", { name: "Merchant" }))
 		expect(onSortChange).toHaveBeenLastCalledWith({ key: "merchant", direction: "asc" })
 		expect(merchants()).toEqual(["Alder Cafe", "Northline Rail", "Paper & Co"])
 
 		await user.click(picker)
-		await user.click(await screen.findByRole("option", { name: "Default order" }))
+		await user.click(await screen.findByRole("menuitemradio", { name: "Default order" }))
 		expect(onSortChange).toHaveBeenLastCalledWith(null)
-		expect(picker).toHaveTextContent("Default order")
-		expect(screen.getByRole("button", { name: "Sort ascending" })).toBeDisabled()
+		expect(picker).toHaveAccessibleName("Sort by")
 		expect(merchants()).toEqual(["Northline Rail", "Alder Cafe", "Paper & Co"])
 	})
 
@@ -532,6 +531,128 @@ describe("DataTable stack", () => {
 			expect(head).toHaveAttribute("scope", "rowgroup")
 			expect(head.closest("tr")).toHaveClass("table-stacked:sticky")
 		}
+	})
+})
+
+describe("DataTable sort words", () => {
+	it("uses the older words a translated table set, before falling back to English", () => {
+		renderWithProviders(
+			<DataTable data={data} columns={columns} stack defaultSort={{ key: "age", direction: "asc" }} sortLabels={{ sortBy: "Sortieren nach", ascending: "Aufsteigend" }} />,
+		)
+		expect(screen.getByRole("button", { name: "Sortieren nach Age, Aufsteigend" })).toBeInTheDocument()
+	})
+})
+
+describe("DataTable bleed", () => {
+	it("hangs the frame outside by the edge inset and stops every rule at the text", () => {
+		const { container, rerender } = renderWithProviders(<DataTable data={data} columns={columns} caption="People" />)
+		const frame = () => container.querySelector("[data-slot=table-frame]")
+		expect(frame()).not.toHaveAttribute("data-bleed")
+		expect(container.querySelector("tbody tr")).toHaveClass("border-b")
+
+		rerender(<DataTable data={data} columns={columns} caption="People" bleed />)
+		expect(frame()).toHaveAttribute("data-bleed")
+		expect(frame()?.className).toContain("mx-[calc(-1*var(--table-edge-px,--spacing(3)))]")
+		// No row border, which could not be inset: each cell draws its part of the rule.
+		expect(container.querySelector("tbody tr")).not.toHaveClass("border-b")
+		expect(container.querySelector("thead")?.className).not.toContain("border-b")
+		for (const cell of container.querySelectorAll("th, td")) {
+			expect(cell).toHaveClass("after:bg-border", "first:after:start-[var(--table-edge-px,--spacing(3))]", "last:after:end-[var(--table-edge-px,--spacing(3))]")
+		}
+		expect(container.querySelector("caption")).toHaveClass("mx-[var(--table-edge-px,--spacing(3))]")
+	})
+
+	it("draws a stacked row's rule on the row, and sets the Sort control on the edge", () => {
+		const { container } = renderWithProviders(<DataTable data={data} columns={columns} bleed stack />)
+		expect(container.querySelector("tbody tr")?.className).toContain("table-stacked:not-last:bg-[length:calc(100%-2*var(--table-edge-px,--spacing(3)))_1px]")
+		expect(container.querySelector("tbody td")).toHaveClass("table-stacked:after:hidden", "table-stacked:static")
+		expect(screen.getByRole("button", { name: "Sort by" }).parentElement?.className).not.toContain("px-")
+	})
+})
+
+describe("DataTable leading", () => {
+	it("starts the mark on the header's text edge, whatever its size", () => {
+		renderWithProviders(<DataTable data={data} columns={[{ ...columns[0], leading: (r) => <i data-testid={r.name} /> }]} />)
+		expect(screen.getByTestId("Bob").parentElement).toHaveClass("start-0", "justify-start")
+	})
+})
+
+describe("DataTable empty values", () => {
+	type Company = { name: string; owner?: string | null; deals: number | null }
+	const companies: Company[] = [
+		{ name: "Alder", owner: null, deals: 0 },
+		{ name: "Birch", owner: "Ida", deals: null },
+	]
+	const cells = (name: string) => [...(screen.getByText(name).closest("tr")?.querySelectorAll("td") ?? [])]
+
+	it("shows the column's `empty` in a table, and nothing without it", () => {
+		renderWithProviders(
+			<DataTable data={companies} columns={[{ key: "name", header: "Name" }, { key: "owner", header: "Owner", empty: "–" }, { key: "deals", header: "Deals" }]} />,
+		)
+		expect(cells("Alder").map((c) => c.textContent)).toEqual(["Alder", "–", "0"])
+		expect(cells("Birch").map((c) => c.textContent)).toEqual(["Birch", "Ida", ""])
+	})
+
+	it("leaves an empty value's line out of a stacked row, and keeps zero and any content", () => {
+		renderWithProviders(
+			<DataTable
+				stack
+				data={companies}
+				columns={[{ key: "name", header: "Name" }, { key: "owner", header: "Owner", empty: "–", cell: (c) => c.owner && <b>{c.owner}</b> }, { key: "deals", header: "Deals" }]}
+			/>,
+		)
+		const omitted = (name: string) => cells(name).map((c) => c.classList.contains("table-stacked:hidden"))
+		expect(omitted("Alder")).toEqual([false, true, false])
+		expect(omitted("Birch")).toEqual([false, false, true])
+	})
+
+	it("never omits the title", () => {
+		renderWithProviders(<DataTable stack data={[{ name: "" }]} columns={[{ key: "name", header: "Name", empty: "Untitled" }]} />)
+		expect(cells("Untitled")[0]).not.toHaveClass("table-stacked:hidden")
+	})
+})
+
+describe("DataTable groupSummaryColumn", () => {
+	const deals = [
+		{ name: "Alpha", value: 3, stage: "open" },
+		{ name: "Beta", value: 4, stage: "open" },
+	]
+	const dealColumns: DataTableColumn<(typeof deals)[number]>[] = [
+		{ key: "name", header: "Name" },
+		{ key: "value", header: "Value", align: "end" },
+		{ key: "menu", header: "Actions", align: "end", cell: () => "…" },
+	]
+	const total = (_: string, rows: typeof deals) => rows.reduce((sum, d) => sum + d.value, 0)
+	/** Each cell of the group's header row: how many columns it spans, and what it says. */
+	const head = () => {
+		const row = screen.getByRole("rowheader").closest("tr") as HTMLTableRowElement
+		return [...row.cells].map((c) => [c.colSpan, c.textContent])
+	}
+	const base = { data: deals, columns: dealColumns, groupBy: (d: (typeof deals)[number]) => d.stage, groupSummary: total, groupCount: false, collapsible: false }
+
+	it("ends at the row's edge until a column is named", () => {
+		renderWithProviders(<DataTable {...base} />)
+		expect(head()).toEqual([[3, "open7"]])
+	})
+
+	it("sits in the named column, counting the checkbox column, with that column's alignment", () => {
+		const { rerender } = renderWithProviders(<DataTable {...base} groupSummaryColumn="value" />)
+		expect(head()).toEqual([[1, "open"], [1, "7"], [1, ""]])
+		expect(document.querySelector("[data-slot=group-summary]")).toHaveClass("text-end")
+		rerender(<DataTable {...base} groupSummaryColumn="value" onSelectedKeysChange={() => {}} groups={[{ key: "open", action: <button type="button">Add</button> }]} />)
+		expect(head()).toEqual([[2, "open"], [1, "7"], [1, "Add"]])
+	})
+
+	it("keeps the group's action beside its name when the summary's column is the last", () => {
+		renderWithProviders(<DataTable {...base} columns={dealColumns.slice(0, 2)} groupSummaryColumn="value" groups={[{ key: "open", action: <button type="button">Add</button> }]} />)
+		expect(head()).toEqual([[1, "openAdd"], [1, "7"]])
+	})
+
+	it("falls back to the row's edge for the first column or an unknown one", () => {
+		const { rerender } = renderWithProviders(<DataTable {...base} groupSummaryColumn="name" />)
+		expect(head()).toEqual([[3, "open7"]])
+		rerender(<DataTable {...base} groupSummaryColumn="gone" />)
+		expect(head()).toEqual([[3, "open7"]])
 	})
 })
 

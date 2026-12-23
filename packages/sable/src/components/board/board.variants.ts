@@ -1,13 +1,19 @@
 import { cva } from "class-variance-authority"
 
-/** One column. `filled` gives it a well; `plain` leaves the cards on the page. */
+/**
+ * One column. `filled` gives it a well; `plain` leaves the cards on the page.
+ *
+ * The well is `muted` at full strength. At half strength it landed on the card's
+ * own tone in dark mode (1.00 to 1.06:1 in every bundled theme), so the cards
+ * vanished into it. themes.test.ts holds muted clear of both page and card.
+ */
 export const boardColumnVariants = cva(
 	"group/column flex min-h-0 min-w-0 max-w-sm flex-[1_0_min(85%,--spacing(68))] snap-start flex-col gap-1",
 	{
 		variants: {
 			variant: {
 				plain: "",
-				filled: "rounded-lg bg-muted/50 p-1",
+				filled: "rounded-lg bg-muted p-1",
 			},
 		},
 		defaultVariants: { variant: "plain" },
@@ -22,7 +28,7 @@ export const boardCardVariants = cva(
 		// Where a dragged card came from: still there, holding its place.
 		"data-[lifted=pointer]:opacity-40",
 		// Picked up from the keyboard it stays put while the line moves.
-		"data-[lifted=keyboard]:shadow-md data-[lifted=keyboard]:ring-2 data-[lifted=keyboard]:ring-primary",
+		"data-[lifted=keyboard]:shadow-md data-[lifted=keyboard]:ring-2 data-[lifted=keyboard]:ring-primary-mark",
 		// The copy under the pointer.
 		"data-[lifted=ghost]:shadow-lg",
 	],

@@ -1,6 +1,6 @@
 # Sable (@sableui/react)
 
-> An owned, themeable React component system. Default theme: **Sable** (designed dark-first, content-first, fluid product UI). Behavior from Base UI; styling via Tailwind v4 + semantic CSS-variable tokens; icons through a pluggable adapter, with Reicon's set ready to mount. 140 components, layout primitives, blocks, and a **patterns** tier of canonical page shells. The full, per-component contract is the generated `registry.json`.
+> An owned, themeable React component system. Default theme: **Sable** (designed dark-first, content-first, fluid product UI). Behavior from Base UI; styling via Tailwind v4 + semantic CSS-variable tokens; icons through a pluggable adapter, with Reicon's set ready to mount. 144 components, layout primitives, blocks, and a **patterns** tier of canonical page shells. The full, per-component contract is the generated `registry.json`.
 
 ## Start here
 
@@ -186,6 +186,7 @@ Design and build:
 
 - [llms/tasks/building-with-sable.md](./llms/tasks/building-with-sable.md) — the agent workflow: build, inspire, audit, polish, fix; required library use
 - [llms/tasks/setting-a-direction.md](./llms/tasks/setting-a-direction.md) — the seven commitments every build makes before composing: what leads, the company it keeps, type, colour, density, the device, the material; where a direction comes from (an idea, the user's designs, a brand, a reference, an unhappy build)
+- [llms/tasks/writing-a-creative-brief.md](./llms/tasks/writing-a-creative-brief.md) — the creative brief a person fills in before a build (sable brief --template): what each answer controls, strong and weak answers, how the build applies it, what the builder still decides
 - [llms/tasks/scoping-a-product.md](./llms/tasks/scoping-a-product.md) — what the product does, before how it looks: the floor any product of its kind needs, parity with the category leaders, and two or three ideas worth exploring, proposed for the user to pick; also the `explore` mode for an existing app.
 - [llms/tasks/using-media.md](./llms/tasks/using-media.md) — imagery, video, 3D and motion as material: what each is for, whether media leads or supports, art-directing a set, sources and rights, when video and WebGL earn their cost, and expressive motion; for marketing pages, catalogues, stores, games and media.
 - [llms/tasks/designing-an-app.md](./llms/tasks/designing-an-app.md) — what strong product screens do, with reasons: home, lists and tables, a record, a focused flow, chrome
@@ -463,9 +464,10 @@ export function Providers({ children }: { children: ReactNode }) {
 - **ToastProvider** (part of Toast) — Wraps Base UI Toast.Provider and renders the themed Viewport + toast list.
 - **TooltipProvider** (part of Tooltip) — Wraps an app or group of Tooltips to share open/close delays.
 
-### Components (140) — full props/subcomponents/variants/guidance/a11y/examples in registry.json → components
+### Components (144) — full props/subcomponents/variants/guidance/a11y/examples in registry.json → components
 
 - **Accordion** — Stacked, collapsible disclosure sections over Base UI Accordion — roving focus, arrow-key navigation, ARIA region/heading/button wiring, and an animated height transition. *Parts:* AccordionItem, AccordionTrigger, AccordionPanel. → [`llms/components/accordion.md`](./llms/components/accordion.md)
+- **ActionBar** — The actions that finish a page or a step, pinned to the foot of whatever scrolls: a way back at the start, a short note, and one or two end actions. → [`llms/components/action-bar.md`](./llms/components/action-bar.md)
 - **ActivityHeatmap** — A calendar heatmap: one value per day as a grid of weeks by weekdays — the GitHub contribution graph, for any daily measure. → [`llms/components/activity-heatmap.md`](./llms/components/activity-heatmap.md)
 - **AgentAvatar** — The default avatar for an AI agent's turns: a sable looking out of its den. → [`llms/components/agent-avatar.md`](./llms/components/agent-avatar.md)
 - **AppHeader** — Mobile-only top bar: sticky, and hidden from lg up (TopBar is the desktop bar), with leading / title / actions slots on a 3-column grid that keeps the title optically centered. → [`llms/components/app-header.md`](./llms/components/app-header.md)
@@ -509,6 +511,7 @@ export function Providers({ children }: { children: ReactNode }) {
 - **DisclosurePicker** — A property row that names the current value and opens its list in place, beneath the row, instead of in a popup — for a tool panel or settings column where the choice is made while looking at what it changes. *Parts:* DisclosurePickerTrigger, DisclosurePickerPanel, DisclosurePickerList, DisclosurePickerOption, DisclosurePickerEmpty, useDisclosurePicker. → [`llms/components/disclosure-picker.md`](./llms/components/disclosure-picker.md)
 - **EmptyState** — The centered empty / error block: optional icon or error code, title, description and an action. → [`llms/components/empty-state.md`](./llms/components/empty-state.md)
 - **Entity** — A list-row record: leading visual + title/subtitle column + trailing action, with truncating text. → [`llms/components/entity.md`](./llms/components/entity.md)
+- **FactList** — Read-only facts about one record, as a description list: a muted term and its value on one baseline, beside each other or stacked. *Parts:* FactItem. → [`llms/components/fact-list.md`](./llms/components/fact-list.md)
 - **Feedback** — A compact feedback popover. → [`llms/components/feedback.md`](./llms/components/feedback.md)
 - **Fieldset** — Form section panel (Card-like bordered surface) over Base UI Fieldset, with Legend/Description/Content/Footer parts; `variant="plain"` is the bare group, for a radio group's shared name. *Parts:* FieldsetLegend, FieldsetDescription, FieldsetContent, FieldsetFooter. → [`llms/components/fieldset.md`](./llms/components/fieldset.md)
 - **FileDropzone** — Drag-and-drop target and file picker in one keyboard-operable button. → [`llms/components/file-dropzone.md`](./llms/components/file-dropzone.md)
@@ -526,6 +529,7 @@ export function Providers({ children }: { children: ReactNode }) {
 - **Label** — Styled native <label>. → [`llms/components/label.md`](./llms/components/label.md)
 - **LikeButton** — A pressed-or-not toggle for a like, a star or a save, with its count. → [`llms/components/like-button.md`](./llms/components/like-button.md)
 - **LineChart** — **BETA.** Lines over a sequence — for comparing how measures move. → [`llms/components/line-chart.md`](./llms/components/line-chart.md)
+- **LogViewer** — A build, deploy or request log in its own scrolling frame: numbers, times and levels in columns, an error on a full-width band, following for a running stream, search, and copy for a line or the whole log. → [`llms/components/log-viewer.md`](./llms/components/log-viewer.md)
 - **Marker** — A non-message row in a conversation: streaming status, system note, bordered notice, or a labelled rule for date breaks. → [`llms/components/marker.md`](./llms/components/marker.md)
 - **Marquee** — Seamless, constant-speed infinite loop (logos, tags, testimonials). → [`llms/components/marquee.md`](./llms/components/marquee.md)
 - **MediaImage** — **BETA.** An image that fills its box and falls back to GradientArt seeded by the item when it has no source or the source fails — Avatar's image-load tracking, for covers, thumbnails and product shots instead of faces. → [`llms/components/media-image.md`](./llms/components/media-image.md)
@@ -588,6 +592,7 @@ export function Providers({ children }: { children: ReactNode }) {
 - **Switch** — Binary on/off toggle for immediate-effect settings. → [`llms/components/switch.md`](./llms/components/switch.md)
 - **Table** — Styled native table subcomponents (Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, TableGroupHeader, TableCaption). *Parts:* TableGroupHeader, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, TableCaption. → [`llms/components/table.md`](./llms/components/table.md)
 - **Tabs** — Tabs over Base UI Tabs (roving focus, arrow-key nav, ARIA tablist wiring) in two styles: underline (page sections) or pill (compact switchers), with one indicator that glides to the active tab. *Parts:* TabsList, TabsTrigger, TabsPanel, TabsContent. → [`llms/components/tabs.md`](./llms/components/tabs.md)
+- **TaskList** — A page of things someone has to do, grouped by when. *Parts:* TaskGroup, TaskRow, TaskRecord, TaskAdd. → [`llms/components/task-list.md`](./llms/components/task-list.md)
 - **Textarea** — Styled native multi-line text control. → [`llms/components/textarea.md`](./llms/components/textarea.md)
 - **TextSwap** — A short label changing in place, with blur, slide or fade replacement. → [`llms/components/text-swap.md`](./llms/components/text-swap.md)
 - **ThemeSelector** — A presentational radiogroup for choosing a Sable design theme from theme manifests — tiles that draw each theme as a miniature of its own interface (its colours, type and corner shape) for a settings page, or compact rows for tool chrome. *Parts:* ThemePreview. → [`llms/components/theme-selector.md`](./llms/components/theme-selector.md)

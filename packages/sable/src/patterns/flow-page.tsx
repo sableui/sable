@@ -1,6 +1,7 @@
 "use client"
 
 import { type ReactNode, useState } from "react"
+import { ActionBar } from "../components/action-bar"
 import { Attachment } from "../components/attachment"
 import { Button } from "../components/button"
 import { Checkbox } from "../components/checkbox"
@@ -185,20 +186,24 @@ export function FlowPage() {
 			</Region>
 
 			{/* The foot holds the two ways on. It stays in view, so Continue is never below the fold. */}
-			<footer className="sticky bottom-0 border-t border-border bg-background pb-[env(safe-area-inset-bottom,0px)]">
-				<Region max="content" className="flex h-16 items-center gap-3">
-					{step > 0 ? (
-						<Button variant="ghost" bleed="start" onClick={() => setStep(step - 1)}>
+			<ActionBar
+				max="content"
+				label="Import"
+				start={
+					step > 0 ? (
+						<Button variant="ghost" onClick={() => setStep(step - 1)}>
 							Back
 						</Button>
-					) : null}
-					<p className="ms-auto hidden text-body-sm text-muted-foreground sm:block">{last ? "This adds records to your workspace." : "Nothing is imported until the last step."}</p>
-					{/* The last step's button says what it does, with the number. */}
-					<Button className="max-sm:ms-auto" disabled={!file} onClick={() => (last ? setDone(true) : setStep(step + 1))}>
+					) : null
+				}
+				note={last ? "This adds records to your workspace." : "Nothing is imported until the last step."}
+				// The last step's button says what it does, with the number.
+				actions={
+					<Button disabled={!file} onClick={() => (last ? setDone(true) : setStep(step + 1))}>
 						{last ? "Import 48 companies" : "Continue"}
 					</Button>
-				</Region>
-			</footer>
+				}
+			/>
 		</main>
 	)
 }

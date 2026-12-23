@@ -60,8 +60,8 @@ export const stepperIndicatorVariants = cva(
 	{
 		variants: {
 			status: {
-				complete: "border-primary bg-primary text-primary-foreground",
-				current: "border-2 border-primary bg-[var(--sable-surface-bg,var(--background))] text-primary",
+				complete: "border-primary-mark bg-primary text-primary-foreground",
+				current: "border-2 border-primary-mark bg-[var(--sable-surface-bg,var(--background))] text-primary-mark",
 				upcoming: "border-border-strong bg-[var(--sable-surface-bg,var(--background))] text-muted-foreground",
 				error: "border-destructive bg-destructive text-destructive-foreground",
 			},
@@ -84,8 +84,8 @@ export const stepperDotVariants = cva(
 	{
 		variants: {
 			status: {
-				complete: "bg-primary",
-				current: "bg-[var(--sable-surface-bg,var(--background))] ring-[0.1875em] ring-primary ring-inset",
+				complete: "bg-primary-mark",
+				current: "bg-[var(--sable-surface-bg,var(--background))] ring-[0.1875em] ring-primary-mark ring-inset",
 				upcoming: "bg-border-strong",
 				error: "bg-destructive-mark",
 			},
@@ -110,7 +110,7 @@ export const stepperDotConnectorVariants = cva("shrink-0 rounded-full motion-int
 				"absolute start-[0.375em] top-[0.5lh] -bottom-[0.5lh] w-0.5 -translate-x-1/2 rtl:translate-x-1/2",
 		},
 		filled: {
-			true: "bg-primary",
+			true: "bg-primary-mark",
 			false: "bg-border-strong",
 		},
 	},
@@ -134,7 +134,7 @@ export const stepperConnectorVariants = cva("shrink-0 rounded-full motion-intera
 				"absolute start-[calc(var(--control-xs)/2_-_0.5px)] top-[calc(var(--control-xs)_+_--spacing(1))] bottom-1 w-px",
 		},
 		filled: {
-			true: "bg-primary",
+			true: "bg-primary-mark",
 			false: "bg-border-strong",
 		},
 	},

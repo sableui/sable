@@ -729,6 +729,14 @@ export const TOKEN_DOCS: Record<string, TokenDoc> = {
 			} satisfies TokenDoc,
 		]),
 	),
+	"primary-mark": {
+		intent: "The brand colour as a line, dot, ring or bar on the page, a card or a muted fill.",
+		whenToUse:
+			"The ring and dot of a chosen radio, the edge of a selected card or checked box, a switch track, the filled part of a meter, progress bar or slider, a bar beside the current item. Held to 3:1 on `background`, `card` and `muted`. It is `primary` itself unless a dark-mode primary is too dark to show, and then the same colour lifted. A preset sets `theme-primary-mark` only where the lift is not enough.",
+		insteadOf:
+			"`bg-primary` or `border-primary` on something with no label in it. The fill is tuned to carry its label, and in dark mode that can leave it under 3:1 on a card. And not the fill of a button or badge: a label on it is measured against `primary`.",
+		pairsWith: ["background", "card", "muted"],
+	},
 	...Object.fromEntries(
 		[1, 2, 3, 4, 5, 6, 7, 8].map((n) => [
 			`chart-${n}`,

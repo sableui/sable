@@ -122,6 +122,13 @@ export const COMMANDS: Command[] = [
 		keywords: ["score", "hallucinated", "adoption", "inventory"],
 	},
 	{
+		name: "capture",
+		run: "pnpm exec sable capture --serve dist",
+		does: "Photographs every screen and state listed in design/captures.json, at desktop and phone width in light and dark, with contact sheets. Names any picture that may be wrong.",
+		when: "Before each review round. --template prints a starter list; --only retakes one screen.",
+		keywords: ["screenshot", "review", "contact sheet", "states", "dark mode"],
+	},
+	{
 		name: "search",
 		run: 'pnpm exec sable search "date range"',
 		does: "One ranked list across components, patterns, blocks, utilities, tokens and guides.",

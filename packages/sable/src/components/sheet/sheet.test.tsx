@@ -260,6 +260,32 @@ describe("Sheet", () => {
 		expect(screen.getByRole("button", { name: "Send" }).className).toContain("w-full")
 	})
 
+	it("fills a phone from the side, and keeps a strip to tap when it has no close button", async () => {
+		const { unmount } = render(
+			<Sheet defaultOpen>
+				<SheetContent side="right" className="w-120">
+					<SheetTitle>Filters</SheetTitle>
+				</SheetContent>
+			</Sheet>,
+		)
+		const own = await screen.findByRole("dialog")
+		expect(own).toHaveClass("max-sm:[--sheet-w:100%]", "max-sm:[--sheet-max-w:100%]")
+		// A caller's width still replaces the default at every size.
+		expect(own).toHaveClass("w-120")
+		expect(own).not.toHaveClass("w-(--sheet-w)")
+		unmount()
+		render(
+			<Sheet defaultOpen>
+				<SheetContent side="left" showCloseButton={false}>
+					<SheetTitle>Layers</SheetTitle>
+				</SheetContent>
+			</Sheet>,
+		)
+		const bare = await screen.findByRole("dialog")
+		expect(bare).toHaveClass("max-sm:[--sheet-max-w:90vw]")
+		expect(bare).not.toHaveClass("max-sm:[--sheet-max-w:100%]")
+	})
+
 	it("keeps a side sheet's footer a right-aligned row", async () => {
 		render(
 			<Sheet open>

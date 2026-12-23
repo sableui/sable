@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from "react"
 import { describe, expect, it, vi } from "vitest"
 import { IconProvider } from "../../icon"
 import { reiconIconSet } from "../../icon-sets/reicon"
+import { Button } from "../button"
 import { Note } from "./note"
 
 // These assertions count real glyphs, so render with the set an app mounts.
@@ -60,5 +61,28 @@ describe("Note action", () => {
 		const { queryByRole } = render(<Note>Just context.</Note>)
 		expect(queryByRole("button")).toBeNull()
 		expect(queryByRole("link")).toBeNull()
+	})
+})
+
+describe("Note actions", () => {
+	it("holds buttons inside the box, with the link after them", () => {
+		const { getByRole } = render(
+			<Note
+				tone="destructive"
+				title="Declined"
+				action={{ label: "See the rule", href: "/rules" }}
+				actions={
+					<>
+						<Button size="sm">Raise limit</Button>
+						<Button size="sm" variant="outline">Pause the card</Button>
+					</>
+				}
+			>
+				Over the monthly limit.
+			</Note>,
+		)
+		const row = getByRole("note").querySelector("[data-slot=note-actions]")
+		expect([...(row?.querySelectorAll("button, a") ?? [])].map((el) => el.textContent)).toEqual(["Raise limit", "Pause the card", "See the rule"])
+		expect(getByRole("link").className).not.toContain("mt-2")
 	})
 })

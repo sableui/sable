@@ -1,5 +1,9 @@
 import { cva } from "class-variance-authority"
 
+/** A side sheet's measure, shared by left and right. */
+const SIDE_WIDTH =
+	"w-(--sheet-w) max-w-(--sheet-max-w) [--sheet-w:--spacing(95)] [--sheet-max-w:90vw] max-sm:[--sheet-w:100%] max-sm:[--sheet-max-w:100%]"
+
 /**
  * Edge-anchored sheet surface. The shared base pins the popup to a viewport
  * edge and wires the enter/exit slide via Base UI's data-[starting-style] /
@@ -7,7 +11,10 @@ import { cva } from "class-variance-authority"
  * inner border, and off-screen translate. Popover surface, square corners (the
  * panel meets the viewport on three sides, so a radius would only show on one
  * edge). Side widths are on the spacing scale (w-95, 380px at the default
- * ladder), so a roomier Character widens the panel with its content.
+ * ladder), so a roomier Character widens the panel with its content. Below `sm`
+ * a side sheet is the full width: capped at 90vw it left 39px of page on a phone,
+ * too little to read and a stray tap away from closing. Both measures are
+ * variables, so a caller's own `w-*` or `max-w-*` still replaces them outright.
  *
  * Every side is height-bounded — left/right by `h-full`, top/bottom by
  * `max-h-[80vh]` — so a sheet whose content outgrows its bound has to scroll or
@@ -41,8 +48,8 @@ export const sheetVariants = cva(
 		variants: {
 			side: {
 				right:
-					"inset-y-0 right-0 [transform:translateX(var(--drawer-swipe-movement-x))] h-full w-95 max-w-[90vw] border-l data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full",
-				left: "inset-y-0 left-0 [transform:translateX(var(--drawer-swipe-movement-x))] h-full w-95 max-w-[90vw] border-r data-[ending-style]:-translate-x-full data-[starting-style]:-translate-x-full",
+					`inset-y-0 right-0 [transform:translateX(var(--drawer-swipe-movement-x))] h-full ${SIDE_WIDTH} border-l data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full`,
+				left: `inset-y-0 left-0 [transform:translateX(var(--drawer-swipe-movement-x))] h-full ${SIDE_WIDTH} border-r data-[ending-style]:-translate-x-full data-[starting-style]:-translate-x-full`,
 				top: "inset-x-0 top-0 [transform:translateY(var(--drawer-swipe-movement-y))] h-auto max-h-[80vh] w-full border-b data-[ending-style]:-translate-y-full data-[starting-style]:-translate-y-full",
 				bottom: [
 					"inset-x-0 bottom-(--sheet-keyboard-inset,0) [transform:translateY(calc(var(--drawer-snap-point-offset,0px)_+_var(--drawer-swipe-movement-y,0px)))] h-auto max-h-[min(80vh,calc(100dvh_-_var(--sheet-keyboard-inset,0px)_-_var(--sheet-top-gap)))] w-full border-t [--sheet-top-gap:--spacing(10)] data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full",

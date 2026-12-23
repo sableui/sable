@@ -29,7 +29,8 @@ avoid duplicates. Record the failed hypothesis too when it explains a boundary.
 pnpm exec sable learn --template > design/lesson.json
 ```
 
-Fill the template with a specific id, searchable tags, mode/register, principle,
+Fill the template with a specific id, searchable tags, one of the listed values
+for `register` and `mode`, principle,
 conditions for applying and avoiding it, observed before/after change, date,
 reviewer, source build, and Sable version. Evidence paths are relative to the
 project root, unlike review artifacts which are relative to their review JSON.

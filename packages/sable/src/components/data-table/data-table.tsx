@@ -5,7 +5,7 @@ import { Icon } from "../../icon"
 import { cn } from "../../lib/cn"
 import { Button } from "../button/button"
 import { Checkbox } from "../checkbox"
-import { Select, SelectContent, SelectItem, SelectTrigger } from "../select"
+import { Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuTrigger } from "../menu"
 import {
 	Table,
 	TableBody,
@@ -38,14 +38,20 @@ export type DataTableStackWidth = "md" | "lg" | "2xl"
 
 /** The words of the stacked layout's Sort control. */
 export interface DataTableSortLabels {
-	/** Names the column picker. @default "Sort by" */
+	/** The control while nothing is sorted, and the name of its list of columns. @default "Sort by" */
 	sortBy?: string
+	/** Before the sorted column's name: "Sorted by Started". @default "Sorted by", or `sortBy` when only that is set */
+	sortedBy?: string
 	/** The unsorted choice. @default "Default order" */
 	none?: string
-	/** The direction button while the sort is descending. @default "Sort ascending" */
+	/** The choice that sorts ascending. @default "Sort ascending" */
 	ascending?: string
-	/** The direction button while the sort is ascending. @default "Sort descending" */
+	/** The choice that sorts descending. @default "Sort descending" */
 	descending?: string
+	/** The current direction, said after the column: "Sorted by Started, ascending". @default "ascending", or `ascending` when only that is set */
+	isAscending?: string
+	/** The same for a descending sort. @default "descending", or `descending` when only that is set */
+	isDescending?: string
 }
 
 export interface DataTableColumn<Row> {
@@ -64,9 +70,18 @@ export interface DataTableColumn<Row> {
 	/** Extra classes for this column's header + cells. */
 	className?: string
 	/**
-	 * A mark before the cell's content: an avatar, a logo, a thumbnail. It sits in
-	 * a slot `--table-leading-w` wide (32px, a `sm` Avatar), so the names after it
-	 * share an edge, and in a stacked row the lines under the title share it too.
+	 * What a table cell shows when its value is empty: usually "–". A value is
+	 * empty when `cell` returns null, undefined, false or "", so return one of
+	 * those and not a dash of your own. In a stacked row an empty value takes no
+	 * line at all, with or without this. @default nothing, a blank cell
+	 */
+	empty?: ReactNode
+	/**
+	 * A mark before the cell's content: an avatar, a logo, a thumbnail. It starts
+	 * on the header's text edge, in a slot `--table-leading-w` wide (32px, a `sm`
+	 * Avatar; set `[--table-leading-w:--spacing(6)]` on the table for `xs`), so
+	 * the names after it share an edge, and in a stacked row the lines under the
+	 * title share it too.
 	 * In a stacked row only the primary column's is shown.
 	 */
 	leading?: (row: Row) => ReactNode
@@ -177,6 +192,13 @@ export interface DataTableProps<Row> extends Omit<ComponentPropsWithRef<"table">
 	groupLabel?: (key: string, rows: Row[]) => ReactNode
 	/** A figure on the end edge of a group's header row, over the numbers it sums: a day's total. */
 	groupSummary?: (key: string, rows: Row[]) => ReactNode
+	/**
+	 * The `key` of the column `groupSummary` belongs to. The figure then sits in
+	 * that column with its alignment, whatever follows it (a row menu, an owner).
+	 * Without it, or for the first column, the figure ends at the row's edge. In a
+	 * stacked row there are no columns, and it ends at the row's edge.
+	 */
+	groupSummaryColumn?: string
 	/** Show how many rows a group holds beside its name. @default true */
 	groupCount?: boolean
 	/**
@@ -195,6 +217,14 @@ export interface DataTableProps<Row> extends Omit<ComponentPropsWithRef<"table">
 	 * beside cells of one. @default "middle"
 	 */
 	rowAlign?: "middle" | "baseline"
+	/**
+	 * For a table that stands on the page, not in a card: the outer columns' text
+	 * and the row rules sit on the container's edge, in line with the heading
+	 * above, and only the hover and selected fills (and a group's band) run past
+	 * it. Never wrap a table in a negative margin for this; that moves the rules
+	 * too. In a card, use `<CardContent flush>` instead. @default false
+	 */
+	bleed?: boolean
 }
 
 /** Each stacked width's container; `table-stacked:` in styles.css reads these names. */
@@ -223,8 +253,13 @@ const STACK_BREAK_1 =
 const STACK_BREAK_2 =
 	"table-stacked:after:order-6 table-stacked:after:h-0 table-stacked:after:w-full table-stacked:after:shrink-0 table-stacked:after:content-['']"
 
+/* A bleeding table's rule in a stacked row, where the row is a plain box and
+   can draw it whole: a 1px line inset to the text. */
+const STACK_RULE =
+	"table-stacked:not-last:bg-[linear-gradient(var(--border),var(--border))] table-stacked:not-last:bg-[length:calc(100%-2*var(--table-edge-px,--spacing(3)))_1px] table-stacked:not-last:bg-bottom table-stacked:not-last:bg-no-repeat"
+
 const STACK_CELL =
-	"table-stacked:block table-stacked:h-auto table-stacked:w-auto table-stacked:min-w-0 table-stacked:p-0! table-stacked:text-start table-stacked:wrap-anywhere"
+	"table-stacked:static table-stacked:after:hidden table-stacked:block table-stacked:h-auto table-stacked:w-auto table-stacked:min-w-0 table-stacked:p-0! table-stacked:text-start table-stacked:wrap-anywhere"
 
 /* Two sizes: the title line at the reading size, everything under it at the
    table's own tier in muted ink. */
@@ -241,12 +276,29 @@ const STACK_ROLE: Record<DataTableStackRole, string> = {
 
 const SORT_LABELS: Required<DataTableSortLabels> = {
 	sortBy: "Sort by",
+	sortedBy: "Sorted by",
 	none: "Default order",
 	ascending: "Sort ascending",
 	descending: "Sort descending",
+	isAscending: "ascending",
+	isDescending: "descending",
 }
 /** The Sort control's value for no sort; a column key cannot be empty. */
 const UNSORTED = ""
+
+/** The control's words. One set before a newer word existed stands in for it, so a translated table never shows English. */
+function sortWords(labels: DataTableSortLabels = {}): Required<DataTableSortLabels> {
+	return {
+		...SORT_LABELS,
+		...labels,
+		sortedBy: labels.sortedBy ?? labels.sortBy ?? SORT_LABELS.sortedBy,
+		isAscending: labels.isAscending ?? labels.ascending ?? SORT_LABELS.isAscending,
+		isDescending: labels.isDescending ?? labels.descending ?? SORT_LABELS.isDescending,
+	}
+}
+
+/** What React renders as nothing, so the cell holds no value. Zero is a value. */
+const isEmpty = (node: ReactNode) => node == null || typeof node === "boolean" || node === ""
 
 const isText = (node: ReactNode) => typeof node === "string" && node.trim() !== ""
 
@@ -343,10 +395,12 @@ export function DataTable<Row>({
 	onExpandedGroupsChange,
 	groupLabel,
 	groupSummary,
+	groupSummaryColumn,
 	groupCount = true,
 	stack = false,
 	sortLabels,
 	rowAlign = "middle",
+	bleed = false,
 	className,
 	...props
 }: DataTableProps<Row>) {
@@ -455,7 +509,9 @@ export function DataTable<Row>({
 	}
 
 	const span = columns.length + (selectable ? 1 : 0)
-	const words = { ...SORT_LABELS, ...sortLabels }
+	const words = sortWords(sortLabels)
+	const summaryAt = columns.findIndex((col) => col.key === groupSummaryColumn)
+	const summaryColumn = summaryAt < 0 ? undefined : summaryAt + (selectable ? 1 : 0)
 	const stackWidth = stack === true ? "md" : stack
 	const roles = useMemo(() => (stackWidth ? stackRoles(columns) : null), [stackWidth, columns])
 	const placed = new Set(roles?.values())
@@ -467,7 +523,9 @@ export function DataTable<Row>({
 
 	function renderCell(col: DataTableColumn<Row>, row: Row) {
 		const place = roles?.get(col.key)
-		const content = col.cell ? col.cell(row) : ((row as Record<string, unknown>)[col.key] as ReactNode)
+		const value = col.cell ? col.cell(row) : ((row as Record<string, unknown>)[col.key] as ReactNode)
+		const blank = isEmpty(value)
+		const content = blank && !isEmpty(col.empty) ? <span className="text-muted-foreground">{col.empty}</span> : value
 		// The header is not on screen in a stacked row, so each value carries its
 		// column's name for a screen reader. The title and the row's menu name themselves.
 		const label =
@@ -487,6 +545,9 @@ export function DataTable<Row>({
 					col.className,
 					place && STACK_CELL,
 					place && STACK_ROLE[place],
+					// A lone dash under the title says nothing: the line goes. The title
+					// stays, since the row is still there.
+					blank && place && place !== "primary" && "table-stacked:hidden",
 				)}
 			>
 				{label}
@@ -494,7 +555,7 @@ export function DataTable<Row>({
 					<div className="relative ps-[calc(var(--table-leading-w,--spacing(8))+--spacing(3))] table-stacked:static table-stacked:ps-0">
 						<span
 							className={cn(
-								"absolute inset-y-0 start-0 flex w-[var(--table-leading-w,--spacing(8))] items-center justify-center",
+								"absolute inset-y-0 start-0 flex w-[var(--table-leading-w,--spacing(8))] items-center justify-start",
 								"table-stacked:start-[calc(var(--table-edge-px,--spacing(3))+var(--stack-select,0px))]",
 								place && place !== "primary" && "table-stacked:hidden",
 							)}
@@ -538,6 +599,7 @@ export function DataTable<Row>({
 					onRowClick &&
 						"cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
 					stackWidth && STACK_ROW,
+					stackWidth && bleed && STACK_RULE,
 					stackWidth && selectable && "[--stack-select:--spacing(7)]",
 					stackLeading &&
 						"[--stack-leading:calc(var(--table-leading-w,--spacing(8))+--spacing(3))] table-stacked:min-h-[calc(var(--table-leading-w,--spacing(8))+--spacing(6))]",
@@ -583,6 +645,7 @@ export function DataTable<Row>({
 	)
 	const table = (
 		<Table
+			bleed={bleed}
 			role={role("table")}
 			className={cn(stackWidth && "table-stacked:flex table-stacked:flex-col", className)}
 			{...props}
@@ -662,6 +725,8 @@ export function DataTable<Row>({
 								role={role("row")}
 								colSpan={span}
 								summary={groupSummary?.(key, groupRows)}
+								summaryColumn={summaryColumn}
+								summaryAlign={columns[summaryAt]?.align ?? "start"}
 								action={group?.action}
 							>
 								{collapsible ? (
@@ -705,49 +770,82 @@ export function DataTable<Row>({
 	if (!stackWidth) return table
 
 	const sortable = columns.filter((col) => col.sortable)
+	const sortedBy = sort ? sortable.find((col) => col.key === sort.key) : undefined
 	return (
 		// isolate: a sticky group header stays above its own rows and below the
 		// app's bars.
 		<div className={cn("isolate w-full", STACK_CONTAINER[stackWidth])}>
 			{rows.length > 0 && (selectable || sortable.length > 0) ? (
 				// What the header row did, for as long as it is not shown.
-				<div className="hidden items-center gap-3 border-b border-border px-[var(--table-edge-px,--spacing(3))] py-2 table-stacked:flex">
+				<div
+					className={cn(
+						"hidden items-center gap-3 border-b border-border py-1 table-stacked:flex",
+						!bleed && "px-[var(--table-edge-px,--spacing(3))]",
+					)}
+				>
 					{selectable ? selectAll : null}
 					{sortable.length > 0 ? (
-						<div className="ms-auto flex min-w-0 items-center gap-2">
-							<Select
-								items={{ [UNSORTED]: words.none, ...Object.fromEntries(sortable.map((c) => [c.key, c.header])) }}
-								value={sort && sortable.some((c) => c.key === sort.key) ? sort.key : UNSORTED}
-								onValueChange={(key) =>
-									applySort(!key || key === UNSORTED ? null : { key, direction: sort?.direction ?? "asc" })
+						// One small control that says the sort, not a form field: the list
+						// under it is what the reader came for.
+						<Menu>
+							<MenuTrigger
+								render={
+									<Button
+										variant="ghost"
+										size="sm"
+										bleed="end"
+										className="ms-auto min-w-0 text-muted-foreground [--button-icon:1em]"
+									/>
 								}
 							>
-								<SelectTrigger aria-label={words.sortBy} className="w-auto text-body-md" />
-								<SelectContent align="end">
-									<SelectItem value={UNSORTED}>{words.none}</SelectItem>
+								{sort && sortedBy ? (
+									<>
+										<span className="min-w-0 truncate">
+											{words.sortedBy} <span className="text-foreground">{sortedBy.header}</span>
+											<span className="sr-only">, {sort.direction === "asc" ? words.isAscending : words.isDescending}</span>
+										</span>
+										{/* One arrow that turns, as the header's arrow does. */}
+										<Icon
+											name="arrow-up"
+											className={cn("motion-interactive", sort.direction === "desc" && "rotate-180")}
+										/>
+									</>
+								) : (
+									<>
+										{words.sortBy}
+										<Icon name="sort" />
+									</>
+								)}
+							</MenuTrigger>
+							<MenuContent align="end">
+								<MenuRadioGroup
+									aria-label={words.sortBy}
+									value={sortedBy?.key ?? UNSORTED}
+									onValueChange={(key) =>
+										applySort(key === UNSORTED ? null : { key, direction: sort?.direction ?? "asc" })
+									}
+								>
+									<MenuRadioItem closeOnClick value={UNSORTED}>{words.none}</MenuRadioItem>
 									{sortable.map((col) => (
-										<SelectItem key={col.key} value={col.key}>
+										<MenuRadioItem closeOnClick key={col.key} value={col.key}>
 											{col.header}
-										</SelectItem>
+										</MenuRadioItem>
 									))}
-								</SelectContent>
-							</Select>
-							<Button
-								variant="secondary"
-								size="icon"
-								aria-label={sort?.direction === "asc" ? words.descending : words.ascending}
-								disabled={!sort}
-								onClick={() =>
-									sort && applySort({ key: sort.key, direction: sort.direction === "asc" ? "desc" : "asc" })
-								}
-							>
-								{/* One arrow that turns, as the header's arrow does. */}
-								<Icon
-									name="arrow-up"
-									className={cn("motion-interactive", sort?.direction === "desc" && "rotate-180")}
-								/>
-							</Button>
-						</div>
+								</MenuRadioGroup>
+								{sort && sortedBy ? (
+									<>
+										<MenuSeparator />
+										<MenuRadioGroup
+											value={sort.direction}
+											onValueChange={(direction) => applySort({ key: sort.key, direction })}
+										>
+											<MenuRadioItem closeOnClick value="asc">{words.ascending}</MenuRadioItem>
+											<MenuRadioItem closeOnClick value="desc">{words.descending}</MenuRadioItem>
+										</MenuRadioGroup>
+									</>
+								) : null}
+							</MenuContent>
+						</Menu>
 					) : null}
 				</div>
 			) : null}

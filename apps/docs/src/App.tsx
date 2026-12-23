@@ -400,6 +400,8 @@ const pages: Record<string, ComponentType> = {
 	"filter-bar": page(() => import("./pages/components/FilterBarPage"), "FilterBarPage"),
 	board: page(() => import("./pages/components/BoardPage"), "BoardPage"),
 	timeline: page(() => import("./pages/components/TimelinePage"), "TimelinePage"),
+	"task-list": page(() => import("./pages/components/TaskListPage"), "TaskListPage"),
+	"action-bar": page(() => import("./pages/components/ActionBarPage"), "ActionBarPage"),
 	tilt: page(() => import("./pages/components/TiltPage"), "TiltPage"),
 	"icon-tile": page(() => import("./pages/components/IconTilePage"), "IconTilePage"),
 	"status-dot": page(
@@ -474,6 +476,8 @@ const pages: Record<string, ComponentType> = {
 		() => import("./pages/components/CodeBlockPage"),
 		"CodeBlockPage",
 	),
+	"log-viewer": page(() => import("./pages/components/LogViewerPage"), "LogViewerPage"),
+	"fact-list": page(() => import("./pages/components/FactListPage"), "FactListPage"),
 	kbd: page(() => import("./pages/components/KbdPage"), "KbdPage"),
 	note: page(() => import("./pages/components/NotePage"), "NotePage"),
 	banner: page(() => import("./pages/components/BannerPage"), "BannerPage"),

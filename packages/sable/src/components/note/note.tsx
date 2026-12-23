@@ -24,14 +24,12 @@ const toneAction: Record<NoteTone, string> = {
 }
 
 /**
- * A Note's remedy, as data rather than as a slot.
+ * A Note's quiet remedy, as data rather than as a slot: a label and a handler,
+ * so the callout owns placement, weight, ink and motion.
  *
- * Deliberately NOT `ReactNode`. A Note is quiet supporting information, and the
- * moment the action is a free slot it becomes a `<Button>` — which is how a
- * near-background `secondary` fill ends up punched into a tone tint, and how the
- * remedy ends up outweighing the sentence explaining it. Passing a label and a
- * handler means the callout owns placement, weight, ink and motion, and there is
- * no styling decision left to get wrong.
+ * It suits a pointer ("Read the docs", "Retry upload"). When the remedy is the
+ * page's own next step ("Raise limit to $675"), a small link undersells it, and
+ * apps put a real Button under the box instead. That is what `actions` is for.
  */
 export interface NoteAction {
 	/** The remedy as a verb phrase — "Unload chat model", never "Click here". */
@@ -55,11 +53,17 @@ export interface NoteProps
 	 */
 	icon?: string | ReactNode | null
 	/**
-	 * A single remedy the reader can act on, rendered below the body and aligned
-	 * to the text column. One only — a callout with two actions is a decision
-	 * point, which is a Dialog's job.
+	 * A quiet remedy the reader can act on: a small underlined link below the
+	 * body, aligned to the text column.
 	 */
 	action?: NoteAction
+	/**
+	 * One or two `size="sm"` Buttons inside the box, under the body, when the
+	 * remedy is the thing to do next: "Raise limit to $675". Use primary and
+	 * `outline`; `secondary` is a solid pale fill and reads as a hole in the tint.
+	 * With `action` as well, the link follows the buttons on their row.
+	 */
+	actions?: ReactNode
 }
 
 /** A callout / admonition box. The tone carries severity; the leading icon matches. */
@@ -68,6 +72,7 @@ export function Note({
 	title,
 	icon,
 	action,
+	actions,
 	className,
 	children,
 	...props
@@ -103,7 +108,14 @@ export function Note({
 			<div className="min-w-0 flex-1">
 				{title ? <p className="text-title-sm">{title}</p> : null}
 				<div className={cn(title && "mt-1")}>{children}</div>
-				{action ? <NoteActionControl action={action} tone={resolved} /> : null}
+				{actions != null ? (
+					<div data-slot="note-actions" className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+						<div className="flex flex-wrap items-center gap-2">{actions}</div>
+						{action ? <NoteActionControl action={action} tone={resolved} inline /> : null}
+					</div>
+				) : action ? (
+					<NoteActionControl action={action} tone={resolved} />
+				) : null}
 			</div>
 		</div>
 	)
@@ -132,12 +144,16 @@ Note.displayName = "Note"
 function NoteActionControl({
 	action,
 	tone,
+	inline = false,
 }: {
 	action: NoteAction
 	tone: NoteTone
+	/** On the buttons' row, which already spaces it. */
+	inline?: boolean
 }) {
 	const className = cn(
-		"mt-2 inline-flex items-center gap-0.5 rounded-sm text-label-sm",
+		"inline-flex items-center gap-0.5 rounded-sm text-label-sm",
+		!inline && "mt-2",
 		toneAction[tone],
 		"underline underline-offset-4 decoration-1 hover:decoration-2",
 		"motion-interactive motion-press",

@@ -152,7 +152,7 @@ export function OtpField({
 						aria-label={index === 0 ? undefined : getSlotLabel(index, length)}
 						aria-invalid={invalid || undefined}
 						className={cn(
-							"h-(--control-lg) w-(--control-md) min-w-0 text-center text-mono-lg text-foreground caret-primary",
+							"h-(--control-lg) w-(--control-md) min-w-0 text-center text-mono-lg text-foreground caret-primary-mark",
 							// The shell Input wears — lib/field-shell — so a slot reads as
 							// the same field; only the slot-specific states are added here.
 							FIELD_SHELL,

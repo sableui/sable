@@ -83,13 +83,15 @@ export function searchLessons(lessons, query = "") {
 	}).filter((lesson) => lesson.relevance > 0).sort((a, b) => b.relevance - a.relevance || a.id.localeCompare(b.id))
 }
 
+// `register` and `mode` print every allowed value. A single one read as the only
+// one, and recording rejects the line until a value is chosen.
 const template = {
 	schemaVersion: 1,
 	id: "replace-with-specific-lesson",
 	title: "",
 	tags: [],
-	register: "page",
-	mode: "operate",
+	register: "<one of: page, workspace, either>",
+	mode: "<one of: persuade, operate, read, experience, either>",
 	principle: "",
 	appliesWhen: "",
 	avoidWhen: "",

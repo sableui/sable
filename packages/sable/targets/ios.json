@@ -78,6 +78,15 @@
       ],
       "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
     },
+    "ActionBar": {
+      "source": "ActionBar",
+      "strategy": "preserve",
+      "importFrom": "@sableui/react",
+      "components": [
+        "ActionBar"
+      ],
+      "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
+    },
     "ActivityHeatmap": {
       "source": "ActivityHeatmap",
       "strategy": "preserve",
@@ -488,6 +497,15 @@
       ],
       "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
     },
+    "FactList": {
+      "source": "FactList",
+      "strategy": "preserve",
+      "importFrom": "@sableui/react",
+      "components": [
+        "FactList"
+      ],
+      "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
+    },
     "Feedback": {
       "source": "Feedback",
       "strategy": "preserve",
@@ -639,6 +657,15 @@
       "importFrom": "@sableui/react",
       "components": [
         "LineChart"
+      ],
+      "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
+    },
+    "LogViewer": {
+      "source": "LogViewer",
+      "strategy": "preserve",
+      "importFrom": "@sableui/react",
+      "components": [
+        "LogViewer"
       ],
       "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
     },
@@ -1213,6 +1240,15 @@
       "importFrom": "@sableui/react",
       "components": [
         "Tabs"
+      ],
+      "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
+    },
+    "TaskList": {
+      "source": "TaskList",
+      "strategy": "preserve",
+      "importFrom": "@sableui/react",
+      "components": [
+        "TaskList"
       ],
       "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
     },

@@ -213,7 +213,7 @@ export function Knob({
 								d={arc(Math.min(origin, fraction), Math.max(origin, fraction), 46)}
 								strokeWidth={6}
 								strokeLinecap="round"
-								className="stroke-[var(--slider-fill,var(--primary))]"
+								className="stroke-[var(--slider-fill,var(--primary-mark))]"
 							/>
 						) : null}
 						<circle cx={50} cy={50} r={35} strokeWidth={2} className="fill-background stroke-input" />

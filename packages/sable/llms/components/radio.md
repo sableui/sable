@@ -38,7 +38,7 @@ Use Radio when a user must choose exactly one option from a visible set.
 
 ## Tokens used
 
-`input`, `card`, `primary`, `ring`
+`input`, `card`, `primary-mark`, `ring`
 
 ## Motion
 

@@ -16,6 +16,6 @@ describe("Switch", () => {
 
 	it("turns the knob dark only on a track lighter than L 0.9", () => {
 		const css = readFileSync(resolve(__dirname, "../../styles.css"), "utf8")
-		expect(css).toContain("--switch-thumb-on: var(--theme-switch-thumb-on, oklch(from var(--primary) clamp(0.25, calc((0.9 - l) * 1000), 0.99) 0.002 90));")
+		expect(css).toContain("--switch-thumb-on: var(--theme-switch-thumb-on, oklch(from var(--primary-mark) clamp(0.25, calc((0.9 - l) * 1000), 0.99) 0.002 90));")
 	})
 })

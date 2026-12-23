@@ -26,7 +26,7 @@ Use NotificationBadge to show a compact unread count, alert count, or attention 
 | count | number | — | Unread count. Renders nothing when <= 0 and dot is unset. |
 | max | number | 99 | Cap before showing "{max}+". |
 | tone | "destructive" \| "primary" \| "neutral" | "destructive" | Fill color. destructive for alarming counts; primary/neutral for non-alarming ones. |
-| size | "sm" \| "md" \| "lg" | "md" | Scales the dot/pill on the spacing scale (count pill: sm 16px, md 18px, lg 20px at the default density). |
+| size | "sm" \| "md" \| "lg" | "md" | Scales the dot/pill on the spacing scale (count pill: sm 16px, md 18px, lg 20px at the default density). In a BottomNavItem badge a count defaults to sm. |
 | overlay | boolean | false | Pin to the top-end corner of the nearest relative host (an icon button) — one placement for every caller instead of hand-tuned absolute offsets. |
 | motion | "full" \| "subtle" \| "off" | "full" | How much motion this component uses: `full` (default) inherits the app's policy, `subtle` keeps feedback and drops the flourish, `off` stills it. It can only turn motion down — it never overrides a reader's reduce-motion setting. Under `subtle` the count updates in place and the badge fades in without the pop. |
 
@@ -38,7 +38,7 @@ Use NotificationBadge to show a compact unread count, alert count, or attention 
 
 ## Tokens used
 
-`destructive`, `destructive-foreground`, `primary`, `primary-foreground`, `secondary`, `secondary-foreground`
+`destructive`, `destructive-foreground`, `primary`, `primary-mark`, `primary-foreground`, `secondary`, `secondary-foreground`
 
 ## Motion
 

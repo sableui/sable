@@ -68,7 +68,7 @@ type RootProps = Omit<ComponentProps<typeof Base.Root>, "className"> & {
 }
 
 const RING_TONE_STROKE: Record<MeterTone, string> = {
-	primary: "var(--primary)",
+	primary: "var(--primary-mark)",
 	"3": "var(--tone-3-mark)",
 	success: "var(--success-mark)",
 	warning: "var(--tone-warning-mark)",

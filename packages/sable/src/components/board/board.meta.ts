@@ -155,6 +155,7 @@ export const boardMeta: ComponentMeta = {
 		"popover",
 		"popover-foreground",
 		"primary",
+		"primary-mark",
 		"ring",
 	],
 	motion: [

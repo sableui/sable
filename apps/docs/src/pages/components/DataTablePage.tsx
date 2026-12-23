@@ -176,6 +176,46 @@ const charges: Charge[] = [
 	{ id: "c4", merchant: "Harbor Hosting", category: "Software", card: "Card 7718", day: "2026-10-11", amount: -48 },
 	{ id: "c5", merchant: "Northline Rail", category: "Refund", card: "Card 4102", day: "2026-10-11", amount: 22.75 },
 ]
+
+/* On the page itself: no card, a missing value, and a day's total over its own column. */
+const NOTES: Record<string, string> = { c1: "Leeds to York", c3: "Spring catalogue" }
+function PageLedger() {
+	const [openId, setOpenId] = useState("c2")
+	return (
+		<DataTable
+			aria-label="Charges by day"
+			bleed
+			stack
+			className="[--table-leading-w:--spacing(6)] [--table-sticky-top:var(--nav-height,56px)]"
+			data={charges}
+			rowKey={(c) => c.id}
+			onRowClick={(c) => setOpenId(c.id)}
+			isRowSelected={(c) => c.id === openId}
+			groupBy={(c) => c.day}
+			groupLabel={formatDay}
+			groupSummary={(_, rows) => formatMoney(rows.reduce((sum, c) => sum + c.amount, 0))}
+			groupSummaryColumn="amount"
+			groupCount={false}
+			collapsible={false}
+			columns={[
+				{ key: "merchant", header: "Merchant", sortable: true, leading: (c) => <Avatar size="xs" alt="" fallback={c.merchant[0]} /> },
+				{ key: "note", header: "Note", stackAs: "secondary", empty: "–", cell: (c) => NOTES[c.id] ?? null },
+				{ key: "amount", header: "Amount", align: "end", sortable: true, cell: (c) => formatMoney(c.amount) },
+				{
+					key: "menu",
+					header: <span className="sr-only">Actions</span>,
+					align: "end",
+					className: "w-14",
+					cell: (c) => (
+						<OverflowMenu label={`Actions for ${c.merchant}`}>
+							<MenuItem>Add a note</MenuItem>
+						</OverflowMenu>
+					),
+				},
+			]}
+		/>
+	)
+}
 const formatMoney = (amount: number) =>
 	amount.toLocaleString("en-US", { style: "currency", currency: "USD", signDisplay: "exceptZero" })
 const formatDay = (day: string) =>
@@ -428,6 +468,20 @@ export function DataTablePage() {
 							<Ledger />
 						</CardContent>
 					</Card>
+				</Example>
+			</Section>
+
+			<Section
+				title="On the page"
+				description="Outside a card, set bleed: the text and the row rules line up with the heading above, and only the hover and selected fills run past them. Here a missing note shows the column's empty dash and takes no line on a phone, and groupSummaryColumn keeps each day's total over the amounts, clear of the row menu."
+			>
+				<Example className="block">
+					<PageLedger />
+				</Example>
+				<Example className="block">
+					<div className="mx-auto max-w-sm">
+						<PageLedger />
+					</div>
 				</Example>
 			</Section>
 

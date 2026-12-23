@@ -151,6 +151,7 @@ pnpm exec sable doctor --fix                       # apply the fixes doctor can 
 pnpm exec sable upgrade                            # update the package, fix what it broke, then rerun init
 pnpm exec sable migrate --from 0.24.0 --dry-run    # only the fixes: code that earlier releases' breaking changes affect
 pnpm exec sable check src                          # doctor, lint and grade in one pass
+pnpm exec sable brief --template                   # the creative brief to fill in; save it as design/brief.md
 pnpm exec sable docs designing-a-surface           # brief, direction, composition, interaction, adaptation
 pnpm exec sable docs developing-taste              # references, rendered directions, scoped judgment
 pnpm exec sable atlas --search "editorial culture" --contrast --limit 3 --json  # a project's own atlas, if it has one
@@ -158,6 +159,7 @@ pnpm exec sable explore --template                 # specification for three ren
 pnpm exec sable prefer --search "reading" --scope project:my-app --json
 pnpm exec sable learn --search "editorial hierarchy" --json
 pnpm exec sable grade src --json                   # code conformance; pattern similarity is descriptive
+pnpm exec sable capture --template                 # list the screens and states a review needs; then sable capture photographs them
 pnpm exec sable grade --template                   # evidence record for a rendered design review
 pnpm exec sable lint                               # run the design contract over ./src (also the sable-lint binary)
 ```

@@ -16,9 +16,9 @@ import { cva } from "class-variance-authority"
 export const fileDropzoneVariants = cva(
 	[
 		"group flex w-full flex-col items-center justify-center gap-2 rounded-md border border-dashed border-border-strong bg-card text-center text-foreground motion-interactive",
-		"hover:border-primary hover:bg-muted",
+		"hover:border-primary-mark hover:bg-muted",
 		"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-		"data-[dragging]:border-primary data-[dragging]:bg-accent data-[dragging]:text-accent-foreground",
+		"data-[dragging]:border-primary-mark data-[dragging]:bg-accent data-[dragging]:text-accent-foreground",
 		"data-[invalid]:border-destructive",
 		"disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-border-strong disabled:hover:bg-card",
 	],

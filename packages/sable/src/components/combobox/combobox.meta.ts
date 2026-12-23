@@ -259,7 +259,7 @@ export const comboboxMeta: ComponentMeta = {
 		"border",
 		"accent",
 		"accent-foreground",
-		"primary",
+		"primary-mark",
 		"secondary",
 		"secondary-foreground",
 	],

@@ -91,6 +91,7 @@
 	--color-field: var(--field);
 	--color-field-border: var(--field-border);
 	--color-shell-ground: var(--shell-ground);
+	--color-primary-mark: var(--primary-mark);
 	--color-destructive-mark: var(--destructive-mark);
 	--color-success-mark: var(--success-mark);
 	--color-tone-warning-mark: var(--tone-warning-mark);
@@ -568,8 +569,9 @@
 	   needs dark text gave a dark knob, which no switch has. A knob is a shape, not
 	   text: the track carries the state, and the knob only has to separate from
 	   it, which white does on any track short of near-white. So it turns dark
-	   only on a track lighter than L 0.9 (the near-white primary of a dark mode). */
-	--switch-thumb-on: var(--theme-switch-thumb-on, oklch(from var(--primary) clamp(0.25, calc((0.9 - l) * 1000), 0.99) 0.002 90));
+	   only on a track lighter than L 0.9 (the near-white primary of a dark mode).
+	   The track is `--primary-mark`, so the knob is chosen from that. */
+	--switch-thumb-on: var(--theme-switch-thumb-on, oklch(from var(--primary-mark) clamp(0.25, calc((0.9 - l) * 1000), 0.99) 0.002 90));
 
 	/* The contact shadow under a knob: the Switch thumb, the Slider thumb, the
 	   ColorField handle. NOT the elevation ladder. `shadow-sm` is a surface's
@@ -608,6 +610,42 @@
 	--art-warp: var(--theme-art-warp, 0.8);
 	--art-softness: var(--theme-art-softness, 0.88);
 	--art-grain: var(--theme-art-grain, 0);
+}
+
+/* ==========================================================================
+   The brand as a mark (`primary-mark` in MARK_TOKENS): the ring and dot of a
+   chosen radio, a switch track, the filled part of a meter or slider.
+
+   `--primary` is a fill, and in dark mode a brand with a white label sits low
+   enough for that label, which can leave it under 3:1 as a line on a dark card.
+   So in dark mode the mark is the same colour lifted to a lightness that clears
+   3:1 on the page, a card and a muted fill. A primary already that light is used
+   as it is, and light mode always uses it as it is. A theme with lighter dark
+   surfaces sets `--theme-primary-mark`; `sable preset --check` measures it.
+   The floor is PRIMARY_MARK_DARK_FLOOR in themes/contrast.ts.
+
+   Its own rule, in the base layer, because one element often re-points
+   `--primary` for what is inside it (`[--primary:…]`, an inline style): the
+   mark has to be derived again there, and a class that sets it has to win.
+   ========================================================================== */
+:root,
+.light {
+	--primary-mark-floor: 0;
+}
+.dark {
+	--primary-mark-floor: 0.58;
+}
+
+@layer base {
+	:root,
+	[data-sable-theme],
+	[data-color-scope],
+	.dark,
+	.light,
+	[class*="[--primary:"],
+	[style*="--primary:"] {
+		--primary-mark: var(--theme-primary-mark, oklch(from var(--primary) max(l, var(--primary-mark-floor)) c h));
+	}
 }
 
 /* ==========================================================================
@@ -3505,21 +3543,32 @@ html[dir="rtl"]:has([data-sable-sheet="left"]) {
    the descendant combinators (0,2,0) beat the theme block for the in-app
    toggle case. Policy values are important because app-owned preset CSS loads
    after this stylesheet and can have more specific mode selectors. Theme values
-   must not re-enable motion after the OS or provider disables it. ------------ */
+   must not re-enable motion after the OS or provider disables it.
+
+   A mode class inside a theme is the same trap: preset CSS repeats its shared
+   tokens, the scale among them, on `[data-sable-theme] .dark` and `.light`. A
+   <ColorScope> carries one of those classes, as does any dark island, so both
+   are policy targets too. `:where()` keeps those selectors as light as the
+   attribute alone, so an element's own motion="off" still wins inside "full". */
 @media (prefers-reduced-motion: reduce) {
 	:root,
-	[data-sable-theme] {
+	[data-sable-theme],
+	.dark,
+	.light {
 		--motion-scale: 0 !important;
 	}
 }
 [data-motion="full"],
-[data-motion="full"] [data-sable-theme] {
+[data-motion="full"] [data-sable-theme],
+[data-motion="full"] :where(.dark, .light) {
 	--motion-scale: 1 !important;
 }
 [data-motion="reduced"],
 [data-motion="reduced"] [data-sable-theme],
+[data-motion="reduced"] :where(.dark, .light),
 [data-motion="off"],
-[data-motion="off"] [data-sable-theme] {
+[data-motion="off"] [data-sable-theme],
+[data-motion="off"] :where(.dark, .light) {
 	--motion-scale: 0 !important;
 }
 
@@ -3551,7 +3600,8 @@ html[dir="rtl"]:has([data-sable-sheet="left"]) {
    it off. The easings are re-pointed rather than zeroed: a spring pop becomes a
    clean decelerate, which is still an answer. */
 [data-motion="subtle"],
-[data-motion="subtle"] [data-sable-theme] {
+[data-motion="subtle"] [data-sable-theme],
+[data-motion="subtle"] :where(.dark, .light) {
 	--motion-expressive: 0 !important;
 	--motion-ease-spring: var(--motion-ease-decelerate) !important;
 	--motion-ease-bounce: var(--motion-ease-decelerate) !important;

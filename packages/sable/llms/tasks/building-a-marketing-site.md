@@ -13,9 +13,8 @@ sections that change shape as the argument changes. Motion and display type
 are welcome here (`sable docs building-an-expressive-surface`); the pricing
 table and the sign-up form under them stay calm.
 
-The numbers below were measured on live pages (Mercury, Stripe, Attio, Notion
-and others). They are starting ranges with reasons, to be bent by the
-direction.
+The numbers below were measured on live pages and are starting ranges, to be
+bent by the direction.
 
 ## Decide the page's idea first
 
@@ -42,12 +41,11 @@ Before any section, answer three questions in the brief.
 
 A marketing site is visual design, and most of its quality is typographic. The
 safe and the strong version are the same thing here: a small system, held
-exactly, with one deliberate move on top. Measured on Linear, Stripe, Vercel,
-Notion, Ableton and PlanetScale, and on a test build that an owner called
-"struggling typographically": the test build did not have more styles than
-the references (14 against 4 to 19). It assigned them badly. Two faces shared
-three sizes, five section headings used four sizes, and one size did five
-jobs. So the discipline is in the assignment.
+exactly, with one deliberate move on top. Measured against Linear, Stripe,
+Vercel, Notion, Ableton and PlanetScale, a test build its owner called
+"struggling typographically" did not have more styles. It assigned them badly:
+two faces shared three sizes and five section headings used four. The
+discipline is in the assignment.
 
 Write the type system down before composing: each style, its size, and the
 one job it does. Then build from that list only.
@@ -87,9 +85,9 @@ one job it does. Then build from that list only.
    on two to four of them; aim for two thirds of the text on three left edges.
    The grid is what lets layouts vary and still read as one page. *Break it*
    with one object that visibly ignores the grid.
-10. **Vertical space repeats.** One interval above every section heading (the
-    references use 150 to 260px) and a clearly smaller one below it.
-    *Break it* to isolate one statement.
+10. **Vertical space repeats.** One interval between sections ("Sections",
+    below) and a clearly smaller one under each heading. *Break it* to isolate
+    one statement.
 11. **Align to the start.** Most references centre under a sixth of their
     text blocks; centring gives up the shared edge. *Break it* for a short
     hero or the close.
@@ -142,22 +140,27 @@ and size. Merge every difference you cannot explain.
   the number of text blocks.
 - **Left-align after the hero.** Centre the hero, one statement and the close
   at most. Long centred text has no edge to scan.
-- **Hold one content width, and a small set of section spacings** (about 1024
-  to 1280px wide; 96 to 160px between sections). Two spacings are enough: the
-  larger around the sections that carry the argument, the smaller around a
-  band that already separates itself with colour. Space divides sections; a
+- **Hold one content width** (about 1024 to 1280px) **and two section gaps.**
+  A gap is the whole distance between two neighbours: from the last line of one
+  to the first line of the next. About 160 to 256px where the argument moves
+  on, about 96 around a band that already separates itself with colour. Padding
+  on both sections adds up: one build put 160px on each and its sections stood
+  320px apart. Measure it on the render, bottom of one to top of the next. A
   hairline between every pair is usually redundant.
+- **A reserved column is used or given back.** A margin or side column kept
+  empty for notes, numbers or art earns its width when most sections put
+  something in it. Used in one or two, it makes the rest of the page look
+  pushed to one side: return the width to the content there.
 - **Pace the page with layout and space, not with new type sizes.** A long
   page reads as even when every section is a heading, a block and the same
   gap. Vary what the sections are (a full-width figure, a two-column
   comparison, one statement alone in a band), cut what repeats an earlier
   section, and let one section in the page break the pattern. Do not make the
   peak by inventing a size: a quote at 76px under a 42px heading outranks the
-  heading, and three more one-off sizes later the page has no scale. Emphasis
-  comes from the sizes the scale already has, from position and from the
-  space around a thing.
+  heading. Emphasis comes from the scale's own sizes, position and space.
 - **Dark is structural:** one long band or the whole page, not alternating
-  stripes.
+  stripes. The band needs a dark-mode value of its own
+  ([color-mode.md](./color-mode.md), "Large areas of colour").
 - **Colour stays in the imagery and the one action.** Text, chrome and
   grounds are neutral, so the colour that appears is the product's.
 - **Eyebrows, announcement pills, icon columns and gradient type** are all in
@@ -194,8 +197,10 @@ and size. Merge every difference you cannot explain.
   fewest fields that work, one filled button.
 - Say what happens next and what it costs beside the button ("No card
   needed").
-- The other half of the page can restate the product in one image or one
-  quote. It does not need the navigation.
+- **The other half earns its place or goes.** It shows the product at real size:
+  a piece of it large enough to read, filled to the height of the screen. A
+  colour with one line in it is a half-blank page, and one build shipped that.
+  With nothing to show, use one centred column.
 
 ## Footer and navigation
 
@@ -214,5 +219,7 @@ Capture the full page at desktop and phone and look at it small, as a strip.
 3. Is the art readable at the size it is shown, and is it this product's?
 4. Read only the headlines top to bottom. Do they make the argument alone?
 5. Delete every line that restates the one above it.
+6. Read every screen's copy at 390px. Words about position ("over here", "on
+   the right", "in the margin") are wrong once the layout stacks.
 
 Then run `sable inspect` and the critique (`sable docs design-critique`).

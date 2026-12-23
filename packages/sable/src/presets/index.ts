@@ -4,12 +4,12 @@ import {
 	LAYERING_TOKENS, WORKSPACE_SURFACE_TOKENS, DERIVED_EDGE_TOKENS, FIELD_TOKENS, APP_SHELL_TOKENS, MARK_TOKENS, TYPE_UI_TOKENS, ART_TOKENS, PALETTE_TOKENS,
 	type ThemeManifest,
 } from "../themes/_contract"
-import { CONTRAST_FLOOR, contrastRatio, HAIRLINE_VISIBILITY_FLOOR, LABEL_CONTRAST_RULE, LABELLED_FILLS, checkLabelledFills, parseColor, type LabelFinding } from "../themes/contrast"
+import { CONTRAST_FLOOR, contrastRatio, HAIRLINE_VISIBILITY_FLOOR, LABEL_CONTRAST_RULE, LABELLED_FILLS, checkLabelledFills, checkPrimaryMark, parseColor, type LabelFinding, type PrimaryMarkFinding } from "../themes/contrast"
 
 /** Label-on-fill contrast: build a preset's filled colours with these, not a lightness cut. */
 export {
 	BRAND_FILLS, LABEL_CONTRAST_RULE, LABELLED_FILLS, STATUS_FILLS, checkLabelledFills, fitFillToInk, inkFor, inkPolarity, labelContrast, MARK_FLOOR, markFor,
-	type LabelFinding, type OklchColor,
+	type LabelFinding, type OklchColor, type PrimaryMarkFinding,
 } from "../themes/contrast"
 
 /**
@@ -339,6 +339,24 @@ export function presetSurfaceContrast(input: SablePreset): SurfaceFinding[] {
 	return findings
 }
 
+/** A preset's tokens for one mode, each value followed through `var()` to another of its tokens. */
+function resolvedTokens(preset: SablePreset, mode: "light" | "dark"): Record<string, string> {
+	const all: Record<string, string> = { ...preset.tokens.shared, ...preset.tokens[mode] }
+	const resolve = (value: string, depth = 0): string =>
+		depth > 10 ? value : value.replace(/^var\(\s*--([\w-]+)\s*\)$/, (m, name: string) => (all[name] ? resolve(all[name], depth + 1) : m))
+	return Object.fromEntries(Object.entries(all).map(([name, value]) => [name, resolve(value)]))
+}
+
+/**
+ * The brand colour as a mark, at 3:1 on background, card and muted in both
+ * modes: what the preset sets, or what Sable derives from `primary` when it
+ * sets nothing. Each failing mode comes back with the nearest value that passes.
+ */
+export function presetPrimaryMark(input: SablePreset): { findings: PrimaryMarkFinding[]; unmeasured: string[] } {
+	const preset = parsePreset(input)
+	return checkPrimaryMark({ light: resolvedTokens(preset, "light"), dark: resolvedTokens(preset, "dark") })
+}
+
 /**
  * Labels on the preset's brand and status fills (contrast.ts, "Labels on fills"): each
  * failing pair with the nearest pair that reads. Findings the preset accepts in
@@ -352,13 +370,7 @@ export function presetLabelContrast(input: SablePreset): {
 	unmeasured: string[]
 } {
 	const preset = parsePreset(input)
-	const values = (mode: "light" | "dark") => {
-		const all: Record<string, string> = { ...preset.tokens.shared, ...preset.tokens[mode] }
-		const resolve = (value: string, depth = 0): string =>
-			depth > 10 ? value : value.replace(/^var\(\s*--([\w-]+)\s*\)$/, (m, name: string) => (all[name] ? resolve(all[name], depth + 1) : m))
-		return Object.fromEntries(Object.entries(all).map(([name, value]) => [name, resolve(value)]))
-	}
-	const { findings, measured, unmeasured } = checkLabelledFills({ light: values("light"), dark: values("dark") })
+	const { findings, measured, unmeasured } = checkLabelledFills({ light: resolvedTokens(preset, "light"), dark: resolvedTokens(preset, "dark") })
 	const reasonFor = (f: LabelFinding) =>
 		preset.exceptions?.find((e) => e.rule === LABEL_CONTRAST_RULE && e.mode === f.mode && e.token === f.fill)?.reason
 	return {

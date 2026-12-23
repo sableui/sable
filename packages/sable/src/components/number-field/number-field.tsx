@@ -198,7 +198,7 @@ export function NumberField({
 						aria-label={ariaLabel}
 						placeholder={placeholder}
 						{...(keypad ? { inputMode: keypad } : null)}
-						className="col-start-1 row-start-1 w-full min-w-0 bg-transparent tabular-nums lining-nums caret-primary outline-none placeholder:text-muted-foreground"
+						className="col-start-1 row-start-1 w-full min-w-0 bg-transparent tabular-nums lining-nums caret-primary-mark outline-none placeholder:text-muted-foreground"
 						render={(props: ComponentProps<"input">) => (
 							// An input has no intrinsic width, so an unseen copy of the text gives
 							// it one, and what follows the value stays beside it. The copy's spare

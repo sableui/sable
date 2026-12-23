@@ -15,7 +15,7 @@ export const segmentedBarSegmentVariants = cva(
 				"2": "bg-tone-2-mark",
 				"3": "bg-tone-3-mark",
 				info: "bg-tone-info-mark",
-				primary: "bg-primary",
+				primary: "bg-primary-mark",
 				neutral: "bg-muted-foreground",
 				success: "bg-success-mark",
 				warning: "bg-tone-warning-mark",

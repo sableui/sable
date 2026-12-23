@@ -586,8 +586,15 @@ export const APP_SHELL_TOKENS = ["shell-ground"] as const
  * beside text that states the same thing (a meter's reading, a dot's label).
  * A graphic that is the ONLY carrier of its meaning still owes WCAG 1.4.11's
  * 3:1 — use the fill, or add the text.
+ *
+ * `primary-mark` is the exception on both counts. It draws the edge of a chosen
+ * control (a radio's ring and dot, a selected card, a switch track), which is
+ * often the only sign of the choice, so it is held to 3:1 on `background`,
+ * `card` and `muted`. And it is `primary` itself wherever that passes: only a
+ * dark-mode primary kept low for its white label is lifted.
  */
 export const MARK_TOKENS = [
+	"primary-mark",
 	"destructive-mark",
 	"success-mark",
 	"tone-warning-mark",

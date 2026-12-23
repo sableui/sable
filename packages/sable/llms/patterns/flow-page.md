@@ -11,7 +11,7 @@ A multi-step task on a page of its own (a three-step CSV import): a pinned bar w
 - Each step's h1 is the question ("Which file?"), not the step's name again. The step name is already in the bar.
 - The content is two columns from lg: the step, capped at a readable width, and a summary of what has been chosen so far. A lone 480px column on a 1440px screen reads as unfinished; the summary gives the rest of the page a job. Below lg it stacks under the step.
 - The summary shows values, not instructions: the file, the row count, the columns in use, where the records go. Values not yet set stay in the list in muted ink so the list does not jump as it fills.
-- The foot is pinned and holds the two ways on: Back as a ghost button on the start edge, one primary on the end edge. Continue is never below the fold, on any step, at any height. It pads for the phone's home indicator.
+- The foot is an ActionBar: Back as a ghost button on the start edge, one primary on the end edge, and a line saying what the step will and will not do. It is pinned, so Continue is never below the fold, on any step, at any height. Its top edge shows only while the step scrolls beneath it, and it pads for the phone's home indicator. On a phone the line sits above the buttons.
 - The last step's button says what it does with the number ("Import 48 companies"), and the step before it shows the outcome as figures, including what will be left out and why.
 - Earlier steps in the Stepper take `onSelect` so they can be reopened; later ones do not, so nothing looks reachable that is not.
 - The primary is disabled only while the step has no answer at all (no file). Wrong answers are reported on the step, not by a dead button.
@@ -19,11 +19,11 @@ A multi-step task on a page of its own (a three-step CSV import): a pinned bar w
 
 ## Accessibility
 
-- One <main> with one h1 per step; the bar is a <header>, the foot a <footer>, and the summary an <aside> labelled "This import so far".
+- One <main> with one h1 per step; the bar is a <header>, the foot a group named "Import", and the summary an <aside> labelled "This import so far".
 - The Stepper is an ordered list with aria-current="step" and a hidden status word on every step; the phone's "Step 1 of 3" says the same in text.
 - The close button's accessible name says that closing discards the import.
 - Each column's Select is named for the column it maps, so the list reads without the visual arrow.
-- The sticky bar and foot are opaque, so content never shows through them and focus is never hidden beneath them at the default scroll padding.
+- The sticky bar and foot are opaque, so content never shows through them. ActionBar sets the page's bottom scroll padding to its own height, so a field reached with Tab stops above the foot.
 
 ## Source
 
@@ -31,7 +31,7 @@ A multi-step task on a page of its own (a three-step CSV import): a pinned bar w
 "use client"
 
 import { useState } from "react"
-import { Attachment, Button, Checkbox, Field, FileDropzone, Icon, Region, Row, Select, SelectContent, SelectItem, SelectTrigger, Stack, Stepper, StepperItem } from "@sableui/react"
+import { ActionBar, Attachment, Button, Checkbox, Field, FileDropzone, Icon, Region, Row, Select, SelectContent, SelectItem, SelectTrigger, Stack, Stepper, StepperItem } from "@sableui/react"
 
 const steps = ["File", "Columns", "Check"]
 
@@ -205,20 +205,24 @@ export function FlowPage() {
 			</Region>
 
 			{/* The foot holds the two ways on. It stays in view, so Continue is never below the fold. */}
-			<footer className="sticky bottom-0 border-t border-border bg-background pb-[env(safe-area-inset-bottom,0px)]">
-				<Region max="content" className="flex h-16 items-center gap-3">
-					{step > 0 ? (
-						<Button variant="ghost" bleed="start" onClick={() => setStep(step - 1)}>
+			<ActionBar
+				max="content"
+				label="Import"
+				start={
+					step > 0 ? (
+						<Button variant="ghost" onClick={() => setStep(step - 1)}>
 							Back
 						</Button>
-					) : null}
-					<p className="ms-auto hidden text-body-sm text-muted-foreground sm:block">{last ? "This adds records to your workspace." : "Nothing is imported until the last step."}</p>
-					{/* The last step's button says what it does, with the number. */}
-					<Button className="max-sm:ms-auto" disabled={!file} onClick={() => (last ? setDone(true) : setStep(step + 1))}>
+					) : null
+				}
+				note={last ? "This adds records to your workspace." : "Nothing is imported until the last step."}
+				// The last step's button says what it does, with the number.
+				actions={
+					<Button disabled={!file} onClick={() => (last ? setDone(true) : setStep(step + 1))}>
 						{last ? "Import 48 companies" : "Continue"}
 					</Button>
-				</Region>
-			</footer>
+				}
+			/>
 		</main>
 	)
 }

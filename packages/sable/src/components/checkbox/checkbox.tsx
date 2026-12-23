@@ -37,8 +37,10 @@ export function Checkbox({ className, children, motion, ...props }: RootProps) {
 			className={cn(
 				CHECK_BOX,
 				"text-primary-foreground",
-				"data-[checked]:border-primary data-[checked]:bg-primary",
-				"data-[indeterminate]:border-primary data-[indeterminate]:bg-primary",
+				// The fill carries the check, so it stays `primary`; the edge is what has to
+				// show against the surface.
+				"data-[checked]:border-primary-mark data-[checked]:bg-primary",
+				"data-[indeterminate]:border-primary-mark data-[indeterminate]:bg-primary",
 				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
 				// Base UI renders the root as a <span>, which `:disabled` never matches —
 				// the state is the data attribute, as on Switch.

@@ -1859,6 +1859,7 @@ const REQUIRED_TASKS = [
 	"using-presets.md",
 	"designing-a-surface.md",
 	"setting-a-direction.md",
+	"writing-a-creative-brief.md",
 	"scoping-a-product.md",
 	"using-media.md",
 	"designing-an-app.md",

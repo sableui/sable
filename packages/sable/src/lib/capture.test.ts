@@ -1,0 +1,134 @@
+import { execFileSync } from "node:child_process"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join, resolve } from "node:path"
+import { describe, expect, it } from "vitest"
+// @ts-expect-error -- plain JS build script, no types.
+import { TEMPLATE, capture, describeStep, nameSizes, parseArgs, planCaptures, renderRun, serveFolder } from "../../scripts/design-capture.mjs"
+// @ts-expect-error -- plain JS build script, no types.
+import { openBrowser } from "../../scripts/design-inspect.mjs"
+
+const PKG_ROOT = resolve(__dirname, "..", "..")
+const run = (args: string[]) => execFileSync(process.execPath, [join(PKG_ROOT, "bin", "sable.mjs"), "capture", ...args], { encoding: "utf8" })
+const ids = (config: unknown, options = {}) => planCaptures(config, options).shots.map((shot: { id: string }) => shot.id)
+const screens = [{ name: "home", path: "/" }, { name: "orders", path: "/orders" }]
+
+describe("sable capture: the list", () => {
+	it("names each picture for its screen, size and mode, and lets a screen override", () => {
+		expect(ids({ screens: [screens[0]] })).toEqual(["home-desktop-light", "home-desktop-dark", "home-mobile-light", "home-mobile-dark"])
+		expect(ids({ modes: ["dark"], screens: [screens[0], { ...screens[1], widths: [390], modes: ["light"] }] })).toEqual(["home-desktop-dark", "home-mobile-dark", "orders-mobile-light"])
+	})
+	it("keeps a file name when only one screen, mode or width is retaken", () => {
+		const config = { widths: [1440, 1024, 390], screens }
+		expect(ids(config, { only: ["orders"], widths: [1024], mode: "dark" })).toEqual(["orders-desktop-1024-dark"])
+		expect(ids(config)).toContain("orders-desktop-1024-dark")
+		expect(nameSizes([{ name: "tv", width: 1920, height: 1080 }, 768]).map((size: { name: string }) => size.name)).toEqual(["tv", "tablet"])
+	})
+	it("says which screen and step is wrong, and what it could have been", () => {
+		const step = (value: unknown) => () => planCaptures({ screens: [{ ...screens[0], steps: [value] }] })
+		expect(step({ clik: "x" })).toThrow('Screen "home", step 1 has an unknown key "clik". It takes: click')
+		expect(step({ click: { name: "Save" } })).toThrow("needs a role, a text or a selector")
+		expect(step({ click: ".a", press: "Enter" })).toThrow("give each its own step")
+		expect(step({ wait: "Saved" })).toThrow('use "waitFor"')
+		expect(step({ click: ".a", on: "phone" })).toThrow('"on" is one of desktop, mobile')
+		expect(() => planCaptures({ screens: [screens[0], screens[0]] })).toThrow('Two screens are named "home"')
+		expect(() => planCaptures({ screens }, { only: ["order"] })).toThrow('No screen named "order"')
+	})
+	it("prints a starter that is valid, and describes itself in --help", () => {
+		expect(JSON.parse(run(["--template"]))).toEqual(TEMPLATE)
+		expect(planCaptures(TEMPLATE).shots).toHaveLength(14)
+		const help = run(["--help"])
+		for (const flag of ["--template", "--base", "--serve", "--only", "--strict"]) expect(help).toContain(flag)
+	}, 30_000)
+	it("rejects flags it cannot use, and names steps the way a report reads", () => {
+		expect(() => parseArgs(["--only", "--json"])).toThrow("--only needs a value")
+		expect(() => parseArgs(["--base", "http://x", "--serve", "dist"])).toThrow("not both")
+		expect(parseArgs(["design/a.json", "--only", "a,b", "--only", "c"])).toMatchObject({ file: "design/a.json", options: { only: ["a", "b", "c"] } })
+		expect(describeStep({ click: { role: "button", name: "Save", nth: 2 } })).toBe('click button "Save" (number 2)')
+		expect(describeStep({ type: "Oru", into: { selector: "#q" } })).toBe('type "Oru" into #q')
+	})
+	it("puts failures and suspects before the good news", () => {
+		const text = renderRun({ seconds: 4, captures: [{ file: "o/a.png", screen: "a", size: "desktop", mode: "dark", changed: null, suspect: ['chart "Sales" has not drawn'] }], failed: [{ file: "b.png", screen: "b", size: "mobile", mode: "light", reason: 'step 2, click button "Next": nothing on the screen matched' }], stale: [], sheets: [], index: "o/index.html" })
+		expect(text).toContain("1 captured, 1 suspect, 1 failed")
+		expect(text.indexOf("Failed")).toBeLessThan(text.indexOf("Suspect"))
+	})
+})
+
+describe("sable capture: serving a folder", () => {
+	it("answers a route with the app, a missing file with 404, and nothing outside the folder", async () => {
+		const dir = mkdtempSync(join(tmpdir(), "sable-serve-"))
+		mkdirSync(join(dir, "dist"))
+		writeFileSync(join(dir, "secret.txt"), "no")
+		writeFileSync(join(dir, "dist", "index.html"), "app")
+		const site = await serveFolder(join(dir, "dist"))
+		try {
+			expect(await (await fetch(`${site.base}/orders/12`)).text()).toBe("app")
+			expect((await fetch(`${site.base}/gone.js`)).status).toBe(404)
+			expect((await fetch(`${site.base}/..%2fsecret.txt`)).status).toBe(404)
+		} finally {
+			site.close()
+			rmSync(dir, { recursive: true, force: true })
+		}
+		await expect(serveFolder(dir)).rejects.toThrow("no index.html")
+	})
+})
+
+const hasBrowser = await openBrowser(PKG_ROOT).then((browser: { close: () => Promise<void> }) => browser.close().then(() => true), () => false)
+
+/** One page that stands in for an app: its key names a theme, it has a dialog, and its charts draw late, or never. */
+const APP = `<!doctype html><meta name="viewport" content="width=device-width"><style>
+	*{box-sizing:border-box}h1{margin:0}body{margin:0;font:16px/24px sans-serif;background:#fff;color:#111}.dark body{background:#111;color:#eee}
+	[role=dialog]{position:fixed;inset:100px 20px auto;padding:20px;background:#abc}footer{position:fixed;bottom:0;left:0;right:0;background:#c00;height:30px}
+</style><body><main style="min-height:2000px"><h1>Orders</h1><button onclick="ask()">New order</button><div aria-roledescription="chart" aria-label="Sales" style="height:100px"></div></main><footer></footer><script>
+	const route = location.pathname
+	const key = route === "/own-key" ? "keel-color" : "sable-color-preference:parley"
+	const apply = () => document.documentElement.classList.toggle("dark", (localStorage.getItem(key) ?? "dark") === "dark")
+	apply(); if (route !== "/own-key") addEventListener("storage", apply)
+	const draw = () => { document.querySelector("[aria-roledescription]").innerHTML = '<svg width="300" height="100"><path d="M0 90L150 10L300 60" stroke="#08f" fill="none" stroke-width="4"/></svg>' }
+	if (route !== "/blank") setTimeout(draw, 300)
+	function ask() { const box = document.createElement("div"); box.setAttribute("role", "dialog"); box.innerHTML = '<label>Customer <input></label><button onclick="this.nextSibling.textContent = this.parentNode.querySelector(\\'input\\').value ? \\'Saved\\' : \\'Enter a customer\\'">Save</button><p></p>'; document.querySelector("main").inert = true; document.body.append(box) }
+</script>`
+
+describe.skipIf(!hasBrowser)("sable capture: in a browser", () => {
+	it("reaches states in the right mode, reports what is doubtful, and carries on past a step that fails", async () => {
+		const root = mkdtempSync(join(tmpdir(), "sable-capture-"))
+		mkdirSync(join(root, "dist"))
+		writeFileSync(join(root, "dist", "index.html"), APP)
+		const button = (name: string) => ({ click: { role: "button", name } })
+		const config = {
+			serve: "dist",
+			out: "shots",
+			widths: [390],
+			timeout: 800,
+			screens: [
+				{ name: "home", path: "/" },
+				{ name: "own-key", path: "/own-key", modes: ["light"] },
+				{ name: "refused", path: "/", modes: ["light"], steps: [button("New order"), button("save"), { waitFor: { text: "Enter a customer" } }] },
+				{ name: "saved", path: "/", modes: ["light"], steps: [button("New order"), { type: "Oru", into: { role: "textbox", name: "Customer" } }, button("Save"), { waitFor: { text: "Saved" } }] },
+				{ name: "blank", path: "/blank", modes: ["light"] },
+				{ name: "stuck", path: "/", modes: ["light"], steps: [button("Export")] },
+			],
+		}
+		try {
+			const first = await capture(root, config)
+			expect(first.failed).toHaveLength(1)
+			expect(first.failed[0]).toMatchObject({ screen: "stuck", reason: expect.stringContaining('step 1, click button "Export": nothing on the screen matched. On screen with that role: "New order"') })
+			expect(first.captures.filter((entry: { suspect?: string[] }) => entry.suspect)).toEqual([expect.objectContaining({ screen: "blank", suspect: ['chart "Sales" has not drawn'] })])
+			// Modes set through the stored preference, so nothing had to be forced.
+			expect(JSON.stringify(first)).not.toContain("no stored colour preference")
+			const file = (name: string) => readFileSync(join(root, "shots", name))
+			const height = (name: string) => file(name).readUInt32BE(20)
+			expect(height("home-mobile-light.png")).toBe(2000)
+			expect(height("refused-mobile-light.png")).toBe(844)
+			expect(file("home-mobile-dark.png").equals(file("home-mobile-light.png"))).toBe(false)
+			expect(readdirSync(join(root, "shots"))).toEqual(expect.arrayContaining(["index.html", "contact-sheet-mobile.png", "captures.json"]))
+			expect(existsSync(join(root, "shots", "stuck-mobile-light.png"))).toBe(false)
+
+			const again = await capture(root, config, { only: ["home"], mode: "dark" })
+			expect(again.captures.map((entry: { file: string; changed: boolean }) => [entry.file, entry.changed])).toEqual([["shots/home-mobile-dark.png", false]])
+			expect(JSON.parse(readFileSync(join(root, "shots", "captures.json"), "utf8")).captures).toHaveLength(6)
+		} finally {
+			rmSync(root, { recursive: true, force: true })
+		}
+	}, 180_000)
+})

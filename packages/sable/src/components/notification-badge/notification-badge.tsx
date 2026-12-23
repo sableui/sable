@@ -1,7 +1,7 @@
 "use client"
 
 import type { VariantProps } from "class-variance-authority"
-import { type ComponentPropsWithRef, useState } from "react"
+import { type ComponentPropsWithRef, createContext, useContext, useState } from "react"
 import { cn } from "../../lib/cn"
 import { type MotionLevel, motionAttribute } from "../../motion/MotionProvider"
 import { NumberTicker } from "../number-ticker/number-ticker"
@@ -9,6 +9,12 @@ import {
 	notificationCountVariants,
 	notificationDotVariants,
 } from "./notification-badge.variants"
+
+/**
+ * The count size a host asks for when the caller names none: BottomNavItem's
+ * 24px icon wants the small pill. Internal, not exported from the package.
+ */
+export const NotificationCountSizeContext = createContext<"sm" | "md">("md")
 
 export interface NotificationBadgeProps
 	extends ComponentPropsWithRef<"span">,
@@ -59,6 +65,7 @@ export function NotificationBadge({
 	className,
 	...props
 }: NotificationBadgeProps) {
+	const hostSize = useContext(NotificationCountSizeContext)
 	const empty = !dot && (count === undefined || count <= 0)
 	// Has this badge been empty while mounted? Only then does showing it count as
 	// news worth the pop. A badge that mounts with a count is page content.
@@ -89,7 +96,7 @@ export function NotificationBadge({
 			data-slot="notification-badge"
 			data-motion={motionAttribute(motion)}
 			aria-hidden
-			className={cn(notificationCountVariants({ tone, size, overlay }), appear, className)}
+			className={cn(notificationCountVariants({ tone, size: size ?? hostSize, overlay }), appear, className)}
 			{...props}
 		>
 			{/* A numeral centred in a small circle is the least forgiving case for

@@ -13,7 +13,9 @@ content, information architecture, and behavior. Inspiration is optional.
    product asks for it.
 2. Choose a bundled preset, customize one in Canvas, or use `inspire` to develop
    an original preset from references. See [creating-a-preset.md](./creating-a-preset.md).
-   Starting directly from an idea is equally valid.
+   Starting directly from an idea is equally valid. To steer the look yourself,
+   fill in the creative brief first (`sable brief --template`, saved as
+   `design/brief.md`): [writing-a-creative-brief.md](./writing-a-creative-brief.md).
 3. Put a downloaded preset in `.sable/presets/<id>.json` in the target project.
    Ask the agent to build your idea using that exact file. Read
    [using-presets.md](./using-presets.md) for validation, CSS, and fonts.

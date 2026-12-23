@@ -6,20 +6,16 @@ done on the rendered screen after the design holds together and before the
 [design critique](./design-critique.md).
 
 The difference is rarely the big structure. In builds measured against Linear,
-Vercel, Stripe, Mercury, Attio and Notion, the layouts and ideas were sound, and
-the screens still read as junior because **small decisions did not agree with
-each other**: the same kind of gap was five different sizes, two labels side by
-side sat 14px apart in height, five text sizes within a pixel of each other were
-all in use. Each one is minor. Together they are what a reader feels as "not
-quite finished" before reading a word.
+Vercel, Stripe, Mercury, Attio and Notion, the ideas were sound and the screens
+still read as junior because **small decisions did not agree with each other**:
+one kind of gap in five sizes, two labels side by side 14px apart in height.
 
 So finishing is mostly making things agree. Work from captures and measured
 values, at desktop and at 390px, in this order. The earlier items show on every
 screen at a glance; the later ones show when the eye travels along an edge.
 
-Every range below was measured on those products. Each comes with the case
-where strong work breaks it, because these are habits with reasons, not rules. A
-break is fine when you can name why. A near miss never is.
+Every range below was measured on those products, with the case where strong work
+breaks it. A break is fine when you can name why. A near miss never is.
 
 ## 1. Space: a few distances, used the same way every time
 
@@ -90,12 +86,20 @@ edges 1 to 10px apart are a miss: a table whose text starts half a pixel off the
 heading above it, a list indented by its own padding. Align the letters, not the
 boxes.
 
-**Decoration hangs outside the text edge.** A highlight, a selected row, a
-band or a card border goes around the text without moving it: the fill extends
-past the column edge and the text stays on it. A highlighted line that starts
-8px to the right of the lines around it has been pushed by its own padding (use
-a negative margin equal to the padding, or `box-decoration-clone` with an
-outset). Text never touches the edge of its own fill.
+**Fills hang outside the text edge; text and lines stay on it.** A hovered or
+selected row, a highlight or a band goes around the text without moving it: the
+fill extends past the column edge and the text stays on it. A highlighted line
+that starts 8px to the right of the lines around it has been pushed by its own
+padding (use a negative margin equal to the padding, or `box-decoration-clone`
+with an outset). Text never touches the edge of its own fill.
+
+A divider is not a fill. It is read against the headings and the other dividers
+on the page, so a row rule starts and ends where the text does. A list pulled out
+by a negative margin takes its rules with it: they overshoot the heading above by
+12px on each side, and on a phone they nearly touch the screen. For a table on
+the page set `bleed` on `DataTable` or `Table`, which hangs only the hover and
+selected fills outside. In a card use `<CardContent flush>`: there the card's
+border is the edge, so the rules run to it and the text keeps the card's padding.
 
 **Right edges too.** Every block in the main column ends on the content edge or
 on one named inner column. Three different right edges on one page (a card, a
@@ -168,14 +172,13 @@ times.
 at 16px/600 is a tie. Make the larger clearly win, or drop the page title when
 the navigation already says where you are.
 
-**The scale has a middle.** A dominant size is not the same as two sizes. The
-builds that reviewers scored a step below the references all had one large
-headline and then 13 or 14px for everything else, which reads flat however
-good the headline is. A screen wants three or four levels you can see at arm's
-length: the lead, a second focal point (the figure, quote or line the lead is
-about, at roughly half the lead's size), section titles a clear step above
-the text (18px over 14, not 15 over 14), and the working size. The dominant
-size still carries most of the text; the middle levels are a few lines each.
+**The scale has a middle.** One large headline and then 13 or 14px for
+everything else reads flat, however good the headline is. A screen wants three
+or four levels you can see at arm's length: the lead, a second focal point (the
+figure, quote or line the lead is about, at roughly half the lead's size),
+section titles a clear step above the text (18px over 14, not 15 over 14), and
+the working size. The dominant size still carries most of the text; the middle
+levels are a few lines each.
 
 ## 4. Detail
 
@@ -202,11 +205,10 @@ tokens give you; one grey blur looks like a default.
 stops: the same ring on each, including the logo link and anything you built
 yourself.
 
-**The phone is a design, not a consequence.** Every critic of the measured
-builds marked the phone layout as the weak part: the product's device hidden
-below 640px, a table crushed until the names disappeared, a switch grown
-oversized. At 390px, check that what leads still leads, that the device is still
-there, that nothing is truncated to nothing, and run sections 1 and 2 again.
+**The phone is a design, not a consequence.** Critics marked it the weak part of
+every measured build. At 390px, check that what leads still leads, that the
+device is still there, that nothing is truncated to nothing, and run sections 1
+and 2 again.
 
 What the phone layouts that passed review had in common: the reading size
 stayed at 14 to 16px (a compact desktop density carried over shrinks it to
@@ -219,19 +221,35 @@ was left with a hole.
 
 **Look at the widths between, too.** 768 and 1024 are where a two-column
 layout is at its narrowest: names crushed to one letter and columns that
-should have stacked passed every overflow check. Capture them and look.
+should have stacked passed every overflow check. Capture them
+(`sable capture --widths 768,1024`) and look.
+
+## First: is it useful?
+
+Measurements do not catch this. Four builds passed all of theirs, and between them
+still shipped a failed-build log cut off at the error, a sign-up page half
+blank, and a record panel that hid the board it came from. On each main screen, at phone
+width first, finish the sentence "I came here to..." and look:
+
+- **Can I see it?** The thing the person came for is in the first screen, whole.
+  A log opens at the error, scrolled to it, with the line readable to its end.
+  A list opens on what needs them.
+- **Can I act on it?** The action is on the screen, in reach, and works.
+- **Do I know where I am?** A detail keeps its context: what it belongs to, and
+  the way back to the same place. A task of several steps shows which step this
+  is and how many are left.
+- **Does every large area have a job?** Half a screen of nothing is a leftover.
+
+A "no" is fixed before anything below. Aligning a screen that does not do its
+job is wasted.
 
 ## The pass
 
-Run it on the real render, at 1440 and 390, after `sable inspect`. A clean
-inspect is not a finished design: on builds where it raised nothing, a
-reviewer found 13 to 18 faults, among them a 10px baseline miss across table
-cells, which it does not measure. It does measure several of the checks below
-and reports them as observations (`near-miss-baseline`,
-`uneven-heading-gap`, `near-edge`, `no-dominant-size`, `mixed-heading-sizes`,
-`faces-share-size`, `one-off-sizes`, `heavy-small-text`, `short-last-line`,
-`ragged-figures`, `uneven-row-pitch`, `inconsistent-focus`).
-Each check gives a number or a yes or no. A failure means explain it or fix it.
+Run it on the real render, at 1440 and 390, after `sable inspect`, which
+measures several of these and reports them as observations. A clean inspect is
+not a finished design: where it raised nothing, a reviewer found 13 to 18
+faults. Each check gives a number or a yes or no. A failure means explain it or
+fix it.
 
 1. **Gap per relationship.** The gap under every heading of one level: one
    value, or two with a stated reason.
@@ -242,8 +260,8 @@ Each check gives a number or a yes or no. A failure means explain it or fix it.
 4. **Parallel columns.** Name, price, button and first item at the same height
    in every column.
 5. **Left edges.** No two text starts 1 to 10px apart.
-6. **Decoration.** Fills and borders hang outside; text stays on its edge and
-   off the edge of its fill.
+6. **Decoration.** Fills hang outside; text and divider lines stay on the page
+   edge, and text stays off the edge of its fill.
 7. **Right edges.** Every block ends on the content edge or one inner column.
 8. **Dominant size.** One size carries 40% or more; no two sizes within 1px
    doing the same job.
@@ -259,9 +277,8 @@ Each check gives a number or a yes or no. A failure means explain it or fix it.
 14. **Bars.** One control height, at most two text sizes, one weight for peers.
 15. **States.** One focus ring on every stop; siblings hover alike.
 
-Do 1 to 4 first, then 5 to 7, then 8 and 9: these are what make a screen look
-junior. Fix each at its source: a gap as one spacing step used everywhere, a
-size as a tier, a weight or tracking in the preset. A one-off pixel nudge fixes
-one instance and leaves the disagreement in place.
+Do 1 to 4 first, then 5 to 7, then 8 and 9. Fix each at its source: a gap as
+one spacing step used everywhere, a size as a tier, a weight or tracking in the
+preset. A one-off nudge leaves the disagreement in place.
 
 Then say what you changed. A finishing pass that changed nothing was not run.

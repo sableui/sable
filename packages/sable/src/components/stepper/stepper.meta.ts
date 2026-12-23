@@ -124,6 +124,7 @@ export const stepperMeta: ComponentMeta = {
 	},
 	tokensUsed: [
 		"primary",
+		"primary-mark",
 		"primary-foreground",
 		"background",
 		"foreground",

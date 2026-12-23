@@ -10,15 +10,15 @@ import { SELECTION_CARD_CHECKED } from "../../lib/selection-card"
  *   - `glyph`  — the leading icon, a solid-fill glyph in the tone colour (no
  *                container) that anchors the card's identity in both states.
  *
- * `neutral` preserves the primary border + a subtle `muted` wash (legible under a
+ * `neutral` draws the brand (`primary-mark`) as its ring + a subtle `muted` wash (legible under a
  * large card fill in every theme; a saturated `accent` would not be); the
  * semantic tones resolve to theme-safe tokens (no palette ref, no `dark:`).
  */
 export const radioCardToneClasses = {
 	neutral: {
 		card: SELECTION_CARD_CHECKED.neutral,
-		marker: "group-data-[checked]:border-primary",
-		dot: "bg-primary",
+		marker: "group-data-[checked]:border-primary-mark",
+		dot: "bg-primary-mark",
 		glyph: "text-foreground",
 	},
 	"3": {

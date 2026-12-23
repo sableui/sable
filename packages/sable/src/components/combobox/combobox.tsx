@@ -535,7 +535,7 @@ export function ComboboxItem({ className, children, ...props }: ItemProps) {
 			{...props}
 		>
 			<span data-sable-match="" className="truncate">{children}</span>
-			<Base.ItemIndicator className="flex items-center text-(--primary)">
+			<Base.ItemIndicator className="flex items-center text-primary-mark">
 				<Icon name="check" className="text-sm" />
 			</Base.ItemIndicator>
 		</Base.Item>

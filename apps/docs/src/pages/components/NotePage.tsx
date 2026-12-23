@@ -1,4 +1,4 @@
-import { Note, noteMeta } from "@sableui/react"
+import { Button, Note, noteMeta } from "@sableui/react"
 import {
 	ComponentPlayground,
 	Example,
@@ -76,6 +76,40 @@ export function NotePage() {
 						action={{ label: "Retry upload", onClick: () => {} }}
 					>
 						Three files failed to upload and were not retried.
+					</Note>
+				</Example>
+			</Section>
+
+			<Section
+				title="With buttons"
+				description="When the remedy is the next thing to do on the page, put a real Button inside the box, with one quieter button beside it at most."
+			>
+				<Example
+					className="flex-col items-stretch"
+					code={`<Note
+	tone="destructive"
+	title="Figma was declined for $135.00 on Dec 21"
+	actions={
+		<>
+			<Button size="sm" onClick={raiseLimit}>Raise limit to $675</Button>
+			<Button size="sm" variant="outline" onClick={pauseCard}>Pause the card</Button>
+		</>
+	}
+>
+	3 new seats took this card past its $600 monthly limit. Figma will try again on Dec 24.
+</Note>`}
+				>
+					<Note
+						tone="destructive"
+						title="Figma was declined for $135.00 on Dec 21"
+						actions={
+							<>
+								<Button size="sm">Raise limit to $675</Button>
+								<Button size="sm" variant="outline">Pause the card</Button>
+							</>
+						}
+					>
+						3 new seats took this card past its $600 monthly limit. Figma will try again on Dec 24.
 					</Note>
 				</Example>
 			</Section>

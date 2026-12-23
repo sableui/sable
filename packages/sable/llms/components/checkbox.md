@@ -35,7 +35,7 @@ Use Checkbox for independent boolean choices or for selecting multiple options i
 
 ## Tokens used
 
-`card`, `input`, `primary`, `primary-foreground`, `ring`
+`card`, `input`, `primary`, `primary-mark`, `primary-foreground`, `ring`
 
 ## Motion
 

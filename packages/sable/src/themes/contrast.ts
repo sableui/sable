@@ -346,6 +346,9 @@ export const NON_TEXT_PAIRS: Record<
 	// why it exists as a family (see token-docs: "tuned against `sidebar`").
 	"sidebar-border": { surfaces: ["sidebar"], tier: "hairline" },
 	"sidebar-ring": { surfaces: ["sidebar"], tier: "focus" },
+	// The brand as a line or dot: the edge of a chosen radio, card or switch, and
+	// the filled part of a meter. Often the only sign of the state, so 3:1.
+	"primary-mark": { surfaces: ["background", "card", "muted"], tier: "control" },
 	// Status and tone colours at graphic strength, on the surfaces a meter, dot
 	// or chart sits on. Bundled themes declare these as `--theme-*-mark` hooks.
 	"destructive-mark": { surfaces: ["background", "card"], tier: "graphic" },
@@ -591,6 +594,87 @@ export function linearRgbToOklch([r, g, b]: LinearRgb): OklchColor {
 	const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
 	const c = Math.hypot(A, B)
 	return { l: L, c, h: c < 1e-4 ? 0 : ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360 }
+}
+
+/**
+ * The lightness a dark-mode `primary-mark` is lifted to when the theme sets
+ * none. It clears 3:1 at every hue, up to a chroma of 0.2, on a muted fill as
+ * dark as the Sable theme's (L 0.274); a more vivid magenta falls just short, and
+ * `sable preset --check` says so. No higher, because Ember's primary sits exactly
+ * here and passes as it is. styles.css writes the same number.
+ */
+export const PRIMARY_MARK_DARK_FLOOR = 0.58
+
+/** `--primary-mark` as styles.css derives it from a `primary` with no mark of its own. */
+export function derivePrimaryMark<T extends OklchColor>(primary: T, mode: "light" | "dark"): T {
+	return mode === "dark" && primary.l < PRIMARY_MARK_DARK_FLOOR ? { ...primary, l: PRIMARY_MARK_DARK_FLOOR } : primary
+}
+
+export interface PrimaryMarkFinding {
+	mode: "light" | "dark"
+	/** Where the measured value came from: a token the preset sets, or `primary` through the derivation. */
+	source: "theme-primary-mark" | "primary-mark" | "primary"
+	/** The surfaces it falls short on, each with its ratio. */
+	surfaces: { surface: string; ratio: number }[]
+	/** The nearest value that passes on all of them, hue kept. */
+	suggestion: string
+}
+
+/**
+ * Check `primary-mark` at NON_TEXT_FLOOR against the surfaces it is drawn on,
+ * in both modes. Takes resolved values, like `checkLabelledFills`; a value it
+ * cannot read is listed as unmeasured.
+ */
+export function checkPrimaryMark(tokens: {
+	light: Record<string, string | undefined>
+	dark: Record<string, string | undefined>
+}): { findings: PrimaryMarkFinding[]; unmeasured: string[] } {
+	const findings: PrimaryMarkFinding[] = []
+	const unmeasured: string[] = []
+	for (const mode of ["light", "dark"] as const) {
+		const values = tokens[mode]
+		// A direct `primary-mark` replaces the derivation, hook included.
+		const source = values["primary-mark"] ? "primary-mark" : values["theme-primary-mark"] ? "theme-primary-mark" : "primary"
+		if (!values[source]) continue
+		const read = (value: string | undefined): OklchColor | null => {
+			// The derivation as a browser reports it, which is how an exported look carries it.
+			const lifted = value?.match(/^oklch\(from (.+) max\(l, ([\d.]+)\) c h\)$/)
+			if (lifted) {
+				const base = read(lifted[1])
+				return base && { ...base, l: Math.max(base.l, Number(lifted[2])) }
+			}
+			const parsed = value ? parseColorWithAlpha(value) : null
+			return parsed && parsed.alpha >= 1 ? linearRgbToOklch(parsed.rgb) : null
+		}
+		const own = read(values[source])
+		if (!own) {
+			unmeasured.push(`${mode}.${source}`)
+			continue
+		}
+		const mark = source === "primary" ? derivePrimaryMark(own, mode) : own
+		const surfaces = NON_TEXT_PAIRS["primary-mark"].surfaces.flatMap((surface) => {
+			const color = read(values[surface])
+			if (!color) unmeasured.push(`${mode}.${surface}`)
+			return color ? [{ surface, color }] : []
+		})
+		const ratioOn = (candidate: OklchColor, surface: OklchColor) => contrastRatio(linearOf(candidate), linearOf(surface))
+		const short = surfaces.filter(({ color }) => ratioOn(mark, color) < NON_TEXT_FLOOR)
+		if (!short.length) continue
+		// Away from the surfaces, a little past the floor so rounding cannot undo it.
+		const step = surfaces.reduce((sum, { color }) => sum + color.l, 0) / surfaces.length < 0.5 ? 0.005 : -0.005
+		let fixed = mark
+		for (let l = mark.l + step; l > 0.02 && l < 0.99; l += step) {
+			fixed = { ...mark, l, c: Math.min(mark.c, maxChromaAt(l, mark.h) * FILL_GAMUT_SAFETY) }
+			if (surfaces.every(({ color }) => ratioOn(fixed, color) >= NON_TEXT_FLOOR + 0.05)) break
+		}
+		findings.push({
+			mode,
+			source,
+			surfaces: short.map(({ surface, color }) => ({ surface, ratio: ratioOn(mark, color) })),
+			suggestion: formatOklchColor(fixed),
+		})
+	}
+	return { findings, unmeasured }
 }
 
 const formatOklchColor = ({ l, c, h }: OklchColor) =>

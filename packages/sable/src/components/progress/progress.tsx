@@ -110,7 +110,7 @@ export function ProgressIndicator({ className, style, ...props }: IndicatorProps
 	return (
 		<Base.Indicator
 			className={cn(
-				"h-full rounded-full bg-primary transition-[translate] duration-(--motion-duration-slower) ease-decelerate",
+				"h-full rounded-full bg-primary-mark transition-[translate] duration-(--motion-duration-slower) ease-decelerate",
 				slide && SLIDE_FILL,
 				"data-[indeterminate]:w-full data-[indeterminate]:motion-pulse",
 				className,

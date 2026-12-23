@@ -45,7 +45,7 @@ type RadioProps = Omit<ComponentProps<typeof RadioBase.Root>, "className"> & {
 
 /**
  * A single radio button (Base UI's Radio.Root + Radio.Indicator). The ring
- * border turns primary when checked; the inner dot is the Indicator. `value`
+ * border turns `primary-mark` when checked; the inner dot is the Indicator. `value`
  * pairs it with the group's selected value.
  */
 export function Radio({ className, ...props }: RadioProps) {
@@ -57,7 +57,7 @@ export function Radio({ className, ...props }: RadioProps) {
 			nativeButton
 			className={cn(
 				RADIO_RING,
-				"data-[checked]:border-primary",
+				"data-[checked]:border-primary-mark",
 				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
 				"disabled:cursor-not-allowed disabled:opacity-50",
 				className,
@@ -65,7 +65,7 @@ export function Radio({ className, ...props }: RadioProps) {
 			{...props}
 		>
 			{/* Ring and dot are shared with RadioCard (lib/selection-card). */}
-			<RadioBase.Indicator className={cn(RADIO_DOT, "bg-primary")} />
+			<RadioBase.Indicator className={cn(RADIO_DOT, "bg-primary-mark")} />
 		</RadioBase.Root>
 	)
 }

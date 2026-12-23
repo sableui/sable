@@ -123,7 +123,7 @@ export const radioCardMeta: ComponentMeta = {
 		"input",
 		"card",
 		"foreground",
-		"primary",
+		"primary-mark",
 		"muted",
 		"ring",
 		"muted-foreground",

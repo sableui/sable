@@ -43,6 +43,12 @@ describe("Accordion", () => {
 		expect(custom.querySelector("[data-slot=accordion-chevron]")).not.toBeNull()
 	})
 
+	it("sizes the chevron from the label, not a fixed step", () => {
+		render(<Faq />)
+		const glyph = screen.getByRole("button").querySelector("[data-slot=accordion-chevron] [data-icon]")
+		expect(glyph?.getAttribute("class")).not.toMatch(/text-(xs|sm|base)/)
+	})
+
 	it("opens its panel from the trigger", () => {
 		render(<Faq />)
 		const button = screen.getByRole("button")

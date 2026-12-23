@@ -413,6 +413,9 @@ export function measureFinish(data, limits) {
  * is what changed on focus: "auto" for the browser's own outline, a description
  * of a designed one, or "none". A stop inside artwork (`art`) may draw focus its
  * own way, so it is not held to the page's usual ring, only to having one.
+ * `mark` is the thickness of the line a person sees. Sable outlines a text link
+ * and rings a button, some with a gap inside, and all are 2px: one mark drawn
+ * three ways, so stops are compared by it.
  */
 export function measureFocus(all, limits = FINISH_LIMITS) {
 	const stops = all.filter((stop) => !stop.art)
@@ -422,12 +425,15 @@ export function measureFocus(all, limits = FINISH_LIMITS) {
 	const own = stops.filter((stop) => stop.ring !== "auto" && !stop.field)
 	const reasons = []
 	if (native.length) reasons.push(`the browser's default ring on ${list(native)}`)
+	const markOf = (stop) => stop.mark ?? stop.ring
 	const counts = new Map()
-	for (const stop of own) if (stop.ring !== "none") counts.set(stop.ring, (counts.get(stop.ring) ?? 0) + 1)
-	const [usual, uses] = [...counts].sort((a, b) => b[1] - a[1])[0] ?? []
+	for (const stop of own) if (stop.ring !== "none") counts.set(markOf(stop), (counts.get(markOf(stop)) ?? 0) + 1)
+	const [mark, uses] = [...counts].sort((a, b) => b[1] - a[1])[0] ?? []
+	const usual = own.find((stop) => mark && markOf(stop) === mark)?.ring
 	// Without a clear majority there is nothing to differ from.
 	if (usual && uses >= 3 && uses > own.length / 2) {
-		for (const ring of new Set(own.map((stop) => stop.ring))) if (ring !== usual) reasons.push(`${ring === "none" ? "no visible change" : ring} on ${list(own.filter((stop) => stop.ring === ring))}`)
+		const odd = own.filter((stop) => markOf(stop) !== mark)
+		for (const ring of new Set(odd.map((stop) => stop.ring))) reasons.push(`${ring === "none" ? "no visible change" : ring} on ${list(odd.filter((stop) => stop.ring === ring))}`)
 	}
 	const lost = all.filter((stop) => stop.art && stop.ring === "none")
 	const drawn = lost.length ? [{ check: "art-focus", selector: "", text: "", detail: `no visible change on ${list(lost)}` }] : []
@@ -757,6 +763,27 @@ export function probe(measureFinish, FINISH) {
 		// Truncated with an ellipsis, or scrolled, is a decision. Spilled or cut mid-word is not.
 		if (clips && (box.style.overflowX === "auto" || box.style.overflowX === "scroll" || box.style.textOverflow === "ellipsis" || getComputedStyle(el).textOverflow === "ellipsis")) continue
 		add("text-overflow", el, clips ? `cut off ${Math.round(past)}px short by ${describe(box.node)}, with no ellipsis` : `runs ${Math.round(past)}px past ${box.node === el ? "its own box" : describe(box.node)}`)
+	}
+
+	/* A page shell that clips sideways (AppShell does, so nothing can push the
+	 * page wide) also hides the evidence: the page does not scroll, and text that
+	 * is too wide is cut at the window's edge. Only the shell counts as the edge;
+	 * a carousel or a table clips or scrolls its own overflow on purpose. */
+	const windowWidth = doc.documentElement.clientWidth || view.width
+	for (const el of doc.querySelectorAll("body *")) {
+		if (![...el.childNodes].some((node) => node.nodeType === 3 && node.nodeValue.trim().length > 1)) continue
+		if (el.closest("svg, [aria-hidden='true'], [aria-roledescription='carousel']") || !visible(el)) continue
+		let edge = null
+		for (let node = el; node && !edge; node = node.parentElement) {
+			const style = getComputedStyle(node)
+			if (style.position === "absolute" || style.position === "fixed" || node.getAnimations().length || style.textOverflow === "ellipsis") break
+			if (style.overflowX !== "visible") edge = { node, style }
+		}
+		if (!edge || !/hidden|clip/.test(edge.style.overflowX) || !(edge.node === doc.body || edge.node === doc.documentElement || edge.node.querySelector("main, [role='main']"))) continue
+		if (edge.node.getBoundingClientRect().right < windowWidth - 1) continue
+		const ink = inkOf(el)
+		const past = ink.right - windowWidth
+		if (past > SPILL && ink.left < windowWidth) add("text-overflow", el, `cut off ${Math.round(past)}px short by the edge of the page, which clips instead of scrolling`)
 	}
 
 	/* ── Shape: lines that structure the screen ──────────────────────────── */
@@ -1544,7 +1571,7 @@ function readConfig(root) {
 	return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {}
 }
 
-const isSize = (value) => Number.isInteger(value) && value >= 240 && value <= 4000
+export const isSize = (value) => Number.isInteger(value) && value >= 240 && value <= 4000
 
 /**
  * The window sizes this product runs at, from `widths` and optional `heights`
@@ -1809,7 +1836,13 @@ export function browserCommand(root, browsers = installedBrowsers()) {
 	return installCommand(detectPackageManager(root), [browsers.length ? "puppeteer-core" : "puppeteer"], { dev: true }).join(" ")
 }
 
-async function openBrowser(root) {
+/**
+ * One driver over whichever library the project has. `sable capture` asks for
+ * more than a measurement does: `isolated` gives the page storage of its own,
+ * `touch` makes it a phone, `reduced` asks for reduced motion, and `raw` is the
+ * library's own page.
+ */
+export async function openBrowser(root) {
 	const library = resolveLibrary(root)
 	if (library) {
 		const { name, path } = library
@@ -1823,18 +1856,28 @@ async function openBrowser(root) {
 				name,
 				note,
 				close: () => browser.close(),
-				async page({ width, height, mode }) {
-					const page = await browser.newPage()
-					await page.setViewport({ width, height })
-					if (mode) await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: mode }])
+				async page({ width, height, mode, isolated = false, touch = false, reduced = false, scale = 1 }) {
+					// Puppeteer before 22 calls it an incognito context.
+					const context = isolated ? await (browser.createBrowserContext ?? browser.createIncognitoBrowserContext).call(browser) : null
+					const page = await (context ?? browser).newPage()
+					const viewport = (size) => page.setViewport({ ...size, ...(touch ? { isMobile: true, hasTouch: true } : {}), ...(scale !== 1 ? { deviceScaleFactor: scale } : {}) })
+					await viewport({ width, height })
+					const media = [...(mode ? [{ name: "prefers-color-scheme", value: mode }] : []), ...(reduced ? [{ name: "prefers-reduced-motion", value: "reduce" }] : [])]
+					if (media.length) await page.emulateMediaFeatures(media)
 					return {
+						raw: page,
+						resize: viewport,
+						before: (source) => page.evaluateOnNewDocument(source),
+						load: (url) => page.goto(url, { waitUntil: "load", timeout: 45000 }),
+						// Pages side by side each believe they have focus, as the one in front does.
+						focus: async () => (await page.createCDPSession()).send("Emulation.setFocusEmulationEnabled", { enabled: true }),
 						goto: (url) => page.goto(url, { waitUntil: "networkidle2", timeout: 45000 }),
 						evaluate: (source) => page.evaluate(source),
 						screenshot: (path, fullPage = true) => page.screenshot({ path, fullPage }),
 						frame: () => page.screenshot({ fullPage: false }),
 						press: (key) => page.keyboard.press(key),
 						front: () => page.bringToFront(),
-						close: () => page.close(),
+						close: () => (context ? context.close() : page.close()),
 					}
 				},
 			}
@@ -1844,10 +1887,15 @@ async function openBrowser(root) {
 			name,
 			note,
 			close: () => browser.close(),
-			async page({ width, height, mode }) {
-				const context = await browser.newContext({ viewport: { width, height }, ...(mode ? { colorScheme: mode } : {}) })
+			async page({ width, height, mode, touch = false, reduced = false, scale = 1 }) {
+				const context = await browser.newContext({ viewport: { width, height }, ...(mode ? { colorScheme: mode } : {}), ...(touch ? { isMobile: true, hasTouch: true } : {}), ...(reduced ? { reducedMotion: "reduce" } : {}), ...(scale !== 1 ? { deviceScaleFactor: scale } : {}) })
 				const page = await context.newPage()
 				return {
+					raw: page,
+					resize: (size) => page.setViewportSize(size),
+					before: (source) => page.addInitScript({ content: source }),
+					load: (url) => page.goto(url, { waitUntil: "load", timeout: 45000 }),
+					focus: async () => {}, // Playwright does this for every page.
 					goto: (url) => page.goto(url, { waitUntil: "networkidle", timeout: 45000 }),
 					evaluate: (source) => page.evaluate(source),
 					screenshot: (path, fullPage = true) => page.screenshot({ path, fullPage }),
@@ -1866,13 +1914,13 @@ async function openBrowser(root) {
 }
 
 /** Apply a colour mode the way Sable does: the class on <html>. */
-const MODE_SOURCE = (mode) => `(() => { const root = document.documentElement; root.classList.toggle("dark", ${JSON.stringify(mode)} === "dark"); root.classList.toggle("light", ${JSON.stringify(mode)} === "light"); return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true)))) })()`
+export const MODE_SOURCE = (mode) => `(() => { const root = document.documentElement; root.classList.toggle("dark", ${JSON.stringify(mode)} === "dark"); root.classList.toggle("light", ${JSON.stringify(mode)} === "light"); return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true)))) })()`
 const GREY_SOURCE = `(() => { document.documentElement.style.filter = "grayscale(1)"; return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true)))) })()`
 
 const UNGREY_SOURCE = `(() => { document.documentElement.style.filter = ""; return true })()`
 
 /** Pass every part of the page through the viewport once, then return to the top. */
-const WALK_SOURCE = `(async () => {
+export const WALK_SOURCE = `(async () => {
 	const pause = (ms) => new Promise((done) => setTimeout(done, ms))
 	const step = Math.max(200, innerHeight * 0.75)
 	for (let y = step, n = 0; y < document.documentElement.scrollHeight && n < 40; y += step, n++) { scrollTo({ top: y, behavior: "instant" }); await pause(60) }
@@ -1937,15 +1985,19 @@ const RING_SOURCE = `(() => {
 	const settle = (node) => { for (const a of node.getAnimations()) if (Number.isFinite(a.effect?.getComputedTiming().endTime)) try { a.finish() } catch {} }
 	const text = (el.getAttribute("aria-label") || el.innerText || el.getAttribute("placeholder") || el.tagName.toLowerCase()).replace(/\\s+/g, " ").trim().slice(0, 28)
 	const name = el.tagName.toLowerCase() + (el.dataset.slot ? "[" + el.dataset.slot + "]" : "")
+	let mark
 	const ringOf = (node) => {
 		settle(node)
 		const s = getComputedStyle(node)
 		const before = (rest.get(node) ?? "").split("|")
 		if (s.outlineStyle === "auto" && parseFloat(s.outlineWidth) > 0) return "auto"
-		if (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0 && !/, 0\\)$|\\/ 0\\)$|^transparent$/.test(s.outlineColor)) return s.outlineWidth + " outline at offset " + s.outlineOffset
+		if (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0 && !/, 0\\)$|\\/ 0\\)$|^transparent$/.test(s.outlineColor)) { mark = parseFloat(s.outlineWidth) + "px"; return s.outlineWidth + " outline at offset " + s.outlineOffset }
 		if (s.boxShadow !== before[0] && s.boxShadow !== "none") {
-			const spreads = [...s.boxShadow.matchAll(/((?:rgba?|oklch|oklab|color|lab|lch)\\([^)]*\\)) (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px( inset)?/g)].filter((m) => !/, 0\\)$|\\/ 0\\)$/.test(m[1]) && m[2] === "0" && m[3] === "0" && m[4] === "0" && m[5] !== "0").map((m) => m[5])
-			return spreads.length ? Math.max(...spreads.map(Number)) + "px ring" : "a shadow"
+			const spreads = [...s.boxShadow.matchAll(/((?:rgba?|oklch|oklab|color|lab|lch)\\([^)]*\\)) (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px (-?[\\d.]+)px( inset)?/g)].filter((m) => !/, 0\\)$|\\/ 0\\)$/.test(m[1]) && m[2] === "0" && m[3] === "0" && m[4] === "0" && m[5] !== "0").map((m) => [Number(m[5]), m[1]]).sort((a, b) => b[0] - a[0])
+			// A second layer that focus added is the gap between the control and its ring.
+			const gap = spreads.slice(1).find((layer) => !before[0].includes(layer[1] + " 0px 0px 0px " + layer[0] + "px"))
+			if (spreads.length) mark = spreads[0][0] - (gap?.[0] ?? 0) + "px"
+			return spreads.length ? spreads[0][0] + "px ring" : "a shadow"
 		}
 		return null
 	}
@@ -1961,7 +2013,7 @@ const RING_SOURCE = `(() => {
 		const before = (rest.get(el) ?? "").split("|")
 		if (s.backgroundColor !== before[2] || s.borderTopColor !== before[3] || s.color !== before[4] || s.textDecorationLine !== before[5]) ring = "a colour change only"
 	}
-	return { text, name, field: /^(input|textarea|select)$/i.test(el.tagName) || el.isContentEditable, ring: ring ?? "none", ...(el.closest("[data-sable-art]") ? { art: true } : {}) }
+	return { text, name, field: /^(input|textarea|select)$/i.test(el.tagName) || el.isContentEditable, ring: ring ?? "none", ...(mark ? { mark } : {}), ...(el.closest("[data-sable-art]") ? { art: true } : {}) }
 })()`
 
 /**
@@ -2096,7 +2148,7 @@ export function renderCaptures(captures) {
 		'Judge them against sable docs craft-review ("Judged on the rendered screen"), one written observation',
 		"for each line, naming the capture it comes from. Best done by a reviewer that did not build the page:",
 		"hand a subagent these files and that checklist, and nothing about what you intended.",
-		"Not captured: hover and open states, and any route but this one. Capture those yourself.",
+		"Not captured: hover and open states, and any route but this one. sable capture takes those.",
 	].join("\n")
 }
 

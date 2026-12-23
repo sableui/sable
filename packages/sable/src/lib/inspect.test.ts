@@ -284,6 +284,14 @@ describe.skipIf(!hasBrowser)("sable inspect: on a rendered page", { timeout: 30_
 		expect((await probe(row(`<input type="checkbox" style="${hidden}"><span style="white-space:nowrap;flex:none">${"Only mine and my team's ".repeat(3)}</span>&nbsp;now`))).ids).toContain("text-overflow")
 	})
 
+	it("finds text cut at the window's edge by a shell that clips, not a carousel or a table inside it", async () => {
+		const shell = (inner: string) => `</main><div style="overflow-x:clip"><div><div><div><div><main><h1>Build</h1>${inner}</main></div></div></div></div></div>`
+		const line = `<p style="width:600px">${"the log line that says what failed ".repeat(2)}</p>`
+		expect((await probe(shell(line), [390])).summary.suggestions.find((item: { id: string }) => item.id === "text-overflow")?.items[0].detail).toMatch(/cut off \d+px short by the edge of the page/)
+		const inner = `<div><div><div>${line}</div></div></div>`
+		expect((await probe(shell(`<div style="overflow:hidden"><div>${inner}</div></div><div style="overflow-x:auto">${line}</div>`), [390])).ids).not.toContain("text-overflow")
+	})
+
 	it("says so when nothing was drawn", async () => {
 		expect((await probe("")).ids).toContain("empty-page")
 	})
@@ -457,6 +465,10 @@ describe("sable inspect: finish, from measurements", () => {
 		expect(found.detail).toContain('no visible change on "Card" (a)')
 		expect(measureFocus([...same, stop("Search", "a colour change only", true)])).toEqual([])
 		expect(measureFocus([])).toEqual([])
+		// Sable's own two: an outline on a link and a ring on a button, both 2px.
+		const drawn = same.map((entry) => ({ ...entry, mark: "2px" }))
+		expect(measureFocus([{ ...stop("Oru Kitchen", "2px outline at offset 2px"), mark: "2px" }, ...drawn])).toEqual([])
+		expect(measureFocus([{ ...stop("Card", "5px ring"), mark: "5px" }, ...drawn])[0].detail).toContain('5px ring on "Card" (a). The usual ring is 2px ring, on 4')
 	})
 
 	it("says what it could not measure instead of calling it clear", () => {

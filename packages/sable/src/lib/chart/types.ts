@@ -40,7 +40,7 @@ const TONE_VAR: Record<ChartTone, string> = {
 	"3": "var(--tone-3-mark)",
 	info: "var(--tone-info-mark)",
 	warning: "var(--tone-warning-mark)",
-	primary: "var(--primary)",
+	primary: "var(--primary-mark)",
 	neutral: "var(--muted-foreground)",
 	success: "var(--success-mark)",
 	destructive: "var(--destructive-mark)",
