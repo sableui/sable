@@ -44,7 +44,9 @@ and download a JSON record. Preserve the original record when developing variant
 ## Build a product
 
 Place the file in the target project's `.sable/presets/` directory. Read its exact
-ID, revision, tokens, fonts, guidance, and evidence before starting. The product
+ID, revision, tokens, fonts, guidance, and evidence before starting. A supplied
+preset is an explicit input: keep its tokens and guidance unless the user asks for a
+change or the task needs an adaptation you document. The product
 brief determines content, layout, and behavior; guidance informs those decisions.
 
 ```bash
@@ -77,14 +79,31 @@ export function App() {
 `presetCss(preset)` also compiles CSS in browser/build tooling. Generated selectors
 are scoped by `data-sable-theme`; importing a stylesheet alone does not activate it.
 Use a unique preset ID so it cannot override a bundled theme or another record.
+Never add a personal preset to the library's bundled themes just to build one app.
 Record any intentional adaptation and run the validation and rendered review in
 [building-with-sable.md](./building-with-sable.md).
+
+## Without a supplied preset
+
+The direction becomes the app's own preset: its fonts, display weight, neutrals,
+primary, radius ladder and `direction` text.
+[setting-a-direction.md](./setting-a-direction.md) maps each commitment to its
+tokens. A preset that only changes a hue is not a direction. `sable preset --list`
+shows the bundled themes as starting points.
+
+Ship both colour modes unless the brief rules one out. App colours go in the preset
+with light and dark values, never as light-only overrides on `:root`: those leave
+dark mode as Sable's palette under the app's accents. Mount `ThemeSwitcher` under
+`SableThemeProvider` (a settings menu, the sidebar footer) so the user can switch
+modes and review both. A one-mode brief pins that mode with `defaultPreference` and
+says so.
 
 ## Apply to an existing app
 
 A preset pasted into an agent for a running app (Canvas's “Copy for agent”) is a
-restyle: the job ends with the app built and rendered in the preset, not with a
-saved file. Replace, don't add beside:
+restyle (`polish`): the job ends with the app built and rendered in the preset, not
+with a saved file and a list of wiring steps for the user. Stop after saving only
+when the user says so or the project has no app yet. Replace, don't add beside:
 
 1. Save it to `.sable/presets/<id>.json`, overwriting an earlier revision of the
    same ID, and run `sable preset --check`.
@@ -96,8 +115,8 @@ saved file. Replace, don't add beside:
 4. Point SableThemeProvider's `defaultThemeId` at the preset ID and
    `defaultPreference` at its `defaultMode`, unless the user asked for another
    mode. A bundled theme left as the default keeps the app on the old look.
-5. Run the app's build and type check, then `sable check`, and review the result
-   in both modes.
+5. Run the app's build and type check, then the skill's finish checklist (it starts
+   with `sable check`), and review the result in both modes.
 
 ## Upgrade the package and skill
 

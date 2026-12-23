@@ -51,7 +51,7 @@ export const toastMeta: ComponentMeta = {
 			{
 				guidance: "dont",
 				description:
-					"Put the only path to an action in a toast that auto-dismisses. An Undo that expires on a timer is data loss on a schedule, so error toasts and any toast carrying actionProps default to timeout 0 and wait to be read — pass an explicit timeout only when the action is also reachable somewhere else. When a timeout exists at all, 5s is the floor: anything shorter cannot be read and acted on.",
+					"Put the only path to an action in a toast that auto-dismisses. A toast carrying actionProps leaves after ten seconds (longer under a longer provider timeout; the timer waits while the toast is hovered or focused), so an Undo for something that cannot be recovered anywhere else takes timeout: 0. Error toasts wait to be read on their own. When you name a timeout, 5s is the floor: anything shorter cannot be read and acted on.",
 			},
 		],
 		anatomy: [
@@ -104,7 +104,7 @@ export const toastMeta: ComponentMeta = {
 			name: "position",
 			type: '"top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"',
 			default: '"top-right"',
-			description: "Screen anchor for the toast stack.",
+			description: "Screen anchor for the toast stack. A bottom position sits above a BottomNav when the page has one, and clear of an open Sheet.",
 		},
 		{
 			name: "stacked",
@@ -124,7 +124,7 @@ export const toastMeta: ComponentMeta = {
 			type: "number",
 			default: "5000",
 			description:
-				"Default auto-dismiss time in ms for toasts. 0 keeps a toast until it is dismissed. Error toasts, loading toasts, and any toast carrying actionProps default to 0 regardless of this value; a per-toast timeout overrides both.",
+				"Default auto-dismiss time in ms for toasts. 0 keeps a toast until it is dismissed. Error and loading toasts default to 0 regardless of this value, and a toast carrying actionProps stays twice this long and at least 10000; a per-toast timeout overrides all of them.",
 		},
 		{
 			name: "limit",
@@ -151,7 +151,7 @@ export const toastMeta: ComponentMeta = {
 			type: "() => { toasts, add, close, update, promise }",
 			default: "—",
 			description:
-				"Manager hook for use inside components. add({ title, description, timeout?, type?, priority?, actionProps? }) returns the new toast id and applies the same persistence default as toast.* — an error, loading, or actionProps toast stays until dismissed unless you pass a timeout. close(id), update(id, opts), and promise(p, opts) round out the API, with the same default: an update that turns a toast into an error or gives it actionProps, and a promise that settles into an error (or a success with actionProps), persist unless that update or outcome names a timeout.",
+				"Manager hook for use inside components. add({ title, description, timeout?, type?, priority?, actionProps? }) returns the new toast id and applies the same timeout defaults as toast.* — an error or loading toast stays until dismissed, and an actionProps toast at least ten seconds, unless you pass a timeout. close(id), update(id, opts), and promise(p, opts) round out the API, with the same default: an update that turns a toast into an error, and a promise that settles into one, persist, and an update or a success with actionProps takes the longer time, unless that update or outcome names a timeout.",
 		},
 		{
 			name: "toast",

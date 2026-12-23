@@ -2,7 +2,7 @@
 
 **Status:** stable
 
-Styled native table subcomponents (Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, TableCaption). Horizontally scrollable frame, hairline row borders, hover-lift, selectable rows via data-selected, and sortable column headers (TableHead sortable).
+Styled native table subcomponents (Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, TableGroupHeader, TableCaption). Horizontally scrollable frame, hairline row borders, hover-lift, selectable rows via data-selected, and sortable column headers (TableHead sortable).
 
 **Keywords:** table, data table, rows, columns, grid, caption, header, cell, tabular
 
@@ -32,11 +32,12 @@ Use Table for structured data with consistent columns and rows. Use DataTable wh
 
 | Name | Type | Description |
 | --- | --- | --- |
+| TableGroupHeader | { colSpan: number; children: ReactNode; summary?: ReactNode; action?: ReactNode } | The heading of a group of rows: a quiet band across every column with the group's name (a date, a status) and, on the end edge, its total or controls. Put it first in the group's own TableBody. DataTable renders it for groupBy. |
 | TableHeader | ComponentPropsWithRef<"thead"> | The header row group (thead). |
 | TableBody | ComponentPropsWithRef<"tbody"> | The data row group (tbody). |
 | TableFooter | ComponentPropsWithRef<"tfoot"> | Summary row group (tfoot) with a muted fill. |
 | TableRow | ComponentPropsWithRef<"tr"> | A row (tr) — hairline bottom border, hover lift, and a selected state via the data-selected attribute. |
-| TableHead | ComponentPropsWithRef<"th"> & { numeric?: boolean; sortable?: boolean; sortDirection?: "asc" \| "desc" \| null; onSort?: () => void } | A column header cell (th) in muted label styling. `numeric` marks a number column: end-aligned, tabular figures — set it on the column's cells too. `sortable` turns the header's content into the sort control: a ghost button on the column's text edge that calls `onSort`, with one chevron that rotates for `sortDirection` (resting at 60% when unsorted; leading in a numeric column) and `aria-sort` on the cell. The table does not sort — order the rows in `onSort`, or use DataTable, which renders this part. |
+| TableHead | ComponentPropsWithRef<"th"> & { numeric?: boolean; sortable?: boolean; sortDirection?: "asc" \| "desc" \| null; onSort?: () => void } | A column header cell (th) in muted label styling. `numeric` marks a number column: end-aligned, tabular figures — set it on the column's cells too. `sortable` turns the header's content into the sort control: a ghost button on the column's text edge that calls `onSort`, with a quiet up-and-down mark at rest and, for the column that is the sort, full ink and one chevron that rotates for `sortDirection` (the mark leads in a numeric column) and `aria-sort` on the cell. The table does not sort — order the rows in `onSort`, or use DataTable, which renders this part. |
 | TableCell | ComponentPropsWithRef<"td"> & { numeric?: boolean } | A data cell (td). `numeric` end-aligns it with tabular figures, matching its column's header. |
 | TableCaption | ComponentPropsWithRef<"caption"> | Accessible description of the table (caption), muted. |
 

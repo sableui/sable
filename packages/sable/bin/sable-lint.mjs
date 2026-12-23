@@ -26,7 +26,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { dirname, join, relative, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url"
-import { iconSetFacts, ignoreGlob, lintText, makeRules, report } from "../scripts/lint-rules.mjs"
+import { appColorFacts, iconSetFacts, ignoreGlob, lintText, makeRules, report, typeUtilityNames } from "../scripts/lint-rules.mjs"
 import { labelContrastScanner, statusTextDrift } from "../scripts/label-contrast.mjs"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -58,7 +58,7 @@ const motionTokens = new Set([
 	REGISTRY.tokens?.motion?.scale,
 ].filter(Boolean))
 
-const rules = makeRules({ semanticTokens, motionTokens, labelContrast: await labelContrastScanner(PKG_ROOT, REGISTRY.themes?.default), statusText: (css) => statusTextDrift(css, REGISTRY.themes?.default), iconContract: REGISTRY.iconContract }).filter((r) => r.scope !== "package")
+const rules = makeRules({ semanticTokens, motionTokens, typeUtilities: typeUtilityNames(REGISTRY), labelContrast: await labelContrastScanner(PKG_ROOT, REGISTRY.themes?.default), statusText: (css) => statusTextDrift(css, REGISTRY.themes?.default), iconContract: REGISTRY.iconContract }).filter((r) => r.scope !== "package")
 
 /* ── Args. ─────────────────────────────────────────────────────────────────── */
 const args = process.argv.slice(2)
@@ -205,14 +205,24 @@ for (const dir of dirs) {
 		sources.push({ rel, text: readFileSync(file, "utf8") })
 	}
 }
-const facts = iconSetFacts(sources.map((s) => s.text))
-for (const { rel, text } of sources) {
-	filesScanned++
-	const ctx = { isStylesheet: /\.(css|scss)$/.test(rel), ...facts }
-	for (const v of lintText(text, rules, ctx)) {
-		violations.push({ ...v, file: rel })
+const texts = sources.map((s) => s.text)
+const lintAll = (facts) =>
+	sources.flatMap(({ rel, text }) => lintText(text, rules, { isStylesheet: /\.(css|scss)$/.test(rel), ...facts }).map((v) => ({ ...v, file: rel })))
+filesScanned = sources.length
+let found = lintAll({ ...iconSetFacts(texts), ...appColorFacts(texts) })
+// A name the app defines is only known from its stylesheets, and `sable lint
+// src/app.tsx` reads none. Before calling a utility unknown, read the app's own.
+if (found.some((v) => v.ruleId === "unknown-color-utility" || v.ruleId === "unknown-type-utility")) {
+	const roots = new Set()
+	for (const target of dirs) {
+		let at = statSync(target).isFile() ? dirname(target) : target
+		while (!existsSync(join(at, "package.json")) && dirname(at) !== at) at = dirname(at)
+		if (existsSync(join(at, "package.json"))) roots.add(at)
 	}
+	const css = [...roots].flatMap((root) => [...walk(root)].filter((f) => /\.(css|scss)$/.test(f)).map((f) => readFileSync(f, "utf8")))
+	if (css.length) found = lintAll({ ...iconSetFacts(texts), ...appColorFacts([...texts, ...css]) })
 }
+violations.push(...found)
 
 if (JSON_OUT) {
 	const data = { version: REGISTRY.version, filesScanned, failed: violations.length > 0, violations }

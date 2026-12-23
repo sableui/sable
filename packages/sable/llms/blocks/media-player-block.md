@@ -9,7 +9,7 @@ A now-playing card: cover, title and artist as an Entity with a Like action, a p
 ## Notes
 
 - Play/pause is the one filled control, centred between two ghost skips.
-- Times are `text-mono-caption`, so the digits do not shift as they count.
+- Times are `text-caption tabular-nums`, so the digits do not shift as they count.
 - The cover is painted from the palette as a placeholder; swap it for the real artwork.
 
 ## Accessibility
@@ -75,7 +75,7 @@ export function MediaPlayerBlock({ className, framed = true, onPlayingChange, on
 						// Spoken as a time, not "38": the number alone means nothing.
 						getAriaValueText={(_, value) => `${formatTime(value)} of ${formatTime(track.duration)}`}
 					/>
-					<div className="flex justify-between text-mono-caption text-muted-foreground">
+					<div className="flex justify-between text-caption tabular-nums text-muted-foreground">
 						<span>{formatTime(position)}</span>
 						<span>-{formatTime(track.duration - position)}</span>
 					</div>

@@ -115,7 +115,7 @@ export function ScheduleBlock({ className, framed = true }: ScheduleBlockProps) 
 										{item.events.map((event, index) => (
 											// Two events can share a name, so the position is the key.
 											<li key={index} className="flex items-center gap-3">
-												<time className="w-10 shrink-0 text-end text-mono-caption text-muted-foreground tabular-nums">{event.start}</time>
+												<time className="w-10 shrink-0 text-end text-caption text-muted-foreground tabular-nums">{event.start}</time>
 												<div
 													data-palette={event.tone}
 													// The avatars' separating ring takes the block's fill, not the card's.

@@ -9,7 +9,7 @@ A product card: edge-to-edge product image, title and maker, a status Badge, and
 ## Notes
 
 - The image runs to the card's edges; the card clips it to its own corners (overflow-hidden).
-- Prices are `text-mono-lg` — the metric mono tier with tabular figures — never a heading tier.
+- Prices are `text-num-lg` — the text face with tabular figures — never a heading tier.
 - The placeholder art is painted from the palette's decorative tones so it follows the theme; swap it for the product image with real alt text.
 
 ## Accessibility
@@ -53,7 +53,7 @@ export function ProductCardBlock({ className, framed = true, onCollect }: Produc
 				) : null}
 			</CardHeader>
 			<CardFooter className="justify-between pt-4">
-				<span className="text-mono-lg">{product.price}</span>
+				<span className="text-num-lg">{product.price}</span>
 				<Button onClick={onCollect}>Add to cart</Button>
 			</CardFooter>
 		</Card>

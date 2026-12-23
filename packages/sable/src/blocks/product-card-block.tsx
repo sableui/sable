@@ -37,7 +37,7 @@ export function ProductCardBlock({ className, framed = true, onCollect }: Produc
 				) : null}
 			</CardHeader>
 			<CardFooter className="justify-between pt-4">
-				<span className="text-mono-lg">{product.price}</span>
+				<span className="text-num-lg">{product.price}</span>
 				<Button onClick={onCollect}>Add to cart</Button>
 			</CardFooter>
 		</Card>

@@ -109,7 +109,7 @@ single most common way a surface comes out looking wrong while passing every lin
 | Viewport | the document scrolls | the shell owns `100dvh`; only regions scroll |
 | Width | opt-in `Region` cap | edge-to-edge; panels are fixed-width chrome outside the grid |
 | Controls | `md` = 40px | 24 / 28 / 32 / 36, default **32** |
-| Type | 14–16px, weights 400/600 | **10–12px, weights 450–550** (`text-ui-*`) |
+| Type | 14–16px, weights 400/500/600 | **10–12px, weights 450–550** (`text-ui-*`) |
 | Spacing | 4 base / 8 rhythm | 2 base, 6 is a real step |
 | Grouping | `Card` | `PanelSection` + hairlines |
 | Shell | `AppShell` | `Workspace` |
@@ -150,7 +150,7 @@ was never automatic. Two properties make it safe:
   is 10.5px and would otherwise *grow* to 12px inside a tool panel — a denser register
   rendering larger text than the page beside it.
 - **Weight moves onto the workspace scale too**, not just size. Otherwise a compact panel
-  carries 600 labels from raw utilities beside 500 labels from components using
+  carries 600 titles from raw utilities beside 550 ones from components using
   `useTypeTier()` — one nominal tier rendering two weights in one panel.
 
 This is also the only half of the problem a component sweep can reach: `<p
@@ -293,33 +293,34 @@ different job from a docked panel.
 
 Typography belongs to the whole surface. In addition to the display/heading
 contract, optional `TYPE_REFINEMENT_TOKENS` let a theme tune body, label, caption,
-mono, title sizes, and the largest display size while components keep using paired
+number, mono, title sizes, and the largest display size while components keep using paired
 utilities. Retrieve their names and intent with `sable token typographyOverrides`.
 Review the loaded font, measure, and wrapping together with those values.
 
-Seven families; every utility bundles size + weight + line-height + tracking — **compose with color/margin only**, never decompose.
+Eight families; every utility bundles size + weight + line-height + tracking — **compose with color/margin only**, never decompose.
 
-Pick a tier by **role + intent**, not by eyeballing a size. The seven families and *when to reach for each* (this is the part agents get wrong — the semantic name isn't enough):
+Pick a tier by **role + intent**, not by eyeballing a size. The eight families and *when to reach for each* (this is the part agents get wrong — the semantic name isn't enough):
 
 | Family | Role & intent | Reach for it | Avoid it for |
 |---|---|---|---|
-| **Display** `display-lg…4xl` | Type as **image** — oversized, very tight leading/tracking. A marketing voice, not a UI one. | Landing/hero headlines, splash screens, big campaign numbers. Weight 700–800. | Anything inside product UI or app chrome; more than one per view. |
+| **Display** `display-lg…4xl` | Type as **image** — oversized, very tight leading/tracking. A marketing voice, not a UI one. | Landing/hero headlines, splash screens, big campaign numbers. Weight 600. | Anything inside product UI or app chrome; more than one per view. |
 | **Heading** `heading-1…4` | The **document outline** — semantic `h1`–`h4`. Hierarchy *and* accessibility ride here. | `heading-1` = the page title (**exactly one per route**); `-2` major section; `-3` subsection; `-4` card-group / sub-subsection. Weight 600. | Repeating component titles (use **Title**); jumping a level to get a size — keep the order, restyle with a tier. |
 | **Title** `title-lg` · `title-sm` | Names a **UI primitive** without claiming a document heading. Weight 600. | Card / dialog / sheet titles, popover headers, list-row titles (`-lg`); dense rows, compact cards, table-section titles (`-sm`). | Page/section structure (use **Heading**); reading copy. |
 | **Body** `body-lg/md/sm/xs` | **Reading** text — weight 400, open leading, near-zero tracking. | Lede / intro paragraph (`-lg`); the default paragraph + descriptions + help text (`-md`); secondary copy, dense table cells (`-sm`); the dense floor — operator consoles, dense data cells, wrapping metadata (`-xs`, same size as `caption` but with body leading for multi-line text). | Buttons / labels / chips (use **Label**); long lines past the `--measure-prose` cap; long-form reading at `-xs`. |
-| **Label** `label-lg/md/sm` · `caption` | **Functional, scannable** UI text — weight 600 (caption 400), tracked for short strings. | Button text, field labels, tabs (`-lg`); badges, chips, table headers, compact buttons (`-md`); fine meta (`-sm`); timestamps / footnotes / image captions (`caption`). | Sentences and paragraphs — it's tuned for 1–3 words, not prose. |
+| **Label** `label-lg/md/sm` · `caption` | **Functional, scannable** UI text — weight 500 (caption 400), tracked for short strings. | Button text, field labels, tabs (`-lg`); badges, chips, table headers, compact buttons (`-md`); fine meta (`-sm`); timestamps / footnotes / image captions (`caption`). | Sentences and paragraphs — it's tuned for 1–3 words, not prose. |
 | **Eyebrow** `overline` | An **uppercase, letter-spaced kicker** — `text-overline`, or `<Label eyebrow>`. Editorial only. (`label-xs` is the smallest *sentence-case* label, not an eyebrow.) | A marketing section kicker, at most one per view. | Anything in product chrome: nav and menu group labels, table headers, page headers, form sections — those are sentence-case `caption` or `label-md`. Tracked capitals spread across a UI read as shouting. |
-| **Mono** `mono-xl` · `mono-lg` · `mono-md` · `mono-caption` · `mono-sm` | **Technical / tabular** — the theme mono family, always tabular figures. | KPI/metric values where the number IS the content — stat cards, prominent counts (`-xl`); secondary metrics (`-lg`); code, IDs, hashes, wallet addresses, on-chain data, and numbers that must align in tables/ledgers (`-md`); the same at caption size for dense data surfaces (`mono-caption` — never recompose `font-mono text-caption`); tiny tracked mono chrome like kbd hints (`-sm`). | Prose or labels. Never a heading tier for a big number — metrics are mono, headings are semantic. |
+| **Number** `num-2xl/xl/lg/md/sm` | **Figures people read** — the text (sans) face with tabular lining figures. Weight 500 at the display sizes, 400 at `-md`/`-sm`. | Money, counts, metrics, table amounts: the one figure a screen is for (`-2xl`, 40px); stat-card and other prominent values (`-xl`); secondary metrics (`-lg`); amounts beside `body-md` and `body-sm` text, at their sizes (`-md`, `-sm`). | Hashes, IDs and code (use **Mono**); a second `num-2xl` on the screen — two figures at that size compete, and neither leads. |
+| **Mono** `mono-xl` · `mono-lg` · `mono-md` · `mono-caption` · `mono-sm` | **Machine identifiers and code** — the theme mono family, always tabular figures. | Code, IDs, order numbers, hashes, wallet addresses, keys, log lines, and technical readings such as a latency in a log or a coordinate (`-md`); the same at caption size for dense data surfaces (`mono-caption` — never recompose `font-mono text-caption`); tiny tracked mono chrome like kbd hints (`-sm`); a code or technical reading that is itself the content (`-xl`, `-lg`). | Prose or labels; money, counts and metrics (use **Number**) — mono says a machine wrote this, which suits a hash and makes a balance look like a printout. |
 
 Every utility bundles **size + weight + line-height + tracking** — compose with color/margin only, **never decompose** into `text-* + font-* + tracking-*`.
 
-Default theme families: **Figtree** (sans) + **DM Mono** (mono). Two weights per screen max (400 body / 600 heading; mono 400 the rare third). Sizes are rem against the browser's 16px root — the package never sets `html { font-size }`, so a user's browser text-size preference scales the whole ramp. The ramp is roughly a 1.2 minor third.
+Default theme families: **Figtree** (sans) + **DM Mono** (mono). Three weights, each with a job: 400 for what is read, 500 for controls, navigation and large `num-*` figures, 600 for headings and titles. Labels were 600 until they turned out to be a third of a typical page: small bold type outweighed the headline, where Linear, Vercel, Stripe, Mercury, Attio and Notion keep navigation and buttons at 400–510. Selection is carried by fill and ink, not weight. Last lines belong to the tier: display and heading tiers set `text-wrap-style: balance`, title and body tiers (to `body-sm`) `pretty`. It is the longhand, so the wrap mode stays free for `truncate`; Textarea and StreamingText opt out. Sizes are rem against the browser's 16px root — the package never sets `html { font-size }`, so a user's browser text-size preference scales the whole ramp. The ramp is roughly a 1.2 minor third.
 
 **The rules as data:** `src/foundations/typography.ts` → `sable docs typography`. It holds the everyday set of eight tiers, the rules, and the no-gos, and the docs page renders the same object.
 
-**Scale & intent.** The ramp is a ~1.2 (minor-third) ratio, tuned tight: as size grows, line-height *shrinks* and negative tracking *grows* (display sits at 0.9–1.05 leading with −0.05…−0.03em tracking; body opens to 1.5–1.6 with near-zero tracking) — big type reads as **shape**, body as **texture**. Pick a tier by **role, not pixel size**: a card title is `title-*` even when it renders at the same size as a `body-lg`, because role fixes weight (600 vs 400) and rhythm. Hierarchy is carried by **tier + weight + space**, not size alone — two adjacent sizes a step apart read as one level, so separate levels by a clear jump (heading → title → body), and lean on weight and spacing before reaching for a bigger size.
+**Scale & intent.** The ramp is a ~1.2 (minor-third) ratio, tuned tight: as size grows, line-height *shrinks* and negative tracking *grows* (display sits at 0.9–1.05 leading with −0.04…−0.025em tracking; body opens to 1.5–1.6 with near-zero tracking) — big type reads as **shape**, body as **texture**. Pick a tier by **role, not pixel size**: a card title is `title-*` even when it renders at the same size as a `body-lg`, because role fixes weight (600 vs 400) and rhythm. Hierarchy is carried by **tier + weight + space**, not size alone — two adjacent sizes a step apart read as one level, so separate levels by a clear jump (heading → title → body), and lean on weight and spacing before reaching for a bigger size.
 
-**Usage.** One `heading-1` per route (the page h1); never skip heading *levels* to get a size — keep the semantic order and restyle with a tier. Cap reading text at `--measure-prose` (≈66 characters, 41.5em); past ~75 characters the eye loses the line return. Set type color with a semantic token (`text-foreground` / `text-muted-foreground`) — `muted-foreground` for secondary/supporting copy, full `foreground` for primary. Numerals that must align (tables, data, money) use the mono tiers (tabular figures). **Don't** decompose a tier into `text-* + font-* + tracking-*`, stack two display sizes, set reading paragraphs below `body-sm` (12px `body-xs` is a dense-UI floor, not a prose size), justify text, or use a heading tier for non-heading emphasis (use weight/color).
+**Usage.** One `heading-1` per route (the page h1); never skip heading *levels* to get a size — keep the semantic order and restyle with a tier. Cap reading text at `--measure-prose` (≈66 characters, 41.5em); past ~75 characters the eye loses the line return. Set type color with a semantic token (`text-foreground` / `text-muted-foreground`) — `muted-foreground` for secondary/supporting copy, full `foreground` for primary. Numbers people read (money, counts, metrics, table amounts) take a `text-num-*` tier: tabular figures keep totals and columns from shimmying as values update, and they do that in the text face, so alignment is no reason to reach for mono. In a 12px label or meta line, `text-caption tabular-nums` does the same job. The one figure a screen is for may take `text-num-2xl`, so it leads the page title; every other figure steps down to `num-xl` or below. **Don't** decompose a tier into `text-* + font-* + tracking-*`, stack two display sizes, set reading paragraphs below `body-sm` (12px `body-xs` is a dense-UI floor, not a prose size), justify text, or use a heading tier for non-heading emphasis (use weight/color).
 
 ## Spacing
 
@@ -400,7 +401,7 @@ The page is set in **lines**, the way print is. The unit is one line of body tex
 --baseline-step = round(body size × body leading × --leading-scale ÷ --baseline-split, 1px)
 --baseline      = --baseline-step × --baseline-split
 --spacing       = --baseline-step ÷ 2        (so p-4 is two steps)
-line-height     = round(tier ratio × 1em, --baseline-step)   (title-sm, body-sm, mono-md: half a step)
+line-height     = round(tier ratio × 1em, --baseline-step)   (title-sm, body-sm, num-sm, mono-md: half a step)
 ```
 
 At Sable's defaults (15px body on 1.55) that is a 24px line in 8px thirds, and `--spacing` comes out at exactly Tailwind's 0.25rem — nothing moved until the type does. On the docs site, which sets `--type-base: 14` on desktop, it is 21px in 7px steps.
@@ -550,6 +551,12 @@ This is a deliberately scoped contract: `design-lint` enforces the package's own
 source. Consumers opt into the shipped `sable-lint` command, which applies the
 consumer rule subset and installed token vocabulary to their app. Both checks
 protect implementation consistency; neither determines the consumer's art direction.
+
+### Focus: full for the keyboard, quiet for the pointer
+
+One indicator per control, drawn by the thing the reader sees as the control. Keyboard focus is always `--ring` at 2px and full strength. A text field is the one control browsers mark `:focus-visible` on a click, so there the `field-focus` utility colours the field's own edge instead: whoever clicked knows where they clicked, and the caret says the rest. `lib/focus-source` records how focus arrived, once per arrival, so nothing changes mid-edit.
+
+No preference tells a page that someone navigates by keyboard, so the full ring is the default and the quiet one is what has to be earned. `prefers-contrast: more`, forced colors and an invalid field always get the full one.
 
 ### Reviewing a change: read the deleted side
 

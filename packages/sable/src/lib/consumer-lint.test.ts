@@ -846,6 +846,16 @@ describe("variants over overrides", () => {
 		expect(layout.out).not.toContain("component-restyle")
 	})
 
+	it("judges a component's own classes, not those of an element passed to a prop", () => {
+		const icon = lint(`export const A = () => <Badge icon={<span className="size-2 rounded-full bg-primary" />} tone="success">Live</Badge>`)
+		expect(icon.out).not.toContain("component-restyle")
+		expect(lint(`export const A = () => <Badge icon={<span className="rounded-full" />} className="mt-2">Live</Badge>`).out).not.toContain("component-restyle")
+		// The component's own className after such a prop still counts.
+		expect(lint(`export const A = () => <Badge icon={<span className="size-2" />} className="bg-card">Live</Badge>`).out).toContain("component-restyle")
+		// A render element is the component's own node: its classes land on it.
+		expect(lint(`export const A = () => <Button render={<a href="/x" className="rounded-full" />}>Go</Button>`).out).toContain("component-restyle")
+	})
+
 	it("catches hand-set edge padding on table cells", () => {
 		expect(lint(`export const A = () => <TableHead className="pl-6">Name</TableHead>`).out).toContain("table-edge-padding")
 		expect(lint(`export const A = () => <TableCell className="text-end pe-6">3</TableCell>`).out).toContain("table-edge-padding")
@@ -856,6 +866,44 @@ describe("variants over overrides", () => {
 		expect(lint(`export const A = () => <MenuSeparator className="-mx-1" />`).out).toContain("popup-separator-bleed")
 		expect(lint(`export const A = () => <div className="-mx-1 my-1 h-px bg-border" />`).out).toContain("popup-separator-bleed")
 		expect(lint(`export const A = () => <div className="popup-bleed my-1 h-px bg-border" />`).out).not.toContain("popup-separator-bleed")
+	})
+})
+
+describe("unknown-type-utility", () => {
+	const hits = (source: string) =>
+		(JSON.parse(lint(source, ["--json"]).out).data.violations as { ruleId: string; match: string }[]).filter((v) => v.ruleId === "unknown-type-utility").map((v) => v.match)
+
+	it("names the nearest real tiers for one that does not exist", () => {
+		expect(hits(`export const A = () => <p className={cn("text-title-md", x && "md:text-heading-5")}>x</p>`)).toEqual([
+			"text-title-md → text-title-lg or text-title-sm",
+			"text-heading-5 → text-heading-4",
+		])
+		expect(hits(`export const A = () => <p className="text-display-sm text-caption-lg text-ui-title-lg">x</p>`)).toEqual([
+			"text-display-sm → text-display-lg",
+			"text-caption-lg → text-caption",
+			"text-ui-title-lg → text-ui-title",
+		])
+	})
+
+	it("reads a lookup table of sizes, where no className is in sight", () => {
+		expect(hits(`const HEADING = { 4: "text-title-md", 5: "text-title-sm" }`)).toEqual(["text-title-md → text-title-lg or text-title-sm"])
+	})
+
+	it("leaves real tiers, Tailwind's text utilities, runtime names and prose alone", () => {
+		const real = [...registry.tokens.typography.map((t: { name: string }) => `text-${t.name}`), ...registry.utilities.items.map((u: { name: string }) => u.name).filter((n: string) => n.startsWith("text-"))]
+		const tailwind = "text-xs text-base text-2xl text-left text-balance text-ellipsis text-shadow-lg text-muted-foreground text-[72px] text-(length:--big)"
+		expect(hits(`// text-title-md is not a tier
+export const A = ({ n }) => <p id="text-body-copy" className={\`${"${real} ${tailwind} text-heading-${n}"}\`}>use text-title-md</p>`.replace("${real}", real.join(" ")).replace("${tailwind}", tailwind))).toEqual([])
+	})
+
+	it("leaves a name the app defines alone, even when only one file is linted", () => {
+		const app = mkdtempSync(join(tmpdir(), "sable-lint-app-"))
+		writeFileSync(join(app, "package.json"), "{}")
+		writeFileSync(join(app, "app.css"), "@utility text-title-md { font-size: 1rem; }\n@theme { --text-body-xl: 1.25rem; }\n@utility text-label-* { font-size: --value(integer); }\n")
+		writeFileSync(join(app, "one.tsx"), `export const A = () => <p className="text-title-md text-body-xl text-label-2xl">x</p>`)
+		const out = execFileSync(process.execPath, [BIN, join(app, "one.tsx")], { encoding: "utf8" })
+		expect(out).toContain("1 files clean")
+		rmSync(app, { recursive: true, force: true })
 	})
 })
 
@@ -894,6 +942,41 @@ describe("fixed-spacing (package scope)", () => {
 function consumerSkips() {
 	return lint(`export const A = () => <div className="p-[1.5rem]" />`).out.includes("fixed-spacing") === false
 }
+
+/* ── global-focus-style: an app outline that doubles every component's ring. ── */
+describe("global-focus-style", () => {
+	function lintCss(css: string) {
+		writeFileSync(join(tmp, "focus.css"), css)
+		try {
+			return lint(`export const A = () => null`)
+		} finally {
+			rmSync(join(tmp, "focus.css"))
+		}
+	}
+
+	it.each([
+		'body :focus-visible:not([tabindex="-1"]) { outline: 2px solid var(--ring); outline-offset: 3px; }',
+		"*:focus { outline: none; }",
+		"a:focus-visible,\nbutton:focus-visible { box-shadow: 0 0 0 2px var(--ring); }",
+		"@media (min-width: 40rem) { :where(button, a):focus-visible { outline: 2px solid; } }",
+	])("flags %s", (css) => {
+		const r = lintCss(`.x { color: inherit; }\n${css}\n`)
+		expect(r.code).toBe(1)
+		expect(r.out).toContain("global-focus-style")
+		expect(r.out).toContain("focus.css:2")
+	})
+
+	it.each([
+		".skip-link:focus { outline: 2px solid var(--ring); }",
+		"h1:focus, main:focus { outline: none; }",
+		":focus:not(:focus-visible) { outline: none; }",
+		"@layer base { :focus-visible { outline: 2px solid var(--ring); } }",
+		"@media (forced-colors: active) { :focus-visible { outline: 2px solid Highlight; } }",
+		":focus-visible { scroll-margin: 4rem; }",
+	])("leaves %s alone", (css) => {
+		expect(lintCss(`${css}\n`).out).not.toContain("global-focus-style")
+	})
+})
 
 /* ── label-contrast: labels on brand and status fills, read from the app's stylesheet. ──
  * The app's override is measured against the installed theme, because the case
@@ -999,5 +1082,49 @@ describe("label-contrast on status fills", () => {
 		} finally {
 			rmSync(join(tmp, "status.css"))
 		}
+	})
+})
+
+/* ── Colour utilities that generate nothing. ─────────────────────────────────── */
+describe("unknown-color-utility", () => {
+	const hits = (source: string) => [...lint(source).out.matchAll(/→ {2}(\S+ → \S+)/g)].map((m) => m[1])
+
+	it("names the real utility for a status token's -text half, wherever it is written", () => {
+		expect(hits(`const TONE = { error: "text-destructive-text", ok: "hover:text-success-text/80" }
+export const A = () => <p className="border-tone-warning-text bg-tone-info-text">x</p>`)).toEqual([
+			"text-destructive-text → text-destructive",
+			"text-success-text → text-success",
+			"border-tone-warning-text → border-tone-warning",
+			"bg-tone-info-text → bg-tone-info",
+		])
+	})
+
+	it("catches a near misspelling of a real token inside a class list", () => {
+		expect(hits(`export const A = () => <p className={cn("text-muted-foregroud", x && "bg-priamry")}>x</p>`)).toEqual([
+			"text-muted-foregroud → text-muted-foreground",
+			"bg-priamry → bg-primary",
+		])
+		expect(hits(`export const A = () => <p className="text-card-text border-t-primry">x</p>`)).toEqual([
+			"text-card-text → text-card-foreground",
+			"border-t-primry → border-t-primary",
+		])
+	})
+
+	it("leaves every real token, Tailwind's own utilities and arbitrary values alone", () => {
+		const names = [...registry.tokens.semantic, ...registry.tokens.derived].map((t: { name: string }) => t.name).filter((n: string) => !n.endsWith("-text"))
+		const tailwind = "text-left text-center text-start text-justify text-balance text-pretty text-wrap text-nowrap text-ellipsis text-clip text-xs text-base text-2xl text-inherit text-current text-transparent text-shadow-sm bg-fixed bg-local bg-scroll bg-center bg-bottom bg-top-left bg-cover bg-contain bg-none bg-no-repeat bg-repeat-x bg-clip-text bg-clip-content bg-origin-border bg-blend-multiply bg-linear-to-r bg-gradient-to-br bg-radial bg-conic border-solid border-dashed border-dotted border-double border-hidden border-none border-collapse border-separate border-spacing-2 border-x border-t-2 border-inherit"
+		const sable = [...registry.tokens.typography.map((t: { name: string }) => `text-${t.name}`), "text-overline", "text-ui-body", "text-palette-text", "bg-tone-1-100", "text-blue-700"]
+		const arbitrary = "text-(--destructive-text) text-[var(--success-text)] bg-[url(/x.png)] text-[color:var(--destructive-text)]"
+		const classes = [...names.flatMap((n: string) => [`text-${n}`, `bg-${n}/50`, `border-b-${n}`]), tailwind, ...sable, arbitrary].join(" ")
+		expect(hits(`export const A = () => <p className="${classes}">x</p>`)).toEqual([])
+	})
+
+	it("does not read prose, ids or a name the app defines as a misspelt token", () => {
+		expect(hits(`// text-destructive-text is not a utility
+export const A = () => <p id="text-inputs" data-kind="border-borders">text-primry</p>`)).toEqual([])
+		const css = join(tmp, "app.css")
+		writeFileSync(css, "@theme inline { --color-success-text: var(--success-text); }\n")
+		expect(hits(`export const A = () => <p className="text-success-text">x</p>`)).toEqual([])
+		rmSync(css)
 	})
 })

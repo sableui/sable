@@ -116,6 +116,7 @@ export const COMPONENT_TAXONOMY: Record<string, [ComponentGroup, ComponentRegist
 	RadioCard: ["Selection", "page"],
 	Combobox: ["Selection", "either"],
 	DisclosurePicker: ["Selection", "either"],
+	FilterBar: ["Selection", "either"],
 	FontPicker: ["Selection", "either"],
 	Radio: ["Selection", "either"],
 	Select: ["Selection", "either"],
@@ -168,6 +169,7 @@ export const COMPONENT_TAXONOMY: Record<string, [ComponentGroup, ComponentRegist
 	PanelSection: ["Layout", "workspace"],
 	SectionHeader: ["Layout", "page"],
 	StatusBar: ["Layout", "workspace"],
+	TopBar: ["Layout", "page"],
 	Workspace: ["Layout", "workspace"],
 
 	/* ── Containers ───────────────────────────────────────────────────────────
@@ -200,6 +202,7 @@ export const COMPONENT_TAXONOMY: Record<string, [ComponentGroup, ComponentRegist
 	   Showing records and readings. `Meter` (bar or ring) is here: it shows a
 	   value within a known range (a reading), which is not loading or progress. */
 	Avatar: ["Data display", "either"],
+	Board: ["Data display", "either"],
 	DataTable: ["Data display", "either"],
 	DateTile: ["Data display", "page"],
 	Entity: ["Data display", "either"],
@@ -210,6 +213,7 @@ export const COMPONENT_TAXONOMY: Record<string, [ComponentGroup, ComponentRegist
 	RelativeTime: ["Data display", "either"],
 	SegmentedBar: ["Data display", "either"],
 	Table: ["Data display", "either"],
+	Timeline: ["Data display", "either"],
 
 	/* ── Badges & pills ───────────────────────────────────────────────────────
 	   Small labelled shapes. `Badge` (with `dot`) / `StatusDot` belong HERE, not in

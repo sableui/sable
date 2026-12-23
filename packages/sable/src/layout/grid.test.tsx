@@ -9,8 +9,11 @@ function el(node: ReturnType<typeof render>) {
 describe("Grid", () => {
 	it("takes [row, column] gaps on the rhythm, so a gallery can space rows and columns apart", () => {
 		const e = el(render(<Grid cols={2} gap={[5, 3]} />))
-		expect(e.style.getPropertyValue("--sable-grid-gap")).toBe("calc(var(--rhythm-unit) * 5) calc(var(--rhythm-unit) * 3)")
-		expect(e).toHaveClass("gap-(--sable-grid-gap)")
+		expect(e.style.getPropertyValue("--sable-grid-gap")).toBe("calc(var(--rhythm-unit) * 5)")
+		expect(e.style.getPropertyValue("--sable-grid-column-gap")).toBe("calc(var(--rhythm-unit) * 3)")
+		// The column gap goes through a cap in styles.css, so twelve columns with a
+		// wide gap narrow it on a phone instead of overflowing the page.
+		expect(e).toHaveClass("gap-y-(--sable-grid-gap)", "gap-x-(--sable-grid-gap-x)")
 	})
 
 	it("emits count vars + the grid-cols attribute in cols mode", () => {

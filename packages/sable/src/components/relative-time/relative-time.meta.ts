@@ -20,6 +20,10 @@ export const relativeTimeMeta: ComponentMeta = {
 			},
 			{
 				guidance: "do",
+				description: "Use format=\"short\" in dense rows (a table column, a list row's trailing edge, a feed's meta line): \"20h\", \"3d\", \"now\". Keep the long form in running text, where \"20h\" reads as a duration.",
+			},
+			{
+				guidance: "do",
 				description: "Expose the exact timestamp when precision matters.",
 			},
 			{
@@ -51,6 +55,13 @@ export const relativeTimeMeta: ComponentMeta = {
 			default: "Date.now()",
 			description:
 				"The instant \"ago\" is measured from. Pass the same value on the server and the client so both render the same words and the page hydrates cleanly; leave it out to measure from the reader's clock.",
+		},
+		{
+			name: "format",
+			type: '"long" | "short"',
+			default: '"long"',
+			description:
+				"long is a sentence (\"about 20 hours ago\"). short is for dense rows: \"now\", \"5m\", \"20h\", \"3d\", \"2w\", \"4mo\", \"2y\", and \"in 3d\" for a time ahead. Whole units, rounded down, never wrapping. The full date stays in the tooltip, and a screen reader hears the long form.",
 		},
 		{
 			name: "locale",
@@ -109,6 +120,7 @@ export const relativeTimeMeta: ComponentMeta = {
 		"Renders a semantic <time> element with a machine-readable dateTime (ISO) attribute.",
 		"The <time> carries tabIndex=0 (it is not focusable natively), so the absolute time — exposed via Base UI's Tooltip, which opens on keyboard focus as well as hover and wires aria-describedby — is reachable from the keyboard.",
 		"It inherits the type size of the surrounding text rather than setting its own, so it sits inside a meta row or message header without changing tier.",
+		"format=\"short\" hides its abbreviation from assistive tech and gives it the long phrase instead, so \"20h\" is heard as \"about 20 hours ago\".",
 		"Wrap the page or a group in <TooltipProvider> to share open/close delays.",
 		"Relative phrasing is supplementary; the dateTime attribute remains the canonical machine value.",
 	],
@@ -120,6 +132,10 @@ export const relativeTimeMeta: ComponentMeta = {
 		{
 			label: "From an ISO string",
 			code: '<TooltipProvider><RelativeTime date="2025-04-29T16:05:12Z" /></TooltipProvider>',
+		},
+		{
+			label: "Short, for a dense row",
+			code: '<TooltipProvider><RelativeTime format="short" date={deploy.createdAt} className="text-caption text-muted-foreground" /></TooltipProvider>',
 		},
 		{
 			label: "Server-rendered, measured from the request",

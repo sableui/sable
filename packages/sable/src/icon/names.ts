@@ -28,6 +28,11 @@ export const ICON_NAMES = [
 	// A control that opens a menu of choices above or below it: an account
 	// row at the foot of a rail, a workspace switcher.
 	"chevron-up-down",
+	// Infrastructure and money: a deployment dashboard and a banking app each
+	// drew their own branch, terminal, card and bank, or used the nearest wrong
+	// glyph.
+	"git-branch", "terminal", "code", "server", "cloud", "globe", "rocket", "shield",
+	"credit-card", "bank", "receipt", "transfer", "snowflake", "phone", "building",
 	// A music library: a record, a disc, the collection, and a list's order.
 	"album", "disc", "library", "sort",
 ] as const
@@ -152,6 +157,44 @@ export const ICON_ALIASES: Readonly<Record<string, IconName>> = {
 	"computer-desktop": "desktop",
 	"x-mark": "xmark",
 	"document-text": "file",
+	branch: "git-branch",
+	"git-fork": "git-branch",
+	"square-terminal": "terminal",
+	console: "terminal",
+	"command-line": "terminal",
+	"code-2": "code",
+	"code-xml": "code",
+	"code-bracket": "code",
+	"server-stack": "server",
+	hosting: "server",
+	globe2: "globe",
+	"globe-2": "globe",
+	"globe-alt": "globe",
+	world: "globe",
+	web: "globe",
+	"rocket-launch": "rocket",
+	launch: "rocket",
+	deploy: "rocket",
+	security: "shield",
+	card: "credit-card",
+	payment: "credit-card",
+	landmark: "bank",
+	"building-library": "bank",
+	"receipt-text": "receipt",
+	bill: "receipt",
+	"arrow-left-right": "transfer",
+	"arrow-right-left": "transfer",
+	"arrows-right-left": "transfer",
+	swap: "transfer",
+	exchange: "transfer",
+	freeze: "snowflake",
+	frozen: "snowflake",
+	call: "phone",
+	telephone: "phone",
+	office: "building",
+	company: "building",
+	"building-2": "building",
+	"building-office": "building",
 }
 
 /** The contract name an alias stands for, or `undefined` when it is not one. */

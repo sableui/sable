@@ -11,6 +11,11 @@ interface EntityBaseProps extends VariantProps<typeof entityVariants> {
 	leading?: ReactNode
 	/** Primary line (text-title-sm, truncated). */
 	title: ReactNode
+	/**
+	 * Let the title run to a second line before it truncates, when the whole name
+	 * is what tells two rows apart (a commit message, an issue title). @default false
+	 */
+	titleWrap?: boolean
 	/** Secondary line (text-body-sm muted, truncated). */
 	subtitle?: ReactNode
 	/** Let the subtitle wrap instead of truncating, when it is a description rather than a label. @default false */
@@ -68,6 +73,7 @@ export type EntityProps = EntityBaseProps &
 export function Entity({
 	leading,
 	title,
+	titleWrap = false,
 	subtitle,
 	subtitleWrap = false,
 	action,
@@ -85,7 +91,7 @@ export function Entity({
 				<div className="flex shrink-0 items-center">{leading}</div>
 			) : null}
 			<div className="flex min-w-0 flex-1 flex-col">
-				<span title={typeof title === "string" ? title : undefined} className="truncate text-title-sm text-foreground">{title}</span>
+				<span title={typeof title === "string" ? title : undefined} className={cn("text-title-sm text-foreground", titleWrap ? "line-clamp-2 wrap-anywhere" : "truncate")}>{title}</span>
 				{/* A space between the lines: an interactive row's name is computed
 				    from this text, and two adjacent spans run together ("Refund
 				    policyhelp.atlas.example"). A whitespace-only child of a flex

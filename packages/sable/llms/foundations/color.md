@@ -18,13 +18,13 @@ Reach for the first that fits. Each follows the theme and both colour modes.
 
 ## A screen's share of colour
 
-A starting point for a screen that reads flat or busy, not a measurement.
+A starting point for a screen that reads flat or busy, not a target. Strong products sit at both ends: Mercury's home is 0.3% saturated colour and Revolut's is about half the screen. What they share is that the colour has one job. Choose the posture for this product, quiet with colour for state and the one action, or a brand colour carried with conviction in one place, and do not take the quiet end by default.
 
 | Name | Value | Use |
 |---|---|---|
-| `Neutral` | about 60% | The page, cards and body text: background, card, foreground. |
-| `Supporting` | about 30% | Quieter fills and secondary text: muted, secondary, border, muted-foreground. |
-| `Accent` | about 10% | The brand colour, on what the screen is for: the primary action, the current selection, one focal element. |
+| `Neutral` | most of it | The page, surfaces and body text: background, card, foreground. |
+| `Supporting` | the rest | Quieter fills and secondary text: muted, secondary, border, muted-foreground. |
+| `Accent` | a few percent at most | The brand colour, on what the screen is for: the one primary action, an on-state, one focal element. Rare enough that it reads as a signal. Selected navigation is a neutral fill. |
 
 ## Rules
 

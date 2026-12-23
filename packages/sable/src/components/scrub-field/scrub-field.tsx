@@ -178,7 +178,7 @@ export function ScrubField({
 			className={cn(
 				"group flex h-(--control-xs) items-center gap-1 px-1.5 motion-interactive",
 				FIELD_SHELL_XS,
-				"focus-within:ring-2 focus-within:ring-ring",
+				"focus-within:ring-2 focus-within:ring-ring field-focus",
 				disabled && "pointer-events-none opacity-50",
 				className ?? "w-full",
 			)}

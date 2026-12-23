@@ -1,0 +1,244 @@
+# Task: design an app's screens
+
+For product UI: the home screen, lists and tables, a record, a focused flow,
+settings. It assumes a direction is already written (`sable docs
+setting-a-direction`); this guide is how that direction becomes screens. The
+shell and the dense tool register are in `sable docs building-a-page` and
+`sable docs building-a-tool`.
+
+The numbers here come from measured screens of products people hold up as the
+bar (Linear, Vercel, Figma, Mercury, Stripe, Attio, Notion, Revolut). They are
+ranges to start from and reasons to weigh, not limits. Where the direction or
+the user says otherwise, that wins.
+
+## The seven judgments that decide most of it
+
+**1. Something leads.** Every screen answers one question, and the answer is
+the most prominent thing on it. Before composing, finish the sentence "the
+person opens this screen to…". Then make that element win: by size, by
+position, by ink, by the space around it. If three things are the same size
+and weight, the screen has no answer. A screen led by its page title is
+answering "where am I", which the person already knows.
+
+**2. Rank with ink before size.** The strongest working screens use two text
+colours and very few sizes. In a row, the thing's name is `text-foreground`
+and everything about it is `text-muted-foreground`, at the same size. That
+keeps density and lets the eye run down a clean column of names. Reach for
+weight second and size last. A working screen rarely needs more than four
+sizes; count them.
+
+**3. Surface for the things, lines for the series.** A card says "this is a
+thing"; a rule says "this is one of many". Both halves matter. Lists,
+tables, page headers, metadata and sections of a record are series or
+structure: they sit flat, grouped by a title, space and at most a hairline,
+and a border around them is noise (imagine it gone; if the grouping is still
+clear, remove it). But the objects the product is about deserve a form of
+their own: an account with its masked number, a payment card with its network
+and last four, a deployment with a preview of the site it produced, a
+document with its page. Name those objects before laying out, and give the
+main ones a shape that could not belong to another product. A screen where
+everything is a row takes its whole identity from its nouns: swap "merchant"
+for "company" and a bank has become a CRM. Test builds that followed only
+the first half of this judgment all came out as the same flat list.
+
+**4. Decide what colour is for, then hold to it.** The strongest products
+disagree about how much colour to use and agree that it has a job. Mercury's
+home is 0.3% saturated pixels and Revolut's is about half the screen; Vercel
+keeps colour for state and Supabase makes one green its brand, its action and
+its data. What none of them do is let one colour mean two unrelated things, or
+tint everything a little. So choose: quiet neutrals where colour marks state
+and the one action, or a brand colour carried with conviction in one loud
+place, or a real palette because the content is colourful. Then count the
+meanings. One filled button per view holds in all three. The quiet posture is
+a choice, not the default: taken every time, it is why two different products
+look like one.
+
+**5. Density follows the data.** There is no one row height. Machine data and
+navigation read at 28 to 32px; a one-line record with metadata at 36 to 44px;
+a row with a logo or avatar at 48 to 56px; a true two-line row at 64 to 72px.
+Choose per table. A default height applied everywhere is cramped in one place
+and empty in another.
+
+**6. Real marks and real data carry the interest.** (When the product is
+about things people look at, pictures lead:
+[using-media.md](./using-media.md).) A working screen gets its
+visual life from avatars, company and merchant marks, thumbnails, status
+glyphs, hashes and charts of real shape, not from decorative icons in tinted
+squares. Sample data is most of what a first build shows, so write it like a
+real customer: uneven amounts, long and short names, one failed item, a zero,
+a missing value. Tidy round numbers hide layout faults and read as generated.
+
+**7. It is a product, not a concept.** A strong idea on three screens reads
+as a pitch ([scoping-a-product.md](./scoping-a-product.md) is how to find
+what is missing). Used software has breadth around the idea: search, filters that
+match the data, the secondary destinations a real team would need (a bank
+has bill pay, statements and team access; a host has domains, logs and
+usage), settings, and the dull states. You need not build them all; the frame
+should show they exist, and the screens you do build should carry the
+ordinary tools as well as the signature. Give the ordinary parts the same
+care: a table, a control row and a phone tab bar left at their defaults are
+where four different products end up looking alike.
+
+## Home and overview
+
+The pull is toward a page title, a row of four equal metric cards with trend
+badges, then a grid of more cards. That layout gives four answers equal weight
+and so gives none. None of the reference products open that way.
+
+What they do instead:
+
+- **Lead with the figure, the object or the sentence the screen is about, and
+  its evidence.** The balance and its chart. Today's volume and its curve. The
+  project with a preview of what is live. Set a figure in `text-num-2xl` (or
+  `-xl` beside other content), with its label in muted ink above and its
+  change beside it on the same baseline. The page title shrinks or moves into
+  the bar. A sentence ("3 deployments need attention") is the right lead on a
+  screen that exists to explain a problem; as the opening of every screen it
+  turns a product into a report, and it designs the product around its failure
+  when most days nothing has failed. Design the healthy state first: what is
+  here, what it is doing, what it produced.
+- **Put the frequent verbs beside the thing they change.** People open a bank
+  to check or to move money: Mercury puts five move-money actions beside the
+  balance, Revolut four. Visit, Redeploy and Rollback sit on the deployment.
+  One quiet button in the page corner under-serves the reason the person came.
+  Fewer is right for a view-only role, or when one action dominates.
+- **Fuse supporting metrics to what they describe.** If several numbers
+  matter, put them in one strip with dividers, attached to the chart they
+  summarise (each can select a series), not in separate boxes. No icon per
+  metric.
+- **Then the thing they came to act on:** the recent activity, the open work,
+  the list. Flat, to the content edge.
+- **Vary module weight with importance.** The main module takes about two
+  thirds of the width. Equal thirds say nothing matters more.
+- **Do not repeat the navigation in the content.** A grid of project cards
+  beside a sidebar listing the same projects is one list shown twice; give the
+  content what the sidebar cannot: state, activity, the last thing that
+  happened.
+
+```tsx
+<Region max="wide">
+  <Stack gap={8}>
+    <Stack gap={2}>
+      <span className="text-body-sm text-muted-foreground">Total balance</span>
+      <Row gap={3} align="baseline">
+        <span className="text-num-2xl">$2,431,521.59</span>
+        <span className="text-num-sm text-success">+$65,704 since Nov 23</span>
+      </Row>
+    </Stack>
+    <AreaChart … />                       {/* one series, few axis labels */}
+    <section>                             {/* flat: a title, then rows */}
+      <h2 className="text-title-lg">Recent activity</h2>
+      <DataTable … />
+    </section>
+  </Stack>
+</Region>
+```
+
+## Lists and tables
+
+- **The page name can be small.** On a list the name of the page sits in the
+  bar or breadcrumb at UI size; the list is the content. `PageHeader`'s title
+  is for pages that are documents: settings, reports, a record.
+- **Identity left, facts right.** Each row starts with a mark and the name in
+  primary ink; metadata follows in muted ink; numbers and dates sit
+  right-aligned in fixed columns so they compare down the page.
+- **Status is a dot or glyph and a plain word,** in a shape that differs by
+  state where there are more than two (`StatusDot`, or an app-owned glyph
+  family, which makes a good device). Keep `Badge` for the exceptional row:
+  "Current", "Overdue". A pill in every row marks nothing.
+- **Numbers people read** take a `text-num-*` tier: the text face with tabular
+  figures. Mono tiers are for machine identifiers: a commit hash, an ID, a log
+  line.
+- **Money is typography.** Right-aligned, sign always shown, the currency or
+  the cents allowed to shrink. Colour only the direction that matters (money
+  in, a failure); ordinary outflow stays in ink.
+- **A table has a phone layout.** Set `stack` on `DataTable`: below 28rem of its
+  own width each row becomes a list item, and a Sort control replaces the
+  header. Place the columns with `stackAs` (`primary`, `secondary`, `trailing`,
+  `meta`, `action`, `hidden`) instead of building a second list.
+- **Dividers are optional.** At 44px and above, row height separates rows on
+  its own. Use hairlines at full token strength where the data is dense, and
+  nothing where it is not.
+- **The row above the list is `FilterBar`:** saved views, search, filters that
+  show their chosen value, a result count and the list's actions. Name the views
+  after the questions people bring to this list ("Your turn", "Gone quiet"); that
+  is what makes the row this product's own.
+- **Actions appear where they are needed:** row actions on hover and focus
+  (with a menu for touch), bulk actions when a selection exists. One filled
+  button for the page's main act, if it has one.
+- **Charts:** one series in one colour, a quiet fill, two to five axis
+  labels; a comparison is grey or dashed.
+
+## A record
+
+Identity, then story, then facts.
+
+- **Identity:** the mark, the name as the title, the status beside it, and
+  the one action. A line of key facts in muted ink under the name.
+- **Story in the wide column:** what happened and what is open (activity,
+  related records, the content itself), newest first, flat on the page.
+  `Timeline` for activity.
+- **Facts in a rail** of about 280 to 400px: label in muted ink, value in
+  primary ink, no boxes (`PropertyRow`, or a definition list). Unset values
+  read as actions: "Set owner", "Add label".
+- A record reached from a dense tool is a reading view: wrap it in
+  `<Density value="comfortable">`, and keep its controls at the size the rest
+  of the tool uses so it does not look like another product.
+
+## A focused flow
+
+Sending money, creating a project, signing up: tasks where a mistake costs
+something.
+
+- **Leave the shell.** One column of about 480 to 540px, a way out, one
+  question or one short form per step, one filled button. Navigation beside a
+  payment form invites wandering.
+- **State consequences beside the control:** the balance inside the account
+  select, the arrival date under the amount, the fee before the confirm.
+- **Let the object of the flow lead.** In a payment that is the amount: set it
+  large (`text-num-2xl`), not as an ordinary field among fields. `Input` stops
+  at the control ladder's 40px, so the large amount is a `Field` around a
+  native input in that tier with an underline or no frame at all, which keeps
+  Field's label, message and validation.
+- **Review before the irreversible step, and a receipt after it** that states
+  what happened in the past tense, with the next useful action.
+
+## Chrome and the small things
+
+- **A product with many areas has a frame, and the frame is part of its
+  identity.** Vercel's wide labelled sidebar with a team and project switcher,
+  Supabase's icon rail with a panel per tool, a bank's short list of accounts
+  with their balances: the navigation says what the product is and how big it
+  is before any content loads. A breadcrumb and a search box are enough for
+  two or three areas or a focused flow; on a platform they make every screen
+  read as a standalone report. Choose the frame's form for this product (rail,
+  labelled sidebar, top tabs, switchers) and do not reuse the last build's.
+  For navigation across the top on desktop (a bank, a payments tool), pass
+  `TopBar` to AppShell's `header` slot and pair it with `BottomNav` on a phone.
+  `AppHeader` is the mobile bar and disappears at `lg`.
+- **Chrome is quieter than content.** Sidebar and page differ by a few percent
+  of lightness or a single hairline. Navigation labels are regular or medium
+  weight in muted ink; the current item takes a neutral fill and primary ink.
+- **Navigation can carry live values** (a count, a balance) at caption size.
+  It saves a click and makes the shell this product's.
+- **Shadow means "above the page".** Resting surfaces take a border or
+  nothing; menus, dialogs and toasts take the shadow.
+- **Empty states state a fact and offer the matching action,** in place, with
+  the section's frame kept: "No customers yet." and "Add customer". No large
+  illustration, no "Get started".
+- **Write like the product knows its subject.** Buttons are a verb and a noun.
+  A description adds a fact or a consequence, or it is deleted. An unknown
+  value is a dash.
+- **Show shortcuts where they are used,** quietly: in menus, beside search.
+
+## Before calling a screen done
+
+Run `sable inspect` and then the critique (`sable docs design-critique`). The
+quick version, on the rendered screen:
+
+1. Squint or blur it. Does one region lead, and is it the one this screen is
+   for?
+2. Read only the dark text. Is it a clean column of the things that matter?
+3. Count font sizes, filled buttons and nested borders. Could any go?
+4. Cover the logo. Could this be any other product? What is the device?
+5. Replace the data with the worst realistic case. Does it hold?

@@ -36,7 +36,7 @@ Keep it to what a person would notice, at most five, each with what was built, w
 - Paragraphs align to the start. Centre only a short heading and a lede of up to four lines. (`centred-paragraph`)
 - Text of different sizes on one line shares a baseline: <Row align="baseline">, or items-baseline. (`shared-baseline`)
 - Punctuation hangs outside the text edge: a quotation's opening mark with sable-quote, a list's markers with sable-list. (`hanging-quote`)
-- text-wrap: balance on headings, pretty on ledes, neither on long prose. (`orphaned-heading`)
+- Last lines are handled by the tier: display and heading tiers balance, title and body tiers (down to body-sm) refuse a stranded last word. Add text-balance or text-pretty only to change that. (`orphaned-heading`)
 - Never: list-inside on a list, or a bullet typed or drawn inside the text column. Instead: sable-list or sable-list-numbered on the native <ul> or <ol>. (`inline-list-marker`)
 - Never: Justified text, a centred paragraph, or reading copy below body-sm. Instead: Start-aligned and ragged at body-md; body-xs only for dense data. (`justified-text`, `small-reading-text`)
 
@@ -45,15 +45,17 @@ Keep it to what a person would notice, at most five, each with what was built, w
 - Pick the tier by role, not by the size it renders at.
 - Two text colors: foreground and muted-foreground.
 - One heading-1 per route; headings descend without skipping levels.
-- Numbers that must align use a mono tier (tabular figures).
+- Numbers people read (money, counts, metrics, table amounts) take a text-num-* tier: the text face with tabular figures. Mono tiers are for machine identifiers and code: hashes, IDs, log lines, keys. In a 12px label or meta line, text-caption tabular-nums does the same job.
+- The one figure a screen is for may take text-num-2xl, so it leads. Every other figure on the screen steps down to num-xl or below.
 - One family carries the product. A second face is a display face, and it contrasts clearly with the first.
-- To make all the type smaller or larger, set the base: --type-base: 14 (a unitless px number; 16 is the default). Never retune tiers one by one for it.
+- Weight falls as text gets smaller and more frequent: 600 for the few headings and titles, 500 for controls and navigation, 400 for everything read. A selected row or tab is shown by its fill and ink, not by going bolder.
+- To make all the type smaller or larger, set the base: --type-base (a unitless px number; 16 is the default, which gives 15px body and 13px cell text). It scales every tier, so 14 puts cell text near 11px: go down one step at a time and look. Never retune tiers one by one for it.
 - A screen read from further away is the same scale, larger: data-screen on <html> (kiosk 1.25, tv 1.5, presentation 2), which multiplies the type, the spacing and the control ladder together. Never a per-element multiplier (calc(40px * var(--scale))), viewport-unit font sizes or browser zoom.
-- Inside a Workspace, a panel's title is text-ui-title (14px · 600); compact text-title-lg resolves to it. Code follows too: text-mono-md and text-mono-caption compress to 12 / 11px at their own weight, so a CodeBlock matches the inputs beside it. A reading view inside the tool (an overview, a document, a long form) is wrapped in <Density value="comfortable"> and gets the page tiers back.
+- Inside a Workspace, a panel's title is text-ui-title (14px · 600); compact text-title-lg resolves to it. Code follows too: text-mono-md and text-mono-caption compress to 12 / 11px at their own weight, so a CodeBlock matches the inputs beside it, and text-num-md and text-num-sm do the same beside body text. A reading view inside the tool (an overview, a document, a long form) is wrapped in <Density value="comfortable"> and gets the page tiers back.
 - A mark attached to a line of type (a dot, a bullet, a timeline marker, a leading icon) sits in a box one line tall (h-[1lh] items-center) and is sized in em.
 - Never: Uppercase in product chrome: nav and menu group labels, page eyebrows, table headers, section titles. Instead: Sentence-case text-caption or text-label-md in muted-foreground; hierarchy from size, weight and space.
-- Never: Display tiers inside product UI, or two display sizes in one view. Instead: heading-1 for a page title; mono-xl for a metric.
-- Never: Changing the root font-size (html { font-size: 14px }) to make a product denser. Instead: --type-base: 14, with Workspace or <Density value="compact"> for denser controls.
+- Never: Display tiers inside product UI, or two display sizes in one view. Instead: heading-1 for a page title; num-2xl for the one figure the screen is for, num-xl for other metrics. When that figure is typed in, NumberField variant="display" sets it.
+- Never: Changing the root font-size (html { font-size: 14px }) to make a product denser. Instead: Workspace or <Density value="compact"> for denser controls and rows; --type-base only when the whole scale should shift, and then by a step (15), because it scales cell text too.
 - Never: A new font family, or raw font-feature-settings / font-variation-settings. Instead: The theme's sans, mono and optional display; font-variant-numeric and font-weight.
 
 ## Colour
@@ -112,7 +114,7 @@ Keep it to what a person would notice, at most five, each with what was built, w
 - Nested corners are concentric: inner radius = outer radius − inset. Write it as rounded-concentric-<outer>/<inset>, not a hardcoded step.
 - The outer radius is always at least the inner radius.
 - Never mix radii within one component.
-- Actions are full; containers are tight.
+- Actions and containers differ in shape, and the theme says how.
 - High-contrast outlines (selection, emphasis) are inset rings; hairline chrome is a border.
 - One edge treatment per boundary: a border, a ring or a shadow.
 - Prefer a tonal step or space over a divider line.
@@ -169,7 +171,7 @@ Keep it to what a person would notice, at most five, each with what was built, w
 
 ## Accessibility
 
-`sable docs accessibility` has the reasons and the vocabulary. 3 more of its rules are enforced by a gate.
+`sable docs accessibility` has the reasons and the vocabulary. 4 more of its rules are enforced by a gate.
 
 **Judged on the rendered screen**
 

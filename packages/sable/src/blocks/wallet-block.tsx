@@ -31,7 +31,7 @@ export function WalletBlock({ className, framed = true, onSend, onReceive }: Wal
 		<Card variant={framed ? "default" : "flat"} className={cn("w-full max-w-xs", className)}>
 			<CardHeader>
 				<CardDescription>Balance</CardDescription>
-				<CardTitle className="text-mono-xl">{balance}</CardTitle>
+				<CardTitle className="text-num-xl">{balance}</CardTitle>
 			</CardHeader>
 			<CardContent className="flex flex-col gap-3">
 				<div className="grid grid-cols-2 gap-2">
@@ -57,7 +57,7 @@ export function WalletBlock({ className, framed = true, onSend, onReceive }: Wal
 							title={item.title}
 							subtitle={item.detail}
 							action={
-								<span className={cn("text-mono-md", item.amount.startsWith("+") ? "text-success" : "text-muted-foreground")}>
+								<span className={cn("text-num-sm", item.amount.startsWith("+") ? "text-success" : "text-muted-foreground")}>
 									{item.amount}
 								</span>
 							}

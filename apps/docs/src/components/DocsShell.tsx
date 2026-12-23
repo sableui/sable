@@ -91,13 +91,9 @@ function Brand() {
 /**
  * The desktop top bar — brand, area nav, theme controls.
  *
- * Sable ships no desktop header: `AppHeader` is explicitly the mobile bar
- * (`lg:hidden`) and `Sidebar` is the whole of the desktop chrome. That is the
- * right default for an app with one navigational axis, and the wrong one for a
- * documentation site with four. It lives here rather than in the library until
- * a second consumer wants it — at which point the rail's `lg:top` offset below
- * is the part worth generalising, since a top bar that a sticky full-height
- * sidebar slides under is the failure mode any consumer would hit first.
+ * It predates the library's TopBar, which grew out of the same need and also
+ * carries the rail's offset. This one stays for what TopBar does not do: search
+ * on the page's true centre, and a translucent, blurred surface with no rule.
  */
 function TopBar({
 	areas,

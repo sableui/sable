@@ -109,7 +109,7 @@ export const segmentedBarMeta: ComponentMeta = {
 	examples: [
 		{
 			label: "With a legend",
-			code: 'const sales = [\n\t{ label: "Direct", value: 42, tone: "1" },\n\t{ label: "Partners", value: 27, tone: "2" },\n\t{ label: "Referrals", value: 19, tone: "3" },\n] as const\n\n<Stack gap={3}>\n\t<SegmentedBar label="Revenue by channel" segments={[...sales]} size="lg" />\n\t<ul className="flex flex-col gap-1.5">\n\t\t{sales.map((s) => (\n\t\t\t<li key={s.label} className="flex items-center gap-2 text-body-sm">\n\t\t\t\t<StatusDot tone={s.tone} />\n\t\t\t\t<span className="flex-1 text-muted-foreground">{s.label}</span>\n\t\t\t\t<span className="text-mono-caption">{s.value}%</span>\n\t\t\t</li>\n\t\t))}\n\t</ul>\n</Stack>',
+			code: 'const sales = [\n\t{ label: "Direct", value: 42, tone: "1" },\n\t{ label: "Partners", value: 27, tone: "2" },\n\t{ label: "Referrals", value: 19, tone: "3" },\n] as const\n\n<Stack gap={3}>\n\t<SegmentedBar label="Revenue by channel" segments={[...sales]} size="lg" />\n\t<ul className="flex flex-col gap-1.5">\n\t\t{sales.map((s) => (\n\t\t\t<li key={s.label} className="flex items-center gap-2 text-body-sm">\n\t\t\t\t<StatusDot tone={s.tone} />\n\t\t\t\t<span className="flex-1 text-muted-foreground">{s.label}</span>\n\t\t\t\t<span className="text-num-sm">{s.value}%</span>\n\t\t\t</li>\n\t\t))}\n\t</ul>\n</Stack>',
 		},
 		{
 			label: "Test results — status tones",

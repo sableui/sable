@@ -24,6 +24,7 @@ Use Entity to show a compact identity block for a person, organization, file, pr
 | --- | --- | --- | --- |
 | leading | ReactNode | — | Leading visual — typically an Avatar or an Icon. |
 | title | ReactNode | — | Primary line (text-title-sm, truncated). Required. |
+| titleWrap | boolean | false | Let the title run to a second line before it truncates, when the whole name is what tells two rows apart (a commit message, an issue title). |
 | subtitle | ReactNode | — | Secondary line (text-body-sm muted, truncated). |
 | subtitleWrap | boolean | false | Let the subtitle wrap instead of truncating, when it is a description rather than a label. |
 | action | ReactNode | — | Trailing slot — typically a ghost icon Button or a StatusDot. |

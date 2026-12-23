@@ -75,7 +75,9 @@ const META_TOKENS = new Set([
 // `consumer` rules judge apps built WITH Sable (e.g. "use the component, not a
 // hand-built control"); inside the package is where those controls are built.
 // A colour utility may name any contract colour — derived ones (a mark, a field) included.
-const rules = makeRules({ semanticTokens: new Set([...SEMANTIC_TOKENS, ...META_TOKENS]), motionTokens: MOTION_TOKENS }).filter((r) => r.scope !== "consumer")
+// Type tiers come from the stylesheet that defines them, so a new one is known before the registry is rebuilt.
+const TYPE_UTILITIES = new Set([...readFileSync(join(SRC, "styles.css"), "utf8").matchAll(/@utility text-([\w-]+)/g)].map((m) => m[1]))
+const rules = makeRules({ semanticTokens: new Set([...SEMANTIC_TOKENS, ...META_TOKENS]), motionTokens: MOTION_TOKENS, typeUtilities: TYPE_UTILITIES }).filter((r) => r.scope !== "consumer")
 
 /* ── Ratcheted rules. ─────────────────────────────────────────────────────────
  * Some rules arrive after the code they judge. `physical-direction` is the first:

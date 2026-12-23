@@ -88,7 +88,7 @@ export const stepperMeta: ComponentMeta = {
 			type: '"horizontal" | "vertical"',
 			default: '"horizontal"',
 			description:
-				"Horizontal for a short flow across the top of a form; vertical for long flows, narrow columns or steps with descriptions. A horizontal stepper narrower than 28rem (a phone) compacts itself: every disc stays, only the current step's title shows, and the other titles stay for screen readers. No breakpoint code needed.",
+				"Horizontal for a short flow across the top of a form; vertical for long flows, narrow columns or steps with descriptions. A horizontal stepper compacts itself on its own width: below 28rem (a form column, a phone) each title sits under its disc and may wrap; below 16rem for three steps, 20rem for four, 25rem for five, or below 28rem with six or more, every disc stays, only the current step's title shows, and the other titles stay for screen readers. No breakpoint code needed.",
 		},
 		{
 			name: "indicator",

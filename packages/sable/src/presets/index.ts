@@ -220,7 +220,7 @@ export function presetCss(input: SablePreset): string {
 		return `\t--${name}: ${scaled ? `calc((${value}) * var(--motion-scale, 1))` : value};`
 	}).join("\n")
 	const shared = { ...preset.tokens.shared, "font-sans": preset.fonts.sans, "font-mono": preset.fonts.mono, "font-display": preset.fonts.display ?? preset.fonts.sans }
-	return `${selector} {\n${declarations({ ...shared, ...preset.tokens.light })}\n}\n\n${selector}.dark, .dark ${selector}:not(.light) {\n${declarations(preset.tokens.dark)}\n}\n\n${selector}.light {\n${declarations(preset.tokens.light)}\n}\n`
+	return `${selector} {\n${declarations({ ...shared, ...preset.tokens.light })}\n}\n\n${selector}.dark, ${selector} .dark, .dark ${selector}:not(.light) {\n${declarations(preset.tokens.dark)}\n}\n\n${selector}.light, ${selector} .light {\n${declarations(preset.tokens.light)}\n}\n`
 }
 
 /**

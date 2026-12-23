@@ -42,43 +42,140 @@ function versionWarnings(preset, installed) {
 		suggestion: upgrade,
 	}]
 }
+/**
+ * What each bundled theme looks like, in one line: the only part of the listing
+ * the theme manifests do not carry. A test holds it to the registry's themes.
+ */
+const THEME_CHARACTER = {
+	sable: "Quiet and neutral. Near-black ink on white or zinc, pill buttons and 12 to 16px corners, a purple highlight used sparingly.",
+	ember: "Warm and dramatic. Near-black brown or cream grounds, one hot red-orange accent, large rounded corners, flat surfaces.",
+	meridian: "Archival and exact. Warm grey paper, dark ink, square corners, hairlines, an orange accent for small marks.",
+	poppy: "Playful and bold. Cream or deep plum grounds, chunky display headings, big soft corners, yellow highlights.",
+	prism: "Technical and cool. Blue-tinted neutrals, a clear blue action colour, tight 4 to 6px corners, a serif for display.",
+	verdant: "Editorial and calm. Forest ink on warm off-white, serif headlines, soft 12 to 16px corners.",
+}
+
+function listThemes() {
+	const { themes } = JSON.parse(readFileSync(resolve(packageRoot, "registry.json"), "utf8"))
+	const data = themes.available.map((theme) => {
+		const isDefault = theme.id === themes.default
+		return {
+			id: theme.id,
+			label: theme.label,
+			default: isDefault,
+			character: THEME_CHARACTER[theme.id] ?? "",
+			fonts: theme.fonts,
+			modes: theme.modes,
+			defaultMode: theme.defaultMode,
+			import: theme.import,
+			apply: isDefault
+				? ["Nothing to add: @sableui/react/styles.css carries it."]
+				: [`@import "${theme.import}"; after @sableui/react/styles.css`, `<SableThemeProvider defaultThemeId="${theme.id}" defaultPreference="${theme.defaultMode}">`],
+		}
+	})
+	emit(
+		"preset.list",
+		{ count: data.length, themes: data },
+		[
+			`${data.length} bundled themes. Each has a light and a dark mode. They are starting points: a brief with its own look deserves its own preset (sable docs creating-a-preset).`,
+			...data.flatMap((t) => [
+				"",
+				`  ${t.id}${t.default ? " (default)" : ""}`,
+				`      ${t.character}`,
+				`      fonts: ${[t.fonts.display && `${t.fonts.display} for display`, `${t.fonts.sans} for text`, `${t.fonts.mono} for code`].filter(Boolean).join(", ")}`,
+				`      modes: ${[...t.modes].sort().reverse().join(" and ")}, ${t.defaultMode} by default`,
+				...t.apply.map((step, i) => `      ${i ? "       " : "apply: "}${step}`),
+			]),
+			"",
+			"A theme names its fonts but does not load them. Add them to the document head.",
+		].join("\n"),
+	)
+}
+
+/** Sable's own tokens per mode, palette references resolved, under the names a preset may set. */
+async function sableTokens() {
+	const css = readFileSync(resolve(packageRoot, "dist/themes/sable/sable.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "")
+	const groups = { light: {}, dark: {} }
+	for (const match of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+		const target = match[1].includes(".dark") ? groups.dark : groups.light
+		for (const declaration of match[2].matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) target[declaration[1]] = declaration[2].trim()
+	}
+	const { PAGE_WIDTH_TOKENS, PRESET_TOKEN_NAMES } = await import("../dist/presets/index.js")
+	function tokens(mode) {
+		const values = { ...groups.light, ...(mode === "dark" ? groups.dark : {}) }
+		function resolveValue(value, chain = []) {
+			return value.replace(/var\(--([\w-]+)\)/g, (_, name) => {
+				if (name === "motion-scale") return "var(--motion-scale)"
+				// Derived in styles.css from the preset's own ink, so it stays a reference.
+				if (name === "shadow-tint") return "var(--shadow-tint)"
+				if (chain.includes(name) || !values[name]) throw new Error(`Cannot resolve template variable --${name}.`)
+				return resolveValue(values[name], [...chain, name])
+			})
+		}
+		// Page widths are opt-in: copying the defaults would override any widths
+		// an app already sets in its own CSS, since preset CSS loads after it.
+		return Object.fromEntries(PRESET_TOKEN_NAMES.filter(name => values[name] && !PAGE_WIDTH_TOKENS.includes(name)).map(name => [name, resolveValue(values[name])]))
+	}
+	return { fonts: { sans: groups.light["font-sans"], mono: groups.light["font-mono"] }, light: tokens("light"), dark: tokens("dark") }
+}
+
+/**
+ * The highlight a template starts with: the preset's own primary. Sable's is
+ * purple, and copied into a template it stayed there in every preset whose
+ * author never thought about it, painting search matches and marks in a hue
+ * nobody chose. The contract requires the token, so it follows rather than
+ * being left out; an author with a second accent replaces both halves.
+ */
+const TEMPLATE_HIGHLIGHT = { highlight: "var(--primary)", "highlight-foreground": "var(--primary-foreground)" }
+
+/**
+ * The first two category tones, for the same reason: Sable's are purple and
+ * violet. tone-1 follows the preset's primary; tone-2 is its muted ink with the
+ * page as label colour, a pair the contract already holds to AA. The tone-1 mark
+ * is the primary itself, so the two stay apart even while primary is neutral;
+ * the tone-2 mark is left out and derives from the tone.
+ */
+const TEMPLATE_TONES = {
+	"tone-1": "var(--primary)", "tone-1-foreground": "var(--primary-foreground)", "theme-tone-1-mark": "var(--primary)",
+	"tone-2": "var(--muted-foreground)", "tone-2-foreground": "var(--background)",
+}
+function templateTokens(tokens) {
+	const { "theme-tone-2-mark": _, ...own } = tokens
+	return { ...own, ...TEMPLATE_HIGHLIGHT, ...TEMPLATE_TONES }
+}
+
+/** Warn when a preset has its own primary and still carries Sable's purple highlight: a leftover, not a choice. */
+async function highlightWarnings(preset) {
+	const sable = await sableTokens()
+	const same = (a, b) => String(a).toLowerCase().replace(/\s+/g, "") === String(b).toLowerCase().replace(/\s+/g, "")
+	const value = (mode, name) => preset.tokens[mode][name] ?? preset.tokens.shared[name]
+	const modes = ["light", "dark"].filter((mode) => same(value(mode, "highlight"), sable[mode].highlight) && !same(value(mode, "primary"), sable[mode].primary))
+	if (!modes.length) return []
+	return [{
+		code: "WARN_PRESET_DEFAULT_HIGHLIGHT",
+		message: `Preset ${preset.id} sets its own primary, but highlight is still Sable's purple in ${modes.join(" and ")} mode. Search matches and marks will show it.`,
+		modes,
+		suggestion: `Set highlight and highlight-foreground to your own accent, or to "${TEMPLATE_HIGHLIGHT.highlight}" and "${TEMPLATE_HIGHLIGHT["highlight-foreground"]}" to follow primary.`,
+	}]
+}
+
 try {
-	const flags = parseFlags(args, ["--check", "--css"], ["--template", "--json"])
-	const modes = ["--template", "--check", "--css"].filter(arg => flags.has(arg))
-	if (modes.length !== 1) throw new Error("Choose --template, --check <file.json>, or --css <file.json>.")
+	const flags = parseFlags(args, ["--check", "--css"], ["--list", "--template", "--json"])
+	const modes = ["--list", "--template", "--check", "--css"].filter(arg => flags.has(arg))
+	if (modes.length !== 1) throw new Error("Choose --list, --template, --check <file.json>, or --css <file.json>.")
 	const action = modes[0]
-	if (action === "--template") {
+	if (action === "--list") listThemes()
+	else if (action === "--template") {
 		const manifest = JSON.parse(readFileSync(resolve(packageRoot, "package.json"), "utf8"))
-		const css = readFileSync(resolve(packageRoot, "dist/themes/sable/sable.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "")
-		const groups = { light: {}, dark: {} }
-		for (const match of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-			const target = match[1].includes(".dark") ? groups.dark : groups.light
-			for (const declaration of match[2].matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) target[declaration[1]] = declaration[2].trim()
-		}
-		const { PAGE_WIDTH_TOKENS, PRESET_TOKEN_NAMES } = await import("../dist/presets/index.js")
-		function tokens(mode) {
-			const values = { ...groups.light, ...(mode === "dark" ? groups.dark : {}) }
-			function resolveValue(value, chain = []) {
-				return value.replace(/var\(--([\w-]+)\)/g, (_, name) => {
-					if (name === "motion-scale") return "var(--motion-scale)"
-					// Derived in styles.css from the preset's own ink, so it stays a reference.
-					if (name === "shadow-tint") return "var(--shadow-tint)"
-					if (chain.includes(name) || !values[name]) throw new Error(`Cannot resolve template variable --${name}.`)
-					return resolveValue(values[name], [...chain, name])
-				})
-			}
-			// Page widths are opt-in: copying the defaults would override any widths
-			// an app already sets in its own CSS, since preset CSS loads after it.
-			return Object.fromEntries(PRESET_TOKEN_NAMES.filter(name => values[name] && !PAGE_WIDTH_TOKENS.includes(name)).map(name => [name, resolveValue(values[name])]))
-		}
-		const preset = parsePreset({ schemaVersion: 1, id: "my-preset", label: "My preset", revision: 1, sableVersion: manifest.version, defaultMode: "dark", fonts: { sans: groups.light["font-sans"], mono: groups.light["font-mono"] }, direction: "Content-first composition with a clear primary action. Replace this guidance with the direction for your product.", tokens: { shared: {}, light: tokens("light"), dark: tokens("dark") } })
+		const { fonts, light, dark } = await sableTokens()
+		const preset = parsePreset({ schemaVersion: 1, id: "my-preset", label: "My preset", revision: 1, sableVersion: manifest.version, defaultMode: "dark", fonts, direction: "Content-first composition with a clear primary action. Replace this guidance with the direction for your product.", tokens: { shared: {}, light: templateTokens(light), dark: templateTokens(dark) } })
 		emit("preset.template", preset, JSON.stringify(preset, null, 2))
 	} else {
 		const file = flags.get(action)
 		if (!file || file.startsWith("--")) throw new Error(`${action} requires a preset JSON path.`)
 		const preset = parsePreset(JSON.parse(readFileSync(resolve(file), "utf8")))
 		const installed = JSON.parse(readFileSync(resolve(packageRoot, "package.json"), "utf8")).version
-		const warnings = versionWarnings(preset, installed)
+		const warnings = [...versionWarnings(preset, installed), ...(action === "--check" ? await highlightWarnings(preset) : [])]
 		const warningText = warnings.map((w) => `\nWarning: ${w.message}\n  → ${w.suggestion}`).join("")
 		if (action === "--check") {
 			// Labels on brand and status fills: Sable's opinion, enforced unless the preset

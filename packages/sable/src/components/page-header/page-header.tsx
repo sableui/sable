@@ -32,8 +32,8 @@ export interface PageHeaderProps
 // over the lede tier (body-lg carries text-wrap: pretty), with more air between
 // them and below the block to match the larger type.
 const SIZE = {
-	md: { root: "gap-2 pb-4", title: "text-heading-2", description: "text-body-sm" },
-	lg: { root: "gap-3 pb-6", title: "text-display-lg", description: "max-w-(--measure-prose) text-body-lg" },
+	md: { root: "gap-2 pb-4", gap: "gap-2", title: "text-heading-2", description: "text-body-sm" },
+	lg: { root: "gap-3 pb-6", gap: "gap-3", title: "text-display-lg", description: "max-w-(--measure-prose) text-body-lg" },
 } as const
 
 /**
@@ -45,8 +45,8 @@ const SIZE = {
  *   <PageHeader title="Settings" description="Manage your account." actions={<Button>Save</Button>} />
  *
  * The title wraps rather than truncating — a page's name is the one string that
- * must never be cut — and the actions drop under it when the row runs out of
- * room. Beside a back control or actions the title sits in a band one control
+ * must never be cut — and the actions drop under the title and description when
+ * the row runs out of room. Beside a back control or actions the title sits in a band one control
  * tall, so a one-line title centres on the buttons and a wrapped one starts level
  * with them. A title whose line is taller than the controls (`size="lg"`) is
  * lifted by half the difference instead, so its first line still centres on them.
@@ -72,10 +72,13 @@ export function PageHeader({
 				titleBasis="basis-[min(100%,20rem)]"
 				leading={back}
 				actions={actions}
+				descriptionGap={SIZE[size].gap}
+				description={
+					description ? (
+						<p className={cn(SIZE[size].description, "text-muted-foreground")}>{description}</p>
+					) : null
+				}
 			/>
-			{description ? (
-				<p className={cn(SIZE[size].description, "text-muted-foreground")}>{description}</p>
-			) : null}
 			{children}
 		</div>
 	)

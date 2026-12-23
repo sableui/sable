@@ -95,25 +95,25 @@
 	/* Type-scale foundation vars consumed by styles.css's paired text-* utilities.
 	   Values mirror styles.css's own fallback defaults exactly (zero visual
 	   change) — declared explicitly here so the theme owns its type contract. */
-	--type-display-4xl-weight: 800;
+	--type-display-4xl-weight: 600;
 	--type-display-4xl-leading: 0.9;
-	--type-display-4xl-tracking: -0.05em;
+	--type-display-4xl-tracking: -0.04em;
 	--type-display-3xl-size: 6rem;
-	--type-display-3xl-weight: 700;
+	--type-display-3xl-weight: 600;
 	--type-display-3xl-leading: 0.95;
-	--type-display-3xl-tracking: -0.045em;
+	--type-display-3xl-tracking: -0.035em;
 	--type-display-2xl-size: 4.5rem;
-	--type-display-2xl-weight: 700;
+	--type-display-2xl-weight: 600;
 	--type-display-2xl-leading: 1;
-	--type-display-2xl-tracking: -0.04em;
+	--type-display-2xl-tracking: -0.03em;
 	--type-display-xl-size: 3.75rem;
-	--type-display-xl-weight: 700;
+	--type-display-xl-weight: 600;
 	--type-display-xl-leading: 1.05;
-	--type-display-xl-tracking: -0.035em;
+	--type-display-xl-tracking: -0.03em;
 	--type-display-lg-size: 3rem;
-	--type-display-lg-weight: 700;
+	--type-display-lg-weight: 600;
 	--type-display-lg-leading: 1.1;
-	--type-display-lg-tracking: -0.03em;
+	--type-display-lg-tracking: -0.025em;
 	--type-heading-weight: 600;
 	--type-heading-1-size: 2.25rem;
 	--type-heading-1-leading: 1.15;

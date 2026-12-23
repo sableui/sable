@@ -60,7 +60,7 @@ export function MediaPlayerBlock({ className, framed = true, onPlayingChange, on
 						// Spoken as a time, not "38": the number alone means nothing.
 						getAriaValueText={(_, value) => `${formatTime(value)} of ${formatTime(track.duration)}`}
 					/>
-					<div className="flex justify-between text-mono-caption text-muted-foreground">
+					<div className="flex justify-between text-caption tabular-nums text-muted-foreground">
 						<span>{formatTime(position)}</span>
 						<span>-{formatTime(track.duration - position)}</span>
 					</div>

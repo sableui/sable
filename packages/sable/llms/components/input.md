@@ -20,6 +20,7 @@ Use Input for short freeform text, search, email, password, file, and native inp
 - Don't: Restyle one Input as a filled chip with `bg-muted border-transparent`. It drifts from every other field on the page, and the theme can no longer move them together; set the field tokens instead.
 - Don't: Override an Input's type with a page tier below 16px (text-body-md, text-body-sm, text-label-*) without a >=16px mobile arm — that reintroduces the iOS focus zoom.
 - Don't: Use placeholder text as the label; it disappears once the user types and is not enough context.
+- Don't: Scale an Input up for the one amount a screen asks for. Use NumberField variant="display": display type, a currency beside the value, and the right keypad.
 - Don't: Use Input for long body copy. Use Textarea for multi-line content.
 
 ### Anatomy
@@ -54,7 +55,7 @@ Use Input for short freeform text, search, email, password, file, and native inp
 - Renders a native <input> — labels, keyboard, and form semantics come for free.
 - Renders through Base UI's Input (Field.Control): inside a Field it picks up the label, description, error and validity wiring from context, even when nested in a wrapper.
 - Always associate a <label htmlFor> (or wrap) — placeholder text is not a label.
-- Focus-visible ring uses the --ring token at 40% opacity.
+- Keyboard focus draws a 2px ring in --ring at full strength. Focus from a click or tap colours the field's own edge instead; an invalid field, a request for more contrast, and forced colors always get the full indicator.
 - Set aria-invalid='true' on error so the destructive treatment is conveyed, not color-only.
 
 ## Related

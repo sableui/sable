@@ -108,6 +108,12 @@ export const commandMenuMeta: ComponentMeta = {
 					"The modal shell that traps focus and positions the launcher. CommandMenuPanel replaces it with a static card in the page (border, card fill, no shadow).",
 			},
 			{
+				name: "Search row",
+				required: true,
+				description:
+					"The header holding the search icon, scope, input and clear button (data-slot=command-menu-search-row, searchRowClassName). It draws the focus indicator for all of them.",
+			},
+			{
 				name: "Search input",
 				required: true,
 				description:
@@ -194,6 +200,12 @@ export const commandMenuMeta: ComponentMeta = {
 				"Classes for the scrolling list. className lands on the dialog surface, so this is the seam for the list's own height cap — listClassName=\"max-h-[60vh]\". The list is a Scroller, so the cap lands on the element that scrolls and the edge fades come free.",
 		},
 		{
+			name: "searchRowClassName",
+			type: "string",
+			description:
+				"Classes for the search row: the header holding the search icon, scope, the input and the clear button. The row draws the focus ring, so restyle focus here rather than on the input. It also carries data-slot=\"command-menu-search-row\". Applies to CommandMenuPanel too.",
+		},
+		{
 			name: "placeholder",
 			type: "string",
 			default: '"Type a command or search…"',
@@ -265,7 +277,7 @@ export const commandMenuMeta: ComponentMeta = {
 		},
 		{
 			name: "CommandMenuPanel",
-			type: "{ items?: CommandItem[]; query?: string; onQueryChange?: (query: string) => void; filter?: CommandFilter; listClassName?: string; placeholder?: string; emptyMessage?: string; title?: string; scope?: ReactNode; inputProps?: ComponentProps<'input'>; elevation?: 'resting' | 'raised'; className?: string; children?: ReactNode }",
+			type: "{ items?: CommandItem[]; query?: string; onQueryChange?: (query: string) => void; filter?: CommandFilter; listClassName?: string; searchRowClassName?: string; placeholder?: string; emptyMessage?: string; title?: string; scope?: ReactNode; inputProps?: ComponentProps<'input'>; elevation?: 'resting' | 'raised'; className?: string; children?: ReactNode }",
 			description:
 				"The palette rendered in place: the same search header, filtered and grouped listbox, keyboard model and result-count live region, on a static card (border-border, bg-card, no shadow) instead of in a Dialog. `elevation=\"raised\"` adds the card's soft resting shadow, for a palette shown as a card among cards; never a shadow-* className, and a palette that should float goes in a Popover. Takes every CommandMenu prop except open, onOpenChange, finalFocus and description; className lands on the card, title names the listbox. Focus is not trapped and the input does not take focus on mount (inputProps.autoFocus opts in). Esc clears the query, and passes through once it is empty, so a Popover around the panel still closes. A chosen row runs its onSelect and the panel stays as it was. The page-wide shortcut does not fire from its input.",
 		},
@@ -291,6 +303,7 @@ export const commandMenuMeta: ComponentMeta = {
 		"muted-foreground",
 		"accent",
 		"accent-foreground",
+		"ring",
 	],
 	motion: [
 		{
@@ -337,6 +350,7 @@ export const commandMenuMeta: ComponentMeta = {
 		"Built on Base UI Dialog, so focus trap, scroll lock, and Esc/outside dismissal come for free; the dialog carries a visually-hidden title + description so it is announced.",
 		"Follows the ARIA combobox pattern: the search input is role=combobox (aria-autocomplete=list) that owns the role=listbox popup via aria-controls.",
 		"ArrowDown/ArrowUp/Home/End and PageUp/PageDown move a virtual aria-activedescendant highlight while focus stays in the input; Enter runs the highlighted command. Arrow keys wrap; page jumps clamp.",
+		"Focus is drawn once, on the whole search row, by focus-within, so typing, clearing and arrowing never move or drop it. CommandMenuPanel reached by keyboard draws an inset 2px ring; in the dialog, where the field always has focus, and in a panel that was clicked, the row's bottom hairline takes --ring instead. With more contrast requested or forced colors on, both draw the full outline (system Highlight under forced colors).",
 		"Groups expose role=group labelled by their heading; items are role=option and never enter the tab order.",
 		"A polite role=status live region announces the result count as the query narrows, so the size of the list is available without reading it.",
 		"A disabled row carries aria-disabled and is skipped when seeding the highlight, but stays in the arrow-key walk so its reason can be reached and read.",

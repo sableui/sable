@@ -61,7 +61,7 @@ export const pageHeaderMeta: ComponentMeta = {
 		{
 			name: "description",
 			type: "ReactNode",
-			description: "Supporting copy beneath the title.",
+			description: "Supporting copy beneath the title. It stays with the title at every width: actions that wrap go below it.",
 		},
 		{
 			name: "back",
@@ -71,7 +71,7 @@ export const pageHeaderMeta: ComponentMeta = {
 		{
 			name: "actions",
 			type: "ReactNode",
-			description: "Trailing actions aligned to the title row's end. They drop under the title when the title would have less than 20rem beside them (on a phone, nearly always), and the title wraps rather than truncating. A ghost or link Button at either end of the group bleeds by its own padding, so its label meets the content edge (the end on the title row, the start once wrapped); filled buttons keep their edge on the line. Direct children only.",
+			description: "Trailing actions aligned to the title row's end. They drop under the title and its description when those would have less than 20rem beside them (on a phone, nearly always), and the title wraps rather than truncating. A ghost or link Button at either end of the group bleeds by its own padding, so its label meets the content edge (the end on the title row, the start once wrapped); filled buttons keep their edge on the line. Direct children only.",
 		},
 		{
 			name: "titleAs",

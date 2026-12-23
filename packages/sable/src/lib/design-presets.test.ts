@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process"
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { describe, expect, it } from "vitest"
@@ -8,6 +8,20 @@ const cli = resolve(import.meta.dirname, "../../bin/sable.mjs")
 const template = () => JSON.parse(execFileSync(process.execPath, [cli, "preset", "--template", "--json"], { encoding: "utf8" })).data
 
 describe("preset CLI", () => {
+	it("lists every shipped theme with its character, fonts, modes and how to apply it", () => {
+		const registry = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../registry.json"), "utf8"))
+		const { type, data } = JSON.parse(execFileSync(process.execPath, [cli, "preset", "--list", "--json"], { encoding: "utf8" }))
+		expect(type).toBe("preset.list")
+		expect(data.themes.map((theme: { id: string }) => theme.id)).toEqual(registry.themes.available.map((theme: { id: string }) => theme.id))
+		for (const theme of data.themes) {
+			expect(theme.character?.length, theme.id).toBeGreaterThan(20)
+			expect(theme.fonts.sans, theme.id).toBeTruthy()
+			expect(theme.modes.length, theme.id).toBeGreaterThan(0)
+			expect(theme.apply.length, theme.id).toBeGreaterThan(0)
+		}
+		const text = execFileSync(process.execPath, [cli, "preset", "--list"], { encoding: "utf8" })
+		for (const theme of data.themes) expect(text).toContain(theme.character)
+	})
 	it("validates its complete template and compiles scoped CSS from a project file", () => {
 		const root = mkdtempSync(join(tmpdir(), "sable-preset-cli-"))
 		try {
@@ -47,6 +61,40 @@ describe("preset CLI", () => {
 			writeFileSync(file, JSON.stringify({ ...preset, sableVersion: "0.1.0" }))
 			expect(JSON.parse(execFileSync(process.execPath, [cli, "preset", "--check", file, "--json"], { cwd: root, encoding: "utf8" })).data.warnings).toEqual([])
 		} finally { rmSync(root, { recursive: true, force: true }) }
+	})
+	it("starts a template's highlight from its own primary, and says when Sable's purple is left behind", () => {
+		const root = mkdtempSync(join(tmpdir(), "sable-preset-cli-"))
+		try {
+			const preset = template()
+			for (const mode of ["light", "dark"]) {
+				expect(preset.tokens[mode].highlight).toBe("var(--primary)")
+				expect(preset.tokens[mode]["highlight-foreground"]).toBe("var(--primary-foreground)")
+			}
+			const file = join(root, "shop.json")
+			const warnings = (tokens: typeof preset.tokens) => {
+				writeFileSync(file, JSON.stringify({ ...preset, tokens }))
+				return JSON.parse(execFileSync(process.execPath, [cli, "preset", "--check", file, "--json"], { cwd: root, encoding: "utf8" })).data.warnings
+			}
+			const purple = { highlight: "oklch(43% 0.23 309)", "highlight-foreground": "oklch(98% 0 0)" }
+			const green = { primary: "oklch(35% 0.09 150)", "primary-foreground": "oklch(98% 0 0)" }
+			const { light, dark, shared } = preset.tokens
+			// Following primary, or Sable's own pair together: nothing to say.
+			expect(warnings({ shared, dark, light: { ...light, ...green } })).toEqual([])
+			expect(warnings({ shared, dark, light: { ...light, ...purple } })).toEqual([])
+			expect(warnings({ shared, dark, light: { ...light, ...green, ...purple } })).toEqual([expect.objectContaining({ code: "WARN_PRESET_DEFAULT_HIGHLIGHT", modes: ["light"] })])
+			expect(execFileSync(process.execPath, [cli, "preset", "--check", file], { cwd: root, encoding: "utf8" })).toContain("highlight is still Sable's purple in light mode")
+		} finally { rmSync(root, { recursive: true, force: true }) }
+	})
+	it("starts a template's first two tones from its own colours, not Sable's purple and violet", () => {
+		const { tokens } = template()
+		for (const mode of ["light", "dark"]) {
+			expect(tokens[mode]).toMatchObject({
+				"tone-1": "var(--primary)", "tone-1-foreground": "var(--primary-foreground)", "theme-tone-1-mark": "var(--primary)",
+				"tone-2": "var(--muted-foreground)", "tone-2-foreground": "var(--background)",
+			})
+			// Left out, so styles.css derives it from tone-2.
+			expect(tokens[mode]).not.toHaveProperty("theme-tone-2-mark")
+		}
 	})
 	it.each([["--template", "--unknown"], ["--check"], ["--template", "--css", "x.json"]])("reports invalid flags and missing input: %j", (...args) => {
 		const result = spawnSync(process.execPath, [cli, "preset", ...args, "--json"], { encoding: "utf8" })

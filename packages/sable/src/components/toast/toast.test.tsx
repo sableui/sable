@@ -38,6 +38,8 @@ describe("stacked", () => {
 		toast("First")
 		toast("Second")
 		const front = (await screen.findByText("Second")).closest("[role=dialog]") as HTMLElement
+		// A mounted BottomNav lifts the stack above it.
+		expect(front.closest("[data-sable-toast-viewport]")?.className).toContain("[data-sable-bottom-nav]")
 		// Grows up from a bottom anchor; jsdom has no layout, so the classes are the contract.
 		expect(front.className).toContain("bottom-0")
 		expect(front.className).toContain("[--toast-dir:-1]")
@@ -169,18 +171,38 @@ describe("toast persistence defaults", () => {
 		expect(await resolvedTimeout(() => toast.error("Upload failed"))).toBe("0")
 	})
 
-	it("keeps a toast carrying an action until it is dismissed", async () => {
+	it("gives a toast carrying an action ten seconds, not the plain five", async () => {
 		const timeout = await resolvedTimeout(() =>
 			toast("Post archived", { actionProps: { children: "Undo" } }),
+		)
+		expect(timeout).toBe("10000")
+	})
+
+	it("does the same for an action-carrying toast of any type", async () => {
+		const timeout = await resolvedTimeout(() =>
+			toast.success("Exported", { actionProps: { children: "Show file" } }),
+		)
+		expect(timeout).toBe("10000")
+	})
+
+	it("keeps a failed action's toast until it is dismissed: an error outranks its action", async () => {
+		const timeout = await resolvedTimeout(() =>
+			toast.error("Upload failed", { actionProps: { children: "Retry" } }),
 		)
 		expect(timeout).toBe("0")
 	})
 
-	it("keeps an action-carrying toast of any type, not just the neutral one", async () => {
-		const timeout = await resolvedTimeout(() =>
-			toast.success("Exported", { actionProps: { children: "Show file" } }),
+	it.each([
+		[0, "0"],
+		[8000, "16000"],
+	])("follows a provider timeout of %i", async (timeout, expected) => {
+		renderWithProviders(
+			<ToastProvider timeout={timeout}>
+				<TimeoutProbe />
+			</ToastProvider>,
 		)
-		expect(timeout).toBe("0")
+		toast("Post archived", { actionProps: { children: "Undo" } })
+		expect((await screen.findByTestId("probe")).getAttribute("data-timeout")).toBe(expected)
 	})
 
 	it("still keeps a loading toast until it is updated or dismissed", async () => {
@@ -258,7 +280,7 @@ describe("useToast().add persistence", () => {
 		)
 	}
 
-	it("keeps an action-carrying toast added through the hook until dismissed", async () => {
+	it("gives an action-carrying toast added through the hook the same ten seconds", async () => {
 		renderWithProviders(
 			<ToastProvider>
 				<HookAdder options={{ title: "Layer deleted", actionProps: { children: "Undo" } }} />
@@ -266,7 +288,7 @@ describe("useToast().add persistence", () => {
 			</ToastProvider>,
 		)
 		await userEvent.click(screen.getByRole("button", { name: "add" }))
-		expect((await screen.findByTestId("probe")).getAttribute("data-timeout")).toBe("0")
+		expect((await screen.findByTestId("probe")).getAttribute("data-timeout")).toBe("10000")
 	})
 
 	it("still lets an explicit timeout win on the hook path", async () => {
@@ -326,7 +348,7 @@ describe("promise and update persistence", () => {
 		await waitFor(async () => expect((await screen.findAllByTestId("probe")).at(-1)?.getAttribute("data-timeout")).toBe("7000"))
 	})
 
-	it("keeps a success that carries an action", async () => {
+	it("holds a success that carries an action for the longer action timeout", async () => {
 		mountProbe()
 		await toast.promise(Promise.resolve(1), {
 			loading: "Exporting…",
@@ -334,7 +356,7 @@ describe("promise and update persistence", () => {
 			error: "Couldn't export",
 		})
 		expect(await screen.findByText("Exported")).toBeVisible()
-		await waitFor(async () => expect(await probe()).toBe("0"))
+		await waitFor(async () => expect(await probe()).toBe("10000"))
 	})
 
 	it("keeps a toast updated into an error", async () => {

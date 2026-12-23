@@ -210,7 +210,7 @@ export function SelectTrigger({
 				size === "sm" && "h-(--control-sm) gap-1.5 rounded-sm border border-field-border bg-field px-2.5",
 				size === "md" && "h-(--control-md) gap-2 rounded-sm border border-field-border bg-field px-3",
 				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-				"data-[popup-open]:ring-2 data-[popup-open]:ring-ring",
+				"data-[popup-open]:ring-2 data-[popup-open]:ring-ring field-focus",
 				// Invalid like every other field: Base UI marks the trigger
 				// `data-invalid` inside a Field, an explicit aria-invalid works too.
 				"data-[invalid]:border-destructive data-[invalid]:ring-destructive/30",

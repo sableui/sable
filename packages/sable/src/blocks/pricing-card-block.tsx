@@ -44,7 +44,7 @@ export function PricingCardBlock({ className, framed = true, onStart }: PricingC
 				</ToggleGroup>
 				<div className="flex flex-col gap-1">
 					<div className="flex flex-wrap items-baseline gap-x-1.5">
-						<span className="text-mono-xl">{plan[period].price}</span>
+						<span className="text-num-xl">{plan[period].price}</span>
 						<span className="text-body-sm text-muted-foreground">per seat / month</span>
 					</div>
 					<span className="text-body-sm text-muted-foreground">{plan[period].note}</span>

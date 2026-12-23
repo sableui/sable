@@ -321,7 +321,7 @@ export function BubbleReaction({
 				</AvatarGroup>
 			) : null}
 			{shown === undefined ? null : (
-				<NumberTicker value={shown} motion={motion} className="text-mono-caption tabular-nums" />
+				<NumberTicker value={shown} motion={motion} className="text-caption tabular-nums" />
 			)}
 		</Pill>
 	)

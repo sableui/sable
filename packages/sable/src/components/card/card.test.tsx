@@ -32,6 +32,28 @@ describe("Card density", () => {
 	})
 })
 
+describe("CardAction placement", () => {
+	it("centres on the title line without raising the header, and keeps the text in its own column", () => {
+		const { container } = render(
+			<Card>
+				<CardHeader>
+					<CardTitle>Seats</CardTitle>
+					<CardAction>
+						<Button size="icon-sm" aria-label="More" />
+					</CardAction>
+				</CardHeader>
+			</Card>,
+		)
+		// jsdom has no layout, so the classes are the contract.
+		const action = container.querySelector("[data-slot=card-action]") as HTMLElement
+		expect(action).toHaveClass("flex", "items-center", "min-h-(--control-sm)")
+		const header = container.querySelector("[data-slot=card-header]") as HTMLElement
+		expect(header.className).toContain("[&>:not([data-slot=card-action])]:col-start-1")
+		// Any ToggleGroup (it always writes data-appearance) or tab list gets its own row when narrow.
+		expect(action.className).toContain("has-[:is([data-appearance],[role=tablist])]:@max-sm/card-header:mt-3")
+	})
+})
+
 describe("Card render", () => {
 	it("renders a div by default with no interactive hover", () => {
 		const { container } = render(<Card>x</Card>)

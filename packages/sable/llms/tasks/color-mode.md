@@ -114,9 +114,12 @@ uses: `applySableColorMode("dark")` toggles the class, and
 transitions for the switch, so controls snap to the new colours instead of
 cross-fading.
 
-Sable ships no `dark:` utilities. Add a Tailwind dark variant only if your own
-code uses `dark:`:
+Sable's components use no `dark:` utilities; the tokens change with the mode.
+If your own code uses `dark:`, it follows the `dark` class, because Sable's
+stylesheet declares the variant for you:
 
 ```css
 @custom-variant dark (&:where(.dark, .dark *));
 ```
+
+Prefer a mode-aware token to a `dark:` pair where one exists.

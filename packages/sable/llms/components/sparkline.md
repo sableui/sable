@@ -64,7 +64,7 @@ import { Card, CardAction, CardDescription, CardHeader, CardTitle, Sparkline } f
 <Card>
 	<CardHeader>
 		<CardDescription>Revenue</CardDescription>
-		<CardTitle className="text-mono-xl">$18,240</CardTitle>
+		<CardTitle className="text-num-xl">$18,240</CardTitle>
 		<CardAction>
 			<Sparkline label="Revenue, last 12 weeks" data={[12, 14, 13, 17, 16, 19, 18, 21, 20, 24, 23, 26]} variant="area" tone="success" />
 		</CardAction>

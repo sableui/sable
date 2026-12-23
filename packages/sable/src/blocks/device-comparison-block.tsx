@@ -62,7 +62,7 @@ export function DeviceComparisonBlock({ className, framed = true }: DeviceCompar
 						{series.map((s) => (
 							<Toggle key={s.key} value={s.key}>
 								<span className="text-caption text-muted-foreground">{s.label}</span>
-								<span className="text-mono-lg">{totals[s.key].toLocaleString("en-US")}</span>
+								<span className="text-num-lg">{totals[s.key].toLocaleString("en-US")}</span>
 							</Toggle>
 						))}
 					</ToggleGroup>

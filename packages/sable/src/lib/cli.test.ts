@@ -1,7 +1,8 @@
-import { execFileSync, spawnSync } from "node:child_process"
+import { execFile, execFileSync, spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, relative, resolve } from "node:path"
+import { promisify } from "node:util"
 import { describe, expect, it } from "vitest"
 import { skeletonize } from "../../scripts/skeleton.mjs"
 
@@ -80,8 +81,10 @@ describe("error envelopes", () => {
 	it("points a layout primitive or another library's name at Sable's answer, not a fuzzy match", () => {
 		// `component Stack` used to suggest Tabs, and `component Box` Checkbox.
 		const first = (name: string) => JSON.parse(run(["component", name, "--json"]).out).suggestions[0]
-		expect(first("Stack")).toBe("Stack is a layout primitive: sable layout Stack")
-		expect(first("DashboardPage")).toBe("DashboardPage is a pattern: sable pattern DashboardPage")
+		expect(json(["component", "Stack"])).toMatchObject({ type: "layout.detail", data: { name: "Stack" } })
+		expect(json(["component", "DashboardPage"]).data.name).toBe("DashboardPage")
+		expect(json(["layout", "Button"])).toMatchObject({ data: { name: "Button" } })
+		expect(run(["component", "Stack"]).code).toBe(0)
 		expect(first("Box")).toContain("Stack or Row")
 		expect(first("Modal")).toContain("Dialog")
 	})
@@ -123,6 +126,42 @@ describe("error envelopes", () => {
 		const err = JSON.parse(run(["icon", "chevron-dwn", "--json"]).out)
 		expect(err.code).toBe("ERR_UNKNOWN_ICON")
 		expect(err.suggestions[0]).toBe('Use "chevron-down"')
+	})
+
+	it("says plainly when the set has no such icon, and suggests by meaning, not spelling", () => {
+		const ask = (name: string) => JSON.parse(run(["icon", name, "--json"]).out)
+		for (const [name, near] of [["database", "server"], ["fingerprint", "key"], ["git-commit", "git-branch"]]) {
+			const answer = ask(name)
+			expect(answer.code, name).toBe("ERR_UNKNOWN_ICON")
+			expect(answer.message, name).toContain(`No icon for "${name}" in this set`)
+			expect(answer.suggestions[0], name).toBe(`Use "${near}"`)
+			expect(registry.iconContract.names, name).toContain(near)
+		}
+		// Nothing means the same: no look-alike is offered in its place.
+		expect(ask("umbrella").suggestions.some((line: string) => line.startsWith("Use "))).toBe(false)
+	})
+
+	it("answers for every export in the prop surface, whichever family it is in", async () => {
+		// Reveal, AspectBox and Icon used to fail, so agents rebuilt them.
+		const names = Object.keys(registry.propSurface.items).filter((name) => /^[A-Z]/.test(name) && name !== "DensityValue") // a type, not a component
+		const failed: string[] = []
+		const queue = [...names]
+		await Promise.all(Array.from({ length: 12 }, async () => {
+			for (let name = queue.pop(); name; name = queue.pop()) {
+				await promisify(execFile)(process.execPath, [BIN, "component", name, "--json"]).catch(() => failed.push(name as string))
+			}
+		}))
+		expect(failed).toEqual([])
+	}, 120_000)
+
+	it("lists only props the export really has, for the exports documented in the CLI", () => {
+		for (const name of ["Reveal", "TextReveal", "Presence", "Icon", "Density", "SableThemeScript"]) {
+			const { data } = json(["component", name])
+			const known = registry.propSurface.items[name]
+			for (const prop of data.props) expect(known, `${name}.${prop.name}`).toContain(prop.name)
+		}
+		expect(json(["search", "reveal"]).data.results[0].name).toBe("Reveal")
+		expect(json(["layout", "Col"]).data.name).toBe("Columns")
 	})
 
 	it("rejects an out-of-range flag value rather than silently defaulting", () => {
@@ -177,14 +216,14 @@ describe("pattern skeletons", () => {
 
 	it("keeps the layout decisions and drops the demo content", () => {
 		const { tree } = skeletonize(patterns.find((p) => p.name === "DashboardPage")!.code)
-		// The four things the shell exists to demonstrate.
-		expect(tree).toContain("<AppShell />")
-		expect(tree).toContain('<Page max="wide"')
-		expect(tree).toContain("cols={{ base: 2, xl: 4 }}")
-		expect(tree).toContain("sidebar:")
+		// What the pattern exists to demonstrate: the shell and its slots, the lead, then the list.
+		expect(tree.trimStart().startsWith("<AppShell")).toBe(true)
+		expect(tree).toContain("text-num-2xl")
+		expect(tree).toContain("<DataTable")
+		expect(tree).toContain("bottomNav:")
 		// …and none of the demo fixtures the real source carries.
-		expect(tree).not.toContain("Revenue")
-		expect(tree).not.toContain("Northwind")
+		expect(tree).not.toContain("Maren Skov")
+		expect(tree).not.toContain("Harrowmouth")
 	})
 
 	it("never invents a prop out of a closing tag", () => {
@@ -199,14 +238,14 @@ describe("pattern skeletons", () => {
 
 	it("collapses repeated siblings instead of printing them out", () => {
 		const { tree } = skeletonize(patterns.find((p) => p.name === "DashboardPage")!.code)
-		// The bottom nav is five identical items; the sidebar no longer is (one carries a badge).
-		expect(tree).toMatch(/<BottomNavItem \/>\s+×5/)
+		// Repeats written out print once with a count; mapped ones print once under a marker.
+		expect(tree).toMatch(/<BottomNavItem \/>\s+×5|\{…repeat\}\s+<BottomNavItem \/>/)
 	})
 
 	it("is reachable from the CLI with the fixture count reported", () => {
 		const { data } = json(["pattern", "DashboardPage", "--skeleton"])
 		expect(data.elidedFixtures).toBeGreaterThan(0)
-		expect(data.tree).toContain("<AppShell />")
+		expect(data.tree).toContain("<AppShell")
 	})
 })
 
@@ -280,7 +319,7 @@ describe("search", () => {
 	})
 
 	it("marks blocks, patterns and compositions as references, and behaviour as not", () => {
-		const results = json(["search", "card"]).data.results as { kind: string; name: string; reference?: boolean; parts?: string }[]
+		const results = [...json(["search", "card"]).data.results, ...json(["search", "product card"]).data.results] as { kind: string; name: string; reference?: boolean; parts?: string }[]
 		const byName = new Map(results.map((r) => [r.name, r]))
 		expect(byName.get("Card")?.reference).toBeUndefined()
 		expect(byName.get("ProductCardBlock")?.reference).toBe(true)
@@ -317,6 +356,14 @@ describe("search", () => {
 		expect(data.example.imports).toContain("ComboboxChips")
 		const errors = json(["search", "settings form errors"]).data.results.map((r: { name: string }) => r.name)
 		expect(errors).toContain("Form › Server errors")
+	})
+
+	it("finds a part by what a product calls it", () => {
+		const first = (query: string) => json(["search", query]).data.results[0].name
+		for (const query of ["logs", "build logs"]) expect(first(query), query).toBe("CodeBlock")
+		for (const query of ["logo", "merchant", "brand mark"]) expect(first(query), query).toBe("Avatar")
+		expect(first("amount")).toBe("NumberField")
+		expect(first("board")).toBe("Board")
 	})
 
 	it("keeps a bare name on its component, and examples from flooding the list", () => {
@@ -611,11 +658,11 @@ describe("sable check", () => {
 			expect(data.failed, summaries).toEqual([])
 			expect(r.code).toBe(0)
 			const steps = data.manualReview.map((m: { step: string }) => m.step).join(" ")
-			expect(steps).toMatch(/design.*journey.*motion.*reduced motion.*reuse inventory.*learned/i)
+			expect(steps).toMatch(/measure.*finish.*judged.*use it.*watch it.*reuse inventory.*learned/i)
 			const text = runIn(root, ["check"]).out
 			expect(text).toContain("✓ doctor, lint and grade pass")
-			expect(text).toMatch(/1\. Review the rendered design/)
-			expect(text).toMatch(/8. Record what you learned/)
+			expect(text).toMatch(/1\. Measure the rendered design/)
+			expect(text).toMatch(/7. Record what you learned/)
 		} finally {
 			rmSync(root, { recursive: true, force: true })
 		}
@@ -842,4 +889,46 @@ describe("sable setup", () => {
 			rmSync(root, { recursive: true, force: true })
 		}
 	}, 60_000)
+})
+
+describe("sable token", () => {
+	it("finds a group by its singular, plural and everyday names", () => {
+		for (const [asked, group] of [["radius", "radii"], ["Corners", "radii"], ["spacing", "layout"], ["colors", "semantic"], ["type", "typography"], ["easings", "motion"], ["typography-overrides", "typographyOverrides"]]) {
+			const { type, data } = json(["token", asked])
+			expect(type, asked).toBe("token.group")
+			expect(data.group, asked).toBe(group)
+		}
+	})
+
+	it("answers for one token, by its name or the utility that reads it", () => {
+		const highlight = registry.tokens.semantic.find((t: { name: string }) => t.name === "highlight")
+		for (const asked of ["highlight", "bg-highlight", "var(--highlight)"]) expect(json(["token", asked])).toEqual({ type: "token.detail", data: { group: "semantic", ...highlight } })
+		expect(json(["token", "rounded-lg"]).data).toMatchObject({ group: "radii", name: "lg" })
+		expect(json(["token", "motion-duration-fast"]).data).toMatchObject({ group: "motion", name: "motion-duration-fast" })
+		expect(run(["token", "highlight"]).out).toContain("group: semantic")
+	})
+
+	it("answers a shared first part with its whole family", () => {
+		for (const asked of ["chart", "charts", "chart-*"]) {
+			const { type, data } = json(["token", asked])
+			expect(type, asked).toBe("token.family")
+			expect(data.tokens.map((t: { name: string }) => t.name), asked).toEqual([1, 2, 3, 4, 5, 6, 7, 8].map((n) => `chart-${n}`))
+			expect(data.tokens[0]).toMatchObject({ group: "derived", intent: expect.any(String) })
+		}
+		// A token's own name still answers for that token alone.
+		expect(json(["token", "card"]).type).toBe("token.detail")
+	})
+
+	it("finds the button's corner by its name, its family and beside the radius scale", () => {
+		expect(json(["token", "button-radius"]).data).toMatchObject({ group: "density", name: "button-radius" })
+		expect(json(["token", "button"]).data.tokens.map((t: { name: string }) => t.name)).toEqual(["button-radius"])
+		expect(json(["token", "radius"]).data.related[0].name).toBe("button-radius")
+	})
+
+	it("lists the groups for an unknown name, nearest tokens first", () => {
+		const miss = json(["token", "highlihgt"])
+		expect(miss.code).toBe("ERR_UNKNOWN_TOKEN_GROUP")
+		for (const group of Object.keys(registry.tokens)) expect(miss.message).toContain(group)
+		expect(miss.suggestions[0]).toBe("sable token highlight")
+	})
 })

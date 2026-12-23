@@ -15,6 +15,8 @@ import {
 	stepperConnectorVariants,
 	stepperDotConnectorVariants,
 	stepperDotVariants,
+	STEPPER_STACKED,
+	stepperCollapse,
 	stepperIndicatorVariants,
 } from "./stepper.variants"
 
@@ -52,10 +54,12 @@ export interface StepperProps extends ComponentPropsWithRef<"ol"> {
 	/**
 	 * `horizontal` for a short flow across the top of a form (checkout, 3–5
 	 * steps); `vertical` for a longer flow or a narrow column, where each step
-	 * has room for a description. Horizontal steps compact themselves when the
-	 * stepper is narrower than 28rem (a phone): every disc stays, only the
-	 * current step keeps its title on screen, and the others' titles stay for
-	 * screen readers.
+	 * has room for a description. Horizontal steps compact themselves on the
+	 * stepper's own width. Below 28rem (a form column, a phone) each title moves
+	 * under its disc. Too narrow for that (16rem for three steps, 20rem for
+	 * four, 25rem for five), or with six or more steps, every disc stays, only
+	 * the current step keeps its title on screen, and the others' titles stay
+	 * for screen readers.
 	 * @default "horizontal"
 	 */
 	orientation?: StepperOrientation
@@ -178,6 +182,8 @@ export function StepperItem({
 	const isCurrent = index === current
 	const statusLabel = (ctx?.statusLabels ?? DEFAULT_STATUS_LABELS)[status]
 	const hasCurrent = ctx?.hasCurrent ?? true
+	const stacked = orientation === "horizontal" ? STEPPER_STACKED : null
+	const collapse = orientation === "horizontal" ? stepperCollapse(count) : null
 
 	const body = (
 		<>
@@ -202,18 +208,22 @@ export function StepperItem({
 				className={cn(
 					"flex min-w-0 flex-col gap-0.5 text-start",
 					!dot && "min-h-(--control-xs) justify-center",
-					// Narrow and horizontal: three two-word titles wrapped under their
-					// connectors at 390px. The current step keeps its title; the rest
-					// are discs on screen and full titles to a screen reader.
+					stacked?.text,
+					// Too narrow even for titles under the discs: the current step
+					// keeps its title; the rest are discs on screen and full titles
+					// to a screen reader.
 					// Keyed on the resolved status, not the index: a flow driven by each
 					// step's `status`, or finished (`current` past the end), still keeps
 					// the right title, or every title when no step is current.
-					orientation === "horizontal" && status !== "current" && hasCurrent && "@max-md/stepper:sr-only",
+					hasCurrent &&
+						collapse &&
+						(status !== "current" ? collapse.hide : index === 0 ? collapse.start : isLast && collapse.end),
 				)}
 			>
 				<span
 					className={cn(
 						tier.control,
+						hasCurrent && status === "current" && collapse?.line,
 						"underline-offset-2 motion-interactive group-hover/step:underline",
 						status === "upcoming" && "text-muted-foreground",
 						status === "error" && "text-destructive",
@@ -238,7 +248,12 @@ export function StepperItem({
 			data-status={status}
 			className={cn(
 				orientation === "horizontal"
-					? cn("flex min-w-0 items-start gap-3", isLast ? "flex-none" : "flex-1")
+					? cn(
+							"flex min-w-0 items-start gap-3",
+							isLast ? "flex-none" : "flex-1",
+							dot ? "[--step-mark:0.75em]" : "[--step-mark:var(--control-xs)]",
+							stacked?.item,
+						)
 					: cn("relative", !isLast && "pb-6"),
 				// The dot and its line are measured in the title's `lh` and `em`.
 				dot && tier.control,
@@ -250,20 +265,26 @@ export function StepperItem({
 				<button
 					type="button"
 					onClick={onSelect}
-					className="group/step flex min-w-0 items-start gap-3 rounded-sm motion-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+					className={cn(
+						"group/step flex min-w-0 items-start gap-3 rounded-sm motion-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+						stacked?.body,
+					)}
 				>
 					{body}
 				</button>
 			) : (
-				<div className="flex min-w-0 items-start gap-3">{body}</div>
+				<div className={cn("flex min-w-0 items-start gap-3", stacked?.body)}>{body}</div>
 			)}
 			{isLast ? null : (
 				<span
 					aria-hidden="true"
-					className={(dot ? stepperDotConnectorVariants : stepperConnectorVariants)({
-						orientation,
-						filled: status === "complete",
-					})}
+					className={cn(
+						(dot ? stepperDotConnectorVariants : stepperConnectorVariants)({
+							orientation,
+							filled: status === "complete",
+						}),
+						stacked?.connector,
+					)}
 				/>
 			)}
 		</li>

@@ -107,8 +107,9 @@ export interface SidebarProps extends ComponentPropsWithRef<"aside"> {
 /** The layout each `variant` takes; colours and width are shared. */
 const SIDEBAR_VARIANT = {
 	// Full viewport less an AppShell dock (0 without one), so a persistent
-	// player bar never covers the rail's last rows.
-	app: "hidden lg:flex lg:sticky lg:top-0 lg:h-[calc(100vh-var(--dock-height,0px))] lg:self-start",
+	// player bar never covers the rail's last rows, and less a TopBar above it,
+	// which the rail would otherwise slide under.
+	app: "hidden lg:flex lg:sticky lg:top-[var(--top-bar-height,0px)] lg:h-[calc(100vh-var(--dock-height,0px)-var(--top-bar-height,0px))] lg:self-start",
 	inline: "flex h-full",
 } as const
 

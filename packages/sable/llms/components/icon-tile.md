@@ -15,7 +15,7 @@ Use IconTile wherever an icon needs a shape of its own: a feature card's mark, t
 - Do: Pair it with a visible title. Pass `label` only when the tile stands alone and the icon carries meaning nothing else states.
 - Do: Match the tile to the row: `size="sm"` (32px) beside a sm Avatar in an Entity row, `md` (40px) on a feature card, `lg` (48px) as a card's lead mark. Use `appearance="muted"` in a list, the default `well` on a card.
 - Don't: Hand-build the tile: a `grid size-10 place-items-center rounded-md bg-muted` span around an Icon. The sizes, corners and icon scale drift from each other and from Avatar the moment there are two.
-- Don't: Use it for a person, a logo or initials. That is an Avatar (shape="square" for a workspace or a project). → use **Avatar**
+- Don't: Use it for a person, a logo or initials. That is an Avatar (shape="square" for a company, a workspace or a project; it takes a logo as `src` or as an SVG in `fallback`). → use **Avatar**
 - Don't: Use it as a status mark beside text; that is a StatusDot or a Badge with a dot. → use **StatusDot**, **Badge**
 
 ### Anatomy

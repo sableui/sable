@@ -8,7 +8,7 @@ export const navigationMenuMeta: ComponentMeta = {
 	keywords: ["navigation", "nav", "header nav", "site nav", "mega menu", "top nav", "navbar", "dropdown nav"],
 	usage: {
 		description:
-			"Use NavigationMenu for a marketing or docs site's header: a few top-level destinations, some of which open a panel of related pages. Use Menu for actions rather than destinations, Tabs to switch views inside a page, Sidebar or SideNav for an app's persistent navigation, and AppHeader for an app's mobile top bar.",
+			"Use NavigationMenu for a marketing or docs site's header: a few top-level destinations, some of which open a panel of related pages. Use Menu for actions rather than destinations, Tabs to switch views inside a page, Sidebar, SideNav or TopBar for an app's persistent navigation, and AppHeader for an app's mobile top bar.",
 		bestPractices: [
 			{
 				guidance: "do",
@@ -51,7 +51,7 @@ export const navigationMenuMeta: ComponentMeta = {
 		],
 	},
 	related: {
-		components: ["Menu", "SideNav", "Sheet", "AppHeader", "Tabs"],
+		components: ["Menu", "SideNav", "Sheet", "AppHeader", "TopBar", "Tabs"],
 	},
 	props: [
 		{

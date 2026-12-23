@@ -100,14 +100,32 @@ describe("Stepper", () => {
 })
 
 describe("Stepper — narrow", () => {
-	it("keeps only the current title on screen below 28rem, and every title for screen readers", () => {
+	it("moves titles under the discs below 28rem, then keeps only the current one on screen and every title for screen readers", () => {
 		renderWithProviders(<Checkout current={1} />)
 		const [cart, shipping] = screen.getAllByRole("listitem")
 		const cartTitle = within(cart).getByText("Cart").parentElement
 		const shippingTitle = within(shipping).getByText("Shipping").parentElement
-		expect(cartTitle).toHaveClass("@max-md/stepper:sr-only")
-		expect(shippingTitle).not.toHaveClass("@max-md/stepper:sr-only")
+		expect(cartTitle).toHaveClass("@max-[16rem]/stepper:sr-only")
+		expect(shippingTitle).not.toHaveClass("@max-[16rem]/stepper:sr-only")
 		expect(screen.getByRole("list")).toHaveClass("@container/stepper")
+		expect(cart).toHaveClass("@max-md/stepper:flex-1")
+	})
+})
+
+describe("Stepper — narrow, by count", () => {
+	it("asks for a wider row before showing more titles, and gives up at six steps", () => {
+		const hideAt = { 4: "@max-[20rem]/stepper:sr-only", 5: "@max-[25rem]/stepper:sr-only", 6: "@max-md/stepper:sr-only" }
+		for (const [count, hide] of Object.entries(hideAt)) {
+			const { unmount } = renderWithProviders(
+				<Stepper aria-label="Flow">
+					{Array.from({ length: Number(count) }, (_, i) => (
+						<StepperItem key={i} title={`Step ${i}`} />
+					))}
+				</Stepper>,
+			)
+			expect(screen.getByText("Step 1").parentElement).toHaveClass(hide)
+			unmount()
+		}
 	})
 })
 
@@ -120,14 +138,14 @@ describe("Stepper — narrow, by status", () => {
 				<StepperItem title="Shipped" status="upcoming" />
 			</Stepper>,
 		)
-		expect(screen.getByText("Packed").parentElement).not.toHaveClass("@max-md/stepper:sr-only")
-		expect(screen.getByText("Placed").parentElement).toHaveClass("@max-md/stepper:sr-only")
+		expect(screen.getByText("Packed").parentElement).not.toHaveClass("@max-[16rem]/stepper:sr-only")
+		expect(screen.getByText("Placed").parentElement).toHaveClass("@max-[16rem]/stepper:sr-only")
 	})
 
 	it("keeps every title when no step is current (a finished flow)", () => {
 		renderWithProviders(<Checkout current={3} />)
 		for (const title of ["Cart", "Shipping", "Payment"]) {
-			expect(screen.getByText(title).parentElement).not.toHaveClass("@max-md/stepper:sr-only")
+			expect(screen.getByText(title).parentElement).not.toHaveClass("@max-[16rem]/stepper:sr-only")
 		}
 	})
 })

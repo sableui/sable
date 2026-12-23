@@ -391,6 +391,9 @@ const pages: Record<string, ComponentType> = {
 	),
 	"text-swap": page(() => import("./pages/components/TextSwapPage"), "TextSwapPage"),
 	"card-stack": page(() => import("./pages/components/CardStackPage"), "CardStackPage"),
+	"filter-bar": page(() => import("./pages/components/FilterBarPage"), "FilterBarPage"),
+	board: page(() => import("./pages/components/BoardPage"), "BoardPage"),
+	timeline: page(() => import("./pages/components/TimelinePage"), "TimelinePage"),
 	tilt: page(() => import("./pages/components/TiltPage"), "TiltPage"),
 	"icon-tile": page(() => import("./pages/components/IconTilePage"), "IconTilePage"),
 	"status-dot": page(
@@ -577,6 +580,7 @@ const pages: Record<string, ComponentType> = {
 		() => import("./pages/components/AppHeaderPage"),
 		"AppHeaderPage",
 	),
+	"top-bar": page(() => import("./pages/components/TopBarPage"), "TopBarPage"),
 	"bottom-nav": page(
 		() => import("./pages/components/BottomNavPage"),
 		"BottomNavPage",

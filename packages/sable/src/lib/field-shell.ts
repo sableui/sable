@@ -9,6 +9,9 @@
  * hand-copied version that had already drifted to a third look (a borderless
  * `bg-muted` chip) — every class a valid token, so no lint rule could see it.
  *
+ * `field-focus` quiets that ring to the field's own edge when a pointer put the
+ * focus there (styles.css); a shell that draws its own ring wears it too.
+ *
  * Deliberately NOT in here: height (each caller picks a rung of the control
  * ladder), padding (each caller makes room for its own affordances), type
  * (callers read `useTypeTier()`), and the `aria-invalid` treatment (a button
@@ -23,7 +26,7 @@
  * Kept as literal strings so Tailwind's source scan generates every class.
  */
 export const FIELD_SHELL =
-	"rounded-sm border border-field-border bg-field motion-interactive placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+	"rounded-sm border border-field-border bg-field motion-interactive placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring field-focus disabled:cursor-not-allowed disabled:opacity-50"
 
 /**
  * The 16px iOS floor for a text-entry field in the page register: Safari zooms

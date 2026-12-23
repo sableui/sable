@@ -28,6 +28,10 @@ export const sheetMeta: ComponentMeta = {
 			},
 			{
 				guidance: "do",
+				description: "Pass initialFocus=\"panel\" on a sheet that is read first, such as a transaction or an order: focus starts on the panel, so no caret lands in a note box further down, and Tab reaches the first control. Leave it off a form opened to be filled in (a search, a new record), which starts in its first control.",
+			},
+			{
+				guidance: "do",
 				description: "Give a bottom sheet snap points when it shows a summary first and detail on demand (a map result, a now-playing panel): `snapPoints={[0.4, 1]}`. The first stop is where it opens; put what matters at that height, because the rest is a drag away.",
 			},
 			{
@@ -127,7 +131,7 @@ export const sheetMeta: ComponentMeta = {
 			name: "SheetContent",
 			type: 'Base UI Drawer.Popup props (initialFocus, finalFocus, …) + side: "right" | "left" | "top" | "bottom" + showCloseButton?: boolean + closeLabel?: string + className',
 			description:
-				'Backdrop + edge-anchored popup; portals to <body>. side picks which viewport edge the sheet anchors to and slides in from (defaults to "right"). Left/right are full-height side panels; top/bottom span the width up to 80vh. A bottom sheet with snapPoints is as tall as its highest stop allows (the viewport less a top gap), shows a drag handle, and translates down to the active stop; the part below the screen becomes bottom padding, so its scroll area and SheetFooter end at the visible edge. A bottom sheet rides above the on-screen keyboard (measured from visualViewport). On touch it swipes closed toward that same edge (right swipes right, left swipes left, top swipes up, bottom swipes down). showCloseButton renders the same close (X) as Dialog, a ghost icon button in the top-end corner whose touch target grows to 44px, and the SheetHeader leaves room for it; it defaults to true for left/right (a desktop panel no mouse can swipe) and false for top/bottom. closeLabel (default "Close") is its accessible name.',
+				'Backdrop + edge-anchored popup; portals to <body>. initialFocus picks what takes focus on open: by default the first control (the panel on touch); \"panel\" for the panel on every input; or a ref to a field. side picks which viewport edge the sheet anchors to and slides in from (defaults to "right"). Left/right are full-height side panels; top/bottom span the width up to 80vh. A bottom sheet with snapPoints is as tall as its highest stop allows (the viewport less a top gap), shows a drag handle, and translates down to the active stop; the part below the screen becomes bottom padding, so its scroll area and SheetFooter end at the visible edge. A bottom sheet rides above the on-screen keyboard (measured from visualViewport). On touch it swipes closed toward that same edge (right swipes right, left swipes left, top swipes up, bottom swipes down). showCloseButton renders the same close (X) as Dialog, a ghost icon button in the top-end corner whose touch target grows to 44px, and the SheetHeader leaves room for it; it defaults to true for left/right (a desktop panel no mouse can swipe) and false for top/bottom. closeLabel (default "Close") is its accessible name.',
 		},
 		{
 			name: "SheetTrigger",
@@ -176,7 +180,7 @@ export const sheetMeta: ComponentMeta = {
 		"The panel scrolls its own content (thin scrollbar, contained overscroll) when it outgrows its bound — the full height on left/right, 80vh on top/bottom.",
 		"Esc and click-outside dismiss by default; on touch, a swipe toward the sheet's own edge dismisses too. A short or slow drag springs back.",
 		"Swipe is an extra path, never the only one: Esc, click-outside and SheetClose all still work.",
-		"Focus matches Dialog: the first tabbable on mouse/keyboard open, the panel itself on touch (so the virtual keyboard stays down). On close, focus returns to the element that held it when the sheet opened: the SheetTrigger, or your own button when it drives a controlled open. It is captured before the content mounts, so an autoFocus field inside cannot displace it; an explicit finalFocus on SheetContent wins.",
+		"Focus starts on the first control with a mouse or keyboard, and on the panel on touch so the virtual keyboard is not raised uninvited. initialFocus=\"panel\" on SheetContent starts on the panel on every input, so a screen reader begins at the title and Tab reaches the first control; a ref, or a function of how it opened, moves it to a field; an autoFocus field inside keeps the focus it took. On close, focus returns to the element that held it when the sheet opened: the SheetTrigger, or your own button when it drives a controlled open. It is captured before the content mounts, so an autoFocus field inside cannot displace it; an explicit finalFocus on SheetContent wins.",
 		"A side sheet carries its own labelled close button (closeLabel), so screen-reader and mouse users can always escape it; a top or bottom sheet needs a SheetClose (or showCloseButton) of its own.",
 		"Slide animation runs via data-[starting-style]/data-[ending-style] attributes on the motion-duration token; while swiping the panel tracks the finger directly, and a released swipe finishes on the same token (scaled by flick speed), so reduced motion makes it instant.",
 		"A mouse drag that starts on sheet content selects text rather than dragging the panel; mouse dragging only starts from the padding edge.",

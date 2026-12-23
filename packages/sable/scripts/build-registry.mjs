@@ -415,6 +415,10 @@ function deriveImports(code) {
 	for (const tag of jsxTags) {
 		if (SURFACE.values.has(tag)) used.add(tag)
 		else if (EXTERNAL_COMPONENTS[tag]) externalLines.add(EXTERNAL_COMPONENTS[tag])
+		// A small part the composition declares for itself (a product's own mark or
+		// device, composed from Sable's parts) ships in the copied source, so it is
+		// not a phantom.
+		else if (new RegExp(`(?:^|\\n)(?:export\\s+)?(?:function\\s+${tag}\\s*[(<]|const\\s+${tag}\\s*=)`).test(code)) continue
 		else unknown.push(tag)
 	}
 	// Non-JSX value exports (hooks, helpers, consts): lowercase or ALL_CAPS names
@@ -1419,6 +1423,8 @@ const REGISTRY_TOKENS = JSON.parse(readFileSync(REGISTRY_PATH, "utf8")).tokens
 		// Declared by the Sable theme on :root and inherited, so no theme must.
 		...readContractArray(contractSrc, "CHART_TOKENS"),
 	]
+	// The control ladder, button shape and tree geometry: what a density scope retunes.
+	REGISTRY_TOKENS.density = readContractArray(contractSrc, "DENSITY_TOKENS")
 
 	const contractMotion = new Set(readContractArray(contractSrc, "MOTION_TOKENS"))
 	const registryMotion = new Set(motionNamesFromRegistry(REGISTRY_TOKENS.motion))
@@ -1834,6 +1840,7 @@ const TASKS_DIR = join(PKG_ROOT, "llms", "tasks")
 const REQUIRED_TASKS = [
 	// The setup guides sableui.com renders as pages (src/markdown-twins.json).
 	"getting-started.md",
+	"upgrading-sable.md",
 	"nextjs.md",
 	"color-mode.md",
 	"troubleshooting.md",
@@ -1851,6 +1858,13 @@ const REQUIRED_TASKS = [
 	"creating-a-preset.md",
 	"using-presets.md",
 	"designing-a-surface.md",
+	"setting-a-direction.md",
+	"scoping-a-product.md",
+	"using-media.md",
+	"designing-an-app.md",
+	"building-a-marketing-site.md",
+	"design-critique.md",
+	"finishing-a-design.md",
 	"reviewing-a-design.md",
 	"learning-from-builds.md",
 	"building-a-page.md",
@@ -1990,7 +2004,7 @@ registry.consume.agentSetup = {
 	upgrade: "pnpm exec sable upgrade (updates the package, then runs the new version's init). From 0.17 or earlier: pnpm update @sableui/react --latest; pnpm exec sable init",
 	preserves: "Local edits, project instructions outside the Sable block, presets and preferences; setup only refreshes unchanged managed entries and blocks, and refuses linked destinations.",
 }
-registry.consume.darkMode = "The theme is designed dark-first, but :root holds the light values: a page renders light until the `dark` class is on <html>. For a dark default, put class=\"dark\" on <html> or pass defaultPreference=\"dark\" to SableThemeProvider (its default is system). In a server-rendered app the provider applies the class after hydration; render <SableThemeScript /> in <head>, with the provider's options, to apply it before first paint (sable docs nextjs). Sable uses no `dark:` utilities, so a Tailwind `@custom-variant dark` is only needed if your own app code uses them."
+registry.consume.darkMode = "The theme is designed dark-first, but :root holds the light values: a page renders light until the `dark` class is on <html>. For a dark default, put class=\"dark\" on <html> or pass defaultPreference=\"dark\" to SableThemeProvider (its default is system). In a server-rendered app the provider applies the class after hydration; render <SableThemeScript /> in <head>, with the provider's options, to apply it before first paint (sable docs nextjs). Sable's components use no `dark:` utilities; its stylesheet declares the `dark` variant on the class, so `dark:` in your own code follows the app's switch and not the operating system."
 registry.consume.guides = {
 	setup: "sable docs getting-started",
 	nextjs: "sable docs nextjs",
@@ -2056,6 +2070,11 @@ registry.themes = {
 }
 registry.enforcement = { ...registry.enforcement, rules: enforcementRules }
 registry.consume.designWorkflow = {
+	direction: "sable docs setting-a-direction",
+	appScreens: "sable docs designing-an-app",
+	marketing: "sable docs building-a-marketing-site",
+	finish: "sable docs finishing-a-design",
+	critique: "sable docs design-critique",
 	brief: "sable docs designing-a-surface",
 	taste: "sable docs developing-taste",
 	skill: "sable init (or sable setup --agent in an app wired by hand); modes build, inspire, audit, polish, fix; package-owned skills/sable/SKILL.md",

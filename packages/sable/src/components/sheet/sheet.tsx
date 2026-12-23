@@ -174,9 +174,19 @@ export const SheetTrigger = Base.Trigger
 export const SheetClose = Base.Close
 export const SheetPortal = withPortalThemeScope(Base.Portal)
 
-type ContentProps = Omit<ComponentProps<typeof Base.Popup>, "className"> &
+type ContentProps = Omit<ComponentProps<typeof Base.Popup>, "className" | "initialFocus"> &
 	VariantProps<typeof sheetVariants> & {
 		className?: string
+		/**
+		 * What takes focus when the sheet opens. By default the first control on
+		 * mouse and keyboard, and the panel on touch so the virtual keyboard does
+		 * not jump up. Pass `"panel"` for a sheet that is read first (a
+		 * transaction, an order), so no caret lands in a note box further down;
+		 * Tab then reaches the first control. Also takes a ref to a field, or a
+		 * function of how it was opened (`"touch"`, `"mouse"`, `"keyboard"`).
+		 * @default first control; the panel on touch
+		 */
+		initialFocus?: ComponentProps<typeof Base.Popup>["initialFocus"] | "panel"
 		/**
 		 * Render a built-in close (X) button in the top-end corner. A side sheet
 		 * is a desktop panel with no swipe a mouse can make, so without one it
@@ -265,11 +275,15 @@ export function SheetContent({
 					ref={mergedRef}
 					// Match Dialog's default: first tabbable on mouse/keyboard, the panel
 					// itself on touch so the virtual keyboard does not jump up. (Drawer's
-					// own default is always the panel.)
+					// own default is always the panel.) `"panel"` asks for the panel on
+					// every input, for a sheet that is read before it is edited; a field
+					// that took focus with autoFocus keeps it.
 					initialFocus={
 						initialFocus === undefined
 							? (type) => (type === "touch" ? popupRef.current : true)
-							: initialFocus
+							: initialFocus === "panel"
+								? () => (popupRef.current?.contains(document.activeElement) ? false : popupRef.current)
+								: initialFocus
 					}
 					// Back to the element focused when the sheet opened; explicit wins.
 					finalFocus={finalFocus === undefined ? focusReturn?.finalFocus : finalFocus}

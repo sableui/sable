@@ -23,8 +23,8 @@ export function AppShellPage() {
 			>
 				<div className="overflow-hidden rounded-lg border border-border bg-background">
 					<iframe
-						src="/preview/dashboard-page"
-						title="DashboardPage preview"
+						src="/preview/settings-page"
+						title="SettingsPage preview"
 						loading="lazy"
 						className="aspect-video w-full"
 					/>
@@ -47,7 +47,7 @@ export function AppShellPage() {
 			>
 				<Grid cols={{ base: 1, sm: 2 }} gap={[5, 3]}>
 					<PreviewCard
-						href="/preview/dashboard-page"
+						href="/preview/settings-page"
 						title="Flush"
 						caption="The default: main sits on the page and the window scrolls"
 					/>

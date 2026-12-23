@@ -54,7 +54,7 @@ Use SearchInput for text queries that filter or search a known content set.
 - Associate a <label htmlFor> (or wrap) — the magnifier glyph is decorative, not a label.
 - The leading search Icon is pointer-events-none and purely decorative.
 - The clear button is a real <button> (Sable's ghost icon Button) with aria-label='Clear search' and a focus-visible ring. It is hidden while the field is disabled.
-- Focus-visible draws a 2px ring in the --ring token; aria-invalid raises the destructive border and ring.
+- Keyboard focus draws a 2px ring in the --ring token, and a click or tap colours the field's own edge instead; aria-invalid raises the destructive border and ring.
 
 ## Related
 

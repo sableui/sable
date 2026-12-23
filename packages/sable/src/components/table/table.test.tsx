@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { Density } from "../../lib/density"
 import { renderWithProviders } from "../../test/render"
-import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "./table"
+import { Table, TableBody, TableCell, TableFooter, TableGroupHeader, TableHead, TableHeader, TableRow } from "./table"
 
 describe("TableRow", () => {
 	it("hover-lifts body rows only, never the header or footer row", () => {
@@ -108,7 +108,12 @@ describe("TableHead sortable", () => {
 		const amount = screen.getByRole("button", { name: /Amount/ })
 		expect(screen.getByRole("columnheader", { name: /Amount/ })).not.toHaveAttribute("aria-sort")
 		expect(amount.className).toContain("flex-row-reverse")
-		expect(amount.querySelector("[data-icon]")?.getAttribute("class")).toContain("opacity-60")
+		// The resting mark is another glyph, so only the sorted column points a way.
+		expect(amount.querySelector("[data-icon]")).toHaveAttribute("data-icon", "chevron-up-down")
+		expect(amount).toHaveClass("text-muted-foreground")
+		const sorted = screen.getByRole("button", { name: /Name/ })
+		expect(sorted.querySelector("[data-icon]")).toHaveAttribute("data-icon", "chevron-up")
+		expect(sorted).toHaveClass("text-foreground")
 		expect(screen.queryByRole("button", { name: /Notes/ })).toBeNull()
 
 		rerender(
@@ -122,5 +127,25 @@ describe("TableHead sortable", () => {
 		)
 		expect(screen.getByRole("columnheader", { name: /Name/ })).toHaveAttribute("aria-sort", "descending")
 		expect(screen.getByRole("button", { name: /Name/ }).querySelector("[data-icon]")?.getAttribute("class")).toContain("rotate-180")
+	})
+})
+
+describe("TableGroupHeader", () => {
+	it("heads its row group across every column, with a summary and an action", () => {
+		render(
+			<Table>
+				<TableBody>
+					<TableGroupHeader colSpan={3} summary="$73.00" action={<button type="button">Export day</button>}>
+						October 12
+					</TableGroupHeader>
+					<TableRow><TableCell>Alder Cafe</TableCell><TableCell>Food</TableCell><TableCell numeric>9</TableCell></TableRow>
+				</TableBody>
+			</Table>,
+		)
+		const head = screen.getByRole("rowheader", { name: /October 12/ })
+		expect(head).toHaveAttribute("scope", "rowgroup")
+		expect(head).toHaveAttribute("colspan", "3")
+		expect(head).toHaveTextContent("$73.00")
+		expect(screen.getByRole("button", { name: "Export day" })).toBeInTheDocument()
 	})
 })

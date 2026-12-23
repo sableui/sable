@@ -52,6 +52,33 @@ describe("RelativeTime input and reference", () => {
 		expect(container.querySelector("time")).toHaveTextContent("il y a 3 minutes")
 	})
 
+	it("shortens for a dense row, and still gives a screen reader the long form", () => {
+		const now = new Date("2025-04-29T16:00:00Z")
+		const short = (offset: number, locale?: typeof fr) => {
+			const { container, unmount } = render(
+				<TooltipProvider>
+					<RelativeTime format="short" date={now.getTime() - offset} now={now} locale={locale} />
+				</TooltipProvider>,
+			)
+			const text = container.querySelector("time [aria-hidden]")?.textContent
+			const spoken = container.querySelector("time .sr-only")?.textContent
+			unmount()
+			return { text, spoken }
+		}
+		const hour = 3_600_000
+		const day = 24 * hour
+		expect(short(20_000).text).toBe("now")
+		expect(short(5 * 60_000).text).toBe("5m")
+		expect(short(20 * hour)).toEqual({ text: "20h", spoken: "about 20 hours ago" })
+		expect(short(3 * day).text).toBe("3d")
+		expect(short(15 * day).text).toBe("2w")
+		// Never "4m", which is four minutes.
+		expect(short(125 * day).text).toBe("4mo")
+		expect(short(800 * day).text).toBe("2y")
+		expect(short(-3 * day).text).toBe("in 3d")
+		expect(short(20 * hour, fr).text).toMatch(/^20\s?h$/)
+	})
+
 	it("renders nothing for a missing date, not the epoch or the word undefined", () => {
 		const { container } = render(
 			<TooltipProvider>

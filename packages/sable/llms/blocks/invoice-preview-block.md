@@ -77,7 +77,7 @@ export function InvoicePreviewBlock({ className, framed = true, onSend }: Invoic
 			<CardContent className="flex flex-col gap-5">
 				<div className="flex flex-col gap-1">
 					<span className="text-body-sm text-muted-foreground">Amount due</span>
-					<NumberTicker value={amount} format={{ style: "currency", currency: "USD" }} className="text-mono-xl" />
+					<NumberTicker value={amount} format={{ style: "currency", currency: "USD" }} className="text-num-xl" />
 				</div>
 				<dl className="flex flex-col gap-2 text-body-sm">
 					{invoice.lines.map((line, index) => (
@@ -85,7 +85,7 @@ export function InvoicePreviewBlock({ className, framed = true, onSend }: Invoic
 						// the key. A long label wraps; the amount never gives up its width.
 						<div key={`${index}-${line.label}`} className="flex justify-between gap-3">
 							<dt className="min-w-0 wrap-anywhere">{line.label}</dt>
-							<dd className="shrink-0 text-mono-md">{money.format(line.amount)}</dd>
+							<dd className="shrink-0 text-num-sm">{money.format(line.amount)}</dd>
 						</div>
 					))}
 				</dl>
@@ -93,7 +93,7 @@ export function InvoicePreviewBlock({ className, framed = true, onSend }: Invoic
 					label={`${percent.format(invoice.discount)} discount`}
 					orientation="horizontal"
 					disabled={state === "sending"}
-					trailing={discounted ? <span className="text-mono-md text-muted-foreground">−{money.format(deduction)}</span> : undefined}
+					trailing={discounted ? <span className="text-num-sm text-muted-foreground">−{money.format(deduction)}</span> : undefined}
 				>
 					<Switch
 						checked={discounted}

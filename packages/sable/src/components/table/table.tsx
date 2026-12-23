@@ -1,6 +1,6 @@
 "use client"
 
-import type { ComponentPropsWithRef } from "react"
+import type { ComponentPropsWithRef, ReactNode } from "react"
 import { Icon } from "../../icon"
 import { cn } from "../../lib/cn"
 import { useDensity } from "../../lib/density"
@@ -23,8 +23,11 @@ export function Table({ className, ...props }: ComponentPropsWithRef<"table">) {
 	return (
 		// Thin scrollbar so a wide table's horizontal bar reads as part of the
 		// table rather than as chrome, and contained overscroll so swiping past
-		// the last column does not trigger the browser's back gesture.
-		<div className="w-full overflow-x-auto overscroll-x-contain scrollbar-quiet">
+		// the last column does not trigger the browser's back gesture. Positioned,
+		// so it contains what is positioned inside it: a cell's sr-only text is
+		// absolute, and without this it escaped the frame's clipping and widened
+		// the page itself (642px at 390).
+		<div data-slot="table-frame" className="relative w-full overflow-x-auto overscroll-x-contain scrollbar-quiet">
 			<table
 				className={cn("w-full caption-bottom", tier, className)}
 				{...props}
@@ -108,7 +111,8 @@ export interface TableHeadProps extends ComponentPropsWithRef<"th"> {
 	numeric?: boolean
 	/**
 	 * Make the header a sort control: its content becomes a button that calls
-	 * `onSort`, with a chevron that turns for the direction. The table does no
+	 * `onSort`. At rest it shows an up-and-down mark (it can be sorted); as the
+	 * sort, one chevron that turns for the direction, in full ink. The table does no
 	 * sorting itself — order the rows in your handler (DataTable does this for you).
 	 */
 	sortable?: boolean
@@ -120,8 +124,9 @@ export interface TableHeadProps extends ComponentPropsWithRef<"th"> {
 
 /**
  * A column header cell. `sortable` turns its content into the sort control:
- * a ghost button on the column's text edge with one chevron that rotates
- * between ascending and descending, and `aria-sort` on the cell.
+ * a ghost button on the column's text edge. The column that is the sort takes
+ * full ink and one chevron that rotates between ascending and descending, with
+ * `aria-sort` on the cell; the others show a quiet up-and-down mark.
  */
 export function TableHead({
 	className,
@@ -154,7 +159,8 @@ export function TableHead({
 					size="xs"
 					onClick={onSort}
 					className={cn(
-						"-mx-2 gap-1 text-label-md text-muted-foreground hover:text-foreground",
+						"-mx-2 gap-1 text-label-md hover:text-foreground",
+						sortDirection ? "text-foreground" : "text-muted-foreground",
 						numeric && "flex-row-reverse",
 					)}
 				>
@@ -163,16 +169,17 @@ export function TableHead({
 					    desc rotates the mark (motion-interactive lists `rotate`), so the
 					    reader sees the same column reverse rather than a different icon
 					    land in its place. */}
-					<Icon
-						name="chevron-up"
-						// Resting at 60%: still clearly quieter than the active
-						// chevron, but a visible mark (30% fell under 3:1).
-						className={cn(
-							"text-xs motion-interactive",
-							sortDirection === "desc" && "rotate-180",
-							!sortDirection && "opacity-60",
-						)}
-					/>
+					{sortDirection ? (
+						<Icon
+							name="chevron-up"
+							className={cn("text-xs motion-interactive", sortDirection === "desc" && "rotate-180")}
+						/>
+					) : (
+						// A different mark, not the same chevron dimmed: a resting
+						// chevron-up read as "sorted ascending" on every column. 60% is
+						// still a visible mark (30% fell under 3:1).
+						<Icon name="chevron-up-down" className="text-xs opacity-60" />
+					)}
 				</Button>
 			) : (
 				children
@@ -201,6 +208,68 @@ export function TableCell({ className, numeric = false, ...props }: TableCellPro
 	)
 }
 TableCell.displayName = "TableCell"
+
+export interface TableGroupHeaderProps extends Omit<ComponentPropsWithRef<"tr">, "children"> {
+	/** How many columns the table has; the header spans them all. */
+	colSpan: number
+	/** The group's name: a date, a status, an owner. */
+	children: ReactNode
+	/** A figure for the group on the end edge, over the numbers it sums (a day's total). */
+	summary?: ReactNode
+	/** Trailing controls, after the summary. */
+	action?: ReactNode
+}
+
+/**
+ * The heading of a group of rows: a quiet band across every column, holding the
+ * group's name and, on the end edge, its total or its controls. Give each group
+ * its own TableBody and put this row first, so assistive tech reads it as that
+ * row group's header and never as a data row. In a stacked DataTable it is a
+ * section heading that sticks while its rows scroll (`--table-sticky-top` clears
+ * a fixed bar above it).
+ */
+export function TableGroupHeader({
+	colSpan,
+	children,
+	summary,
+	action,
+	className,
+	...props
+}: TableGroupHeaderProps) {
+	const trailing = summary != null || Boolean(action)
+	return (
+		// The band is painted by the cell and the row's hover is cancelled: the
+		// header row answers through what is in it, not as a row.
+		<TableRow
+			data-group-header=""
+			className={cn(
+				"border-t [tbody>&:hover]:bg-transparent",
+				"table-stacked:sticky table-stacked:top-(--table-sticky-top,0px) table-stacked:z-10 table-stacked:flex",
+				className,
+			)}
+			{...props}
+		>
+			{/* Stacked, the band is opaque: rows scroll under it. */}
+			<TableHead
+				role="rowheader"
+				scope="rowgroup"
+				colSpan={colSpan}
+				className="h-auto bg-muted/50 py-1 text-foreground table-stacked:w-full table-stacked:bg-muted"
+			>
+				<div className="flex min-w-0 items-center justify-between gap-2 table-stacked:min-h-(--control-xs)">
+					{children}
+					{trailing ? (
+						<div className="flex shrink-0 items-center gap-1">
+							{summary != null ? <span className="tabular-nums">{summary}</span> : null}
+							{action}
+						</div>
+					) : null}
+				</div>
+			</TableHead>
+		</TableRow>
+	)
+}
+TableGroupHeader.displayName = "TableGroupHeader"
 
 /**
  * A bottom caption describing the table. It is the table's last band, so it is

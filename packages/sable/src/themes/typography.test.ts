@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
+import { cn } from "../lib/cn"
 import { TYPE_OVERLINE_TOKENS, TYPE_REFINEMENT_TOKENS, TYPE_SCALE_TOKENS, TYPE_UI_TOKENS } from "./_contract"
 import { tokenDoc } from "./token-docs"
 
@@ -22,9 +23,9 @@ describe("typography art direction", () => {
 		}
 	})
 
-	it("lets a theme retune the whole body, label, caption and mono tier without decomposing it", () => {
+	it("lets a theme retune the whole body, label, caption, num and mono tier without decomposing it", () => {
 		const properties = { size: "font-size", weight: "font-weight", leading: "line-height", tracking: "letter-spacing" }
-		for (const [, tier, block] of utilities.filter((utility) => /^(body|label|caption|mono)(-|$)/.test(utility[1]))) {
+		for (const [, tier, block] of utilities.filter((utility) => /^(body|label|caption|num|mono)(-|$)/.test(utility[1]))) {
 			for (const [suffix, property] of Object.entries(properties)) {
 				// Leading is the theme's ratio, snapped to the baseline step.
 				const expected =
@@ -40,23 +41,23 @@ describe("typography art direction", () => {
 
 	it("puts every page-tier leading on the baseline step (half a step for the small reading tiers), keeping the theme's ratio", () => {
 		// Their ratio falls between two whole steps, which rounded them down to a 1.2 line.
-		const halfStep = ["title-sm", "body-sm", "mono-md"]
+		const halfStep = ["title-sm", "body-sm", "num-sm", "mono-md"]
 		const page = utilities.filter((utility) => !utility[1].startsWith("ui-"))
 		for (const [, tier, block] of page) {
 			const leading = block.match(/line-height:\s*([^;]+);/)?.[1]
 			if (!leading) continue
 			expect(leading, tier).toMatch(
 				halfStep.includes(tier)
-					? /^round\(nearest, calc\(var\(--type-[\w-]+-leading, [\d.]+\) \* var\(--leading-scale, 1\) \* 1em\), calc\(var\(--baseline-step, 0\.25rem\) \/ 2\)\)$/
-					: /^round\(nearest, calc\(var\(--type-[\w-]+-leading, [\d.]+\)( \* var\(--leading-scale, 1\))? \* 1em\), var\(--baseline-step, 0\.25rem\)\)$/,
+					? /^round\(nearest, calc\(var\(--type-[\w-]+-leading, (?:[\d.]+|var\(--type-body-sm-leading, [\d.]+\))\) \* var\(--leading-scale, 1\) \* 1em\), calc\(var\(--baseline-step, 0\.25rem\) \/ 2\)\)$/
+					: /^round\(nearest, calc\(var\(--type-[\w-]+-leading, (?:[\d.]+|var\(--type-body-md-leading, [\d.]+\))\)( \* var\(--leading-scale, 1\))? \* 1em\), var\(--baseline-step, 0\.25rem\)\)$/,
 			)
 		}
 	})
 
 	it("opens the reading tiers with --leading-scale and leaves display, heading and label shapes alone", () => {
 		const scaled = (tier: string) => utilities.find((u) => u[1] === tier)?.[2].includes("var(--leading-scale, 1)")
-		for (const tier of ["body-lg", "body-md", "body-sm", "body-xs", "title-lg", "title-sm", "caption", "mono-md"]) expect(scaled(tier), tier).toBe(true)
-		for (const tier of ["display-4xl", "heading-1", "heading-4", "label-md", "overline", "mono-sm"]) expect(scaled(tier), tier).toBe(false)
+		for (const tier of ["body-lg", "body-md", "body-sm", "body-xs", "title-lg", "title-sm", "caption", "num-md", "num-sm", "mono-md"]) expect(scaled(tier), tier).toBe(true)
+		for (const tier of ["display-4xl", "heading-1", "heading-4", "label-md", "overline", "num-2xl", "mono-sm"]) expect(scaled(tier), tier).toBe(false)
 	})
 
 	it("derives the baseline from the body text, and the spacing scale from the baseline", () => {
@@ -69,13 +70,31 @@ describe("typography art direction", () => {
 	it("preserves fallback sizes and naming-case while allowing scoped overrides", () => {
 		expect(css).toContain("font-size: calc(var(--type-display-4xl-size, clamp(4.5rem, 12vw, 12rem)) * var(--type-base, 16) / 16 * var(--screen-scale, 1))")
 		expect(css).toContain("font-weight: var(--type-body-md-weight, 400)")
-		expect(css).toContain("font-weight: var(--type-label-md-weight, 600)")
+		// Controls and navigation sit one step over body, below titles and headings.
+		for (const tier of ["lg", "md", "sm", "xs"]) expect(css).toContain(`font-weight: var(--type-label-${tier}-weight, 500)`)
+		expect(css).not.toMatch(/--type-label-\w+-weight, 600/)
 		// label-xs is sentence case; the uppercase eyebrow is text-overline.
 		expect(css).toContain("text-transform: var(--type-label-xs-transform, none)")
 	})
+	it("sets the last-line rule on the tier, as a longhand so truncate keeps its wrap mode", () => {
+		const block = (tier: string) => utilities.find((u) => u[1] === tier)?.[2] ?? ""
+		for (const [, tier, body] of utilities.filter((u) => /^(display|heading)-/.test(u[1]))) expect(body, tier).toContain("text-wrap-style: balance;")
+		for (const tier of ["title-lg", "title-sm", "body-lg", "body-md", "body-sm"]) expect(block(tier), tier).toContain("text-wrap-style: pretty;")
+		// The shorthand also sets text-wrap-mode, half of `white-space: nowrap`.
+		for (const [, tier, body] of utilities) expect(body, tier).not.toMatch(/text-wrap:/)
+	})
+
+	it("keeps the Sable theme's display weights and tracking equal to the fallbacks", () => {
+		const sable = readFileSync(resolve(import.meta.dirname, "sable/sable.css"), "utf8")
+		for (const tier of ["4xl", "3xl", "2xl", "xl", "lg"]) for (const part of ["weight", "tracking"]) {
+			const fallback = css.match(new RegExp(`var\\(--type-display-${tier}-${part}, ([^)]+)\\)`))?.[1]
+			expect(sable, `${tier} ${part}`).toContain(`--type-display-${tier}-${part}: ${fallback};`)
+		}
+	})
+
 	describe("the base size rebuilds the page scale", () => {
 		const page = utilities.filter((utility) => !utility[1].startsWith("ui-") && /font-size:/.test(utility[2]))
-		const SIZE = /font-size: calc\(var\(--type-([\w-]+)-size, (clamp\(([\d.]+)rem, [^)]*\)|([\d.]+)rem)\) \* var\(--type-base, 16\) \/ 16 \* var\(--screen-scale, 1\)\);/
+		const SIZE = /font-size: calc\(var\(--type-([\w-]+)-size, (clamp\(([\d.]+)rem, [^)]*\)|(?:var\(--type-body-(?:md|sm)-size, )?([\d.]+)rem\)?)\) \* var\(--type-base, 16\) \/ 16 \* var\(--screen-scale, 1\)\);/
 
 		it("scales every page tier by --type-base where the size is used", () => {
 			// At the use site, so a theme's declared tier values and a consumer's
@@ -112,7 +131,7 @@ describe("typography art direction", () => {
 			expect(mins.length).toBeGreaterThan(8)
 			// The page side is the page utility's own expression, refinement token
 			// included, so a preset that sets a tier small is not grown back up.
-			for (const page of mins) expect(page).toMatch(/^calc\(var\(--type-[\w-]+-size, [\d.]+rem\) \* var\(--type-base, 16\) \/ 16 \* var\(--screen-scale, 1\)\)$/)
+			for (const page of mins) expect(page).toMatch(/^calc\(var\(--type-[\w-]+-size, (?:[\d.]+rem|var\(--type-body-(?:md|sm)-size, [\d.]+rem\))\) \* var\(--type-base, 16\) \/ 16 \* var\(--screen-scale, 1\)\)$/)
 		})
 
 		it("multiplies the type and the control ladder by --screen-scale, and names the common distances", () => {
@@ -144,6 +163,32 @@ describe("typography art direction", () => {
 		expect(rule("mono-caption")).toContain("var(--type-ui-sm-size, 11px)")
 		for (const tier of ["mono-md", "mono-caption"]) expect(rule(tier), tier).not.toContain("font-weight")
 		expect(rule("mono-lg")).toBe("")
+	})
+
+	it("sets numbers in the text face with tabular lining figures, registered with cn()", () => {
+		const nums = utilities.filter((u) => u[1].startsWith("num-"))
+		expect(nums.map((u) => u[1])).toEqual(["num-2xl", "num-xl", "num-lg", "num-md", "num-sm"])
+		for (const [, tier, block] of nums) {
+			expect(block, tier).toContain("font-family: var(--font-sans);")
+			expect(block, tier).toContain("font-variant-numeric: tabular-nums lining-nums;")
+			// Unregistered, tailwind-merge reads the tier as a colour and drops the real one.
+			expect(cn(`text-${tier}`, "text-success"), tier).toBe(`text-${tier} text-success`)
+			expect(cn("text-title-lg", `text-${tier}`), tier).toBe(`text-${tier}`)
+		}
+	})
+
+	it("keeps row amounts at the body text's size and leading, on the page and in a compact scope", () => {
+		const block = (tier: string) => utilities.find((u) => u[1] === tier)?.[2] ?? ""
+		const compact = css.slice(css.indexOf("The type half of the density ladder"))
+		const rule = (tier: string) => compact.match(new RegExp(`& \\.text-${tier}:not[^{]*\\{([^}]+)\\}`))?.[1] ?? ""
+		for (const [size, ui] of [["md", "--type-ui-md-size, 12px"], ["sm", "--type-ui-sm-size, 11px"]]) {
+			// Prism sets body-md at 16px; an amount pinned at 15 would sit smaller than its row.
+			expect(block(`num-${size}`)).toContain(`var(--type-num-${size}-size, var(--type-body-${size}-size,`)
+			expect(block(`num-${size}`)).toContain(`var(--type-num-${size}-leading, var(--type-body-${size}-leading,`)
+			expect(rule(`num-${size}`)).toContain(ui)
+			expect(rule(`num-${size}`)).not.toContain("font-weight")
+		}
+		expect(rule("num-lg")).toBe("")
 	})
 
 	it("gives a compact panel title its own tier above the description", () => {

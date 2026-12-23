@@ -1,5 +1,231 @@
 # What's new
 
+## Unreleased
+
+- **`TopBar`, a desktop bar for apps that navigate across the top.** Three test apps built one by hand, and one put it in `AppHeader`, which is mobile only and vanished at `lg`. `TopBar` goes in AppShell's `header` slot with a brand, current-aware links, search and actions, on the page, rail, ink or brand surface. A Sidebar beside it sticks below it. `AppHeader`'s docs now say it is mobile only.
+- **`FilterBar`, the row above a list.** Every test app hand-built this row, and they all looked alike. It holds saved views with counts, search, filters that show their value ("Type: Hotel"), an announced result count and the list's actions. Filter triggers fit their content, and in a narrow space they move into one Filters button and a sheet.
+- **`Board`: a pipeline or kanban board that handles the moving.** Five test apps each hand-built one, and two shipped broken drops or lost focus. `Board`, `BoardColumn` and `BoardCard` own drag (press and hold on touch), keyboard moves, announcements, auto-scroll and focus; you own the data and draw the card. `BoardMoveItems` adds "Move to" to a card's menu, and `accepts` lets a column refuse a card and say why.
+- **`DataTable` has a phone layout.** Test builds scrolled tables sideways or hand-built a second list, and one lost its sort control. With `stack`, a table narrower than 28rem turns each row into a list item placed by `stackAs`, with a Sort control above. `groupLabel`, `groupSummary` and `TableGroupHeader` head a ledger's days; `rowAlign="baseline"` lines up two-line cells.
+- **`NumberField variant="display"` for the one amount a screen asks for.** Display type, a currency beside the value, no steppers, a decimal keypad.
+- **`sable lint` catches type utilities that do not exist.** `text-title-md` left text at its inherited size and nothing said so; `unknown-type-utility` names the nearest real tiers. An app that used a made-up tier will see a new finding after upgrading: replace it with one of the names the finding suggests.
+- **`sable token chart` returns the whole family**, `sable token button-radius` answers, and `sable search` finds parts by product words (logs, logo, merchant, amount).
+- **Fixed:** FeedPage's event title used a type tier that does not exist.
+
+- **The moments that get forgotten are now asked about by name.** The scope step walks five edges of a product's life as well as its ordinary week: arriving (sign-up, the empty first screen, onboarding to first value), getting stuck, coming back, growing, and leaving. Onboarding is built in depth for a new product or the brief says why not, and `explore` reports a missing arrival or recovery before anything else.
+
+- **You choose how many review rounds a design gets.** Review rounds already ran before a first version was shown, fixed at three. The opening questions now ask how far to take it, with a recommendation and the time each adds: a quick draft (1 round), standard (up to 3, the default) or thorough (up to 7, needing two fresh reviewers in a row to pass it, the second beside your references, and ending with a review of the final state). The choice is kept in the brief and reused.
+
+- **Guidance for imagery, video, 3D and motion.** Sable's builds leaned on type and space even where the product was about its pictures. `sable docs using-media` decides what each image or clip is for, whether media leads or supports, how a set is art-directed so it looks like one hand made it, where the material may come from, and when video, WebGL and expressive motion earn their cost. The build flow reads it for every marketing page and for catalogues, stores, games and media.
+
+- **Sable suggests what to ask for next.** You no longer need to remember the modes. "What next?", "any ideas?" and "what is missing?" route to `explore` on their own, a finished build ends with one or two fitting next steps in your product's words, and the instructions `sable init` writes into the project tell every agent session the same. Run `sable upgrade` (or `sable setup --agent`) to refresh those instructions.
+
+- **A new `explore` mode, and scope before direction.** Test builds were well made and thin: a strong idea on three screens. `sable docs scoping-a-product` has the agent propose three lists before it builds: what any product of this kind must do, what the best in the category do that is worth having (with sources), and two or three ideas of its own to try. `explore <product>` does the same for an app that exists and builds only what you pick.
+
+Design is the baseline: a direction before every build, guides that say what
+strong screens do, and tools that stop calling a generic page clean.
+
+- **Every build starts from a direction.** Four test builds from one-line briefs
+  came out tidy, legible and interchangeable, and each builder gave the same
+  reasons: the guidance said what to avoid and never what good looks like, and
+  the nearest pattern decided the design. `sable docs setting-a-direction` is
+  seven commitments made before composing (what each screen is for and what
+  leads, the company it keeps, type, colour, density and shape, the product's
+  own device, the material), with where a direction comes from, how it lands
+  in the preset, and starting points by kind of product.
+- **The skill starts with a conversation.** It works out what the user has (an
+  idea, their own Figma file or mockups, a brand, a reference, or a build they
+  are unhappy with), asks five questions for a new product, then proposes the
+  direction for the user to correct. When the look is open it can build the
+  signature surface in two or three named directions first. An unattended run
+  derives a direction and states it; "Sable's default" is no longer one.
+- **`sable docs designing-an-app` and `sable docs building-a-marketing-site`.**
+  What strong home screens, lists, records, flows, heroes, sections and pricing
+  pages do, with reasons and measured ranges to start from. They are written
+  as judgment, not bans: a second typeface, an eyebrow or a gradient is
+  described by when it works and when it fails.
+- **`sable docs design-critique`.** The judged review of a rendered design:
+  a verdict first (what leads, whose it is, whether it holds up beside its
+  references), a delete round, then findings. A verdict of "tidy and anyone's"
+  sends the build back to its direction instead of to a list of defect fixes.
+  It is part of the finish checklist.
+- **`sable docs finishing-a-design`.** A second round of test builds had a
+  point of view and still read as junior work. Measured against Linear,
+  Vercel, Stripe, Mercury, Attio and Notion, the cause was small decisions
+  that disagreed: five different gaps under the same kind of heading, labels
+  side by side 14px apart in height, five text sizes within a pixel of each
+  other, a third of the text in semibold. The guide is the finishing pass: the
+  measured ranges, the reason for each, when strong work breaks it, and
+  fifteen checks that each give a number or a yes or no. It is its own step in
+  the finish checklist, on the phone layout as well as the desktop one.
+- **`sable inspect` measures finish.** Twelve observations about small decisions
+  that disagree: `near-miss-baseline`, `uneven-heading-gap`, `near-edge`,
+  `no-dominant-size`, `heavy-small-text`, `short-last-line`, `ragged-figures`,
+  `uneven-row-pitch`, `inconsistent-focus` (it tabs through the first 12
+  stops at every width), and three about how type is assigned:
+  `mixed-heading-sizes` (one heading level in more than two sizes),
+  `faces-share-size` (two typefaces at the same size of 20px or more) and
+  `one-off-sizes` (more than three sizes used by one text block each). Each gives the numbers, a reason and a question, never
+  fails a build, and can be kept with `--accept`. The report says when
+  something was not measured instead of counting it as clear.
+- **The skill is a third of its length.** The core every task reads is the
+  routing, the opening conversation, a five-step build path and the finish
+  checklist. Upgrade and agent setup moved to `sable docs upgrading-sable`;
+  iOS, TV, expressive, tool and preset-import detail are one-line routes to
+  their guides. Package `AGENTS.md` is reference, not required reading.
+- **The critique repeats until it holds up.** Fixes go to a fresh reviewer,
+  three rounds at most, and the reviewer compares the capture with a named
+  reference. The finish checklist is eight steps, down from nine, and
+  `sable check` prints the same ones.
+- **`sable inspect` reports composition, and never ends on "No suggestions".**
+  New observations, each with a reason and a question, each accepted with
+  `--accept`: `no-lead`, `boxed-everything`, `metric-card-row`,
+  `uniform-sections`, `filled-actions`, `mono-figures`, `flat-ink`, plus accent
+  coverage as a number. `page-overflow` and `empty-page` are reported as
+  broken. Captures wait for transitions, charts and fonts to settle, so dark
+  and focus captures are no longer taken mid-fade. Every report ends by saying
+  what was and was not measured, and that it is not design approval.
+- **DashboardPage, LandingPage and BrandLandingPage are redesigned** as worked
+  examples of a direction. DashboardPage leads with one figure and its chart,
+  with the supporting figures in one divided strip and the list flat on the
+  page, in place of a row of metric cards. The landing pages lead with one
+  visual idea made from product UI and change layout as the argument changes.
+  BrandLandingPage no longer shows an invented testimonial or statistics. A
+  pattern may now declare a small part of its own.
+
+- **A field you click no longer draws the full focus ring.** Browsers treat a
+  clicked text field as keyboard-focused, so every click drew the 2px ring. The
+  field's own border now takes the ring colour instead. Tab still draws the full
+  ring, and so do an invalid field, `prefers-contrast: more` and forced colors.
+  Covers Input, Textarea, SearchInput, Select, Combobox, InputGroup, NumberField,
+  OTPField, ScrubField, SliderField, DatePicker and ChatComposer; `field-focus`
+  gives a field shell of your own the same behaviour.
+- **Plain links and elements have a focus style.** An `<a>` with no Sable class
+  fell back to the browser's outline. It now gets a 2px `--ring` outline that any
+  style of yours overrides, so an app needs no focus CSS.
+- **New lint rule: `global-focus-style`.** A global `:focus-visible` outline in app
+  CSS beats Sable's own styles and draws a second ring around every component.
+  Delete the rule; set `--ring` to change the colour.
+- **`CommandMenu` and `CommandMenuPanel` show focus on the whole search row.** The
+  field had no visible focus before, except in forced colors, where the outline was
+  on the input alone. A panel reached by Tab draws one inset ring around the icon,
+  scope, input and clear button; in the dialog, and in a panel you click, the row's
+  bottom line takes the ring colour. Restyle the row with `searchRowClassName` or
+  `[data-slot=command-menu-search-row]`.
+- **Number tiers: `text-num-2xl`, `-xl`, `-lg`, `-md`, `-sm`.** The only tabular
+  tiers were mono, so every balance, price and table amount came out in a
+  typewriter face. The new family sets figures people read in the text face with
+  tabular lining figures (40 / 28 / 20 / 15 / 13px); `num-md` and `num-sm` follow
+  the body tiers' size and leading, and compress with them in a compact scope.
+  `num-2xl` is larger than a page title, so the one figure a screen is for can
+  lead. Mono tiers are unchanged and stay for hashes, IDs, code and log lines.
+- **Figures in Sable's own parts moved off mono.** Chart centres and tooltips,
+  MeterValue, ProgressValue, Carousel's counter, BubbleReaction's count, and the
+  prices, totals, metrics and times in the blocks and SettingsPage.
+- **Fixed: `tone="neutral"` on a chart drew blue.** Every tone was lifted to a
+  minimum chroma, which turned the muted ink's faint blue hue into a colour.
+  Neutral now keeps the muted ink's own chroma, on every chart that takes a tone.
+- **Behaviour: labels are weight 500, down from 600.** Buttons, tabs, sidebar
+  rows, badges, form labels and table headers. In the references measured,
+  navigation and buttons sit at 400 to 510 and under a tenth of the text is
+  semibold; Sable's own pages had 40 to 60%. Load weight 500 of your font: with
+  only 400 and 600 loaded, labels render at 400. To keep the old look, set
+  `--type-label-lg-weight`, `-md-`, `-sm-` and `-xs-weight` to 600 in your
+  preset.
+- **Behaviour: display tiers are weight 600** (were 700 to 800) with slightly
+  looser tracking. Poppy keeps its heavy display; Verdant's headings use
+  Instrument Serif's real weight in place of a synthetic bold.
+- **Behaviour: the current row in SideNav and Sidebar is shown by its fill,**
+  not by heavier text, so labels no longer shift when selected.
+- **Behaviour: type tiers control their own line breaks.** Display and heading
+  tiers balance their lines; title and body tiers avoid a stranded last word.
+  Some text breaks in different places. `truncate` and `whitespace-nowrap` are
+  unaffected, and StreamingText opts out so words do not jump while arriving.
+- **Text is antialiased on macOS by default.**
+- **`sable preset --template` starts `tone-1` from your primary and `tone-2`
+  from your muted ink,** in place of Sable's purple and violet.
+- **Timeline.** An activity feed: items on a rail, each with an avatar, icon or
+  dot, an author, event and time line, and an optional body.
+- **Avatar `tone="auto"`** picks a stable palette colour from `seed`, for
+  company and merchant marks. **RelativeTime `format="short"`** gives "20h",
+  "3d", "now". **Entity `titleWrap`** lets a title run to two lines. Fifteen
+  icons are added, among them git-branch, terminal, server, globe, shield,
+  credit-card, bank, receipt and building.
+- **`sable preset --list`** shows the bundled themes. `sable component` and
+  `sable search` now find `Reveal`, `TextReveal`, `AspectBox`, `Icon` and `Col`.
+  `sable icon` says when the set has no such icon and suggests by meaning.
+- **`sable lint` and `sable grade` flag a colour utility that does not exist**
+  (`text-destructive-text`, `bg-priamry`) and name the one that does. The class
+  made no CSS, so error text rendered in the default ink and nothing said so.
+- **`sable preset --template` starts `highlight` from the preset's own primary**
+  instead of Sable's purple, and `--check` warns when a preset with its own
+  primary still carries the purple.
+- **`sable token` accepts everyday group names** (`radius`, `spacing`, `colors`)
+  and answers for a single token (`sable token highlight`).
+- **Fixed: `sable lint` judged classes on an element passed to a prop** (a dot
+  in Badge's `icon`) as a restyle of the component.
+- **`sable init` replaces the Vite starter stylesheet,** whose centred `#root`
+  and heading sizes overrode Sable's look, and `sable doctor` warns when such
+  rules remain. `sable grade` checks layout primitives and providers for
+  props that do not exist.
+- **`SheetContent initialFocus`.** `"panel"` starts focus on the panel, for a
+  sheet that is read before it is edited, so no caret lands in a note box
+  further down. A ref starts in that field. The default is unchanged.
+- **Behaviour: a toast with an action closes after 10 seconds or more.**
+  `timeout: 0` keeps it until dismissed.
+- **Fixed: `dark:` classes followed the operating system, not the app's switch.**
+  Sable's stylesheet now declares the `dark` variant on the `dark` class, so
+  an app's own `dark:` utilities change with the theme toggle.
+- **Fixed: a `Grid` with many columns and a wide gap overflowed a phone.**
+  Twelve columns with `gap={6}` are 528px of gap alone. The column gap is now
+  capped so the gaps take at most half the row; grids that fit are unchanged.
+- **`polish` has its own short path in the skill.** It reads the finishing and
+  critique guides, starts from a critique of what exists, and works lead first,
+  then rhythm, edges, the phone and states. The marketing guide now covers
+  pacing a long page, and the finishing guide says how line heights land on
+  the baseline step.
+- **`ToggleGroup` and `Toggle` take `size`.** `sm` is the size they had; `md`
+  matches a default Button, Input or NumberField in the same row, on touch
+  screens too, where a segmented control stood 50px beside 40px buttons.
+- **Fixed: `sable doctor` failed on a stylesheet copy kept in `.sable`.** The
+  folder holds Sable's records, not app source, and is no longer scanned.
+- **Finishing guide: what blind reviews still marked down.** A scale with a
+  middle, rows and columns sized from their content, a device developed once
+  and not repeated as decoration, what passing phone layouts shared, and a
+  look at 768 and 1024.
+- **Guidance no longer steers every product to one look.** Test builds of a
+  CRM and a banking app came out as the same flat, off-white, hairlined list.
+  `setting-a-direction` now names each category's own objects, gives what the
+  best products share and what they disagree about (Vercel against Supabase,
+  Mercury against Revolut) as a choice to make, and adds a "swap the product"
+  test. `designing-an-app` gives objects a form of their own, treats the amount
+  of colour as a decision, puts the frequent verbs beside what they change, and
+  says when a product needs a frame. `design-critique` asks whose product this
+  is with the names covered.
+- **Marketing typography is taught as a system.** `building-a-marketing-site`
+  has a Typography section from measurements of Linear, Stripe, Vercel, Notion,
+  Ableton and PlanetScale: a scale with a gap between text and display sizes,
+  one job per face, one style for peer headings, one variable changed at a
+  time, measure, leading, tracking, a column grid and repeated vertical space,
+  each with when to break it, then one deliberate move. The earlier advice to
+  make a section's peak with a new size is gone.
+- **Critique rounds that converge.** `sable docs design-critique` now says to
+  hand each new reviewer the decisions already made, how to settle two rounds
+  that disagree, to recheck the last fixes, and to check captures before
+  sending them.
+- **DashboardPage rebuilt** as a harbour controller's screen that leads with
+  one sentence and a drawing of the day's tide. It has no sidebar.
+- **Fixed: a dark section inside a light page lost a preset's palette.** A
+  `className="dark"` band under your own preset fell back to Sable's dark
+  tokens (charcoal, and a magenta highlight). The compiled preset now covers a
+  nested `.dark` and `.light`, as the bundled themes do. Recompile with
+  `sable preset <file> --css`.
+- **Fixed:** PageHeader and SectionHeader put the description under the title
+  on a phone, before the actions. CardAction centres on the title line and
+  wraps under it in a narrow header. Stepper keeps its labels in a narrow
+  column. Toasts clear a BottomNav. A segmented ToggleGroup stays inside a
+  WorkspaceBar on touch. Table contains positioned children, and its sorted
+  column is marked. DataTable row clicks ignore controls inside the row.
+
 ## 0.33.0
 
 An expressive register, a skill that asks before it builds, and upgrades that fix

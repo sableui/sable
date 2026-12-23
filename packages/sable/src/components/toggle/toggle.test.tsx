@@ -195,3 +195,27 @@ describe("ToggleGroup segmented glide", () => {
 		expect(group()).toHaveAttribute("data-motion", "subtle")
 	})
 })
+
+describe("ToggleGroup size", () => {
+	it("gives a segmented group at md the height of the controls beside it", () => {
+		const { getByRole } = renderWithProviders(
+			<ToggleGroup appearance="segmented" size="md" defaultValue={["a"]} aria-label="View">
+				<Toggle value="a">List</Toggle>
+				<Toggle value="b">Board</Toggle>
+			</ToggleGroup>,
+		)
+		expect(getByRole("button", { name: "List" }).className).toContain("h-[calc(var(--control-md)-6px)]")
+		expect(getByRole("button", { name: "List" }).className).not.toContain(" h-7")
+	})
+
+	it("keeps the small size by default, and lets a lone Toggle take md", () => {
+		const { getByRole } = renderWithProviders(
+			<>
+				<Toggle aria-label="Bold">B</Toggle>
+				<Toggle aria-label="Mute" size="md">M</Toggle>
+			</>,
+		)
+		expect(getByRole("button", { name: "Bold" }).className).toContain("h-(--control-sm)")
+		expect(getByRole("button", { name: "Mute" }).className).toContain("h-(--control-md)")
+	})
+})

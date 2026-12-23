@@ -96,6 +96,7 @@ on reduced motion and do it again: `sable docs reviewing-motion`.
 
 ## Read next
 
+- [using-media.md](./using-media.md) — art, video, 3D and motion as the subject
 - [choosing-motion.md](./choosing-motion.md) — which part for which change
 - [reviewing-motion.md](./reviewing-motion.md) — what to observe
 - [building-a-page.md](./building-a-page.md) — widths, columns, and screens at other distances (a TV, a kiosk)

@@ -12,7 +12,7 @@ const accessibility: Foundation = {
 			terms: [
 				{ name: "Contrast", value: "4.5:1 text · 3:1 UI and large text", use: "Every semantic text/surface pair is checked per theme by contrast.test.ts." },
 				{ name: "Hit area", value: "44×44px on touch · 24×24px floor", use: "A control that stands alone (a dialog's close, a banner's dismiss, a code block's copy, a carousel's arrows) grows its target to 44px under a coarse pointer without moving layout (hit-target, or lib/hit-target's hitTargetTouch inside components). Controls packed in a row (pagination numbers, calendar days, chips, tree disclosures) keep the WCAG 2.5.8 24px floor: their pitch sets their target, and a 44px slop would steal taps from the neighbour." },
-				{ name: "Focus", value: "ring-2 ring-ring, full opacity", use: "Visible on every interactive element in light and dark. Under forced colors, where every box-shadow ring is dropped, styles.css puts a 2px Highlight outline on :focus-visible instead." },
+				{ name: "Focus", value: "ring-2 ring-ring, full opacity", use: "Sable already draws it on every component and every plain element; an app adds nothing. A text field focused by a click or tap colours its own edge instead of drawing the ring, unless it is invalid or the reader asked for more contrast. Under forced colors, where every box-shadow ring is dropped, styles.css puts a 2px Highlight outline on :focus-visible instead." },
 				{ name: "Mobile input text", value: "≥ 16px", use: "iOS Safari zooms the page on focus below it." },
 				{ name: "Reduced motion", value: "--motion-scale: 0", use: "Transitions resolve instantly; loaders hold their first frame." },
 			],
@@ -58,6 +58,12 @@ const accessibility: Foundation = {
 			never: "Color as the only signal (a red border with no message).",
 			instead: "Color plus text or an icon.",
 			why: "Roughly 1 in 12 men cannot tell red from green.",
+		},
+		{
+			never: "A global `:focus-visible` rule in app CSS (`:focus-visible { outline: … }`, `*:focus { outline: none }`).",
+			instead: "Nothing. Sable draws focus on components and plain elements. To change the colour, set `--ring`; for one custom control, style that control.",
+			why: "Unlayered app CSS beats Sable's layered utilities, so every component draws the app's outline and its own ring. Removing outlines globally leaves plain elements with no focus at all.",
+			enforcedBy: "sable-lint: global-focus-style",
 		},
 		{
 			never: "Opacity on the focus ring.",

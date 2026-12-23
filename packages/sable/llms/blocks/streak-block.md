@@ -97,7 +97,7 @@ export function StreakBlock({ className, framed = true, onSelectDay }: StreakBlo
 			<CardContent className="flex flex-col gap-4">
 				<div className="flex items-baseline justify-between gap-3">
 					<div className="flex items-baseline gap-2">
-						<NumberTicker className="text-mono-xl" value={runs.current} />
+						<NumberTicker className="text-num-xl" value={runs.current} />
 						<span className="text-body-sm text-muted-foreground">{runs.current === 1 ? "day in a row" : "days in a row"}</span>
 					</div>
 					{/* One whole string per plural form, so it can be translated. */}

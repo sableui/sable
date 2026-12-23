@@ -23,6 +23,14 @@ const TILE =
 
 const ToggleAppearanceContext = createContext<ToggleGroupAppearance>("default")
 
+/** `sm` sits beside small controls (the default); `md` matches a default Button, Input or NumberField. */
+export type ToggleSize = "sm" | "md"
+
+const ToggleSizeContext = createContext<ToggleSize>("sm")
+
+/** A segmented option at `md`: the control height less the track's border and inset (1px + 2px, twice). */
+const SEGMENTED_MD = "h-[calc(var(--control-md)-6px)] min-w-[calc(var(--control-md)-6px)] px-3"
+
 /**
  * Toggle — themed wrapper over Base UI's Toggle (a two-state, pressed-or-not
  * button). The ARIA `aria-pressed` wiring, keyboard handling, and optional
@@ -41,15 +49,24 @@ const ToggleAppearanceContext = createContext<ToggleGroupAppearance>("default")
  */
 type ToggleProps = Omit<ComponentProps<typeof BaseToggle>, "className"> & {
 	className?: string
+	/**
+	 * The control's height: `sm` (32px, or a 34px segmented track) or `md`, the
+	 * height of a default Button and Input. Inside a ToggleGroup it follows the
+	 * group's `size`.
+	 * @default "sm"
+	 */
+	size?: ToggleSize
 }
 
-export function Toggle({ className, ...props }: ToggleProps) {
+export function Toggle({ className, size: ownSize, ...props }: ToggleProps) {
 	const appearance = useContext(ToggleAppearanceContext)
+	const groupSize = useContext(ToggleSizeContext)
+	const size = ownSize ?? groupSize
 	return (
 		<BaseToggle
 			className={cn(
 				appearance === "segmented"
-					? cn(SEGMENTED_ITEM, "cursor-pointer whitespace-nowrap px-2 text-label-md data-[pressed]:hover:text-accent-foreground")
+					? cn(SEGMENTED_ITEM, "cursor-pointer whitespace-nowrap px-2 text-label-md data-[pressed]:hover:text-accent-foreground", size === "md" && SEGMENTED_MD)
 					: appearance === "tiles"
 						? TILE
 						: cn(
@@ -59,6 +76,7 @@ export function Toggle({ className, ...props }: ToggleProps) {
 							// pointer, which is the one state a toggle must never fake.
 							"sable-surface-interactive",
 							"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+							size === "md" && "h-(--control-md) min-w-(--control-md) px-3",
 						),
 				"data-[pressed]:bg-accent data-[pressed]:text-accent-foreground",
 				"disabled:pointer-events-none disabled:opacity-50",
@@ -99,6 +117,13 @@ type ToggleGroupProps = Omit<
 	/** Run the whole width, sharing it equally between the toggles. @default false */
 	stretch?: boolean
 	/**
+	 * The height of the group: `sm` (a 34px segmented track, 32px toggles) or
+	 * `md`, which lines up with a default Button, Input or NumberField in the
+	 * same row, on a touch screen too.
+	 * @default "sm"
+	 */
+	size?: ToggleSize
+	/**
 	 * How much motion this component uses: `full` (default) inherits the app's
 	 * policy, `subtle` keeps feedback and drops the glide, `off` stills it. It
 	 * can only turn motion down — it never overrides a reader's reduce-motion
@@ -130,6 +155,7 @@ export function ToggleGroup({
 	className,
 	appearance = "default",
 	stretch = false,
+	size = "sm",
 	motion,
 	children,
 	onValueChange,
@@ -149,6 +175,7 @@ export function ToggleGroup({
 	}
 	return (
 		<ToggleAppearanceContext.Provider value={appearance}>
+		<ToggleSizeContext.Provider value={size}>
 			<BaseToggleGroup
 				data-appearance={appearance}
 				data-motion={motionAttribute(motion)}
@@ -159,6 +186,9 @@ export function ToggleGroup({
 							? "flex items-stretch"
 							: "inline-flex items-center gap-1",
 					glide && SEGMENTED_GLIDE_HANDOFF,
+					// At `md` the track is the row's control height on touch too, so it
+					// stays level with the button or field beside it.
+					appearance === "segmented" && size === "md" && "[--segment-touch:calc(var(--control-md)-6px)]",
 					stretch && "flex w-full *:flex-1",
 					className,
 				)}
@@ -181,6 +211,7 @@ export function ToggleGroup({
 				)}
 				{children}
 			</BaseToggleGroup>
+		</ToggleSizeContext.Provider>
 		</ToggleAppearanceContext.Provider>
 	)
 }

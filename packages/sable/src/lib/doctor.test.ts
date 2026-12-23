@@ -196,6 +196,170 @@ describe('doctor --fix', () => {
   })
 })
 
+// The React files `npm create vite@5` writes, byte for byte.
+const STARTER_INDEX_CSS = `:root {
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #242424;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  font-weight: 500;
+  color: #646cff;
+  text-decoration: inherit;
+}
+a:hover {
+  color: #535bf2;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  place-items: center;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+h1 {
+  font-size: 3.2em;
+  line-height: 1.1;
+}
+
+button {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  background-color: #1a1a1a;
+  cursor: pointer;
+  transition: border-color 0.25s;
+}
+button:hover {
+  border-color: #646cff;
+}
+button:focus,
+button:focus-visible {
+  outline: 4px auto -webkit-focus-ring-color;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color: #213547;
+    background-color: #ffffff;
+  }
+  a:hover {
+    color: #747bff;
+  }
+  button {
+    background-color: #f9f9f9;
+  }
+}
+`
+const STARTER_APP_CSS = `#root {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2rem;
+  text-align: center;
+}
+
+.logo {
+  height: 6em;
+  padding: 1.5em;
+  will-change: filter;
+  transition: filter 300ms;
+}
+.logo:hover {
+  filter: drop-shadow(0 0 2em #646cffaa);
+}
+.logo.react:hover {
+  filter: drop-shadow(0 0 2em #61dafbaa);
+}
+
+@keyframes logo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a:nth-of-type(2) .logo {
+    animation: logo-spin infinite 20s linear;
+  }
+}
+
+.card {
+  padding: 2em;
+}
+
+.read-the-docs {
+  color: #888;
+}
+`
+const viteStarter = () => viteApp({
+  'src/index.css': STARTER_INDEX_CSS,
+  'src/App.css': STARTER_APP_CSS,
+  'src/App.tsx': "import './App.css'\nexport default function App() { return <h1>Vite + React</h1> }\n",
+})
+const check = (data: { checks: { name: string; status: string; message?: string }[] }, name: string) => data.checks.find((c) => c.name === name)
+
+describe('Vite starter CSS', () => {
+  it('init replaces it with the Sable imports', () => {
+    const root = viteStarter()
+    try {
+      expect(check(sable(root, ['doctor']).data, 'css:starter')?.status).toBe('warn')
+      const { data } = sable(root, ['init', '--no-install', '--no-agent'])
+      expect(fix(data, 'css:starter')?.status).toBe('applied')
+      expect(read(root, 'src/index.css').trim().split('\n')).toHaveLength(3)
+      expect(read(root, 'src/index.css')).toMatch(/^@import "tailwindcss";\n@import "@sableui\/react\/styles\.css";\n@source /)
+      expect(existsSync(join(root, 'src/App.css'))).toBe(false)
+      expect(read(root, 'src/App.tsx')).not.toContain('App.css')
+    } finally { rmSync(root, { recursive: true, force: true }) }
+  })
+  it('writes nothing with --dry-run', () => {
+    const root = viteStarter()
+    try {
+      const { data } = sable(root, ['init', '--dry-run', '--no-install', '--no-agent'])
+      expect(fix(data, 'css:starter')?.status).toBe('would-apply')
+      expect(read(root, 'src/index.css')).toBe(STARTER_INDEX_CSS)
+      expect(read(root, 'src/App.css')).toBe(STARTER_APP_CSS)
+    } finally { rmSync(root, { recursive: true, force: true }) }
+  })
+  it('never touches a file the user has edited, and names the rules that beat Sable', () => {
+    const root = viteStarter()
+    const mine = `${STARTER_INDEX_CSS}\n.my-banner { color: teal; }\n`
+    try {
+      writeFileSync(join(root, 'src/index.css'), mine)
+      sable(root, ['init', '--no-install', '--no-agent'])
+      expect(read(root, 'src/index.css')).toContain(mine.trim())
+      const override = check(sable(root, ['doctor']).data, 'css:override')
+      expect(override?.status).toBe('warn')
+      expect(JSON.stringify(override)).toContain('h1')
+    } finally { rmSync(root, { recursive: true, force: true }) }
+  })
+  it('stays quiet about base styles written in a layer or with Sable tokens', () => {
+    const root = viteApp({ 'src/index.css': `${imports}\n@layer base { h1 { font-size: 40px; } }\nbody { background: var(--background); }\n.note { font-size: 12px; }\n` })
+    try {
+      const { data } = sable(root, ['doctor'])
+      expect(check(data, 'css:override')).toBeUndefined()
+      expect(check(data, 'css:starter')).toBeUndefined()
+    } finally { rmSync(root, { recursive: true, force: true }) }
+  })
+})
+
 describe('sable init', () => {
   it('wires a Vite app and installs the agent skill', () => {
     const root = viteApp()

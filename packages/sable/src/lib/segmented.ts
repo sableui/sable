@@ -27,16 +27,18 @@ export const SEGMENTED_TRACK =
  * One option's box: `size-7` square for an icon, growing with `px-2` for a short
  * label. On a coarse pointer the box itself grows to the 44px touch floor. A
  * `hit-target` slop cannot do this here: options sit side by side, so each slop
- * would take the taps meant for its neighbour.
+ * would take the taps meant for its neighbour. A bar of fixed height sets
+ * `--segment-touch` to what fits it (WorkspaceBar does): 44px options in a 40px
+ * bar hung over both its edges. Their width stays at the floor.
  */
 export const SEGMENTED_ITEM =
-	"relative z-10 inline-flex h-7 min-w-7 items-center justify-center pointer-coarse:h-11 pointer-coarse:min-w-11 rounded-[max(0px,calc(var(--button-radius,9999px)-3px))] text-muted-foreground motion-interactive motion-press hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+	"relative z-10 inline-flex h-7 min-w-7 items-center justify-center pointer-coarse:h-[var(--segment-touch,calc(var(--spacing)*11))] pointer-coarse:min-w-11 rounded-[max(0px,calc(var(--button-radius,9999px)-3px))] text-muted-foreground motion-interactive motion-press hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 
 /** The filled state of the chosen option. */
 export const SEGMENTED_ITEM_ON = "bg-accent text-accent-foreground hover:text-accent-foreground"
 
 /** The gliding fill of a fixed-size option: the option's own box, at both sizes. */
-export const SEGMENTED_GLIDER_SIZE = "size-7 pointer-coarse:size-11"
+export const SEGMENTED_GLIDER_SIZE = "size-7 pointer-coarse:h-[var(--segment-touch,calc(var(--spacing)*11))] pointer-coarse:w-11"
 
 /**
  * Sets `--segment-step`, one option plus the gap after it — the distance a

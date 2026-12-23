@@ -64,7 +64,7 @@ The `@utility` and `@custom-variant` layer in `styles.css`: what each one is, wh
     - **Instead of** `-mx-1`, which matches the inset only at the default ladder and stops short of both edges once a rounder preset or a roomier density grows it. design-lint flags it (`popup-separator-bleed`).
     - `<div role="separator" className="popup-bleed my-1 h-px bg-border" />`
 
-### state variant (5)
+### state variant (6)
 
 - **`sable-highlighted:`** — A variant (`sable-highlighted:`) matching the keyboard/pointer-highlighted item: `[data-highlighted]`, `[data-active]`, `[data-active-item]`. *Use for:* Styling the current item in a list, menu, combobox or listbox — Base UI and ARIA-style composites mark it differently, this matches all of them.
     - **Instead of** `data-[highlighted]:bg-accent data-[active]:bg-accent …` repeated per attribute, or `hover:` alone (which misses keyboard navigation).
@@ -81,6 +81,9 @@ The `@utility` and `@custom-variant` layer in `styles.css`: what each one is, wh
 - **`sable-invalid:`** — A variant (`sable-invalid:`) matching an invalid field: `[aria-invalid=true]`, `[data-invalid]`. *Use for:* The error edge or ink on a bespoke field wrapper. Use `Field` / `Input` first; they already style it.
     - **Instead of** `aria-invalid:` or `data-[invalid]:` alone — Base UI's Field sets one, native validation wiring the other.
     - `<div className="ring-1 ring-border sable-invalid:ring-destructive">…</div>`
+- **`dark:`** — Tailwind's `dark:` variant, bound to the `dark` class the theme provider sets (on `<html>` or on a nested section), not to the operating system's setting. *Use for:* A value of your own that has no mode-aware token: a photograph's overlay, a brand illustration's stroke.
+    - **Instead of** A `dark:` pair where a semantic token already changes with the mode (`bg-card`, `text-muted-foreground`), and a `prefers-color-scheme` media query, which ignores the app's own switch.
+    - `<img className="opacity-100 dark:opacity-80" … />`
 
 ### scroll (2)
 
@@ -245,7 +248,7 @@ The `@utility` and `@custom-variant` layer in `styles.css`: what each one is, wh
     - **Instead of** A hand-written dash-offset animation with literal timing, which keeps animating, or keeps its delay, under reduced motion.
     - `<Reveal><svg viewBox="0 0 100 100"><path className="motion-draw" pathLength="1" d="M10 50 L90 50" /></svg></Reveal>`
 
-### helper (6)
+### helper (7)
 
 - **`hit-target`** — Grows an element's tap target to 44px with a transparent `::after`, without moving its layout by a pixel. `--hit-target-size` overrides the size. *Use for:* A deliberately small mark — a tag's remove ×, a tiny disclosure, a toast close — that must still meet the WCAG touch floor. Shrink it (`[--hit-target-size:32px]`) where targets sit side by side, or the later one steals the taps.
     - **Instead of** Padding the glyph up (moves it off the row's grid and pushes siblings) or a bigger icon. Never on an `<input>` or other replaced element — pseudo-elements silently do nothing there; wrap it in a label.
@@ -256,6 +259,9 @@ The `@utility` and `@custom-variant` layer in `styles.css`: what each one is, wh
 - **`stretched-link`** — Makes one link cover its whole item with a transparent `::after`, so a tile or card is clickable everywhere while its other links and buttons stay separate controls. Focus draws the ring on the overlay, rounded by `--stretched-link-radius`. *Use for:* A card, tile or row that IS a link but also holds a second control — a subtitle link to the artist, a play button, a menu. Put it on the primary link (usually the title), `relative` on the item, and `relative z-10` on every other control.
     - **Instead of** Wrapping the item in an `<a>` or `Card render={<a />}` — invalid as soon as it nests another link or button, which browsers re-parent and screen readers read as one long link. Not with `hit-target` on the same element (both own `::after`).
     - `<article className="relative [--stretched-link-radius:var(--radius-lg)]"><a href="/albums/1" className="stretched-link">Low tide</a><a href="/artists/2" className="relative z-10">Juno Avery</a></article>`
+- **`field-focus`** — Quiets a text field's focus ring to its own border when a click or tap put the focus there. Keyboard focus, an invalid field, a request for more contrast and forced colors keep the full ring. *Use for:* A bespoke field shell that takes typed text and already draws `focus-within:ring-2 focus-within:ring-ring` and a border. Sable's own fields wear it already.
+    - **Instead of** Dropping the ring, or `focus:` styles that cannot tell a click from Tab: browsers match `:focus-visible` on a text field either way. Needs a border to colour; not for buttons, which already show no ring on click.
+    - `<div className="rounded-sm border border-field-border bg-field motion-interactive focus-within:ring-2 focus-within:ring-ring field-focus">…</div>`
 - **`link-underline`** — An underline drawn from the font's own metrics (position and thickness `from-font`) with ink skipping descenders, so it retunes when a theme swaps typeface. Also carries the link's focus-visible outline in `--ring`, so a plain `<a>` meets the focus floor without app CSS. *Use for:* Every plain text link — inline in running text or standalone ("Forgot password?"). Pair with `motion-interactive` for a colour change on hover.
     - **Instead of** `underline underline-offset-4 decoration-2` — tuned to one face and wrong for the next theme's. Animating thickness or offset is not supported; a growing underline is a separate pseudo-element.
     - `<a href="/terms" className="link-underline motion-interactive text-primary">terms</a>`

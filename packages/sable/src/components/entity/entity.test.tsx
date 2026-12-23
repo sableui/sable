@@ -13,6 +13,17 @@ describe("Entity subtitle", () => {
 	})
 })
 
+describe("Entity title", () => {
+	it("truncates by default and takes a second line when asked", () => {
+		const { rerender } = renderWithProviders(<Entity title="Fix the currency rounding in the invoice export" />)
+		const title = screen.getByText("Fix the currency rounding in the invoice export")
+		expect(title).toHaveClass("truncate")
+		rerender(<Entity title="Fix the currency rounding in the invoice export" titleWrap />)
+		expect(title).toHaveClass("line-clamp-2")
+		expect(title).not.toHaveClass("truncate")
+	})
+})
+
 describe("Entity name", () => {
 	it("announces the title and subtitle as separate words", () => {
 		renderWithProviders(<Entity interactive onSelect={() => {}} title="Refund policy" subtitle="help.atlas.example" />)

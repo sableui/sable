@@ -13,7 +13,8 @@
  * applied.
  */
 import { spawnSync } from "node:child_process"
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
+import { createHash } from "node:crypto"
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
 import { SOURCES_MARKER, sourcesCss } from "./sources.mjs"
 
@@ -212,6 +213,125 @@ export function viewportCheck({ css, source, html, framework }) {
 			? 'Export it from the root layout: export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" }'
 			: '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />',
 	}
+}
+
+/* ── The Vite starter's own stylesheet. ──────────────────────────────────────── */
+
+/**
+ * `npm create vite` ships a designed page: a centred, bordered #root, 56px h1s,
+ * its own text colours and a colour scheme that follows the system. None of it is
+ * in a cascade layer, so it beats every Tailwind utility, and an app wired to
+ * Sable renders with the starter's look on top. Doctor said the wiring held.
+ *
+ * These are fingerprints of every top-level block in the React templates'
+ * index.css and App.css, from create-vite 2.9 to 9.4. A stylesheet made of
+ * nothing else is the starter's and init replaces it. One block that is not here
+ * means a person has written in the file, so it is left alone and doctor names
+ * the rules that get in the way.
+ */
+const STARTER_BLOCKS = new Set("d5149890c9 badf85bfea 290563c7c1 24d564013e 64c8ef1f29 567c70e582 e4142dd39c 7d3a894b89 e284e1c5e2 98e62f6397 46925e0d4f b843ad2530 f14401bda2 6c9a425e86 7d6a1d03aa 56a838ed77 5879c760b0 d8098dcbd3 03a17512f7 aac7d822eb c7423c5d9c 9724054ffc af18911db0 1641a79a1b 673f510274 26824c1759 fd4798c892 68539f2586 3aa0eeb5f5 cd598c88cb e03d9eff23 a0bddc1e2f febdff30bb 7c474e63bd 7822e92dc6 79e19ac90d aa1afe4e70 5c928d74f6 42feef29f2 bfc50006a1 b5d78b144f eb1445f695 95f2f47aaf b114e59a6a aa8a429f9b d6023877d5 53eb0b581a a4ff6166f4".split(" "))
+
+/** Top-level blocks and statements of a stylesheet, comments dropped: `{ prelude, body }`, body null for a statement. */
+export function cssBlocks(css) {
+	const src = css.replace(CSS_COMMENT, "")
+	const blocks = []
+	let depth = 0
+	let quote = null
+	let start = 0
+	let open = 0
+	for (let i = 0; i < src.length; i++) {
+		const c = src[i]
+		if (quote) {
+			if (c === "\\") i++
+			else if (c === quote) quote = null
+		} else if (c === '"' || c === "'") quote = c
+		else if (c === "{") {
+			if (depth++ === 0) open = i
+		} else if (c === "}") {
+			if (depth && --depth === 0) {
+				blocks.push({ prelude: src.slice(start, open).trim(), body: src.slice(open + 1, i) })
+				start = i + 1
+			}
+		} else if (c === ";" && depth === 0) {
+			blocks.push({ prelude: src.slice(start, i + 1).trim(), body: null })
+			start = i + 1
+		}
+	}
+	const tail = src.slice(start).trim()
+	if (tail) blocks.push({ prelude: tail, body: null })
+	return blocks
+}
+
+export const blockFingerprint = (block) => createHash("sha1").update(`${block.prelude}{${block.body}}`.replace(/\s+/g, "")).digest("hex").slice(0, 10)
+
+/**
+ * True when every rule in the file is the starter's. Statements that wire
+ * Tailwind and Sable may sit beside them; any other statement is the user's.
+ * One lone match (`body { margin: 0 }`) is not enough to call a file the starter's.
+ */
+export function isStarterCss(css) {
+	const blocks = cssBlocks(css)
+	const rules = blocks.filter((b) => b.body !== null)
+	if (rules.length < 3 || !rules.every((b) => STARTER_BLOCKS.has(blockFingerprint(b)))) return false
+	return blocks.every((b) => b.body !== null || isWiring(b.prelude))
+}
+const isWiring = (statement) => /^@import\s+["'](?:tailwindcss|@sableui\/react\/[^"']+)["']|^@source\b/.test(statement)
+
+/**
+ * The rules in an app stylesheet that restyle every page from under Sable.
+ * Only unlayered ones: inside `@layer base` they lose to Sable's utilities,
+ * which is the ordinary way to set a default. A preset's `:root` sets custom
+ * properties and is not one of these.
+ */
+const SABLE_VALUE = /var\(--(?:background|foreground|card|muted|primary|border|radius|font-|color-|type-|spacing)/
+export function overridingRules(css) {
+	const found = []
+	const visit = (blocks) => {
+		for (const { prelude, body } of blocks) {
+			if (body === null) continue
+			if (/^@(?:media|supports)\b/.test(prelude)) {
+				visit(cssBlocks(body))
+				continue
+			}
+			if (prelude.startsWith("@")) continue
+			const own = cssBlocks(body).filter((b) => b.body === null).map((b) => b.prelude.replace(/;$/, ""))
+			// A value read from a Sable token is the theme at work, not an override.
+			const has = (pattern) => own.filter((d) => pattern.test(d) && !SABLE_VALUE.test(d)).map((d) => d.replace(/\s+/g, " ").trim())
+			const selectors = prelude.split(",").map((s) => s.trim())
+			const hits = [
+				...(selectors.some((s) => /^#(?:root|app)$/.test(s)) ? has(/^(?:width|max-width)\s*:\s*[\d.]+(?:px|rem)|^text-align\s*:\s*center/) : []),
+				...(selectors.some((s) => /^h[1-6]$/.test(s)) ? has(/^(?:font|font-size|font-weight|font-family|letter-spacing|color)\s*:/) : []),
+				...(selectors.some((s) => /^button$/.test(s)) ? has(/^(?:background|background-color|padding|border|border-radius|font-size|font-weight)\s*:/) : []),
+				...(selectors.some((s) => /^a$/.test(s)) ? has(/^(?:color|font-weight)\s*:/) : []),
+				...(selectors.some((s) => /^(?::root|html|body)$/.test(s)) ? has(/^color-scheme\s*:\s*light dark|^(?:color|background|background-color|font)\s*:|^place-items\s*:/) : []),
+			]
+			if (hits.length) found.push(`${prelude.replace(/\s+/g, " ")} { ${hits.join("; ")} }`)
+		}
+	}
+	visit(cssBlocks(css))
+	return [...new Set(found)]
+}
+
+/** Doctor's two reports: the starter's file still in place, and rules a person wrote. `files` is `[{ path, text }]`. */
+export function starterCssChecks(files) {
+	const checks = []
+	const starters = files.filter((f) => isStarterCss(f.text)).map((f) => f.path)
+	if (starters.length)
+		checks.push({
+			status: "warn",
+			name: "css:starter",
+			detail: `${starters.join(" and ")} ${starters.length > 1 ? "are" : "is"} still the Vite starter's stylesheet. Its rules override Sable's type, colour and page width.`,
+			fix: "sable doctor --fix removes the starter's rules and keeps the imports.",
+		})
+	const written = files.filter((f) => !starters.includes(f.path)).map((f) => ({ path: f.path, rules: overridingRules(f.text) })).filter((f) => f.rules.length)
+	if (written.length)
+		checks.push({
+			status: "warn",
+			name: "css:override",
+			detail: `These rules restyle every page over Sable. ${written.map((f) => `${f.path}: ${f.rules.slice(0, 4).join(" ")}${f.rules.length > 4 ? ` and ${f.rules.length - 4} more` : ""}`).join(". ")}.`,
+			fix: "Delete the rules you did not choose. Set the ones you did through the theme, or put them in @layer base so Sable's classes win.",
+		})
+	return checks
 }
 
 /* ── Snippets. ───────────────────────────────────────────────────────────────── */
@@ -442,6 +562,10 @@ export function fixWiring({ root, pkgRoot, report, framework, dryRun = false, in
 	if (flagged.has("dedupe") && !handled.has("dedupe") && framework.id !== "next")
 		manual("dedupe", "Dedupe React in your bundler, so Base UI and the app share one copy.", 'resolve: { dedupe: ["react", "react-dom"] }')
 
+	/* The starter's own page styles go before the imports come in. Rules a person
+	 * wrote (css:override) are never edited: doctor's own text names them below. */
+	if (flagged.has("css:starter")) done("css:starter", `The Vite starter's own rules removed: ${removeStarterCss({ root, dryRun, write }).join("; ")}.`)
+
 	/* The stylesheet: tailwindcss, then Sable's styles, then the @source. */
 	const cssChecks = ["css", "css:tailwind", "css:styles", "css:order", "css:source"].filter((n) => flagged.has(n))
 	if (cssChecks.length) fixStylesheet({ root, framework, cssChecks, done, manual, write })
@@ -524,9 +648,8 @@ export function fixWiring({ root, pkgRoot, report, framework, dryRun = false, in
 	return results
 }
 
-function fixStylesheet({ root, framework, cssChecks, done, manual, write }) {
-	// Every stylesheet in the project (not node_modules or build output), to find
-	// the one that already carries the imports.
+/** Every stylesheet in the project (not node_modules or build output), relative to its root. */
+function stylesheets(root) {
 	const files = []
 	const walk = (dir) => {
 		let entries
@@ -543,6 +666,44 @@ function fixStylesheet({ root, framework, cssChecks, done, manual, write }) {
 		}
 	}
 	walk(root)
+	return files
+}
+
+/**
+ * Take the starter's rules out. The global stylesheet keeps its wiring
+ * statements, and is left empty for the import step to fill when it has none.
+ * App.css has nothing left, so it goes, with the `import './App.css'` that
+ * loaded it. Returns what was done to each file.
+ */
+function removeStarterCss({ root, dryRun, write }) {
+	const what = []
+	for (const file of stylesheets(root)) {
+		const css = read(join(root, file)) ?? ""
+		if (!isStarterCss(css)) continue
+		const wiring = cssBlocks(css).filter((b) => b.body === null).map((b) => b.prelude)
+		if (/(?:^|\/)App\.css$/.test(file) && !wiring.length) {
+			const importers = []
+			for (const name of existsSync(join(root, dirname(file))) ? readdirSync(join(root, dirname(file))) : []) {
+				if (!/\.[jt]sx?$/.test(name)) continue
+				const path = posix(join(dirname(file), name))
+				const source = read(join(root, path)) ?? ""
+				const next = source.replace(/^import\s+["']\.\/App\.css["'];?[ \t]*\r?\n/m, "")
+				if (next === source) continue
+				write(path, next)
+				importers.push(path)
+			}
+			if (!dryRun) rmSync(join(root, file))
+			what.push(`${file} deleted${importers.length ? `, with its import in ${importers.join(", ")}` : ""}`)
+		} else {
+			write(file, wiring.length ? `${wiring.join("\n")}\n` : "")
+			what.push(`${file} keeps only its imports`)
+		}
+	}
+	return what
+}
+
+function fixStylesheet({ root, framework, cssChecks, done, manual, write }) {
+	const files = stylesheets(root)
 	const text = (f) => read(join(root, f)) ?? ""
 	const withSable = files.find((f) => live(text(f), SABLE_IMPORT).length)
 	const withTw = files.find((f) => live(text(f), TW_IMPORT).length)

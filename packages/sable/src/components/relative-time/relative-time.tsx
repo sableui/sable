@@ -1,4 +1,4 @@
-import { format, formatDistance, type Locale } from "date-fns"
+import { format as formatDate, formatDistance, type Locale } from "date-fns"
 import type { ComponentPropsWithRef } from "react"
 import { cn } from "../../lib/cn"
 import {
@@ -25,6 +25,52 @@ export interface RelativeTimeProps
 	 * @default English (en-US)
 	 */
 	locale?: Locale
+	/**
+	 * `long` is a sentence ("about 20 hours ago"). `short` is for dense rows: a
+	 * table column, a list row's trailing edge, a feed's meta line. It reads
+	 * "now", "5m", "20h", "3d", "2w", "4mo", "2y" ("in 3d" ahead of now), and a
+	 * screen reader still hears the long form.
+	 * @default "long"
+	 */
+	format?: "long" | "short"
+}
+
+const MINUTE = 60_000
+const HOUR = 60 * MINUTE
+const DAY = 24 * HOUR
+/** Largest first; each unit takes over once a whole one has passed. */
+const SHORT_UNITS = [
+	["year", 365 * DAY, "y"],
+	["month", 30 * DAY, "mo"],
+	["week", 7 * DAY, "w"],
+	["day", DAY, "d"],
+	["hour", HOUR, "h"],
+	["minute", MINUTE, "m"],
+] as const
+
+/**
+ * The short form. English writes its own suffixes, because Intl's narrow month
+ * is "4m", the same as four minutes; another locale takes Intl's words, with
+ * the longer month for the same reason. Whole units, rounded down.
+ */
+function formatShort(ms: number, locale?: Locale): string {
+	const english = !locale || locale.code.startsWith("en")
+	const size = Math.abs(ms)
+	const match = SHORT_UNITS.find(([, length]) => size >= length)
+	if (!match) {
+		return english ? "now" : new Intl.RelativeTimeFormat(locale.code, { numeric: "auto" }).format(0, "second")
+	}
+	const [unit, length, suffix] = match
+	const count = Math.floor(size / length)
+	const ahead = ms > 0
+	if (english) return `${ahead ? "in " : ""}${count}${suffix}`
+	return ahead
+		? new Intl.RelativeTimeFormat(locale.code, { style: "narrow" }).format(count, unit)
+		: new Intl.NumberFormat(locale.code, {
+				style: "unit",
+				unit,
+				unitDisplay: unit === "month" ? "short" : "narrow",
+			}).format(count)
 }
 
 /** Coerce the loose `date` prop into a Date for date-fns. */
@@ -54,7 +100,7 @@ function toDate(date: Date | string | number): Date {
  * reader's clock the words cannot match the server's, so the `<time>` carries
  * `suppressHydrationWarning`; pass `now` to make both renders agree.
  */
-export function RelativeTime({ date, now, locale, className, ...props }: RelativeTimeProps) {
+export function RelativeTime({ date, now, locale, format = "long", className, ...props }: RelativeTimeProps) {
 	// A record with no timestamp (an optional field, a null from the API) has
 	// nothing to say: `new Date(null)` is the epoch, which read "57 years ago".
 	if (date == null) return null
@@ -69,8 +115,9 @@ export function RelativeTime({ date, now, locale, className, ...props }: Relativ
 			</time>
 		)
 	}
-	const relative = formatDistance(parsed, now ?? Date.now(), { addSuffix: true, locale })
-	const absolute = format(parsed, "PPpp", { locale })
+	const from = now ?? Date.now()
+	const relative = formatDistance(parsed, from, { addSuffix: true, locale })
+	const absolute = formatDate(parsed, "PPpp", { locale })
 
 	return (
 		<Tooltip>
@@ -86,6 +133,7 @@ export function RelativeTime({ date, now, locale, className, ...props }: Relativ
 						className={cn(
 							// No type size of its own: it inherits the line it sits in (a
 							// feed meta row, a message header), so it never jumps a tier.
+							format === "short" && "relative whitespace-nowrap tabular-nums",
 							"rounded-xs underline-offset-2 decoration-dotted hover:underline focus-visible:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
 							className,
 						)}
@@ -93,7 +141,15 @@ export function RelativeTime({ date, now, locale, className, ...props }: Relativ
 					/>
 				}
 			>
-				{relative}
+				{format === "short" ? (
+					<>
+						<span aria-hidden="true">{formatShort(parsed.getTime() - Number(from), locale)}</span>
+						{/* "20h" is read out as "twenty h". */}
+						<span className="sr-only">{relative}</span>
+					</>
+				) : (
+					relative
+				)}
 			</TooltipTrigger>
 			<TooltipContent>{absolute}</TooltipContent>
 		</Tooltip>

@@ -24,7 +24,7 @@ export function KpiSparklineBlock({ className }: KpiSparklineBlockProps) {
 				<Card key={`${index}-${kpi.label}`}>
 					<CardHeader>
 						<CardDescription>{kpi.label}</CardDescription>
-						<CardTitle className="text-mono-xl">{kpi.value}</CardTitle>
+						<CardTitle className="text-num-xl">{kpi.value}</CardTitle>
 						<CardAction>
 							<Sparkline label={`${kpi.label}, last 12 weeks`} data={[...kpi.trend]} variant="area" tone={kpi.tone} />
 						</CardAction>

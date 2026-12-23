@@ -2,6 +2,7 @@
 
 import { Toast as Base } from "@base-ui/react/toast"
 import { type ComponentProps, createContext, type ReactNode, useContext } from "react"
+import { useIsomorphicLayoutEffect } from "../../lib/use-isomorphic-layout-effect"
 import { Icon } from "../../icon"
 import { cn } from "../../lib/cn"
 import { Button } from "../button/button"
@@ -69,6 +70,14 @@ const POSITION: Record<ToastPosition, string> = {
 	"bottom-center": "bottom-4 left-1/2 -translate-x-1/2 items-center",
 	"bottom-right": "bottom-4 right-4 items-end",
 }
+
+/**
+ * A bottom stack sits above a BottomNav, by its height and the home-indicator
+ * inset it pads. The nav is gone at `lg`, and so is the offset. `:where`, so an
+ * open Sheet's own rules (styles.css) still decide.
+ */
+const ABOVE_BOTTOM_NAV =
+	"max-lg:[:where(:root:has([data-sable-bottom-nav]))_&]:bottom-[calc(var(--nav-height,56px)+env(safe-area-inset-bottom,0px)+--spacing(4))]"
 
 /**
  * Each toast enters from the edge its stack is anchored to — sliding in from
@@ -172,64 +181,70 @@ export interface ToastApi {
 	custom: (options: AddOptions) => string
 	/** Base UI-parity alias of `custom` — add(options), with the persistence default. */
 	add: (options: AddOptions) => string
-	/** Drive loading → success/error from a promise. The error outcome (and a success carrying `actionProps`) persists unless it names a `timeout`. */
+	/** Drive loading → success/error from a promise. The error outcome persists, and a success carrying `actionProps` stays longer, unless it names a `timeout`. */
 	promise: typeof toastManager.promise
 	/** Dismiss a toast by id, or all toasts when called with no id. */
 	dismiss: (id?: string) => void
-	/** Update a live toast in place (e.g. swap a loading toast to success). Becoming an error, or gaining `actionProps`, with no `timeout` persists. */
+	/** Update a live toast in place (e.g. swap a loading toast to success). With no `timeout` named, becoming an error persists and gaining `actionProps` stays longer. */
 	update: typeof toastManager.update
 }
 
+/** Base UI's own default, and ToastProvider's. */
+const DEFAULT_TIMEOUT = 5000
+/** The least time a toast with an action stays: read it, decide, reach the button. */
+const ACTION_TIMEOUT = 10_000
+
 /**
- * Which toasts keep themselves on screen when the caller names no timeout.
- *
- * `loading` is the original case — it persists until something updates or
- * dismisses it. Two more belong to the same class:
- *
- * - **`error`**: a failure the reader missed is a failure that never happened
- *   to them. Successes may leave on a schedule; errors wait to be read.
- * - **any toast carrying `actionProps`**: the action is the *only* path to that
- *   affordance. An Undo that expires on a timer is data loss on a schedule, and
- *   the reader has no way to get it back.
- *
- * Base UI already pauses these timers on hover/focus and while the window is
- * hidden — this is about the default, not about pausing.
+ * The mounted provider's default, for the module-level `toast()` as much as the
+ * hook: an app that slowed its toasts down, or stopped them expiring, means its
+ * action toasts too.
  */
-function persistsByDefault(
-	type: ToastType | undefined,
-	options?: ToastOptions,
-): boolean {
-	return (
-		type === "loading" ||
-		type === "error" ||
-		options?.actionProps !== undefined
-	)
+let providerTimeout = DEFAULT_TIMEOUT
+
+/**
+ * The timeout a toast gets when the caller names none, or `undefined` for the
+ * provider's.
+ *
+ * - **`loading`** persists until something updates or dismisses it.
+ * - **`error`** persists: a failure the reader missed is a failure that never
+ *   happened to them.
+ * - **A toast carrying `actionProps`** stays twice as long as a plain one, and
+ *   never under ten seconds. It used to persist too, and an action the reader
+ *   had no use for ("View", Undo after a deliberate move) sat over the page
+ *   until it was dismissed by hand, one per action taken. When the toast is the
+ *   ONLY way to the action, pass `timeout: 0`.
+ *
+ * Base UI pauses these timers on hover and focus and while the window is
+ * hidden, so nothing expires under a hand on its way to the button.
+ */
+function defaultTimeout(type: ToastType | undefined, hasAction: boolean): number | undefined {
+	if (type === "loading" || type === "error") return 0
+	if (!hasAction) return undefined
+	return providerTimeout === 0 ? 0 : Math.max(ACTION_TIMEOUT, providerTimeout * 2)
 }
 
 /**
- * Applies the persistence default to raw add-options: when the caller named no
- * timeout, an error, a loading toast, or one carrying `actionProps` stays until
- * dismissed. Shared by `toast.*` and the hook's `add`, so neither path can
- * quietly put an Undo on a timer.
+ * Applies that default to raw add-options. Shared by `toast.*` and the hook's
+ * `add`, so the two paths cannot disagree.
  */
 function withPersistence(options: AddOptions): AddOptions {
-	const type = options.type as ToastType | undefined
-	return options.timeout === undefined && persistsByDefault(type, options)
-		? { ...options, timeout: 0 }
-		: options
+	if (options.timeout !== undefined) return options
+	const timeout = defaultTimeout(options.type as ToastType | undefined, options.actionProps !== undefined)
+	return timeout === undefined ? options : { ...options, timeout }
 }
 
 type UpdateOptions = Parameters<typeof toastManager.update>[1]
 type PromiseOutcome<Value> = string | UpdateOptions | ((value: Value) => string | UpdateOptions)
 
 /**
- * The persistence default for an in-place update: a toast that BECOMES an error,
- * or gains an action, with no timeout named, stops its timer. Without this,
- * `toast.update(id, { type: "error" })` inherited the provider's 5s default.
+ * The same default for an in-place update: a toast that BECOMES an error, with
+ * no timeout named, stops its timer, and one that gains an action takes the
+ * longer one. Without this, `toast.update(id, { type: "error" })` inherited the provider's 5s default.
  */
 function updateWithPersistence(options: UpdateOptions): UpdateOptions {
-	const persists = options.type === "error" || options.actionProps !== undefined
-	return options.timeout === undefined && persists ? { ...options, timeout: 0 } : options
+	if (options.timeout !== undefined) return options
+	const timeout = options.type === "error" ? 0 : defaultTimeout(undefined, options.actionProps !== undefined)
+	return timeout === undefined ? options : { ...options, timeout }
 }
 
 /**
@@ -261,9 +276,9 @@ function promiseWithPersistence(promise: typeof toastManager.promise): typeof to
 /**
  * The manager hook, for use inside components. Returns { toasts, add, close,
  * update, promise } like Base UI's — but `add`, `update` and `promise` apply the
- * same persistence default as `toast.*` (errors, loading, and any toast with
- * `actionProps` wait to be dismissed unless you pass a timeout). Base UI's raw
- * methods skipped it.
+ * same timeout defaults as `toast.*` (errors and loading wait to be dismissed,
+ * a toast with `actionProps` stays at least ten seconds, unless you pass a
+ * timeout). Base UI's raw methods skipped them.
  */
 // A named, exported return type: the inferred one referenced Base UI's
 // internal manager type, which a consumer cannot name (TS2742 on any exported
@@ -292,8 +307,7 @@ function show(
 ): string {
 	// The persistence default applies ONLY when the caller named no timeout, so
 	// an explicit value always wins — including an explicit `0` and an explicit
-	// number (which makes an error or an action-carrying toast auto-dismiss
-	// again, deliberately).
+	// number (which makes an error auto-dismiss again, deliberately).
 	return toastManager.add(withPersistence({ title: message, type, ...options }))
 }
 
@@ -368,6 +382,7 @@ export function ToastViewport({
 						// Stacked toasts are positioned against the viewport, not laid out in it.
 						!stacked && "flex flex-col gap-2",
 						POSITION[position],
+						edgeOf(position) === "bottom" && ABOVE_BOTTOM_NAV,
 						className,
 					)}
 					{...props}
@@ -516,7 +531,8 @@ ToastAction.displayName = "ToastAction"
 export interface ToastProviderProps {
 	children?: ReactNode
 	/**
-	 * Default auto-dismiss time in ms. `0` keeps toasts until dismissed.
+	 * Default auto-dismiss time in ms. `0` keeps toasts until dismissed. A toast
+	 * with an action stays twice this long, and at least ten seconds.
 	 * @default 5000
 	 */
 	timeout?: number
@@ -570,6 +586,7 @@ export function ToastProvider({
 }: ToastProviderProps) {
 	return (
 		<Base.Provider timeout={timeout} limit={limit} toastManager={toastManager}>
+			<ProviderTimeout value={timeout ?? DEFAULT_TIMEOUT} />
 			{children}
 			<ToastList
 				closeIcon={closeIcon}
@@ -582,6 +599,20 @@ export function ToastProvider({
 	)
 }
 ToastProvider.displayName = "ToastProvider"
+
+/**
+ * Publishes the provider's default to the module-level `toast()`. A sibling
+ * before the children, so it has run when a child raises a toast on mount.
+ */
+function ProviderTimeout({ value }: { value: number }) {
+	useIsomorphicLayoutEffect(() => {
+		providerTimeout = value
+		return () => {
+			providerTimeout = DEFAULT_TIMEOUT
+		}
+	}, [value])
+	return null
+}
 
 /**
  * The status each toast type speaks in — the same glyph and ink as Note,

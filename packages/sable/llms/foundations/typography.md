@@ -2,7 +2,7 @@
 
 Type is a closed vocabulary of paired utilities. Each one bundles size, weight, line-height and tracking, and is picked by role rather than by size.
 
-**7 families · 8 everyday tiers · 2 text colors · 1 utility per text node**
+**8 families · 8 everyday tiers · 2 text colors · 1 utility per text node**
 
 ## The everyday set
 
@@ -16,22 +16,23 @@ Product UI is built almost entirely from these eight. Reach outside them on purp
 | `text-title-sm` | 14px · 600 | Names a dense component: compact card, table section. |
 | `text-body-md` | 15px · 400 | The default paragraph, description and help text. |
 | `text-body-sm` | 13px · 400 | Secondary copy and table cells. |
-| `text-label-lg` | 14px · 600 | Buttons, field labels, tabs. |
+| `text-label-lg` | 14px · 500 | Buttons, field labels, tabs. |
 | `text-caption` | 12px · 400 | Timestamps, footnotes, meta rows. |
 
-## The seven families
+## The eight families
 
 Every tier belongs to one family, and the family is the decision. Size follows from it.
 
 | Name | Value | Use |
 |---|---|---|
-| `Display  display-lg…4xl` | 48–120px · 700–800 | Type as image: landing heroes, campaign numbers. Never in product chrome; never two per view. |
+| `Display  display-lg…4xl` | 48–120px · 600 | Type as image: landing heroes, campaign numbers. Never in product chrome; never two per view. |
 | `Heading  heading-1…4` | 36 / 28 / 22 / 18px · 600 | The document outline (h1–h4). Keep the order; never skip a level to get a size. |
 | `Title  title-lg · title-sm` | 16 / 14px · 600 | Names a UI part without claiming a document heading. |
-| `Body  body-lg/md/sm/xs` | 17 / 15 / 13 / 12px · 400 | Reading text. -lg is the lede (carries text-wrap: pretty); -xs is a dense-UI floor, not a prose size. |
-| `Label  label-lg/md/sm/xs · caption` | 14 / 12 / 11 / 11px · 600; caption 12 · 400 | Functional, scannable text of one to three words, sentence case. Caption is also the group-label tier: nav sections, menu groups. |
+| `Body  body-lg/md/sm/xs` | 17 / 15 / 13 / 12px · 400 | Reading text. -lg is the lede; -xs is a dense-UI floor, not a prose size. |
+| `Label  label-lg/md/sm/xs · caption` | 14 / 12 / 11 / 11px · 500; caption 12 · 400 | Functional, scannable text of one to three words, sentence case. Caption is also the group-label tier: nav sections, menu groups. |
 | `Overline  overline` | 12px · 600 · uppercase, tracked | The eyebrow: an editorial kicker above a marketing heading, at most one per view. Label `eyebrow` renders it. Never product chrome. |
-| `Mono  mono-xl/lg/md/caption/sm` | 28 / 20 / 13 / 12 / 11px · tabular | Numbers that are the content, IDs, hashes, code, aligned figures. |
+| `Number  num-2xl/xl/lg/md/sm` | 40 / 28 / 20px · 500; 15 / 13px · 400 · tabular | Figures people read: money, counts, metrics, table amounts. The text face with tabular figures. num-2xl is the one figure a screen is for; num-md and num-sm match body-md and body-sm beside them. |
+| `Mono  mono-xl/lg/md/caption/sm` | 28 / 20 / 13 / 12 / 11px · tabular | Machine identifiers and code: hashes, IDs, keys, log lines, technical readouts. |
 
 ## Text color
 
@@ -48,16 +49,18 @@ Every tier belongs to one family, and the family is the decision. Size follows f
 4. **One heading-1 per route; headings descend without skipping levels.** The heading outline is how screen-reader users navigate a page. Restyle with a tier rather than jumping a level for its size.
 5. **Hierarchy comes from a clear jump (heading → title → body), then weight and space, before size. One screen needs few sizes: a title, a heading or two, body, a label and a caption.** Two sizes one step apart read as the same level. Space and weight separate levels more cheaply than another size. A screen with a dozen font sizes has no levels left to read, and looks cluttered before anyone can say which element is wrong. *Measured by sable inspect: type-size-count.*
 6. **Cap reading text at --measure-prose (about 66 characters a line).** Past roughly 75 characters the eye loses the line return; under 45 the eye returns too often. A wide region can still hold a reading column. The token is in em, not ch, so the column keeps its width when the web font replaces the fallback. *Measured by sable inspect: measure.*
-7. **Numbers that must align use a mono tier (tabular figures).** Proportional digits change width as values update, so totals and columns shimmy.
-8. **Paragraphs align to the start. Centre only a short heading and a lede of up to four lines.** A centred paragraph has no fixed edge for the eye to return to, so every line starts somewhere new. text-start, not text-left, so it mirrors under RTL. *Measured by sable inspect: centred-paragraph.*
-9. **Text of different sizes on one line shares a baseline: <Row align="baseline">, or items-baseline.** A 28px value beside a 13px unit, or a title beside its timestamp, looks misaligned when their boxes are centred or top-aligned, because the eye reads the line the letters sit on. Centre only when the neighbour is not text: an icon, an avatar, a control. *Measured by sable inspect: shared-baseline.*
-10. **One family carries the product. A second face is a display face, and it contrasts clearly with the first.** A theme has a sans, a mono and an optional display (fonts.display, which reaches the display tiers and heading-1 only). A serif over a sans reads as a decision; two similar sans faces read as a mistake. A display face is drawn for large sizes and tires the eye in paragraphs, which is why it never reaches body tiers.
-11. **Punctuation hangs outside the text edge: a quotation's opening mark with sable-quote, a list's markers with sable-list.** A quote mark or bullet set inside the column pushes the first letter in, so the left edge of the text looks dented. Hung, the letters share one edge. Only Safari implements hanging-punctuation, so sable-quote draws the marks itself and places the first outside the edge, the same in every browser; write the text without typed quote marks. *Measured by sable inspect: hanging-quote.*
-12. **text-wrap: balance on headings, pretty on ledes, neither on long prose.** balance evens short headlines; pretty only refuses a one-word last line. Both cost layout work that long prose does not repay. *Measured by sable inspect: orphaned-heading.*
-13. **To make all the type smaller or larger, set the base: --type-base: 14 (a unitless px number; 16 is the default). Never retune tiers one by one for it.** Every tier is authored on a 16px base and keeps its ratio to it, so one number rebuilds the whole scale, headings to captions, and the baseline step and spacing follow the body. Shrinking tiers individually breaks the ratios between them. Set it on :root, a theme scope or a preset (tokens.shared["type-base"]) so the rhythm follows too.
-14. **A screen read from further away is the same scale, larger: data-screen on <html> (kiosk 1.25, tv 1.5, presentation 2), which multiplies the type, the spacing and the control ladder together. Never a per-element multiplier (calc(40px * var(--scale))), viewport-unit font sizes or browser zoom.** A kiosk, a TV and a slide are one design at different viewing distances. At three metres text needs about one and a half times its desk size, and so do the gaps and the controls; one multiplier moves all three, so the proportions that work at a desk still hold. Sizes multiplied one element at a time drift apart, and the screen then looks oversized on a laptop and uneven on the TV. sable docs building-a-page has the table and what does not follow the scale.
-15. **Inside a Workspace, a panel's title is text-ui-title (14px · 600); compact text-title-lg resolves to it. Code follows too: text-mono-md and text-mono-caption compress to 12 / 11px at their own weight, so a CodeBlock matches the inputs beside it. A reading view inside the tool (an overview, a document, a long form) is wrapped in <Density value="comfortable"> and gets the page tiers back.** The compact register remaps page tiers onto the 10-12px chrome ramp, which is right for chrome and wrong for prose: an issue overview set in a tool rendered its paragraphs at 11px. The remap stops at a comfortable boundary, so the wrapper is the whole fix.
-16. **A mark attached to a line of type (a dot, a bullet, a timeline marker, a leading icon) sits in a box one line tall (h-[1lh] items-center) and is sized in em.** 1lh is the line-height of the text beside it, so the mark centres on that line in every tier, density and theme. A px size with a mt-[3px] nudge is right for one font at one size and wrong everywhere else.
+7. **Numbers people read (money, counts, metrics, table amounts) take a text-num-* tier: the text face with tabular figures. Mono tiers are for machine identifiers and code: hashes, IDs, log lines, keys. In a 12px label or meta line, text-caption tabular-nums does the same job.** Proportional digits change width as values update, so totals and columns shimmy; tabular figures fix that in any face. Mono also says a machine wrote this, which suits a hash and makes a balance look like a printout. Mono still fits a number that is a technical reading, such as a latency in a log or a coordinate, and an order number, which is an ID.
+8. **The one figure a screen is for may take text-num-2xl, so it leads. Every other figure on the screen steps down to num-xl or below.** At 28px a balance is the size of a section heading and smaller than the page title, so the eye reaches the title first. At 40px it wins. Two figures at that size compete, and neither leads.
+9. **Paragraphs align to the start. Centre only a short heading and a lede of up to four lines.** A centred paragraph has no fixed edge for the eye to return to, so every line starts somewhere new. text-start, not text-left, so it mirrors under RTL. *Measured by sable inspect: centred-paragraph.*
+10. **Text of different sizes on one line shares a baseline: <Row align="baseline">, or items-baseline.** A 28px value beside a 13px unit, or a title beside its timestamp, looks misaligned when their boxes are centred or top-aligned, because the eye reads the line the letters sit on. Centre only when the neighbour is not text: an icon, an avatar, a control. *Measured by sable inspect: shared-baseline.*
+11. **One family carries the product. A second face is a display face, and it contrasts clearly with the first.** A theme has a sans, a mono and an optional display (fonts.display, which reaches the display tiers and heading-1 only). A serif over a sans reads as a decision; two similar sans faces read as a mistake. A display face is drawn for large sizes and tires the eye in paragraphs, which is why it never reaches body tiers.
+12. **Punctuation hangs outside the text edge: a quotation's opening mark with sable-quote, a list's markers with sable-list.** A quote mark or bullet set inside the column pushes the first letter in, so the left edge of the text looks dented. Hung, the letters share one edge. Only Safari implements hanging-punctuation, so sable-quote draws the marks itself and places the first outside the edge, the same in every browser; write the text without typed quote marks. *Measured by sable inspect: hanging-quote.*
+13. **Weight falls as text gets smaller and more frequent: 600 for the few headings and titles, 500 for controls and navigation, 400 for everything read. A selected row or tab is shown by its fill and ink, not by going bolder.** Labels are the text a screen repeats most. At 600 they made about a third of a page small bold type, which is darker than the headline above it and pulls the eye away from it. Six product home pages we measured (Linear, Vercel, Stripe, Mercury, Attio, Notion) set navigation and buttons at 400 to 510 and keep 580 and heavier to under a tenth of their text.
+14. **Last lines are handled by the tier: display and heading tiers balance, title and body tiers (down to body-sm) refuse a stranded last word. Add text-balance or text-pretty only to change that.** balance evens a short headline; pretty only refuses a one-word last line. The tiers set text-wrap-style, not the text-wrap shorthand, so truncate and whitespace-nowrap still hold on one line. Text being typed or streamed must not rewrap behind the reader, so Textarea and StreamingText opt out. *Measured by sable inspect: orphaned-heading.*
+15. **To make all the type smaller or larger, set the base: --type-base (a unitless px number; 16 is the default, which gives 15px body and 13px cell text). It scales every tier, so 14 puts cell text near 11px: go down one step at a time and look. Never retune tiers one by one for it.** Every tier is authored on a 16px base and keeps its ratio to it, so one number rebuilds the whole scale, headings to captions, and the baseline step and spacing follow the body. Shrinking tiers individually breaks the ratios between them. Set it on :root, a theme scope or a preset (tokens.shared["type-base"]) so the rhythm follows too.
+16. **A screen read from further away is the same scale, larger: data-screen on <html> (kiosk 1.25, tv 1.5, presentation 2), which multiplies the type, the spacing and the control ladder together. Never a per-element multiplier (calc(40px * var(--scale))), viewport-unit font sizes or browser zoom.** A kiosk, a TV and a slide are one design at different viewing distances. At three metres text needs about one and a half times its desk size, and so do the gaps and the controls; one multiplier moves all three, so the proportions that work at a desk still hold. Sizes multiplied one element at a time drift apart, and the screen then looks oversized on a laptop and uneven on the TV. sable docs building-a-page has the table and what does not follow the scale.
+17. **Inside a Workspace, a panel's title is text-ui-title (14px · 600); compact text-title-lg resolves to it. Code follows too: text-mono-md and text-mono-caption compress to 12 / 11px at their own weight, so a CodeBlock matches the inputs beside it, and text-num-md and text-num-sm do the same beside body text. A reading view inside the tool (an overview, a document, a long form) is wrapped in <Density value="comfortable"> and gets the page tiers back.** The compact register remaps page tiers onto the 10-12px chrome ramp, which is right for chrome and wrong for prose: an issue overview set in a tool rendered its paragraphs at 11px. The remap stops at a comfortable boundary, so the wrapper is the whole fix.
+18. **A mark attached to a line of type (a dot, a bullet, a timeline marker, a leading icon) sits in a box one line tall (h-[1lh] items-center) and is sized in em.** 1lh is the line-height of the text beside it, so the mark centres on that line in every tier, density and theme. A px size with a mt-[3px] nudge is right for one font at one size and wrong everywhere else.
 
 ## Never
 
@@ -65,9 +68,9 @@ Every tier belongs to one family, and the family is the decision. Size follows f
 - **Never:** Opacity on text (text-foreground/60, opacity-70 on a paragraph). **Instead:** text-muted-foreground. An alpha step over an unknown surface has unknown contrast, and it shifts per theme. *Enforced by sable-lint: text-opacity.*
 - **Never:** A hand-picked size, weight or tracking (text-[15px], font-medium, tracking-wide). **Instead:** The paired utility for the role. Off-vocabulary type cannot be retuned by a theme or the customizer, so it drifts the moment either changes. *Enforced by sable-lint: decomposed-type.*
 - **Never:** Uppercase in product chrome: nav and menu group labels, page eyebrows, table headers, section titles. **Instead:** Sentence-case text-caption or text-label-md in muted-foreground; hierarchy from size, weight and space. Tracked capitals spread across a UI read as shouting and slow word recognition. The eyebrow tier (text-overline, or Label `eyebrow`) is an editorial accent: at most one per marketing view. text-label-xs is a sentence-case label, not an eyebrow.
-- **Never:** Display tiers inside product UI, or two display sizes in one view. **Instead:** heading-1 for a page title; mono-xl for a metric. Display is type as image. In chrome it competes with the content it is supposed to frame.
+- **Never:** Display tiers inside product UI, or two display sizes in one view. **Instead:** heading-1 for a page title; num-2xl for the one figure the screen is for, num-xl for other metrics. When that figure is typed in, NumberField variant="display" sets it. Display is type as image. In chrome it competes with the content it is supposed to frame.
 - **Never:** Justified text, a centred paragraph, or reading copy below body-sm. **Instead:** Start-aligned and ragged at body-md; body-xs only for dense data. Justification opens rivers on the web, which has no hyphenation control; 12px prose fails people with low vision. *Measured by sable inspect: justified-text, small-reading-text.*
-- **Never:** Changing the root font-size (html { font-size: 14px }) to make a product denser. **Instead:** --type-base: 14, with Workspace or <Density value="compact"> for denser controls. The root also sizes every rem the app wrote: widths, insets, media queries. --type-base moves only the type and the rhythm built on it, and density moves the controls, so each can be chosen on its own.
+- **Never:** Changing the root font-size (html { font-size: 14px }) to make a product denser. **Instead:** Workspace or <Density value="compact"> for denser controls and rows; --type-base only when the whole scale should shift, and then by a step (15), because it scales cell text too. The root also sizes every rem the app wrote: widths, insets, media queries. --type-base moves only the type and the rhythm built on it, and density moves the controls, so each can be chosen on its own.
 - **Never:** A new font family, or raw font-feature-settings / font-variation-settings. **Instead:** The theme's sans, mono and optional display; font-variant-numeric and font-weight. Raw axis tags silently do nothing on a fallback font, and every theme declares a fallback stack.
 
 ## Details
@@ -78,10 +81,10 @@ Every tier belongs to one family, and the family is the decision. Size follows f
 // before
 <span className="text-body-md">{price}</span>
 // after
-<span className="text-mono-md">{price}</span>
+<span className="text-num-md">{price}</span>
 ```
 
-Mono tiers set tabular-nums, so a ticking value stops nudging its neighbors sideways.
+Number tiers set tabular figures at the body size, so a ticking value stops nudging its neighbors sideways and still reads as part of the line.
 
 ### Optically centred labels
 
@@ -109,12 +112,12 @@ The wrapper is exactly one line of the adjacent text tall, so the dot centres on
 
 ```tsx
 // before
-<h2 className="text-heading-2">Ship faster with fewer review rounds</h2>
+<h2 className="text-2xl font-semibold">Ship faster with fewer review rounds</h2>
 // after
-<h2 className="text-heading-2 text-balance">Ship faster with fewer review rounds</h2>
+<h2 className="text-heading-2">Ship faster with fewer review rounds</h2>
 ```
 
-Evens line lengths so a two-line heading does not end on a single orphaned word.
+The heading tiers balance their own lines, so a two-line heading does not end on a single orphaned word.
 
 ### Secondary text without opacity
 

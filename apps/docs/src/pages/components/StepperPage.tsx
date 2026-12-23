@@ -139,16 +139,25 @@ export function StepperPage() {
 			</Section>
 
 			<Section
-				title="On a phone"
-				description="A horizontal stepper narrower than 28rem compacts itself: every disc stays, only the current step keeps its title on screen, and the other titles stay for screen readers. No breakpoint code is needed. The frame below is 22rem wide."
+				title="In a narrow column"
+				description="A horizontal stepper compacts itself on its own width, so no breakpoint code is needed. Narrower than 28rem, each title moves under its disc. When the titles no longer fit there, every disc stays, only the current step keeps its title on screen, and the others stay for screen readers. The frames below are 22rem and 15rem wide."
 			>
 				<Example>
-					<div className="w-88 max-w-full">
-						<Stepper current={1} aria-label="Checkout progress">
-							<StepperItem title="Shipping details" />
-							<StepperItem title="Delivery method" />
-							<StepperItem title="Review order" />
-						</Stepper>
+					<div className="flex max-w-full flex-col gap-10">
+						<div className="w-88 max-w-full">
+							<Stepper current={1} aria-label="Checkout progress">
+								<StepperItem title="Shipping details" />
+								<StepperItem title="Delivery method" />
+								<StepperItem title="Review order" />
+							</Stepper>
+						</div>
+						<div className="w-60 max-w-full">
+							<Stepper current={1} aria-label="Checkout progress, narrower">
+								<StepperItem title="Shipping details" />
+								<StepperItem title="Delivery method" />
+								<StepperItem title="Review order" />
+							</Stepper>
+						</div>
 					</div>
 				</Example>
 			</Section>

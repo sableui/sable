@@ -8,6 +8,7 @@ import {
 } from "@sableui/react"
 import {
 	Example,
+	InlineCode,
 	MetaFooter,
 	PageHeader,
 	Section,
@@ -25,6 +26,20 @@ export function AppHeaderPage() {
 				title="App Header"
 				lede={ledeFor(appHeaderMeta)}
 			/>
+
+			<Section
+				title="Mobile only"
+				description="App Header disappears at the lg breakpoint. These demos force it visible."
+			>
+				<p className="max-w-(--measure-prose) text-body-md text-muted-foreground">
+					A brand, nav or search placed here is gone on a laptop. For a product with its navigation across the
+					top, pass <InlineCode>{"<TopBar>"}</InlineCode> to AppShell's header slot beside this one. See{" "}
+					<a href="/top-bar" className="text-foreground underline underline-offset-4">
+						Top Bar
+					</a>
+					.
+				</p>
+			</Section>
 
 			<Section
 				title="Contextual header"

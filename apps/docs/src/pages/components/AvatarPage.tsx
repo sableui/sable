@@ -27,6 +27,15 @@ const ATTENDEES = [
 	["tala-begay", "Tala Begay", "TB"],
 ] as const
 
+/** One with a logo, the rest without: the case a merchant list always meets. */
+const MERCHANTS: { name: string; category: string; logo?: string }[] = [
+	{ name: "Sable", category: "Software", logo: "/favicon.svg" },
+	{ name: "Harbor Coffee", category: "Food and drink" },
+	{ name: "Delta Rail", category: "Travel" },
+	{ name: "Lumen Press", category: "Books" },
+	{ name: "Forma Studio", category: "Design services" },
+]
+
 export function AvatarPage() {
 	return (
 		<>
@@ -121,6 +130,50 @@ export function AvatarPage() {
 						<Avatar shape="square" tone="orange" size="xs" fallback="H" alt="Harbor brand refresh" />
 						<Avatar shape="square" tone="purple" size="sm" fallback="L" alt="Lumen editorial" />
 						<Avatar shape="square" tone="blue" size="lg" fallback="FS" alt="Forma Studio" />
+					</div>
+				</Example>
+			</Section>
+
+			<Section
+				title="Company and merchant marks"
+				description='For a list of companies or merchants, where some have a logo and some do not. src with fit="contain" shows the logo whole; without one, tone="auto" picks a colour from the name, the same one everywhere that company appears.'
+			>
+				<Example
+					code={`<Entity
+	leading={
+		<Avatar
+			shape="square"
+			src={merchant.logo}
+			fit="contain"
+			tone="auto"
+			seed={merchant.name}
+			fallback={merchant.name[0]}
+			alt=""
+		/>
+	}
+	title={merchant.name}
+	subtitle={merchant.category}
+/>`}
+				>
+					<div className="flex w-full max-w-md flex-col">
+						{MERCHANTS.map((merchant) => (
+							<Entity
+								key={merchant.name}
+								leading={
+									<Avatar
+										shape="square"
+										src={merchant.logo}
+										fit="contain"
+										tone="auto"
+										seed={merchant.name}
+										fallback={merchant.name[0]}
+										alt=""
+									/>
+								}
+								title={merchant.name}
+								subtitle={merchant.category}
+							/>
+						))}
 					</div>
 				</Example>
 			</Section>

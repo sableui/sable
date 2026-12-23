@@ -65,11 +65,11 @@ export function SearchDialog() { return <div className="fixed inset-0"><input />
 		expect(r.swaps.map((s: { name: string }) => s.name)).toEqual(["SearchDialog"])
 	})
 
-	it("offers a top bar the workspace bar before the mobile header", () => {
-		// A tool's TopBar is desktop chrome; AppHeader alone (hidden at lg) was the
-		// wrong first answer for Glitch's.
+	it("offers a top bar the desktop bars, never the mobile header", () => {
+		// AppHeader is hidden at lg, so it was the wrong answer for desktop chrome:
+		// a product's bar is TopBar, a tool's is WorkspaceBar.
 		const r = report({ "src/TopBar.tsx": `export function TopBar() { return <header className="flex h-10 items-center"><span>Untitled</span></header> }` })
-		expect(r.swaps.map((s: { name: string; sable: string[] }) => [s.name, s.sable])).toEqual([["TopBar", ["WorkspaceBar", "AppHeader"]]])
+		expect(r.swaps.map((s: { name: string; sable: string[] }) => [s.name, s.sable])).toEqual([["TopBar", ["TopBar", "WorkspaceBar"]]])
 	})
 
 	it("leaves an app's own structure alone", () => {

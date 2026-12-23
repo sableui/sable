@@ -24,17 +24,20 @@ for headlines. Add `fonts.display` only when it contrasts clearly with the sans
 (a serif over a sans, a wide grotesque over a neutral one); a near-twin looks
 like a mismatch. Where a family ships Text and Display cuts or an optical-size
 axis, put the Text cut in `fonts.sans` and the Display cut in `fonts.display`.
-Load only the weights the tiers use: 400 and 600, plus 700 to 800 if display
+Load only the weights the tiers use: 400, 500 (labels: buttons, tabs, nav) and 600, plus 700 to 800 if display
 tiers appear. Page widths
 are optional: set `page-inset` and the `region-*` caps (`form`, `feed`, `content`,
 `wide`, `full`) in `tokens.shared` only when the direction calls for a different
 page proportion, and keep each cap's role.
 
 Overall type size is one token. Sable's scale is built on a 16px base;
-`"type-base": "14"` (or 13) in `tokens.shared` rebuilds every page tier at that
-base, keeping their ratios, and spacing follows because the rhythm is derived
-from body size. Use it when the direction is denser or more technical than the
-bundled presets (a tracker, a console, "like Linear"). Don't rescale the root
+`type-base` in `tokens.shared` rebuilds every page tier at another base, keeping
+their ratios, and spacing follows because the rhythm is derived from body size. It
+is the base of the scale, not the size of UI text: at 16, table cells are already
+13px, and 13 or 14 puts them near 11px. So a dense or technical direction (a
+tracker, a console, "like Linear") comes from row heights and the Workspace
+register, not from a lower base
+([setting-a-direction.md](./setting-a-direction.md)). Don't rescale the root
 font-size, and don't override tiers one by one to the same end. Retune a single
 tier only when that tier's role changes. Inside a Workspace the chrome already
 uses its own compact `ui-*` tiers.

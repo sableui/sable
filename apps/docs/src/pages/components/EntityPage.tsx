@@ -107,11 +107,22 @@ export function EntityPage() {
 			</Section>
 
 			<Section
-				title="Truncation"
-				description="Long text truncates so the action stays in place."
+				title="Long text"
+				description="Text truncates so the action stays in place. When the whole name is what tells two rows apart, titleWrap gives the title a second line."
 			>
 				<Example>
-					<div className="w-full max-w-72">
+					<div className="flex w-full max-w-72 flex-col gap-4">
+						<Entity
+							titleWrap
+							leading={<Avatar fallback="MK" alt="Mara Kim" />}
+							title="Fix currency rounding in the invoice export"
+							subtitle="Mara Kim"
+							action={
+								<Button variant="ghost" size="icon" aria-label="More actions for the invoice export fix">
+									<Icon name="ellipsis" className="text-base" />
+								</Button>
+							}
+						/>
 						<Entity
 							leading={<Avatar fallback="LR" alt="Long record" />}
 							title="A remarkably long display name that will not fit"

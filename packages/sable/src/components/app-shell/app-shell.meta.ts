@@ -26,7 +26,7 @@ export const appShellMeta: ComponentMeta = {
 	],
 	usage: {
 		description:
-			"Use AppShell as the outer product frame for authenticated or app-like experiences. It coordinates responsive chrome slots and guarantees a skip link plus main landmark; put route content inside the children and let AppHeader, Sidebar, BottomNav, and Banner own their own semantics.",
+			"Use AppShell as the outer product frame for authenticated or app-like experiences. It coordinates responsive chrome slots and guarantees a skip link plus main landmark; put route content inside the children and let TopBar, AppHeader, Sidebar, BottomNav, and Banner own their own semantics.",
 		bestPractices: [
 			{
 				guidance: "do",
@@ -72,7 +72,8 @@ export const appShellMeta: ComponentMeta = {
 			{
 				guidance: "dont",
 				description:
-					"Put desktop-only navigation in the mobile header slot or mobile-only controls in the sidebar slot.",
+					"Put a desktop bar in AppHeader. AppHeader is mobile only and hides itself at lg, so the bar vanishes on desktop. A product with its navigation across the top passes TopBar to the header slot, beside an AppHeader for phones.",
+				instead: ["TopBar"],
 			},
 		],
 		anatomy: [
@@ -86,7 +87,7 @@ export const appShellMeta: ComponentMeta = {
 				name: "Header",
 				required: false,
 				description:
-					"Mobile top chrome, usually AppHeader.",
+					"Top chrome: AppHeader on a phone, TopBar on desktop, or both in a fragment.",
 			},
 			{
 				name: "Sidebar",
@@ -115,7 +116,7 @@ export const appShellMeta: ComponentMeta = {
 		],
 	},
 	related: {
-		components: ["AppHeader", "Sidebar", "SideNav", "BottomNav", "Banner"],
+		components: ["AppHeader", "TopBar", "Sidebar", "SideNav", "BottomNav", "Banner"],
 		patterns: ["DashboardPage", "FeedPage", "SettingsPage"],
 	},
 	status: "stable",
@@ -130,7 +131,7 @@ export const appShellMeta: ComponentMeta = {
 			name: "header",
 			type: "ReactNode",
 			description:
-				"Mobile top header (e.g. AppHeader); expected to hide itself at lg.",
+				"Top chrome above the body row. AppHeader is the mobile bar and hides itself at lg; TopBar is the desktop one. Pass both in a fragment for a top-bar app. Pass TopBar directly, not in a wrapper element: the shell publishes its height as --top-bar-height, which the app Sidebar sticks below.",
 		},
 		{
 			name: "sidebar",

@@ -102,7 +102,7 @@ export function RecentOrdersBlock({ className, framed = true, onOpen, onViewAll 
 								</Badge>
 							),
 						},
-						{ key: "total", header: "Total", align: "end", sortable: true, sortValue: (order) => order.total, cell: (order) => <span className="text-mono-md">{money.format(order.total)}</span> },
+						{ key: "total", header: "Total", align: "end", sortable: true, sortValue: (order) => order.total, cell: (order) => <span className="text-num-sm">{money.format(order.total)}</span> },
 					]}
 				/>
 			</CardContent>

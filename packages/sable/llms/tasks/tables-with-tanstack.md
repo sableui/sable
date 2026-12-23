@@ -1,12 +1,12 @@
 # Task: tables with TanStack Table
 
 `DataTable` is Sable's own table: a column list and a data array, with
-client-side sorting, row click, checkbox selection and an empty state, and no
-dependency. Use it until the table needs what it doesn't do:
+client-side sorting, row click, checkbox selection, grouped rows, a phone
+layout (`stack`) and an empty state, and no dependency. Use it until the table needs what it doesn't do:
 
 - server-side sorting, filtering or paging over a large data set;
 - column visibility, ordering, resizing or pinning;
-- grouping, expanding rows, faceted filters;
+- nested or aggregated grouping, expanding rows, faceted filters;
 - thousands of rows that need virtualising.
 
 Then use **TanStack Table** (`@tanstack/react-table`) for the table's logic and

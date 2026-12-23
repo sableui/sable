@@ -1,6 +1,47 @@
 import { cva } from "class-variance-authority"
 
 /**
+ * How a horizontal stepper narrower than 28rem draws itself: each step stacks,
+ * the mark over a centred title.
+ *
+ * Beside its disc a title needs a wide column, so below 28rem the row used to
+ * drop every title but the current one, including at the 416px a form region
+ * gives it on a desktop, and on a phone the one title left ran under the next
+ * disc. Under the disc a title has the whole column.
+ *
+ * The line between two marks leaves the row and runs from one mark's edge to
+ * the next one's, a step's width and one gap away; `--step-mark` is the mark's
+ * size (set on the step). Its vertical offset is the one it already has.
+ */
+export const STEPPER_STACKED = {
+	item: "@max-md/stepper:relative @max-md/stepper:flex-1 @max-md/stepper:basis-0",
+	body: "@max-md/stepper:w-full @max-md/stepper:flex-col @max-md/stepper:items-center @max-md/stepper:gap-2",
+	text: "@max-md/stepper:min-h-0 @max-md/stepper:items-center @max-md/stepper:text-center @max-md/stepper:text-balance",
+	connector:
+		"@max-md/stepper:absolute @max-md/stepper:inset-s-[calc(50%+var(--step-mark)/2+--spacing(1.5))] @max-md/stepper:inset-e-[calc(-50%-0.75rem+var(--step-mark)/2+--spacing(1.5))] @max-md/stepper:min-w-0",
+} as const
+
+/**
+ * Where the stacked titles stop fitting: a column needs about 4.5rem, one word
+ * at the label size, so the width depends on how many steps share the row.
+ * Below it only the current title stays on screen (`hide` takes the others),
+ * on one line, wider than its own column if it must be: its neighbours are
+ * empty there, and at either end it runs inward (`start`, `end`).
+ *
+ * Literal strings, so Tailwind's scan generates every class.
+ */
+const COLLAPSE = {
+	3: { hide: "@max-[16rem]/stepper:sr-only", line: "@max-[16rem]/stepper:whitespace-nowrap", start: "@max-[16rem]/stepper:self-start", end: "@max-[16rem]/stepper:self-end" },
+	4: { hide: "@max-[20rem]/stepper:sr-only", line: "@max-[20rem]/stepper:whitespace-nowrap", start: "@max-[20rem]/stepper:self-start", end: "@max-[20rem]/stepper:self-end" },
+	5: { hide: "@max-[25rem]/stepper:sr-only", line: "@max-[25rem]/stepper:whitespace-nowrap", start: "@max-[25rem]/stepper:self-start", end: "@max-[25rem]/stepper:self-end" },
+	6: { hide: "@max-md/stepper:sr-only", line: "@max-md/stepper:whitespace-nowrap", start: "@max-md/stepper:self-start", end: "@max-md/stepper:self-end" },
+} as const
+
+export function stepperCollapse(count: number) {
+	return COLLAPSE[Math.min(Math.max(count, 3), 6) as keyof typeof COLLAPSE]
+}
+
+/**
  * The numbered disc. Status is the only axis: the disc carries the step's
  * state in fill and border, so it reads correctly even when the title is
  * truncated or the stepper is collapsed to discs only.

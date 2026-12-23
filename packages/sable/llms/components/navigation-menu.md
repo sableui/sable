@@ -8,7 +8,7 @@ A site header's primary nav over Base UI NavigationMenu: a bar of links and trig
 
 ## Usage
 
-Use NavigationMenu for a marketing or docs site's header: a few top-level destinations, some of which open a panel of related pages. Use Menu for actions rather than destinations, Tabs to switch views inside a page, Sidebar or SideNav for an app's persistent navigation, and AppHeader for an app's mobile top bar.
+Use NavigationMenu for a marketing or docs site's header: a few top-level destinations, some of which open a panel of related pages. Use Menu for actions rather than destinations, Tabs to switch views inside a page, Sidebar, SideNav or TopBar for an app's persistent navigation, and AppHeader for an app's mobile top bar.
 
 ### Best practices
 
@@ -69,7 +69,7 @@ Use NavigationMenu for a marketing or docs site's header: a few top-level destin
 
 ## Related
 
-- Components: Menu, SideNav, Sheet, AppHeader, Tabs
+- Components: Menu, SideNav, Sheet, AppHeader, TopBar, Tabs
 
 ## Examples
 

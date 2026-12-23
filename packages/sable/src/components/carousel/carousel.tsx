@@ -648,7 +648,7 @@ export function Carousel({
 						</div>
 					)}
 					{counter && (
-						<span className="text-mono-sm text-muted-foreground tabular-nums">
+						<span className="text-caption text-muted-foreground tabular-nums">
 							{logical + 1}/{count}
 						</span>
 					)}

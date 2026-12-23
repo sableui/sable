@@ -89,11 +89,18 @@ const label: Spec[] = [
 	{ name: "Caption", cls: "text-caption", sample: "Posted 2 hours ago" },
 ]
 const overline: Spec[] = [{ name: "Overline", cls: "text-overline", sample: "New in 0.25", note: "caps, tracked" }]
+const number: Spec[] = [
+	{ name: "Number 2XL", cls: "text-num-2xl", sample: "$48,210.64", note: "tabular" },
+	{ name: "Number XL", cls: "text-num-xl", sample: "1,204 orders", note: "tabular" },
+	{ name: "Number LG", cls: "text-num-lg", sample: "98.6%", note: "tabular" },
+	{ name: "Number MD", cls: "text-num-md", sample: "$1,840.00", note: "tabular" },
+	{ name: "Number SM", cls: "text-num-sm", sample: "$312.75", note: "tabular" },
+]
 const mono: Spec[] = [
-	{ name: "Mono XL", cls: "text-mono-xl", sample: "$48,210", note: "tabular" },
-	{ name: "Mono LG", cls: "text-mono-lg", sample: "1,204 runs", note: "tabular" },
+	{ name: "Mono XL", cls: "text-mono-xl", sample: "SB-2048", note: "tabular" },
+	{ name: "Mono LG", cls: "text-mono-lg", sample: "v0.33.0-rc.2", note: "tabular" },
 	{ name: "Mono MD", cls: "text-mono-md", sample: "5J7s…8xQp · ab12cd34", note: "tabular" },
-	{ name: "Mono Caption", cls: "text-mono-caption", sample: "b4c1…9f2e · 341 ms · $0.0021", note: "tabular" },
+	{ name: "Mono Caption", cls: "text-mono-caption", sample: "b4c1…9f2e · 341 ms · eu-west-1", note: "tabular" },
 	{ name: "Mono SM", cls: "text-mono-sm", sample: "req_5J7s8xQp", note: "tabular" },
 ]
 const workspace: Spec[] = [
@@ -160,7 +167,15 @@ export function TypographyPage() {
 					<SpecRow key={s.name} spec={s} />
 				))}
 			</Section>
-			<Section title="Mono" description="Code, IDs and numbers that need to line up. XL and LG are for a metric that is the content.">
+			<Section
+				title="Number"
+				description="Figures people read: money, counts, metrics and table amounts, in the text face with tabular figures. 2XL is for the one figure a screen is about; MD and SM match the body text beside them."
+			>
+				{number.map((s) => (
+					<SpecRow key={s.name} spec={s} />
+				))}
+			</Section>
+			<Section title="Mono" description="Code and machine identifiers: hashes, IDs, keys, log lines. XL and LG are for a code that is itself the content.">
 				{mono.map((s) => (
 					<SpecRow key={s.name} spec={s} />
 				))}

@@ -51,11 +51,14 @@ const TONE_VAR: Record<ChartTone, string> = {
  * (`tone: "success"`), not for default series (see chartColor). Status and
  * decorative tones plot at graphic strength (their `-mark` tokens, which each
  * theme tunes), held in the chart lightness band with a chroma floor, so a quiet
- * tone (a slate "3") still reads as colour rather than grey.
+ * tone (a slate "3") still reads as colour rather than grey. `neutral` keeps the
+ * band and skips the floor: grey is what it means, and forcing chroma onto a
+ * zinc's faint blue hue drew a plainly blue line.
  */
 export function toneColor(tone: ChartTone): string {
+	const chroma = tone === "neutral" ? "c" : "max(c, 0.1)"
 	// design-lint-disable-next-line inline-color -- relative colour derived from the theme's own token, so it follows every look
-	return `oklch(from ${TONE_VAR[tone]} clamp(0.5, l, 0.78) max(c, 0.1) h)`
+	return `oklch(from ${TONE_VAR[tone]} clamp(0.5, l, 0.78) ${chroma} h)`
 }
 
 /** One plotted measure: which field of each datum, what to call it, how to colour it. */

@@ -54,8 +54,8 @@ const shape: Foundation = {
 			why: "A component reads as one object when its corners agree.",
 		},
 		{
-			rule: "Actions are full; containers are tight.",
-			why: "The contrast itself says 'this is a control'. A theme flattens buttons through --button-radius, not by editing each one.",
+			rule: "Actions and containers differ in shape, and the theme says how.",
+			why: "Sable's own look sets pill actions against tighter containers, and the contrast itself says 'this is a control'. A direction with squarer actions sets --button-radius in its preset, and that is the rule for that product: the buttons then agree with each other and with the preset, never edited one by one.",
 		},
 		{
 			rule: "High-contrast outlines (selection, emphasis) are inset rings; hairline chrome is a border.",

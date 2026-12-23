@@ -935,3 +935,58 @@ describe("CommandMenu — match highlighting", () => {
 		}),
 	)
 })
+
+describe("CommandMenu — search row focus", () => {
+	const row = () =>
+		document.querySelector<HTMLElement>("[data-slot=command-menu-search-row]")!
+
+	it("rings the row that holds the icon, scope, input and clear button", async () => {
+		const user = userEvent.setup()
+		renderWithProviders(
+			<CommandMenuPanel
+				scope={<span>In: Backdrop</span>}
+				searchRowClassName="py-4"
+				items={[{ group: "Go", label: "Home", onSelect: () => {} }]}
+			/>,
+		)
+		const input = screen.getByRole("combobox")
+		await user.type(input, "h")
+		expect(row()).toContainElement(input)
+		expect(row()).toContainElement(screen.getByText("In: Backdrop"))
+		expect(row()).toContainElement(screen.getByRole("button", { name: "Clear search" }))
+		expect(row()).toHaveClass("focus-within:outline-2", "focus-within:outline-ring", "py-4")
+		expect(row()).not.toHaveClass("py-3")
+		expect(input).toHaveClass("outline-none", "forced-colors:outline-none!")
+	})
+
+	it("passes searchRowClassName through the dialog too", () => {
+		renderWithProviders(
+			<CommandMenu open onOpenChange={() => {}} searchRowClassName="py-4" items={[]} />,
+		)
+		expect(row()).toHaveClass("py-4")
+	})
+
+	it("draws the hairline in the dialog, and the full outline when contrast is asked for", () => {
+		renderWithProviders(<DataDrivenHost />)
+		expect(row()).toHaveClass("focus-within:border-ring", "contrast-more:focus-within:outline-2", "forced-colors:focus-within:outline-2")
+		expect(row()).not.toHaveClass("focus-within:outline-2")
+	})
+
+	it("keeps focus and the row's classes through typing, clearing and arrowing", async () => {
+		const user = userEvent.setup()
+		renderWithProviders(<DataDrivenHost />)
+		const input = screen.getByRole("combobox")
+		const before = row().className
+		const steady = () => {
+			expect(input).toHaveFocus()
+			expect(row().className).toBe(before)
+		}
+		await user.type(input, "go")
+		steady()
+		await user.keyboard("{ArrowDown}{End}{Home}")
+		steady()
+		await user.click(screen.getByRole("button", { name: "Clear search" }))
+		expect(input).toHaveValue("")
+		steady()
+	})
+})

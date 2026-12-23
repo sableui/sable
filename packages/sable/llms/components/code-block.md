@@ -4,7 +4,7 @@
 
 Multi-line code surface. Optional header bar carries a filename and a copy affordance; the body is a horizontally scrollable monospace pre. Syntax highlighting is opt-in: pass a highlighter per block or once via CodeHighlightProvider (the package ships none).
 
-**Keywords:** code block, snippet, pre, example
+**Keywords:** code block, snippet, pre, example, logs, build logs, log output, terminal output, console output
 
 ## Usage
 

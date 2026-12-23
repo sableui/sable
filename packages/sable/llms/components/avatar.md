@@ -2,9 +2,9 @@
 
 **Status:** stable
 
-Circular (or square) profile image over Base UI Avatar — automatic image-load tracking with an initials/glyph fallback. Ergonomic Avatar plus low-level AvatarRoot/AvatarImage/AvatarFallback parts, and AvatarGroup for an overlapping stack with a "+N" overflow count.
+A person's picture or a company's logo, circular or square, over Base UI Avatar — automatic image-load tracking with an initials, glyph or SVG-mark fallback. Ergonomic Avatar plus low-level AvatarRoot/AvatarImage/AvatarFallback parts, and AvatarGroup for an overlapping stack with a "+N" overflow count.
 
-**Keywords:** avatar, profile, user, identity, initials, fallback, group, team, stack, overflow, collaborators, facepile, monogram, project mark, workspace icon, org logo, assignee
+**Keywords:** avatar, profile, user, identity, initials, fallback, group, team, stack, overflow, collaborators, facepile, monogram, project mark, workspace icon, org logo, company logo, merchant logo, brand mark, logo, logo tile, svg logo, merchant, brand, assignee
 
 ## Usage
 
@@ -18,6 +18,8 @@ Use Avatar to represent a person, team, or account with a compact visual identit
 - Do: Pick the size by the job: 2xs (20px) or xs (24px) in a compact workspace row (an assignee in an issue list, a project mark in a nav item), sm in dense rows and tables, md (the default) beside one line of text, lg in a row with a title and subtitle, xl (96px) for a profile header beside the person's name, 2xl (160px) for an artist or profile hero and roster portraits. Keep one size within a list or group.
 - Do: Use AvatarGroup for a stack of people, and give it an aria-label with the real count ("12 collaborators"). Set `surface` (or `--avatar-group-ring`) to whatever the group sits on, so the separating ring matches a card or popover, not the page. When it shares a row with actions, set `fit` so it gives up avatars to the "+N" count before the row has to wrap.
 - Do: Use `shape="square"` for what is not a person (a workspace, a project, an org, a team), with `tone` set to a palette family so each one keeps its own colour: `<Avatar shape="square" tone="teal" fallback="N" alt="Northwind storefront" size="xs" />`. Circles mean people; keep that distinction across the app.
+- Do: Mark a company or a merchant with one Avatar per row: `<Avatar shape="square" src={company.logo} fit="contain" tone="auto" seed={company.name} fallback="N" alt="" />`. The logo shows when there is one; without it, or if it fails to load, the initials sit on a colour picked from the name, the same one everywhere that company appears.
+- Do: Draw a logo you have as an SVG through `fallback`, sized in em so it follows the avatar: `<Avatar shape="square" tone="blue" alt="Harbor" fallback={<HarborMark className="size-[1.75em]" />} />`. A mark drawn in `currentColor` takes the tone's ink on the tone's wash. Look for the real mark before settling for initials: a list of companies is recognised by its logos.
 - Don't: Do not stand in for an AI agent with initials like "AI" or a glyph fallback. "AI" in a circle reads as a person called A. I. An agent's turns take AgentAvatar, whose states also show the agent working. → use **AgentAvatar** *Enforced by sable-lint: agent-initials.*
 - Don't: Hand-build a stack with negative margins and per-avatar ring classes, or fake the overflow as an Avatar with "+4" initials — screen readers hear "plus 4" with no context. Use AvatarGroup's `max`/`total`, or AvatarGroupCount.
 - Don't: Use avatars as decoration without nearby identity context. They should help users recognize a person or account.
@@ -50,16 +52,16 @@ Use Avatar to represent a person, team, or account with a compact visual identit
 | --- | --- | --- | --- |
 | src | string | — | Image source. When omitted, still loading, or failed, the fallback shows. |
 | alt | string | "" | Alt text for the image. Without an image it becomes the avatar's accessible name (role=img), so the initials are never read out as the name. |
-| fallback | ReactNode | — | Initials or a glyph rendered when no image is displayed. |
+| fallback | ReactNode | — | Initials, a glyph, or a logo drawn as an SVG, rendered when no image is displayed. Size an SVG in em (`size-[1.75em]`) and it scales with the avatar. |
 | fallbackDelay | number | — | Delay before showing the fallback, in ms — avoids a flash on fast loads. |
 | status | ReactNode | — | A presence indicator pinned to the bottom-end edge, usually <StatusDot tone="success" />. It sits outside the clipped circle and wears a ring in the surface colour (--avatar-group-ring, else the page background). Use this instead of absolutely positioning a dot over an Avatar. |
 | size | "2xs" \| "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "2xl" | "md" | Square footprint: 20px / 24px for compact workspace rows; 32px / 40px / 48px for rows; 96px / 160px for portraits (a profile header, an artist hero, a roster tile). The initials, a status indicator and its cut-out ring scale with it, and at the portrait sizes the photo fades in over the resting surface. |
 | cutout | boolean | false | Ring the avatar in the colour of the surface it sits on (--avatar-group-ring, else the card or section's surface, else the page), so where it overlaps a banner or cover it reads as cut out of it. The ring is 2px at row sizes and thickens with the portrait. Use it instead of ring-* classes on an Avatar. |
 | fit | "cover" \| "contain" | "cover" | How the image fills the frame. cover crops it to fill, for a photo. contain fits the whole image inside, for a logo, which then needs no safe area built into the file. |
 | shape | "circle" \| "square" | "circle" | The frame's corner. circle is a person. square is what is not a face — a workspace, a project, an org, a team — with a radius from the theme's steps that grows with the size (4px at 20–24px to 20px at 160px), so a square theme stays square. A status indicator sits on the square's corner. |
-| tone | "neutral" \| "red" \| "orange" \| "yellow" \| "green" \| "teal" \| "blue" \| "purple" \| "pink" | "neutral" | The fallback's colour. neutral is the muted surface; a palette family paints its wash behind the initials and its deep ink on them (a soft Badge's pair, held to contrast in every theme), for a category colour such as one per project. Ignored by variant="art", which colours by seed. |
+| tone | "neutral" \| "auto" \| "red" \| "orange" \| "yellow" \| "green" \| "teal" \| "blue" \| "purple" \| "pink" | "neutral" | The fallback's colour. neutral is the muted surface; a palette family paints its wash behind the initials and its deep ink on them (a soft Badge's pair, held to contrast in every theme), for a category colour such as one per project. auto picks the family from `seed` (else the fallback text, else `alt`), never red, and always the same one for that name: for a list of companies or merchants, where nobody assigns the colours. Ignored by variant="art", which colours by seed. |
 | variant | "neutral" \| "art" | "neutral" | What the fallback looks like. neutral: initials on the muted surface. art: initials over a two-colour GradientArt (variant="linear") seeded by the person, so each person without a photo gets their own stable colour from the theme. |
-| seed | string \| number | — | The art variant's seed. Defaults to the fallback text, then `alt`, so a person keeps one colour wherever they appear; pass a user id to tell apart two people who share initials. |
+| seed | string \| number | — | What the art variant and tone="auto" take their colour from. Defaults to the fallback text, then `alt`, so a person keeps one colour wherever they appear; pass a user id, or a company's full name, to tell apart two that share initials. |
 
 ## Variants
 
@@ -92,6 +94,31 @@ Use Avatar to represent a person, team, or account with a compact visual identit
 - Patterns: DashboardPage, ListDetailPage
 
 ## Examples
+
+### Company or merchant marks
+
+```tsx
+import { Avatar, CardList, Entity } from "@sableui/react"
+
+<CardList>{merchants.map((m) => <Entity key={m.id} leading={<Avatar shape="square" src={m.logo} fit="contain" tone="auto" seed={m.name} fallback={m.name[0]} alt="" />} title={m.name} subtitle={m.category} />)}</CardList>
+```
+
+### SVG logo on a tinted tile
+
+```tsx
+import { Avatar } from "@sableui/react"
+
+<Avatar
+	shape="square"
+	tone="blue"
+	alt="Harbor"
+	fallback={
+		<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-[1.75em]">
+			<path d="M4 4h5v6h6V4h5v16h-5v-6H9v6H4z" />
+		</svg>
+	}
+/>
+```
 
 ### With image
 

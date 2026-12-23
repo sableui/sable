@@ -1,6 +1,6 @@
 # AGENTS.md — @sableui/react
 
-How to **build with** Sable. This is the whole consumer contract an agent needs; read it top to bottom once, then retrieve details through the CLI. Changing the package itself? Read [`CONTRIBUTING.md`](./CONTRIBUTING.md). Why the system is shaped this way: [`DESIGN.md`](./DESIGN.md).
+How to **build with** Sable. This is the whole consumer contract. Working through the Sable skill? Its core (`skills/sable/SKILL.md`) and the guides it names cover an ordinary build; use this file as the reference for wiring, code rules, copy and form behaviour. Without the skill, read it top to bottom once, then retrieve details through the CLI. Changing the package itself? Read [`CONTRIBUTING.md`](./CONTRIBUTING.md). Why the system is shaped this way: [`DESIGN.md`](./DESIGN.md).
 
 ## What this is
 
@@ -57,7 +57,7 @@ These are short on purpose. Each links to a foundations doc with the full vocabu
 
    **Never restyle a component with override classes to get a look it lacks.** `className` on a Sable component is for layout (width, margin, flex and grid placement, position); its look — fill, edge, corner, ring, shadow, ink — comes from a variant. Use the one that exists, and if none fits, that is a library gap to report, not a `className`. The common cases: a control floating over content is `<Button variant="floating">`, one on a coloured band `variant="on-color"`; a quiet chip is `<Pill appearance="outline" size="sm">`; a status label is `<Badge appearance="plain" tone="…" dot>`; a destructive menu row is `<MenuItem variant="destructive">` (never `className="text-destructive"`); a list of `Entity` rows in a card is `<CardList>`, and a table that runs edge to edge in a card is `<CardContent flush>`, which insets the outer columns to the card's padding (never `pl-6`/`pr-6` on cells). `sable-lint` flags these (`component-restyle`, `destructive-item-ink`, `table-edge-padding`, `popup-separator-bleed`). A component that is *broken*, not just missing a look, is patched in place with `sable patch <Component> --reason … --repro …` while the fix ships: the record is re-checked on every upgrade (`sable docs patching-a-component`).
 1. **Semantic tokens only.** `bg-card`, `text-muted-foreground`, `border-border`, `bg-primary` — never a theme's own palette step (`--zinc-500`), never inline hex/`oklch()`. For decorative or categorical colour beyond the tones (tags, avatars, labels, illustration), use the generated palette: `neutral`, `red`, `orange`, `yellow`, `green`, `teal`, `blue`, `purple` and `pink`, plus a scale under every tone (`bg-tone-1-100`). It is built from the active theme and follows the mode, so `bg-blue-100 text-blue-800` reads in light and dark with no `dark:`. On Badge, Pill and StatusDot the family is the tone (`<Badge tone="teal">Research</Badge>`), never a `className` recolour. Surfaces, text and actions still take roles. → `sable token palette`. Tone fills take their paired ink (`bg-tone-warning` + `text-tone-warning-foreground`); positive states use the flat `bg-success` + `text-success-foreground` pair, and there is no `tone-success`. → `sable docs token-intent`. How much colour and where (mostly neutral, one brand colour, red and green for status only) → `sable docs color`. Foundations are the default for every build; when the user's direction departs from one, build it their way and tell them what the rule would have done (`sable docs craft-review`). `sable inspect <url>` measures the rendered page against them
-2. **Type is a closed vocabulary.** One paired utility per text node (`text-heading-2`, `text-body-md`, `text-label-lg`, `text-mono-md`); never compose `text-* font-* tracking-*` by hand. Pick by **role**, not size. One `heading-1` per route. Two colors: `foreground` and `muted-foreground` — never opacity on text. → `sable docs typography`
+2. **Type is a closed vocabulary.** One paired utility per text node (`text-heading-2`, `text-body-md`, `text-label-lg`, `text-num-md` for numbers people read, `text-mono-md` for IDs and code); never compose `text-* font-* tracking-*` by hand. Pick by **role**, not size. One `heading-1` per route. Two colors: `foreground` and `muted-foreground` — never opacity on text. → `sable docs typography`
 3. **Space on the scale, by role.** Two units: Tailwind steps are 4px (use even steps, `gap-2` and up, between blocks), and a layout primitive's `gap` prop counts 8px rhythm units (`<Stack gap={1}>` is 8px). Inset, stack, inline; related things closer than unrelated things. No off-scale `p-[15px]`. Padding, gaps and insets stay on the scale (a step, or `--spacing(n)` inside an arbitrary value) so the density control moves them; fixed `rem`/`px` only for what must not scale, like a hairline. Single-column content in a card is a flex column, not a grid. → `sable docs spacing`
 4. **Controls read the ladder.** Heights come from `--control-*`, so `<Density>` can retune a region at once. Never `h-[40px]`. → `sable docs spacing`
 5. **Shape and depth are roles.** Radii from the `rounded-*` ladder, concentric when nested (inner = outer − inset; `rounded-concentric-*`, `sable-frame-inner`); elevation by transience (resting → raised → overlay → modal → toast), one shadow per surface. → `sable docs shape` · `sable docs surfaces`
@@ -149,7 +149,7 @@ Sable ships a lot of canonical copy — pattern fixtures, meta examples, docs sa
 - **A decorative layer over interactive content takes `pointer-events-none` and `aria-hidden`.** Scrims, glows, gradient films and edge fades paint over live controls; without it the control looks live and does nothing, which is invisible in review and obvious to a user. A scrim the user *clicks to dismiss* is a control, not decoration, and keeps its events.
 - **Text inputs never render below 16px on mobile.** iOS Safari zooms the page on focus under that threshold, which yanks the viewport mid-form. The field components handle this themselves; a consumer building a custom field must too.
 - **Prefer the CSS property over the raw font axis tag.** `font-weight`, `font-variant-numeric: tabular-nums`, `font-variant-numeric: slashed-zero` — never `font-variation-settings: "wght"` or `font-feature-settings: "tnum"`. Raw tags silently do nothing on a fallback font, and every Sable theme declares a fallback stack.
-- **Pair `text-wrap` to the job.** `balance` for headings (short, few lines), `pretty` for ledes and descriptions (kills the orphan), neither for long-form prose — browsers stop balancing past a few lines anyway. `text-body-lg` carries `pretty` already.
+- **Last lines come with the tier.** Display and heading tiers balance; title and body tiers (down to `text-body-sm`) refuse a stranded last word. Add `text-balance` / `text-pretty` only to change that.
 
 ### The form submit contract
 
@@ -165,12 +165,14 @@ Base UI wires `aria-invalid`/`aria-describedby` when you use `Field`; the behavi
 
 - **A live region must exist before it has anything to say.** Render `role="status"` empty from the start and swap its text; a polite region inserted *together with* its content is announced inconsistently or not at all. In order of preference: move focus > `aria-describedby` on the control > `role="status"` > `role="alert"` (which interrupts, so reserve it).
 - **Client-side navigation is a11y-invisible unless you make it visible.** On route change, update `document.title` most-specific-first, move focus to the new view's `h1[tabindex="-1"]` (or `#main-content`), and restore scroll on back/forward. Base UI can't own this and `AppShell` only supplies the skip link and landmark — the app has to do the rest.
-- **Verify focus rings and disabled states under `forced-colors: active`.** Windows High Contrast overrides `ring-ring` and erases opacity-based disabled styling, which is exactly how Sable expresses both. Never reach for `forced-color-adjust: none` to "fix" it.
+- **Sable already draws focus; don't add a global focus style.** Components draw their own ring and `styles.css` outlines plain links and elements. A `:focus-visible { outline: … }` rule in app CSS beats Sable's layered utilities and puts a second ring on every component (`global-focus-style`). Change the colour with `--ring`. A field that was clicked shows a quieter edge than one reached by Tab, on purpose.
+- **Verify focus rings and disabled states under `forced-colors: active`.** Windows High Contrast drops box-shadow rings (Sable puts an outline back) and erases opacity-based disabled styling. Never reach for `forced-color-adjust: none` to "fix" it.
 
 ## The Sable agent skill
 
 This section is the one full description of agent setup; the README, the
-getting-started guide and sableui.com link here.
+getting-started guide and sableui.com link here. `sable docs upgrading-sable` has
+the upgrade steps in order and how the Stop hook command works.
 
 `sable init` installs the skill. In an app wired by hand, run
 `pnpm exec sable setup --agent` (`--dry-run` previews) in the target project. It
@@ -189,8 +191,8 @@ its `<!-- sable:begin -->` and `<!-- sable:end -->` markers is Sable's;
 Each entry resolves `skills/sable/SKILL.md` from the installed package, so package
 upgrades also update the workflow. Other agents can read that file directly.
 Use `$sable build <idea>`, `inspire <references>`, `audit <target>`,
-`polish <target>`, or `fix <target>` in Codex; use `/sable` with the same modes in
-Claude Code or Cursor. `create` is a build alias. `fix` takes the short path for
+`polish <target>`, `explore <product>`, or `fix <target>` in Codex; use `/sable` with the same modes in
+Claude Code or Cursor. `create` is a build alias. `explore` proposes features (missing basics, what the category expects, a few ideas to try) and builds only what you pick. `fix` takes the short path for
 one scoped defect and escalates to `polish` when the change grows. These are agent modes, not shell commands.
 
 Upgrade with `pnpm exec sable upgrade`: it updates the package, fixes the app

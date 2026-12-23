@@ -71,9 +71,14 @@ below exists, so the build is composition; `sable pattern TrackerPage
     </Panel>
     <WorkspaceCanvas className="flex flex-col">
       <WorkspaceBar><Breadcrumbs>…</Breadcrumbs></WorkspaceBar>
-      <WorkspaceBar><Tabs><TabsList variant="pill">…</TabsList></Tabs></WorkspaceBar>
-      {filters}
-      <DataTable groupBy={(r) => r.status} groups={…} isRowSelected={…} onRowClick={…} />
+      <Tabs defaultValue="issues" className="flex min-h-0 flex-1 flex-col">
+        <WorkspaceBar><TabsList variant="pill">…</TabsList></WorkspaceBar>
+        <TabsPanel value="issues">
+          {filters}
+          <DataTable groupBy={(r) => r.status} groups={…} isRowSelected={…} onRowClick={…} />
+        </TabsPanel>
+        <TabsPanel value="overview">…</TabsPanel>
+      </Tabs>
     </WorkspaceCanvas>
     <Panel label="Details" width={320} narrow="sheet" open={selected != null}
            onOpenChange={(o) => !o && setSelected(null)} scroll={false}>
@@ -102,14 +107,29 @@ The decisions that keep it one system:
 - **Reading inside the tool is page-sized.** An overview, a description, notes or
   a docs tab goes in `<Density value="comfortable">`, or its prose renders at the
   11px chrome tier.
-- **A view switch in chrome is a pill.** `TabsList variant="pill"`: its fill takes
-  the compact `--button-radius`, about 5px, so it reads as a segment. Underline
-  tabs are the page-section idiom.
+- **Tabs when each option has its own panel; a segmented ToggleGroup when it
+  redraws the same one.** Issues and Overview are two views: put `Tabs` around
+  the bar and the content, `TabsList variant="pill"` in the bar, and one
+  `TabsPanel` per tab. List or Board, or grouping by Status or Assignee, changes
+  how the same records are drawn: use `<ToggleGroup appearance="segmented">`,
+  with no panels. `sable lint` rejects a `TabsList` with no `TabsPanel`
+  (`tabs-without-panels`). The board view itself is `Board`, `BoardColumn` and
+  `BoardCard`: it owns drag, keyboard moves, announcements and focus, and you draw
+  the card. Put `BoardMoveItems` in each card's menu so a move never needs a drag.
+  In a bar the pill fill takes the compact
+  `--button-radius`, about 5px. Underline tabs are the page-section idiom.
+- **Reading text in an inspector is page-sized too.** A description or a
+  comment goes in `<Density value="comfortable">` at `text-body-sm`.
 - **Ship both modes, and a way to switch.** The look is a preset with light and
   dark; SableThemeProvider applies it, and the account menu or a Settings dialog
-  holds the mode switch. A tool asked to be compact and technical takes
-  `type-base` (13 or 14) in the preset, which rebuilds the whole type scale,
-  instead of per-tier overrides.
+  holds the mode switch.
+- **"Compact and technical" is density, not a smaller `type-base`.** The Workspace
+  scope already gives 32px controls and 11 to 12px chrome type, and at the default
+  base of 16 table cells are 13px. `type-base` scales the whole ladder, so 13 or 14
+  puts cell text near 11px. Choose row heights per table, and when the direction
+  wants 13px rows in the chrome, set `type-ui-md-size`, `type-ui-sm-size` and
+  `type-ui-leading` in the preset. [setting-a-direction.md](./setting-a-direction.md)
+  has the token table.
 - **State has a shape.** A status with more than on and off (partly done, in
   review) can be an app-owned glyph, but give it a label (`role="img"`,
   `aria-label`) and colour it from the palette (`var(--yellow-500)`) so it
@@ -132,7 +152,8 @@ The decisions that keep it one system:
 | a top bar over one column | `WorkspaceBar` first in the column, with `Breadcrumbs` | a hand-built `<header>` with `/` spans |
 | nav groups in a rail | `SidebarGroup` | `SideNav` + `SideNavGroup` — another set of columns |
 | the account at the foot of a rail | `SidebarAccount` as a `MenuTrigger` | an Entity + a Settings Button + a Badge |
-| a view switch in a bar | `TabsList variant="pill"` | underline tabs (page idiom), a hand-built segmented row |
+| views with their own content, in a bar | `Tabs` + `TabsList variant="pill"` + a `TabsPanel` each | underline tabs, a `TabsList` without panels |
+| the same records drawn another way | `ToggleGroup appearance="segmented"` | Tabs, a hand-built segmented row |
 | rows grouped by state | `DataTable groupBy` + `groups` | a DataTable per group in Collapsibles |
 | a date property | `DatePicker size="xs"` | `<input type="date">` — OS format, wrong size |
 | a person in a row | `Avatar size="2xs"` / `"xs"`, `AvatarGroup` for several | a class on Avatar to shrink it |

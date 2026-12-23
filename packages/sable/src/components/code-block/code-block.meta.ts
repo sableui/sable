@@ -10,6 +10,11 @@ export const codeBlockMeta: ComponentMeta = {
 		"snippet",
 		"pre",
 		"example",
+		"logs",
+		"build logs",
+		"log output",
+		"terminal output",
+		"console output",
 	],
 	usage: {
 		description: "Use CodeBlock for multiline code samples that users may read, inspect, or copy.",

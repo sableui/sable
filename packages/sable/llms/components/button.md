@@ -187,7 +187,7 @@ import { Button, Icon, Row, Stack } from "@sableui/react"
 
 <Stack gap={1.5}>
   <Row justify="between">
-    <span className="text-title-md">Tasks</span>
+    <span className="text-title-sm">Tasks</span>
     <Button variant="ghost" size="sm" bleed="end">View all</Button>
   </Row>
   <span className="text-body-sm text-muted-foreground">Ship the release notes</span>

@@ -36,7 +36,7 @@ So when the request is for the look:
    is what a half-converted screen gets wrong.
 
 Tell the user at the start that this replaces the app's own controls and type
-sizes. If they want the colours only, do that, and say what it leaves out: the
+sizes, and ask once whether they wanted only the colours. If they want the colours only, do that, and say what it leaves out: the
 spacing, the sizes and the checks.
 
 ## 0. Classify every surface first

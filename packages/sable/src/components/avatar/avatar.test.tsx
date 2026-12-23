@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react"
+import type { ComponentProps } from "react"
 import { describe, expect, it } from "vitest"
 import { Avatar, AvatarGroup, AvatarGroupCount } from "./avatar"
 
@@ -239,6 +240,28 @@ describe("Avatar art fallback", () => {
 		expect(container.querySelector("canvas")).toBeNull()
 		expect(container.querySelector('[class*="bg-overlay"]')).toBeNull()
 		expect(art(container)?.className).toContain("text-overlay-foreground")
+	})
+})
+
+describe("Avatar tone auto", () => {
+	const family = (props: Partial<ComponentProps<typeof Avatar>>) => {
+		const { container, unmount } = render(<Avatar shape="square" tone="auto" fallback="N" alt="" {...props} />)
+		const found = container.querySelector("[data-palette]")?.getAttribute("data-palette")
+		unmount()
+		return found
+	}
+
+	it("gives a name the same family every time, and spreads names across families, never red", () => {
+		expect(family({ seed: "Northwind" })).toBe(family({ seed: "Northwind" }))
+		const names = ["Northwind", "Blue Bottle", "Harbor", "Lumen", "Figma", "Delta", "Uber", "Whole Foods", "Notion", "Shell", "Muji", "Aesop"]
+		const families = names.map((seed) => family({ seed }))
+		expect(new Set(families).size).toBeGreaterThanOrEqual(4)
+		expect(Array.from({ length: 200 }, (_, i) => family({ seed: `company ${i}` }))).not.toContain("red")
+	})
+
+	it("reads the fallback text when no seed is given, and stays neutral with nothing to go on", () => {
+		expect(family({ fallback: "NW" })).toBe(family({ seed: "NW" }))
+		expect(family({ fallback: undefined })).toBeUndefined()
 	})
 })
 

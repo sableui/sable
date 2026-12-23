@@ -484,7 +484,7 @@ describe("blocks", () => {
 		for (const file of files) {
 			const source = readFileSync(resolve(__dirname, file), "utf8")
 			for (const tag of source.match(/<CardTitle\b[^>]*>/g) ?? []) {
-				if (!/render=\{<h[2-6]/.test(tag) && !/text-mono-/.test(tag)) bare.push(`${file}: ${tag}`)
+				if (!/render=\{<h[2-6]/.test(tag) && !/text-num-/.test(tag)) bare.push(`${file}: ${tag}`)
 			}
 		}
 		expect(bare).toEqual([])

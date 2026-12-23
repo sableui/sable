@@ -11,6 +11,13 @@ const combos = [false, true].flatMap((toolbar) =>
 	[false, true].flatMap((statusBar) => [false, true].map((bottomNav) => ({ toolbar, statusBar, bottomNav }))),
 )
 
+describe("WorkspaceBar", () => {
+	it("caps a segmented control's touch height to the bar it sits in", () => {
+		const { getByTestId } = renderWithProviders(bar)
+		expect(getByTestId("toolbar").className).toContain("[--segment-touch:calc(var(--chrome-bar-height)-8px)]")
+	})
+})
+
 describe("Workspace slots", () => {
 	it.each(combos)("gives the body the only flexible row (toolbar %o)", ({ toolbar, statusBar, bottomNav }) => {
 		const { container } = renderWithProviders(

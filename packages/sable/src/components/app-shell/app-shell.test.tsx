@@ -64,7 +64,7 @@ describe("AppShell", () => {
 		expect(dock).toHaveClass("sticky")
 		expect(dock.className).toContain("bottom-[calc(var(--nav-height)")
 		expect(dock).toHaveClass("lg:bottom-0")
-		expect(container.innerHTML).toContain("lg:h-[calc(100vh-var(--dock-height,0px))]")
+		expect(container.innerHTML).toContain("lg:h-[calc(100vh-var(--dock-height,0px)-var(--top-bar-height,0px))]")
 	})
 
 	it("defaults to the flush frame: the document scrolls and the rail keeps its border", () => {

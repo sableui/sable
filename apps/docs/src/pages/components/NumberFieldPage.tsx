@@ -69,6 +69,41 @@ export function NumberFieldPage() {
 			</Section>
 
 			<Section
+				title="One large amount"
+				description="For the figure a screen asks for, such as an amount to send. The symbol sits a step smaller, and the field grows with the digits. Name the currency in the label."
+			>
+				<Example
+					code={`<Field label="Amount in US dollars" description="$12,480.20 available">
+	<NumberField variant="display" leading="$" min={0} defaultValue={1250} format={{ maximumFractionDigits: 2 }} />
+</Field>`}
+				>
+					<div className="w-full max-w-sm">
+						<Field label="Amount in US dollars" description="$12,480.20 available">
+							<NumberField variant="display" leading="$" min={0} defaultValue={1250} format={{ maximumFractionDigits: 2 }} />
+						</Field>
+					</div>
+				</Example>
+				<Example
+					code={`<NumberField variant="display" align="center" affixAlign="raised" leading="$" min={0} aria-label="Amount in US dollars" />`}
+				>
+					<div className="w-full max-w-sm">
+						<NumberField variant="display" align="center" affixAlign="raised" leading="$" min={0} aria-label="Amount in US dollars" />
+					</div>
+				</Example>
+				<Example
+					code={`<Field label="Transfer in euros" error="That is more than your balance.">
+	<NumberField variant="display" size="sm" trailing="EUR" min={0} defaultValue={48200} />
+</Field>`}
+				>
+					<div className="w-full max-w-sm">
+						<Field label="Transfer in euros" error="That is more than your balance.">
+							<NumberField variant="display" size="sm" trailing="EUR" min={0} defaultValue={48200} />
+						</Field>
+					</div>
+				</Example>
+			</Section>
+
+			<Section
 				title="Sizes"
 				description="The field ladder Input, Select, Combobox and DatePicker share: md for a form, sm for a toolbar row beside sm buttons, xs for a tool panel. The steppers step down with the field."
 			>

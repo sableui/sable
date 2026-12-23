@@ -243,7 +243,7 @@ const HEADING_CLASS: Record<number, string> = {
 	1: "text-heading-1",
 	2: "text-heading-2",
 	3: "text-heading-3",
-	4: "text-title-md",
+	4: "text-title-lg",
 	5: "text-title-sm",
 	6: "text-title-sm",
 }

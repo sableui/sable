@@ -4,7 +4,7 @@ export const kpiSparklineBlockMeta: BlockMeta = {
 	name: "KpiSparklineBlock",
 	family: "Dashboard",
 	kind: "section",
-	summary: "A KPI row with trends: three stat cards, each the value in the metric mono tier, a Sparkline of its last twelve weeks, and the change as a Badge.",
+	summary: "A KPI row with trends: three stat cards, each the value in `text-num-xl`, a Sparkline of its last twelve weeks, and the change as a Badge.",
 	intent:
 		"Reach for this at the top of a dashboard or a landing page's proof section, where each number needs its recent shape. Without the trend, StatRowBlock is calmer; for one headline trend, TrafficTrendBlock.",
 	notes: [

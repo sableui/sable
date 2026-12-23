@@ -126,7 +126,7 @@ export function SheetPage() {
 
 			<Section
 				title="Sides"
-				description="Side sheets run full height and carry their own close button in the corner (showCloseButton, on by default for left and right). Top and bottom sheets span the width and end in their actions. On touch, each swipes closed toward its own edge."
+				description="Side sheets run full height and carry their own close button in the corner (showCloseButton, on by default for left and right). Top and bottom sheets span the width and end in their actions. On touch, each swipes closed toward its own edge. Focus opens on the first control, or on the panel on touch so a phone keyboard stays down; pass initialFocus=&quot;panel&quot; on a sheet that is read first, or a ref to start in a field."
 			>
 				<Example
 					code={`<Sheet>

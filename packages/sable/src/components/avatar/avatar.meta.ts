@@ -3,7 +3,7 @@ import type { ComponentMeta } from "../../lib/meta"
 export const avatarMeta: ComponentMeta = {
 	name: "Avatar",
 	summary:
-		"Circular (or square) profile image over Base UI Avatar — automatic image-load tracking with an initials/glyph fallback. Ergonomic Avatar plus low-level AvatarRoot/AvatarImage/AvatarFallback parts, and AvatarGroup for an overlapping stack with a \"+N\" overflow count.",
+		"A person's picture or a company's logo, circular or square, over Base UI Avatar — automatic image-load tracking with an initials, glyph or SVG-mark fallback. Ergonomic Avatar plus low-level AvatarRoot/AvatarImage/AvatarFallback parts, and AvatarGroup for an overlapping stack with a \"+N\" overflow count.",
 	keywords: [
 		"avatar",
 		"profile",
@@ -21,6 +21,14 @@ export const avatarMeta: ComponentMeta = {
 		"project mark",
 		"workspace icon",
 		"org logo",
+		"company logo",
+		"merchant logo",
+		"brand mark",
+		"logo",
+		"logo tile",
+		"svg logo",
+		"merchant",
+		"brand",
 		"assignee",
 	],
 	usage: {
@@ -63,6 +71,16 @@ export const avatarMeta: ComponentMeta = {
 				guidance: "do",
 				description:
 					'Use `shape="square"` for what is not a person (a workspace, a project, an org, a team), with `tone` set to a palette family so each one keeps its own colour: `<Avatar shape="square" tone="teal" fallback="N" alt="Northwind storefront" size="xs" />`. Circles mean people; keep that distinction across the app.',
+			},
+			{
+				guidance: "do",
+				description:
+					'Mark a company or a merchant with one Avatar per row: `<Avatar shape="square" src={company.logo} fit="contain" tone="auto" seed={company.name} fallback="N" alt="" />`. The logo shows when there is one; without it, or if it fails to load, the initials sit on a colour picked from the name, the same one everywhere that company appears.',
+			},
+			{
+				guidance: "do",
+				description:
+					'Draw a logo you have as an SVG through `fallback`, sized in em so it follows the avatar: `<Avatar shape="square" tone="blue" alt="Harbor" fallback={<HarborMark className="size-[1.75em]" />} />`. A mark drawn in `currentColor` takes the tone\'s ink on the tone\'s wash. Look for the real mark before settling for initials: a list of companies is recognised by its logos.',
 			},
 			{
 				guidance: "dont",
@@ -139,7 +157,7 @@ export const avatarMeta: ComponentMeta = {
 		{
 			name: "fallback",
 			type: "ReactNode",
-			description: "Initials or a glyph rendered when no image is displayed.",
+			description: "Initials, a glyph, or a logo drawn as an SVG, rendered when no image is displayed. Size an SVG in em (`size-[1.75em]`) and it scales with the avatar.",
 		},
 		{
 			name: "fallbackDelay",
@@ -179,9 +197,9 @@ export const avatarMeta: ComponentMeta = {
 		},
 		{
 			name: "tone",
-			type: '"neutral" | "red" | "orange" | "yellow" | "green" | "teal" | "blue" | "purple" | "pink"',
+			type: '"neutral" | "auto" | "red" | "orange" | "yellow" | "green" | "teal" | "blue" | "purple" | "pink"',
 			default: '"neutral"',
-			description: "The fallback's colour. neutral is the muted surface; a palette family paints its wash behind the initials and its deep ink on them (a soft Badge's pair, held to contrast in every theme), for a category colour such as one per project. Ignored by variant=\"art\", which colours by seed.",
+			description: "The fallback's colour. neutral is the muted surface; a palette family paints its wash behind the initials and its deep ink on them (a soft Badge's pair, held to contrast in every theme), for a category colour such as one per project. auto picks the family from `seed` (else the fallback text, else `alt`), never red, and always the same one for that name: for a list of companies or merchants, where nobody assigns the colours. Ignored by variant=\"art\", which colours by seed.",
 		},
 		{
 			name: "variant",
@@ -192,7 +210,7 @@ export const avatarMeta: ComponentMeta = {
 		{
 			name: "seed",
 			type: "string | number",
-			description: "The art variant's seed. Defaults to the fallback text, then `alt`, so a person keeps one colour wherever they appear; pass a user id to tell apart two people who share initials.",
+			description: "What the art variant and tone=\"auto\" take their colour from. Defaults to the fallback text, then `alt`, so a person keeps one colour wherever they appear; pass a user id, or a company's full name, to tell apart two that share initials.",
 		},
 	],
 	subcomponents: [
@@ -247,6 +265,23 @@ export const avatarMeta: ComponentMeta = {
 		{ slot: "activity", recipe: "none", part: "Root", why: "Loading shows the fallback, which is already a finished resting state rather than a spinner." },
 	],
 	examples: [
+		{
+			label: "Company or merchant marks",
+			code: '<CardList>{merchants.map((m) => <Entity key={m.id} leading={<Avatar shape="square" src={m.logo} fit="contain" tone="auto" seed={m.name} fallback={m.name[0]} alt="" />} title={m.name} subtitle={m.category} />)}</CardList>',
+		},
+		{
+			label: "SVG logo on a tinted tile",
+			code: `<Avatar
+	shape="square"
+	tone="blue"
+	alt="Harbor"
+	fallback={
+		<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-[1.75em]">
+			<path d="M4 4h5v6h6V4h5v16h-5v-6H9v6H4z" />
+		</svg>
+	}
+/>`,
+		},
 		{
 			label: "With image",
 			code: '<Avatar src="/pfp.png" alt="Alex Morgan" fallback="AM" />',

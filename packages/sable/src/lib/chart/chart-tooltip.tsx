@@ -13,7 +13,7 @@ export interface ChartTooltipRow {
 
 /**
  * The tooltip card every Sable chart draws: an optional heading, one row per
- * series (marker, name, value), and an optional total. Values are mono with
+ * series (marker, name, value), and an optional total. Values take
  * tabular figures so a column of them aligns digit for digit.
  */
 export function ChartTooltipContent({
@@ -51,13 +51,13 @@ export function ChartTooltipContent({
 							<span aria-hidden className="w-0 shrink-0 border-[1.5px] border-dashed" style={{ borderColor: row.color }} />
 						) : null}
 						<span className="flex-1 text-muted-foreground">{row.label}</span>
-						<span className="ms-3 font-mono tabular-nums text-foreground">{row.value}</span>
+						<span className="ms-3 tabular-nums text-foreground">{row.value}</span>
 					</div>
 				))}
 				{total != null ? (
 					<div className="mt-0.5 flex items-center gap-2 border-t border-border pt-1.5">
 						<span className="flex-1 text-label-sm">Total</span>
-						<span className="ms-3 font-mono tabular-nums text-foreground">{total}</span>
+						<span className="ms-3 tabular-nums text-foreground">{total}</span>
 					</div>
 				) : null}
 			</div> : null}

@@ -10,7 +10,7 @@ export const mediaPlayerBlockMeta: BlockMeta = {
 		"Reach for this for audio or video playback controls outside the media itself — a mini player, a podcast card, a preview in a feed. Playback over the video frame is the Video component's own chrome.",
 	notes: [
 		"Play/pause is the one filled control, centred between two ghost skips.",
-		"Times are `text-mono-caption`, so the digits do not shift as they count.",
+		"Times are `text-caption tabular-nums`, so the digits do not shift as they count.",
 		"The cover is painted from the palette as a placeholder; swap it for the real artwork.",
 	],
 	a11y: [

@@ -176,6 +176,14 @@ export function CardHeader({
 				// leading, as a row's two lines are; a gap on top set them further
 				// apart than any other name-and-detail pair on the page.
 				"grid auto-rows-min grid-cols-1 items-start gap-x-1.5 gap-y-0 p-[var(--card-p,--spacing(6))] pb-0 last:pb-[var(--card-p,--spacing(6))] has-data-[slot=card-action]:grid-cols-[minmax(0,1fr)_fit-content(50%)]",
+				// A toggle group or tab list is too wide to share a narrow
+				// header: at 390px it squeezed the description into a column and ran
+				// into a long figure. Only a header holding one becomes a container,
+				// so CardAction can move under the text on the header's own width;
+				// containment on every header would collapse a shrink-to-fit card.
+				// The text stays in the first column even when the action has left the second.
+				"[&>:not([data-slot=card-action])]:col-start-1",
+				"has-[[data-slot=card-action]_:is([data-appearance],[role=tablist])]:@container/card-header",
 				divided && "pb-[var(--card-p,--spacing(6))] shadow-[inset_0_-1px_0_var(--border)]",
 				className,
 			)}
@@ -188,6 +196,12 @@ CardHeader.displayName = "CardHeader"
 /**
  * Header-aligned action slot — pins to the top-right of CardHeader (e.g. an
  * overflow menu, close button, or switch). Place as a child of CardHeader.
+ *
+ * It is centred on the title's line and adds nothing to the header's height: the
+ * slot is one sm control tall and gives back, above and below, what that
+ * exceeds a title line by. So a card with a menu and the one beside it without
+ * start their content on the same line. A toggle group or a tab list
+ * moves under the title and description when the header is narrower than 24rem.
  *
  * A ghost or link Button that ends the slot bleeds by its padding at the end
  * (lib/bleed.ts), so a "View all" label or a "⋯" glyph lines up with the card's
@@ -202,7 +216,13 @@ export function CardAction({
 		<div
 			data-slot="card-action"
 			className={cn(
-				"col-start-2 row-span-2 row-start-1 min-w-0 max-w-full self-start justify-self-end",
+				"col-start-2 row-span-2 row-start-1 flex min-h-(--control-sm) min-w-0 max-w-full items-center self-start justify-self-end",
+				// 1lh of the title tier; the slot's own children set their own type.
+				// A chart beside a figure is not a control on the title's line, so it
+				// keeps the header's top edge.
+				"not-has-data-[slot=sparkline]:my-[min(0px,calc((round(nearest,calc(var(--type-title-lg-size,1rem)*var(--type-base,16)/16*var(--screen-scale,1)*var(--type-title-leading,1.4)*var(--leading-scale,1)),var(--baseline-step,0.25rem))-var(--control-sm))/2))]",
+				// Too wide for a narrow header (see CardHeader): its own row, last.
+				"has-[:is([data-appearance],[role=tablist])]:@max-sm/card-header:order-last has-[:is([data-appearance],[role=tablist])]:@max-sm/card-header:col-span-full has-[:is([data-appearance],[role=tablist])]:@max-sm/card-header:col-start-1 has-[:is([data-appearance],[role=tablist])]:@max-sm/card-header:row-auto has-[:is([data-appearance],[role=tablist])]:@max-sm/card-header:mt-3 has-[:is([data-appearance],[role=tablist])]:@max-sm/card-header:mb-0 has-[:is([data-appearance],[role=tablist])]:@max-sm/card-header:justify-self-start",
 				BLEED_LAST_END,
 				className,
 			)}

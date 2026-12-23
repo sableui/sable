@@ -199,6 +199,26 @@ export const c = <Toggle invented />`)
 		expect(props).toEqual(["invented"])
 	})
 
+	it("accepts the native attributes of the element a component renders, and only those", () => {
+		const dir = makeFixture()
+		writeFileSync(join(dir, "Surface.tsx"), `import { Button, Card, Input, NavigationMenuLink, RelativeTime, Stack, TableCell, TableHead } from "@sableui/react"
+export const a = <TableHead scope="row" abbr="Qty" headers="h1" itemProp="name">Quantity</TableHead>
+export const b = <TableCell headers="h1">3</TableCell>
+export const c = <Button formAction="/save" formNoValidate>Save</Button>
+export const d = <Input formNoValidate />
+export const e = <NavigationMenuLink download href="/a.pdf">Guide</NavigationMenuLink>
+export const f = <><Card scope="row" /><Button color="red" headers="h1" /><TableHead invented /><Stack formAction="/x" /></>`)
+		const props = run(dir, ["Surface.tsx"]).data.findings.hallucinatedProp.map((f: { component: string; prop: string }) => `${f.component}.${f.prop}`)
+		expect(props).toEqual(["Card.scope", "Button.color", "Button.headers", "TableHead.invented", "Stack.formAction"])
+	})
+
+	it("reads derived colours and flags a colour utility that does not exist", () => {
+		const dir = makeFixture()
+		writeFileSync(join(dir, "Surface.tsx"), 'export const a = <p className="text-tone-warning-mark">A</p>\nexport const b = <p className="text-destructive-text">B</p>')
+		const contract = run(dir, ["Surface.tsx"]).data.findings.contract.map((f: { ruleId: string; line: number }) => [f.ruleId, f.line])
+		expect(contract).toEqual([["unknown-color-utility", 2]])
+	})
+
 	it("accepts icon names the app declares in .sable/icons.json", () => {
 		const dir = makeFixture()
 		writeFileSync(join(dir, "Surface.tsx"), 'import { Icon } from "@sableui/react"\nexport const a = <><Icon name="glitch-wave" /><Icon name="nope" /><Icon name="heart" /></>')
@@ -296,6 +316,14 @@ export const a = <><PageHeader eyebrow="Docs" lede="Read me" /><Icon name="local
 		const report = run(dir, ["Surface.tsx"]).data
 		expect(report.findings.hallucinatedProp.map((f: { component: string; prop: string }) => `${f.component}.${f.prop}`)).toEqual(["Button.invented"])
 		expect(report.counts.offContractIcon).toBe(0)
+	})
+
+	it("judges layout primitives and providers, and a render prop the export does not have", () => {
+		const dir = makeFixture()
+		writeFileSync(join(dir, "Surface.tsx"), `import { Button, Grid, Stack } from "@sableui/react"
+export const a = <Stack gap={2} render={<ul />}><Grid cols={2} columnz={3} /><Button render={<a href="/" />}>Go</Button></Stack>`)
+		const report = run(dir, ["Surface.tsx"]).data
+		expect(report.findings.hallucinatedProp.map((f: { component: string; prop: string }) => `${f.component}.${f.prop}`).sort()).toEqual(["Grid.columnz", "Stack.render"])
 	})
 
 	it("follows an aliased import back to the Sable component", () => {

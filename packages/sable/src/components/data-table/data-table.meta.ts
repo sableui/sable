@@ -3,7 +3,7 @@ import type { ComponentMeta } from "../../lib/meta"
 export const dataTableMeta: ComponentMeta = {
 	name: "DataTable",
 	summary:
-		"A data-driven table over the Table primitives — a columns def + data array with built-in sorting (click a sortable header to cycle asc → desc → none; locale-aware string order; controlled with sort + onSortChange), optional row click / selection, rows grouped under collapsible header rows (groupBy), and an empty state. For server data or paging, control the sort, set manualSorting, and pair with Pagination.",
+		"A data-driven table over the Table primitives — a columns def + data array with built-in sorting (click a sortable header to cycle asc → desc → none; locale-aware string order; controlled with sort + onSortChange), optional row click / selection, rows grouped under collapsible header rows (groupBy), a phone layout that turns each row into a list item (stack), and an empty state. For server data or paging, control the sort, set manualSorting, and pair with Pagination.",
 	keywords: [
 		"data table",
 		"table",
@@ -20,6 +20,11 @@ export const dataTableMeta: ComponentMeta = {
 		"issue tracker",
 		"status groups",
 		"collapsible groups",
+		"responsive table",
+		"mobile table",
+		"stacked rows",
+		"ledger",
+		"date heading",
 	],
 	usage: {
 		description:
@@ -49,6 +54,16 @@ export const dataTableMeta: ComponentMeta = {
 				guidance: "do",
 				description:
 					"Group rows by status for an issue tracker (or by owner, by day) with groupBy + groups on ONE DataTable: every group shares the header and the column widths, each header row carries the group's count and an add action, and sorting applies within each group. Do not stack one DataTable per group inside Collapsibles; the header repeats and the columns stop lining up.",
+			},
+			{
+				guidance: "do",
+				description:
+					"Set stack on a table people will open on a phone, and check each column's place in the row (stackAs): the name as primary, the amount or time as trailing, one or two facts as secondary, the rest hidden. Do not build a second list for small screens or hide the sorted column with a className; the Sort control reaches every sortable column, shown or not.",
+			},
+			{
+				guidance: "do",
+				description:
+					"Head a ledger's days with groupBy, groupLabel (the formatted date) and groupSummary (the day's total), with collapsible and groupCount off. When most days hold one row, use a date column instead.",
 			},
 			{
 				guidance: "do",
@@ -92,6 +107,12 @@ export const dataTableMeta: ComponentMeta = {
 					"With groupBy: one row per group heading its own tbody (a th with scope=rowgroup across every column) holding the disclosure toggle, the group's icon, label and count, and an optional trailing action.",
 			},
 			{
+				name: "Sort control",
+				required: false,
+				description:
+					"With stack, while the rows are stacked: the select-all box, a column picker and a direction button above the list, in place of the header row.",
+			},
+			{
 				name: "Caption",
 				required: false,
 				description:
@@ -109,7 +130,7 @@ export const dataTableMeta: ComponentMeta = {
 			name: "columns",
 			type: "DataTableColumn<Row>[]",
 			description:
-				"Column defs: { key, header, cell?, sortValue?, sortable?, align?, className? }. cell defaults to row[key]; sortValue defaults to row[key]. When cell renders a formatted string (e.g. a date), pass sortValue returning the underlying value (e.g. date.getTime()) so the column sorts by the real value, not the rendered text.",
+				"Column defs: { key, header, cell?, sortValue?, sortable?, align?, className?, leading?, stackAs? }. cell defaults to row[key]; sortValue defaults to row[key]. When cell renders a formatted string (e.g. a date), pass sortValue returning the underlying value (e.g. date.getTime()) so the column sorts by the real value, not the rendered text. align: \"end\" is for numbers (tabular figures). leading(row) puts a mark (an Avatar, a logo) before the content in a slot --table-leading-w wide (32px). stackAs places the column in a stacked row: \"primary\" | \"secondary\" | \"trailing\" | \"meta\" | \"action\" | \"hidden\"; unset, the first column is primary, the last end-aligned one trailing, a last end-aligned column whose header is not text the action, the next column secondary and the rest meta.",
 		},
 		{
 			name: "data",
@@ -126,7 +147,7 @@ export const dataTableMeta: ComponentMeta = {
 		{
 			name: "onRowClick",
 			type: "(row) => void",
-			description: "Row click handler — makes rows pointer-interactive.",
+			description: "Row click handler — makes rows pointer-interactive, and a keyboard stop (Enter or Space opens the row). A click on a control in the row (a button, a link, a field, a menu it opened) belongs to that control and never fires it, so a row menu needs no stopPropagation wrapper.",
 		},
 		{
 			name: "isRowSelected",
@@ -231,12 +252,49 @@ export const dataTableMeta: ComponentMeta = {
 			description: "Called with the new set of open group keys when a group header is toggled.",
 		},
 		{
+			name: "groupLabel",
+			type: "(key: string, rows: Row[]) => ReactNode",
+			default: "the key",
+			description: "A group's name from its key, for groups not listed in groups: a day, formatted.",
+		},
+		{
+			name: "groupSummary",
+			type: "(key: string, rows: Row[]) => ReactNode",
+			description: "A figure on the end edge of each group's header row, over the numbers it sums: a day's total.",
+		},
+		{
+			name: "groupCount",
+			type: "boolean",
+			default: "true",
+			description: "Show how many rows a group holds beside its name.",
+		},
+		{
+			name: "stack",
+			type: 'boolean | "md" | "lg" | "2xl"',
+			default: "false",
+			description:
+				"The phone layout: when the table itself is narrower than 28rem (md, the same as true), 32rem (lg) or 42rem (2xl), each row becomes a list item placed by the columns' stackAs. Group headers stick (set --table-sticky-top to clear a fixed bar), and a Sort control and the select-all box replace the header row. Selection, row click and row menus are unchanged.",
+		},
+		{
+			name: "sortLabels",
+			type: "{ sortBy?: string; none?: string; ascending?: string; descending?: string }",
+			default: '"Sort by", "Default order", "Sort ascending", "Sort descending"',
+			description: "The words of the stacked layout's Sort control, for translation.",
+		},
+		{
+			name: "rowAlign",
+			type: '"middle" | "baseline"',
+			default: '"middle"',
+			description:
+				"How a row's cells line up. baseline puts every cell's first line on one baseline; use it when some cells hold a name over a detail beside cells of one line.",
+		},
+		{
 			name: "ref / ...props",
 			type: 'ComponentPropsWithRef<"table">',
 			description: "Remaining DOM props (aria-label, id, data-*) and the ref land on the <table>.",
 		},
 	],
-	tokensUsed: ["muted-foreground", "foreground", "ring"],
+	tokensUsed: ["muted", "muted-foreground", "foreground", "border", "ring"],
 	motion: [
 		{
 			slot: "arrival",
@@ -254,7 +312,7 @@ export const dataTableMeta: ComponentMeta = {
 			slot: "transition",
 			recipe: "motion-interactive",
 			part: "Sort chevron",
-			why: "One chevron turns to show direction instead of two glyphs swapping, so ascending to descending reads as the same column reversing. Its opacity rises from the resting 60% as the column becomes the sort.",
+			why: "One chevron turns to show direction instead of two glyphs swapping, so ascending to descending reads as the same column reversing. A column that is not the sort shows a quiet up-and-down mark instead, so only one column ever points a way.",
 		},
 		{
 			slot: "transition",
@@ -267,6 +325,18 @@ export const dataTableMeta: ComponentMeta = {
 			recipe: "motion-interactive",
 			part: "Group chevron",
 			why: "A group's chevron turns from pointing along the reading direction (closed) to down (open), so the group reads as folding rather than a glyph being swapped.",
+		},
+		{
+			slot: "arrival",
+			recipe: "none",
+			part: "Stacked layout",
+			why: "The layout follows the table's width. Animating it would play while someone resizes a window or turns a phone.",
+		},
+		{
+			slot: "transition",
+			recipe: "motion-interactive",
+			part: "Sort direction",
+			why: "In the stacked layout one arrow turns between ascending and descending, as the header's chevron does.",
 		},
 		{
 			slot: "arrival",
@@ -286,6 +356,7 @@ export const dataTableMeta: ComponentMeta = {
 		"Sortable headers are real <button>s with a focus-visible ring, keyboard-operable.",
 		"Inherits the Table's scrollable frame and semantic <table>/<th>/<td> structure.",
 		"Grouped, each group is its own <tbody> (a rowgroup) headed by a <th scope=\"rowgroup\"> spanning the columns, so group headers are never read as data rows; the toggle is a real button with aria-expanded and aria-controls naming that tbody.",
+		"With stack, the table, its row groups, rows and cells state their roles explicitly, because a browser drops table semantics when display changes. While stacked, each value is preceded by its column's name for screen readers, since the header row is not shown.",
 	],
 	examples: [
 		{
@@ -305,6 +376,10 @@ export const dataTableMeta: ComponentMeta = {
 			code: '<DataTable data={posts} columns={cols} onRowClick={(p) => navigate(`/post/${p.id}`)} rowKey={(p) => p.id} />',
 		},
 		{
+			label: "Clickable rows with a row menu",
+			code: '<DataTable data={deployments} rowKey={(d) => d.id} onRowClick={(d) => navigate(`/deployments/${d.id}`)} columns={[{ key: "name", header: "Name", sortable: true }, { key: "branch", header: "Branch" }, { key: "menu", header: <span className="sr-only">Actions</span>, align: "end", cell: (d) => <OverflowMenu label={`Actions for ${d.name}`}><MenuItem onClick={() => redeploy(d.id)}>Redeploy</MenuItem><MenuItem onClick={() => copyLink(d.id)}>Copy link</MenuItem></OverflowMenu> }]} />',
+		},
+		{
 			label: "Rich status column",
 			code: '<DataTable data={deployments} rowKey={(row) => row.id} columns={[{ key: "name", header: "Name", sortable: true }, { key: "status", header: "Status", cell: (row) => <Badge appearance="plain" tone={row.status === "failed" ? "destructive" : row.status === "building" ? "warning" : "success"} dot>{row.statusLabel}</Badge> }, { key: "owner", header: "Owner", cell: (row) => <Entity className="[--entity-px:0] [--entity-py:0]" leading={<Avatar src={row.owner.avatar} alt={row.owner.name} fallback={row.owner.initials} size="sm" />} title={row.owner.name} /> }]} />',
 		},
@@ -315,6 +390,14 @@ export const dataTableMeta: ComponentMeta = {
 		{
 			label: "Issues grouped by status",
 			code: 'const STATUSES = [\n\t{ key: "in-progress", label: "In progress", icon: <StatusDot tone="warning" /> },\n\t{ key: "in-review", label: "In review", icon: <StatusDot tone="purple" /> },\n\t{ key: "todo", label: "Todo", icon: <StatusDot /> },\n\t{ key: "done", label: "Done", icon: <StatusDot tone="success" />, defaultExpanded: false },\n]\n\n<DataTable\n\tdata={issues}\n\trowKey={(t) => t.id}\n\tgroupBy={(t) => t.status}\n\tgroups={STATUSES.map((s) => ({ ...s, action: <Button variant="ghost" size="icon-xs" aria-label={`Add issue to ${s.label}`} onClick={() => create(s.key)}><Icon name="plus" /></Button> }))}\n\tonRowClick={(t) => setSelectedId(t.id)}\n\tisRowSelected={(t) => t.id === selectedId}\n\tcolumns={[\n\t\t{ key: "id", header: "ID", className: "w-20", cell: (t) => <span className="text-mono-caption text-muted-foreground">{t.id}</span> },\n\t\t{ key: "title", header: "Issue", sortable: true },\n\t\t{ key: "due", header: "Due", sortable: true, sortValue: (t) => t.due.getTime(), cell: (t) => formatDate(t.due) },\n\t]}\n/>',
+		},
+		{
+			label: "Phone layout",
+			code: '<DataTable stack data={charges} rowKey={(c) => c.id} defaultSort={{ key: "date", direction: "desc" }} columns={[{ key: "merchant", header: "Merchant", sortable: true, leading: (c) => <Avatar size="sm" alt="" fallback={c.merchant[0]} /> }, { key: "category", header: "Category", stackAs: "secondary" }, { key: "date", header: "Date", sortable: true, stackAs: "secondary", sortValue: (c) => c.date, cell: (c) => formatDate(c.date) }, { key: "reference", header: "Reference", stackAs: "hidden" }, { key: "amount", header: "Amount", align: "end", sortable: true, cell: (c) => formatMoney(c.amount) }]} />',
+		},
+		{
+			label: "Ledger with date headings and day totals",
+			code: '<DataTable stack data={charges} rowKey={(c) => c.id} groupBy={(c) => c.day} groupLabel={(day) => formatDay(day)} groupSummary={(_, rows) => formatMoney(rows.reduce((sum, c) => sum + c.amount, 0))} groupCount={false} collapsible={false} columns={[{ key: "merchant", header: "Merchant" }, { key: "category", header: "Category" }, { key: "amount", header: "Amount", align: "end", cell: (c) => formatMoney(c.amount) }]} />',
 		},
 		{
 			label: "Empty state",

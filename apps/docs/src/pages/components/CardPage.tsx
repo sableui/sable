@@ -3,6 +3,7 @@ import {
 	Badge,
 	Button,
 	Card,
+	CardAction,
 	CardContent,
 	cardMeta,
 	CardDescription,
@@ -12,6 +13,10 @@ import {
 	CardTitle,
 	Entity,
 	Icon,
+	MenuItem,
+	OverflowMenu,
+	Toggle,
+	ToggleGroup,
 } from "@sableui/react"
 
 const MEMBERS = [
@@ -99,6 +104,43 @@ export function CardPage() {
 							Denser section padding.
 						</CardContent>
 					</Card>
+				</Example>
+			</Section>
+
+			<Section
+				title="Header action"
+				description="CardAction centres on the title without making the header taller. A segmented control moves under the text when the card is narrow, so the title keeps its width."
+			>
+				<Example className="!block">
+					<div className="grid gap-4 md:grid-cols-[1fr_18rem]">
+						<Card>
+							<CardHeader>
+								<CardTitle>Spending</CardTitle>
+								<CardDescription>All accounts</CardDescription>
+								<CardAction>
+									<ToggleGroup appearance="segmented" defaultValue={["month"]} aria-label="Spending range">
+										<Toggle value="week">Week</Toggle>
+										<Toggle value="month">Month</Toggle>
+										<Toggle value="year">Year</Toggle>
+									</ToggleGroup>
+								</CardAction>
+							</CardHeader>
+							<CardContent className="text-heading-2">$4,280</CardContent>
+						</Card>
+						<Card>
+							<CardHeader>
+								<CardTitle>Seats</CardTitle>
+								<CardDescription>24 of 100 in use</CardDescription>
+								<CardAction>
+									<OverflowMenu label="Seat actions">
+										<MenuItem>Invite people</MenuItem>
+										<MenuItem>Change plan</MenuItem>
+									</OverflowMenu>
+								</CardAction>
+							</CardHeader>
+							<CardContent className="text-heading-2">76 left</CardContent>
+						</Card>
+					</div>
 				</Example>
 			</Section>
 

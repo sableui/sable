@@ -1,4 +1,5 @@
 import {
+	Avatar,
 	Badge,
 	Button,
 	Card,
@@ -12,6 +13,8 @@ import {
 	Pagination,
 	StatusDot,
 	Toolbar,
+	MenuItem,
+	OverflowMenu,
 } from "@sableui/react"
 import { useState } from "react"
 import {
@@ -164,6 +167,53 @@ function ServerSortedMembers() {
 	)
 }
 
+/* A sample card ledger (invented) for the phone layout. */
+type Charge = { id: string; merchant: string; category: string; card: string; day: string; amount: number }
+const charges: Charge[] = [
+	{ id: "c1", merchant: "Northline Rail", category: "Travel", card: "Card 4102", day: "2026-10-12", amount: -64.5 },
+	{ id: "c2", merchant: "Alder Cafe", category: "Meals", card: "Card 4102", day: "2026-10-12", amount: -9.2 },
+	{ id: "c3", merchant: "Fieldhouse Print Studio", category: "Office", card: "Card 7718", day: "2026-10-12", amount: -231 },
+	{ id: "c4", merchant: "Harbor Hosting", category: "Software", card: "Card 7718", day: "2026-10-11", amount: -48 },
+	{ id: "c5", merchant: "Northline Rail", category: "Refund", card: "Card 4102", day: "2026-10-11", amount: 22.75 },
+]
+const formatMoney = (amount: number) =>
+	amount.toLocaleString("en-US", { style: "currency", currency: "USD", signDisplay: "exceptZero" })
+const formatDay = (day: string) =>
+	new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" })
+
+/** One table, shown at two widths: the columns are the same, the layout is the container's. */
+function Ledger() {
+	const [checked, setChecked] = useState<Set<string | number>>(new Set())
+	return (
+		<DataTable
+			aria-label="Card charges"
+			data={charges}
+			rowKey={(c) => c.id}
+			stack
+			defaultSort={{ key: "amount", direction: "asc" }}
+			selectedKeys={checked}
+			onSelectedKeysChange={setChecked}
+			rowSelectionLabel={(c) => `Select ${c.merchant}, ${formatMoney(c.amount)}`}
+			groupBy={(c) => c.day}
+			groupLabel={formatDay}
+			groupSummary={(_, rows) => formatMoney(rows.reduce((sum, c) => sum + c.amount, 0))}
+			groupCount={false}
+			collapsible={false}
+			columns={[
+				{
+					key: "merchant",
+					header: "Merchant",
+					sortable: true,
+					leading: (c) => <Avatar size="sm" alt="" fallback={c.merchant[0]} />,
+				},
+				{ key: "category", header: "Category", stackAs: "secondary" },
+				{ key: "card", header: "Card", stackAs: "secondary" },
+				{ key: "amount", header: "Amount", align: "end", sortable: true, cell: (c) => formatMoney(c.amount) },
+			]}
+		/>
+	)
+}
+
 function formatDeployed(date: Date): string {
 	return date.toLocaleString(undefined, {
 		month: "short",
@@ -267,6 +317,39 @@ export function DataTablePage() {
 			</Section>
 
 			<Section
+				title="Clickable rows with a menu"
+				description="A button, link, menu or checkbox inside a clickable row keeps its own click: opening the menu here does not select the row."
+			>
+				<Example className="block">
+					<Card>
+						<CardContent flush>
+							<DataTable
+								data={deployments}
+								rowKey={(row) => row.id}
+								onRowClick={(row) => setSelectedId(row.id)}
+								isRowSelected={(row) => row.id === selectedId}
+								columns={[
+									{ key: "project", header: "Project" },
+									{ key: "duration", header: "Duration", align: "end" },
+									{
+										key: "actions",
+										header: <span className="sr-only">Actions</span>,
+										align: "end",
+										cell: (row) => (
+											<OverflowMenu label={`Actions for ${row.project}`}>
+												<MenuItem>View logs</MenuItem>
+												<MenuItem>Redeploy</MenuItem>
+											</OverflowMenu>
+										),
+									},
+								]}
+							/>
+						</CardContent>
+					</Card>
+				</Example>
+			</Section>
+
+			<Section
 				title="Checkbox selection"
 				description="For bulk actions: a checkbox column, and a select-all box that acts on the rows shown and goes mixed when some are checked. Selection is yours to hold, by row key, so clear it when the rows shown change."
 			>
@@ -321,6 +404,58 @@ export function DataTablePage() {
 					<Card>
 						<CardContent flush>
 							<GroupedIssues />
+						</CardContent>
+					</Card>
+				</Example>
+			</Section>
+
+			<Section
+				title="Phone layout"
+				description="With stack, a table narrower than 28rem turns each row into a list item: the first column is the title, the end-aligned value stays on the end edge, and the rest moves under the title. Set a column's stackAs to place it yourself or hide it. Group headers stick, and a Sort control and select-all stand in for the header. It follows the table's own width, so both of these are the same table."
+			>
+				<Example className="block">
+					<Card className="mx-auto max-w-sm">
+						<CardContent flush>
+							<Ledger />
+						</CardContent>
+					</Card>
+				</Example>
+				<Example className="block">
+					<Card>
+						<CardContent flush>
+							<Ledger />
+						</CardContent>
+					</Card>
+				</Example>
+			</Section>
+
+			<Section
+				title="Rows with two-line cells"
+				description="Set rowAlign to baseline when some cells hold a name over a detail: the name and the values beside it then share one line, where centring leaves them half a line apart."
+			>
+				<Example className="block">
+					<Card>
+						<CardContent flush>
+							<DataTable
+								data={charges}
+								rowKey={(c) => c.id}
+								rowAlign="baseline"
+								stack
+								columns={[
+									{
+										key: "merchant",
+										header: "Merchant",
+										cell: (c) => (
+											<>
+												<div className="text-title-sm">{c.merchant}</div>
+												<div className="text-muted-foreground">{c.category}</div>
+											</>
+										),
+									},
+									{ key: "card", header: "Card" },
+									{ key: "amount", header: "Amount", align: "end", cell: (c) => formatMoney(c.amount) },
+								]}
+							/>
 						</CardContent>
 					</Card>
 				</Example>

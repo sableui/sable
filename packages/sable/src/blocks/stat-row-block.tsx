@@ -23,7 +23,7 @@ export function StatRowBlock({ className }: StatRowBlockProps) {
 				<Card key={stat.label}>
 					<CardHeader>
 						<CardDescription>{stat.label}</CardDescription>
-						<CardTitle className="text-mono-xl">{stat.value}</CardTitle>
+						<CardTitle className="text-num-xl">{stat.value}</CardTitle>
 					</CardHeader>
 					<CardContent>
 						<Row gap={1} wrap>

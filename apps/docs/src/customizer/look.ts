@@ -171,6 +171,7 @@ export const TYPE_SIZE_TIERS = [
 	"title-lg", "title-sm",
 	"body-lg", "body-md", "body-sm", "body-xs",
 	"label-lg", "label-md", "label-sm", "label-xs", "caption", "overline",
+	"num-2xl", "num-xl", "num-lg", "num-md", "num-sm",
 	"mono-xl", "mono-lg", "mono-md", "mono-caption", "mono-sm",
 ] as const
 
@@ -180,8 +181,16 @@ export const TYPE_SIZE_FALLBACK: Record<string, string> = {
 	"body-lg": "1.0625rem", "body-md": "0.9375rem", "body-sm": "0.8125rem", "body-xs": "0.75rem",
 	"label-lg": "0.875rem", "label-md": "0.75rem", "label-sm": "0.6875rem", "label-xs": "0.6875rem",
 	caption: "0.75rem", overline: "0.75rem",
+	"num-2xl": "2.5rem", "num-xl": "1.75rem", "num-lg": "1.25rem", "num-md": "0.9375rem", "num-sm": "0.8125rem",
 	"mono-xl": "1.75rem", "mono-lg": "1.25rem", "mono-md": "0.8125rem", "mono-caption": "0.75rem", "mono-sm": "0.6875rem",
 }
+
+/** Tiers whose styles.css fallback is another tier's token, so they track a preset that sets it (Prism's 16px body). */
+const TYPE_SIZE_FOLLOWS: Partial<Record<string, string>> = { "num-md": "body-md", "num-sm": "body-sm" }
+
+/** A tier's size under the preset: its own token, the tier it follows, then the sheet's fallback. */
+const presetTypeSize = (base: ThemeBase, tier: string): string | undefined =>
+	base.typeSize[tier] || base.typeSize[TYPE_SIZE_FOLLOWS[tier] ?? ""] || TYPE_SIZE_FALLBACK[tier]
 
 /** The active preset's own values, read before any override applies. */
 export interface ThemeBase {
@@ -937,7 +946,7 @@ function shapeDecls(look: Look, base: ThemeBase): string[] {
 		const r = look.typeRatio ?? r0
 		const body = look.typeBase ?? bodyPx * k
 		for (const tier of TYPE_SIZE_TIERS) {
-			const px = toPx(base.typeSize[tier] || TYPE_SIZE_FALLBACK[tier], base.rootPx)
+			const px = toPx(presetTypeSize(base, tier), base.rootPx)
 			if (!px) continue
 			const steps = Math.log(px / bodyPx) / Math.log(r0)
 			out.push(`--type-${tier}-size: ${Number((Math.max(10, body * r ** steps) / k).toFixed(2))}px;`)
@@ -945,7 +954,7 @@ function shapeDecls(look: Look, base: ThemeBase): string[] {
 	} else if (airy) {
 		const type = around1(t, 0.92, 1.1)
 		for (const tier of TYPE_SIZE_TIERS) {
-			const value = base.typeSize[tier] || TYPE_SIZE_FALLBACK[tier]
+			const value = presetTypeSize(base, tier)
 			if (value) out.push(`--type-${tier}-size: ${scaleLength(value, type)};`)
 		}
 	}

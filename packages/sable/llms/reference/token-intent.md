@@ -103,7 +103,7 @@ Which token to reach for, and what it is most often confused with. Generated fro
 - **`sidebar-ring`** — Focus indicator inside the sidebar. *Use for:* `focus-visible` on nav items.
     - **Not** `ring`, which is tuned against page surfaces.
 
-### typography (25)
+### typography (30)
 
 - **`display-4xl`** — The largest type: display-lg through display-4xl. Marketing-scale, one per view at most. *Use for:* A landing page hero, a section opener on a brand surface.
     - **Not** `heading-1` for page titles. Display is a *statement*; headings are *structure*. A settings page titled in display-3xl looks like an advert.
@@ -145,16 +145,26 @@ Which token to reach for, and what it is most often confused with. Generated fro
     - **Not** `body-*` at the same size. Labels carry more weight and tighter leading because they are scanned, not read.
 - **`caption`** — The smallest page-register tier. Metadata beneath something. *Use for:* Image captions, timestamps, footnotes, a card's secondary line.
     - **Not** `text-overline`. Caption sits *below* and explains; overline sits *above* and categorises.
-- **`mono-xl`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.
-    - **Not** the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.
-- **`mono-lg`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.
-    - **Not** the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.
-- **`mono-md`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.
-    - **Not** the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.
-- **`mono-caption`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.
-    - **Not** the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.
-- **`mono-sm`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.
-    - **Not** the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.
+- **`num-2xl`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`num-xl`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`num-lg`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`num-md`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`num-sm`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`mono-xl`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
+    - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
+- **`mono-lg`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
+    - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
+- **`mono-md`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
+    - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
+- **`mono-caption`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
+    - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
+- **`mono-sm`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
+    - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
 
 ### radii (7)
 
@@ -191,7 +201,7 @@ Which token to reach for, and what it is most often confused with. Generated fro
 - **`region-ultrawide (legacy — prefer region-full)`** — Deprecated. Kept so existing usage keeps resolving. *Use for:* Nothing new. Use `region-full`.
     - **Not** `region-full`, which is what this became.
 
-### typographyOverrides (62)
+### typographyOverrides (82)
 
 - **`type-base`** — The base size the page type scale is built on, as a unitless px number — 16 by default. Every page tier keeps its ratio to it, so `14` rebuilds the whole scale at 14, and the baseline step and spacing follow the body down. *Use for:* When the product asks for smaller or larger type everywhere: a dense technical tool at 13-14, a reading product at 17. Set it on :root, a theme scope or a preset (`tokens.shared["type-base"]: "14"`), not per component.
     - **Not** Changing the root font-size, which also moves every rem the app wrote and the control ladder; or overriding tier sizes one by one, which breaks the ratios between them. Unitless: `14`, never `14px`.
@@ -277,46 +287,86 @@ Which token to reach for, and what it is most often confused with. Generated fro
     - **Not** `text-overline`. Caption sits *below* and explains; overline sits *above* and categorises.
 - **`type-caption-tracking`** — The smallest page-register tier. Metadata beneath something. *Use for:* Image captions, timestamps, footnotes, a card's secondary line.
     - **Not** `text-overline`. Caption sits *below* and explains; overline sits *above* and categorises.
-- **`type-mono-xl-size`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.
-    - **Not** the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.
-- **`type-mono-xl-weight`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.
-    - **Not** the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.
-- **`type-mono-xl-leading`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.
-    - **Not** the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.
-- **`type-mono-xl-tracking`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.
-    - **Not** the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.
-- **`type-mono-lg-size`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.
-    - **Not** the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.
-- **`type-mono-lg-weight`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.
-    - **Not** the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.
-- **`type-mono-lg-leading`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.
-    - **Not** the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.
-- **`type-mono-lg-tracking`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.
-    - **Not** the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.
-- **`type-mono-md-size`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.
-    - **Not** the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.
-- **`type-mono-md-weight`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.
-    - **Not** the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.
-- **`type-mono-md-leading`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.
-    - **Not** the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.
-- **`type-mono-md-tracking`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.
-    - **Not** the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.
-- **`type-mono-caption-size`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.
-    - **Not** the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.
-- **`type-mono-caption-weight`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.
-    - **Not** the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.
-- **`type-mono-caption-leading`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.
-    - **Not** the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.
-- **`type-mono-caption-tracking`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.
-    - **Not** the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.
-- **`type-mono-sm-size`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.
-    - **Not** the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.
-- **`type-mono-sm-weight`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.
-    - **Not** the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.
-- **`type-mono-sm-leading`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.
-    - **Not** the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.
-- **`type-mono-sm-tracking`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.
-    - **Not** the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.
+- **`type-num-2xl-size`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`type-num-2xl-weight`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`type-num-2xl-leading`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`type-num-2xl-tracking`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`type-num-xl-size`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`type-num-xl-weight`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`type-num-xl-leading`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`type-num-xl-tracking`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`type-num-lg-size`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`type-num-lg-weight`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`type-num-lg-leading`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`type-num-lg-tracking`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`type-num-md-size`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`type-num-md-weight`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`type-num-md-leading`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`type-num-md-tracking`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`type-num-sm-size`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`type-num-sm-weight`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`type-num-sm-leading`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`type-num-sm-tracking`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`type-mono-xl-size`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
+    - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
+- **`type-mono-xl-weight`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
+    - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
+- **`type-mono-xl-leading`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
+    - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
+- **`type-mono-xl-tracking`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
+    - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
+- **`type-mono-lg-size`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
+    - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
+- **`type-mono-lg-weight`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
+    - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
+- **`type-mono-lg-leading`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
+    - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
+- **`type-mono-lg-tracking`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
+    - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
+- **`type-mono-md-size`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
+    - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
+- **`type-mono-md-weight`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
+    - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
+- **`type-mono-md-leading`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
+    - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
+- **`type-mono-md-tracking`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
+    - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
+- **`type-mono-caption-size`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
+    - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
+- **`type-mono-caption-weight`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
+    - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
+- **`type-mono-caption-leading`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
+    - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
+- **`type-mono-caption-tracking`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
+    - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
+- **`type-mono-sm-size`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
+    - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
+- **`type-mono-sm-weight`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
+    - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
+- **`type-mono-sm-leading`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
+    - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
+- **`type-mono-sm-tracking`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
+    - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
 
 ### derived (28)
 
@@ -376,6 +426,28 @@ Which token to reach for, and what it is most often confused with. Generated fro
     - **Not** A tone mark (`tone-1-mark`, `success-mark`) when the series MEANS something — revenue is the brand, errors are destructive. The chart palette is for categories with no meaning, and a reader will not map its colours to status. And not a palette family step (`blue-500`): those are tuned for washes and text, not for separating eight neighbours under colour-blindness.
 - **`chart-8`** — Slot 8 of the categorical chart palette: the colour series 8 takes when it names none. *Use for:* Read through `chartColor(7)` (or `var(--chart-8)`) for a series with no meaning attached — a category, a product, a region — and to hand the theme's palette to a charting library. Take the slots in order: the set is validated as neighbours, so skipping slots can put two similar hues side by side. Past eight series, fold the rest into "Other".
     - **Not** A tone mark (`tone-1-mark`, `success-mark`) when the series MEANS something — revenue is the brand, errors are destructive. The chart palette is for categories with no meaning, and a reader will not map its colours to status. And not a palette family step (`blue-500`): those are tuned for washes and text, not for separating eight neighbours under colour-blindness.
+
+### density (15)
+
+- **`control-xs`** — The workspace control floor — 24px compact, 28px comfortable. *Use for:* Icon buttons and numeric fields in tool chrome; the smallest a control gets.
+    - **Not** a hardcoded height. And note this changes the control's *height*, never its hit area: a 24px icon button still needs a padded 44px target.
+- **`control-sm`** — One step below default. *Use for:* Compact rows, dense toolbars, secondary controls.
+- **`control-md`** — The default control height. 40px page, 32px workspace. *Use for:* Almost every button, input and select. The size you get if you say nothing.
+- **`control-cta`** — A prominent, touch-first action. *Use for:* The main call to action on a page, and full-width mobile actions.
+    - **Not** `lg`. CTA is about *emphasis*; `lg` is about *size*.
+- **`control-lg`** — The largest control step. *Use for:* Hero forms, spacious marketing surfaces.
+- **`field-numeric-width`** — The width of a numeric property field. *Use for:* Property grids, so every number in a panel lines up without per-field tuning.
+- **`panel-width`** — The resting width of a docked panel. *Use for:* The default for `Panel`; Figma runs 241px, Paper 240px.
+- **`panel-width-min`** — How narrow a panel may be dragged. *Use for:* `PanelResizer` clamps to it.
+- **`panel-width-max`** — How wide a panel may be dragged. *Use for:* `PanelResizer` clamps to it.
+- **`chrome-bar-height`** — The height of a top toolbar or menubar row. *Use for:* `WorkspaceBar`.
+- **`status-bar-height`** — The height of the bottom ambient strip. *Use for:* `StatusBar`.
+- **`button-radius`** — The corner of every button, separate from the radius scale. A full pill by default, about 5px in the compact register. *Use for:* Changing the shape of all buttons at once: set `--theme-button-radius` in the theme or preset (`0px`, `var(--theme-radius-sm)`), and it survives nested density scopes. Tabs `variant="pill"` follow it.
+    - **Not** `rounded-*` on a Button, which changes one, or `--theme-radius-full`, which also squares avatars and badges.
+- **`control-gap`** — The gap between an icon and a label inside a control. *Use for:* Buttons and toggles. Tightens with density so a compact control keeps its proportions.
+    - **Not** `gap-2`, which stays 8px in a compact region.
+- **`item-px`** — The inline padding of a row inside a menu, select or list. *Use for:* Menu, Select and Combobox rows; anything that should line up with them.
+- **`item-gap`** — The gap between a row's icon, label and trailing mark. *Use for:* Menu, Select and Combobox rows.
 
 ### Generated palette
 

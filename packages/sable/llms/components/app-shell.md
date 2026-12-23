@@ -8,7 +8,7 @@ The application frame: slots for status banners, a mobile header, a desktop side
 
 ## Usage
 
-Use AppShell as the outer product frame for authenticated or app-like experiences. It coordinates responsive chrome slots and guarantees a skip link plus main landmark; put route content inside the children and let AppHeader, Sidebar, BottomNav, and Banner own their own semantics.
+Use AppShell as the outer product frame for authenticated or app-like experiences. It coordinates responsive chrome slots and guarantees a skip link plus main landmark; put route content inside the children and let TopBar, AppHeader, Sidebar, BottomNav, and Banner own their own semantics.
 
 ### Best practices
 
@@ -20,14 +20,14 @@ Use AppShell as the outer product frame for authenticated or app-like experience
 - Don't: Nest AppShell inside route cards or panels. It is page chrome, not local content.
 - Don't: Wrap a route in its own h-full overflow-y-auto box inside an inset shell. main is already the page's scroll container; a second one traps the scrollbar inside a smaller box and breaks sticky headers and the skip link's scroll target. Scroll a genuinely separate pane (a list beside a detail view) with Scroller. → use **Scroller**
 - Don't: Combine frame="inset" with a full-width header bar above the rail. The inset ground is the rail running the full height of the window; a bar across the top cuts it off. Use the flush frame with Sidebar surface="page" for that layout.
-- Don't: Put desktop-only navigation in the mobile header slot or mobile-only controls in the sidebar slot.
+- Don't: Put a desktop bar in AppHeader. AppHeader is mobile only and hides itself at lg, so the bar vanishes on desktop. A product with its navigation across the top passes TopBar to the header slot, beside an AppHeader for phones. → use **TopBar**
 
 ### Anatomy
 
 | Part | Required | Description |
 | --- | --- | --- |
 | Banners | no | Full-width app status messages rendered above the shell. |
-| Header | no | Mobile top chrome, usually AppHeader. |
+| Header | no | Top chrome: AppHeader on a phone, TopBar on desktop, or both in a fragment. |
 | Sidebar | no | Desktop navigation chrome, usually Sidebar. |
 | Main | yes | The route content landmark with id main-content. With frame="inset", from lg it is a rounded, bordered panel that scrolls inside itself. |
 | Bottom nav | no | Mobile fixed navigation with reserved bottom space. |
@@ -44,7 +44,7 @@ Use AppShell as the outer product frame for authenticated or app-like experience
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | banners | ReactNode | — | Full-width status banners pinned in flow above the frame (offline / chain-down). |
-| header | ReactNode | — | Mobile top header (e.g. AppHeader); expected to hide itself at lg. |
+| header | ReactNode | — | Top chrome above the body row. AppHeader is the mobile bar and hides itself at lg; TopBar is the desktop one. Pass both in a fragment for a top-bar app. Pass TopBar directly, not in a wrapper element: the shell publishes its height as --top-bar-height, which the app Sidebar sticks below. |
 | sidebar | ReactNode | — | Desktop side navigation (e.g. Sidebar); expected to hide itself below lg. Leading column of the body row. |
 | bottomNav | ReactNode | — | Mobile bottom navigation (e.g. BottomNav); fixed to the bottom edge. main reserves space for it. |
 | dock | ReactNode | — | Persistent chrome kept on screen across routes (a now-playing bar, an active-call bar, an upload tray). Full width, sticky to the bottom edge and above bottomNav on mobile; its height is published as --dock-height and the app Sidebar subtracts it. In flow, so main needs no reserved space. The contents paint their own surface and top border, and name themselves (e.g. <section aria-label="Player">). Mount AppShell in a layout that survives navigation, or the playback restarts. |
@@ -67,7 +67,7 @@ Use AppShell as the outer product frame for authenticated or app-like experience
 
 ## Related
 
-- Components: AppHeader, Sidebar, SideNav, BottomNav, Banner
+- Components: AppHeader, TopBar, Sidebar, SideNav, BottomNav, Banner
 - Patterns: DashboardPage, FeedPage, SettingsPage
 
 ## Examples

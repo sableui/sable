@@ -10,7 +10,7 @@ import { Sparkline } from "../../components/sparkline"
 import { centerValueText } from "./format"
 import { arcPath, linePath, rectPath } from "./geometry"
 import { bandScale, niceTicks, stack } from "./scale"
-import { resolveSeries } from "./types"
+import { resolveSeries, toneColor } from "./types"
 
 const DATA = [
 	{ month: "Jan", desktop: 186, mobile: 80 },
@@ -21,6 +21,18 @@ const SERIES = [
 	{ key: "desktop", label: "Desktop" },
 	{ key: "mobile", label: "Mobile" },
 ]
+
+describe("chart tones", () => {
+	it("draws neutral at the muted ink's own chroma, and keeps the floor for every coloured tone", () => {
+		// The floor turned a zinc (chroma 0.015, blue hue) into a blue series.
+		expect(toneColor("neutral")).toBe("oklch(from var(--muted-foreground) clamp(0.5, l, 0.78) c h)")
+		for (const tone of ["1", "2", "3", "info", "warning", "primary", "success", "destructive"] as const) expect(toneColor(tone), tone).toContain("max(c, 0.1)")
+
+		const { container } = render(<Sparkline label="Runs" data={[1, 3, 2]} tone="neutral" />)
+		expect(container.querySelector("path")?.getAttribute("style") ?? "").not.toContain("max(c")
+		expect(resolveSeries([{ key: "a", label: "A", tone: "neutral" }])[0].colorValue).toBe(toneColor("neutral"))
+	})
+})
 
 describe("chart scales", () => {
 	it("picks 1-2-5 ticks that cover the data and start at a round number", () => {

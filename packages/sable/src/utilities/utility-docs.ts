@@ -91,6 +91,9 @@ export const UTILITIES_ELSEWHERE = {
  * reason in a comment.
  */
 export const INTERNAL_UTILITIES: readonly string[] = [
+	// DataTable's stacked phone layout. It only matches inside a table that set
+	// `stack`, which names the container; public use is the `stack` prop.
+	"table-stacked",
 	// ButtonGroup's own joins. Public use is the component: on any other
 	// container the sibling rules would square buttons nobody grouped.
 	"button-group-join",
@@ -449,6 +452,16 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 		insteadOf: "`aria-invalid:` or `data-[invalid]:` alone — Base UI's Field sets one, native validation wiring the other.",
 		example: `<div className="ring-1 ring-border sable-invalid:ring-destructive">…</div>`,
 		keywords: ["invalid", "error state", "aria-invalid", "validation error"],
+	},
+	{
+		name: "dark",
+		kind: "variant",
+		family: "state variant",
+		intent: "Tailwind's `dark:` variant, bound to the `dark` class the theme provider sets (on `<html>` or on a nested section), not to the operating system's setting.",
+		whenToUse: "A value of your own that has no mode-aware token: a photograph's overlay, a brand illustration's stroke.",
+		insteadOf: "A `dark:` pair where a semantic token already changes with the mode (`bg-card`, `text-muted-foreground`), and a `prefers-color-scheme` media query, which ignores the app's own switch.",
+		example: `<img className="opacity-100 dark:opacity-80" … />`,
+		keywords: ["dark mode", "dark variant", "color scheme", "theme toggle"],
 	},
 
 	/* ── Scroll ────────────────────────────────────────────────────────────── */
@@ -1059,6 +1072,20 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 		example: `<article className="relative [--stretched-link-radius:var(--radius-lg)]"><a href="/albums/1" className="stretched-link">Low tide</a><a href="/artists/2" className="relative z-10">Juno Avery</a></article>`,
 		keywords: ["stretched link", "card link", "clickable card", "whole card clickable", "block link", "nested link", "link overlay"],
 		pairsWith: ["reveal-on-hover"],
+	},
+	{
+		name: "field-focus",
+		kind: "utility",
+		family: "helper",
+		intent:
+			"Quiets a text field's focus ring to its own border when a click or tap put the focus there. Keyboard focus, an invalid field, a request for more contrast and forced colors keep the full ring.",
+		whenToUse:
+			"A bespoke field shell that takes typed text and already draws `focus-within:ring-2 focus-within:ring-ring` and a border. Sable's own fields wear it already.",
+		insteadOf:
+			"Dropping the ring, or `focus:` styles that cannot tell a click from Tab: browsers match `:focus-visible` on a text field either way. Needs a border to colour; not for buttons, which already show no ring on click.",
+		example: `<div className="rounded-sm border border-field-border bg-field motion-interactive focus-within:ring-2 focus-within:ring-ring field-focus">…</div>`,
+		keywords: ["focus", "focus ring", "input focus", "click focus", "focus-visible", "keyboard focus", "outline"],
+		pairsWith: ["motion-interactive"],
 	},
 	{
 		name: "link-underline",

@@ -27,7 +27,7 @@ export const iconTileMeta: ComponentMeta = {
 			{
 				guidance: "dont",
 				description:
-					"Use it for a person, a logo or initials. That is an Avatar (shape=\"square\" for a workspace or a project).",
+					"Use it for a person, a logo or initials. That is an Avatar (shape=\"square\" for a company, a workspace or a project; it takes a logo as `src` or as an SVG in `fallback`).",
 				instead: ["Avatar"],
 			},
 			{

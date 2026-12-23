@@ -78,29 +78,57 @@ export function* openingTags(text, tagPattern) {
 }
 
 /**
- * The text of a tag's `className` expression — `"…"`, `{"…"}`, `{cn("…", x && "…")}`
+ * The source of the attribute `name` set on the tag itself: `"…"`, or what is
+ * inside `{…}`. "" when the tag does not set it. Attributes of an element passed
+ * to another prop (`icon={<span className="…" />}`) are that element's, so only
+ * depth zero, outside any string, counts.
+ */
+function attrSource(attrs, name) {
+	const at = new RegExp(`${name}\\s*=\\s*`, "y")
+	for (let i = 0; i < attrs.length; i++) {
+		const c = attrs[i]
+		if (c === '"' || c === "'" || c === "`") {
+			const end = attrs.indexOf(c, i + 1)
+			if (end === -1) return ""
+			i = end
+			continue
+		}
+		if (c === "{") {
+			i = skipBraces(attrs, i)
+			continue
+		}
+		at.lastIndex = i
+		if (/[\w$.-]/.test(attrs[i - 1] ?? "") || !at.test(attrs)) continue
+		const from = at.lastIndex
+		const open = attrs[from]
+		if (open === '"' || open === "'" || open === "`") {
+			const end = attrs.indexOf(open, from + 1)
+			// Quotes kept: callers read the class strings out of the expression.
+			return end === -1 ? "" : attrs.slice(from, end + 1)
+		}
+		return open === "{" ? attrs.slice(from + 1, skipBraces(attrs, from)) : ""
+	}
+	return ""
+}
+
+/**
+ * The text of a tag's own `className` expression — `"…"`, `{"…"}`, `{cn("…", x && "…")}`
  * — or "" when there is none. Brace-balanced, so a `cn(...)` call spanning lines
  * comes through whole. Callers then look at the CLASSES inside it, which is the
  * only part of the expression these rules judge.
  */
 function classNameOf(attrs) {
-	const m = /\bclassName\s*=\s*/.exec(attrs)
-	if (!m) return ""
-	let i = m.index + m[0].length
-	const open = attrs[i]
-	if (open === '"' || open === "'" || open === "`") {
-		const end = attrs.indexOf(open, i + 1)
-		// Quotes kept: callers read the class strings out of the expression.
-		return end === -1 ? "" : attrs.slice(i, end + 1)
-	}
-	if (open !== "{") return ""
-	let depth = 0
-	const start = i
-	for (; i < attrs.length; i++) {
-		if (attrs[i] === "{") depth++
-		else if (attrs[i] === "}" && --depth === 0) return attrs.slice(start + 1, i)
-	}
-	return ""
+	return attrSource(attrs, "className")
+}
+
+/**
+ * The classes that land on a component's own element: its `className`, plus the
+ * `className` of the element in its `render` prop, which Base UI merges onto the
+ * same node. An element in any other prop (`icon`, `badge`) is a child.
+ */
+function ownClassTokens(attrs) {
+	const root = openingTags(attrSource(attrs, "render"), /./).next().value
+	return [...classTokens(classNameOf(attrs)), ...(root ? classTokens(classNameOf(root.attrs)) : [])]
 }
 
 /**
@@ -412,7 +440,7 @@ export function surfaceInventory(text) {
  */
 const PART_CLASSES = [
 	[/^(?:bread)?crumbs?$/, "Breadcrumbs"],
-	[/^(?:top|app|header|title)-?bar$/, "WorkspaceBar", "in a Workspace; AppHeader on a page"],
+	[/^(?:top|app|header|title)-?bar$/, "WorkspaceBar", "in a Workspace; TopBar on a page"],
 	[/^tool-?bar$/, "Toolbar"],
 	[/^tab-?bar$/, "TabsList"],
 	[/^status-?bar$/, "StatusBar"],
@@ -565,15 +593,170 @@ export function compositionNotes(text, parts) {
 	return out
 }
 
+/* ── Colour utilities that name no token. ────────────────────────────────────── */
+
+/** Surfaces whose text ink is a separate `-foreground` token: `text-card-text` means `text-card-foreground`. */
+const INK_IS_FOREGROUND = /^(?:card|popover|muted|secondary|accent|highlight|overlay|sidebar|sidebar-accent|canvas|panel)$/
+
+/** Tailwind's own words after `text-`, `bg-` and `border-`: never a misspelt token. */
+const TAILWIND_WORDS = /^(?:inherit|current|transparent|black|white|left|center|right|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip|xs|sm|base|lg|xl|\dxl|fixed|local|scroll|auto|cover|contain|none|top|bottom|repeat|solid|dashed|dotted|double|hidden|collapse|separate|(?:shadow|gradient|linear|radial|conic|blend|origin|clip|repeat|no-repeat|spacing|opacity|size|position|top|bottom|left|right)-.*)$/
+
+/** `edits`, with two swapped neighbours (`priamry`) counted as one slip. */
+function slips(a, b) {
+	if (a.length === b.length) {
+		const at = [...a].findIndex((c, i) => c !== b[i])
+		if (at !== -1 && a[at] === b[at + 1] && a[at + 1] === b[at] && a.slice(at + 2) === b.slice(at + 2)) return 1
+	}
+	return edits(a, b)
+}
+
+/** `[from, to]` of every place a class list is written: class/className values (`inputClass = "…"` too), cn()/cva() calls, `@apply`. */
+function classRanges(text) {
+	const out = []
+	for (const m of text.matchAll(/[cC]lass(?:Name)?\s*=\s*(["'`{])/g)) {
+		const from = m.index + m[0].length - 1
+		const end = m[1] === "{" ? skipBraces(text, from) : text.indexOf(m[1], from + 1)
+		if (end !== -1) out.push([from, end])
+	}
+	for (const m of text.matchAll(/\b(?:cn|cva|clsx|twMerge)\(/g)) {
+		const from = m.index + m[0].length - 1
+		let depth = 0
+		let i = from
+		for (; i < text.length; i++) {
+			if (text[i] === "(") depth++
+			else if (text[i] === ")" && --depth === 0) break
+		}
+		out.push([from, i])
+	}
+	for (const m of text.matchAll(/@apply\s[^;}]*/g)) out.push([m.index, m.index + m[0].length])
+	return out
+}
+
+/**
+ * The colour names an app adds itself: a Tailwind theme variable
+ * (`--color-success-text`), an `@utility`, or a plain class. A utility that
+ * names one paints, so `unknown-color-utility` leaves it alone.
+ */
+export function appColorFacts(texts) {
+	const appColors = new Set()
+	const appClasses = new Set()
+	for (const text of texts) {
+		for (const m of text.matchAll(/--(?:color|(?:text|background|border|ring|outline|fill|stroke|divide)-color|text|background-image)-([\w-]+)\s*:/g)) appColors.add(m[1])
+		for (const m of text.matchAll(/(?:@utility\s+|\.)((?:text|bg|border)-[\w-]+)/g)) appClasses.add(m[1])
+	}
+	return { appColors, appClasses }
+}
+
+/** Smallest to largest, so `title-md` can be answered with the sizes either side of it. */
+const TYPE_SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"]
+
+/**
+ * Every type utility the package ships, without `text-`, read from
+ * registry.json: the page tiers in `tokens.typography`, the overline and the
+ * workspace tiers in `utilities`.
+ */
+export function typeUtilityNames(registry) {
+	return new Set([
+		...(registry.tokens?.typography ?? []).map((t) => t.name),
+		...(registry.utilities?.items ?? []).filter((u) => u.kind === "utility" && u.name.startsWith("text-")).map((u) => u.name.slice(5)),
+	])
+}
+
+/** The real names closest to a wrong type utility: neighbours on the size scale, else the nearest spelling. */
+function nearestType(name, names) {
+	const family = name.split("-")[0]
+	const siblings = [...names].filter((n) => n.split("-")[0] === family)
+	const step = (n) => {
+		const size = n.slice(family.length + 1)
+		return /^\d+$/.test(size) ? Number(size) : TYPE_SIZES.indexOf(size || "md")
+	}
+	const at = step(name)
+	const sized = at === -1 ? [] : siblings.filter((n) => step(n) !== -1)
+	const ranked = (sized.length ? sized.map((n) => ({ n, d: Math.abs(step(n) - at) })) : siblings.map((n) => ({ n, d: slips(name, n) }))).sort((a, b) => a.d - b.d)
+	return ranked.filter(({ d }) => d === ranked[0].d).slice(0, 2).map(({ n }) => n)
+}
+
+/** Split a selector list on its top-level commas. */
+function splitSelectors(list) {
+	const out = []
+	let depth = 0
+	let start = 0
+	for (let i = 0; i < list.length; i++) {
+		if (list[i] === "(" || list[i] === "[") depth++
+		else if (list[i] === ")" || list[i] === "]") depth--
+		else if (list[i] === "," && depth === 0) {
+			out.push(list.slice(start, i))
+			start = i + 1
+		}
+	}
+	out.push(list.slice(start))
+	return out
+}
+
+/**
+ * Does this selector put focus on everything, or on every control of a kind?
+ * True when nothing is left once the focus pseudo-class, the page root and the
+ * bare control tags are taken away: `body :focus-visible`, `*:focus`,
+ * `button:focus-visible`. A class, an id or any other tag scopes it.
+ */
+function isGlobalFocus(selector) {
+	if (!/:focus(?:-visible)?(?![\w-])/.test(selector)) return false
+	// The old "no ring for the mouse" reset. Harmless: browsers do it now.
+	if (/:not\(\s*:focus-visible\s*\)/.test(selector)) return false
+	const rest = selector
+		.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, "")
+		.replace(/:focus(?:-visible)?(?![\w-])/g, "")
+		.replace(/:(?:where|is)\(/g, "(")
+		.replace(/\[(?:tabindex|role|href|type)[^\]]*\]/g, "")
+		.replace(/:root/g, "")
+		.replace(/(?<![\w.#-])(?:html|body|a|button|input|select|textarea|summary)(?![\w-])/g, "")
+	return /^[\s*&>(),]*$/.test(rest)
+}
+
+/** Global focus styles in a stylesheet, outside a layer Sable's utilities beat. */
+function globalFocusStyles(css) {
+	const out = []
+	/** Each open block: whether it, or a block around it, is exempt. */
+	const open = []
+	let start = 0
+	for (let i = 0; i < css.length; i++) {
+		const c = css[i]
+		if (c === ";") start = i + 1
+		else if (c === "}") {
+			open.pop()
+			start = i + 1
+		} else if (c === "{") {
+			const raw = css.slice(start, i)
+			const prelude = raw.trim()
+			const exempt =
+				open.at(-1) === true ||
+				/^@layer\s+(?!utilities\b)/.test(prelude) ||
+				/^@media[^{]*forced-colors/.test(prelude) ||
+				/^@(?:utility|keyframes)\b/.test(prelude)
+			if (!exempt && prelude && !prelude.startsWith("@")) {
+				const hit = splitSelectors(prelude).find(isGlobalFocus)
+				const body = css.slice(i + 1).match(/^[^{}]*/)[0]
+				if (hit && /(?:^|[;\s])(?:outline(?:-[a-z]+)?|box-shadow)\s*:/.test(body))
+					out.push({ index: start + raw.length - raw.trimStart().length, match: hit.trim() })
+			}
+			open.push(exempt)
+			start = i + 1
+		}
+	}
+	return out
+}
+
 /**
  * Build the rule table against a token contract.
  *
  * @param {{ semanticTokens: Set<string>, motionTokens: Set<string>, labelContrast?: ((css: string) => { index: number, match: string }[]) | null, statusText?: ((css: string) => { index: number, match: string }[]) | null }} contract
  *   `labelContrast` and `statusText` are the stylesheet scanners from
  *   label-contrast.mjs. They are passed in so this table stays dependency free;
- *   without one its rule is listed and reports nothing.
+ *   without one its rule is listed and reports nothing. `typeUtilities` is the
+ *   set of real type utility names (`title-lg`); without it `unknown-type-utility`
+ *   reports nothing.
  */
-export function makeRules({ semanticTokens, motionTokens, labelContrast = null, statusText = null, iconContract = null }) {
+export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Set(), labelContrast = null, statusText = null, iconContract = null }) {
 	const iconContractNames = new Set(iconContract?.names ?? [])
 	/** The names reiconIconSet draws solid without the solid subpath. */
 	const solidCoreNames = new Set(iconContract?.solidCore ?? [])
@@ -596,6 +779,37 @@ export function makeRules({ semanticTokens, motionTokens, labelContrast = null, 
 		`\\b${COLOR_PREFIX}-((?:tone-[a-z-]+|highlight|overlay)[a-z-]*)(?:/\\d+)?\\b`,
 		"g",
 	)
+
+	/* unknown-color-utility: the vocabulary, and the real name nearest a wrong one.
+	 * `--destructive-text` is a token but not a utility: `text-destructive` reads it.
+	 * The palette slots are the exception: `text-palette-text` is a utility. */
+	const statusInks = new Set([...semanticTokens].filter((t) => t.endsWith("-text") && !t.startsWith("palette-")))
+	const colorUtilities = [...semanticTokens].filter((t) => !statusInks.has(t))
+	const colorNames = new Set(colorUtilities)
+	const colorUtility = new RegExp(`(?<![\\w./#$@-])(${COLOR_PREFIX}(?:-[trblxyse])?)-([a-z][a-z0-9-]*)(?![\\w(\\[-])`, "g")
+	/** → { name, sure } or null. `sure` holds wherever it is written; the rest only inside a class list. */
+	const nearestColor = (prefix, name) => {
+		if (colorNames.has(name) || name.startsWith("palette-")) return null
+		if (name.endsWith("-text")) {
+			const base = name.slice(0, -5)
+			if (statusInks.has(name)) return { name: base, sure: true }
+			if (prefix === "text" && base === "background") return { name: "foreground", sure: false }
+			if (colorNames.has(base)) return { name: prefix === "text" && INK_IS_FOREGROUND.test(base) ? `${base}-foreground` : base, sure: false }
+		}
+		if (!/^(?:text|bg|border)(?:-[trblxyse])?$/.test(prefix) || name.length < 5 || TAILWIND_WORDS.test(name)) return null
+		// Palette steps have their own rule, and unknown-token reports these names.
+		if (/-\d{2,3}$/.test(name) || /^(?:chart-|tone-[a-z]|highlight|overlay)/.test(name)) return null
+		const limit = name.length >= 8 ? 2 : 1
+		const near = colorUtilities
+			// `canvas-2` extends a token on purpose; it does not misspell one.
+			.filter((t) => t[0] === name[0] && !name.startsWith(`${t}-`))
+			.map((t) => ({ t, d: slips(name, t) }))
+			.filter(({ d }) => d <= limit)
+			.sort((a, b) => a.d - b.d)[0]
+		return near ? { name: near.t, sure: false } : null
+	}
+
+	const typeFamilies = new Set([...typeUtilities].map((n) => n.split("-")[0]))
 
 	/* A physical direction utility, with the VALUE shape spelled out rather than a
 	 * loose `[\w-]+` tail. That is the whole difference between a rule people obey
@@ -790,6 +1004,66 @@ export function makeRules({ semanticTokens, motionTokens, labelContrast = null, 
 				const out = []
 				for (const m of line.matchAll(toneUtility)) {
 					if (!semanticTokens.has(m[1])) out.push({ match: m[0] })
+				}
+				return out
+			},
+		},
+		{
+			id: "unknown-color-utility",
+			/* Builders wrote `text-destructive-text` and `text-success-text`: the
+			 * tokens are real, the utilities are not, and error text rendered in the
+			 * default ink with every check green. Narrow on purpose: the `-text`
+			 * confusion, and near misspellings of a real token inside a class list.
+			 * A name the app defines itself (ctx, from appColorFacts) is left alone. */
+			scope: "both",
+			since: "0.34.0",
+			file: true,
+			code: true,
+			why:
+				"A colour utility that does not exist, so Tailwind generates nothing and the element keeps the colour it inherits. A status token's `-text` half is read by the plain utility: `text-destructive`, `text-success`, `text-tone-warning` and `text-tone-info` already paint `--destructive-text` and the rest. Other names here are one or two letters from a real token. Use the utility the finding names. If the name is your own colour, declare it (`@theme inline { --color-<name>: … }`) in a stylesheet the linter reads.",
+			scan(text, ctx) {
+				const out = []
+				let ranges = null
+				for (const m of text.matchAll(colorUtility)) {
+					const [, prefix, name] = m
+					if (ctx?.appColors?.has(name) || ctx?.appClasses?.has(m[0])) continue
+					const real = nearestColor(prefix, name)
+					if (!real) continue
+					ranges ??= classRanges(text)
+					if (!real.sure && !ranges.some(([from, to]) => m.index > from && m.index < to)) continue
+					out.push({ index: m.index, match: `${m[0]} → ${prefix}-${real.name}` })
+				}
+				return out
+			},
+		},
+		{
+			id: "unknown-type-utility",
+			/* `text-title-md` reads like the rest of the ramp and does not exist, so the
+			 * text kept its inherited size with every check green. Sable's own FeedPage
+			 * shipped it. Families and names come from the registry. */
+			scope: "both",
+			since: "0.34.0",
+			file: true,
+			code: true,
+			why:
+				"A type utility that does not exist, so Tailwind generates nothing and the text keeps the size and weight it inherits. Use a real tier from the same family: the finding names the nearest, and `sable token typography` lists them all. If the name is your own, declare it (`@utility text-<name>`, or `--text-<name>` in `@theme`) in a stylesheet the linter reads.",
+			scan(text, ctx) {
+				if (!typeFamilies.size) return []
+				const out = []
+				let ranges = null
+				// `text-heading-${level}` ends in a hyphen here: built at runtime, not a name to judge.
+				for (const m of text.matchAll(/(?<![\w./#$@-])text-([a-z][a-z0-9-]*[a-z0-9])(?![\w(\[-])/g)) {
+					const name = m[1]
+					if (!typeFamilies.has(name.split("-")[0]) || typeUtilities.has(name) || colorNames.has(name)) continue
+					if (ctx?.appColors?.has(name) || ctx?.appClasses?.has(m[0])) continue
+					// `@utility text-body-*` in the app defines the whole family.
+					if ([...(ctx?.appClasses ?? [])].some((c) => c.endsWith("-") && m[0].startsWith(c))) continue
+					ranges ??= classRanges(text)
+					const inClasses = ranges.some(([from, to]) => m.index > from && m.index < to)
+					// A lookup table (`{ 4: "text-title-md" }`) is not a class list: there, only a whole quoted size counts.
+					const quoted = /["'`]/.test(text[m.index - 1] ?? "") && text[m.index - 1] === text[m.index + m[0].length]
+					if (!inClasses && !(quoted && /-(?:\d|\d?x[sl]|sm|md|lg)$/.test(name))) continue
+					out.push({ index: m.index, match: `${m[0]} → ${nearestType(name, typeUtilities).map((n) => `text-${n}`).join(" or ")}` })
 				}
 				return out
 			},
@@ -1284,6 +1558,21 @@ export function makeRules({ semanticTokens, motionTokens, labelContrast = null, 
 			},
 		},
 		{
+			id: "global-focus-style",
+			/* CONSUMER-scoped. An app told to keep "visible focus" wrote
+			 * `body :focus-visible { outline: … }`, and every Sable field drew two
+			 * rings: unlayered CSS beats the `outline-none` in the utilities layer. */
+			scope: "consumer",
+			since: "0.34.0",
+			file: true,
+			code: true,
+			why:
+				"A focus style on every element. Sable already draws focus on its components and on plain links and elements, and app CSS outside a layer beats it, so each component draws this and its own ring (or, with `outline: none`, plain elements lose theirs). Delete the rule. To change the colour set `--ring`; to style one control, select that control.",
+			scan(text, ctx) {
+				return ctx?.isStylesheet ? globalFocusStyles(text) : []
+			},
+		},
+		{
 			id: "form-required-error",
 			/* CONSUMER-scoped. A support app set `error` on a required Field and
 			 * never saw it: Form validates every Field before it calls onSubmit, so
@@ -1500,7 +1789,7 @@ export function makeRules({ semanticTokens, motionTokens, labelContrast = null, 
 			scan(text) {
 				const out = []
 				for (const m of openingTags(text, /^(?:MenuItem|ContextMenuItem)$/)) {
-					const hit = classTokens(classNameOf(m.attrs)).find(({ base }) =>
+					const hit = ownClassTokens(m.attrs).find(({ base }) =>
 						/^(?:text-(?:destructive|warning|success|info|tone-[a-z-]+)|bg-destructive)(?:\/[\w.[\]]+)?$/.test(base),
 					)
 					if (hit) out.push({ index: m.index, match: `<${m.tag} className="${hit.raw}"> → variant="destructive"` })
@@ -1528,7 +1817,7 @@ export function makeRules({ semanticTokens, motionTokens, labelContrast = null, 
 			scan(text) {
 				const out = []
 				for (const m of openingTags(text, /^(?:Button|Pill|Badge)$/)) {
-					const hit = classTokens(classNameOf(m.attrs)).find(({ base }) =>
+					const hit = ownClassTokens(m.attrs).find(({ base }) =>
 						/^-?(?:border|bg|rounded|ring|shadow)(?:-|$)/.test(base),
 					)
 					if (hit) out.push({ index: m.index, match: `<${m.tag} className="… ${hit.raw} …"> → use a variant` })
@@ -1552,7 +1841,7 @@ export function makeRules({ semanticTokens, motionTokens, labelContrast = null, 
 			scan(text) {
 				const out = []
 				for (const m of openingTags(text, /^(?:TableHead|TableCell)$/)) {
-					const hit = classTokens(classNameOf(m.attrs)).find(({ base }) => /^(?:pl|pr|ps|pe)-/.test(base))
+					const hit = ownClassTokens(m.attrs).find(({ base }) => /^(?:pl|pr|ps|pe)-/.test(base))
 					if (hit) out.push({ index: m.index, match: `<${m.tag} className="${hit.raw}"> → CardContent flush` })
 				}
 				return out
@@ -1979,4 +2268,120 @@ export function report(label, violations, filesScanned, footer) {
 	}
 	console.error(footer)
 	return 1
+}
+
+/* ── Icon names, by meaning. ─────────────────────────────────────────────────── */
+
+/**
+ * What an icon name people reach for means, in the words of the names Sable has.
+ * Only the names present in the set are ever offered, so a concept whose glyph
+ * arrives later starts working by itself. A concept with nothing close offers
+ * nothing: "no icon here means that" is a better answer than a lookalike word.
+ */
+const ICON_CONCEPTS = [
+	["payment pay card credit debit money cash coin coins dollar euro currency bank banknote billing price purse", ["credit-card", "card", "wallet"]],
+	["receipt invoice bill statement contract page note notes report", ["receipt", "file", "newspaper"]],
+	["cart shopping basket bag store shop checkout purchase", ["shopping-cart", "cart", "bag", "tag", "wallet"]],
+	["git branch merge fork pull request commit repo repository version", ["git-branch", "branch", "git-commit", "commit", "git-merge", "merge", "github"]],
+	["globe world earth internet web website domain language translate locale planet", ["globe", "world", "language", "external", "link"]],
+	["shield security secure protect protected safe privacy private guard password padlock encrypted", ["shield", "lock", "key"]],
+	["fingerprint login signin credentials auth authentication", ["key", "lock", "user"]],
+	["rocket launch deploy deployment ship release publish", ["rocket", "upload", "send"]],
+	["server database db storage hosting stack disk", ["server", "database", "layers", "disc"]],
+	["cloud sync", ["cloud", "refresh", "upload"]],
+	["code terminal console cli command developer brackets", ["code", "terminal", "command", "desktop"]],
+	["zap bolt lightning flash magic wand ai robot bot", ["bolt", "zap", "sparkles"]],
+	["fire flame hot popular", ["flame", "fire", "star"]],
+	["trend trending growth increase", ["trending-up", "arrow-up-right", "chart"]],
+	["analytics graph stats statistics metrics pie insights activity pulse", ["chart"]],
+	["target goal aim focus crosshair milestone", ["target", "flag"]],
+	["map pin marker location place address navigation compass", ["map-pin", "pin", "flag"]],
+	["phone call mobile smartphone telephone contact", ["phone", "comment", "mail"]],
+	["building office company organization business enterprise factory", ["building", "briefcase"]],
+	["truck delivery shipping package parcel courier", ["truck", "package", "archive", "send"]],
+	["trophy award medal badge achievement crown prize", ["trophy", "award", "star", "gem"]],
+	["gift reward present bonus", ["gift", "gem", "star"]],
+	["bug error danger alert issue incident problem", ["bug", "warning", "info"]],
+	["tick done success complete completed verified approve approved", ["circle-check", "check"]],
+	["cancel dismiss reject failed fail ban block forbidden", ["xmark", "stop"]],
+	["add create new insert", ["plus"]],
+	["remove subtract", ["minus", "trash", "xmark"]],
+	["schedule date event timetable deadline", ["calendar", "clock"]],
+	["time timer history recent stopwatch hourglass pending", ["clock", "replay"]],
+	["notification notifications notify reminder subscribe", ["bell"]],
+	["photo picture image gallery camera screenshot", ["camera", "image", "image-stack"]],
+	["film movie clip recording", ["video", "play"]],
+	["sound speaker audio headphones song", ["volume", "music"]],
+	["voice mic podcast", ["microphone", "broadcast"]],
+	["live stream signal wifi radio antenna rss", ["broadcast"]],
+	["save bookmark favorite favourite", ["bookmark", "star", "heart"]],
+	["love like", ["heart", "thumbs-up"]],
+	["write compose pen signature", ["edit"]],
+	["attachment attach clip", ["paperclip"]],
+	["directory project drive", ["folder", "briefcase"]],
+	["dashboard overview", ["layout", "grid", "home"]],
+	["table spreadsheet rows", ["table", "grid", "list"]],
+	["todo task tasks checklist checkbox", ["list", "circle-check"]],
+	["process workflow automation pipeline flow integration plugin puzzle", ["kanban", "layers", "component"]],
+	["profile account avatar member customer", ["user"]],
+	["group community customers members contacts", ["users"]],
+	["theme appearance paint brush color colour design", ["palette", "sliders"]],
+	["night dark", ["moon"]],
+	["day light brightness", ["sun"]],
+	["lightbulb idea bulb tip", ["lightbulb", "sparkles", "info"]],
+	["support faq lifebuoy", ["help", "comment"]],
+	["percent discount coupon sale offer label ticket", ["percent", "tag"]],
+	["exchange swap transfer convert switch", ["swap", "sort", "repeat"]],
+	["undo back return", ["replay", "arrow-left"]],
+	["maximize fullscreen enlarge zoom", ["expand", "search"]],
+	["pin pinned", ["pin", "flag"]],
+	["joystick controller", ["gamepad"]],
+	["news article blog", ["newspaper"]],
+	["read reading docs documentation guide manual", ["book", "file"]],
+].map(([words, icons]) => [new Set(words.split(" ")), icons])
+
+/** Edits between two words, for telling a typo from another word. */
+function edits(a, b) {
+	const row = Array.from({ length: b.length + 1 }, (_, i) => i)
+	for (let i = 1; i <= a.length; i++) {
+		let prev = row[0]
+		row[0] = i
+		for (let j = 1; j <= b.length; j++) {
+			const cur = row[j]
+			row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1))
+			prev = cur
+		}
+	}
+	return row[b.length]
+}
+
+/**
+ * The contract names to offer for a name the set does not have: a misspelling's
+ * correction, then names that mean the same, then names sharing a whole word.
+ * Never a name that only looks alike: `rocket` used to answer `lock`, and
+ * `credit-card` answered `edit`. Empty when nothing is close.
+ */
+export function iconSuggestions(name, names, aliases = {}, limit = 3) {
+	const set = new Set(names)
+	const want = name.toLowerCase().replace(/[_\s]+/g, "-")
+	const words = want.split("-").filter(Boolean)
+	const out = []
+	const offer = (candidate) => {
+		const icon = set.has(candidate) ? candidate : Object.hasOwn(aliases, candidate) ? aliases[candidate] : null
+		if (icon && set.has(icon) && !out.includes(icon)) out.push(icon)
+	}
+	const concepts = ICON_CONCEPTS.filter(([terms]) => terms.has(want) || words.some((w) => terms.has(w)))
+	// A real word is not a misspelling of another one, so a concept silences the typo pass.
+	if (!concepts.length && want.length >= 4) {
+		const near = [...names, ...Object.keys(aliases)]
+			.map((c) => ({ c, d: edits(want, c) }))
+			.filter(({ d }) => d <= (want.length >= 6 ? 2 : 1))
+			.sort((a, b) => a.d - b.d)
+		for (const { c } of near) offer(c)
+	}
+	for (const c of words) offer(c)
+	// What the whole name means comes before what any one of its words does.
+	for (const [, icons] of concepts.sort((a, b) => Number(b[0].has(want)) - Number(a[0].has(want)))) for (const c of icons) offer(c)
+	for (const c of names) if (c.split("-").some((part) => part.length > 2 && words.includes(part))) offer(c)
+	return out.slice(0, limit)
 }

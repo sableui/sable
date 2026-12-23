@@ -33,7 +33,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs"
 import { createHash } from "node:crypto"
 import { dirname, extname, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
-import { compositionNotes, iconSetFacts, ignoreGlob, lintText, makeRules, partMirrors, surfaceInventory } from "./lint-rules.mjs"
+import { appColorFacts, compositionNotes, iconSetFacts, iconSuggestions, ignoreGlob, lintText, makeRules, partMirrors, surfaceInventory, typeUtilityNames } from "./lint-rules.mjs"
 import { cssNotes, modeCoverage } from "./app-css.mjs"
 import { labelContrastScanner, statusTextDrift } from "./label-contrast.mjs"
 import { skeletonize } from "./skeleton.mjs"
@@ -103,7 +103,8 @@ if (flags.has("help") || !targets.length) {
 /* ── The contract. ─────────────────────────────────────────────────────────── */
 
 const REGISTRY = JSON.parse(readFileSync(join(PKG_ROOT, "registry.json"), "utf8"))
-const semanticTokens = new Set((REGISTRY.tokens?.semantic ?? []).map((t) => t.name))
+// Derived colours are real tokens too, as sable-lint reads them.
+const semanticTokens = new Set([...(REGISTRY.tokens?.semantic ?? []), ...(REGISTRY.tokens?.derived ?? [])].map((t) => t.name))
 const motionTokens = new Set(
 	[
 		...(REGISTRY.tokens?.motion?.durations ?? []).map((d) => `motion-duration-${d}`),
@@ -111,34 +112,14 @@ const motionTokens = new Set(
 		REGISTRY.tokens?.motion?.scale,
 	].filter(Boolean),
 )
-const RULES = makeRules({ semanticTokens, motionTokens, labelContrast: await labelContrastScanner(PKG_ROOT, REGISTRY.themes?.default), statusText: (css) => statusTextDrift(css, REGISTRY.themes?.default), iconContract: REGISTRY.iconContract }).filter((r) => r.scope !== "package")
+const RULES = makeRules({ semanticTokens, motionTokens, typeUtilities: typeUtilityNames(REGISTRY), labelContrast: await labelContrastScanner(PKG_ROOT, REGISTRY.themes?.default), statusText: (css) => statusTextDrift(css, REGISTRY.themes?.default), iconContract: REGISTRY.iconContract }).filter((r) => r.scope !== "package")
 const PROP_SURFACE = REGISTRY.propSurface?.items ?? {}
 const ICONS = new Set(REGISTRY.iconContract?.names ?? [])
 /** Other sets' names <Icon> resolves to a contract name (`menu` → bars): they draw, so they are not off-contract. */
 const ICON_ALIASES = REGISTRY.iconContract?.aliases ?? {}
 const iconKnown = (n) => ICONS.has(n) || Boolean(ICON_ALIASES[n]) || Boolean(APP_ICONS?.names.has(n))
-/** The contract names nearest an unknown one: sharing a word first, then by edit distance. */
-function nearestIcons(name, limit = 3) {
-	const distance = (a, b) => {
-		const row = Array.from({ length: b.length + 1 }, (_, i) => i)
-		for (let i = 1; i <= a.length; i++) {
-			let prev = row[0]
-			row[0] = i
-			for (let j = 1; j <= b.length; j++) {
-				const cur = row[j]
-				row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1))
-				prev = cur
-			}
-		}
-		return row[b.length]
-	}
-	const parts = new Set(name.toLowerCase().split(/[-_\s]+/))
-	return [...ICONS]
-		.map((c) => ({ c, s: distance(name.toLowerCase(), c) - (c.split("-").some((p) => parts.has(p)) ? 3 : 0) }))
-		.sort((a, b) => a.s - b.s)
-		.slice(0, limit)
-		.map((x) => x.c)
-}
+/** The contract names to offer for an unknown one: by meaning, never by spelling alone. */
+const nearestIcons = (name) => iconSuggestions(name, [...ICONS], ICON_ALIASES)
 /**
  * The names an app adds with `composeIconSets(appExtras, reiconIconSet)`. That is
  * the sanctioned way to extend the set, and the grade cannot read a set's names
@@ -159,6 +140,8 @@ const APP_ICONS = (() => {
 	return { file: relative(CWD, path).replaceAll("\\", "/"), names: new Set(names) }
 })()
 const PATTERNS = REGISTRY.patterns?.items ?? []
+/** Every documented entry with a props table, by name. Layout primitives were left out once, so a Stack could carry any prop and grade 100. */
+const CONTRACTS = new Map([...(REGISTRY.layoutPrimitives?.primitives ?? []), ...(REGISTRY.providers?.items ?? []), ...(REGISTRY.components ?? [])].map((c) => [c.name, c]))
 
 /**
  * Everything importable from the package. Read from the real barrel where it is
@@ -334,7 +317,86 @@ const UNIVERSAL_PROPS = new Set([
 	// Input attributes the form contract asks for (the numeric keypad, the
 	// return key's label), on components that spread onto <input>.
 	"inputMode", "enterKeyHint", "autoCapitalize", "autoCorrect", "pattern", "list", "accept", "capture",
+	// The rest of what HTML allows on every element. `color`, `content` and
+	// `prefix` type-check as well, but on a component they read as a prop it lacks.
+	"accessKey", "nonce", "is", "part", "exportparts", "itemProp", "itemScope", "itemType", "itemID", "itemRef",
+	"popoverTarget", "popoverTargetAction", "suppressHydrationWarning", "suppressContentEditableWarning", "dangerouslySetInnerHTML",
 ])
+
+/**
+ * Native attributes only some elements take, judged by the element a component
+ * renders. The prop surface leaves React's DOM attributes out, so without this
+ * `<TableHead scope="row">` read as invented while tsc accepted it. Presentational
+ * leftovers (`align`, `border`, `bgcolor`) stay out: Sable's classes override them.
+ */
+const FORM_SUBMIT = ["formAction", "formEncType", "formMethod", "formNoValidate", "formTarget"]
+const LINK_PROPS = ["download", "hrefLang", "media", "ping", "referrerPolicy"]
+const MEDIA_PROPS = ["controls", "controlsList", "mediaGroup"]
+const ELEMENT_PROPS = {
+	a: LINK_PROPS,
+	audio: MEDIA_PROPS,
+	blockquote: ["cite"],
+	button: FORM_SUBMIT,
+	col: ["span"],
+	colgroup: ["span"],
+	del: ["cite", "dateTime"],
+	form: ["acceptCharset", "action", "encType", "method", "noValidate"],
+	iframe: ["allow", "allowFullScreen", "referrerPolicy", "sandbox", "srcDoc"],
+	img: ["referrerPolicy", "useMap"],
+	input: [...FORM_SUBMIT, "size"],
+	ins: ["cite", "dateTime"],
+	meter: ["high", "low", "optimum"],
+	ol: ["reversed", "start"],
+	optgroup: ["label"],
+	option: ["label"],
+	q: ["cite"],
+	select: ["size"],
+	table: ["cellPadding", "cellSpacing", "summary"],
+	td: ["abbr", "headers", "scope"],
+	textarea: ["dirName", "wrap"],
+	th: ["abbr", "headers", "scope"],
+	time: ["dateTime"],
+	video: [...MEDIA_PROPS, "poster", "disablePictureInPicture", "disableRemotePlayback"],
+}
+
+/**
+ * The element(s) whose props a component takes, read from its own types
+ * (`ComponentPropsWithRef<"th">`): src in the workspace, the shipped .d.ts once
+ * installed. A component typed by any other Base UI part resolves to nothing, and
+ * then only the attributes every element takes are assumed.
+ */
+let typeHeads = null
+const elementCache = new Map()
+function renderedElements(component) {
+	if (elementCache.has(component)) return elementCache.get(component)
+	if (!typeHeads) {
+		typeHeads = new Map()
+		const add = (name, head) => typeHeads.set(name, `${typeHeads.get(name) ?? ""} ${head}`)
+		for (const file of walk(join(PKG_ROOT, existsSync(join(PKG_ROOT, "src")) ? "src" : "dist"))) {
+			if (!/\.tsx?$/.test(file) || /\.(?:test|meta)\.tsx?$/.test(file)) continue
+			const src = readFileSync(file, "utf8")
+			for (const m of src.matchAll(/\binterface\s+([A-Z][\w$]*)(?:<[^{]*?>)?\s+extends\s+([^{]+)\{/g)) add(m[1], m[2])
+			for (const m of src.matchAll(/\btype\s+([A-Z][\w$]*)(?:<[^=]*>)?\s*=\s*([\s\S]*?)(?=\n(?:export|declare|type|interface|function|const|\/\*|\/\/)|\n\n|$)/g)) add(m[1], m[2])
+			// The parameter list: up to the body in source, or the `;` in a declaration file.
+			for (const m of src.matchAll(/\bfunction\s+([A-Z]\w*)[^(]*\(([\s\S]*?)\)\s*(?::[^\n]*;|:[^\n{]*\{|\{)\r?\n/g)) add(m[1], m[2])
+		}
+	}
+	const tags = new Set()
+	const seen = new Set()
+	const visit = (name) => {
+		if (seen.has(name) || seen.size > 40) return
+		seen.add(name)
+		const head = typeHeads.get(name) ?? ""
+		for (const m of head.matchAll(/\bComponentProps(?:WithRef|WithoutRef)?<\s*"([a-z][a-z0-9]*)"/g)) tags.add(m[1])
+		// Base UI names its anchor parts (`Toolbar.Link.Props`, `typeof Menu.LinkItem`).
+		if (/\.Link(?:Item)?\b/.test(head)) tags.add("a")
+		for (const m of head.matchAll(/\b([A-Z]\w*Props(?:\$\d+)?)(?![\w$])/g)) visit(m[1])
+	}
+	visit(component)
+	elementCache.set(component, tags)
+	return tags
+}
+const isElementProp = (component, attr) => [...renderedElements(component)].some((tag) => ELEMENT_PROPS[tag]?.includes(attr))
 const isEventProp = (p) => /^on[A-Z]/.test(p)
 const isPassthrough = (p) => p.startsWith("data-") || p.startsWith("aria-") || p.startsWith("--")
 
@@ -460,7 +522,8 @@ function attrsOf(source, from) {
 	return out
 }
 
-const ICON_SET_FACTS = iconSetFacts(files.map((file) => readFileSync(file, "utf8")))
+const APP_TEXTS = files.map((file) => readFileSync(file, "utf8"))
+const APP_FACTS = { ...iconSetFacts(APP_TEXTS), ...appColorFacts(APP_TEXTS) }
 for (const file of files) {
 	const rel = relative(CWD, file).split(/[\\/]/).join("/")
 	const text = readFileSync(file, "utf8")
@@ -469,7 +532,7 @@ for (const file of files) {
 	/* 1. Same contract as sable-lint. An illustration exception uses the shared
 	      reasoned disable syntax; the presence of a gradient cannot exempt an
 	      unrelated inline color elsewhere on that source line. */
-	const ctx = { isStylesheet: /\.(css|scss)$/.test(rel), ...ICON_SET_FACTS }
+	const ctx = { isStylesheet: /\.(css|scss)$/.test(rel), ...APP_FACTS }
 	for (const v of lintText(text, RULES, ctx)) {
 		findings.contract.push({ ...v, file: rel })
 	}
@@ -505,14 +568,18 @@ for (const file of files) {
 	for (const m of code.matchAll(/<([A-Z][\w]*)[\s/>]/g)) {
 		const sableName = imported.get(m[1])?.name
 		if (!sableName) continue
-		const comp = REGISTRY.components?.find((c) => c.name === sableName)
-		if (!comp?.props?.length) continue
-		const declared = new Set([...comp.props.map((p) => p.name), ...(PROP_SURFACE[sableName] ?? [])])
-		for (const sub of comp.subcomponents ?? []) {
+		const contract = CONTRACTS.get(sableName)
+		const surface = PROP_SURFACE[sableName]
+		if (!contract?.props?.length && !surface) continue
+		const declared = new Set([...(contract?.props ?? []).map((p) => p.name), ...(surface ?? [])])
+		for (const sub of contract?.subcomponents ?? []) {
 			if (typeof sub !== "string") for (const p of sub.props ?? []) declared.add(p.name)
 		}
 		for (const attr of attrsOf(code, m.index + m[0].length - 1)) {
-			if (declared.has(attr) || UNIVERSAL_PROPS.has(attr) || isEventProp(attr) || isPassthrough(attr)) continue
+			// `render` is Sable's composition prop on the parts that take it, and
+			// nothing at all on the ones that don't: a Stack drops it silently.
+			const universal = UNIVERSAL_PROPS.has(attr) && !(attr === "render" && surface)
+			if (declared.has(attr) || universal || isEventProp(attr) || isPassthrough(attr) || isElementProp(sableName, attr)) continue
 			findings.hallucinatedProp.push({ file: rel, component: sableName, prop: attr, line: lineOf(text, m.index) })
 		}
 	}

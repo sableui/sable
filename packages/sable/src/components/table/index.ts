@@ -7,6 +7,8 @@ export {
 	TableHead,
 	TableCell,
 	TableCaption,
+	TableGroupHeader,
+	type TableGroupHeaderProps,
 	type TableHeadProps,
 	type TableSortDirection,
 } from "./table"

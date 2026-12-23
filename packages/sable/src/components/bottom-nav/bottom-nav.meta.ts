@@ -12,7 +12,7 @@ export const bottomNavMeta: ComponentMeta = {
 		"app navigation",
 	],
 	usage: {
-		description: "Use BottomNav for a small set of top-level mobile destinations that should remain reachable with one thumb. Mount it through `<AppShell bottomNav={…}>` so the content area reserves matching bottom space; it hides at lg, where the Sidebar takes over.",
+		description: "Use BottomNav for a small set of top-level mobile destinations that should remain reachable with one thumb. Mount it through `<AppShell bottomNav={…}>` so the content area reserves matching bottom space; it hides at lg, where the Sidebar or TopBar takes over.",
 		bestPractices: [
 			{
 				guidance: "do",
@@ -49,6 +49,7 @@ export const bottomNavMeta: ComponentMeta = {
 			"Sidebar",
 			"SideNav",
 			"AppHeader",
+			"TopBar",
 		],
 	},
 	props: [],

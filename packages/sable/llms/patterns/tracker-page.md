@@ -1,14 +1,14 @@
 # TrackerPage
 
-Records workspace in the tool register: a Sidebar rail of grouped views ending in an account menu, a WorkspaceBar of Breadcrumbs over pill Tabs, a filter row, one grouped DataTable, and a docked inspector of PanelSection property rows with a pinned comment form. Below lg the rail and the inspector become sheets and a BottomNav takes the last row.
+Records workspace in the tool register, led by the records themselves: a Sidebar rail of grouped views ending in an account menu, a WorkspaceBar of Breadcrumbs over pill Tabs, a filter row, one grouped DataTable, and a docked inspector of PanelSection property rows with a pinned comment form. Below lg the rail and the inspector become sheets and a BottomNav takes the last row.
 
-**Intent:** Reach for this when a team works through records in a dense tool — an issue tracker, a support queue, a pipeline: a grouped list, a docked inspector for the selected record, and a rail of views. For records a person reads and edits one at a time on a page, ListDetailPage is the page-register shape; for monitoring with headline numbers, DashboardPage.
+**Intent:** Reach for this when a team works through records in a dense tool — an issue tracker, a support queue, a pipeline: a grouped list, a docked inspector for the selected record, and a rail of views. Read it as a worked example of the structure: your product changes the columns, the grouping and above all the status marks, which are where a tracker gets its own device. For records a person reads and edits one at a time on a page, ListDetailPage is the page-register shape; for monitoring with headline numbers, DashboardPage.
 
 ## Notes
 
-- Workspace sets the compact density for everything inside: 32px rail rows, 28px tables, 24px property fields. Nothing in the pattern sizes a control or a row by hand. The Overview tab is a reading view, so it sits in `<Density value="comfortable">` and its prose gets page type back.
+- Workspace sets the compact density for everything inside: 32px rail rows, 28px tables, 24px property fields. Nothing in the pattern sizes a control or a row by hand. Whatever people read sits in `<Density value="comfortable">` and gets page type back: the Overview tab, the issue's description and each comment. Mono is for issue IDs; counts are `text-num-sm`.
 - The rail is Sable's own parts on one grid: SidebarBrand, SidebarGroup, SidebarItem and SidebarAccount share the icon and label columns. The account row is the trigger of the account Menu, which holds Settings, an Appearance submenu wired to useSableTheme (light, dark, system) and Sign out. No Settings button or badge sits in the footer.
-- There is no Workspace `toolbar`: the bars belong to the list column, so the inspector runs the full height beside them. The first WorkspaceBar carries Breadcrumbs; the second carries pill Tabs, a view switch in chrome, which sits beside the bar's other controls rather than drawing a rule.
+- There is no Workspace `toolbar`: the bars belong to the list column, so the inspector runs the full height beside them. The first WorkspaceBar carries Breadcrumbs; the second carries pill Tabs, because Issues and Overview are two views and each has its own TabsPanel. A switch that redraws the same content (Status or Assignee grouping, List or Board over one data set) has no panels, so it is a segmented ToggleGroup.
 - One DataTable groups the rows (`groupBy`, `groups`): one header for every group, a StatusDot, a count and an add action per group header, and Done starting closed. The segmented ToggleGroup switches the grouping between status and assignee. Filtering to nothing swaps the table for an EmptyState with a Clear filters action.
 - Workflow states map onto StatusDot tones once (`STATUSES`), so group headers and the status Select read from one place. A product with a richer status glyph keeps that one mapping and swaps the icon.
 - The inspector is a Panel with `narrow="sheet"`: docked at 320px from lg, a right sheet below it, its content rendered once. Below lg it opens only when a row is picked (`inspecting`), so a phone never loads with a sheet over the list. Properties are PanelSection + PropertyRow with xs Select triggers and an xs DatePicker; Activity uses RelativeTime; the comment Form is pinned under the scrolling body.
@@ -83,7 +83,6 @@ const initialIssues: Issue[] = [
 
 const MODE_LABEL = { light: "Light", dark: "Dark", system: "System" } as const
 
-/** One icon-only action with a visible name on hover and focus. */
 export function TrackerPage() {
 	const [issues, setIssues] = useState(initialIssues)
 	const [selectedId, setSelectedId] = useState<string | null>("FW-104")
@@ -169,7 +168,7 @@ export function TrackerPage() {
 				</Button>
 			</SidebarHeader>
 			<SidebarNav aria-label="Workspace">
-				<SidebarItem icon={<Icon name="inbox" />} label="Inbox" badge={<span className="text-ui-num text-muted-foreground">3</span>} />
+				<SidebarItem icon={<Icon name="inbox" />} label="Inbox" badge={<span className="text-num-sm text-muted-foreground">3</span>} />
 				<SidebarItem icon={<Icon name="circle-check" />} label="My issues" />
 				<SidebarGroup label="Mobile app">
 					<SidebarItem icon={<Icon name="layers" />} label="Issues" active />
@@ -252,7 +251,10 @@ export function TrackerPage() {
 			<div className="min-h-0 flex-1 overflow-y-auto scrollbar-quiet">
 				<div className="flex flex-col gap-2 px-2 pt-4 pb-3">
 					<h2 className="text-title-lg">{selected.title}</h2>
-					<p className="text-ui-body text-muted-foreground">{selected.detail || "Add the details the team needs."}</p>
+					{/* Prose people read, so it leaves the compact tiers: the field rows below stay in them. */}
+					<Density value="comfortable">
+						<p className="text-body-sm text-muted-foreground">{selected.detail || "Add the details the team needs."}</p>
+					</Density>
 				</div>
 				<PanelSection title="Properties">
 					<PropertyRow label="Status">
@@ -309,7 +311,9 @@ export function TrackerPage() {
 										<span className="text-ui-md">{people[n.who]}</span>
 										<RelativeTime date={new Date(Date.now() + n.at)} className="text-ui-sm text-muted-foreground" />
 									</div>
-									<p className="mt-1 text-ui-body">{n.text}</p>
+									<Density value="comfortable" className="mt-1">
+										<p className="text-body-sm">{n.text}</p>
+									</Density>
 								</div>
 							</div>
 						))}
@@ -379,11 +383,12 @@ export function TrackerPage() {
 						</Breadcrumbs>
 					</WorkspaceBar>
 					<Tabs value={tab} onValueChange={(v) => setTab(String(v))} className="flex min-h-0 flex-1 flex-col">
-						{/* A view switch in tool chrome: pill, beside the bar's other controls. */}
+						{/* Two different views, each with its own TabsPanel, so these are tabs. The
+						    Status / Assignee switch below redraws the same list: a segmented ToggleGroup. */}
 						<WorkspaceBar className="px-3">
 							<TabsList variant="pill">
 								<TabsTrigger value="issues">
-									Issues <span className="text-ui-num text-muted-foreground">{issues.length}</span>
+									Issues <span className="text-num-sm text-muted-foreground">{issues.length}</span>
 								</TabsTrigger>
 								<TabsTrigger value="overview">Overview</TabsTrigger>
 							</TabsList>

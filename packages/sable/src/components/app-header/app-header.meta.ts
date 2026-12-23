@@ -3,7 +3,7 @@ import type { ComponentMeta } from "../../lib/meta"
 export const appHeaderMeta: ComponentMeta = {
 	name: "AppHeader",
 	summary:
-		"Mobile top bar (sticky, hidden at lg) with leading / title / actions slots on a 3-column grid that keeps the title optically centered. Grows into the top safe-area.",
+		"Mobile-only top bar: sticky, and hidden from lg up (TopBar is the desktop bar), with leading / title / actions slots on a 3-column grid that keeps the title optically centered. Grows into the top safe-area.",
 	status: "stable",
 	keywords: [
 		"app header",
@@ -12,7 +12,7 @@ export const appHeaderMeta: ComponentMeta = {
 		"chrome",
 	],
 	usage: {
-		description: "Use AppHeader for compact application chrome at the top of a screen, usually with navigation, identity, and a small action set. Pass it to AppShell's `header` slot so screen content clears it on mobile (it is sticky and hides itself at lg).",
+		description: "Mobile only: AppHeader disappears from lg up. Use it for compact application chrome at the top of a phone or tablet screen, usually with navigation, identity, and a small action set. On desktop the Sidebar takes over, or a TopBar when the product's navigation runs across the top. Pass it to AppShell's `header` slot so screen content clears it.",
 		bestPractices: [
 			{
 				guidance: "do",
@@ -21,6 +21,11 @@ export const appHeaderMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description: "Use it once per app view as chrome, not as repeated content inside page sections.",
+			},
+			{
+				guidance: "dont",
+				description: "Do not use it as a desktop header. It is hidden from lg up, so a brand, nav or search placed here vanishes on a laptop. Use TopBar for the desktop bar, beside this one in AppShell's header slot.",
+				instead: ["TopBar"],
 			},
 			{
 				guidance: "dont",
@@ -35,6 +40,7 @@ export const appHeaderMeta: ComponentMeta = {
 	related: {
 		components: [
 			"AppShell",
+			"TopBar",
 			"PageHeader",
 			"BottomNav",
 			"NavigationMenu",
@@ -70,7 +76,8 @@ export const appHeaderMeta: ComponentMeta = {
 		{
 			label: "Choosing between AppHeader and PageHeader",
 			code: `// AppHeader is APP chrome — it persists across routes and holds global
-// affordances (brand, search, account). One per app.
+// affordances (brand, search, account). One per app, and mobile only: it hides
+// at lg, where a Sidebar or a TopBar takes over.
 <AppShell header={<AppHeader title="Studio" />}>
   <Region max="content">Route content</Region>
 </AppShell>

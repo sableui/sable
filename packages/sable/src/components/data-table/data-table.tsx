@@ -1,15 +1,17 @@
 "use client";
 
-import { type ComponentPropsWithRef, type ReactNode, useId, useMemo, useState } from "react"
+import { type ComponentPropsWithRef, type MouseEvent, type ReactNode, useId, useMemo, useState } from "react"
 import { Icon } from "../../icon"
 import { cn } from "../../lib/cn"
 import { Button } from "../button/button"
 import { Checkbox } from "../checkbox"
+import { Select, SelectContent, SelectItem, SelectTrigger } from "../select"
 import {
 	Table,
 	TableBody,
 	TableCaption,
 	TableCell,
+	TableGroupHeader,
 	TableHead,
 	TableHeader,
 	TableRow,
@@ -22,6 +24,28 @@ const ALIGN: Record<Align, string> = {
 	// End-aligned columns are the numeric ones: tabular figures keep the
 	// digits on one grid down the column.
 	end: "text-end tabular-nums",
+}
+
+/**
+ * Where a column goes when a row is stacked: the title line (`primary`), its end
+ * edge (`trailing`, a value; `action`, the row's menu), the line under the title
+ * (`secondary`), the line under that (`meta`), or nowhere (`hidden`).
+ */
+export type DataTableStackRole = "primary" | "secondary" | "trailing" | "meta" | "action" | "hidden"
+
+/** The table width a stacked layout starts below: 28rem, 32rem or 42rem. */
+export type DataTableStackWidth = "md" | "lg" | "2xl"
+
+/** The words of the stacked layout's Sort control. */
+export interface DataTableSortLabels {
+	/** Names the column picker. @default "Sort by" */
+	sortBy?: string
+	/** The unsorted choice. @default "Default order" */
+	none?: string
+	/** The direction button while the sort is descending. @default "Sort ascending" */
+	ascending?: string
+	/** The direction button while the sort is ascending. @default "Sort descending" */
+	descending?: string
 }
 
 export interface DataTableColumn<Row> {
@@ -39,6 +63,20 @@ export interface DataTableColumn<Row> {
 	align?: Align
 	/** Extra classes for this column's header + cells. */
 	className?: string
+	/**
+	 * A mark before the cell's content: an avatar, a logo, a thumbnail. It sits in
+	 * a slot `--table-leading-w` wide (32px, a `sm` Avatar), so the names after it
+	 * share an edge, and in a stacked row the lines under the title share it too.
+	 * In a stacked row only the primary column's is shown.
+	 */
+	leading?: (row: Row) => ReactNode
+	/**
+	 * This column's place in a stacked row (with `stack`). Unset, it is inferred:
+	 * the first column is `primary`, the last end-aligned one `trailing`, a last
+	 * end-aligned column whose header is not text the row's `action`, the next
+	 * column `secondary` and the rest `meta`.
+	 */
+	stackAs?: DataTableStackRole
 }
 
 export type DataTableRowKey = string | number
@@ -71,7 +109,11 @@ export interface DataTableProps<Row> extends Omit<ComponentPropsWithRef<"table">
 	 * @default the row's index in `data`
 	 */
 	rowKey?: (row: Row, index: number) => string | number
-	/** Row click handler — makes rows pointer-interactive. */
+	/**
+	 * Row click handler — makes rows pointer-interactive. A click on a control
+	 * in the row (a button, a link, a field, a menu it opened) is that control's
+	 * and never fires this, so a row menu needs no stopPropagation.
+	 */
 	onRowClick?: (row: Row) => void
 	/** Mark a row visually selected (`data-selected`), e.g. the one open in a detail pane. */
 	isRowSelected?: (row: Row) => boolean
@@ -131,6 +173,101 @@ export interface DataTableProps<Row> extends Omit<ComponentPropsWithRef<"table">
 	expandedGroups?: ReadonlySet<string>
 	/** Called with the new set of open group keys when a group is opened or closed. */
 	onExpandedGroupsChange?: (keys: Set<string>) => void
+	/** A group's name from its key, for groups not listed in `groups` (a day, formatted). @default the key */
+	groupLabel?: (key: string, rows: Row[]) => ReactNode
+	/** A figure on the end edge of a group's header row, over the numbers it sums: a day's total. */
+	groupSummary?: (key: string, rows: Row[]) => ReactNode
+	/** Show how many rows a group holds beside its name. @default true */
+	groupCount?: boolean
+	/**
+	 * The phone layout. When the table is narrower than this, each row becomes a
+	 * list item (see the columns' `stackAs`), group headers stick, and a Sort
+	 * control and the select-all box stand above the list in place of the header.
+	 * It is the table's own width, not the screen's, so a table in a narrow pane
+	 * stacks too. `true` is `"md"`. @default false
+	 */
+	stack?: boolean | DataTableStackWidth
+	/** The words of the stacked layout's Sort control. */
+	sortLabels?: DataTableSortLabels
+	/**
+	 * How the cells of a row line up. `baseline` puts every cell's first line on
+	 * one baseline: use it when some cells hold two lines (a name over a detail)
+	 * beside cells of one. @default "middle"
+	 */
+	rowAlign?: "middle" | "baseline"
+}
+
+/** Each stacked width's container; `table-stacked:` in styles.css reads these names. */
+const STACK_CONTAINER: Record<DataTableStackWidth, string> = {
+	md: "@container/table-md",
+	lg: "@container/table-lg",
+	"2xl": "@container/table-2xl",
+}
+
+/**
+ * A stacked row: one flex container with up to three lines. The cells stay the
+ * row's direct children (a tr takes nothing else), so the lines are broken by
+ * its two pseudo-elements, each a full-width item of no height. The select box
+ * and the mark stand in the start padding, centred on the row, which keeps every
+ * line of text on one edge.
+ */
+const STACK_ROW = [
+	"table-stacked:relative table-stacked:flex table-stacked:flex-wrap table-stacked:content-center table-stacked:items-baseline table-stacked:gap-x-3 table-stacked:py-3",
+	"table-stacked:pe-[var(--table-edge-px,--spacing(3))] table-stacked:ps-[calc(var(--table-edge-px,--spacing(3))+var(--stack-select,0px)+var(--stack-leading,0px))]",
+	// The fill is the row's here: the cells no longer tile it.
+	// design-lint-disable-next-line surface-hover -- the same selected fill TableRow paints on its cells, moved to the row
+	"table-stacked:data-[selected]:bg-muted table-stacked:data-[selected]:*:bg-transparent table-stacked:data-[selected]:*:shadow-none",
+].join(" ")
+const STACK_BREAK_1 =
+	"table-stacked:before:order-4 table-stacked:before:h-0 table-stacked:before:w-full table-stacked:before:shrink-0 table-stacked:before:content-['']"
+const STACK_BREAK_2 =
+	"table-stacked:after:order-6 table-stacked:after:h-0 table-stacked:after:w-full table-stacked:after:shrink-0 table-stacked:after:content-['']"
+
+const STACK_CELL =
+	"table-stacked:block table-stacked:h-auto table-stacked:w-auto table-stacked:min-w-0 table-stacked:p-0! table-stacked:text-start table-stacked:wrap-anywhere"
+
+/* Two sizes: the title line at the reading size, everything under it at the
+   table's own tier in muted ink. */
+const STACK_ROLE: Record<DataTableStackRole, string> = {
+	primary: "table-stacked:order-1 table-stacked:flex-1 table-stacked:text-body-md table-stacked:text-foreground",
+	trailing: "table-stacked:order-2 table-stacked:max-w-3/5 table-stacked:text-end table-stacked:text-body-md table-stacked:tabular-nums",
+	// One line tall whatever it holds, so a menu button does not push the title
+	// and the detail apart.
+	action: "table-stacked:order-3 table-stacked:flex table-stacked:h-6 table-stacked:items-center table-stacked:self-start",
+	secondary: "table-stacked:order-5 table-stacked:text-muted-foreground",
+	meta: "table-stacked:order-7 table-stacked:text-muted-foreground",
+	hidden: "table-stacked:hidden",
+}
+
+const SORT_LABELS: Required<DataTableSortLabels> = {
+	sortBy: "Sort by",
+	none: "Default order",
+	ascending: "Sort ascending",
+	descending: "Sort descending",
+}
+/** The Sort control's value for no sort; a column key cannot be empty. */
+const UNSORTED = ""
+
+const isText = (node: ReactNode) => typeof node === "string" && node.trim() !== ""
+
+/** Every column's place in a stacked row: `stackAs`, or what its position and alignment suggest. */
+function stackRoles<Row>(columns: DataTableColumn<Row>[]): Map<string, DataTableStackRole> {
+	const roles = new Map<string, DataTableStackRole>()
+	for (const col of columns) if (col.stackAs) roles.set(col.key, col.stackAs)
+	const taken = (role: DataTableStackRole) => [...roles.values()].includes(role)
+	const open = () => columns.filter((col) => !roles.has(col.key))
+	const assign = (col: DataTableColumn<Row> | undefined, role: DataTableStackRole) => {
+		if (col) roles.set(col.key, role)
+	}
+	if (!taken("primary")) assign(open()[0], "primary")
+	const last = columns.at(-1)
+	if (last && !roles.has(last.key) && last.align === "end" && !last.sortable && !isText(last.header)) {
+		assign(last, "action")
+	}
+	if (!taken("trailing")) assign(open().filter((col) => col.align === "end").at(-1), "trailing")
+	if (!taken("secondary")) assign(open()[0], "secondary")
+	for (const col of open()) assign(col, "meta")
+	return roles
 }
 
 /** Order two sort values: nulls last, strings by the collator, the rest by value. */
@@ -144,12 +281,30 @@ function compareValues(a: unknown, b: unknown, collator: Intl.Collator): number 
 	return va < vb ? -1 : va > vb ? 1 : 0
 }
 
+/** What answers its own click, so the row it sits in must not. */
+const INTERACTIVE =
+	'a[href],button,input,select,textarea,label,summary,[contenteditable="true"],[role="button"],[role="link"],[role="checkbox"],[role="switch"],[role="radio"],[role="combobox"],[role="option"],[role="tab"],[role^="menuitem"]'
+
+/**
+ * Whether a click that reached the row was meant for something in it: a control
+ * in a cell, or a menu the cell opened. React bubbles a portaled popup's clicks
+ * through the component tree, so a menu item outside the row's DOM still
+ * arrives here; anything the row does not contain is not a click on the row.
+ */
+function isOwnClick(event: MouseEvent<HTMLElement>): boolean {
+	const { target, currentTarget } = event
+	if (event.defaultPrevented) return false
+	if (!(target instanceof Element) || !currentTarget.contains(target)) return false
+	return target.closest(INTERACTIVE) === null
+}
+
 /**
  * DataTable — a data-driven table over the Table primitives: a `columns` def + a
  * `data` array, with built-in client-side sorting (click a `sortable` header to
  * cycle asc → desc → none), optional row click, checkbox selection for bulk
  * actions (`selectedKeys` + `onSelectedKeysChange`), rows grouped under
- * collapsible header rows (`groupBy` + `groups`), and an empty state.
+ * collapsible header rows (`groupBy` + `groups`), an empty state, and a phone
+ * layout (`stack`) where each row becomes a list item.
  * For server-side data or paging, control the sort (`sort` + `onSortChange`),
  * set `manualSorting`, pass the page the server returned, and pair it with
  * `Pagination`.
@@ -186,6 +341,12 @@ export function DataTable<Row>({
 	collapsible = true,
 	expandedGroups,
 	onExpandedGroupsChange,
+	groupLabel,
+	groupSummary,
+	groupCount = true,
+	stack = false,
+	sortLabels,
+	rowAlign = "middle",
 	className,
 	...props
 }: DataTableProps<Row>) {
@@ -205,6 +366,10 @@ export function DataTable<Row>({
 		[locale],
 	)
 
+	function applySort(next: DataTableSort | null) {
+		if (sortProp === undefined) setSortState(next)
+		onSortChange?.(next)
+	}
 	function toggleSort(key: string) {
 		const next: DataTableSort | null =
 			sort?.key !== key
@@ -212,8 +377,7 @@ export function DataTable<Row>({
 				: sort.direction === "asc"
 					? { key, direction: "desc" }
 					: null
-		if (sortProp === undefined) setSortState(next)
-		onSortChange?.(next)
+		applySort(next)
 	}
 
 	/* Each row travels with its index in `data`, so rowKey sees the same index
@@ -291,15 +455,71 @@ export function DataTable<Row>({
 	}
 
 	const span = columns.length + (selectable ? 1 : 0)
+	const words = { ...SORT_LABELS, ...sortLabels }
+	const stackWidth = stack === true ? "md" : stack
+	const roles = useMemo(() => (stackWidth ? stackRoles(columns) : null), [stackWidth, columns])
+	const placed = new Set(roles?.values())
+	const stackLeading = columns.some((col) => col.leading && roles?.get(col.key) === "primary")
+	// `display: flex` on a tr drops its table role in the accessibility tree, so
+	// a table that can stack states every role itself.
+	const role = <T extends string>(name: T) => (stackWidth ? name : undefined)
+	const baseline = rowAlign === "baseline" && "align-baseline"
+
+	function renderCell(col: DataTableColumn<Row>, row: Row) {
+		const place = roles?.get(col.key)
+		const content = col.cell ? col.cell(row) : ((row as Record<string, unknown>)[col.key] as ReactNode)
+		// The header is not on screen in a stacked row, so each value carries its
+		// column's name for a screen reader. The title and the row's menu name themselves.
+		const label =
+			place && place !== "primary" && place !== "action" && place !== "hidden" ? (
+				<span className="sr-only hidden table-stacked:block">{col.header}: </span>
+			) : null
+		return (
+			<TableCell
+				key={col.key}
+				role={role("cell")}
+				className={cn(
+					// Tall enough for the mark, which is out of flow so that the cell's
+					// baseline is its text's.
+					col.leading && "h-[calc(var(--table-leading-w,--spacing(8))+2*var(--table-cell-py,--spacing(2.5)))]",
+					baseline,
+					col.align && ALIGN[col.align],
+					col.className,
+					place && STACK_CELL,
+					place && STACK_ROLE[place],
+				)}
+			>
+				{label}
+				{col.leading ? (
+					<div className="relative ps-[calc(var(--table-leading-w,--spacing(8))+--spacing(3))] table-stacked:static table-stacked:ps-0">
+						<span
+							className={cn(
+								"absolute inset-y-0 start-0 flex w-[var(--table-leading-w,--spacing(8))] items-center justify-center",
+								"table-stacked:start-[calc(var(--table-edge-px,--spacing(3))+var(--stack-select,0px))]",
+								place && place !== "primary" && "table-stacked:hidden",
+							)}
+						>
+							{col.leading(row)}
+						</span>
+						{content}
+					</div>
+				) : (
+					content
+				)}
+			</TableCell>
+		)
+	}
+
 	function renderRow(row: Row, index: number, hidden = false) {
 		const key = keyOf(row, index)
 		const checked = selectable && Boolean(selectedKeys?.has(key))
 		return (
 			<TableRow
 				key={key}
+				role={role("row")}
 				hidden={hidden || undefined}
 				data-selected={checked || isRowSelected?.(row) ? "" : undefined}
-				onClick={onRowClick ? () => onRowClick(row) : undefined}
+				onClick={onRowClick ? (e) => isOwnClick(e) && onRowClick(row) : undefined}
 				// A clickable row is also a keyboard stop: Tab reaches it,
 				// Enter/Space activate it. Only when the row itself has focus,
 				// so a control inside a cell keeps its own keys.
@@ -314,15 +534,30 @@ export function DataTable<Row>({
 							}
 						: undefined
 				}
-				className={
-					onRowClick
-						? "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-						: undefined
-				}
+				className={cn(
+					onRowClick &&
+						"cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+					stackWidth && STACK_ROW,
+					stackWidth && selectable && "[--stack-select:--spacing(7)]",
+					stackLeading &&
+						"[--stack-leading:calc(var(--table-leading-w,--spacing(8))+--spacing(3))] table-stacked:min-h-[calc(var(--table-leading-w,--spacing(8))+--spacing(6))]",
+					(placed.has("secondary") || placed.has("meta")) && STACK_BREAK_1,
+					placed.has("secondary") && placed.has("meta") && STACK_BREAK_2,
+				)}
 			>
 				{selectable ? (
 					// A click on the box checks it; it never opens the row.
-					<TableCell className="w-0" onClick={(e) => e.stopPropagation()}>
+					<TableCell
+						role={role("cell")}
+						className={cn(
+							"w-0",
+							baseline,
+							stackWidth && STACK_CELL,
+							stackWidth &&
+								"table-stacked:absolute table-stacked:inset-y-0 table-stacked:start-[var(--table-edge-px,--spacing(3))] table-stacked:flex table-stacked:items-center",
+						)}
+						onClick={(e) => e.stopPropagation()}
+					>
 						<Checkbox
 							aria-label={rowSelectionLabel(row)}
 							checked={checked}
@@ -331,35 +566,35 @@ export function DataTable<Row>({
 						/>
 					</TableCell>
 				) : null}
-				{columns.map((col) => (
-					<TableCell
-						key={col.key}
-						className={cn(col.align && ALIGN[col.align], col.className)}
-					>
-						{col.cell
-							? col.cell(row)
-							: ((row as Record<string, unknown>)[col.key] as ReactNode)}
-					</TableCell>
-				))}
+				{columns.map((col) => renderCell(col, row))}
 			</TableRow>
 		)
 	}
 
-	return (
-		<Table className={className} {...props}>
-			{caption ? <TableCaption>{caption}</TableCaption> : null}
-			<TableHeader>
-				<TableRow>
+	const selectAll = (
+		<Checkbox
+			aria-label={selectAllLabel(shownKeys.length)}
+			checked={allChecked}
+			indeterminate={checkedCount > 0 && !allChecked}
+			disabled={shownKeys.length === 0}
+			onCheckedChange={(checked) => setChecked(shownKeys, checked)}
+			className="align-middle"
+		/>
+	)
+	const table = (
+		<Table
+			role={role("table")}
+			className={cn(stackWidth && "table-stacked:flex table-stacked:flex-col", className)}
+			{...props}
+		>
+			{caption ? (
+				<TableCaption className={stackWidth ? "table-stacked:order-last" : undefined}>{caption}</TableCaption>
+			) : null}
+			<TableHeader role={role("rowgroup")} className={stackWidth ? "table-stacked:hidden" : undefined}>
+				<TableRow role={role("row")}>
 					{selectable ? (
-						<TableHead className="w-0">
-							<Checkbox
-								aria-label={selectAllLabel(shownKeys.length)}
-								checked={allChecked}
-								indeterminate={checkedCount > 0 && !allChecked}
-								disabled={shownKeys.length === 0}
-								onCheckedChange={(checked) => setChecked(shownKeys, checked)}
-								className="align-middle"
-							/>
+						<TableHead role={role("columnheader")} className="w-0">
+							{selectAll}
 						</TableHead>
 					) : null}
 					{columns.map((col) => {
@@ -369,6 +604,7 @@ export function DataTable<Row>({
 							// header button for a hand-built Table and for this one.
 							<TableHead
 								key={col.key}
+								role={role("columnheader")}
 								numeric={col.align === "end"}
 								sortable={col.sortable}
 								sortDirection={active ? sort.direction : null}
@@ -382,15 +618,17 @@ export function DataTable<Row>({
 				</TableRow>
 			</TableHeader>
 			{rows.length === 0 ? (
-				<TableBody>
-						<TableRow>
+				<TableBody role={role("rowgroup")} className={stackWidth ? "table-stacked:block" : undefined}>
+						<TableRow role={role("row")} className={stackWidth ? "table-stacked:flex" : undefined}>
 							<TableCell
+								role={role("cell")}
 								colSpan={span}
 								// Plain text gets the breathing room; a composed node (an
 								// EmptyState) brings its own, and the cell's would double it.
 								className={cn(
 									"text-center text-muted-foreground",
 									typeof empty === "string" && "py-8",
+									stackWidth && "table-stacked:w-full",
 								)}
 							>
 								{empty}
@@ -402,60 +640,121 @@ export function DataTable<Row>({
 					const expanded = isExpanded(key)
 					// By position, not key: a key with a space would split aria-controls in two.
 					const bodyId = `${uid}-group-${n}`
+					const groupRows = items.map((entry) => entry.row)
 					const name = (
 						<>
 							{group?.icon}
-							<span>{group?.label ?? key}</span>
-							<span className="tabular-nums text-muted-foreground">{items.length}</span>
+							<span>{group?.label ?? groupLabel?.(key, groupRows) ?? key}</span>
+							{groupCount ? <span className="tabular-nums text-muted-foreground">{items.length}</span> : null}
 						</>
 					)
 					return (
 						// One tbody per group: a row group to assistive tech, headed by its
 						// own header row, so the group rows are never read as data rows.
-						<TableBody key={key} id={bodyId} data-group={key}>
-							{/* The band is painted by the cell and the row's hover is cancelled:
-							    the header row answers through its toggle, not as a row. */}
-							<TableRow data-group-header="" className="border-t [tbody>&:hover]:bg-transparent">
-								<TableHead scope="rowgroup" colSpan={span} className="h-auto bg-muted/50 py-1 text-foreground">
-									<div className="flex min-w-0 items-center justify-between gap-2">
-										{collapsible ? (
-											<Button
-												variant="ghost"
-												size="xs"
-												bleed="start"
-												aria-expanded={expanded}
-												aria-controls={bodyId}
-												onClick={() => toggleGroup(key)}
-												className="gap-2"
-											>
-												{/* Points down open and right closed, and turns between the
-												    two (motion-interactive lists `rotate`), so the group reads
-												    as folding rather than a glyph being swapped. */}
-												<Icon
-													name="chevron-down"
-													className={cn(
-														"text-xs text-muted-foreground motion-interactive",
-														// Closed, it points along the reading direction.
-														!expanded && "-rotate-90 rtl:rotate-90",
-													)}
-												/>
-												{name}
-											</Button>
-										) : (
-											<span className="flex min-w-0 items-center gap-2">{name}</span>
-										)}
-										{group?.action ? <div className="flex shrink-0 items-center gap-1">{group.action}</div> : null}
-									</div>
-								</TableHead>
-							</TableRow>
+						<TableBody
+							key={key}
+							id={bodyId}
+							data-group={key}
+							role={role("rowgroup")}
+							className={stackWidth ? "table-stacked:block" : undefined}
+						>
+							<TableGroupHeader
+								role={role("row")}
+								colSpan={span}
+								summary={groupSummary?.(key, groupRows)}
+								action={group?.action}
+							>
+								{collapsible ? (
+									<Button
+										variant="ghost"
+										size="xs"
+										bleed="start"
+										aria-expanded={expanded}
+										aria-controls={bodyId}
+										onClick={() => toggleGroup(key)}
+										className="gap-2"
+									>
+										{/* Points down open and right closed, and turns between the
+										    two (motion-interactive lists `rotate`), so the group reads
+										    as folding rather than a glyph being swapped. */}
+										<Icon
+											name="chevron-down"
+											className={cn(
+												"text-xs text-muted-foreground motion-interactive",
+												// Closed, it points along the reading direction.
+												!expanded && "-rotate-90 rtl:rotate-90",
+											)}
+										/>
+										{name}
+									</Button>
+								) : (
+									<span className="flex min-w-0 items-center gap-2">{name}</span>
+								)}
+							</TableGroupHeader>
 							{items.map(({ row, index }) => renderRow(row, index, !expanded))}
 						</TableBody>
 					)
 				})
 			) : (
-				<TableBody>{rows.map(({ row, index }) => renderRow(row, index))}</TableBody>
+				<TableBody role={role("rowgroup")} className={stackWidth ? "table-stacked:block" : undefined}>
+					{rows.map(({ row, index }) => renderRow(row, index))}
+				</TableBody>
 			)}
 		</Table>
+	)
+	if (!stackWidth) return table
+
+	const sortable = columns.filter((col) => col.sortable)
+	return (
+		// isolate: a sticky group header stays above its own rows and below the
+		// app's bars.
+		<div className={cn("isolate w-full", STACK_CONTAINER[stackWidth])}>
+			{rows.length > 0 && (selectable || sortable.length > 0) ? (
+				// What the header row did, for as long as it is not shown.
+				<div className="hidden items-center gap-3 border-b border-border px-[var(--table-edge-px,--spacing(3))] py-2 table-stacked:flex">
+					{selectable ? selectAll : null}
+					{sortable.length > 0 ? (
+						<div className="ms-auto flex min-w-0 items-center gap-2">
+							<Select
+								items={{ [UNSORTED]: words.none, ...Object.fromEntries(sortable.map((c) => [c.key, c.header])) }}
+								value={sort && sortable.some((c) => c.key === sort.key) ? sort.key : UNSORTED}
+								onValueChange={(key) =>
+									applySort(!key || key === UNSORTED ? null : { key, direction: sort?.direction ?? "asc" })
+								}
+							>
+								<SelectTrigger aria-label={words.sortBy} className="w-auto text-body-md" />
+								<SelectContent align="end">
+									<SelectItem value={UNSORTED}>{words.none}</SelectItem>
+									{sortable.map((col) => (
+										<SelectItem key={col.key} value={col.key}>
+											{col.header}
+										</SelectItem>
+									))}
+								</SelectContent>
+							</Select>
+							<Button
+								variant="secondary"
+								size="icon"
+								aria-label={sort?.direction === "asc" ? words.descending : words.ascending}
+								disabled={!sort}
+								onClick={() =>
+									sort && applySort({ key: sort.key, direction: sort.direction === "asc" ? "desc" : "asc" })
+								}
+							>
+								{/* One arrow that turns, as the header's chevron does. */}
+								<Icon
+									name="arrow-up"
+									className={cn("motion-interactive", sort?.direction === "desc" && "rotate-180")}
+								/>
+							</Button>
+						</div>
+					) : null}
+				</div>
+			) : null}
+			{/* Unclipped while stacked: a scroll frame would hold the sticky group
+			    headers to itself, and nothing scrolls sideways here. */}
+			<div className="table-stacked:*:data-[slot=table-frame]:overflow-visible">{table}</div>
+		</div>
 	)
 }
 DataTable.displayName = "DataTable"

@@ -250,7 +250,7 @@ export function SettingsPage() {
 										{payouts.map((stat) => (
 											<Stack key={stat.label} gap={0.5}>
 												<p className="text-body-sm text-muted-foreground">{stat.label}</p>
-												<p className="text-mono-lg text-foreground">{stat.value}</p>
+												<p className="text-num-lg text-foreground">{stat.value}</p>
 												<p className="text-caption text-muted-foreground">{stat.note}</p>
 											</Stack>
 										))}

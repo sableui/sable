@@ -1,0 +1,170 @@
+# FilterBar
+
+**Status:** stable
+
+The control row above a list or a table: saved views with counts, a search field, filters that show their chosen value, a result count, and the list's own actions. In a narrow space the filters move into one button and a sheet.
+
+**Keywords:** filter bar, filters, saved views, table toolbar, list toolbar, search and filter, active filters, filter chips, clear filters, result count, faceted search, query bar
+
+## Usage
+
+Use FilterBar directly above a DataTable or a list of Entity rows when a reader needs more than a search field to find something. Views and filters are two levels: a view changes the question (Your turn, Gone quiet), a filter narrows the answer (Type, Status). It is controlled throughout and holds no data, so the app applies view, query and values to its own rows or its own request.
+
+### Best practices
+
+- Do: Name views after the questions people bring to this list: "Your turn", "Gone quiet", "Arriving this week". Views that repeat a filter's options (Open, Closed) are that filter drawn twice.
+- Do: Label a filter with the property alone, "Type". The trigger writes the value after it, "Type: Hotel", so "Any type" or "Filter by type" would read twice.
+- Do: Pass results in words with the noun of the list ("12 stays"), counted after the view, the search and the filters. It is announced as it changes, which is how a screen-reader user learns that a filter worked.
+- Do: Keep actions to one or two size="sm" buttons, with one filled. They stay beside the views on a phone, so put the rest in an OverflowMenu.
+- Don't: Use it for a list that only needs finding by name. One field is quicker to read than a bar with one field in it. → use **SearchInput**
+- Don't: Use views to switch between different content, such as Overview, Activity and Files on a record. Views are one list asked different questions; separate panels are tabs. → use **Tabs**
+- Don't: Show an empty table when nothing matches. Pass an EmptyState (DataTable takes it as empty) that offers to clear the filters, using the same onValuesChange({}) and onQueryChange(""). → use **EmptyState**
+
+### Anatomy
+
+| Part | Required | Description |
+| --- | --- | --- |
+| Views | no | Saved views as a single-select group, first line, with optional counts. |
+| Actions | no | The list's own actions, at the end of the first line. |
+| Search | no | A SearchInput at the toolbar height. Rendered when onQueryChange is passed. |
+| Filters | no | One Select per filter, as wide as what it says. A Filters button and a sheet when narrow. |
+| Results | no | What is showing, in words, at the end of the line that touches the list. |
+
+## Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| aria-label | string | — | Names the bar after what it filters: "Stays". |
+| views | readonly { value: View; label: string; count?: number }[] | — | The saved views, first in the bar. Leave out for a list with one view. |
+| view | View | — | The current view's value. Typed from views. |
+| onViewChange | (view: View) => void | — | Called with the view that was picked. Pressing the current view reports nothing, so one is always on. |
+| query | string | "" | The search text. |
+| onQueryChange | (query: string) => void | — | Called on every keystroke, and with "" when the field is cleared. The search field renders when this is passed. |
+| searchPlaceholder | string | "Search" | The search field's placeholder and accessible name: "Search stays". |
+| filters | readonly { id: string; label: string; options: { value: string; label: string }[]; multiple?: boolean; anyLabel?: string }[] | — | The filters, in reading order. multiple lets several options be chosen at once; anyLabel names the option that unsets a single-choice filter ("Any"). |
+| values | { [filterId: string]: string[] \| undefined } | {} | The chosen option values by filter id, always a list, so one test covers both kinds: !values.type \|\| values.type.includes(row.type). |
+| onValuesChange | (values: FilterBarValues) => void | — | Called with the whole next set of values. An emptied filter's key is removed, so clearing gives {}. |
+| results | ReactNode | — | What is showing, in words: "12 stays". Announced politely when it changes. |
+| actions | ReactNode | — | One or two trailing actions at size="sm", such as Export and Add. |
+| viewsLabel | string | "Views" | Names the group of views for assistive tech. |
+| filtersLabel | string | "Filters" | The narrow bar's button, and the title of the sheet it opens. |
+| clearLabel | string | "Clear filters" | The button that unsets every filter. It leaves the search text alone. |
+| doneLabel | string | "Done" | The button that closes the filter sheet. |
+| removeLabel | (filter: string) => string | (filter) => `Remove ${filter}` | Names a chip that removes one filter, given what the chip says ("Type: Hotel"). |
+| ...div props | ComponentPropsWithRef<"div"> | — | Remaining attributes pass through to the root, except role and children. |
+
+## Tokens used
+
+`foreground`, `muted-foreground`, `primary`, `primary-foreground`, `accent`, `accent-foreground`, `field`, `field-border`, `secondary`, `secondary-foreground`, `border`, `popover`, `ring`
+
+## Motion
+
+- **arrival** · Root · _no motion_ — The bar is part of the page it controls. Chips and Clear appear at once too: they answer a choice just made, and a delay would read as the filter not having applied.
+- **response** · Views, filter triggers, chips · `motion-interactive` — Every control in the row is pressable, so each one lifts under the pointer; the static count beside them does not, which is what separates a reading from a control.
+- **transition** · Filter trigger · `motion-interactive` — A trigger that takes a value eases into its tint. It also changes width as its text grows, and the ease ties the wider shape to the trigger that was just used.
+- **activity** · Root · _no motion_ — The bar does not know when the app is fetching. Show the wait on the rows, with DataTable's loading state or a Skeleton.
+
+## Accessibility
+
+- The bar is a named group. Views are a group of toggle buttons with aria-pressed: one tab stop, and the arrow keys move between them.
+- results is a polite live region that is in the page from the first render, so a change to it is announced and its first value is not. The filter sheet repeats it, because the bar behind an open sheet is hidden from assistive tech.
+- Each filter trigger is a combobox named by the filter's label, with the chosen option as its value. A set filter differs in words as well as colour: "Type: Hotel" against "Type".
+- Clear and the chips disappear when pressed, so focus moves to the first filter, or to the Filters button when the bar is narrow.
+
+## Related
+
+- Components: DataTable, Entity, SearchInput, Select, Toggle, Pill, Tabs, EmptyState, Toolbar
+- Patterns: TrackerPage, ListDetailPage
+
+## Examples
+
+### Above a table
+
+```tsx
+import { Button, DataTable, FilterBar, Icon, Stack, type FilterBarValues } from "@sableui/react"
+
+const filters = [
+	{ id: "type", label: "Type", options: [{ value: "hotel", label: "Hotel" }, { value: "cabin", label: "Cabin" }] },
+	{ id: "status", label: "Status", multiple: true, options: [{ value: "open", label: "Open" }, { value: "paused", label: "Paused" }] },
+]
+
+function Stays({ stays }) {
+	const [view, setView] = useState("all")
+	const [query, setQuery] = useState("")
+	const [values, setValues] = useState<FilterBarValues>({})
+	const shown = stays.filter(
+		(stay) =>
+			(view === "all" || stay.arrivingThisWeek) &&
+			stay.name.toLowerCase().includes(query.toLowerCase()) &&
+			(!values.type || values.type.includes(stay.type)) &&
+			(!values.status || values.status.includes(stay.status)),
+	)
+	return (
+		<Stack gap={4}>
+			<FilterBar
+				aria-label="Stays"
+				views={[
+					{ value: "all", label: "All", count: stays.length },
+					{ value: "week", label: "Arriving this week", count: stays.filter((stay) => stay.arrivingThisWeek).length },
+				]}
+				view={view}
+				onViewChange={setView}
+				query={query}
+				onQueryChange={setQuery}
+				searchPlaceholder="Search stays"
+				filters={filters}
+				values={values}
+				onValuesChange={setValues}
+				results={shown.length === 1 ? "1 stay" : shown.length + " stays"}
+				actions={<Button size="sm" iconStart={<Icon name="plus" />}>Add stay</Button>}
+			/>
+			<DataTable
+				caption="Stays"
+				data={shown}
+				rowKey={(stay) => stay.id}
+				columns={[
+					{ key: "name", header: "Stay", cell: (stay) => stay.name },
+					{ key: "type", header: "Type", cell: (stay) => stay.type },
+				]}
+			/>
+		</Stack>
+	)
+}
+```
+
+### Search and filters, one line
+
+```tsx
+import { FilterBar } from "@sableui/react"
+
+<FilterBar
+	aria-label="Suppliers"
+	query={query}
+	onQueryChange={setQuery}
+	searchPlaceholder="Search suppliers"
+	filters={[
+		{ id: "region", label: "Region", options: [{ value: "eu", label: "Europe" }, { value: "us", label: "United States" }] },
+	]}
+	values={values}
+	onValuesChange={setValues}
+	results="48 suppliers"
+/>
+```
+
+### Views only
+
+```tsx
+import { Button, FilterBar } from "@sableui/react"
+
+<FilterBar
+	aria-label="Conversations"
+	views={[
+		{ value: "all", label: "All" },
+		{ value: "yours", label: "Your turn", count: 3 },
+		{ value: "quiet", label: "Gone quiet", count: 8 },
+	]}
+	view={view}
+	onViewChange={setView}
+	actions={<Button size="sm" variant="secondary">Export</Button>}
+/>
+```

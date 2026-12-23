@@ -149,7 +149,7 @@ export const sparklineMeta: ComponentMeta = {
 	examples: [
 		{
 			label: "In a stat card",
-			code: "<Card>\n\t<CardHeader>\n\t\t<CardDescription>Revenue</CardDescription>\n\t\t<CardTitle className=\"text-mono-xl\">$18,240</CardTitle>\n\t\t<CardAction>\n\t\t\t<Sparkline label=\"Revenue, last 12 weeks\" data={[12, 14, 13, 17, 16, 19, 18, 21, 20, 24, 23, 26]} variant=\"area\" tone=\"success\" />\n\t\t</CardAction>\n\t</CardHeader>\n</Card>"
+			code: "<Card>\n\t<CardHeader>\n\t\t<CardDescription>Revenue</CardDescription>\n\t\t<CardTitle className=\"text-num-xl\">$18,240</CardTitle>\n\t\t<CardAction>\n\t\t\t<Sparkline label=\"Revenue, last 12 weeks\" data={[12, 14, 13, 17, 16, 19, 18, 21, 20, 24, 23, 26]} variant=\"area\" tone=\"success\" />\n\t\t</CardAction>\n\t</CardHeader>\n</Card>"
 		},
 		{
 			label: "Columns in a table cell",

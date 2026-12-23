@@ -22,6 +22,8 @@ const values = (type = "") => [...type.matchAll(/"([a-z-]+)"/g)].map((m) => m[1]
 const ACCENT_TONE = "primary"
 /** Button's `variant="destructive"` is the danger-action emphasis tier, a Button convention. */
 const VARIANT_EXCEPTIONS: Record<string, string[]> = { Button: ["destructive"] }
+/** Avatar's `auto` is not a tone: it picks one of the shared tones from the seed. */
+const TONE_SELECTORS: Record<string, string[]> = { Avatar: ["auto"] }
 
 describe("tone vocabulary", () => {
 	it("keeps the status tones a subset of Badge's tones", () => {
@@ -33,7 +35,7 @@ describe("tone vocabulary", () => {
 		const offenders = registry.components.flatMap((c) =>
 			(c.props ?? [])
 				.filter((p) => p.name === "tone")
-				.flatMap((p) => values(p.type).filter((v) => !allowed.has(v)).map((v) => `${c.name}: tone "${v}"`)),
+				.flatMap((p) => values(p.type).filter((v) => !allowed.has(v) && !TONE_SELECTORS[c.name]?.includes(v)).map((v) => `${c.name}: tone "${v}"`)),
 		)
 		expect(offenders).toEqual([])
 	})

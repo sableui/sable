@@ -1,7 +1,7 @@
 "use client"
 
 import { NumberField as Base } from "@base-ui/react/number-field"
-import type { ComponentProps } from "react"
+import type { ComponentProps, MouseEvent, ReactNode } from "react"
 import { Icon } from "../../icon"
 import { cn } from "../../lib/cn"
 import { useDensity, useTypeTier } from "../../lib/density"
@@ -13,6 +13,27 @@ export type NumberFieldProps = Omit<
 	"className" | "render"
 > & {
 	className?: string
+	/**
+	 * `default` is the form field. `display` is the one figure a screen asks for
+	 * (the amount on a send-money screen): the value in display type over a
+	 * hairline, no box and no steppers, its width following the digits.
+	 * @default "default"
+	 */
+	variant?: "default" | "display"
+	/** `display` only: before the value, a step smaller. A currency symbol, or a currency picker. */
+	leading?: ReactNode
+	/** `display` only: after the value, a step smaller. A unit or a currency code. */
+	trailing?: ReactNode
+	/**
+	 * `display` only: where `leading` and `trailing` sit. `baseline` stands them on
+	 * the value's baseline; `raised` lines their tops up with the top of the digits.
+	 * @default "baseline"
+	 */
+	affixAlign?: "baseline" | "raised"
+	/** `display` only: the value at the start of the field, or centred in it. @default "start" */
+	align?: "start" | "center"
+	/** Shown while the field is empty. @default "0" when `variant="display"` */
+	placeholder?: string
 	/**
 	 * Show the decrement/increment buttons. @default true
 	 *
@@ -29,7 +50,9 @@ export type NumberFieldProps = Omit<
 	 * SearchInput and DatePicker. `md` is the form field; `sm` the toolbar field
 	 * one rung down (`--control-sm`); `xs` the inset tool-panel field (the
 	 * `panel-field` fill, no outline). The steppers step down with the field so
-	 * they keep the same even inset at every rung. @default "md"
+	 * they keep the same even inset at every rung. With `variant="display"` the
+	 * rung picks the type instead, smaller on a phone: `md` 60px (48), `sm` 48px
+	 * (40), `xs` 40px. @default "md"
 	 */
 	size?: NumberFieldSize
 	/** Accessible name of the decrement stepper. @default "Decrease" */
@@ -68,6 +91,28 @@ const SIZES = {
 	},
 } as const satisfies Record<NumberFieldSize, { group: string; step: "icon-sm" | "icon-xs"; stepClass: string; text: string }>
 
+/*
+ * The display treatment's type, per rung: the value, and the step below it for
+ * what sits beside the value. Every tier clears the 16px iOS floor by itself, so
+ * no MOBILE_FIELD_TIER here; the phone arm steps DOWN so an amount still fits.
+ */
+const DISPLAY_SIZES = {
+	md: { value: "text-display-xl max-sm:text-display-lg", affix: "text-num-xl" },
+	sm: { value: "text-display-lg max-sm:text-num-2xl", affix: "text-num-xl max-sm:text-num-lg" },
+	xs: { value: "text-num-2xl", affix: "text-num-lg" },
+} as const satisfies Record<NumberFieldSize, { value: string; affix: string }>
+
+/** A press anywhere on the display field starts typing, except on a control beside the value. */
+function focusValue(event: MouseEvent<HTMLElement>) {
+	const target = event.target as HTMLElement
+	// A picker in `leading` bubbles its portaled popup's presses through React.
+	if (!event.currentTarget.contains(target) || target.closest("button,a,input,select,textarea,label,[tabindex]")) return
+	const input = event.currentTarget.querySelector("input")
+	if (!input || input.disabled) return
+	event.preventDefault()
+	input.focus()
+}
+
 /**
  * NumberField — a numeric input with decrement / increment steppers over Base UI's
  * NumberField (keyboard arrows, scroll, scrub, min/max clamping, locale `format`,
@@ -77,11 +122,19 @@ const SIZES = {
  *
  *   <NumberField defaultValue={1} min={0} max={99} />
  *   <Field label="Quantity"><NumberField min={1} /></Field>
+ *   <Field label="Amount in US dollars"><NumberField variant="display" leading="$" min={0} /></Field>
  */
 export function NumberField({
 	className,
 	steppers = true,
 	size = "md",
+	variant = "default",
+	leading,
+	trailing,
+	affixAlign = "baseline",
+	align = "start",
+	placeholder = variant === "display" ? "0" : undefined,
+	inputMode,
 	decrementLabel = "Decrease",
 	incrementLabel = "Increase",
 	"aria-describedby": ariaDescribedby,
@@ -106,6 +159,63 @@ export function NumberField({
 	)
 	const tier = useTypeTier()
 	const density = useDensity()
+	if (variant === "display") {
+		const type = DISPLAY_SIZES[size]
+		// Base UI asks for digits only until it knows better, and only on iOS. An
+		// amount needs the decimal key unless its format has no decimals; a field
+		// that can go negative keeps Base UI's choice (the iOS pad has no minus).
+		const keypad = inputMode ?? (root.min != null && root.min >= 0 ? (root.format?.maximumFractionDigits === 0 ? "numeric" : "decimal") : undefined)
+		const affix = (slot: string, content: ReactNode) =>
+			content != null ? (
+				<span
+					data-slot={slot}
+					className={cn("shrink-0 whitespace-nowrap text-muted-foreground", affixAlign === "raised" && cn(type.value, "relative -top-[1cap]"))}
+				>
+					{/* Up by the value's cap height, down by its own: the tops meet in any typeface. */}
+					<span className={cn("inline-block", type.affix, affixAlign === "raised" && "relative top-[1cap]")}>{content}</span>
+				</span>
+			) : null
+		return (
+			<Base.Root {...root}>
+				<Base.Group
+					data-slot="number-field-display"
+					onMouseDown={focusValue}
+					className={cn(
+						"flex w-full cursor-text items-baseline gap-1.5 border-b border-border-strong pb-2 text-foreground motion-interactive",
+						align === "center" && "justify-center",
+						// No box, so no ring round one: focus doubles the hairline in the ring
+						// colour. Forced colors drop shadows, so there it is an outline.
+						"focus-within:border-ring focus-within:shadow-[0_1px_0_0_var(--ring)] forced-colors:focus-within:outline-2 forced-colors:focus-within:outline-offset-2",
+						"has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50",
+						"has-[input[aria-invalid=true]]:border-destructive has-[input[aria-invalid=true]]:text-destructive has-[input[aria-invalid=true]]:focus-within:shadow-[0_1px_0_0_var(--destructive)]",
+						className,
+					)}
+				>
+					{affix("number-field-leading", leading)}
+					<Base.Input
+						aria-describedby={ariaDescribedby}
+						aria-invalid={ariaInvalid}
+						aria-label={ariaLabel}
+						placeholder={placeholder}
+						{...(keypad ? { inputMode: keypad } : null)}
+						className="col-start-1 row-start-1 w-full min-w-0 bg-transparent tabular-nums lining-nums caret-primary outline-none placeholder:text-muted-foreground"
+						render={(props: ComponentProps<"input">) => (
+							// An input has no intrinsic width, so an unseen copy of the text gives
+							// it one, and what follows the value stays beside it. The copy's spare
+							// inline end is room for the caret.
+							<span className={cn("inline-grid min-w-0 max-w-full", type.value)}>
+								<span aria-hidden="true" className="invisible col-start-1 row-start-1 overflow-hidden whitespace-pre pe-1 tabular-nums lining-nums">
+									{String(props.value || placeholder || "0")}
+								</span>
+								<input {...props} size={1} />
+							</span>
+						)}
+					/>
+					{affix("number-field-trailing", trailing)}
+				</Base.Group>
+			</Base.Root>
+		)
+	}
 	return (
 		<Base.Root {...root}>
 			<Base.Group
@@ -136,6 +246,8 @@ export function NumberField({
 					aria-describedby={ariaDescribedby}
 					aria-invalid={ariaInvalid}
 					aria-label={ariaLabel}
+					placeholder={placeholder}
+					{...(inputMode ? { inputMode } : null)}
 					className={cn(
 						"w-full min-w-0 bg-transparent tabular-nums outline-none",
 						// Centred between two steppers; left-aligned without them, on

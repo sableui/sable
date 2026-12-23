@@ -88,8 +88,13 @@ export function Grid({
 
 	// Fixed / responsive column count — the track resolves through the
 	// [data-sable-grid-cols] cascade in styles.css.
+	// The column gap is capped (styles.css) so the gaps alone can never take more
+	// than half the row: twelve columns with a 48px gap are 528px of gap, wider
+	// than a phone, and the page scrolled sideways.
+	const [rowGap, columnGap = rowGap] = resolveGap(gap).split(/\s+(?![^(]*\))/)
 	const mergedStyle = {
-		"--sable-grid-gap": resolveGap(gap),
+		"--sable-grid-gap": rowGap,
+		"--sable-grid-column-gap": columnGap,
 		...responsiveVars("--cols", cols),
 		...style,
 	} as CSSProperties
@@ -97,7 +102,7 @@ export function Grid({
 		<div
 			ref={ref}
 			data-sable-grid-cols
-			className={cn("grid gap-(--sable-grid-gap)", className)}
+			className={cn("grid gap-x-(--sable-grid-gap-x) gap-y-(--sable-grid-gap)", className)}
 			style={mergedStyle}
 			{...rest}
 		>

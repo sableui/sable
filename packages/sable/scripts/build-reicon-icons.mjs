@@ -171,6 +171,25 @@ const ICONS = {
 	sliders: "Sliders",
 	help: "HelpCircle",
 	sidebar: "SidebarLeft",
+	// Infrastructure and money. Reicon files the branch under `Hierarchy2` (two
+	// commits and the one that forks off); its `BranchUp`/`BranchDown` are
+	// signposts. `Shield2` is the plain shield, without the heraldic cross, and
+	// `ArrowSwapHorizontal` is `TransferH` at the size of its neighbours.
+	"git-branch": "Hierarchy2",
+	terminal: "TerminalSquare",
+	code: "Code",
+	server: "Server",
+	cloud: "Cloud",
+	globe: "Globe",
+	rocket: "Rocket",
+	shield: "Shield2",
+	"credit-card": "CreditCard",
+	bank: "Bank",
+	receipt: "Receipt",
+	transfer: "ArrowSwapHorizontal",
+	snowflake: "Snowflake",
+	phone: "Phone",
+	building: "Building",
 }
 
 /**

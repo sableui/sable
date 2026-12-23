@@ -1,6 +1,10 @@
 # Task: reviewing a rendered design
 
 Review has two separate results: code conformance and observed design quality.
+This guide covers capture, evidence and the measured checks. Whether the
+design is good (what leads, whose it is, whether it holds up beside its
+references) is judged with [design-critique.md](./design-critique.md), which
+runs on the same captures.
 `sable grade` checks source; it cannot see a screen, operate a flow, or judge taste.
 Its pattern similarity is descriptive. Original composition is not a defect.
 

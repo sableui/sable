@@ -194,6 +194,12 @@ export interface CommandMenuProps
 	 * Scroller itself: `listClassName="max-h-[60vh]"` is enough.
 	 */
 	listClassName?: string;
+	/**
+	 * Classes for the search row: the header holding the search icon, `scope`, the
+	 * input and the clear button. It draws the focus ring for all of them, and
+	 * carries `data-slot="command-menu-search-row"` for a stylesheet.
+	 */
+	searchRowClassName?: string;
 	/** Placeholder for the search input. @default "Type a command or search…" */
 	placeholder?: string;
 	/** Copy shown when the query matches nothing. @default "No results found." */
@@ -318,6 +324,7 @@ interface CommandMenuBodyProps
 		| "filter"
 		| "highlightMatches"
 		| "listClassName"
+		| "searchRowClassName"
 		| "scope"
 		| "inputProps"
 		| "children"
@@ -356,6 +363,29 @@ interface CommandMenuBodyProps
 const COMMAND_GEOMETRY =
 	"[--cm-inset:max(--spacing(1),calc(var(--radius-lg)/3))] [--cm-pad:max(--spacing(2),calc(--spacing(4)-var(--cm-inset)))]";
 
+/*
+ * Focus is drawn once, on the whole search row, because the row is what reads as
+ * the field. `focus-within` rather than anything keyed to the input's value or
+ * the highlight, so typing, clearing and arrowing cannot touch it.
+ *
+ * An inset OUTLINE, not a ring: the shell clips its overflow, so the indicator
+ * has to sit inside the row; an outline also paints over the row's hairline
+ * instead of doubling it, and survives forced colors, where a box-shadow does
+ * not. The top corners inherit the shell's radius, so a shell given another
+ * radius through `className` keeps a ring that fits.
+ */
+const SEARCH_ROW_FOCUS =
+	"field-focus rounded-t-[inherit] focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-solid focus-within:outline-ring forced-colors:focus-within:outline-[Highlight]";
+
+/*
+ * In a dialog the field is the only thing focus can be on, and it has it from
+ * the first frame, so a full ring says nothing the caret does not. The row's
+ * hairline takes the ring colour instead. More contrast or forced colors gets
+ * the panel's full outline back.
+ */
+const DIALOG_SEARCH_ROW_FOCUS =
+	"rounded-t-[inherit] focus-within:border-ring contrast-more:focus-within:outline-2 contrast-more:focus-within:-outline-offset-2 contrast-more:focus-within:outline-solid contrast-more:focus-within:outline-ring forced-colors:focus-within:outline-2 forced-colors:focus-within:-outline-offset-2 forced-colors:focus-within:outline-solid forced-colors:focus-within:outline-[Highlight]";
+
 /**
  * The palette itself — search header, result-count live region, listbox — with
  * no shell around it. CommandMenu puts it in a Dialog; CommandMenuPanel puts it
@@ -372,6 +402,7 @@ function CommandMenuBody({
 	filter,
 	highlightMatches = true,
 	listClassName,
+	searchRowClassName,
 	placeholder,
 	emptyMessage,
 	title,
@@ -574,7 +605,15 @@ function CommandMenuBody({
 
 	return (
 		<>
-			<div className={cn("flex shrink-0 items-center gap-2 border-b border-border px-[calc(var(--cm-inset)+var(--cm-pad))] py-3", COMMAND_GEOMETRY)}>
+			<div
+				data-slot="command-menu-search-row"
+				className={cn(
+					"flex shrink-0 items-center gap-2 border-b border-border px-[calc(var(--cm-inset)+var(--cm-pad))] py-3",
+					inline ? SEARCH_ROW_FOCUS : DIALOG_SEARCH_ROW_FOCUS,
+					COMMAND_GEOMETRY,
+					searchRowClassName,
+				)}
+			>
 				<Icon name="search" className="text-base text-muted-foreground" />
 				{/* Scope reads as a chip beside the glyph, not as text in the
 				    field the user then has to delete. Paired with the Backspace
@@ -610,7 +649,10 @@ function CommandMenuBody({
 					placeholder={placeholder}
 					aria-label={inputProps?.["aria-label"] ?? searchLabel}
 					className={cn(
-						`w-full border-0 bg-transparent ${tier.body} text-foreground outline-none placeholder:text-muted-foreground`,
+						// The row draws the focus ring. Important under forced colors only,
+						// to beat the global :focus-visible outline in styles.css, which
+						// would draw a second one inside the row's.
+						`w-full border-0 bg-transparent ${tier.body} text-foreground outline-none forced-colors:outline-none! placeholder:text-muted-foreground`,
 						inputProps?.className,
 					)}
 				/>
@@ -726,6 +768,7 @@ export function CommandMenu({
 	filter,
 	highlightMatches,
 	listClassName,
+	searchRowClassName,
 	placeholder = "Type a command or search…",
 	emptyMessage = "No results found.",
 	title = "Command menu",
@@ -783,6 +826,7 @@ export function CommandMenu({
 					filter={filter}
 					highlightMatches={highlightMatches}
 					listClassName={listClassName}
+				searchRowClassName={searchRowClassName}
 					placeholder={placeholder}
 					emptyMessage={emptyMessage}
 					title={title}
@@ -826,6 +870,7 @@ export function CommandMenuPanel({
 	filter,
 	highlightMatches,
 	listClassName,
+	searchRowClassName,
 	placeholder = "Type a command or search…",
 	emptyMessage = "No results found.",
 	title = "Command menu",
@@ -857,6 +902,7 @@ export function CommandMenuPanel({
 				filter={filter}
 				highlightMatches={highlightMatches}
 				listClassName={listClassName}
+				searchRowClassName={searchRowClassName}
 				placeholder={placeholder}
 				emptyMessage={emptyMessage}
 				title={title}

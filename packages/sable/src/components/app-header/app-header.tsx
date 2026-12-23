@@ -12,8 +12,10 @@ export interface AppHeaderProps
 }
 
 /**
- * AppHeader — the mobile top bar. Sticky at the top (so it stays in flow — no
- * separate spacer needed), hidden at `lg` where the Sidebar takes over. Grows
+ * AppHeader — the MOBILE top bar. Hidden at `lg`, where the Sidebar takes over:
+ * a desktop header placed here vanishes. For navigation across the top on
+ * desktop use `TopBar`, beside this one. Sticky at the top (so it stays in flow
+ * — no separate spacer needed). Grows
  * into the top safe-area (notch). A 3-column grid keeps the center title
  * optically centered regardless of the leading/trailing slot widths.
  *

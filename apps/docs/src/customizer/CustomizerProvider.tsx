@@ -165,7 +165,7 @@ const CHROME_RESET = `
 	--font-sans: "Figtree", "Figtree Fallback", system-ui, sans-serif; --font-mono: "DM Mono", "DM Mono Fallback", ui-monospace, monospace; --font-display: var(--font-sans);
 	--type-title-sm-size: 0.875rem; --type-title-lg-size: 1rem; --type-body-sm-size: 0.8125rem; --type-body-md-size: 0.9375rem;
 	--type-label-lg-size: 0.875rem; --type-label-md-size: 0.75rem; --type-label-sm-size: 0.6875rem; --type-caption-size: 0.75rem; --type-mono-caption-size: 0.75rem;
-	--type-title-weight: 600; --type-label-lg-weight: 600; --type-label-md-weight: 600;
+	--type-title-weight: 600; --type-label-lg-weight: 500; --type-label-md-weight: 500;
 	font-family: var(--font-sans);
 }`
 

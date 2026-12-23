@@ -62,6 +62,11 @@ export const inputMeta: ComponentMeta = {
 			{
 				guidance: "dont",
 				description:
+					"Scale an Input up for the one amount a screen asks for. Use NumberField variant=\"display\": display type, a currency beside the value, and the right keypad.",
+			},
+			{
+				guidance: "dont",
+				description:
 					"Use Input for long body copy. Use Textarea for multi-line content.",
 			},
 		],
@@ -142,7 +147,7 @@ export const inputMeta: ComponentMeta = {
 		"Renders a native <input> — labels, keyboard, and form semantics come for free.",
 		"Renders through Base UI's Input (Field.Control): inside a Field it picks up the label, description, error and validity wiring from context, even when nested in a wrapper.",
 		"Always associate a <label htmlFor> (or wrap) — placeholder text is not a label.",
-		"Focus-visible ring uses the --ring token at 40% opacity.",
+		"Keyboard focus draws a 2px ring in --ring at full strength. Focus from a click or tap colours the field's own edge instead; an invalid field, a request for more contrast, and forced colors always get the full indicator.",
 		"Set aria-invalid='true' on error so the destructive treatment is conveyed, not color-only.",
 	],
 	variants: {

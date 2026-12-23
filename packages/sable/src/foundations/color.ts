@@ -20,11 +20,11 @@ const color: Foundation = {
 		},
 		{
 			title: "A screen's share of colour",
-			note: "A starting point for a screen that reads flat or busy, not a measurement.",
+			note: "A starting point for a screen that reads flat or busy, not a target. Strong products sit at both ends: Mercury's home is 0.3% saturated colour and Revolut's is about half the screen. What they share is that the colour has one job. Choose the posture for this product, quiet with colour for state and the one action, or a brand colour carried with conviction in one place, and do not take the quiet end by default.",
 			terms: [
-				{ name: "Neutral", value: "about 60%", use: "The page, cards and body text: background, card, foreground." },
-				{ name: "Supporting", value: "about 30%", use: "Quieter fills and secondary text: muted, secondary, border, muted-foreground." },
-				{ name: "Accent", value: "about 10%", use: "The brand colour, on what the screen is for: the primary action, the current selection, one focal element." },
+				{ name: "Neutral", value: "most of it", use: "The page, surfaces and body text: background, card, foreground." },
+				{ name: "Supporting", value: "the rest", use: "Quieter fills and secondary text: muted, secondary, border, muted-foreground." },
+				{ name: "Accent", value: "a few percent at most", use: "The brand colour, on what the screen is for: the one primary action, an on-state, one focal element. Rare enough that it reads as a signal. Selected navigation is a neutral fill." },
 			],
 		},
 	],

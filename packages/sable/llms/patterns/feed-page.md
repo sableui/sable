@@ -130,7 +130,7 @@ const renderPost = (post: Post) => (
 					<Stack gap={1.5}>
 						<Row gap={2} align="center" justify="between" wrap>
 							<div className="min-w-0">
-								<p className="text-title-md text-foreground">{post.event.title}</p>
+								<p className="text-title-sm text-foreground">{post.event.title}</p>
 								<p className="text-body-sm text-muted-foreground">
 									{`${post.event.price} · ${count.format(post.event.capacity)} ${post.event.capacity === 1 ? "seat" : "seats"}`}
 								</p>

@@ -8,12 +8,18 @@ support queue), see [building-a-tool.md](./building-a-tool.md).
 
 ## Start from the brief, then choose composition
 
-Read [designing-a-surface.md](./designing-a-surface.md) for the user's outcome,
-content, visual direction, story, interaction, and adaptation. Retrieve relevant
+Set the direction first ([setting-a-direction.md](./setting-a-direction.md)),
+then read what strong screens of this kind do:
+[designing-an-app.md](./designing-an-app.md) for product screens,
+[building-a-marketing-site.md](./building-a-marketing-site.md) for a landing,
+pricing or sign-up page. [designing-a-surface.md](./designing-a-surface.md)
+covers the brief: outcome, content, story, interaction and adaptation. Retrieve relevant
 lessons with `sable learn --search "<context>"`.
 
-`sable pattern --list` offers complete canonical compositions with imports.
-Inspect a matching skeleton and reuse it when its information architecture fits.
+`sable pattern --list` offers complete compositions with imports. A pattern is
+a worked example of one direction: take its anatomy where the information
+architecture fits, and let your own direction decide what leads, the device
+and the material.
 For an original page, compose layout primitives and semantic HTML around the
 brief. Patterns encode useful defaults; they do not define the space of good
 designs. Record the reason for the chosen composition.
@@ -101,6 +107,7 @@ Pick each route's `max` by what the person mainly does on it:
 | `text-body-*` | prose you read a sentence of | labels |
 | `text-label-*` | field labels, column headers, button text | body at the same size |
 | `text-caption` | metadata *beneath* something | `text-overline`, which sits *above* and categorises |
+| `text-num-*` | numbers people read: money, counts, metrics, table amounts (text face, tabular figures); `-2xl` for the one figure a screen is for | `text-mono-*`, which is for machine identifiers and code |
 
 Always the paired utility. Never `text-sm font-medium` — CI rejects it.
 

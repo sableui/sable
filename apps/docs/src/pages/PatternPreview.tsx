@@ -33,6 +33,10 @@ const previews: Record<string, ComponentType> = {
 	"app-shell-inset": lazyRoute(() =>
 		import("./previews/InsetFramePreview").then((m) => ({ default: m.InsetFramePreview })),
 	),
+	// Not a pattern: a TopBar app at full size, for the Top Bar page.
+	"top-bar-app": lazyRoute(() =>
+		import("./previews/TopBarPreview").then((m) => ({ default: m.TopBarPreview })),
+	),
 }
 
 export function PatternPreview({ slug }: { slug: string }) {

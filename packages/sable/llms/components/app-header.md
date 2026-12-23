@@ -2,18 +2,19 @@
 
 **Status:** stable
 
-Mobile top bar (sticky, hidden at lg) with leading / title / actions slots on a 3-column grid that keeps the title optically centered. Grows into the top safe-area.
+Mobile-only top bar: sticky, and hidden from lg up (TopBar is the desktop bar), with leading / title / actions slots on a 3-column grid that keeps the title optically centered. Grows into the top safe-area.
 
 **Keywords:** app header, top bar, mobile header, chrome
 
 ## Usage
 
-Use AppHeader for compact application chrome at the top of a screen, usually with navigation, identity, and a small action set. Pass it to AppShell's `header` slot so screen content clears it on mobile (it is sticky and hides itself at lg).
+Mobile only: AppHeader disappears from lg up. Use it for compact application chrome at the top of a phone or tablet screen, usually with navigation, identity, and a small action set. On desktop the Sidebar takes over, or a TopBar when the product's navigation runs across the top. Pass it to AppShell's `header` slot so screen content clears it.
 
 ### Best practices
 
 - Do: Keep the header actions narrow and predictable so the page title remains legible.
 - Do: Use it once per app view as chrome, not as repeated content inside page sections.
+- Don't: Do not use it as a desktop header. It is hidden from lg up, so a brand, nav or search placed here vanishes on a laptop. Use TopBar for the desktop bar, beside this one in AppShell's header slot. → use **TopBar**
 - Don't: Do not overload it with filters, forms, or page-specific controls that belong in the content area.
 - Don't: Do not render more than one per app, or put a second one inside a route. It is sticky chrome, so two of them stack and permanently eat the top of the viewport.
 
@@ -36,7 +37,7 @@ Use AppHeader for compact application chrome at the top of a screen, usually wit
 
 ## Related
 
-- Components: AppShell, PageHeader, BottomNav, NavigationMenu
+- Components: AppShell, TopBar, PageHeader, BottomNav, NavigationMenu
 
 ## Examples
 
@@ -54,7 +55,8 @@ import { AppHeader, Button, Icon } from "@sableui/react"
 import { AppHeader, AppShell, PageHeader, Region } from "@sableui/react"
 
 // AppHeader is APP chrome — it persists across routes and holds global
-// affordances (brand, search, account). One per app.
+// affordances (brand, search, account). One per app, and mobile only: it hides
+// at lg, where a Sidebar or a TopBar takes over.
 <AppShell header={<AppHeader title="Studio" />}>
   <Region max="content">Route content</Region>
 </AppShell>

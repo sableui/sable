@@ -183,7 +183,7 @@ provisional local lesson. Package upgrades never overwrite project memory. See
 `sable init` connects Codex, Claude Code and Cursor to the package's Sable skill:
 ask for what you want in plain words, or name a mode with `$sable` (Codex) or
 `/sable` (Claude Code, Cursor) — `build <idea>`, `inspire <references>`,
-`audit <target>`, `polish <target>`, or `fix <target>`. Upgrade with
+`audit <target>`, `polish <target>`, `explore <product>`, or `fix <target>`. Upgrade with
 `pnpm exec sable upgrade`, which updates the package and refreshes the skill
 together. What setup writes, monorepo setup with `--root`, the Stop hook and
 how upgrades preserve local edits are in

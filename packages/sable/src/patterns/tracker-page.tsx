@@ -110,7 +110,6 @@ const initialIssues: Issue[] = [
 
 const MODE_LABEL = { light: "Light", dark: "Dark", system: "System" } as const
 
-/** One icon-only action with a visible name on hover and focus. */
 export function TrackerPage() {
 	const [issues, setIssues] = useState(initialIssues)
 	const [selectedId, setSelectedId] = useState<string | null>("FW-104")
@@ -196,7 +195,7 @@ export function TrackerPage() {
 				</Button>
 			</SidebarHeader>
 			<SidebarNav aria-label="Workspace">
-				<SidebarItem icon={<Icon name="inbox" />} label="Inbox" badge={<span className="text-ui-num text-muted-foreground">3</span>} />
+				<SidebarItem icon={<Icon name="inbox" />} label="Inbox" badge={<span className="text-num-sm text-muted-foreground">3</span>} />
 				<SidebarItem icon={<Icon name="circle-check" />} label="My issues" />
 				<SidebarGroup label="Mobile app">
 					<SidebarItem icon={<Icon name="layers" />} label="Issues" active />
@@ -279,7 +278,10 @@ export function TrackerPage() {
 			<div className="min-h-0 flex-1 overflow-y-auto scrollbar-quiet">
 				<div className="flex flex-col gap-2 px-2 pt-4 pb-3">
 					<h2 className="text-title-lg">{selected.title}</h2>
-					<p className="text-ui-body text-muted-foreground">{selected.detail || "Add the details the team needs."}</p>
+					{/* Prose people read, so it leaves the compact tiers: the field rows below stay in them. */}
+					<Density value="comfortable">
+						<p className="text-body-sm text-muted-foreground">{selected.detail || "Add the details the team needs."}</p>
+					</Density>
 				</div>
 				<PanelSection title="Properties">
 					<PropertyRow label="Status">
@@ -336,7 +338,9 @@ export function TrackerPage() {
 										<span className="text-ui-md">{people[n.who]}</span>
 										<RelativeTime date={new Date(Date.now() + n.at)} className="text-ui-sm text-muted-foreground" />
 									</div>
-									<p className="mt-1 text-ui-body">{n.text}</p>
+									<Density value="comfortable" className="mt-1">
+										<p className="text-body-sm">{n.text}</p>
+									</Density>
 								</div>
 							</div>
 						))}
@@ -406,11 +410,12 @@ export function TrackerPage() {
 						</Breadcrumbs>
 					</WorkspaceBar>
 					<Tabs value={tab} onValueChange={(v) => setTab(String(v))} className="flex min-h-0 flex-1 flex-col">
-						{/* A view switch in tool chrome: pill, beside the bar's other controls. */}
+						{/* Two different views, each with its own TabsPanel, so these are tabs. The
+						    Status / Assignee switch below redraws the same list: a segmented ToggleGroup. */}
 						<WorkspaceBar className="px-3">
 							<TabsList variant="pill">
 								<TabsTrigger value="issues">
-									Issues <span className="text-ui-num text-muted-foreground">{issues.length}</span>
+									Issues <span className="text-num-sm text-muted-foreground">{issues.length}</span>
 								</TabsTrigger>
 								<TabsTrigger value="overview">Overview</TabsTrigger>
 							</TabsList>

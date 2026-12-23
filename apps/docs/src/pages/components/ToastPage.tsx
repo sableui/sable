@@ -160,7 +160,7 @@ export function ToastPage() {
 
 				<Section
 					title="With an action"
-					description="A toast with an action, like Undo, stays until it's dismissed."
+					description="A toast with an action, like Undo, stays for 10 seconds, long enough to read it and reach the button. Pass timeout: 0 to keep it until it's dismissed."
 				>
 					<Example>
 						<ActionTrigger />

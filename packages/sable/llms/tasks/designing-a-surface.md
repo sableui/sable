@@ -1,7 +1,11 @@
 # Task: designing a surface with Sable
 
 Tokens make decisions consistent; they do not decide what deserves attention.
-Start with the user's task and content, then choose a visual direction. Sable's
+Start with the user's task and content, then set a direction
+([setting-a-direction.md](./setting-a-direction.md)): seven commitments that
+every later choice answers to. [designing-an-app.md](./designing-an-app.md) and
+[building-a-marketing-site.md](./building-a-marketing-site.md) say what strong
+screens of each kind do. Sable's
 default Sable identity is a starting point. A consumer can be light-first,
 photographic, editorial, playful, or quiet while retaining semantic tokens,
 accessible behavior, and a coherent interaction policy.
@@ -16,7 +20,9 @@ Save the brief in the app, for example `design/<surface>/brief.md`. Record:
 | Mode | Persuade, operate, read, or experience. This describes the job, not density. |
 | Register | Page or workspace, with a reason based on scrolling and task behavior. |
 | Content truth | Real or clearly labeled fictional data; required copy; available assets; unverified claims excluded. |
-| Direction | Two or three properties expressed as visible choices: e.g. broad image fields, compact captions, low chroma surfaces. |
+| Direction | The seven commitments from [setting-a-direction.md](./setting-a-direction.md), each a visible choice someone could disagree with: what leads, the company it keeps, type character, colour posture, density and shape, the device, the material. |
+| Signature surfaces | The one to three places the product's identity lives (a shop's product card and search, a music app's player and album tile). Design these first, from the direction, composing Sable's parts and behaviour; take a Sable reference for one only when it already matches. Forms, settings, menus and tables take Sable's defaults. |
+| Width and columns | Each route's Region `max`, or fluid, and why; which content spans which of the 12 columns at which breakpoint, or "one measure, no columns" ([building-a-page.md](./building-a-page.md)). A grid is a choice per route; stating it is not optional. |
 | Story | For each section: the user's question, the evidence or task it supplies, and what follows. |
 | Hierarchy and rhythm | Focal element, type contrast, prose measure, alignment anchors, and section spacing relationships. |
 | Color and material | Surface/ink pairs, where accent carries meaning, imagery treatment, supported color modes. |
@@ -45,7 +51,8 @@ pnpm exec sable component Button --props
 Read each lesson's `appliesWhen`, `avoidWhen`, and provenance. State what transfers
 and what does not. A precedent is evidence for a decision in a context, not an
 instruction to reproduce an entire aesthetic. If no lesson fits, proceed from the
-brief and gather fresh evidence.
+brief and gather fresh evidence. Empty memory is valid, and opening these tools or
+finishing a build does not supply human taste.
 
 Use `sable atlas --show <id> --json` to retrieve full annotations and absolute
 capture paths, then view the images. Retrieve only preferences matching the
@@ -54,8 +61,9 @@ over how often a reference or preference was used in the past.
 
 ## 3. Choose composition before components
 
-Patterns are useful starting points when their information architecture matches.
-An original composition is equally valid. Use layout primitives and semantic HTML
+Patterns are references for anatomy and imports when their information
+architecture matches. They are never the design: start from the direction and
+what the screen is for, and decide what leads before choosing any container. Use layout primitives and semantic HTML
 for bespoke pages; record why a shell does or does not fit. The closest pattern's
 similarity score describes reuse and cannot establish quality.
 
@@ -108,6 +116,8 @@ need a manufactured journey or animation.
 ## 5. Inspect, repair, and record
 
 Run the consumer's typecheck, tests relevant to behavior, and `sable-lint`. Then
+judge the rendered result with [design-critique.md](./design-critique.md)
+(verdict first; a tidy, interchangeable screen goes back to the direction) and
 follow [reviewing-a-design.md](./reviewing-a-design.md): inspect desktop and mobile,
 exercise the primary flow and keyboard behavior, and test reduced motion. Fix
 observed failures and recapture affected states. End only when the agreed work is

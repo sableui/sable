@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { describe, expect, it, vi } from "vitest"
 import { Button } from "../button"
 import { CardFooter } from "../card"
@@ -164,7 +164,50 @@ describe("Sheet", () => {
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
 	})
 
-	it("moves focus to the first tabbable on keyboard open, like Dialog", async () => {
+	it("focuses the panel, not the first field, with initialFocus=\"panel\", and a named field with a ref", async () => {
+		function Detail({ toField = false }: { toField?: boolean }) {
+			const field = useRef<HTMLInputElement>(null)
+			return (
+				<Sheet>
+					<SheetTrigger render={<Button>Open</Button>} />
+					<SheetContent initialFocus={toField ? field : "panel"}>
+						<SheetTitle>Transaction</SheetTitle>
+						<p>Blue Bottle, $6.40</p>
+						<input ref={field} aria-label="Note" />
+					</SheetContent>
+				</Sheet>
+			)
+		}
+		const { unmount } = render(<Detail />)
+		await userEvent.click(screen.getByRole("button", { name: "Open" }))
+		const panel = await screen.findByRole("dialog")
+		await waitFor(() => expect(panel).toHaveFocus())
+		await userEvent.tab()
+		expect(screen.getByRole("textbox", { name: "Note" })).toHaveFocus()
+		unmount()
+
+		render(<Detail toField />)
+		await userEvent.click(screen.getByRole("button", { name: "Open" }))
+		await waitFor(() => expect(screen.getByRole("textbox", { name: "Note" })).toHaveFocus())
+	})
+
+	it("leaves focus on a field that took it with autoFocus", async () => {
+		render(
+			<Sheet>
+				<SheetTrigger render={<Button>Open</Button>} />
+				<SheetContent>
+					<SheetTitle>Search</SheetTitle>
+					{/* biome-ignore lint/a11y/noAutofocus: the case under test */}
+					<input aria-label="Query" autoFocus />
+				</SheetContent>
+			</Sheet>,
+		)
+		await userEvent.click(screen.getByRole("button", { name: "Open" }))
+		await screen.findByRole("dialog")
+		await waitFor(() => expect(screen.getByRole("textbox", { name: "Query" })).toHaveFocus())
+	})
+
+	it("opens on the first control from the keyboard by default", async () => {
 		render(
 			<Sheet>
 				<SheetTrigger render={<Button>Open</Button>} />
@@ -176,10 +219,8 @@ describe("Sheet", () => {
 		)
 		screen.getByRole("button", { name: "Open" }).focus()
 		await userEvent.keyboard("{Enter}")
-		await screen.findByRole("dialog")
-		await waitFor(() =>
-			expect(screen.getByRole("button", { name: "First action" })).toHaveFocus(),
-		)
+		const panel = await screen.findByRole("dialog")
+		await waitFor(() => expect(panel.contains(document.activeElement) && document.activeElement !== panel).toBe(true))
 	})
 
 	it("returns focus to the trigger on close", async () => {

@@ -12,8 +12,11 @@ export interface AppShellProps extends Omit<ComponentProps<"div">, "title"> {
 	 */
 	banners?: ReactNode
 	/**
-	 * Mobile top header (e.g. `<AppHeader>`). Expected to hide itself at `lg`
-	 * (the sidebar takes over). Rendered sticky-friendly above the body row.
+	 * Top chrome, rendered sticky-friendly above the body row: `<AppHeader>` for
+	 * the mobile bar, `<TopBar>` for a desktop one, or both in a fragment. Each
+	 * owns its breakpoint: AppHeader is mobile only and hides itself at `lg`.
+	 * Pass a TopBar directly (or in a fragment), not inside a wrapper element:
+	 * the shell reads its height off its direct child.
 	 */
 	header?: ReactNode
 	/**
@@ -69,14 +72,15 @@ export interface AppShellProps extends Omit<ComponentProps<"div">, "title"> {
 
 /**
  * AppShell — the application frame. Lays out optional status banners, a mobile
- * header, a desktop sidebar, the main content region, a mobile bottom nav, and
+ * header or a desktop top bar, a desktop sidebar, the main content region, a mobile bottom nav, and
  * a persistent dock, and floating overlays, with a built-in skip link and the `#main-content` target.
  *
  * It is layout-agnostic about the breakpoint switch: each slot component owns
  * its own `hidden`/`lg:*` visibility (Sidebar is `hidden lg:flex`, AppHeader and
- * BottomNav are `lg:hidden`), so the same shell drives mobile and desktop. The
- * only couplings AppShell adds are reserving bottom space for a fixed
- * `bottomNav` and, with `frame="inset"`, telling the Sidebar in its slot to drop
+ * BottomNav are `lg:hidden`, TopBar is `hidden lg:block`), so the same shell
+ * drives mobile and desktop. The only couplings AppShell adds are reserving
+ * bottom space for a fixed `bottomNav`, publishing a TopBar's height as
+ * `--top-bar-height` so the Sidebar sticks below it and, with `frame="inset"`, telling the Sidebar in its slot to drop
  * its border and fill the row (`AppShellFrameProvider`, app-shell-frame.tsx).
  *
  *   <AppShell
@@ -111,6 +115,11 @@ export function AppShell({
 				// establishing a scroll container — `-hidden` forces `overflow-y: auto`,
 				// which breaks `position: sticky` on a descendant Sidebar.
 				"flex min-h-svh flex-col overflow-x-clip bg-background text-foreground",
+				// A sticky TopBar covers the top of the viewport, so the Sidebar's
+				// stick point and the skip link's landing both move down by its
+				// height. In CSS, off the DOM, so it is right on a server render.
+				"has-[>[data-top-bar=always]]:[--top-bar-height:calc(var(--nav-height)+env(safe-area-inset-top,0px))]",
+				"lg:has-[>[data-top-bar]]:[--top-bar-height:calc(var(--nav-height)+env(safe-area-inset-top,0px))]",
 				// Inset, from lg: the shell IS the viewport and never scrolls — main
 				// does. The ground is the rail's surface, so the rail and the gap
 				// around the panel read as one plane. A page-surface rail (Sidebar
@@ -149,7 +158,7 @@ export function AppShell({
 					// so they're unaffected.)
 					style={{ containerType: "inline-size" }}
 					className={cn(
-						"min-w-0 flex-1 outline-none",
+						"min-w-0 flex-1 scroll-mt-(--top-bar-height) outline-none",
 						bottomNav &&
 							"pb-[calc(var(--nav-height)+env(safe-area-inset-bottom,0px))] lg:pb-0",
 						// The inset panel. A spacing-step gap on the open sides (the rail

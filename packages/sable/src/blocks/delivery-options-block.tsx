@@ -59,7 +59,7 @@ export function DeliveryOptionsBlock({ className, framed = true, onContinue }: D
 								value={item.id}
 								title={item.title}
 								description={item.detail}
-								trailing={<span className="text-mono-md">{item.price ? money.format(item.price) : "Free"}</span>}
+								trailing={<span className="text-num-sm">{item.price ? money.format(item.price) : "Free"}</span>}
 							/>
 						))}
 					</RadioGroup>
@@ -72,7 +72,7 @@ export function DeliveryOptionsBlock({ className, framed = true, onContinue }: D
 					<span className="text-body-sm text-muted-foreground">Total</span>
 					{/* The total rolls to its new value, so the cost of a choice is seen changing. */}
 					<NumberTicker
-						className="text-mono-lg"
+						className="text-num-lg"
 						value={order.subtotal + (option?.price ?? 0)}
 						format={{ style: "currency", currency: "USD" }}
 					/>

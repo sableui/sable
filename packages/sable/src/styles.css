@@ -269,6 +269,9 @@
 		background-color: var(--background);
 		color: var(--foreground);
 		color-scheme: light;
+		/* macOS only: subpixel smoothing thickens every weight by about a step. */
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
 	}
 	html.dark {
 		color-scheme: dark;
@@ -280,6 +283,22 @@
 	}
 	.light {
 		color-scheme: light;
+	}
+}
+
+/* ==========================================================================
+   Focus on plain elements.
+
+   Components draw their own focus. This covers what no component owns — an
+   <a> in a nav, a <summary> — which otherwise falls back to the browser's
+   outline, and which apps answered with a global `:focus-visible` rule that then
+   drew a second ring around every Sable component. Zero specificity, in the base
+   layer: it replaces the browser's outline and loses to everything else.
+   ========================================================================== */
+@layer base {
+	:where(:focus-visible) {
+		outline: 2px solid var(--ring);
+		outline-offset: 2px;
 	}
 }
 
@@ -645,7 +664,7 @@
 }
 
 /* ==========================================================================
-   Typography — six tiers. Each utility bundles size + weight + line-height +
+   Typography — the paired tiers. Each utility bundles size + weight + line-height +
    tracking. Compose with color/margin only; never override the four paired
    properties individually. Mono uses the theme's --font-mono.
 
@@ -657,7 +676,7 @@
    tier's (and each theme's) intended proportion and snaps the result — 24px
    and 40px there at the default 8px step.
 
-   The small reading tiers (title-sm, body-sm, mono-md) snap to HALF a step.
+   The small reading tiers (title-sm, body-sm, num-sm, mono-md) snap to HALF a step.
    Their ratio lands almost exactly between two whole steps (13px at 1.5 is
    19.5px, between 16 and 24), so whole-step rounding threw them down to a
    1.2 line: a row's two lines sat cramped under a card title rounded up to
@@ -665,7 +684,7 @@
    their 1.4 to 1.5, and two such lines (an Entity's title and subtitle) are
    whole steps again.
 
-   The reading tiers (body, title, caption, mono-md) also take
+   The reading tiers (body, title, caption, num-md/sm, mono-md) also take
    --leading-scale, so Airy opens the text itself; display, heading and label
    leading is a shape the theme chose and only snaps. The `ui-*` tier is
    already whole px on its own 4px grid (the workspace register).
@@ -697,37 +716,42 @@
 @utility text-display-4xl {
 	font-family: var(--font-display, var(--font-sans));
 	font-size: calc(var(--type-display-4xl-size, clamp(4.5rem, 12vw, 12rem)) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
-	font-weight: var(--type-display-4xl-weight, 800);
+	font-weight: var(--type-display-4xl-weight, 600);
 	line-height: round(nearest, calc(var(--type-display-4xl-leading, 0.9) * 1em), var(--baseline-step, 0.25rem));
-	letter-spacing: var(--type-display-4xl-tracking, -0.05em);
+	letter-spacing: var(--type-display-4xl-tracking, -0.04em);
+	text-wrap-style: balance;
 }
 @utility text-display-3xl {
 	font-family: var(--font-display, var(--font-sans));
 	font-size: calc(var(--type-display-3xl-size, 6rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
-	font-weight: var(--type-display-3xl-weight, 700);
+	font-weight: var(--type-display-3xl-weight, 600);
 	line-height: round(nearest, calc(var(--type-display-3xl-leading, 0.95) * 1em), var(--baseline-step, 0.25rem));
-	letter-spacing: var(--type-display-3xl-tracking, -0.045em);
+	letter-spacing: var(--type-display-3xl-tracking, -0.035em);
+	text-wrap-style: balance;
 }
 @utility text-display-2xl {
 	font-family: var(--font-display, var(--font-sans));
 	font-size: calc(var(--type-display-2xl-size, 4.5rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
-	font-weight: var(--type-display-2xl-weight, 700);
+	font-weight: var(--type-display-2xl-weight, 600);
 	line-height: round(nearest, calc(var(--type-display-2xl-leading, 1) * 1em), var(--baseline-step, 0.25rem));
-	letter-spacing: var(--type-display-2xl-tracking, -0.04em);
+	letter-spacing: var(--type-display-2xl-tracking, -0.03em);
+	text-wrap-style: balance;
 }
 @utility text-display-xl {
 	font-family: var(--font-display, var(--font-sans));
 	font-size: calc(var(--type-display-xl-size, 3.75rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
-	font-weight: var(--type-display-xl-weight, 700);
+	font-weight: var(--type-display-xl-weight, 600);
 	line-height: round(nearest, calc(var(--type-display-xl-leading, 1.05) * 1em), var(--baseline-step, 0.25rem));
-	letter-spacing: var(--type-display-xl-tracking, -0.035em);
+	letter-spacing: var(--type-display-xl-tracking, -0.03em);
+	text-wrap-style: balance;
 }
 @utility text-display-lg {
 	font-family: var(--font-display, var(--font-sans));
 	font-size: calc(var(--type-display-lg-size, 3rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
-	font-weight: var(--type-display-lg-weight, 700);
+	font-weight: var(--type-display-lg-weight, 600);
 	line-height: round(nearest, calc(var(--type-display-lg-leading, 1.1) * 1em), var(--baseline-step, 0.25rem));
-	letter-spacing: var(--type-display-lg-tracking, -0.03em);
+	letter-spacing: var(--type-display-lg-tracking, -0.025em);
+	text-wrap-style: balance;
 }
 
 @utility text-heading-1 {
@@ -736,6 +760,7 @@
 	font-weight: var(--type-heading-weight, 600);
 	line-height: round(nearest, calc(var(--type-heading-1-leading, 1.15) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-heading-1-tracking, -0.025em);
+	text-wrap-style: balance;
 }
 @utility text-heading-2 {
 	font-family: var(--font-display, var(--font-sans));
@@ -743,6 +768,7 @@
 	font-weight: var(--type-heading-weight, 600);
 	line-height: round(nearest, calc(var(--type-heading-2-leading, 1.2) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-heading-2-tracking, -0.02em);
+	text-wrap-style: balance;
 }
 @utility text-heading-3 {
 	font-family: var(--font-display, var(--font-sans));
@@ -750,6 +776,7 @@
 	font-weight: var(--type-heading-weight, 600);
 	line-height: round(nearest, calc(var(--type-heading-3-leading, 1.25) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-heading-3-tracking, -0.015em);
+	text-wrap-style: balance;
 }
 @utility text-heading-4 {
 	font-family: var(--font-display, var(--font-sans));
@@ -757,59 +784,63 @@
 	font-weight: var(--type-heading-weight, 600);
 	line-height: round(nearest, calc(var(--type-heading-4-leading, 1.3) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-heading-4-tracking, -0.01em);
+	text-wrap-style: balance;
 }
 
-/* The tiers below the heading ramp — title, body, label, caption, mono — read
+/* The tiers below the heading ramp — title, body, label, caption, num, mono — read
    OPTIONAL `--type-*` overrides with their current values as fallbacks. Unlike
    the display/heading/title-weight vars (TYPE_SCALE_TOKENS) and the overline's
    (TYPE_OVERLINE_TOKENS), these are optional TYPE_REFINEMENT_TOKENS in
    `themes/_contract.ts`: a theme may retune a tier, and a theme that says
    nothing renders exactly as it always has. They exist because a dense register
-   (a trading desk, an operator console) needs its own body/label/mono sizes,
+   (a trading desk, an operator console) needs its own body/label/num/mono sizes,
    and pinning them in a page's own <style> block is a patch, not a theme. */
 @utility text-title-lg {
 	font-size: calc(var(--type-title-lg-size, 1rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-title-weight, 600);
 	line-height: round(nearest, calc(var(--type-title-leading, 1.4) * var(--leading-scale, 1) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-title-tracking, -0.01em);
+	text-wrap-style: pretty;
 }
 @utility text-title-sm {
 	font-size: calc(var(--type-title-sm-size, 0.875rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-title-weight, 600);
 	line-height: round(nearest, calc(var(--type-title-leading, 1.4) * var(--leading-scale, 1) * 1em), calc(var(--baseline-step, 0.25rem) / 2));
 	letter-spacing: var(--type-title-sm-tracking, -0.005em);
+	text-wrap-style: pretty;
 }
 
-/* The LEDE tier — the standfirst under a headline, a card's description, a
-   section's one-paragraph intro. It carries `text-wrap: pretty` and the tiers
-   below it deliberately do not.
+/* Last lines are the tier's job, so a page gets them without thinking about it:
+   `balance` on display and heading tiers (it evens a one-to-three line block,
+   and browsers cap it at a handful of lines), `pretty` on title and body tiers
+   (it only refuses a stranded last word). body-xs stays out: it is the dense
+   data floor, where text is cells rather than sentences. Text that is typed or
+   streamed must not rewrap behind the reader, so Textarea and StreamingText
+   opt out.
 
-   The pairing rule: `balance` for headings, `pretty` for ledes. `balance` evens
-   the line lengths of a short block and is capped by browsers at a handful of
-   lines, so it belongs on the 1-3 line headline. `pretty` is the cheaper rule
-   that only refuses a bad last line — no orphaned single word — which is
-   exactly the failure a two-to-four-line lede has. Not on `text-body-md` /
-   `text-body-sm`: those also serve long-form prose and table cells, where
-   `pretty` costs layout work over many lines to fix a break nobody reads as an
-   error. Ledes are short by definition, so the cost is bounded here. */
+   `text-wrap-style`, never the `text-wrap` shorthand: the shorthand also sets
+   the wrap MODE, which is half of `white-space: nowrap`, so whichever rule came
+   later would decide whether `truncate` still truncates. */
 @utility text-body-lg {
 	font-size: calc(var(--type-body-lg-size, 1.0625rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-body-lg-weight, 400);
 	line-height: round(nearest, calc(var(--type-body-lg-leading, 1.6) * var(--leading-scale, 1) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-body-lg-tracking, -0.005em);
-	text-wrap: pretty;
+	text-wrap-style: pretty;
 }
 @utility text-body-md {
 	font-size: calc(var(--type-body-md-size, 0.9375rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-body-md-weight, 400);
 	line-height: round(nearest, calc(var(--type-body-md-leading, 1.55) * var(--leading-scale, 1) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-body-md-tracking, -0.005em);
+	text-wrap-style: pretty;
 }
 @utility text-body-sm {
 	font-size: calc(var(--type-body-sm-size, 0.8125rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-body-sm-weight, 400);
 	line-height: round(nearest, calc(var(--type-body-sm-leading, 1.5) * var(--leading-scale, 1) * 1em), calc(var(--baseline-step, 0.25rem) / 2));
 	letter-spacing: var(--type-body-sm-tracking, 0);
+	text-wrap-style: pretty;
 }
 /* The dense floor of the body ramp — running text in operator consoles,
    dense table cells, and metadata. Same size as text-caption but with body
@@ -904,7 +935,7 @@
 	/* Two baseline steps between pairs, so each row starts on the rhythm. */
 	row-gap: --spacing(4);
 	/* The values' type and ink live on the list and the <dd>s inherit them, so a
-	   text-* utility on a <dd> (text-success, text-mono-md) simply wins. The term
+	   text-* utility on a <dd> (text-success, text-num-md) simply wins. The term
 	   and the wrapping rules sit in :where(), which adds no specificity. */
 	font-size: calc(var(--type-body-md-size, 0.9375rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	line-height: round(nearest, calc(var(--type-body-md-leading, 1.55) * var(--leading-scale, 1) * 1em), var(--baseline-step, 0.25rem));
@@ -912,7 +943,7 @@
 	color: var(--foreground);
 	& > :where(dt) {
 		font-size: calc(var(--type-label-md-size, 0.75rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
-		font-weight: var(--type-label-md-weight, 600);
+		font-weight: var(--type-label-md-weight, 500);
 		line-height: round(nearest, calc(var(--type-label-md-leading, 1.2) * 1em), var(--baseline-step, 0.25rem));
 		letter-spacing: var(--type-label-md-tracking, 0);
 		color: var(--muted-foreground);
@@ -930,21 +961,25 @@
 	}
 }
 
+/* Labels sit at 500. They set the text a screen repeats most (buttons, nav rows,
+   tabs, badges, table heads), and at 600 a third of a page was small bold type
+   that outweighed its own headline. One step over body is enough to say
+   "control"; selection is said by fill and ink. */
 @utility text-label-lg {
 	font-size: calc(var(--type-label-lg-size, 0.875rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
-	font-weight: var(--type-label-lg-weight, 600);
+	font-weight: var(--type-label-lg-weight, 500);
 	line-height: round(nearest, calc(var(--type-label-lg-leading, 1.25) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-label-lg-tracking, -0.005em);
 }
 @utility text-label-md {
 	font-size: calc(var(--type-label-md-size, 0.75rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
-	font-weight: var(--type-label-md-weight, 600);
+	font-weight: var(--type-label-md-weight, 500);
 	line-height: round(nearest, calc(var(--type-label-md-leading, 1.2) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-label-md-tracking, 0);
 }
 @utility text-label-sm {
 	font-size: calc(var(--type-label-sm-size, 0.6875rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
-	font-weight: var(--type-label-sm-weight, 600);
+	font-weight: var(--type-label-sm-weight, 500);
 	line-height: round(nearest, calc(var(--type-label-sm-leading, 1.2) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-label-sm-tracking, 0);
 }
@@ -954,7 +989,7 @@
    transform stays a themeable hook for a theme that wants caps here. */
 @utility text-label-xs {
 	font-size: calc(var(--type-label-xs-size, 0.6875rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
-	font-weight: var(--type-label-xs-weight, 600);
+	font-weight: var(--type-label-xs-weight, 500);
 	line-height: round(nearest, calc(var(--type-label-xs-leading, 1.2) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-label-xs-tracking, 0.01em);
 	text-transform: var(--type-label-xs-transform, none);
@@ -978,9 +1013,59 @@
 	text-transform: var(--type-overline-transform, uppercase);
 }
 
-/* Metric mono — KPI values and prominent counts in product UI. The number IS
-   the content, so it earns display size, but in the mono family (tabular, on
-   the technical voice) rather than a heading tier — headings stay semantic. */
+/* Number — figures people read: money, counts, metrics, table amounts. The text
+   face with tabular lining figures, so digits align in a column and hold still
+   while they change, and the amount still belongs to the sentence or row it sits
+   in. Mono (below) is the machine's voice: hashes, IDs, code.
+
+   num-2xl is larger than a page title on purpose, so the one figure a screen is
+   for can lead. num-md and num-sm take the body tier's size and leading unless a
+   theme sets their own, so an amount always matches the row text beside it. */
+@utility text-num-2xl {
+	font-family: var(--font-sans);
+	font-size: calc(var(--type-num-2xl-size, 2.5rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
+	font-weight: var(--type-num-2xl-weight, 500);
+	line-height: round(nearest, calc(var(--type-num-2xl-leading, 1.1) * 1em), var(--baseline-step, 0.25rem));
+	letter-spacing: var(--type-num-2xl-tracking, -0.02em);
+	font-variant-numeric: tabular-nums lining-nums;
+}
+@utility text-num-xl {
+	font-family: var(--font-sans);
+	font-size: calc(var(--type-num-xl-size, 1.75rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
+	font-weight: var(--type-num-xl-weight, 500);
+	line-height: round(nearest, calc(var(--type-num-xl-leading, 1.15) * 1em), var(--baseline-step, 0.25rem));
+	letter-spacing: var(--type-num-xl-tracking, -0.01em);
+	font-variant-numeric: tabular-nums lining-nums;
+}
+@utility text-num-lg {
+	font-family: var(--font-sans);
+	font-size: calc(var(--type-num-lg-size, 1.25rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
+	font-weight: var(--type-num-lg-weight, 500);
+	line-height: round(nearest, calc(var(--type-num-lg-leading, 1.25) * 1em), var(--baseline-step, 0.25rem));
+	letter-spacing: var(--type-num-lg-tracking, 0);
+	font-variant-numeric: tabular-nums lining-nums;
+}
+@utility text-num-md {
+	font-family: var(--font-sans);
+	font-size: calc(var(--type-num-md-size, var(--type-body-md-size, 0.9375rem)) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
+	font-weight: var(--type-num-md-weight, 400);
+	line-height: round(nearest, calc(var(--type-num-md-leading, var(--type-body-md-leading, 1.55)) * var(--leading-scale, 1) * 1em), var(--baseline-step, 0.25rem));
+	letter-spacing: var(--type-num-md-tracking, 0);
+	font-variant-numeric: tabular-nums lining-nums;
+}
+@utility text-num-sm {
+	font-family: var(--font-sans);
+	font-size: calc(var(--type-num-sm-size, var(--type-body-sm-size, 0.8125rem)) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
+	font-weight: var(--type-num-sm-weight, 400);
+	line-height: round(nearest, calc(var(--type-num-sm-leading, var(--type-body-sm-leading, 1.5)) * var(--leading-scale, 1) * 1em), calc(var(--baseline-step, 0.25rem) / 2));
+	letter-spacing: var(--type-num-sm-tracking, 0);
+	font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Mono — machine identifiers and code: hashes, IDs, keys, log lines, and
+   technical readouts. Tabular, on the technical voice. A figure a person reads
+   takes a text-num-* tier; mono-xl and mono-lg are for a code or a technical
+   reading that is itself the content. */
 @utility text-mono-xl {
 	font-family: var(--font-mono);
 	font-size: calc(var(--type-mono-xl-size, 1.75rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
@@ -1179,11 +1264,30 @@
    concentric radius helpers owned by Sable's semantic token contract.
    ========================================================================== */
 
+/* `dark:` follows the `dark` class the theme provider sets, not the operating
+   system. Tailwind's default reads prefers-color-scheme, so without this an
+   app's own `dark:` classes ignored its colour switch. */
+@custom-variant dark (&:where(.dark, .dark *));
 @custom-variant sable-highlighted (&:where([data-highlighted], [data-active], [data-active-item]));
 @custom-variant sable-selected (&:where([data-selected], [data-checked], [aria-selected="true"], [aria-checked="true"]));
 @custom-variant sable-open (&:where([data-open], [data-popup-open], [data-panel-open], [aria-expanded="true"]));
 @custom-variant sable-disabled (&:where(:disabled, [disabled], [data-disabled], [aria-disabled="true"]));
 @custom-variant sable-invalid (&:where([aria-invalid="true"], [data-invalid]));
+
+/* A DataTable narrower than its `stack` width, where each row is a list item.
+   The table names its container after the width, so one variant serves all of
+   them; the widths are Tailwind's container scale (md, lg, 2xl). */
+@custom-variant table-stacked {
+	@container table-md (width < 28rem) {
+		@slot;
+	}
+	@container table-lg (width < 32rem) {
+		@slot;
+	}
+	@container table-2xl (width < 42rem) {
+		@slot;
+	}
+}
 
 @utility sable-surface {
 	--sable-surface-bg: var(--card);
@@ -1571,6 +1675,33 @@ html[dir="rtl"]:has([data-sable-sheet="left"]) {
    `ring`: outline follows each line fragment of a link that wraps, and it
    survives forced-colors where box-shadow is dropped. Full-opacity `--ring`,
    same floor as every component (sable docs accessibility → Focus). */
+/* field-focus — the text field's quieter focus when a pointer put it there.
+
+   Every field shell wears it beside its own `ring-2 ring-ring`. Browsers match
+   :focus-visible on a text field however it was focused, so a click drew the
+   full keyboard ring around the thing just clicked. When focus came from a
+   pointer (lib/focus-source writes `data-focus-from` on the root) the field's
+   own edge takes the ring colour instead: `--ring` at full strength, the ink
+   contrast.test.ts holds to 3:1 on the page's surfaces, beside the caret.
+
+   The full ring stays for keyboard focus, for an invalid field (its edge is
+   already saying something), with more contrast requested, under forced colors,
+   and whenever the attribute is missing. */
+@utility field-focus {
+	@media (forced-colors: none) and (not (prefers-contrast: more)) {
+		:root[data-focus-from="pointer"]
+			&:not([aria-invalid="true"], [data-invalid], :has([aria-invalid="true"])) {
+			&:is(:focus-within, [data-popup-open]) {
+				--tw-ring-shadow: 0 0 #0000;
+				outline-style: none;
+			}
+			&:is(:focus-visible, :has(:focus-visible), [data-popup-open]) {
+				border-color: var(--ring);
+			}
+		}
+	}
+}
+
 @utility link-underline {
 	text-decoration-line: underline;
 	text-underline-position: from-font;
@@ -1822,8 +1953,8 @@ html[dir="rtl"]:has([data-sable-sheet="left"]) {
    Both, and the weight half is not optional. DESIGN.md → Registers specifies
    the workspace voice as 10–12px at weights 450–550, and `useTypeTier()`
    already hands components exactly that. If these overrides kept the page
-   weights, a compact panel would carry 600 labels from raw utilities beside
-   500 labels from wired components — the same nominal tier rendering two
+   weights, a compact panel would carry 600 titles from raw utilities beside
+   550 ones from wired components — the same nominal tier rendering two
    weights in one panel. Hierarchy still survives: label stays heavier than
    body at both registers, just on the register's own scale.
 
@@ -1919,6 +2050,16 @@ html[dir="rtl"]:has([data-sable-sheet="left"]) {
 		font-size: min(calc(var(--type-title-lg-size, 1rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1)), var(--type-ui-title-size, 14px));
 		font-weight: var(--type-ui-title-weight, 600);
 		line-height: var(--type-ui-title-leading, 20px);
+	}
+	/* Row amounts follow the body tier they sit beside. Sizes only, as for code;
+	   num-lg and larger stay metric display. */
+	& .text-num-md:not([data-density="compact"] [data-density="comfortable"], [data-density="compact"] [data-density="comfortable"] *) {
+		font-size: min(calc(var(--type-num-md-size, var(--type-body-md-size, 0.9375rem)) * var(--type-base, 16) / 16 * var(--screen-scale, 1)), var(--type-ui-md-size, 12px));
+		line-height: var(--type-ui-leading, 16px);
+	}
+	& .text-num-sm:not([data-density="compact"] [data-density="comfortable"], [data-density="compact"] [data-density="comfortable"] *) {
+		font-size: min(calc(var(--type-num-sm-size, var(--type-body-sm-size, 0.8125rem)) * var(--type-base, 16) / 16 * var(--screen-scale, 1)), var(--type-ui-sm-size, 11px));
+		line-height: var(--type-ui-leading, 16px);
 	}
 	/* Code and technical values follow too. A CodeBlock in a compact settings
 	   screen stayed at 13px beside 12px xs inputs showing the same endpoint in
@@ -2091,6 +2232,12 @@ html[dir="rtl"]:has([data-sable-sheet="left"]) {
 	[data-sable-grid-cols] {
 		grid-template-columns: repeat(var(--cols, var(--grid-columns)), minmax(0, 1fr));
 		--cols: var(--cols-base, var(--grid-columns));
+		/* Gaps never take more than half the row, so many columns with a wide gap
+		   narrow their gap on a phone instead of pushing the page sideways. */
+		--sable-grid-gap-x: min(
+			var(--sable-grid-column-gap, var(--sable-grid-gap)),
+			calc(50% / max(var(--cols) - 1, 1))
+		);
 	}
 	@media (width >= 40rem) {
 		[data-sable-grid-cols] {

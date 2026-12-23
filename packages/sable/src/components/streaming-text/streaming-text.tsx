@@ -93,7 +93,9 @@ export function StreamingText({
 	return (
 		<Comp
 			aria-busy={streaming || undefined}
-			className={cn("text-body-md text-foreground", className)}
+			// The body tier's `pretty` would pull words back down a line as the last
+			// one fills. Longhand only, as in Textarea: the wrap mode stays.
+			className={cn("text-body-md text-foreground [text-wrap-style:auto]", className)}
 			{...props}
 		>
 			{units.map((unit, i) => (

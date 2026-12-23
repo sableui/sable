@@ -94,14 +94,14 @@ const ALIASES = {
 	searchbox: ["SearchInput"], searchfield: ["SearchInput"], iconbutton: ["Button"], fileupload: ["FileDropzone"],
 	uploader: ["FileDropzone"], dropzone: ["FileDropzone"], collapse: ["Collapsible"], disclosure: ["Collapsible"],
 	commandpalette: ["CommandMenu"], datepicker: ["DatePicker"], toggleswitch: ["Switch"], segmentedcontrol: ["Tabs", "ButtonGroup"],
-	tabbar: ["Tabs", "BottomNav"], navbar: ["AppHeader", "NavigationMenu"], topbar: ["WorkspaceBar", "AppHeader"], breadcrumb: ["Breadcrumbs"],
+	tabbar: ["Tabs", "BottomNav"], navbar: ["TopBar", "NavigationMenu"], topbar: ["TopBar", "WorkspaceBar"], breadcrumb: ["Breadcrumbs"],
 	chip: ["Pill", "Badge"], tag: ["Badge"], alert: ["Banner"], callout: ["Note"], confirmdialog: ["DestructiveActionModal", "Dialog"],
 	contextmenu: ["ContextMenu"], hovercard: ["ContextCard"], numberinput: ["NumberField"], otpinput: ["OtpField"], pininput: ["OtpField"],
 	colorpicker: ["ColorField"], rating: ["RadioCard"], stepper: ["Stepper"], wizard: ["Stepper"], kbd: ["Kbd"],
 	property: ["PropertyRow"], propertyrow: ["PropertyRow"], proprow: ["PropertyRow"], picker: ["Select", "Combobox"],
 	statusmark: ["StatusDot"], statusindicator: ["StatusDot"], presencedot: ["StatusDot"], avatarstack: ["AvatarGroup"],
-	facepile: ["AvatarGroup"], topnav: ["WorkspaceBar", "AppHeader"], appbar: ["WorkspaceBar", "AppHeader"],
-	headerbar: ["WorkspaceBar", "AppHeader"], themetoggle: ["ThemeSwitcher"], modetoggle: ["ThemeSwitcher"],
+	facepile: ["AvatarGroup"], topnav: ["TopBar", "WorkspaceBar"], appbar: ["TopBar", "WorkspaceBar"],
+	headerbar: ["TopBar", "WorkspaceBar"], themetoggle: ["ThemeSwitcher"], modetoggle: ["ThemeSwitcher"],
 	darkmodetoggle: ["ThemeSwitcher"], colormodeswitch: ["ThemeSwitcher"],
 }
 
@@ -129,7 +129,9 @@ function matcher(components) {
 			// One trailing word naming a part of something else is a coincidence:
 			// `QueuePanel` is a sheet, not PanelGroup's Panel. A whole component
 			// name (`SearchDialog`) or two words (`IssuePropertyRow`) still counts.
-			if (byName.has(key) && !(key === lastWord && byName.get(key).partOf)) return [byName.get(key)]
+			// An alias that starts with the same name goes first: an app's `TopBar`
+			// may be a product's top bar or a tool's, so it is offered both.
+			if (byName.has(key) && !ALIASES[key] && !(key === lastWord && byName.get(key).partOf)) return [byName.get(key)]
 			const alias = ALIASES[key]?.map((name) => byName.get(name.toLowerCase())).filter(Boolean)
 			if (alias?.length) return alias
 		}

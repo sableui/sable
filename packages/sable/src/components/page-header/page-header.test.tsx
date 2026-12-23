@@ -17,9 +17,18 @@ describe("PageHeader", () => {
 
 	it("holds 20rem for the title before its actions share the row, so a phone title isn't one word a line", () => {
 		renderWithProviders(<PageHeader title="Refund for a damaged order" actions={<button type="button">Reply</button>} />)
-		const column = screen.getByRole("heading", { level: 1 }).parentElement as HTMLElement
+		const column = screen.getByRole("heading", { level: 1 }).parentElement?.parentElement as HTMLElement
 		expect(column).toHaveClass("basis-[min(100%,20rem)]")
 		expect(column).not.toHaveClass("basis-48")
+	})
+
+	it("keeps the description in the title's column, so wrapped actions follow both", () => {
+		renderWithProviders(
+			<PageHeader title="Projects" description="Most recent first." actions={<button type="button">New</button>} />,
+		)
+		const column = screen.getByRole("heading", { level: 1 }).parentElement?.parentElement as HTMLElement
+		expect(column).toContainElement(screen.getByText("Most recent first."))
+		expect(column).not.toContainElement(screen.getByRole("button", { name: "New" }))
 	})
 
 	it("wraps the title instead of truncating it", () => {

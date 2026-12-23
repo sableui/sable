@@ -1,6 +1,6 @@
 # Sable (@sableui/react)
 
-> An owned, themeable React component system. Default theme: **Sable** (designed dark-first, content-first, fluid product UI). Behavior from Base UI; styling via Tailwind v4 + semantic CSS-variable tokens; icons through a pluggable adapter, with Reicon's set ready to mount. 129 components, layout primitives, blocks, and a **patterns** tier of canonical page shells. The full, per-component contract is the generated `registry.json`.
+> An owned, themeable React component system. Default theme: **Sable** (designed dark-first, content-first, fluid product UI). Behavior from Base UI; styling via Tailwind v4 + semantic CSS-variable tokens; icons through a pluggable adapter, with Reicon's set ready to mount. 133 components, layout primitives, blocks, and a **patterns** tier of canonical page shells. The full, per-component contract is the generated `registry.json`.
 
 ## Start here
 
@@ -48,12 +48,13 @@ idea, inspire a reusable preset, audit existing work, polish a selected design,
 or fix one scoped defect on a short path that reads only what the change
 touches. `sable init` connects Codex, Claude Code, or Cursor to the maintained
 `skills/sable/SKILL.md` in the installed package; package upgrades update the
-skill. For a new surface, first read `sable docs designing-a-surface`: define the
-user outcome, content, visual direction, story, interactions, motion, and
-adaptation. Sable is the default identity; a consumer's brief can call for a
-different visual world. Retrieve conditional precedents with `sable learn
+skill. Every build starts from a direction (`sable docs setting-a-direction`):
+what each screen is for and what leads, type, colour, density, the product's
+own device and material. Then read what strong screens of that kind do:
+`sable docs designing-an-app` or `sable docs building-a-marketing-site`.
+Sable's default theme is a starting point for wiring, not a direction. Retrieve conditional precedents with `sable learn
 --search "<context>"`. After building, inspect the rendered result using `sable
-docs reviewing-a-design` and preserve a useful discovery through `sable docs
+docs reviewing-a-design`, finish it with `sable docs finishing-a-design`, judge it with `sable docs design-critique`, and preserve a useful discovery through `sable docs
 learning-from-builds`. Source conformance cannot establish taste. For richer art
 direction, read `sable docs developing-taste`. The present brief wins over prior
 references and preferences.
@@ -174,6 +175,7 @@ in `llms/tasks/` is listed; `sable docs <slug>` serves each one offline.
 Set up and migrate:
 
 - [llms/tasks/getting-started.md](./llms/tasks/getting-started.md) — install, `sable init`, wiring by hand, upgrading
+- [llms/tasks/upgrading-sable.md](./llms/tasks/upgrading-sable.md) — upgrading the package and settling its breaking changes; the skill entries, the AGENTS.md / CLAUDE.md block and the Claude Code Stop hook
 - [llms/tasks/nextjs.md](./llms/tasks/nextjs.md) — Next.js App Router: the `"use client"` providers file, fonts, colour mode before first paint
 - [llms/tasks/color-mode.md](./llms/tasks/color-mode.md) — light, dark and system; a dark default; alternate theme CSS and the symptom of forgetting it
 - [llms/tasks/troubleshooting.md](./llms/tasks/troubleshooting.md) — unstyled, iconless, blank or wrong-theme pages: each symptom, its cause and the fix `sable doctor` names
@@ -183,6 +185,11 @@ Set up and migrate:
 Design and build:
 
 - [llms/tasks/building-with-sable.md](./llms/tasks/building-with-sable.md) — the agent workflow: build, inspire, audit, polish, fix; required library use
+- [llms/tasks/setting-a-direction.md](./llms/tasks/setting-a-direction.md) — the seven commitments every build makes before composing: what leads, the company it keeps, type, colour, density, the device, the material; where a direction comes from (an idea, the user's designs, a brand, a reference, an unhappy build)
+- [llms/tasks/scoping-a-product.md](./llms/tasks/scoping-a-product.md) — what the product does, before how it looks: the floor any product of its kind needs, parity with the category leaders, and two or three ideas worth exploring, proposed for the user to pick; also the `explore` mode for an existing app.
+- [llms/tasks/using-media.md](./llms/tasks/using-media.md) — imagery, video, 3D and motion as material: what each is for, whether media leads or supports, art-directing a set, sources and rights, when video and WebGL earn their cost, and expressive motion; for marketing pages, catalogues, stores, games and media.
+- [llms/tasks/designing-an-app.md](./llms/tasks/designing-an-app.md) — what strong product screens do, with reasons: home, lists and tables, a record, a focused flow, chrome
+- [llms/tasks/building-a-marketing-site.md](./llms/tasks/building-a-marketing-site.md) — a landing, pricing or sign-up page: the page's visual idea, a hero that is an event, sections that change shape, proof, pricing
 - [llms/tasks/designing-a-surface.md](./llms/tasks/designing-a-surface.md) — brief, art direction, content-led composition, purposeful behavior
 - [llms/tasks/choosing-a-component.md](./llms/tasks/choosing-a-component.md) — look-alike components that do different jobs, and how to pick
 - [llms/tasks/building-a-page.md](./llms/tasks/building-a-page.md) — page register: patterns, regions, type tiers, colour by role
@@ -210,6 +217,8 @@ Motion:
 Review and learn:
 
 - [llms/tasks/auditing-an-app.md](./llms/tasks/auditing-an-app.md) — the `audit` mode: contract and design findings for existing work, adoption, and re-checking after an upgrade
+- [llms/tasks/finishing-a-design.md](./llms/tasks/finishing-a-design.md) — the finishing pass on a rendered screen: one gap per relationship, shared baselines and exact edges, a dominant text size, weight and tracking by size, lede proportion, last lines, with measured ranges from strong products and fifteen checks
+- [llms/tasks/design-critique.md](./llms/tasks/design-critique.md) — the judged review of a rendered design: the verdict (what leads, whose it is), the delete round, hierarchy, composition, character; when to go back to the direction
 - [llms/tasks/reviewing-a-design.md](./llms/tasks/reviewing-a-design.md) — inspect desktop/mobile and real interactions; record evidence and repair
 - [llms/tasks/reviewing-a-journey.md](./llms/tasks/reviewing-a-journey.md) — operate a connected sequence of routes and states end to end
 - [llms/tasks/testing-with-real-data.md](./llms/tasks/testing-with-real-data.md) — swap sample data for the realistic worst case of every value a surface renders, and fix what breaks
@@ -329,7 +338,7 @@ export function Providers({ children }: { children: ReactNode }) {
 
 ### Foundations (8) — the rules for type, colour, space, shape, surfaces, motion, scrolling and accessibility (registry.json → foundations; `sable docs <slug>`)
 
-- **Typography** — 7 families · 8 everyday tiers · 2 text colors · 1 utility per text node. Type is a closed vocabulary of paired utilities. → [`llms/foundations/typography.md`](./llms/foundations/typography.md)
+- **Typography** — 8 families · 8 everyday tiers · 2 text colors · 1 utility per text node. Type is a closed vocabulary of paired utilities. → [`llms/foundations/typography.md`](./llms/foundations/typography.md)
 - **Colour** — 1 brand colour · neutrals for most of the screen · status hues for status only · every colour a role or a step. Tokens say which colour a thing takes. → [`llms/foundations/color.md`](./llms/foundations/color.md)
 - **Spacing & sizing** — Baseline from the type · 8px steps · 3 roles · 1 control ladder. One scale, derived from the type: the baseline is one line of body text, split into steps every gap, inset and line height lands on. → [`llms/foundations/spacing.md`](./llms/foundations/spacing.md)
 - **Shape** — 7 radius steps · concentric nesting · 1 edge treatment per boundary. Radius signals what something is: tight on containers, full on actions. → [`llms/foundations/shape.md`](./llms/foundations/shape.md)
@@ -341,14 +350,14 @@ export function Providers({ children }: { children: ReactNode }) {
 ### Patterns (9) — canonical page shells, copy as route starting points (registry.json → patterns; importable from `@sableui/react/patterns`)
 
 - **AuthPage** — Split sign-in page: a form column (brand mark, heading, email + password, primary sign-in, passkey and email-link alternatives, sign-up switch, terms) beside a brand panel painted from the theme's tones with a customer story card. → [`llms/patterns/auth-page.md`](./llms/patterns/auth-page.md)
-- **BrandLandingPage** — High-fidelity brand/product landing page: pill navigation, editorial hero type, a dark product scene, a value section, a how-it-works sequence, a customer story with outcomes, a closing CTA band, and a complete branded footer. → [`llms/patterns/brand-landing-page.md`](./llms/patterns/brand-landing-page.md)
+- **BrandLandingPage** — Brand-led landing page: a four-word headline over one document lifted off a field of generated colour, a statement in two inks, an uneven pair of product moments captioned in the open, a dark band where decisions are set as large sentences, three plain steps, and a close. → [`llms/patterns/brand-landing-page.md`](./llms/patterns/brand-landing-page.md)
 - **ChatPanel** — A full-height conversation surface: titled header, scrolling transcript, and a composer pinned to the bottom — the assembled shape of an AI assistant, a support thread, or a DM. → [`llms/patterns/chat-panel.md`](./llms/patterns/chat-panel.md)
-- **DashboardPage** — App-shell admin dashboard: a branded Sidebar with an account footer (AppHeader + BottomNav below lg), a KPI row, an edge-to-edge accounts table with seat-usage Meters, and supporting payout, top-customer, release and activity cards — the default shape for an operator or analytics home route. → [`llms/patterns/dashboard-page.md`](./llms/patterns/dashboard-page.md)
+- **DashboardPage** — App home that leads with an answer and the drawing it is read from: a sentence that changes with the selected record, a full-bleed picture of the day drawn to scale, a second drawing of the same place, then the working list, under a top bar with no sidebar (AppHeader and BottomNav below lg). → [`llms/patterns/dashboard-page.md`](./llms/patterns/dashboard-page.md)
 - **FeedPage** — Social reading feed with a side rail: a feed-width main column (composer, For you / Following Tabs, one Card per post, an event post with price, capacity Meter and Register, a Skeleton for the next page) beside a sticky rail of who-to-follow and upcoming events that drops away below lg. → [`llms/patterns/feed-page.md`](./llms/patterns/feed-page.md)
-- **LandingPage** — Product / open-source landing page: a centered hero with an eyebrow Badge, one display headline, lede, two CTAs and a copyable install command; a Browser-framed product preview composed from real components; a six-up feature grid; a setup section with tabbed code; an agent-workflow section with terminal output; a CTA card; and a link-column footer. → [`llms/patterns/landing-page.md`](./llms/patterns/landing-page.md)
+- **LandingPage** — Landing page for a developer product, built on one visual idea: a headline that takes a position over the product's own run trace at reading size, then a statement beside real code, a dark band with retries drawn to scale, a flat list of runs, a ruled index of one-line abilities, and a close that repeats the hero's two actions. → [`llms/patterns/landing-page.md`](./llms/patterns/landing-page.md)
 - **ListDetailPage** — Searchable list beside the selected record's detail: interactive Entity rows in a CardList (5 of 12 columns) and a sticky detail pane (7) with an editable field, a label/value list, record actions with a destructive confirmation, and recent activity. → [`llms/patterns/list-detail-page.md`](./llms/patterns/list-detail-page.md)
 - **SettingsPage** — Account settings inside the app shell: a sticky SideNav section rail beside a column of section Cards — a Profile form with the page's one explicit save, Card + CardList + Entity rows with Switches that apply instantly, a read-only payouts summary, account rows, and a delete card confirmed through DestructiveActionModal. → [`llms/patterns/settings-page.md`](./llms/patterns/settings-page.md)
-- **TrackerPage** — Records workspace in the tool register: a Sidebar rail of grouped views ending in an account menu, a WorkspaceBar of Breadcrumbs over pill Tabs, a filter row, one grouped DataTable, and a docked inspector of PanelSection property rows with a pinned comment form. → [`llms/patterns/tracker-page.md`](./llms/patterns/tracker-page.md)
+- **TrackerPage** — Records workspace in the tool register, led by the records themselves: a Sidebar rail of grouped views ending in an account menu, a WorkspaceBar of Breadcrumbs over pill Tabs, a filter row, one grouped DataTable, and a docked inspector of PanelSection property rows with a pinned comment form. → [`llms/patterns/tracker-page.md`](./llms/patterns/tracker-page.md)
 
 ### Blocks (60) — section-sized compositions (cards, forms, lists), copy as starting points (registry.json → blocks; importable from `@sableui/react/blocks`; `sable block <Name>`)
 
@@ -373,7 +382,7 @@ export function Providers({ children }: { children: ReactNode }) {
 - **InviteTeamBlock** (Settings & team) — An invite card: who is already on the team as an AvatarGroup, and an email field with Send. → [`llms/blocks/invite-team-block.md`](./llms/blocks/invite-team-block.md)
 - **InvoiceHistoryBlock** (Commerce) — A billing history card: a flush Table of date, plan, amount and status per invoice, with a download button on each row. → [`llms/blocks/invoice-history-block.md`](./llms/blocks/invoice-history-block.md)
 - **InvoicePreviewBlock** (Commerce) — A draft invoice with a discount, a rolling amount due, and sending feedback inside its one button. → [`llms/blocks/invoice-preview-block.md`](./llms/blocks/invoice-preview-block.md)
-- **KpiSparklineBlock** (Dashboard) — A KPI row with trends: three stat cards, each the value in the metric mono tier, a Sparkline of its last twelve weeks, and the change as a Badge. → [`llms/blocks/kpi-sparkline-block.md`](./llms/blocks/kpi-sparkline-block.md)
+- **KpiSparklineBlock** (Dashboard) — A KPI row with trends: three stat cards, each the value in `text-num-xl`, a Sparkline of its last twelve weeks, and the change as a Badge. → [`llms/blocks/kpi-sparkline-block.md`](./llms/blocks/kpi-sparkline-block.md)
 - **MediaPlayerBlock** (Media & files) — A now-playing card: cover, title and artist as an Entity with a Like action, a position Slider with elapsed and remaining time, and previous / play-pause / next. → [`llms/blocks/media-player-block.md`](./llms/blocks/media-player-block.md)
 - **MessageReactionsBlock** (Social & messaging) — A short thread you can react to: right-click or long-press a bubble for a menu with a row of quick reactions above Reply and Copy, or use the add-reaction pill under a message. → [`llms/blocks/message-reactions-block.md`](./llms/blocks/message-reactions-block.md)
 - **NewsletterBlock** (Marketing) — A newsletter sign-up card: the list's name, what it sends and how often, and an email field with Subscribe. → [`llms/blocks/newsletter-block.md`](./llms/blocks/newsletter-block.md)
@@ -391,7 +400,7 @@ export function Providers({ children }: { children: ReactNode }) {
 - **ProjectCollectionBlock** (Media & files) — A compact collection of three project summaries that expands into a readable list, with pointer depth while it is closed. → [`llms/blocks/project-collection-block.md`](./llms/blocks/project-collection-block.md)
 - **RecentOrdersBlock** (Dashboard) — A data-table card for a dashboard: a flush DataTable of recent orders with sortable columns, status Badges and clickable rows, a status Select in the header, and a count with View all orders below. → [`llms/blocks/recent-orders-block.md`](./llms/blocks/recent-orders-block.md)
 - **ReserveTableBlock** (Commerce) — A booking card: a bare Calendar for the day, a NumberField for the party size, a Reserve button that names the day picked, then a confirmation that replaces the picker with a DateTile, the party size and a ConfirmButton to cancel. → [`llms/blocks/reserve-table-block.md`](./llms/blocks/reserve-table-block.md)
-- **RevenueBreakdownBlock** (Dashboard) — A stat card with a breakdown: the KPI in the metric mono tier, its trend Badge, a SegmentedBar of how the total divides, and a StatusDot legend. → [`llms/blocks/revenue-breakdown-block.md`](./llms/blocks/revenue-breakdown-block.md)
+- **RevenueBreakdownBlock** (Dashboard) — A stat card with a breakdown: the KPI in `text-num-xl`, its trend Badge, a SegmentedBar of how the total divides, and a StatusDot legend. → [`llms/blocks/revenue-breakdown-block.md`](./llms/blocks/revenue-breakdown-block.md)
 - **ScheduleBlock** (Dashboard) — A three-day agenda: the day as the card title, its events down a column of start times, each a block in its calendar's colour with the people in it, and a card height that eases between days, driven by Tabs. → [`llms/blocks/schedule-block.md`](./llms/blocks/schedule-block.md)
 - **SearchBlock** (Navigation) — Search with its three answers: a SearchInput and Pill filters over a list that shows Skeleton rows while it works, Entity results with the match highlighted, or an EmptyState with a way out. → [`llms/blocks/search-block.md`](./llms/blocks/search-block.md)
 - **SecurityBlock** (Settings & team) — Account security in one card: a Switch for two-factor authentication, passkeys with Manage, and the signed-in devices as Entity rows with RelativeTime and Sign out, plus a two-press Sign out of other devices. → [`llms/blocks/security-block.md`](./llms/blocks/security-block.md)
@@ -399,7 +408,7 @@ export function Providers({ children }: { children: ReactNode }) {
 - **SignInBlock** (Auth) — A sign-in card: email and password, a primary Sign in, and a passkey alternative under an "or" separator. → [`llms/blocks/sign-in-block.md`](./llms/blocks/sign-in-block.md)
 - **SignUpBlock** (Auth) — A sign-up card: name, work email and password as labelled Fields, one full-width Create account, and a link to sign in instead. → [`llms/blocks/sign-up-block.md`](./llms/blocks/sign-up-block.md)
 - **SiteFooterBlock** (Marketing) — A site footer: the brand and a one-line tagline beside link groups in a labelled Footer nav, over a copyright line. → [`llms/blocks/site-footer-block.md`](./llms/blocks/site-footer-block.md)
-- **StatRowBlock** (Dashboard) — A KPI row: four stat cards, each a label, the value in the metric mono tier, and a trend Badge with its comparison note — 2 × 2 on a phone, one row from xl. → [`llms/blocks/stat-row-block.md`](./llms/blocks/stat-row-block.md)
+- **StatRowBlock** (Dashboard) — A KPI row: four stat cards, each a label, the value in `text-num-xl`, and a trend Badge with its comparison note — 2 × 2 on a phone, one row from xl. → [`llms/blocks/stat-row-block.md`](./llms/blocks/stat-row-block.md)
 - **StepsBlock** (Marketing) — A how-it-works section: the heading, lede and a guide link on the left; three numbered steps on the right, each under a strong rule. → [`llms/blocks/steps-block.md`](./llms/blocks/steps-block.md)
 - **StorageBlock** (Settings & team) — Storage used against a plan: a Meter with its reading, what takes the space, and a two-press Clear cache that turns into a Progress bar and ends in a toast. → [`llms/blocks/storage-block.md`](./llms/blocks/storage-block.md)
 - **StreakBlock** (Dashboard) — A habit's streak: the run of days still going, the longest one, and sixteen weeks on an ActivityHeatmap that Pills switch between two measures. → [`llms/blocks/streak-block.md`](./llms/blocks/streak-block.md)
@@ -411,7 +420,7 @@ export function Providers({ children }: { children: ReactNode }) {
 - **TrafficTrendBlock** (Dashboard) — A trend card: a stacked gradient AreaChart of two series by day, a time-range ToggleGroup in the header, and a one-line takeaway with its direction in the footer. → [`llms/blocks/traffic-trend-block.md`](./llms/blocks/traffic-trend-block.md)
 - **UploadListBlock** (Media & files) — An upload queue: full-width Attachment rows — one uploading with progress and a cancel button, one finished with a success check. → [`llms/blocks/upload-list-block.md`](./llms/blocks/upload-list-block.md)
 - **VerifyCodeBlock** (Auth) — A one-time-code card: where the code went, a six-slot OtpField grouped 3 + 3 under a visible label, and a quiet Resend. → [`llms/blocks/verify-code-block.md`](./llms/blocks/verify-code-block.md)
-- **WalletBlock** (Commerce) — A balance card: the balance in the metric mono tier, Send and Receive as an equal pair, and recent activity as Entity rows with signed amounts. → [`llms/blocks/wallet-block.md`](./llms/blocks/wallet-block.md)
+- **WalletBlock** (Commerce) — A balance card: the balance in `text-num-xl`, Send and Receive as an equal pair, and recent activity as Entity rows with signed amounts. → [`llms/blocks/wallet-block.md`](./llms/blocks/wallet-block.md)
 
 ### Layout primitives (13) — full contracts in registry.json → layoutPrimitives
 
@@ -429,16 +438,16 @@ export function Providers({ children }: { children: ReactNode }) {
 - **SafeArea** — Pads for device safe-areas (notch, home indicator) on fixed or native-shell surfaces. → [`llms/layout/safe-area.md`](./llms/layout/safe-area.md)
 - **GridOverlay** — Dev/docs structure visualizer — overlays the column grid so the layout skeleton is legible. → [`llms/layout/grid-overlay.md`](./llms/layout/grid-overlay.md)
 
-### Utilities (78) — relative surfaces, frames, state variants, scroll policies, chrome type, motion recipes; reach for these before hand-written CSS (registry.json → utilities; `sable utility <name>`) → [`llms/reference/utilities.md`](./llms/reference/utilities.md)
+### Utilities (80) — relative surfaces, frames, state variants, scroll policies, chrome type, motion recipes; reach for these before hand-written CSS (registry.json → utilities; `sable utility <name>`) → [`llms/reference/utilities.md`](./llms/reference/utilities.md)
 
 - **relative surface** — `sable-surface`, `sable-surface-muted`, `sable-surface-popover`, `sable-surface-accent`, `sable-surface-interactive`, `sable-well`
 - **frame** — `sable-frame`, `sable-frame-popover`, `sable-frame-tool`, `sable-frame-borderless`, `sable-frame-r-*`, `sable-frame-p-*`, `sable-frame-inner`
 - **geometry** — `rounded-concentric-*`, `popup-inset`, `rounded-popup-item`, `popup-bleed`
-- **state variant** — `sable-highlighted:`, `sable-selected:`, `sable-open:`, `sable-disabled:`, `sable-invalid:`
+- **state variant** — `sable-highlighted:`, `sable-selected:`, `sable-open:`, `sable-disabled:`, `sable-invalid:`, `dark:`
 - **scroll** — `scrollbar-quiet`, `scrollbar-hidden`
 - **text** — `sable-list`, `sable-list-numbered`, `sable-quote`, `sable-list-dl`, `sable-list-dl-2`, `text-overline`, `text-ui-title`, `text-ui-md`, `text-ui-sm`, `text-ui-body`, `text-ui-section`, `text-ui-micro`, `text-ui-num`, `stream-tail`
 - **motion** — `motion-swap-in`, `motion-swap-out`, `motion-stack-card`, `motion-interactive`, `motion-press`, `motion-fade`, `motion-pop`, `motion-slide-up`, `motion-slide-down`, `motion-slide-left`, `motion-slide-right`, `motion-disclosure`, `motion-icon-swap`, `motion-glide`, `motion-shake`, `motion-tick`, `motion-appear`, `motion-arrive`, `motion-bloom`, `motion-size`, `motion-spin`, `motion-orbit`, `motion-pulse`, `motion-shimmer`, `motion-text-shimmer`, `motion-dot-bounce`, `motion-ping`, `animate-fade-in`, `animate-fade-up`, `animate-fade-down`, `motion-stream-in`, `motion-caret`, `motion-reveal`, `motion-draw`
-- **helper** — `hit-target`, `reveal-on-hover`, `stretched-link`, `link-underline`, `checkerboard`, `texture-dither`
+- **helper** — `hit-target`, `reveal-on-hover`, `stretched-link`, `field-focus`, `link-underline`, `checkerboard`, `texture-dither`
 - **elsewhere** — paired `text-*` page tiers: registry.json → tokens.typography (also `sable utility text-heading-1`).
 
 ### Providers (9) — app-level context: where each goes, whether it is required, props, examples (registry.json → providers; `sable provider <Name>`)
@@ -453,19 +462,20 @@ export function Providers({ children }: { children: ReactNode }) {
 - **ToastProvider** (part of Toast) — Wraps Base UI Toast.Provider and renders the themed Viewport + toast list.
 - **TooltipProvider** (part of Tooltip) — Wraps an app or group of Tooltips to share open/close delays.
 
-### Components (129) — full props/subcomponents/variants/guidance/a11y/examples in registry.json → components
+### Components (133) — full props/subcomponents/variants/guidance/a11y/examples in registry.json → components
 
 - **Accordion** — Stacked, collapsible disclosure sections over Base UI Accordion — roving focus, arrow-key navigation, ARIA region/heading/button wiring, and an animated height transition. *Parts:* AccordionItem, AccordionTrigger, AccordionPanel. → [`llms/components/accordion.md`](./llms/components/accordion.md)
 - **ActivityHeatmap** — A calendar heatmap: one value per day as a grid of weeks by weekdays — the GitHub contribution graph, for any daily measure. → [`llms/components/activity-heatmap.md`](./llms/components/activity-heatmap.md)
 - **AgentAvatar** — The default avatar for an AI agent's turns: a sable looking out of its den. → [`llms/components/agent-avatar.md`](./llms/components/agent-avatar.md)
-- **AppHeader** — Mobile top bar (sticky, hidden at lg) with leading / title / actions slots on a 3-column grid that keeps the title optically centered. → [`llms/components/app-header.md`](./llms/components/app-header.md)
+- **AppHeader** — Mobile-only top bar: sticky, and hidden from lg up (TopBar is the desktop bar), with leading / title / actions slots on a 3-column grid that keeps the title optically centered. → [`llms/components/app-header.md`](./llms/components/app-header.md)
 - **AppShell** — The application frame: slots for status banners, a mobile header, a desktop sidebar, main content, a mobile bottom nav, a persistent dock (a now-playing or call bar), and floating overlays — plus a built-in skip link and #main-content target. *Parts:* SkipLink. → [`llms/components/app-shell.md`](./llms/components/app-shell.md)
 - **AreaChart** — **BETA.** A trend over a sequence, filled to the baseline: overlapping translucent series, stacked, or stacked to 100%, with smooth, linear or step curves and optional gradient fills. → [`llms/components/area-chart.md`](./llms/components/area-chart.md)
 - **Attachment** — A file or image attached to a message: media or icon lead, name and metadata, upload and error states, an actions slot, and a full-card trigger that keeps those actions separately clickable. → [`llms/components/attachment.md`](./llms/components/attachment.md)
-- **Avatar** — Circular (or square) profile image over Base UI Avatar — automatic image-load tracking with an initials/glyph fallback. *Parts:* AvatarRoot, AvatarImage, AvatarFallback, AvatarGroup, AvatarGroupCount. → [`llms/components/avatar.md`](./llms/components/avatar.md)
+- **Avatar** — A person's picture or a company's logo, circular or square, over Base UI Avatar — automatic image-load tracking with an initials, glyph or SVG-mark fallback. *Parts:* AvatarRoot, AvatarImage, AvatarFallback, AvatarGroup, AvatarGroupCount. → [`llms/components/avatar.md`](./llms/components/avatar.md)
 - **Badge** — Compact static label, set on two axes: appearance (soft, outline, solid, overlay on media, plain text) and tone (neutral, a semantic tone, or a palette family like blue for a category with no meaning attached). → [`llms/components/badge.md`](./llms/components/badge.md)
 - **Banner** — Full-width, page-level announcement bar. → [`llms/components/banner.md`](./llms/components/banner.md)
 - **BarChart** — **BETA.** Bars comparing amounts across categories: grouped, stacked or stacked to 100%, vertical columns or horizontal bars, with value labels, per-category colours and a separate tone for negative values. → [`llms/components/bar-chart.md`](./llms/components/bar-chart.md)
+- **Board** — Columns of cards a person moves between them, by drag, by keyboard or from a menu. *Parts:* BoardColumn, BoardCard, BoardMoveItems. → [`llms/components/board.md`](./llms/components/board.md)
 - **BottomNav** — Mobile bottom tab bar (fixed, hidden at lg), with home-indicator safe-area padding and evenly distributed BottomNavItem tabs. *Parts:* BottomNavItem. → [`llms/components/bottom-nav.md`](./llms/components/bottom-nav.md)
 - **Breadcrumbs** — Navigation trail showing the path to the current page. *Parts:* BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator. → [`llms/components/breadcrumbs.md`](./llms/components/breadcrumbs.md)
 - **Browser** — A generic, current browser window: one compact toolbar (window controls, back/forward/reload, a centered address field) around page content. → [`llms/components/browser.md`](./llms/components/browser.md)
@@ -489,7 +499,7 @@ export function Providers({ children }: { children: ReactNode }) {
 - **ConfirmButton** — An inline two-step confirm for a low-stakes destructive or irreversible action: the first press arms it ("Delete" → "Confirm delete?", destructive), a second press within a few seconds runs it, and leaving it disarms it. → [`llms/components/confirm-button.md`](./llms/components/confirm-button.md)
 - **ContextCard** — Hover/focus-triggered rich preview card over Base UI PreviewCard. *Parts:* ContextCardTrigger, ContextCardContent, ContextCardArrow. → [`llms/components/context-card.md`](./llms/components/context-card.md)
 - **ContextMenu** — Right-click menu over Base UI ContextMenu — opens on the native contextmenu event or long press and positions at the pointer. *Parts:* ContextMenuTrigger, ContextMenuContent, ContextMenuItem, ContextMenuLinkItem, ContextMenuSubmenu, ContextMenuSubmenuTrigger, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuCheckboxItem, ContextMenuSeparator, ContextMenuGroup, ContextMenuGroupLabel. → [`llms/components/context-menu.md`](./llms/components/context-menu.md)
-- **DataTable** — A data-driven table over the Table primitives — a columns def + data array with built-in sorting (click a sortable header to cycle asc → desc → none; locale-aware string order; controlled with sort + onSortChange), optional row click / selection, rows grouped under collapsible header rows (groupBy), and an empty state. → [`llms/components/data-table.md`](./llms/components/data-table.md)
+- **DataTable** — A data-driven table over the Table primitives — a columns def + data array with built-in sorting (click a sortable header to cycle asc → desc → none; locale-aware string order; controlled with sort + onSortChange), optional row click / selection, rows grouped under collapsible header rows (groupBy), a phone layout that turns each row into a list item (stack), and an empty state. → [`llms/components/data-table.md`](./llms/components/data-table.md)
 - **DatePicker** — Date, date-range, date-and-time or time picker: a field-shaped trigger (the Input / SelectTrigger shell) opens a Popover holding Sable's Calendar. → [`llms/components/date-picker.md`](./llms/components/date-picker.md)
 - **DateTile** — A calendar-page date: the short month on a primary band over the day number, in a <time> element. → [`llms/components/date-tile.md`](./llms/components/date-tile.md)
 - **DestructiveActionModal** — Confirmation modal for irreversible actions, built on AlertDialog (role=alertdialog; a backdrop click does not dismiss). → [`llms/components/destructive-action-modal.md`](./llms/components/destructive-action-modal.md)
@@ -500,6 +510,7 @@ export function Providers({ children }: { children: ReactNode }) {
 - **Feedback** — A compact feedback popover. → [`llms/components/feedback.md`](./llms/components/feedback.md)
 - **Fieldset** — Form section panel (Card-like bordered surface) over Base UI Fieldset, with Legend/Description/Content/Footer parts; `variant="plain"` is the bare group, for a radio group's shared name. *Parts:* FieldsetLegend, FieldsetDescription, FieldsetContent, FieldsetFooter. → [`llms/components/fieldset.md`](./llms/components/fieldset.md)
 - **FileDropzone** — Drag-and-drop target and file picker in one keyboard-operable button. → [`llms/components/file-dropzone.md`](./llms/components/file-dropzone.md)
+- **FilterBar** — The control row above a list or a table: saved views with counts, a search field, filters that show their chosen value, a result count, and the list's own actions. → [`llms/components/filter-bar.md`](./llms/components/filter-bar.md)
 - **FontPicker** — A DisclosurePicker for a typeface: the row names the chosen family in its own face and opens in place into a searchable list of families, each drawn in itself. → [`llms/components/font-picker.md`](./llms/components/font-picker.md)
 - **Form** — A styled <form> plus Field — the form orchestration layer, built on Base UI Form and Field. *Parts:* Field. → [`llms/components/form.md`](./llms/components/form.md)
 - **GlidingHighlight** — One highlight that travels to the active item, instead of each item toggling its own background. → [`llms/components/gliding-highlight.md`](./llms/components/gliding-highlight.md)
@@ -568,7 +579,7 @@ export function Providers({ children }: { children: ReactNode }) {
 - **Stepper** — Where the user is in a multi-step flow — an ordered list of numbered steps, horizontal or vertical, each complete, current, upcoming or in error, with aria-current="step" on the current one. *Parts:* StepperItem. → [`llms/components/stepper.md`](./llms/components/stepper.md)
 - **StreamingText** — Prose arriving from a live source, a token at a time. → [`llms/components/streaming-text.md`](./llms/components/streaming-text.md)
 - **Switch** — Binary on/off toggle for immediate-effect settings. → [`llms/components/switch.md`](./llms/components/switch.md)
-- **Table** — Styled native table subcomponents (Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, TableCaption). *Parts:* TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, TableCaption. → [`llms/components/table.md`](./llms/components/table.md)
+- **Table** — Styled native table subcomponents (Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, TableGroupHeader, TableCaption). *Parts:* TableGroupHeader, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, TableCaption. → [`llms/components/table.md`](./llms/components/table.md)
 - **Tabs** — Tabs over Base UI Tabs (roving focus, arrow-key nav, ARIA tablist wiring) in two styles: underline (page sections) or pill (compact switchers), with one indicator that glides to the active tab. *Parts:* TabsList, TabsTrigger, TabsPanel, TabsContent. → [`llms/components/tabs.md`](./llms/components/tabs.md)
 - **Textarea** — Styled native multi-line text control. → [`llms/components/textarea.md`](./llms/components/textarea.md)
 - **TextSwap** — A short label changing in place, with blur, slide or fade replacement. → [`llms/components/text-swap.md`](./llms/components/text-swap.md)
@@ -576,11 +587,13 @@ export function Providers({ children }: { children: ReactNode }) {
 - **ThemeSwitcher** — A segmented light / dark / system switch. → [`llms/components/theme-switcher.md`](./llms/components/theme-switcher.md)
 - **ThinkingOrb** — Canvas dot-cloud 'agent is thinking' indicator. → [`llms/components/thinking-orb.md`](./llms/components/thinking-orb.md)
 - **Tilt** — Optional bounded mouse depth on a surface. → [`llms/components/tilt.md`](./llms/components/tilt.md)
+- **Timeline** — What happened, in order: an ordered list of events on a connecting rail, each with an avatar, an icon or a dot, a line saying who did what and when, and an optional body. *Parts:* TimelineItem. → [`llms/components/timeline.md`](./llms/components/timeline.md)
 - **Toast** — Imperative notification system over Base UI Toast — auto-dismiss timers, swipe-to-dismiss, focus management, ARIA live-region announcements, and a limit-aware stack. *Parts:* ToastRoot, ToastContent, ToastTitle, ToastDescription, ToastClose, ToastAction. → [`llms/components/toast.md`](./llms/components/toast.md)
 - **Toggle** — Pressed-state button over Base UI Toggle, plus ToggleGroup for shared single- or multi-select rows. *Parts:* ToggleGroup, ToggleGroupItem. → [`llms/components/toggle.md`](./llms/components/toggle.md)
 - **Toolbar** — A row or column of controls that is one tab stop, with arrow-key movement between its items (role="toolbar"), over Base UI Toolbar. *Parts:* ToolbarButton, ToolbarLink, ToolbarInput, ToolbarGroup, ToolbarSeparator. → [`llms/components/toolbar.md`](./llms/components/toolbar.md)
 - **ToolCall** — One tool an agent called, as a quiet row inside its turn: a status glyph, what it did, the tool's name and where it is — with the arguments and result behind a disclosure. → [`llms/components/tool-call.md`](./llms/components/tool-call.md)
 - **Tooltip** — Hover/focus label over Base UI Tooltip (collision-aware positioning, ARIA wiring, delay grouping via TooltipProvider). *Parts:* TooltipProvider, TooltipTrigger, TooltipContent, TooltipArrow, SimpleTooltip, TooltipGroup. → [`llms/components/tooltip.md`](./llms/components/tooltip.md)
+- **TopBar** — Desktop top bar for an app whose primary navigation runs across the top: brand, current-aware nav links, a global search slot and account actions on one sticky row. *Parts:* TopBarBrand, TopBarNav, TopBarLink. → [`llms/components/top-bar.md`](./llms/components/top-bar.md)
 - **Tree** — The object list a tool is built around — layers, scene graph, outline — on one shared grid, so every left edge in the panel resolves to the rail or an exact multiple of the indent step. *Parts:* TreeSection, TreeRow, TreeAddRow, TreeEmpty, treeIndent. → [`llms/components/tree.md`](./llms/components/tree.md)
 - **Video** — Styled 16:9 video player frame. → [`llms/components/video.md`](./llms/components/video.md)
 - **Workspace** — The shell for a tool: a fixed viewport partitioned into independently scrolling regions, with a compact density scope, a skip link, and a canvas landmark. *Parts:* WorkspaceBar, WorkspaceCanvas, useMediaQuery, useBelowBreakpoint. → [`llms/components/workspace.md`](./llms/components/workspace.md)

@@ -79,7 +79,7 @@ const sales = [
 			<li key={s.label} className="flex items-center gap-2 text-body-sm">
 				<StatusDot tone={s.tone} />
 				<span className="flex-1 text-muted-foreground">{s.label}</span>
-				<span className="text-mono-caption">{s.value}%</span>
+				<span className="text-num-sm">{s.value}%</span>
 			</li>
 		))}
 	</ul>

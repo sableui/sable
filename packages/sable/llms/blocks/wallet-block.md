@@ -1,6 +1,6 @@
 # WalletBlock
 
-A balance card: the balance in the metric mono tier, Send and Receive as an equal pair, and recent activity as Entity rows with signed amounts.
+A balance card: the balance in `text-num-xl`, Send and Receive as an equal pair, and recent activity as Entity rows with signed amounts.
 
 **Intent:** Reach for this for an account balance, store credit or credits summary with its latest movements. For a full transaction history with filters, use a DataTable.
 
@@ -8,7 +8,7 @@ A balance card: the balance in the metric mono tier, Send and Receive as an equa
 
 ## Notes
 
-- The balance is CardTitle at `text-mono-xl` — tabular figures, never a heading tier — under its label as CardDescription.
+- The balance is CardTitle at `text-num-xl` — tabular figures, never a heading tier — under its label as CardDescription.
 - Send is primary and Receive secondary, side by side at equal width: two directions of one action, with sending the riskier and more frequent.
 - Incoming amounts are `text-success`; outgoing stay muted rather than red, because a payout or refund is not an error.
 
@@ -48,7 +48,7 @@ export function WalletBlock({ className, framed = true, onSend, onReceive }: Wal
 		<Card variant={framed ? "default" : "flat"} className={cn("w-full max-w-xs", className)}>
 			<CardHeader>
 				<CardDescription>Balance</CardDescription>
-				<CardTitle className="text-mono-xl">{balance}</CardTitle>
+				<CardTitle className="text-num-xl">{balance}</CardTitle>
 			</CardHeader>
 			<CardContent className="flex flex-col gap-3">
 				<div className="grid grid-cols-2 gap-2">
@@ -74,7 +74,7 @@ export function WalletBlock({ className, framed = true, onSend, onReceive }: Wal
 							title={item.title}
 							subtitle={item.detail}
 							action={
-								<span className={cn("text-mono-md", item.amount.startsWith("+") ? "text-success" : "text-muted-foreground")}>
+								<span className={cn("text-num-sm", item.amount.startsWith("+") ? "text-success" : "text-muted-foreground")}>
 									{item.amount}
 								</span>
 							}

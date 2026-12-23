@@ -5,8 +5,12 @@ import { cn } from "./cn"
 /**
  * The title row PageHeader and SectionHeader share (internal — not exported
  * from the barrel): an optional leading control, a title that wraps rather
- * than truncating, and actions at the row's end that drop beneath the title
- * when the row runs out of room.
+ * than truncating, the description under it, and actions at the row's end that
+ * drop beneath both when the row runs out of room.
+ *
+ * The description is in the title's column, not under the whole row: rendered
+ * after the row, a phone put the wrapped actions between the title and the
+ * sentence that explains it.
  *
  * The title claims a minimum width (`titleBasis`) before the actions are allowed
  * on its row; below it they wrap under the title instead of squeezing it into a
@@ -45,6 +49,8 @@ export function HeadingRow({
 	leading,
 	actions,
 	titleBasis = "basis-48",
+	description,
+	descriptionGap = "gap-2",
 }: {
 	as: ElementType
 	title?: ReactNode
@@ -57,24 +63,33 @@ export function HeadingRow({
 	actions?: ReactNode
 	/** The title's minimum width before the actions wrap under it, as a basis class. */
 	titleBasis?: string
+	/** The rendered description, kept with the title when the actions wrap. */
+	description?: ReactNode
+	/** The space between the title and the description, as a gap class. */
+	descriptionGap?: string
 }) {
 	const hasControls = Boolean(leading || actions)
 	return (
-		<div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-			<div className={cn("flex min-w-0 flex-1 items-start gap-2", titleBasis)}>
-				{leading ? <div className={cn("shrink-0", BLEED_FIRST_START)}>{leading}</div> : null}
-				{title ? (
-					<Title
-						id={titleId}
-						className={cn(
-							"min-w-0 text-balance wrap-anywhere",
-							titleClassName,
-							hasControls && band,
-						)}
-					>
-						{title}
-					</Title>
+		<div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-3">
+			<div className={cn("flex min-w-0 flex-1 flex-col", descriptionGap, titleBasis)}>
+				{leading || title ? (
+					<div className="flex min-w-0 items-start gap-2">
+					{leading ? <div className={cn("shrink-0", BLEED_FIRST_START)}>{leading}</div> : null}
+					{title ? (
+						<Title
+							id={titleId}
+							className={cn(
+								"min-w-0 text-balance wrap-anywhere",
+								titleClassName,
+								hasControls && band,
+							)}
+						>
+							{title}
+						</Title>
+					) : null}
+					</div>
 				) : null}
+				{description}
 			</div>
 			{actions ? (
 				<div className={cn("flex min-w-0 max-w-full flex-wrap items-center gap-2", BLEED_FIRST_START, BLEED_LAST_END)}>

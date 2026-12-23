@@ -90,6 +90,10 @@ whether different prose describes visually identical layouts; inspect the images
 An interaction screenshot proves a state, not easing, duration, or interruption.
 Observe behavior or retain a recording when temporal quality is being assessed.
 
+When the user asked to see alternatives and keeps the choice, stop at the
+comparison. Otherwise choose one, label it as the agent's selection, and continue
+the authorized build.
+
 Open the generated comparison HTML. It initially hides direction names and
 rationales so the brief and rendered work lead the judgment. Inspect the captures
 at a useful size. A comparison can end in a tie. Develop the selected direction,

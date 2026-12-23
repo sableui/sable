@@ -22,6 +22,8 @@ export function BottomNav({
 }: ComponentPropsWithRef<"nav">) {
 	return (
 		<nav
+			// A bottom toast stack reads this and sits above the bar (ToastViewport).
+			data-sable-bottom-nav=""
 			className={cn(
 				"fixed inset-x-0 bottom-0 z-(--z-nav) border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-sm lg:hidden",
 				className,

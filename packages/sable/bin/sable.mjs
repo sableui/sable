@@ -42,6 +42,7 @@ import { createRequire } from "node:module"
 import { dirname, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { skeletonize } from "../scripts/skeleton.mjs"
+import { iconSuggestions } from "../scripts/lint-rules.mjs"
 import { claudeStopHook, installAgentSkill, installClaudeStopHook } from "../scripts/agent-setup.mjs"
 import { adoptionReport, swapLines } from "../scripts/adoption.mjs"
 import { patchChecks } from "../scripts/patches.mjs"
@@ -50,7 +51,7 @@ import { presetDriftChecks } from "../scripts/preset-drift.mjs"
 import { breakingNotes, changelogBreaking, updateCheck, updateSummary } from "../scripts/update-check.mjs"
 import { sourcesCheck } from "../scripts/sources.mjs"
 import { migrationChecks, runMigrations } from "../scripts/migrations.mjs"
-import { detectFramework, detectPackageManager, fixWiring, fontsCheck, installCommand, providerSnippet, tailwindBuildCheck, viewportCheck } from "../scripts/wiring.mjs"
+import { detectFramework, detectPackageManager, fixWiring, fontsCheck, installCommand, providerSnippet, starterCssChecks, tailwindBuildCheck, viewportCheck } from "../scripts/wiring.mjs"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const PKG_ROOT = join(HERE, "..")
@@ -94,14 +95,15 @@ const COMMANDS = [
 	},
 	{
 		name: "preset",
-		summary: "Create, validate, or compile a portable Sable preset used by Canvas and builds.",
+		summary: "Browse the bundled themes, or create, validate and compile a portable Sable preset used by Canvas and builds.",
 		arg: null,
 		flags: [
+			{ name: "--list", value: null, describe: "The bundled themes: what each looks like, its fonts and modes, and how to apply it." },
 			{ name: "--template", value: null, describe: "Print a complete editable Sable preset JSON record." },
 			{ name: "--check", value: "file.json", describe: "Validate the schema, the Sable token contract, and labels on brand and status fills (accept a pair with `exceptions`). Warns when a control fill or surface nearly matches the one beneath it." },
 			{ name: "--css", value: "file.json", describe: "Generate scoped theme CSS from a validated preset." },
 		],
-		returns: ["preset.template", "preset.check", "preset.css"],
+		returns: ["preset.list", "preset.template", "preset.check", "preset.css"],
 	},
 	{
 		name: "patch",
@@ -190,7 +192,7 @@ const COMMANDS = [
 	},
 	{
 		name: "component",
-		summary: "A component's contract: props, subcomponents, a11y, tokens, examples. A provider name resolves to its provider entry.",
+		summary: "A component's contract: props, subcomponents, a11y, tokens, examples. Any public export works: a part, a motion part, Icon, a layout primitive, provider, pattern or block answers with its own entry.",
 		arg: { name: "Name", required: false },
 		flags: [
 			{ name: "--list", value: null, describe: "List the catalog instead." },
@@ -257,9 +259,9 @@ const COMMANDS = [
 	{
 		name: "token",
 		summary: "The token contract, with intent — what each token means and what it is NOT.",
-		arg: { name: "group", required: false },
+		arg: { name: "group|token|family", required: false },
 		flags: [{ name: "--list", value: null, describe: "List the groups." }],
-		returns: ["token.list", "token.group"],
+		returns: ["token.list", "token.group", "token.detail", "token.family"],
 	},
 	{
 		name: "utility",
@@ -286,7 +288,7 @@ const COMMANDS = [
 		summary: "Check this project's Sable wiring, and warn when its UI barely uses Sable (adoption). Exits 1 on any wiring failure.",
 		arg: null,
 		flags: [
-			{ name: "--fix", value: null, describe: "Apply the fixes that need no judgment (imports in order, @source, missing packages, Vite dedupe and Tailwind plugin, fonts, IconProvider in a starter entry), print the rest, then check again." },
+			{ name: "--fix", value: null, describe: "Apply the fixes that need no judgment (imports in order, @source, the Vite starter's stylesheet removed, missing packages, Vite dedupe and Tailwind plugin, fonts, IconProvider in a starter entry), print the rest, then check again." },
 			{ name: "--dry-run", value: null, describe: "Report what --fix would change without writing or installing anything." },
 			{ name: "--no-install", value: null, describe: "With --fix: print install commands instead of running them." },
 		],
@@ -294,7 +296,7 @@ const COMMANDS = [
 	},
 	{
 		name: "init",
-		summary: "Wire Sable into this app in one step: install what is missing, fix what doctor flags, install the agent skill, print the provider snippet for your root, then run doctor. Vite and Next.js get every step; other setups get the packages and stylesheet, and the rest printed.",
+		summary: "Wire Sable into this app in one step: install what is missing, fix what doctor flags, remove the Vite starter's own page styles, install the agent skill, print the provider snippet for your root, then run doctor. Vite and Next.js get every step; other setups get the packages and stylesheet, and the rest printed.",
 		arg: null,
 		flags: [
 			{ name: "--dry-run", value: null, describe: "Report every change without writing or installing anything." },
@@ -348,7 +350,7 @@ const COMMANDS = [
 	},
 	{
 		name: "inspect",
-		summary: "Measure a rendered page against the foundation rules lint cannot see (line length, centred paragraphs, orphaned headings, hung quotes, shared baselines, faint frames and dividers, colour share, the number of font sizes and control heights on a screen, text that runs out of its box), and with --captures save the screenshots a visual review needs. Suggestions, never failures.",
+		summary: "Measure a rendered page against the foundation rules lint cannot see (line length, centred paragraphs, orphaned headings, hung quotes, shared baselines, faint frames and dividers, colour share, the number of font sizes and control heights on a screen, text that runs out of its box, a page that scrolls sideways), name layouts that often read as generic, each with a question to answer, and with --captures save the screenshots a visual review needs. Suggestions, never failures, and never design approval.",
 		arg: { name: "url", required: false },
 		flags: [
 			{ name: "--list", value: null, describe: "List the checks and the foundation each comes from." },
@@ -447,7 +449,7 @@ const ERROR_CODES = [
 	{ code: "ERR_UNKNOWN_PATTERN", when: "No pattern by that name." },
 	{ code: "ERR_UNKNOWN_BLOCK", when: "No block by that name." },
 	{ code: "ERR_UNKNOWN_LAYOUT", when: "No layout primitive by that name." },
-	{ code: "ERR_UNKNOWN_TOKEN_GROUP", when: "No token group by that name." },
+	{ code: "ERR_UNKNOWN_TOKEN_GROUP", when: "No token group or token by that name." },
 	{ code: "ERR_UNKNOWN_UTILITY", when: "No utility or variant by that name. `suggestions` carries near matches." },
 	{ code: "ERR_UNKNOWN_DOC", when: "No package guide or doc mirror by that slug. `suggestions` carries near matches and the package guides." },
 	{ code: "ERR_UNKNOWN_PROVIDER", when: "No provider by that name. `suggestions` carries near matches." },
@@ -662,6 +664,90 @@ for (const c of COMPONENTS)
 	}
 const findPart = (name) => PARTS.get(String(name).toLowerCase())
 
+/** The layout primitive a part belongs to: `Col` is documented under Columns. */
+const LAYOUT_PARTS = new Map(PRIMITIVES.flatMap((m) => (m.subcomponents ?? []).filter((s) => s.name).map((s) => [s.name.toLowerCase(), { parent: m, part: s }])))
+const findPrimitive = (name) => PRIMITIVES.find((m) => m.name.toLowerCase() === String(name).toLowerCase()) ?? LAYOUT_PARTS.get(String(name).toLowerCase())?.parent
+
+/**
+ * Root exports with no catalog entry of their own: the motion parts, Icon, and
+ * two helpers. The guides tell an agent to use Reveal, and `sable component
+ * Reveal` answered that no such component exists. The prop names are checked
+ * against the package's real types by a test, so an entry here cannot drift.
+ */
+const VIEW_PROPS = [
+	{ name: "once", type: "boolean", default: "true", description: "Stop watching after the first time it comes into view." },
+	{ name: "amount", type: "number", default: "0.15", description: "How much of it must be visible to count, 0 to 1." },
+	{ name: "rootMargin", type: "string", description: 'IntersectionObserver margin, e.g. "0px 0px -10% 0px".' },
+]
+const OTHER_EXPORTS = [
+	{
+		name: "Reveal", group: "Motion", docs: "choosing-motion", keywords: ["scroll", "fade", "entrance", "arrival", "in view", "stagger"],
+		summary: "Fades and lifts its children in the first time they scroll into view. Shows them at once when motion is reduced. Use it on a few arrivals, not on every section.",
+		props: [{ name: "as", type: "ElementType", default: '"div"', description: "The element to render." }, { name: "delay", type: "number", description: "Wait this many ms after the trigger, to stagger siblings." }, { name: "when", type: "boolean", default: "true", description: "Hold until this is true, even once in view." }, ...VIEW_PROPS],
+		examples: [{ label: "Reveal on scroll", imports: 'import { Card, Reveal } from "@sableui/react"', code: "<Reveal delay={80}>\n\t<Card>…</Card>\n</Reveal>" }],
+	},
+	{
+		name: "TextReveal", group: "Motion", docs: "choosing-motion", keywords: ["scroll", "headline", "word", "stagger", "entrance"],
+		summary: "Brings a line of text in word by word, or letter by letter, when it scrolls into view. Screen readers get the whole string.",
+		props: [{ name: "text", type: "string", description: "The text. Required." }, { name: "as", type: "ElementType", default: '"span"', description: "The element to render, e.g. h2." }, { name: "split", type: '"word" | "char"', default: '"word"', description: "Letter by letter suits short strings only." }, { name: "stagger", type: "number", default: "40", description: "Delay between units, in ms." }, { name: "when", type: "boolean", default: "true", description: "Hold until this is true, even once in view." }, ...VIEW_PROPS],
+		examples: [{ label: "Headline", imports: 'import { TextReveal } from "@sableui/react"', code: '<TextReveal as="h2" className="text-heading-1" text="Permanent by design." />' }],
+	},
+	{
+		name: "Presence", group: "Motion", docs: "choosing-motion", keywords: ["exit", "enter", "unmount", "animate out", "transition"],
+		summary: "Animates one child in when show turns true, and out before it unmounts. Sable's overlays already do this for themselves.",
+		props: [{ name: "show", type: "boolean", description: "False plays the exit, then unmounts. Required." }, { name: "children", type: "ReactElement", description: "One element that accepts a ref. Required." }, { name: "duration", type: "{ enter?: number; exit?: number }", description: "In ms. Defaults to the theme's enter and exit durations." }, { name: "easing", type: "{ enter?: string; exit?: string }", description: "Defaults to decelerate in, accelerate out." }, { name: "offset", type: "number", default: "8", description: "How far it travels, in px." }, { name: "onExitComplete", type: "() => void", description: "Runs once the child has unmounted." }],
+		examples: [{ label: "Animate out before unmounting", imports: 'import { Presence } from "@sableui/react"', code: "<Presence show={open}>\n\t<div>…</div>\n</Presence>" }],
+	},
+	{
+		name: "Burst", group: "Motion", docs: "choosing-motion", keywords: ["confetti", "celebrate", "like", "particles"],
+		summary: "A small ring and dots thrown outward after an action the person chose, such as a like or a finished task. Place it in a relative wrapper around the glyph.",
+		props: [{ name: "trigger", type: "unknown", description: "Plays each time this value changes, never on mount. Required." }, { name: "palette", type: "readonly PaletteColor[]", default: '["pink", "purple", "blue", "orange"]', description: "Palette families the dots take in turn." }, { name: "count", type: "number", default: "7", description: "How many places dots fly from." }, { name: "particle", type: "ReactNode", description: "Throw copies of this instead of dots." }, { name: "playOnMount", type: "boolean", default: "false", description: "For a glyph that appears because of the action." }, { name: "motion", type: '"full" | "subtle" | "off"', description: "It renders only at full." }],
+		examples: [{ label: "After a like", imports: 'import { Burst, Icon } from "@sableui/react"', code: '<span className="relative inline-flex">\n\t<Icon name="heart" />\n\t<Burst trigger={likes} />\n</span>' }],
+	},
+	{
+		name: "ViewTransitionName", group: "Motion", docs: "choosing-motion", keywords: ["shared element", "morph", "route", "page transition", "startViewTransition"],
+		summary: "Names an element so it morphs into the one with the same name during startViewTransition, such as a thumbnail becoming the detail page's image.",
+		props: [{ name: "name", type: "string", description: "The shared name. One visible element per name. Required." }, { name: "as", type: "ElementType", default: '"div"', description: "The element to render." }],
+		examples: [{ label: "Morph between routes", imports: 'import { ViewTransitionName, startViewTransition } from "@sableui/react"', code: "<ViewTransitionName name={`cover-${id}`}>…</ViewTransitionName>\n// startViewTransition(() => navigate(href))" }],
+	},
+	{
+		name: "Icon", group: "Icons", docs: null, keywords: ["glyph", "svg", "symbol"],
+		summary: "Draws a named icon from the set mounted on IconProvider. Renders nothing for a name the set does not have: check with sable icon <name>.",
+		props: [{ name: "name", type: "string", description: "A name from the set. Required." }, { name: "variant", type: '"regular" | "solid"', description: "Overrides the provider's default." }, { name: "spin", type: "boolean", description: "Spins it." }, { name: "className", type: "string", description: 'Size and colour, e.g. "text-xl text-muted-foreground". Never a type utility.' }, { name: "title", type: "string", description: "Accessible label. Leave it out when the icon is decorative." }],
+		examples: [{ label: "Beside a label", imports: 'import { Icon } from "@sableui/react"', code: '<Icon name="gear" className="text-base text-muted-foreground" />' }],
+	},
+	{
+		name: "Density", group: "Foundations", docs: "spacing", keywords: ["compact", "comfortable", "control height", "register"],
+		summary: "Sets the control and row sizes for everything inside it, so a dense table can sit on a roomy page.",
+		props: [{ name: "value", type: '"compact" | "comfortable"', description: "The sizes to use inside. Required." }],
+		examples: [],
+	},
+	{
+		name: "SableThemeScript", group: "Foundations", docs: "color-mode", keywords: ["flash", "dark mode", "head", "ssr"],
+		summary: "An inline script for the document head that sets the saved theme and colour mode before the first paint, so the page does not flash.",
+		props: [{ name: "defaultPreference", type: '"system" | "light" | "dark"', default: '"system"', description: "Pass what SableThemeProvider gets, or the two disagree." }, { name: "defaultThemeId", type: "string", description: "As on the provider." }, { name: "customThemes", type: "readonly ThemeManifest[]", description: "As on the provider." }, { name: "colorStorageKey", type: "string", description: "As on the provider." }, { name: "themeStorageKey", type: "string", description: "As on the provider." }, { name: "nonce", type: "string", description: "A CSP nonce for the inline script." }],
+		examples: [{ label: "Next.js layout", imports: 'import { SableThemeScript } from "@sableui/react"', code: '<html lang="en" suppressHydrationWarning>\n\t<head><SableThemeScript defaultPreference="dark" /></head>\n\t…\n</html>' }],
+	},
+	...[
+		["useInView", ["scroll", "visible", "intersection"], "Returns a ref and whether that element is on screen. Reveal and TextReveal are built on it.", "const { ref, inView } = useInView({ once: true, amount: 0.15 })"],
+		["startViewTransition", ["route", "morph", "page transition"], "Runs an update inside a browser view transition. Runs it at once where that is unsupported or motion is reduced.", "startViewTransition(() => navigate(href))"],
+		["useMotion", ["policy", "preference"], "Reads and sets the motion policy: enabled says whether motion plays, expressive whether flourishes do.", "const { enabled, expressive } = useMotion()"],
+		["useReducedMotion", ["prefers-reduced-motion", "accessibility"], "True when the system asks for reduced motion. CSS motion already follows it; use this for motion you drive in JavaScript.", "const reduced = useReducedMotion()"],
+		["useShake", ["error", "invalid", "refuse"], "Shakes an element when an answer is refused, such as a wrong code.", 'const { shake, shakeProps } = useShake()\n<div className="motion-shake" {...shakeProps}>…</div>'],
+		["useAutoSize", ["resize", "width", "label swap"], "Eases an element to its new size when its content changes in place, such as Copy becoming Copied.", null],
+	].map(([name, keywords, summary, code]) => ({ name, group: "Motion", docs: "choosing-motion", keywords, summary, props: [], examples: code ? [{ label: "Use", imports: `import { ${name} } from "@sableui/react"`, code }] : [] })),
+]
+const findOther = (name) => OTHER_EXPORTS.find((e) => e.name.toLowerCase() === String(name).toLowerCase())
+
+/** An export no entry lists as a part (a `…Portal`, a `Toast…` helper): the component whose name it starts with. */
+function ownerOf(name) {
+	const exported = Object.keys(R.propSurface?.items ?? {}).find((n) => n.toLowerCase() === String(name).toLowerCase())
+	if (!exported) return null
+	const owner = [...COMPONENTS].sort((a, b) => b.name.length - a.name.length).find((c) => exported.startsWith(c.name) || exported.startsWith(`Alert${c.name}`))
+	if (!owner) return null
+	return { parent: owner, part: { name: exported, description: `Props: ${R.propSurface.items[exported].join(", ")}.` } }
+}
+
 /**
  * Names models carry over from other libraries. A fuzzy match sends them
  * somewhere wrong (Box → Checkbox, Container → FontPicker), so a miss on one of
@@ -677,27 +763,34 @@ const ELSEWHERE = {
 	heading: "Sable has no Heading: write h1–h6 with the type scale (sable docs typography).",
 }
 
-/** A name that misses as a component but is a layout primitive, pattern or block points to that command. */
-function elsewhere(name) {
-	const key = name.toLowerCase()
-	for (const [kind, label, items] of [["layout", "a layout primitive", PRIMITIVES], ["pattern", "a pattern", PATTERNS], ["block", "a block", BLOCKS]]) {
-		const m = items.find((x) => x.name.toLowerCase() === key)
-		if (m) return `${m.name} is ${label}: sable ${kind} ${m.name}`
-	}
-	return ELSEWHERE[key]
+/**
+ * A name asked for under the wrong command is answered with its real entry. An
+ * agent knows it wants AspectBox, not which family files it, and an error that
+ * names the right command costs a second call to say the same thing. `from` is
+ * the command that missed; returns only when no other family has the name.
+ */
+function answerElsewhere(name, from) {
+	const key = String(name).toLowerCase()
+	const has = (items) => items.some((x) => x.name.toLowerCase() === key)
+	if (from !== "component" && (has(COMPONENTS) || findPart(name) || findOther(name))) cmdComponent()
+	if (from !== "layout" && findPrimitive(name)) cmdLayout()
+	if (from !== "provider" && findProvider(name)) cmdProvider()
+	if (from !== "pattern" && has(PATTERNS)) cmdPattern()
+	if (from !== "block" && has(BLOCKS)) cmdBlock()
+	if (from !== "component" && ownerOf(name)) cmdComponent()
 }
 
 function findComponent(name) {
 	const hit = COMPONENTS.find((c) => c.name.toLowerCase() === name.toLowerCase())
 	if (hit) return hit
-	const part = findPart(name)
+	const part = findPart(name) ?? ownerOf(name)
 	if (part) return { ...part.parent, partOf: part.parent.name, part: part.part }
-	const redirect = elsewhere(name)
+	const redirect = ELSEWHERE[name.toLowerCase()]
 	fail(
 		"ERR_UNKNOWN_COMPONENT",
 		`No component named "${name}".`,
 		[
-			...(redirect ? [redirect] : nearest(name, [...COMPONENTS, ...PROVIDERS].map((c) => c.name).concat([...PARTS.values()].map((p) => p.part.name))).map((n) => `Did you mean ${n}?`)),
+			...(redirect ? [redirect] : nearest(name, [...COMPONENTS, ...PROVIDERS, ...PRIMITIVES, ...OTHER_EXPORTS].map((c) => c.name).concat([...PARTS.values()].map((p) => p.part.name))).map((n) => `Did you mean ${n}?`)),
 			`sable search "${name}" — searches summaries and keywords too`,
 			"sable component --list",
 		],
@@ -751,15 +844,20 @@ function cmdSearch() {
 	/** Name hits outrank keyword hits outrank prose hits — an exact name is never buried.
 	 * A keyword that IS the term (or the whole query) outranks one that merely
 	 * contains it: `segmented` is what ToggleGroup is called, while the well
-	 * behind it is only described as a "segmented track". */
+	 * behind it is only described as a "segmented track". It also outranks a name
+	 * that has the term as one word of several (`logo` is the Avatar before the
+	 * `logout` icon), and a name with the term inside a word (diaLOGOverlay)
+	 * barely counts. */
 	const score = (fields) => {
 		let s = 0
+		const nameWords = fields.name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()
 		const keywords = (fields.keywords ?? []).map((k) => k.toLowerCase())
-		if (terms.length > 1 && keywords.includes(q)) s += 50
+		if (terms.length > 1 && keywords.includes(q)) s += 80
 		for (const t of terms) {
 			if (fields.name.toLowerCase() === t) s += 100
-			else if (fields.name.toLowerCase().includes(t)) s += 40
-			if (keywords.includes(t)) s += 30
+			else if (`-${nameWords}`.includes(`-${t}`)) s += 40
+			else if (fields.name.toLowerCase().includes(t)) s += 15
+			if (keywords.includes(t)) s += terms.length === 1 ? 45 : 30
 			else if (keywords.some((k) => k.includes(t))) s += 20
 			if ((fields.text ?? "").toLowerCase().includes(t)) s += 5
 		}
@@ -779,6 +877,9 @@ function cmdSearch() {
 				pool.push({ kind: "component", name: s.name, partOf: c.name, summary: `${s.description ?? ""} Part of ${c.name}.`.trim(), status: c.status, group: c.group, _s: score({ name: s.name, text: s.description ?? "" }) })
 			}
 		}
+	if (!type || type === "component")
+		for (const e of OTHER_EXPORTS)
+			pool.push({ kind: "component", name: e.name, summary: e.summary, group: e.group, _s: score({ name: e.name, keywords: e.keywords, text: e.summary }) })
 	if (!type || type === "provider")
 		for (const p of PROVIDERS)
 			pool.push({ kind: "provider", name: p.name, summary: p.summary, _s: score({ name: p.name, keywords: ["provider", ...(p.companions ?? [])], text: `${p.summary} ${p.placement ?? ""}` }) })
@@ -791,6 +892,9 @@ function cmdSearch() {
 	if (!type || type === "layout")
 		for (const m of PRIMITIVES)
 			pool.push({ kind: "layout", name: m.name, summary: m.summary, _s: score({ name: m.name, keywords: m.keywords, text: m.summary }) })
+	if (!type || type === "layout")
+		for (const { parent, part } of LAYOUT_PARTS.values())
+			pool.push({ kind: "layout", name: part.name, partOf: parent.name, summary: part.description ?? "", _s: score({ name: part.name, text: part.description ?? "" }) })
 	if (!type || type === "utility")
 		for (const u of UTILITIES)
 			pool.push({ kind: "utility", name: u.name, summary: u.intent, family: u.family, _s: score({ name: u.name, keywords: u.keywords, text: `${u.intent} ${u.whenToUse}` }) })
@@ -869,7 +973,7 @@ function cmdSearch() {
 			h.kind === "example"
 				? `sable component ${h.component} --example "${h.label.replace(/"/g, '\\"')}"`
 				: h.partOf
-					? `sable component ${h.partOf} --props`
+					? h.kind === "layout" ? `sable layout ${h.partOf}` : `sable component ${h.partOf} --props`
 					: `sable ${h.kind === "doc" ? "docs" : h.kind} ${h.name}`,
 	}))
 	const anyReference = results.some((h) => h.reference)
@@ -977,10 +1081,11 @@ function cmdIcon() {
 		return ok("icon.detail", { name, known: false, alias: aliases[name], usage: `<Icon name="${aliases[name]}" />` }, () =>
 			`${name} is another set's name for ${aliases[name]}: <Icon> draws it, but write the contract name.\n<Icon name="${aliases[name]}" />`,
 		)
-	const use = nearest(name, names)
-	fail("ERR_UNKNOWN_ICON", `No icon named "${name}"; <Icon name="${name}"> renders nothing.`, [
+	const use = iconSuggestions(name, names, aliases)
+	fail("ERR_UNKNOWN_ICON", `No icon for "${name}" in this set; <Icon name="${name}"> renders nothing.${use.length ? "" : " Nothing in the set means the same."}`, [
 		...use.map((n) => `Use "${n}"`),
-		"Or add the glyph to the app's set with composeIconSets and list it in .sable/icons.json",
+		`${use.length ? "If none of those means it, leave" : "Leave"} the icon out, or add the glyph with composeIconSets and list it in .sable/icons.json`,
+		"Company and product logos are a separate set: @sableui/react/icons/brands",
 		"sable icon — every name",
 	])
 }
@@ -1014,10 +1119,14 @@ function cmdComponent() {
 		)
 	}
 
-	// A provider is asked for the way a component is. Answer with its entry rather
-	// than ERR_UNKNOWN_COMPONENT, which is what `sable component SableThemeProvider`
-	// used to say.
-	if (!COMPONENTS.some((c) => c.name.toLowerCase() === rest[0].toLowerCase()) && !findPart(rest[0]) && findProvider(rest[0])) return cmdProvider()
+	// A provider, a layout primitive or Reveal is asked for the way a component is.
+	// Answer with its entry rather than ERR_UNKNOWN_COMPONENT, which is what
+	// `sable component SableThemeProvider` and `sable component AspectBox` used to say.
+	if (!COMPONENTS.some((c) => c.name.toLowerCase() === rest[0].toLowerCase()) && !findPart(rest[0])) {
+		const other = findOther(rest[0])
+		if (other) return cmdOther(other)
+		answerElsewhere(rest[0], "component")
+	}
 	const c = findComponent(rest[0])
 	// Asked for a part: answer with its entry, and say so first, so the agent
 	// knows the part exists, what to import, and where the rest of it is documented.
@@ -1092,6 +1201,19 @@ function cmdComponent() {
 		]
 			.filter(Boolean)
 			.join("\n"),
+	)
+}
+
+/** `sable component Reveal`, `Icon`, `Density`: exports documented here rather than in the catalog. */
+function cmdOther(e) {
+	const props = e.props
+	if (flags.has("props")) return ok("component.props", { name: e.name, props, subcomponents: [] }, () => renderProps(e))
+	if (flags.has("examples")) return ok("component.examples", { name: e.name, examples: e.examples }, () => renderExamples(e))
+	const docs = e.docs ? `sable docs ${e.docs}` : null
+	const level = detailLevel("compact")
+	const data = { name: e.name, group: e.group, import: importLine(e.name), summary: e.summary, ...(level === "brief" ? {} : { props, examples: e.examples }), ...(docs ? { docs } : {}) }
+	ok("component.detail", data, () =>
+		[`${e.name}  ${e.group}`, e.summary, `\n${data.import}`, level === "brief" ? "" : renderProps(e), level === "brief" || DENSE ? "" : renderExamples(e), docs ? `\nMore: ${docs}` : ""].filter(Boolean).join("\n"),
 	)
 }
 
@@ -1184,6 +1306,7 @@ function cmdProvider() {
 		)
 	}
 	const p = findProvider(rest[0])
+	if (!p) answerElsewhere(rest[0], "provider")
 	if (!p)
 		fail("ERR_UNKNOWN_PROVIDER", `No provider named "${rest[0]}".`, [
 			...nearest(rest[0], PROVIDERS.map((x) => x.name)).map((n) => `Did you mean ${n}?`),
@@ -1261,6 +1384,7 @@ function cmdComposition({ kind, items, about, noun, errorCode }) {
 
 	const name = rest[0]
 	const p = items.find((x) => x.name.toLowerCase() === name.toLowerCase())
+	if (!p) answerElsewhere(name, kind)
 	if (!p)
 		fail(errorCode, `No ${kind} named "${name}".`, [
 			...nearest(name, items.map((x) => x.name)).map((n) => `Did you mean ${n}?`),
@@ -1274,13 +1398,16 @@ function cmdComposition({ kind, items, about, noun, errorCode }) {
 				DENSE ? "" : `${p.name} — composition tree${elided ? ` (${elided} demo fixtures elided)` : ""}\n`,
 				tree,
 				DENSE ? "" : `\nFull source: sable ${kind} ${p.name} --code`,
+				DENSE || kind !== "pattern" ? "" : `\n${PATTERN_IS_AN_EXAMPLE}`,
 			]
 				.filter(Boolean)
 				.join("\n"),
 		)
 	}
 	if (flags.has("code"))
-		return ok(`${kind}.code`, { name: p.name, imports: p.imports, code: p.code }, () => `${p.imports}\n\n${p.code}`)
+		return ok(`${kind}.code`, { name: p.name, imports: p.imports, code: p.code, ...(kind === "pattern" ? { note: PATTERN_IS_AN_EXAMPLE } : {}) }, () =>
+			`${kind === "pattern" ? `// ${PATTERN_IS_AN_EXAMPLE.replace(/\n/g, "\n// ")}\n\n` : ""}${p.imports}\n\n${p.code}`,
+		)
 
 	const level = detailLevel("compact")
 	const data = { name: p.name, path: p.path, summary: p.summary, intent: p.intent }
@@ -1338,17 +1465,21 @@ function cmdLayout() {
 	}
 
 	const name = rest[0]
-	const m = PRIMITIVES.find((x) => x.name.toLowerCase() === name.toLowerCase())
-	if (!m)
+	const m = findPrimitive(name)
+	if (!m) {
+		answerElsewhere(name, "layout")
 		fail("ERR_UNKNOWN_LAYOUT", `No layout primitive named "${name}".`, [
 			...nearest(name, PRIMITIVES.map((x) => x.name)).map((n) => `Did you mean ${n}?`),
 			"sable layout --list",
 		])
+	}
+	const sub = LAYOUT_PARTS.get(name.toLowerCase())?.part
 
-	const level = detailLevel("compact")
-	const data = { name: m.name, status: m.status, summary: m.summary, import: importLine(m.name) }
+	const level = detailLevel(flags.has("examples") ? "full" : "compact")
+	const data = { name: m.name, kind: "layout", status: m.status, summary: m.summary, import: importLine(sub ? `${m.name}, ${sub.name}` : m.name), ...(sub ? { part: { ...sub, partOf: m.name } } : {}) }
 	if (level !== "brief") {
 		data.props = m.props ?? []
+		data.subcomponents = m.subcomponents ?? []
 		data.related = m.related ?? []
 	}
 	if (level === "full") {
@@ -1357,7 +1488,8 @@ function cmdLayout() {
 	}
 	ok("layout.detail", data, () =>
 		[
-			`${m.name}  [${m.status}]`,
+			sub ? `${sub.name} is part of ${m.name}. ${sub.description ?? ""}${sub.type ? `\n  ${sub.type}` : ""}\n` : "",
+			`${m.name}  [${m.status}]  layout primitive`,
 			m.summary,
 			`\n${data.import}`,
 			level === "brief" ? "" : renderProps(m),
@@ -1370,8 +1502,59 @@ function cmdLayout() {
 
 /* ── token ──────────────────────────────────────────────────────────────────── */
 
+/** Other words for a group, lower-case with separators dropped. Singular and plural forms are handled apart. */
+const TOKEN_GROUP_ALIASES = {
+	color: "semantic", colour: "semantic", surface: "semantic", role: "semantic",
+	radius: "radii", rounded: "radii", rounding: "radii", corner: "radii", shape: "radii", borderradius: "radii",
+	spacing: "layout", space: "layout", gap: "layout", grid: "layout", region: "layout", width: "layout", rhythm: "layout",
+	type: "typography", text: "typography", font: "typography", typescale: "typography",
+	typeoverride: "typographyOverrides", typographyoverride: "typographyOverrides",
+	animation: "motion", duration: "motion", easing: "motion", transition: "motion",
+	hue: "palette",
+}
+
+function findTokenGroup(input) {
+	const key = input.toLowerCase().replace(/[-_\s]/g, "")
+	const forms = [key, key.replace(/s$/, ""), key.replace(/es$/, "")]
+	return TOKEN_GROUPS.find((g) => forms.includes(g.toLowerCase())) ?? forms.map((f) => (Object.hasOwn(TOKEN_GROUP_ALIASES, f) ? TOKEN_GROUP_ALIASES[f] : null)).find((g) => g && TOKEN_GROUPS.includes(g))
+}
+
+/** Every named token as { group, entry }. Motion keeps bare step names, so its CSS names are rebuilt here. */
+function tokenEntries() {
+	const out = []
+	for (const group of TOKEN_GROUPS) {
+		if (Array.isArray(R.tokens[group])) for (const t of R.tokens[group]) out.push({ group, entry: typeof t === "string" ? { name: t } : t })
+	}
+	const motion = R.tokens.motion ?? {}
+	for (const d of motion.durations ?? []) out.push({ group: "motion", entry: { name: `motion-duration-${d}`, intent: `The \`${d}\` duration step.`, whenToUse: `duration-(--motion-duration-${d})` } })
+	for (const e of motion.easings ?? []) out.push({ group: "motion", entry: { name: `motion-ease-${e}`, intent: `The \`${e}\` easing.`, whenToUse: `ease-${e}` } })
+	if (motion.scale) out.push({ group: "motion", entry: { name: motion.scale, intent: "The multiplier every duration takes; reduced motion sets it." } })
+	return out
+}
+
+/** One token, named as a token (`highlight`, `--highlight`) or as the utility that reads it (`bg-highlight`, `rounded-lg`). */
+function findToken(input) {
+	const name = input.replace(/^var\(\s*/, "").replace(/\s*\)$/, "").replace(/^--/, "")
+	const entries = tokenEntries()
+	const exact = entries.find((t) => t.entry.name === name)
+	if (exact) return exact
+	const radius = /^(?:rounded|radius|theme-radius)-(.+)$/.exec(name)
+	if (radius) return entries.find((t) => t.group === "radii" && t.entry.name === radius[1])
+	const utility = /^(?:bg|text|border|ring|outline|fill|stroke)-(.+)$/.exec(name)
+	return utility ? entries.find((t) => ["semantic", "derived", "typography"].includes(t.group) && t.entry.name === utility[1]) : undefined
+}
+
+/** Every token under a shared first part: `chart` → chart-1 … chart-8, `button` → button-radius, `tone-info` with its own steps when no token has that exact name. */
+function findTokenFamily(input) {
+	const stem = input.replace(/^--/, "").toLowerCase().replace(/[-*]+$/, "")
+	const under = (s) => tokenEntries().filter((t) => t.entry.name.startsWith(`${s}-`))
+	const found = stem ? under(stem) : []
+	return { family: found.length ? stem : stem.replace(/s$/, ""), tokens: found.length || !/[^s]s$/.test(stem) ? found : under(stem.slice(0, -1)) }
+}
+
 function cmdToken() {
-	const group = rest[0]
+	// A group's own name, then a token's, then another word for a group.
+	const group = rest[0] && !TOKEN_GROUPS.includes(rest[0]) && !findToken(rest[0]) ? (findTokenGroup(rest[0]) ?? rest[0]) : rest[0]
 	if (flags.has("list") || !group) {
 		const data = TOKEN_GROUPS.map((g) => ({
 			group: g,
@@ -1381,27 +1564,36 @@ function cmdToken() {
 			data.map((d) => `  ${d.group.padEnd(21)}${String(d.count).padStart(3)} entries   sable token ${d.group}`).join("\n"),
 		)
 	}
-	if (!TOKEN_GROUPS.includes(group))
-		fail("ERR_UNKNOWN_TOKEN_GROUP", `No token group "${group}".`, TOKEN_GROUPS.map((g) => `sable token ${g}`))
+	const describe = (t) => {
+		if (typeof t === "string") return `  ${t}`
+		if (DENSE) return `  ${t.name} — ${t.intent}`
+		return [
+			`  ${t.name}`,
+			t.intent ? `      ${t.intent}` : "",
+			t.whenToUse ? `      use: ${t.whenToUse}` : "",
+			t.insteadOf ? `      not: ${t.insteadOf}` : "",
+		]
+			.filter(Boolean)
+			.join("\n")
+	}
+	if (!TOKEN_GROUPS.includes(group)) {
+		const token = findToken(group)
+		if (token) return ok("token.detail", { group: token.group, ...token.entry }, () => `${describe(token.entry)}\n\n  group: ${token.group} — sable token ${token.group}`)
+		const { family, tokens } = findTokenFamily(group)
+		if (tokens.length)
+			return ok("token.family", { family, tokens: tokens.map((t) => ({ group: t.group, ...t.entry })) }, () =>
+				[...tokens.map((t) => describe(t.entry)), `  group: ${[...new Set(tokens.map((t) => t.group))].join(", ")}`].join(DENSE ? "\n" : "\n\n"),
+			)
+		const near = nearest(group, tokenEntries().map((t) => t.entry.name).filter((n) => n.length > 3))
+		fail("ERR_UNKNOWN_TOKEN_GROUP", `No token group or token "${group}". Groups: ${TOKEN_GROUPS.join(", ")}.`, [...near, ...TOKEN_GROUPS].map((g) => `sable token ${g}`))
+	}
 
 	const entries = R.tokens[group]
-	ok("token.group", { group, tokens: entries }, () => {
-		if (!Array.isArray(entries)) return JSON.stringify(entries, null, 2)
-		return entries
-			.map((t) => {
-				if (typeof t === "string") return `  ${t}`
-				if (DENSE) return `  ${t.name} — ${t.intent}`
-				return [
-					`  ${t.name}`,
-					t.intent ? `      ${t.intent}` : "",
-					t.whenToUse ? `      use: ${t.whenToUse}` : "",
-					t.insteadOf ? `      not: ${t.insteadOf}` : "",
-				]
-					.filter(Boolean)
-					.join("\n")
-			})
-			.join(DENSE ? "\n" : "\n\n")
-	})
+	// A button's corner is not on the radius scale, and the scale is where people look for it.
+	const button = group === "radii" ? findToken("button-radius") : null
+	ok("token.group", { group, tokens: entries, ...(button ? { related: [{ group: button.group, ...button.entry }] } : {}) }, () =>
+		Array.isArray(entries) ? [...entries, ...(button ? [button.entry] : [])].map(describe).join(DENSE ? "\n" : "\n\n") : JSON.stringify(entries, null, 2),
+	)
 }
 
 /* ── utility ────────────────────────────────────────────────────────────────── */
@@ -1658,6 +1850,10 @@ function doctorReport() {
 		if (hasSable) checks.push(...sourcesCheck(PKG_ROOT, CWD, expandedCss.map(({ path }) => cssByPath.get(path))))
 	}
 
+	/* Page styles from under Sable: the Vite starter's stylesheet left in place, or
+	 * bare h1 and #root rules like it. Unlayered, they beat every Sable class. */
+	if (pkg) checks.push(...starterCssChecks(css.filter((f) => f.path.endsWith(".css")).map((f) => ({ path: relative(CWD, f.path).replaceAll("\\", "/"), text: f.text }))))
+
 	/* The theme trap: opting into theme switching without importing theme CSS. */
 	const src = collectSources(/\.(tsx?|jsx?)$/)
 	const srcText = src.map((f) => f.text).join("\n")
@@ -1757,6 +1953,9 @@ function doctorReport() {
 	return { version: R.version, checks, failed: checks.filter((c) => c.status === "fail").length }
 }
 
+/** Wiring can hold while the app's own CSS paints over Sable. The last line is the one that gets read, so it says so. */
+const overrideNote = (checks) => (checks.some((c) => c.name === "css:starter" || c.name === "css:override") ? " But the app's own page styles override Sable's look: see css above." : "")
+
 function cmdDoctor() {
 	if (flags.has("fix") || flags.has("dry-run")) return cmdDoctorFix()
 	const data = doctorReport()
@@ -1768,7 +1967,7 @@ function cmdDoctor() {
 		process.stdout.write(
 			failed
 				? `\n[sable doctor] ✗ ${failed} failure(s). Each one renders wrong without erroring.\n`
-				: "\n[sable doctor] ✓ wiring holds.\n",
+				: `\n[sable doctor] ✓ wiring holds.${overrideNote(checks)}\n`,
 		)
 	}
 	logInvocation(failed ? 1 : 0)
@@ -1823,7 +2022,7 @@ function cmdDoctorFix() {
 			[
 				fixes.length ? `${dryRun ? "Would fix (dry run, nothing written):" : "Fixes:"}\n${fixLines(fixes)}` : "Nothing to fix.\n",
 				`${dryRun ? "Now:" : "After:"}\n${doctorLines(after.checks)}`,
-				failed ? `[sable doctor] ✗ ${failed} failure(s)${dryRun ? "" : " left; the steps marked ! need you"}.\n` : "[sable doctor] ✓ wiring holds.\n",
+				failed ? `[sable doctor] ✗ ${failed} failure(s)${dryRun ? "" : " left; the steps marked ! need you"}.\n` : `[sable doctor] ✓ wiring holds.${overrideNote(after.checks)}\n`,
 			].join("\n"),
 		)
 	logInvocation(failed ? 1 : 0)
@@ -1925,7 +2124,7 @@ async function cmdInit() {
 				`Doctor:\n${doctorLines(after.checks)}`,
 				after.failed
 					? `[sable init] ✗ ${after.failed} failure(s) ${dryRun ? "now" : "left; the steps marked ! need you"}. Re-check with sable doctor.`
-					: `[sable init] ✓ wiring holds. Next: ${lowAdoption ? EXISTING_APP_NEXT : (agent.next ?? "sable docs building-with-sable")}`,
+					: `[sable init] ✓ wiring holds.${overrideNote(after.checks)} Next: ${lowAdoption ? EXISTING_APP_NEXT : (agent.next ?? "sable docs building-with-sable")}`,
 				"",
 			].join("\n"),
 		)
@@ -2055,7 +2254,10 @@ function doctorLines(checks, indent = "  ") {
 		.join("")
 }
 
-const SKIP_DIRS = new Set(["node_modules", ".next", ".nuxt", "dist", "build", "out", "coverage", ".git", ".turbo"])
+// `.sable` holds Sable's own records (presets, review captures, backups an
+// agent parked there), never app source: a copy of a stylesheet kept in it
+// failed the wiring check for the real one.
+const SKIP_DIRS = new Set(["node_modules", ".next", ".nuxt", "dist", "build", "out", "coverage", ".git", ".turbo", ".sable"])
 function collectSources(match, limit = 4000) {
 	const out = []
 	const walk = (dir) => {
@@ -2141,6 +2343,17 @@ function cmdLint() {
 	passThrough(runScript(join(HERE, "sable-lint.mjs")))
 }
 
+/**
+ * Printed with every pattern's code and skeleton. A pattern is one product's
+ * design, and a builder whose brief resembles it shipped it nearly as is: the
+ * same lead, the same strip, the same rail. What transfers is the anatomy.
+ */
+const PATTERN_IS_AN_EXAMPLE = [
+	"A worked example of one product's direction, not a template.",
+	"Take the anatomy and the imports. Its lead, its device, its sections and its copy answer that product's brief;",
+	"yours come from your own direction (sable docs setting-a-direction), even when the product is the same kind.",
+].join("\n")
+
 /* ── check ──────────────────────────────────────────────────────────────────── */
 
 /**
@@ -2150,12 +2363,11 @@ function cmdLint() {
  * that reads "✓" as "done" skips exactly these.
  */
 const MANUAL_REVIEW = [
-	{ step: "Review the rendered design", how: "sable docs reviewing-a-design — capture desktop (≥1024px) and mobile (≤480px), every promised colour mode; judge brief fit, hierarchy, rhythm, imagery. Run sable inspect <url> --captures .sable/review on each route: it measures line length, centred paragraphs, orphaned headings, hung quotes, shared baselines, faint frames, colour share, the number of font sizes and control heights on a screen and text that runs out of its box, reports suggestions, and saves the captures (each width, greyscale, focus ring) to judge against sable docs craft-review, best by a reviewer that did not build the page. No command scores how a screen looks. Fix what the brief did not ask for; keep what the user's direction calls for (--accept) and tell them what the rule would have done (sable docs craft-review)." },
-	{ step: "Walk the journey", how: "sable docs reviewing-a-journey — operate the primary task and its recovery path end to end; loading, empty, error and success states; keyboard and touch." },
-	{ step: "Break it with real data", how: "sable docs testing-with-real-data — for every value the surface renders, the realistic worst case: the long and the two-letter name, the missing field, a count of one, the empty and the huge list, at its real container width." },
-	{ step: "Watch it load", how: "sable docs layout-stability — on a slow, cold load and through its updates, nothing moves that the person did not move." },
-	{ step: "Review the motion", how: "sable docs reviewing-motion — observe playback and interruption for anything that moves, and name what should not move at all." },
-	{ step: "Check reduced motion", how: "Turn on prefers-reduced-motion (or MotionProvider \"reduced\"): state still changes, nothing essential depends on animation, nothing keeps moving." },
+	{ step: "Measure the rendered design", how: "sable inspect <url> --captures .sable/review on every route (--mode both when it ships light and dark), desktop (≥1024px) and mobile (≤480px). It measures what lint cannot see (line length, baselines, gaps, edges, font sizes and weights, colour share, overflow), asks about layouts that often read as generic, and saves the captures the next steps need (each width, greyscale, focus ring). Fix what it reports as broken; answer each observation by fixing the screen or saying why it is intended (--accept keeps what the user's direction calls for)." },
+	{ step: "Finish it", how: "sable docs finishing-a-design — a pass over spacing, alignment and type on the rendered screen at desktop and at 390px: one gap per relationship, shared baselines, exact edges, one dominant size, weight used sparingly, lede in proportion, no stranded last lines. Fix each at its source (a spacing step, a tier, the preset), not with a nudge." },
+	{ step: "Have it judged", how: "sable docs design-critique — by a reviewer that did not build the page, given only the captures, the direction's seven lines, that guide and sable docs craft-review. It returns a verdict and findings. Fix, recapture, and send the new captures to a fresh reviewer until the verdict is \"holds up\", three rounds at most. \"Tidy and anyone's\" sends the build back to its direction. No command scores how a screen looks, and a quiet report is not approval." },
+	{ step: "Use it", how: "sable docs reviewing-a-journey and sable docs testing-with-real-data — operate the primary task and its recovery path by keyboard and by touch through loading, empty, error and success, with the realistic worst case for every value: the long and the two-letter name, the missing field, a count of one, the empty and the huge list, at its real container width." },
+	{ step: "Watch it", how: "sable docs layout-stability and sable docs reviewing-motion — on a slow, cold load nothing moves that the person did not move; motion explains a change; with prefers-reduced-motion (or MotionProvider \"reduced\") state still changes and nothing keeps moving." },
 	{ step: "Write the reuse inventory", how: "List the Sable components, parts, utilities and token groups used, and every app-owned UI or CSS addition with the catalog search that justified it. Start from the app-owned surfaces and rebuilt parts sable check lists (sable grade --json → inventory, rebuiltParts) and note, for each, whether you used the Sable part named beside it or kept your own, and why. Either is fine for layout and look. Behaviour (controls, overlays, keyboard handling) comes from Sable. A capability Sable lacks is recorded, not only described: sable gap \"<need>\" --search \"<query>\" --missing \"<smallest addition>\" --stand-in <file>." },
 	{ step: "Record what you learned", how: "sable docs learning-from-builds — keep conditional lessons with evidence (sable learn --record); never record human approval you did not get. If the user corrected the design more than once, propose those corrections as rules and write the ones they approve." },
 ]
@@ -2258,7 +2470,7 @@ function cmdCheck() {
 		})
 	}
 	/* App-owned surfaces, from grade. Never a failure: the input to the reuse
-	 * inventory (finish step 6), which otherwise gets written from memory. */
+	 * inventory (finish step 7), which otherwise gets written from memory. */
 	const inventory = grade && grade.type !== "error" ? (grade.inventory ?? null) : null
 	/* Adoption, from grade. Never a failure either: wiring can hold while the app
 	 * composes almost none of Sable, and the move onto it is the user's call. */

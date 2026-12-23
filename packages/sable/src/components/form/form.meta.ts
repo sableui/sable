@@ -96,7 +96,7 @@ export const formMeta: ComponentMeta = {
 		{
 			name: "onSubmit",
 			type: "(event: FormEvent<HTMLFormElement>) => unknown",
-			description: "The native submit handler. It may return a promise. When it returns, or its promise settles, the first control a Field marks invalid takes focus, so errors your own code sets get the same treatment as Sable's validation.",
+			description: "The native submit handler: call event.preventDefault() in it, or the browser submits the form and reloads the page before any error shows (onFormSubmit does that for you and hands you the values). It may return a promise. When it returns, or its promise settles, the first control a Field marks invalid takes focus, so errors your own code sets get the same treatment as Sable's validation.",
 		},
 		{
 			name: "validationMode",

@@ -144,6 +144,7 @@ export function instructionsBlock({ root, project = root }) {
 		`- Build from the installed components, utilities and tokens: \`${sable} search "<need>"\` before writing a component. Never rebuild a control Sable ships.`,
 		`- Before calling UI work done, run \`${sable} check\` and fix what fails.`,
 		"- When `check` lists app-built components that Sable already ships (Adoption), show the user that list and ask before moving working screens onto Sable.",
+		"- The skill also proposes: asked \"what next?\", \"any ideas?\" or \"what is missing?\", load it and use its `explore` mode (missing basics, what similar products offer, a few ideas to try). After finishing UI work, offer one fitting next step in a sentence (explore, polish, audit); the user should not need to remember these.",
 		BLOCK_END,
 	].join("\n")
 }
@@ -258,6 +259,6 @@ export function installAgentSkill({ root, project = root, packageRoot, target = 
 		writeFileSync(join(root, receiptPath), JSON.stringify(receipt, null, 2) + "\n")
 	}
 	return { destination: destinations[0], destinations, root, project: projectPath || ".", files: files.map(file => file.path), instructions: instructionPaths, instructionsChanged: edits.map(edit => edit.path), dryRun, update, next: block
-		? "Ask your agent for what you want to build or change, in plain words. It uses Sable on its own; /sable (Codex: $sable) names it explicitly."
+		? "Ask your agent for what you want to build or change, in plain words. It uses Sable on its own; /sable (Codex: $sable) names it explicitly. Things to ask for: build an idea, polish a screen, audit the app, or explore what the product could do next."
 		: "Use $sable build <your brief> in Codex or /sable build <your brief> in Claude Code or Cursor." }
 }

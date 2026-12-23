@@ -170,6 +170,10 @@ export function WorkspaceBar({ className, children, ...props }: ComponentProps<"
 			data-workspace-bar=""
 			className={cn(
 				"flex h-(--chrome-bar-height) shrink-0 items-center gap-1 border-b border-hairline bg-panel px-2",
+				// Under a finger a segmented control's options grow to 44px, taller
+				// than the bar. Here they take the bar's height less the track's own
+				// 6px (lib/segmented) and 2px of air.
+				"[--segment-touch:calc(var(--chrome-bar-height)-8px)]",
 				className,
 			)}
 			{...props}

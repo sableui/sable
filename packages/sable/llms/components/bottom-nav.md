@@ -8,7 +8,7 @@ Mobile bottom tab bar (fixed, hidden at lg), with home-indicator safe-area paddi
 
 ## Usage
 
-Use BottomNav for a small set of top-level mobile destinations that should remain reachable with one thumb. Mount it through `<AppShell bottomNav={…}>` so the content area reserves matching bottom space; it hides at lg, where the Sidebar takes over.
+Use BottomNav for a small set of top-level mobile destinations that should remain reachable with one thumb. Mount it through `<AppShell bottomNav={…}>` so the content area reserves matching bottom space; it hides at lg, where the Sidebar or TopBar takes over.
 
 ### Best practices
 
@@ -50,7 +50,7 @@ Use BottomNav for a small set of top-level mobile destinations that should remai
 
 ## Related
 
-- Components: Sidebar, SideNav, AppHeader
+- Components: Sidebar, SideNav, AppHeader, TopBar
 
 ## Examples
 

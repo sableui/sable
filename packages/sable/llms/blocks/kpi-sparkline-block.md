@@ -1,6 +1,6 @@
 # KpiSparklineBlock
 
-A KPI row with trends: three stat cards, each the value in the metric mono tier, a Sparkline of its last twelve weeks, and the change as a Badge.
+A KPI row with trends: three stat cards, each the value in `text-num-xl`, a Sparkline of its last twelve weeks, and the change as a Badge.
 
 **Intent:** Reach for this at the top of a dashboard or a landing page's proof section, where each number needs its recent shape. Without the trend, StatRowBlock is calmer; for one headline trend, TrafficTrendBlock.
 
@@ -40,7 +40,7 @@ export function KpiSparklineBlock({ className }: KpiSparklineBlockProps) {
 				<Card key={`${index}-${kpi.label}`}>
 					<CardHeader>
 						<CardDescription>{kpi.label}</CardDescription>
-						<CardTitle className="text-mono-xl">{kpi.value}</CardTitle>
+						<CardTitle className="text-num-xl">{kpi.value}</CardTitle>
 						<CardAction>
 							<Sparkline label={`${kpi.label}, last 12 weeks`} data={[...kpi.trend]} variant="area" tone={kpi.tone} />
 						</CardAction>

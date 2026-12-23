@@ -1,7 +1,8 @@
 "use client";
 
-import { createContext, useContext, useMemo } from "react"
+import { createContext, useContext, useEffect, useMemo } from "react"
 import type { ReactNode } from "react"
+import { trackFocusSource } from "../lib/focus-source"
 import type { IconSet, IconVariant } from "./registry"
 
 export interface IconContextValue {
@@ -38,6 +39,9 @@ export function IconProvider({
 		() => ({ set, defaultVariant }),
 		[set, defaultVariant],
 	)
+	// Here because this is the one provider every Sable app mounts at its root, so
+	// a press made before a field exists (the button that opens a dialog) counts.
+	useEffect(() => trackFocusSource(), [])
 	return <IconContext.Provider value={value}>{children}</IconContext.Provider>
 }
 

@@ -441,6 +441,11 @@ const DENSITY: Record<string, TokenDoc> = {
 		insteadOf: "`lg`. CTA is about *emphasis*; `lg` is about *size*.",
 	},
 	"control-lg": { intent: "The largest control step.", whenToUse: "Hero forms, spacious marketing surfaces." },
+	"button-radius": {
+		intent: "The corner of every button, separate from the radius scale. A full pill by default, about 5px in the compact register.",
+		whenToUse: "Changing the shape of all buttons at once: set `--theme-button-radius` in the theme or preset (`0px`, `var(--theme-radius-sm)`), and it survives nested density scopes. Tabs `variant=\"pill\"` follow it.",
+		insteadOf: "`rounded-*` on a Button, which changes one, or `--theme-radius-full`, which also squares avatars and badges.",
+	},
 	"field-numeric-width": {
 		intent: "The width of a numeric property field.",
 		whenToUse: "Property grids, so every number in a panel lines up without per-field tuning.",
@@ -547,12 +552,19 @@ const TEXT_TIERS: Record<string, TokenDoc> = {
 		insteadOf:
 			"`text-overline`. Caption sits *below* and explains; overline sits *above* and categorises.",
 	},
+	num: {
+		intent: "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
+		whenToUse:
+			"Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+		insteadOf:
+			"`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.",
+	},
 	mono: {
 		intent: "The monospace family: mono-xl through mono-sm, plus mono-caption.",
 		whenToUse:
-			"Code, identifiers, hashes, keyboard keys, and any figure where digits must align in a column.",
+			"Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.",
 		insteadOf:
-			"the sans tiers for numeric data. Proportional digits make a column of numbers ragged; that is what `text-ui-num` solves in chrome and mono solves on a page.",
+			"`num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.",
 	},
 }
 

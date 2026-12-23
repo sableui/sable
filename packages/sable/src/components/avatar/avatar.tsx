@@ -15,7 +15,7 @@ import {
 } from "react"
 import { cn } from "../../lib/cn"
 import { GradientArt } from "../gradient-art"
-import { isPaletteColor, type PaletteColor } from "../../lib/palette"
+import { isPaletteColor, PALETTE_COLORS, type PaletteColor } from "../../lib/palette"
 import { mergeRefs } from "../../lib/refs"
 import { useResizeObserver } from "../../lib/use-resize-observer"
 import { AVATAR_SQUARE_RADIUS, avatarGroupVariants, avatarVariants } from "./avatar.variants"
@@ -46,6 +46,18 @@ type RootProps = Omit<ComponentProps<typeof Base.Root>, "className"> &
 		tone?: AvatarTone
 		className?: string
 	}
+
+/**
+ * The family `tone="auto"` picks for a seed (FNV-1a, so near-identical names
+ * land apart). Red is left out: in a list of merchants or companies one red
+ * tile reads as the one with a problem.
+ */
+const AUTO_TONES = PALETTE_COLORS.filter((color) => color !== "red")
+function toneFor(seed: string): PaletteColor {
+	let hash = 0x811c9dc5
+	for (let i = 0; i < seed.length; i++) hash = Math.imul(hash ^ seed.charCodeAt(i), 0x01000193)
+	return AUTO_TONES[((hash ^ (hash >>> 15)) >>> 0) % AUTO_TONES.length]
+}
 
 type AvatarSize = NonNullable<VariantProps<typeof avatarVariants>["size"]>
 /** The row sizes. `xl`/`2xl` are portraits, which are never stacked. */
@@ -142,7 +154,14 @@ export function AvatarFallback({ className, ...props }: FallbackProps) {
 }
 AvatarFallback.displayName = "AvatarFallback"
 
-export interface AvatarProps extends RootProps {
+export interface AvatarProps extends Omit<RootProps, "tone"> {
+	/**
+	 * The fallback's colour. A palette family when you choose it (one per project);
+	 * `auto` picks one from `seed`, the same for that name every time, so a list
+	 * of companies or merchants without logos is not a column of grey tiles.
+	 * @default "neutral"
+	 */
+	tone?: AvatarTone | "auto"
 	/** Image source. When omitted (or it fails to load), the fallback shows. */
 	src?: string
 	/** Alt text for the image. Falls back to an empty string for decorative use. */
@@ -166,10 +185,11 @@ export interface AvatarProps extends RootProps {
 	 */
 	variant?: "neutral" | "art"
 	/**
-	 * The art's seed. Defaults to the fallback text, then `alt`: the initials are
+	 * What the art, and `tone="auto"`, take their colour from. Defaults to the fallback text, then `alt`: the initials are
 	 * on every appearance of a person, where `alt` is often empty on a decorative
 	 * repeat, and a person must not change colour between two places on a page.
-	 * Pass a user id to tell apart two people who share initials.
+	 * Pass a user id, or a company's full name, to tell apart two that share
+	 * initials.
 	 */
 	seed?: string | number
 	/** How the image fills the frame: `cover` crops it, for a photo; `contain` fits all of it inside, for a logo. @default "cover" */
@@ -207,19 +227,22 @@ export function Avatar({
 	// not a name — so `alt` becomes the avatar's accessible name instead of
 	// being dropped with the <img> that never rendered.
 	const named = !src && alt ? { role: "img" as const, "aria-label": alt } : null
+	const colorSeed = seed ?? ((typeof fallback === "string" && fallback) || alt || undefined)
+	const resolvedTone = tone === "auto" ? (colorSeed === undefined ? undefined : toneFor(String(colorSeed))) : tone
 	const avatar = (
 		<AvatarRoot
 			size={size}
 			shape={shape}
-			tone={variant === "art" ? undefined : tone}
-			className={cn(cutout && [CUTOUT_RING[size ?? "md"], CUTOUT_COLOR], status == null ? className : undefined)}
+			tone={variant === "art" ? undefined : resolvedTone}
+			// A loaded logo sits on the neutral surface: the picked colour stood in for it.
+			className={cn(tone === "auto" && "has-[img]:bg-muted", cutout && [CUTOUT_RING[size ?? "md"], CUTOUT_COLOR], status == null ? className : undefined)}
 			{...named}
 			{...props}
 		>
 			{src ? <AvatarImage src={src} alt={alt ?? ""} fit={fit} className={size ? IMAGE_FADE[size] : undefined} /> : null}
 			{variant === "art" ? (
 				<AvatarFallback delay={fallbackDelay} aria-hidden={named ? true : undefined} className="size-full">
-					<GradientArt variant="linear" seed={seed ?? ((typeof fallback === "string" && fallback) || alt || undefined)} className="flex size-full items-center justify-center text-overlay-foreground">
+					<GradientArt variant="linear" seed={colorSeed} className="flex size-full items-center justify-center text-overlay-foreground">
 						{fallback}
 					</GradientArt>
 				</AvatarFallback>

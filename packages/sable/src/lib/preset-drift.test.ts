@@ -7,7 +7,7 @@ import { presetDeclarations, presetDriftChecks } from "../../scripts/preset-drif
 
 const SEL = '[data-sable-theme="cutrow"]'
 /** What `sable preset --css` writes: the three rules, tokens sorted. */
-const compiled = (light: string, dark: string) => `${SEL} {\n${light}\n}\n\n${SEL}.dark, .dark ${SEL}:not(.light) {\n${dark}\n}\n\n${SEL}.light {\n${light}\n}\n`
+const compiled = (light: string, dark: string) => `${SEL} {\n${light}\n}\n\n${SEL}.dark, ${SEL} .dark, .dark ${SEL}:not(.light) {\n${dark}\n}\n\n${SEL}.light, ${SEL} .light {\n${light}\n}\n`
 const NOW = compiled("\t--primary: oklch(60% 0.2 30);\n\t--tone-1: oklch(70% 0.1 200);", "\t--primary: oklch(70% 0.2 30);\n\t--tone-1: oklch(60% 0.1 200);")
 /** The same preset compiled before the tones were renamed. */
 const OLD = compiled("\t--primary: oklch(60% 0.2 30);\n\t--tone-edition: oklch(70% 0.1 200);", "\t--primary: oklch(70% 0.2 30);\n\t--tone-edition: oklch(60% 0.1 200);")
@@ -29,7 +29,7 @@ describe("preset drift", () => {
 	it("reads a compiled preset's declarations per rule", () => {
 		const d = presetDeclarations(NOW, "cutrow")
 		expect(d.get(`${SEL}|--tone-1`)).toBe("oklch(70% 0.1 200)")
-		expect(d.get(`${SEL}.dark, .dark ${SEL}:not(.light)|--tone-1`)).toBe("oklch(60% 0.1 200)")
+		expect(d.get(`${SEL}.dark, ${SEL} .dark, .dark ${SEL}:not(.light)|--tone-1`)).toBe("oklch(60% 0.1 200)")
 		expect(presetDeclarations(NOW, "another").size).toBe(0)
 	})
 

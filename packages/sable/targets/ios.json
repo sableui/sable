@@ -172,6 +172,15 @@
       ],
       "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
     },
+    "Board": {
+      "source": "Board",
+      "strategy": "preserve",
+      "importFrom": "@sableui/react",
+      "components": [
+        "Board"
+      ],
+      "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
+    },
     "BottomNav": {
       "source": "BottomNav",
       "strategy": "replace",
@@ -497,6 +506,15 @@
         "Button"
       ],
       "guidance": "Drag and drop is not a phone interaction. Pick files with a Sable Button; show them as Attachments."
+    },
+    "FilterBar": {
+      "source": "FilterBar",
+      "strategy": "preserve",
+      "importFrom": "@sableui/react",
+      "components": [
+        "FilterBar"
+      ],
+      "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
     },
     "FontPicker": {
       "source": "FontPicker",
@@ -1198,6 +1216,15 @@
       ],
       "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
     },
+    "Timeline": {
+      "source": "Timeline",
+      "strategy": "preserve",
+      "importFrom": "@sableui/react",
+      "components": [
+        "Timeline"
+      ],
+      "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
+    },
     "Toast": {
       "source": "Toast",
       "strategy": "preserve",
@@ -1243,6 +1270,15 @@
         "Label"
       ],
       "guidance": "There is no hover on a phone. Essential help is visible text, or a Popover on tap."
+    },
+    "TopBar": {
+      "source": "TopBar",
+      "strategy": "preserve",
+      "importFrom": "@sableui/react",
+      "components": [
+        "TopBar"
+      ],
+      "guidance": "Use the Sable component as it is, in the preset. Adapt layout and touch targets to the phone; do not swap in a native lookalike or restyle it."
     },
     "Tree": {
       "source": "Tree",

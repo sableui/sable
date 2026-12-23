@@ -2,6 +2,8 @@ import userEvent from "@testing-library/user-event"
 import { useState } from "react"
 import { describe, expect, it, vi } from "vitest"
 import { renderWithProviders, screen } from "../../test/render"
+import { MenuItem } from "../menu"
+import { OverflowMenu } from "../overflow-menu"
 import { DataTable, type DataTableColumn } from "./data-table"
 
 type Row = { name: string; age: number }
@@ -50,6 +52,34 @@ describe("DataTable", () => {
 			<DataTable data={[]} columns={columns} empty="Nothing here" />,
 		)
 		expect(screen.getByText("Nothing here")).toBeInTheDocument()
+	})
+
+	it("leaves a click on a control in the row, or in a menu it opened, to that control", async () => {
+		const user = userEvent.setup()
+		const onRowClick = vi.fn()
+		const onRename = vi.fn()
+		const withMenu: DataTableColumn<Row>[] = [
+			...columns,
+			{ key: "site", header: "Site", cell: (r) => <a href={`#${r.name}`}><span>{r.name}'s site</span></a> },
+			{
+				key: "menu",
+				header: "Actions",
+				cell: (r) => (
+					<OverflowMenu label={`Actions for ${r.name}`}>
+						<MenuItem onClick={onRename}>Rename</MenuItem>
+					</OverflowMenu>
+				),
+			},
+		]
+		renderWithProviders(<DataTable data={data} columns={withMenu} onRowClick={onRowClick} />)
+		await user.click(screen.getByText("Alice's site"))
+		await user.click(screen.getByRole("button", { name: "Actions for Alice" }))
+		// Portaled: outside the row's DOM, but still inside it in React's tree.
+		await user.click(await screen.findByRole("menuitem", { name: "Rename" }))
+		expect(onRename).toHaveBeenCalledOnce()
+		expect(onRowClick).not.toHaveBeenCalled()
+		await user.click(screen.getByText("25"))
+		expect(onRowClick).toHaveBeenCalledExactlyOnceWith(data[1])
 	})
 
 	it("fires onRowClick with the row", async () => {
@@ -354,5 +384,165 @@ describe("DataTable root", () => {
 		)
 		expect(screen.getByRole("table", { name: "People" })).toBe(screen.getByTestId("people"))
 		expect(table).toBe(screen.getByTestId("people"))
+	})
+})
+
+describe("DataTable stack", () => {
+	type Charge = { id: string; merchant: string; category: string; day: string; amount: number }
+	const charges: Charge[] = [
+		{ id: "c1", merchant: "Northline Rail", category: "Travel", day: "2026-10-12", amount: 64 },
+		{ id: "c2", merchant: "Alder Cafe", category: "Food", day: "2026-10-12", amount: 9 },
+		{ id: "c3", merchant: "Paper & Co", category: "Office", day: "2026-10-11", amount: 31 },
+	]
+	const chargeColumns: DataTableColumn<Charge>[] = [
+		{ key: "merchant", header: "Merchant", sortable: true, leading: (c) => <i data-testid="mark">{c.merchant[0]}</i> },
+		{ key: "category", header: "Category" },
+		{ key: "day", header: "Date", sortable: true },
+		{ key: "amount", header: "Amount", align: "end", sortable: true },
+		{ key: "menu", header: <span className="sr-only">Actions</span>, align: "end", cell: (c) => <button type="button">{`Actions for ${c.merchant}`}</button> },
+	]
+	/** The line each cell of the first body row takes when stacked, read from its flex order. */
+	const orders = () =>
+		[...(document.querySelector("tbody tr")?.querySelectorAll("td") ?? [])].map(
+			(td) => td.className.match(/table-stacked:(order-\d|hidden)/)?.[1],
+		)
+	const merchants = () => [...document.querySelectorAll("tbody tr td:first-child")].map((td) => td.textContent?.slice(1))
+
+	it("changes nothing without `stack`", () => {
+		const { container } = renderWithProviders(<DataTable data={charges} columns={chargeColumns} />)
+		expect(container.querySelector("[class*='@container/table']")).toBeNull()
+		expect(container.querySelector("td")).not.toHaveAttribute("role")
+		expect(container.querySelector("td")?.className).not.toContain("table-stacked")
+		expect(screen.queryByRole("combobox")).toBeNull()
+	})
+
+	it("infers each column's place: title, detail, meta, value and the row's menu", () => {
+		renderWithProviders(<DataTable data={charges} columns={chargeColumns} stack />)
+		expect(orders()).toEqual(["order-1", "order-5", "order-7", "order-2", "order-3"])
+	})
+
+	it("takes `stackAs` over the inferred place", () => {
+		const custom = chargeColumns.map((c) =>
+			c.key === "merchant" ? { ...c, stackAs: "secondary" as const } : c.key === "category" ? { ...c, stackAs: "primary" as const } : c.key === "day" ? { ...c, stackAs: "hidden" as const } : c,
+		)
+		renderWithProviders(<DataTable data={charges} columns={custom} stack />)
+		expect(orders()).toEqual(["order-5", "order-1", "hidden", "order-2", "order-3"])
+	})
+
+	it("names its container after the width", () => {
+		const { container, rerender } = renderWithProviders(<DataTable data={charges} columns={chargeColumns} stack />)
+		expect(container.firstElementChild).toHaveClass("@container/table-md")
+		rerender(<DataTable data={charges} columns={chargeColumns} stack="2xl" />)
+		expect(container.firstElementChild).toHaveClass("@container/table-2xl")
+	})
+
+	it("states the table's roles and labels each value with its column", () => {
+		renderWithProviders(<DataTable data={charges} columns={chargeColumns} stack aria-label="Charges" />)
+		expect(screen.getByRole("table", { name: "Charges" })).toHaveAttribute("role", "table")
+		const row = screen.getByText("Travel").closest("tr")
+		expect(row).toHaveAttribute("role", "row")
+		const cells = [...(row?.querySelectorAll("[role=cell]") ?? [])]
+		expect(cells.map((c) => c.textContent)).toEqual([
+			"NNorthline Rail",
+			"Category: Travel",
+			"Date: 2026-10-12",
+			"Amount: 64",
+			"Actions for Northline Rail",
+		])
+	})
+
+	it("sorts from the Sort control, by a column whose header is not shown", async () => {
+		const user = userEvent.setup()
+		const onSortChange = vi.fn()
+		renderWithProviders(
+			<DataTable data={charges} columns={chargeColumns} stack defaultSort={{ key: "amount", direction: "desc" }} onSortChange={onSortChange} />,
+		)
+		const picker = screen.getByRole("combobox", { name: "Sort by" })
+		expect(picker).toHaveTextContent("Amount")
+		expect(merchants()).toEqual(["Northline Rail", "Paper & Co", "Alder Cafe"])
+
+		await user.click(screen.getByRole("button", { name: "Sort ascending" }))
+		expect(merchants()).toEqual(["Alder Cafe", "Paper & Co", "Northline Rail"])
+		expect(screen.getByRole("button", { name: "Sort descending" })).toBeEnabled()
+
+		await user.click(picker)
+		await user.click(await screen.findByRole("option", { name: "Merchant" }))
+		expect(onSortChange).toHaveBeenLastCalledWith({ key: "merchant", direction: "asc" })
+		expect(merchants()).toEqual(["Alder Cafe", "Northline Rail", "Paper & Co"])
+
+		await user.click(picker)
+		await user.click(await screen.findByRole("option", { name: "Default order" }))
+		expect(onSortChange).toHaveBeenLastCalledWith(null)
+		expect(picker).toHaveTextContent("Default order")
+		expect(screen.getByRole("button", { name: "Sort ascending" })).toBeDisabled()
+		expect(merchants()).toEqual(["Northline Rail", "Alder Cafe", "Paper & Co"])
+	})
+
+	it("keeps selection, select-all, row click and row actions", async () => {
+		const user = userEvent.setup()
+		const onRowClick = vi.fn()
+		function Selectable() {
+			const [keys, setKeys] = useState<Set<string | number>>(new Set())
+			return (
+				<>
+					<DataTable
+						data={charges}
+						columns={chargeColumns}
+						rowKey={(c) => c.id}
+						stack
+						selectedKeys={keys}
+						onSelectedKeysChange={setKeys}
+						rowSelectionLabel={(c) => `Select ${c.merchant}`}
+						onRowClick={onRowClick}
+					/>
+					<output>{[...keys].sort().join(",")}</output>
+				</>
+			)
+		}
+		renderWithProviders(<Selectable />)
+		await user.click(screen.getByRole("checkbox", { name: "Select Alder Cafe" }))
+		expect(screen.getByRole("status")).toHaveTextContent("c2")
+		// One in the header and one above the list; CSS shows one at a time.
+		const all = screen.getAllByRole("checkbox", { name: "Select all 3 shown" })
+		expect(all).toHaveLength(2)
+		await user.click(all[0])
+		expect(screen.getByRole("status")).toHaveTextContent("c1,c2,c3")
+		await user.click(screen.getByRole("button", { name: "Actions for Alder Cafe" }))
+		expect(onRowClick).not.toHaveBeenCalled()
+		await user.click(screen.getByText("Travel"))
+		expect(onRowClick).toHaveBeenCalledExactlyOnceWith(charges[0])
+	})
+
+	it("heads each group with its label and summary, sticky while stacked", () => {
+		renderWithProviders(
+			<DataTable
+				data={charges}
+				columns={chargeColumns}
+				stack
+				groupBy={(c) => c.day}
+				collapsible={false}
+				groupCount={false}
+				groupLabel={(day) => `Day ${day.slice(-2)}`}
+				groupSummary={(_, rows) => rows.reduce((sum, c) => sum + c.amount, 0)}
+			/>,
+		)
+		const heads = screen.getAllByRole("rowheader")
+		expect(heads.map((h) => h.textContent)).toEqual(["Day 1273", "Day 1131"])
+		for (const head of heads) {
+			expect(head).toHaveAttribute("scope", "rowgroup")
+			expect(head.closest("tr")).toHaveClass("table-stacked:sticky")
+		}
+	})
+})
+
+describe("DataTable rowAlign", () => {
+	it("puts the cells' first lines on one baseline when asked, and centres them by default", () => {
+		const { container, rerender } = renderWithProviders(<DataTable data={data} columns={columns} />)
+		expect(container.querySelector("td")).toHaveClass("align-middle")
+		rerender(<DataTable data={data} columns={columns} rowAlign="baseline" />)
+		for (const td of container.querySelectorAll("td")) {
+			expect(td).toHaveClass("align-baseline")
+			expect(td).not.toHaveClass("align-middle")
+		}
 	})
 })

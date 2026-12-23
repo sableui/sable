@@ -39,9 +39,9 @@ export interface SectionHeaderProps
 // Paired tiers, never decomposed. lg is heading-2, the tier for a major section
 // of a page, not heading-1: that is the page title's, one per route.
 const SIZE = {
-	lg: { root: "gap-3", title: "text-heading-2", description: "text-body-md" },
-	md: { root: "gap-2", title: "text-heading-3", description: "text-body-sm" },
-	sm: { root: "gap-2", title: "text-heading-4", description: "text-body-sm" },
+	lg: { root: "gap-3", gap: "gap-3", title: "text-heading-2", description: "text-body-md" },
+	md: { root: "gap-2", gap: "gap-2", title: "text-heading-3", description: "text-body-sm" },
+	sm: { root: "gap-2", gap: "gap-2", title: "text-heading-4", description: "text-body-sm" },
 } as const
 
 /**
@@ -59,7 +59,8 @@ const SIZE = {
  *   </section>
  *
  * It shares PageHeader's title row: the title wraps rather than truncating,
- * the actions keep to the title's row and drop beneath it only when the row
+ * the actions keep to the title's row and drop beneath the title and its
+ * description only when the row
  * runs out of room. A title whose line is taller than the controls (`lg`, or
  * a denser register's shorter ladder) is lifted by half the difference, so its
  * first line stays centred on them. It carries no outer spacing — the Stack or Page it sits in
@@ -90,12 +91,15 @@ export function SectionHeader({
 				titleClassName={SIZE[size].title}
 				band="flex min-h-(--control-sm) items-center mt-[min(0px,calc((var(--control-sm)_-_1lh)/2))]"
 				actions={actions}
+				descriptionGap={SIZE[size].gap}
+				description={
+					description ? (
+						<p className={cn("max-w-(--measure-prose) text-pretty text-muted-foreground", SIZE[size].description)}>
+							{description}
+						</p>
+					) : null
+				}
 			/>
-			{description ? (
-				<p className={cn("max-w-(--measure-prose) text-pretty text-muted-foreground", SIZE[size].description)}>
-					{description}
-				</p>
-			) : null}
 		</div>
 	)
 }

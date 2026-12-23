@@ -51,6 +51,12 @@ export const entityMeta: ComponentMeta = {
 			description: "Primary line (text-title-sm, truncated). Required.",
 		},
 		{
+			name: "titleWrap",
+			type: "boolean",
+			default: "false",
+			description: "Let the title run to a second line before it truncates, when the whole name is what tells two rows apart (a commit message, an issue title).",
+		},
+		{
 			name: "subtitle",
 			type: "ReactNode",
 			description: "Secondary line (text-body-sm muted, truncated).",

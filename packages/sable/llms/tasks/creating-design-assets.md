@@ -3,6 +3,7 @@
 Use this workflow when imagery, illustration, or type materially establishes the
 surface's identity or explains its content. A useful asset changes what someone
 understands or feels. Adding a decorative image to every section is unnecessary.
+A palette alone does not make a finished design when the direction rests on imagery.
 
 ## Define the asset's job before producing it
 
