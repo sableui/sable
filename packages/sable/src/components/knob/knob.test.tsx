@@ -49,6 +49,17 @@ describe("Knob", () => {
 		expect(now()).toBe(60)
 	})
 
+	it("draws its focus ring outside its marks", () => {
+		const { rerender } = renderWithProviders(<Knob label="Gain" />)
+		expect(dial()).toHaveClass("focus-visible:ring-offset-2")
+		// The marks reach 8% of the diameter past the dial: 2.6, 3.8 and 5.8px.
+		for (const [size, offset] of [["sm", 3], ["md", 4], ["lg", 6]] as const) {
+			rerender(<Knob label="Gain" ticks={11} size={size} />)
+			expect(dial()).toHaveClass(`focus-visible:ring-offset-${offset}`)
+			expect(dial()).not.toHaveClass("focus-visible:ring-offset-2")
+		}
+	})
+
 	it("resets on double-click and Delete", () => {
 		const commit = vi.fn()
 		renderWithProviders(<Knob label="Gain" defaultValue={50} onValueCommitted={commit} />)

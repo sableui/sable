@@ -64,6 +64,24 @@ describe("SliderField — slider", () => {
 	})
 })
 
+describe("SliderField — commits", () => {
+	it("commits a drag once, and nothing for a press that changes nothing", () => {
+		const commit = vi.fn()
+		const { container, rerender } = renderWithProviders(<SliderField label="Opacity" value={20} onValueCommitted={commit} />)
+		const control = slider().parentElement?.parentElement?.parentElement as HTMLElement
+		expect(container).toContainElement(control)
+		control.getBoundingClientRect = () => ({ left: 0, width: 100, right: 100, top: 0, bottom: 20, height: 20, x: 0, y: 0, toJSON() {} })
+		fireEvent.pointerDown(control, { clientX: 40, pointerId: 1, button: 0, buttons: 1 })
+		fireEvent.pointerUp(document, { clientX: 40, pointerId: 1 })
+		expect(commit).toHaveBeenCalledExactlyOnceWith(40)
+		// The value moved on without the pointer; a press on it is not a change back to 40.
+		rerender(<SliderField label="Opacity" value={80} onValueCommitted={commit} />)
+		fireEvent.pointerDown(control, { clientX: 80, pointerId: 1, button: 0, buttons: 1 })
+		fireEvent.pointerUp(document, { clientX: 80, pointerId: 1 })
+		expect(commit).toHaveBeenCalledOnce()
+	})
+})
+
 describe("SliderField — typing a value", () => {
 	it("opens on Enter with the value selected, and commits a clamped number", async () => {
 		const user = userEvent.setup()

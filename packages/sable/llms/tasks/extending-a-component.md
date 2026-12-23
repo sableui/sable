@@ -62,11 +62,15 @@ letters fill as it plays), do not strip Slider's parts or rebuild its behaviour.
 Draw the thing and take the rest from `useRange({ label, value, onValueChange,
 valueText, map })`: spread `controlProps` on the one element that is the control
 and draw from `fraction` (0 to 1). `map` says how a pointer reads on your
-drawing: `linearRange()`, `angularRange({ from, to, pivot })` in degrees from 12
+drawing: `linearRange()`, `linearRange("vertical", { inverted: true })` for one
+read from the top down (the arrow keys turn round with it), `angularRange({ from, to, pivot })` in degrees from 12
 o'clock, or your own `(event, element) => fraction`. If the control itself
 moves, put `areaRef` on the still element around it. For playback use
 `MediaScrubber render={…} map={…}`, which keeps spoken time, 5 and 30 second
-steps and one seek per drag; for a rotary control use `Knob render={…}`. The
+steps and one seek per drag. Escape, or a finger that turns out to be scrolling,
+gives a drag up: the value goes back, `useRange` reports it with the source
+`"cancel"`, and MediaScrubber's `render` gets `cancelled` and calls
+`onScrubCancel`. For a rotary control use `Knob render={…}`. The
 visual is yours; the role, value text, keys, pointer mapping, touch and focus are
 Sable's, so leave the focus outline visible and the control at least 24px
 across. Keep a conventional control for the same value within reach.

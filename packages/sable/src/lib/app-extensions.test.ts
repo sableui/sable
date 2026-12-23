@@ -104,6 +104,20 @@ describe("app tokens", () => {
 		expect(ids({ ...use, "styles/theme.css": ":root { --app-felt-600: #243; }" })).toEqual([])
 	})
 
+	it("takes one item's own value on its element, once declared", () => {
+		const item = (style: string) => ({
+			"src/theme.css": ":root { --app-deck-600: var(--foreground); }",
+			"src/deck.css": ".deck {\n\t--app-deck-600: var(--cover-color);\n}",
+			"src/Deck.tsx": `import { ColorScope } from "@sableui/react"\nexport const Deck = ({ cover }) => ${style}`,
+		})
+		expect(ids(item('<div style={{ "--app-deck-600": cover }} className="bg-(--app-deck-600)" />'))).toEqual([])
+		expect(ids(item('<ColorScope seed={cover} style={{ "--app-deck-600": "var(--cover-color)" }}><i className="bg-(--app-deck-600)" /></ColorScope>'))).toEqual([])
+		// Its value is still data: a colour written out there is a literal.
+		expect(ids(item('<div style={{ "--app-deck-600": "#123456" }} />'))).toEqual(["inline-color"])
+		const answer = node(project(item("<i />")), "bin/sable.mjs", ["token", "app-deck-600"]).stdout
+		expect(answer).toContain('for one item: style={{ "--app-deck-600": value }}')
+	})
+
 	it("says where a literal belongs", () => {
 		const [finding] = lint({ "src/deck.css": ".deck { color: #123456; }" })
 		expect(finding.why).toContain("declare it as an app token in your theme file")
@@ -122,6 +136,19 @@ describe("app tokens", () => {
 		const missing = node(root, "bin/sable.mjs", ["token", "app-felt-ink"])
 		expect(missing.status).not.toBe(0)
 		expect(missing.stdout + missing.stderr).toContain("Declare it in the app's theme file")
+	})
+})
+
+describe("ColorScope's seed", () => {
+	const scope = (tag: string, from = "@sableui/react") => ids({ "src/Album.tsx": `import { ColorScope as Scope } from "${from}"\nexport const Album = () => (\n\t${tag}\n)` })
+	it("may be written out, and so may its accent", () => {
+		for (const tag of ['<Scope seed="#7a2e1d" accent="#fa0" />', '<Scope\n\t\tseed={cover ?? "oklch(0.4 0.1 30)"}\n\t/>']) expect(scope(tag), tag).toEqual([])
+	})
+	it("exempts those two props of that component, and nothing beside them", () => {
+		expect(scope('<Scope seed="#7a2e1d" style={{ color: "#fff" }} />')).toEqual(["inline-color"])
+		expect(scope('<Scope seed="#7a2e1d" hues={{ neutral: "#eee" }} />')).toEqual(["inline-color"])
+		expect(scope('<Scope seed={x}><i seed="#fff" /></Scope>')).toEqual(["inline-color"])
+		expect(scope('<Scope seed="#7a2e1d" />', "./color-scope")).toEqual(["inline-color"])
 	})
 })
 
@@ -189,6 +216,44 @@ describe("art regions", () => {
 		// And around a screen's structure whatever its share.
 		expect(ids(art("<nav>Links</nav>"))).toEqual(["art-scope"])
 		expect(ids({ "src/Page.tsx": PAGE, "src/Root.tsx": root.replace("<Page />", "<svg />") })).toEqual([])
+	})
+
+	describe("a file of parts", () => {
+		const claim = "// sable-art-part: deck\n"
+		const arm = (inner = '<path fill="#17181a" />', head = claim) => `${head}export function Arm() {\n\treturn <g>${inner}</g>\n}`
+		const deck = { ...art("<svg><Arm /></svg>"), "src/arm.tsx": arm() }
+		deck["src/Deck.tsx"] = `import { Arm } from "./arm"\n${deck["src/Deck.tsx"]}`
+
+		it("belongs to the region it names, and only by saying so", () => {
+			expect(ids(deck)).toEqual([])
+			expect(ids({ ...deck, "src/arm.tsx": arm(undefined, "") })).toEqual(["inline-color"])
+			const root = project(deck)
+			// The region is found from the project when only the part is linted.
+			expect(JSON.parse(node(root, "bin/sable-lint.mjs", ["src/arm.tsx", "--json"]).stdout).data.violations).toEqual([])
+			const marked = JSON.parse(node(root, "bin/sable.mjs", ["grade", "src", "--json"]).stdout).data
+			expect(marked.art).toMatchObject({ total: 1, relaxed: 1, names: [{ name: "deck", files: ["src/Deck.tsx", "src/arm.tsx"] }] })
+		})
+
+		it("rests nothing when no such region exists, or something outside it draws the part", () => {
+			const other = lint({ ...deck, "src/arm.tsx": arm(undefined, "// sable-art-part: plinth\n") })
+			expect(other.map((v) => v.ruleId).sort()).toEqual(["art-scope", "inline-color"])
+			expect(other.find((v) => v.ruleId === "art-scope")?.match).toContain('nothing in the project is marked data-sable-art="plinth"')
+			const stray = lint({ ...deck, "src/Shelf.tsx": 'import { Arm as Handle } from "./arm"\nexport const Shelf = () => <section><Handle /></section>' })
+			expect(stray.map((v) => `${v.file} ${v.ruleId}`).sort()).toEqual(["src/arm.tsx art-scope", "src/arm.tsx inline-color"])
+			expect(stray.find((v) => v.ruleId === "art-scope")?.match).toContain('<Handle> is drawn outside art "deck" at src/Shelf.tsx:2')
+		})
+
+		it("keeps the rules about people, structure and share", () => {
+			expect(ids({ ...deck, "src/arm.tsx": arm("<circle onPointerDown={go} />") })).toEqual(expect.arrayContaining(["art-control"]))
+			expect(ids({ ...deck, "src/arm.tsx": arm('<i style={{ animation: "turn 1.8s linear infinite" }} />') })).toEqual(["art-motion"])
+			expect(ids({ ...deck, "src/arm.tsx": arm("<nav>Links</nav>") })).toEqual(["art-scope"])
+			// A control inside a picture is hidden by the role on the region, in the other file.
+			const knob = { ...deck, "src/arm.tsx": `${claim}import { Knob } from "@sableui/react"\nexport const Arm = () => <Knob label="Gain" />` }
+			expect(ids(knob)).toEqual(["art-name"])
+			expect(ids({ ...knob, "src/Deck.tsx": knob["src/Deck.tsx"].replace('role="img"', 'role="group"') })).toEqual([])
+			const page = `${claim}${PAGE.replaceAll("main>", "div>")}`
+			expect(ids({ "src/page.tsx": page, "src/Root.tsx": 'import { Page } from "./page"\nexport const Root = () => <div data-sable-art="deck" role="img" aria-label="App"><Page /></div>' })).toEqual(["art-scope"])
+		})
 	})
 
 	it("measures its share of the project, not of the path that was linted", () => {

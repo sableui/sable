@@ -26,7 +26,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { dirname, join, relative, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url"
-import { appTokenFacts, artReport, projectSources } from "../scripts/app-extensions.mjs"
+import { appTokenFacts, artProject, artReport, mentionsArt, projectSources } from "../scripts/app-extensions.mjs"
 import { appColorFacts, iconSetFacts, ignoreGlob, lintText, makeRules, report, typeUtilityNames } from "../scripts/lint-rules.mjs"
 import { labelContrastScanner, statusTextDrift } from "../scripts/label-contrast.mjs"
 
@@ -208,11 +208,14 @@ for (const dir of dirs) {
 }
 const texts = sources.map((s) => s.text)
 const lintAll = (facts) =>
-	sources.flatMap(({ rel, text }) => lintText(text, rules, { isStylesheet: /\.(css|scss)$/.test(rel), artOverreach: overreach?.file === rel ? overreach : null, ...facts }).map((v) => ({ ...v, file: rel })))
+	sources.flatMap(({ rel, text }) => lintText(text, rules, { isStylesheet: /\.(css|scss)$/.test(rel), artOverreach: overreach?.file === rel ? overreach : null, artProblem: parts.problems.get(rel), artNames: parts.problems.has(rel) ? null : parts.names, ...facts }).map((v) => ({ ...v, file: rel })))
 filesScanned = sources.length
 // How much of the app its art regions wrap is a fact about the whole project,
 // so it is read from there, and only when there is a region to ask about.
-const overreach = sources.some((s) => s.text.includes("data-sable-art")) ? artReport(sources, projectSources(dirs, CWD, /\.(?:tsx|jsx)$/)).overreach : null
+const project = sources.some((s) => mentionsArt(s.text)) ? projectSources(dirs, CWD, /\.(?:tsx|jsx)$/) : []
+const overreach = project.length ? artReport(sources, project).overreach : null
+// So is whether a file of parts belongs to a region: the region is in another file.
+const parts = artProject([...new Map([...project, ...(project.length ? sources : [])].map((s) => [s.rel, s])).values()])
 let found = lintAll({ ...iconSetFacts(texts), ...appColorFacts(texts), ...appTokenFacts(texts) })
 // A name the app defines is only known from its stylesheets, and `sable lint
 // src/app.tsx` reads none. Before calling a utility unknown, read the app's own.

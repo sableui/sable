@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import { act } from "react"
+import { act, type CSSProperties } from "react"
 import { renderToString } from "react-dom/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { colorFromArtwork } from "../../lib/color-from-artwork"
@@ -8,6 +8,7 @@ import { COLOR_SCOPE_EASED, deriveColorScope } from "../../lib/color-scope"
 import { renderWithProviders, screen, waitFor } from "../../test/render"
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "../menu"
 import { Sheet, SheetContent, SheetTitle } from "../sheet"
+import { ToastProvider, ToastViewport } from "../toast"
 import { ColorScope } from "./color-scope"
 
 const RED = "#a3182a"
@@ -126,6 +127,59 @@ describe("popups opened inside carry the scope", () => {
 		expect(groundOf(portalOf(screen.getByRole("menu", { hidden: true })))).toBe(expected(PALE).tokens.background)
 	})
 
+	it("follows a scope that gets its first seed after the popup opened, easing from the theme", async () => {
+		const ui = (seed: string | null) => <ColorScope seed={seed}>{menu}</ColorScope>
+		const { rerender } = renderWithProviders(ui(null))
+		const root = portalOf(screen.getByRole("menu"))
+		expect(root).not.toHaveAttribute("data-color-scope")
+		expect(root.style.getPropertyValue("--background")).toBe("")
+		expect(groundOf(root)).toBe("var(--background)")
+		await act(async () => rerender(ui(RED)))
+		await waitFor(() => expect(groundOf(root)).toBe(expected(RED).tokens.background))
+		expect(root).toHaveClass("dark")
+		expect(root).toHaveAttribute("data-color-scope", "ambient")
+		expect(root.style.transitionProperty).toBe("")
+	})
+
+	it("Toast region, mounted before the scope has a seed", async () => {
+		const ui = (seed: string | null) => (
+			<ColorScope seed={seed}>
+				<ToastProvider>
+					<ToastViewport data-testid="toasts" />
+				</ToastProvider>
+			</ColorScope>
+		)
+		const { rerender } = renderWithProviders(ui(null))
+		const root = portalOf(screen.getByTestId("toasts"))
+		await act(async () => rerender(ui(PALE)))
+		await waitFor(() => expect(groundOf(root)).toBe(expected(PALE).tokens.background))
+		expect(root).toHaveClass("light")
+	})
+
+	it("falls back to the scope around it when the nearer one has no seed", async () => {
+		const ui = (inner: string | null, outer: string | null) => (
+			<ColorScope seed={outer}>
+				<ColorScope seed={inner}>{menu}</ColorScope>
+			</ColorScope>
+		)
+		const { rerender } = renderWithProviders(ui(null, RED))
+		const root = portalOf(screen.getByRole("menu"))
+		expect(groundOf(root)).toBe(expected(RED).tokens.background)
+		await act(async () => rerender(ui(PALE, RED)))
+		await waitFor(() => expect(groundOf(root)).toBe(expected(PALE).tokens.background))
+		await act(async () => rerender(ui(null, RED)))
+		await waitFor(() => expect(groundOf(root)).toBe(expected(RED).tokens.background))
+		expect(root).toHaveClass("dark")
+		expect(root).not.toHaveClass("light")
+		await act(async () => rerender(ui(null, PALE)))
+		await waitFor(() => expect(groundOf(root)).toBe(expected(PALE).tokens.background))
+	})
+
+	it("carries an app token set on the scope for this item", () => {
+		renderWithProviders(<ColorScope seed={RED} style={{ "--app-deck-label": "var(--tone-1)" } as CSSProperties}>{menu}</ColorScope>)
+		expect(portalOf(screen.getByRole("menu")).style.getPropertyValue("--app-deck-label")).toBe("var(--tone-1)")
+	})
+
 	it("gives way to a theme set inside the scope", () => {
 		renderWithProviders(
 			<ColorScope seed={RED}>
@@ -136,6 +190,17 @@ describe("popups opened inside carry the scope", () => {
 		expect(root).toHaveAttribute("data-sable-theme", "ember")
 		expect(root).not.toHaveAttribute("data-color-scope")
 		expect(groundOf(root)).toBe("")
+	})
+
+	it("gives way to it from before the seed too", async () => {
+		const ui = (seed: string | null) => (
+			<ColorScope seed={seed}>
+				<div data-sable-theme="ember" className="light">{menu}</div>
+			</ColorScope>
+		)
+		const { rerender } = renderWithProviders(ui(null))
+		await act(async () => rerender(ui(RED)))
+		expect(portalOf(screen.getByRole("menu"))).not.toHaveAttribute("data-color-scope")
 	})
 })
 

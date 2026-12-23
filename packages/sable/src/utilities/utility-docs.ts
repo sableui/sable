@@ -188,6 +188,20 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 		pairsWith: ["sable-surface"],
 	},
 	{
+		name: "sable-surface-ambient",
+		kind: "utility",
+		family: "relative surface",
+		intent:
+			"Leans a `sable-surface` toward one colour from the content, given in `--ambient` (an album cover, a category). The card fill with a light, fixed share of the colour's hue; the theme's own inks and controls stay, and body and muted text keep 4.5:1 on it for any colour.",
+		whenToUse:
+			"With `sable-surface`, when many items each carry their own colour: a grid of albums, a long list, hundreds of tiles. It is one custom property per element and no JavaScript.",
+		insteadOf:
+			"a `ColorScope` per tile, which derives a full palette and writes about eighty properties on each. Use ColorScope for the one region whose buttons, focus rings and popups should take the colour too: a player, an album page.",
+		example: `<div className="sable-surface sable-surface-ambient rounded-md p-3" style={{ "--ambient": album.color }}>…</div>`,
+		keywords: ["ambient", "album grid", "cover color", "artwork color", "tinted tile", "per-item color", "many tiles"],
+		pairsWith: ["sable-surface", "sable-surface-interactive"],
+	},
+	{
 		name: "sable-surface-interactive",
 		kind: "utility",
 		family: "relative surface",

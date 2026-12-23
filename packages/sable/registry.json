@@ -9472,7 +9472,7 @@
       "group": "Media & mockups",
       "register": "either",
       "path": "components/color-scope",
-      "summary": "Re-colours everything inside it from one colour that arrives with the content, such as an album cover, and keeps every text and control pair at WCAG AA whatever that colour is. Popups opened inside carry the colours too.",
+      "summary": "Re-colours everything inside it from one colour that arrives with the content, such as an album cover, and keeps every text and control pair at WCAG AA whatever that colour is. Popups opened inside carry the colours too, and follow a seed that arrives or changes while they are open.",
       "keywords": [
         "ambient",
         "ambient color",
@@ -9518,6 +9518,10 @@
             "instead": [
               "MediaTile"
             ]
+          },
+          {
+            "guidance": "dont",
+            "description": "Do not wrap every tile of a long grid in one. Each writes about eighty properties, and 500 of them take seconds to lay out. Put `sable-surface sable-surface-ambient` on the tile with `style={{ \"--ambient\": color }}`: the card leans toward the colour, the theme's text stays readable on it, and it costs what a plain card does."
           }
         ]
       },
@@ -9607,6 +9611,7 @@
         }
       ],
       "a11y": [
+        "Keeps `primary` visibly apart from `foreground`, in lightness or chroma, so a text action does not read as plain text. On a deep or grey flood the difference is small and can match muted text: use a filled or outlined Button there, not a bare coloured word.",
         "Holds 4.5:1 for foreground, muted-foreground, primary and status text on background, card, popover and muted, and for every label on its fill; 3:1 for the focus ring and control edges on the same surfaces. Tested over a grid of seeds in every strength and mode.",
         "`border` and `input` stay quiet dividers, as in every Sable theme. An edge that is the only sign of a control uses `control-border`, which holds 3:1.",
         "Colour is the only thing it changes. Name the item in text; the colour of its cover says nothing to someone who cannot see it."
@@ -12597,7 +12602,8 @@
       "related": {
         "components": [
           "Avatar",
-          "Badge"
+          "Badge",
+          "MiddleTruncate"
         ]
       },
       "props": [
@@ -12616,6 +12622,12 @@
           "type": "boolean",
           "default": "false",
           "description": "Let the title run to a second line before it truncates, when the whole name is what tells two rows apart (a commit message, an issue title)."
+        },
+        {
+          "name": "titleTruncate",
+          "type": "\"end\" | \"middle\"",
+          "default": "\"end\"",
+          "description": "Where a title too long for the row is shortened. middle keeps its end, for names that differ there (a movement, an episode, a dated file). It needs a string title; titleWrap wins over it."
         },
         {
           "name": "subtitle",
@@ -12717,6 +12729,11 @@
           "label": "Row that navigates",
           "code": "<Entity interactive selected={active} render={<a href=\"/people/alex\" />} leading={<Avatar fallback=\"AM\" />} title=\"Alex Morgan\" subtitle=\"@alex\" action={<Button variant=\"ghost\" size=\"icon\" aria-label=\"More\"><Icon name=\"ellipsis\" /></Button>} />",
           "imports": "import { Avatar, Button, Entity, Icon } from \"@sableui/react\""
+        },
+        {
+          "label": "Titles that differ at the end",
+          "code": "<div className=\"w-72\"><Entity titleTruncate=\"middle\" title=\"Symphony No. 5 in C minor, Op. 67: IV. Allegro\" subtitle=\"Halden Philharmonic\" /></div>",
+          "imports": "import { Entity } from \"@sableui/react\""
         },
         {
           "label": "Interactive (selectable) row",
@@ -14144,6 +14161,11 @@
           "description": "Paint these `--tone-*` colours instead of the preset's art palette. Leave unset to follow the preset's art direction."
         },
         {
+          "name": "render",
+          "type": "ReactElement | function",
+          "description": "Paint on another element instead of a `<div>`: a `<span>` where the art sits inside a line of text."
+        },
+        {
           "name": "seed",
           "type": "string | number",
           "description": "Fixes the composition: the same seed paints the same art in every theme. Pass a stable id."
@@ -15190,7 +15212,7 @@
       ],
       "a11y": [
         "The dial is one element with role=slider, its range and value, and the formatted value as aria-valuetext. The name and value drawn under it are hidden from assistive tech, which has both already.",
-        "Arrows move a step, Shift with an arrow and Page Up and Page Down a large step, Home and End go to the ends, Delete or Backspace resets. Right is always more, in a right-to-left page too, because the dial still turns clockwise.",
+        "Arrows move a step, Shift with an arrow and Page Up and Page Down a large step, Home and End go to the ends, Delete or Backspace resets. Escape during a drag puts the value back. Right is always more, in a right-to-left page too, because the dial still turns clockwise.",
         "The wheel turns it only while it has focus, so scrolling past a panel of knobs changes none of them.",
         "A finger on the dial turns it and does not scroll the page. Leave room to scroll beside it on a phone."
       ],
@@ -16360,6 +16382,11 @@
           "description": "Every position the thumb passes during a drag."
         },
         {
+          "name": "onScrubCancel",
+          "type": "(seconds: number) => void",
+          "description": "A drag ended without a seek: Escape, or a finger that turned out to be scrolling. Put a live preview back to `seconds`."
+        },
+        {
           "name": "endTime",
           "type": "\"remaining\" | \"total\"",
           "default": "\"remaining\"",
@@ -16404,13 +16431,13 @@
         {
           "name": "render",
           "type": "(state: MediaScrubberRenderState) => ReactNode",
-          "description": "Draw the control yourself, in place of the rail and times, from `{ fraction, position, duration, buffered, dragging, props, areaRef }`. Spread `props` on the control. `areaRef` goes on a still element around it when the control itself moves."
+          "description": "Draw the control yourself, in place of the rail and times, from `{ fraction, position, duration, buffered, dragging, cancelled, props, areaRef }`. `cancelled` is true from a drag given up until the next one. Spread `props` on the control. `areaRef` goes on a still element around it when the control itself moves."
         },
         {
           "name": "map",
           "type": "RangeMap",
           "default": "linearRange()",
-          "description": "With `render`: how a pointer's place becomes a place in the track. `angularRange({ from, to, pivot })` for an arm or a ring, or your own `(event, element) => fraction`."
+          "description": "With `render`: how a pointer's place becomes a place in the track. `linearRange(\"vertical\", { inverted: true })` for one read from the top down, `angularRange({ from, to, pivot })` for an arm or a ring, or your own `(event, element) => fraction`."
         },
         {
           "name": "...div props",
@@ -16465,7 +16492,8 @@
         "One native range input named \"Seek\", announced in words (\"1 minute 24 seconds of 3 minutes 40 seconds\"), since 1:24 alone is read as a ratio.",
         "Left and Right (and Down and Up) move 5 seconds, Shift with an arrow and Page Down and Page Up move 30, Home and End go to the start and end. Each press seeks.",
         "The visible times and the hover preview are hidden from assistive tech: the slider says the same thing.",
-        "Left and Right follow the reading direction."
+        "Left and Right follow the reading direction. In a drawing that runs from the top down, Down and Page Down go forward.",
+        "Escape during a drag puts the position back and seeks nowhere."
       ],
       "examples": [
         {
@@ -17769,7 +17797,7 @@
       "group": "Text & code",
       "register": "either",
       "path": "components/middle-truncate",
-      "summary": "Middle-truncates a long string (hash, address, signature) to `5J7s…8xQp`, keeping the start and end legible while preserving the full value on hover.",
+      "summary": "Middle-truncates a long string (hash, address, signature) to `5J7s…8xQp`, keeping the start and end legible while preserving the full value on hover. With `fit` it shortens by width, for a long name whose end matters.",
       "keywords": [
         "truncate",
         "middle truncate",
@@ -17786,6 +17814,10 @@
           {
             "guidance": "do",
             "description": "Provide the full value through title text, copy action, or surrounding detail when needed."
+          },
+          {
+            "guidance": "do",
+            "description": "For names people read, whose end tells them apart (\"Symphony No. 5 … IV. Allegro\"), pass `fit` and a type utility: `<MiddleTruncate fit text={title} className=\"text-body-md\" />`. It shortens only when there is no room. In an Entity row, use its `titleTruncate=\"middle\"`."
           },
           {
             "guidance": "dont",
@@ -17813,13 +17845,19 @@
           "name": "startChars",
           "type": "number",
           "default": "6",
-          "description": "How many leading characters to keep before the ellipsis."
+          "description": "How many leading characters to keep before the ellipsis. Not used with fit, which keeps as many as there is room for."
         },
         {
           "name": "endChars",
           "type": "number",
           "default": "6",
-          "description": "How many trailing characters to keep after the ellipsis."
+          "description": "How many trailing characters to keep after the ellipsis. With fit, 16 unless set."
+        },
+        {
+          "name": "fit",
+          "type": "boolean",
+          "default": "false",
+          "description": "Shorten by width instead of by count: whole when there is room, otherwise the start gives way and the last endChars stay, from a word boundary when one is near. It fills its container's width as a block."
         }
       ],
       "tokensUsed": [],
@@ -17836,6 +17874,11 @@
         {
           "label": "Custom start/end counts",
           "code": "<MiddleTruncate text=\"9f2c4e7a1b3d5f60c8e2a4b6d8f0e1c3a5b7d9f2\" startChars={4} endChars={4} />",
+          "imports": "import { MiddleTruncate } from \"@sableui/react\""
+        },
+        {
+          "label": "A name whose end matters",
+          "code": "<div className=\"w-56\"><MiddleTruncate fit className=\"text-body-md\" text=\"Symphony No. 5 in C minor, Op. 67: IV. Allegro\" /></div>",
           "imports": "import { MiddleTruncate } from \"@sableui/react\""
         },
         {
@@ -33191,6 +33234,28 @@
         ]
       },
       {
+        "name": "sable-surface-ambient",
+        "kind": "utility",
+        "family": "relative surface",
+        "intent": "Leans a `sable-surface` toward one colour from the content, given in `--ambient` (an album cover, a category). The card fill with a light, fixed share of the colour's hue; the theme's own inks and controls stay, and body and muted text keep 4.5:1 on it for any colour.",
+        "whenToUse": "With `sable-surface`, when many items each carry their own colour: a grid of albums, a long list, hundreds of tiles. It is one custom property per element and no JavaScript.",
+        "insteadOf": "a `ColorScope` per tile, which derives a full palette and writes about eighty properties on each. Use ColorScope for the one region whose buttons, focus rings and popups should take the colour too: a player, an album page.",
+        "example": "<div className=\"sable-surface sable-surface-ambient rounded-md p-3\" style={{ \"--ambient\": album.color }}>…</div>",
+        "keywords": [
+          "ambient",
+          "album grid",
+          "cover color",
+          "artwork color",
+          "tinted tile",
+          "per-item color",
+          "many tiles"
+        ],
+        "pairsWith": [
+          "sable-surface",
+          "sable-surface-interactive"
+        ]
+      },
+      {
         "name": "sable-surface-interactive",
         "kind": "utility",
         "family": "relative surface",
@@ -35990,6 +36055,7 @@
         "subtitle",
         "subtitleWrap",
         "title",
+        "titleTruncate",
         "titleWrap"
       ],
       "Feedback": [
@@ -36108,6 +36174,7 @@
       ],
       "GradientArt": [
         "intensity",
+        "render",
         "seed",
         "tones",
         "variant"
@@ -36280,6 +36347,7 @@
         "largeStep",
         "map",
         "onScrub",
+        "onScrubCancel",
         "onSeek",
         "position",
         "render",
@@ -36562,6 +36630,7 @@
       ],
       "MiddleTruncate": [
         "endChars",
+        "fit",
         "startChars",
         "text"
       ],

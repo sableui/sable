@@ -28,6 +28,7 @@ Use MediaScrubber wherever a person moves through audio or video with controls y
 | buffered | number | — | Seconds loaded so far, drawn under the played part. |
 | onSeek | (seconds: number) => void | — | Seek here. Once per gesture, on release, and once per key press. |
 | onScrub | (seconds: number) => void | — | Every position the thumb passes during a drag. |
+| onScrubCancel | (seconds: number) => void | — | A drag ended without a seek: Escape, or a finger that turned out to be scrolling. Put a live preview back to `seconds`. |
 | endTime | "remaining" \| "total" | "remaining" | What the trailing time counts. |
 | size | "sm" \| "md" | "md" | md has the times either side. sm is a thin rail alone, its thumb shown on hover and focus. |
 | step | number | 5 | Seconds an arrow key moves. |
@@ -35,8 +36,8 @@ Use MediaScrubber wherever a person moves through audio or video with controls y
 | disabled | boolean | false | Stops seeking. |
 | label | string | "Seek" | The slider's accessible name. |
 | valueLabel | (position: number, duration: number) => string | "1 minute 24 seconds of 3 minutes 40 seconds" | What is announced for a position. |
-| render | (state: MediaScrubberRenderState) => ReactNode | — | Draw the control yourself, in place of the rail and times, from `{ fraction, position, duration, buffered, dragging, props, areaRef }`. Spread `props` on the control. `areaRef` goes on a still element around it when the control itself moves. |
-| map | RangeMap | linearRange() | With `render`: how a pointer's place becomes a place in the track. `angularRange({ from, to, pivot })` for an arm or a ring, or your own `(event, element) => fraction`. |
+| render | (state: MediaScrubberRenderState) => ReactNode | — | Draw the control yourself, in place of the rail and times, from `{ fraction, position, duration, buffered, dragging, cancelled, props, areaRef }`. `cancelled` is true from a drag given up until the next one. Spread `props` on the control. `areaRef` goes on a still element around it when the control itself moves. |
+| map | RangeMap | linearRange() | With `render`: how a pointer's place becomes a place in the track. `linearRange("vertical", { inverted: true })` for one read from the top down, `angularRange({ from, to, pivot })` for an arm or a ring, or your own `(event, element) => fraction`. |
 | ...div props | ComponentPropsWithRef<"div"> | — | Remaining <div> attributes pass to the root. |
 
 ## Variants
@@ -59,7 +60,8 @@ Use MediaScrubber wherever a person moves through audio or video with controls y
 - One native range input named "Seek", announced in words ("1 minute 24 seconds of 3 minutes 40 seconds"), since 1:24 alone is read as a ratio.
 - Left and Right (and Down and Up) move 5 seconds, Shift with an arrow and Page Down and Page Up move 30, Home and End go to the start and end. Each press seeks.
 - The visible times and the hover preview are hidden from assistive tech: the slider says the same thing.
-- Left and Right follow the reading direction.
+- Left and Right follow the reading direction. In a drawing that runs from the top down, Down and Page Down go forward.
+- Escape during a drag puts the position back and seeks nowhere.
 
 ## Related
 

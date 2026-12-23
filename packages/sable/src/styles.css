@@ -1353,6 +1353,17 @@
 	--sable-surface-fg: var(--accent-foreground);
 	--sable-surface-edge: var(--border);
 }
+/* The colour of the content on this one, from a single custom property: a grid of
+   album tiles, each leaning toward its cover. ColorScope derives and writes some
+   eighty properties per element, which is right for a player and wrong for 500
+   tiles; this is one mix the browser does itself. The seed's lightness is pinned
+   and its share small, so the surface keeps its own lightness and the theme's inks
+   still read on it for every seed (color-scope.test.ts, over every theme). */
+@utility sable-surface-ambient {
+	--sable-surface-bg: color-mix(in oklab, oklch(from var(--ambient, var(--card)) 0.6 min(c, 0.2) h) 8%, var(--card));
+	--sable-surface-fg: var(--card-foreground);
+	--sable-surface-edge: var(--border);
+}
 /* A recessed area ON whatever surface it sits in: a segmented-control track, a
    pad, a preview well. Derived from the surface underneath (the inherited
    --sable-surface-bg, page background by default), so it is the same visible

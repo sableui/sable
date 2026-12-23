@@ -1,6 +1,8 @@
+import { readdirSync, readFileSync } from "node:fs"
+import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { MARK_TOKENS, SEMANTIC_TOKENS } from "../themes/_contract"
-import { contrastRatio, HAIRLINE_VISIBILITY_FLOOR, isInSrgbGamut, labelContrast, linearRgbToOklch, parseColor, PERCEPTUAL_FLOOR } from "../themes/contrast"
+import { contrastRatio, HAIRLINE_VISIBILITY_FLOOR, isInSrgbGamut, labelContrast, linearRgbToOklch, oklchToLinearRgb, parseColor, PERCEPTUAL_FLOOR } from "../themes/contrast"
 import { type ColorScopeStrength, type ColorScopeToken, deriveColorScope, parseScopeColor } from "./color-scope"
 
 const STRENGTHS: ColorScopeStrength[] = ["ambient", "tinted", "flood"]
@@ -14,6 +16,15 @@ const GRID = [0, 0.05, 0.15, 0.3, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.8, 0.9
 	[0, 0.015, 0.03, 0.08, 0.18, 0.32].flatMap((c) => (c === 0 ? [0] : Array.from({ length: 12 }, (_, i) => i * 30)).map((h) => ({ l, c, h }))),
 )
 const NAMED = ["#ffffff", "#000000", "#808080", "#ffd6e0", "#39ff14", "#ffff00", "#ff0000", "#0000ff"]
+
+/** How different two colours look: their distance in OKLab, lightness and chroma together. */
+function apart(a: string, b: string) {
+	const [p, q] = [a, b].map((value) => {
+		const { l, c, h } = parseScopeColor(value)!
+		return [l, c * Math.cos((h * Math.PI) / 180), c * Math.sin((h * Math.PI) / 180)]
+	})
+	return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])
+}
 
 function measure(tokens: Record<ColorScopeToken, string>) {
 	const rgb = (name: ColorScopeToken) => parseColor(tokens[name])!
@@ -29,6 +40,7 @@ function measure(tokens: Record<ColorScopeToken, string>) {
 		hairline: least(["border", "border-strong", "input"]),
 		mark: least(MARK_TOKENS, ["background", "card"]),
 		scrim: ratio("overlay-foreground", "overlay"),
+		action: apart(tokens.primary, tokens.foreground),
 	}
 }
 
@@ -49,6 +61,8 @@ describe("contrast holds for any seed", { timeout: 30_000 }, () => {
 			expect(worst.fill).toBeGreaterThanOrEqual(3)
 			expect(worst.mark).toBeGreaterThanOrEqual(2)
 			expect(worst.scrim).toBeGreaterThanOrEqual(4.5)
+			// A text action is not taken for the text beside it.
+			expect(worst.action).toBeGreaterThanOrEqual(0.08)
 			expect(worst.hairline).toBeGreaterThanOrEqual(HAIRLINE_VISIBILITY_FLOOR)
 		})
 	}
@@ -60,6 +74,7 @@ describe("contrast holds for any seed", { timeout: 30_000 }, () => {
 					const m = measure(deriveColorScope(seed, { strength, accent })!.tokens)
 					expect(Math.min(m.text, m.label)).toBeGreaterThanOrEqual(4.5)
 					expect(m.edge).toBeGreaterThanOrEqual(3)
+					expect(m.action).toBeGreaterThanOrEqual(0.08)
 				}
 	})
 
@@ -133,8 +148,47 @@ describe("deriveColorScope", () => {
 		expect(parseScopeColor(own.tokens["tone-1"])!.h).toBeCloseTo(140, 0)
 	})
 
+	it("remembers a result by value, whatever object the seed came in", () => {
+		const first = deriveColorScope({ l: 0.5, c: 0.1, h: 20 }, { hues: { neutral: "#eee" } })
+		expect(deriveColorScope({ l: 0.5, c: 0.1, h: 20 }, { hues: { neutral: "#eee" } })).toBe(first)
+		expect(deriveColorScope({ l: 0.5, c: 0.1, h: 20 })).not.toBe(first)
+		expect(deriveColorScope({ l: 0.5, c: 0.1, h: 20 }, { mode: "light", hues: { neutral: "#eee" } })).not.toBe(first)
+		// And forgets the oldest, so a long session of covers does not grow for ever.
+		for (let i = 0; i < 500; i++) deriveColorScope({ l: 0.3, c: 0.1, h: i / 2 })
+		expect(deriveColorScope({ l: 0.5, c: 0.1, h: 20 }, { hues: { neutral: "#eee" } })).not.toBe(first)
+	})
+
 	it("returns null without a usable seed", () => {
 		for (const seed of [null, undefined, "", "var(--primary)", "nope", "rgb(1, 2)", "transparent", { l: Number.NaN, c: 0, h: 0 }]) expect(deriveColorScope(seed)).toBeNull()
+	})
+})
+
+describe("sable-surface-ambient", () => {
+	const themes = join(__dirname, "..", "themes")
+	const [, l, most, share] = readFileSync(join(__dirname, "..", "styles.css"), "utf8")
+		.match(/--sable-surface-bg: color-mix\(in oklab, oklch\(from var\(--ambient, var\(--card\)\) ([\d.]+) min\(c, ([\d.]+)\) h\) (\d+)%, var\(--card\)\)/)!
+		.map(Number)
+	const files = readdirSync(themes, { withFileTypes: true }).filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
+
+	it.each(files.map((entry) => entry.name))("keeps %s's text at 4.5:1 for any cover", (id) => {
+		const css = readFileSync(join(themes, id, `${id}.css`), "utf8")
+		/** Light then dark, following one reference into the theme's own ramp. */
+		const both = (name: string) =>
+			[...css.matchAll(new RegExp(`^\\s*--${name}:\\s*([^;]+);`, "gm"))].slice(0, 2).map(([, value]) => {
+				const ref = /^var\((--[\w-]+)\)$/.exec(value)?.[1]
+				return parseScopeColor(ref ? new RegExp(`${ref}:\\s*([^;]+);`).exec(css)![1] : value)!
+			})
+		const lab = ({ l, c, h }: { l: number; c: number; h: number }) => [l, c * Math.cos((h * Math.PI) / 180), c * Math.sin((h * Math.PI) / 180)]
+		const linear = (color: { l: number; c: number; h: number }) => oklchToLinearRgb(color.l, color.c, color.h)
+		const [cards, muted, inks] = [both("card"), both("muted-foreground"), both("card-foreground")]
+		expect(cards).toHaveLength(2)
+		for (const [i, card] of cards.entries())
+			for (const seed of GRID) {
+				const [a, b] = [lab({ l, c: Math.min(seed.c, most), h: seed.h }), lab(card)]
+				const [x, y, z] = a.map((n, k) => (n * share + b[k] * (100 - share)) / 100)
+				const surface = linear({ l: x, c: Math.hypot(y, z), h: (Math.atan2(z, y) * 180) / Math.PI })
+				for (const ink of [muted[i], inks[i]]) expect(contrastRatio(linear(ink), surface), JSON.stringify(seed)).toBeGreaterThanOrEqual(4.5)
+			}
 	})
 })
 

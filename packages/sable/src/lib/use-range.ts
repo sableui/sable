@@ -32,24 +32,42 @@ export interface RangeMap {
 	touchAction?: CSSProperties["touchAction"]
 	/** Announced when the control runs up and down. */
 	orientation?: "vertical"
+	/**
+	 * The value grows against its axis's usual direction: downwards when vertical,
+	 * towards the start edge when not. The keys along that axis turn round with it.
+	 */
+	inverted?: boolean
+}
+
+export interface LinearRangeOptions {
+	/** Start from the other end: the top of a vertical range, the end edge of a horizontal one. @default false */
+	inverted?: boolean
 }
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n))
 const isRtl = (element: Element) => getComputedStyle(element).direction === "rtl"
 
-/** Along the element's width (from the start edge) or its height (from the bottom). */
-export function linearRange(orientation: "horizontal" | "vertical" = "horizontal"): RangeMap {
+/**
+ * Along the element's width (from the start edge) or its height (from the
+ * bottom). `inverted` runs it from the other end: a cue sheet read downwards is
+ * `linearRange("vertical", { inverted: true })`.
+ */
+export function linearRange(orientation: "horizontal" | "vertical" = "horizontal", { inverted = false }: LinearRangeOptions = {}): RangeMap {
 	const vertical = orientation === "vertical"
 	const map: RangeMap = (event, element) => {
 		const box = element.getBoundingClientRect()
-		if (vertical) return box.height ? (box.bottom - event.clientY) / box.height : null
+		if (vertical) {
+			if (!box.height) return null
+			return (inverted ? event.clientY - box.top : box.bottom - event.clientY) / box.height
+		}
 		if (!box.width) return null
-		return (isRtl(element) ? box.right - event.clientX : event.clientX - box.left) / box.width
+		return (isRtl(element) !== inverted ? box.right - event.clientX : event.clientX - box.left) / box.width
 	}
 	map.mirrors = !vertical
 	// Across the drag axis the page still scrolls under a finger.
 	map.touchAction = vertical ? "pan-x" : "pan-y"
 	if (vertical) map.orientation = "vertical"
+	if (inverted) map.inverted = true
 	return map
 }
 
@@ -99,8 +117,9 @@ export function angularRange({ from, to, pivot }: AngularRangeOptions): RangeMap
 }
 
 /**
- * What changed the value. `cancel` is a drag the browser took back (a finger
- * that turned out to be scrolling): the value returns to where it started.
+ * What changed the value. `cancel` is a drag given up with Escape, or taken back
+ * by the browser (a finger that turned out to be scrolling): the value returns to
+ * where it started, and nothing is committed.
  */
 export type RangeChangeSource = "pointer" | "key" | "wheel" | "reset" | "cancel"
 
@@ -293,6 +312,17 @@ export function useRange({
 		window.addEventListener("pointermove", (e) => e.pointerId === pointerId && follow(e), { signal })
 		window.addEventListener("pointerup", (e) => e.pointerId === pointerId && end(true), { signal })
 		window.addEventListener("pointercancel", (e) => e.pointerId === pointerId && end(false), { signal })
+		// Captured and stopped, so it gives up the drag and not the sheet around it.
+		window.addEventListener(
+			"keydown",
+			(e) => {
+				if (e.key !== "Escape") return
+				e.preventDefault()
+				e.stopPropagation()
+				end(false)
+			},
+			{ signal, capture: true },
+		)
 		try {
 			control.setPointerCapture(pointerId)
 		} catch {}
@@ -303,15 +333,18 @@ export function useRange({
 
 	const onKeyDown = (event: ReactKeyboardEvent<Element>) => {
 		if (inert || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return
-		const forward = map.mirrors && isRtl(event.currentTarget) ? -1 : 1
+		const vertical = map.orientation === "vertical"
+		const forward = (!!map.mirrors && isRtl(event.currentTarget)) !== (!vertical && !!map.inverted) ? -1 : 1
+		// Up and Page Up go up the drawing, which is less when it grows downwards.
+		const up = vertical && map.inverted ? -1 : 1
 		const by = event.shiftKey ? largeStep : step
 		const next = {
 			ArrowRight: value + forward * by,
 			ArrowLeft: value - forward * by,
-			ArrowUp: value + by,
-			ArrowDown: value - by,
-			PageUp: value + largeStep,
-			PageDown: value - largeStep,
+			ArrowUp: value + up * by,
+			ArrowDown: value - up * by,
+			PageUp: value + up * largeStep,
+			PageDown: value - up * largeStep,
 			Home: min,
 			End: max,
 		}[event.key]
@@ -333,7 +366,8 @@ export function useRange({
 			gathered = Math.sign(delta) === Math.sign(gathered) ? gathered + delta : delta
 			if (Math.abs(gathered) < WHEEL_STEP) return
 			gathered = 0
-			now.jump(now.value - Math.sign(delta) * now.step, "wheel")
+			const up = now.map.orientation === "vertical" && now.map.inverted ? -1 : 1
+			now.jump(now.value - up * Math.sign(delta) * now.step, "wheel")
 		}
 		element.addEventListener("wheel", onWheel, { passive: false })
 		return () => element.removeEventListener("wheel", onWheel)

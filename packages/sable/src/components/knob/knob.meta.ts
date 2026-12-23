@@ -115,7 +115,7 @@ export const knobMeta: ComponentMeta = {
 	],
 	a11y: [
 		"The dial is one element with role=slider, its range and value, and the formatted value as aria-valuetext. The name and value drawn under it are hidden from assistive tech, which has both already.",
-		"Arrows move a step, Shift with an arrow and Page Up and Page Down a large step, Home and End go to the ends, Delete or Backspace resets. Right is always more, in a right-to-left page too, because the dial still turns clockwise.",
+		"Arrows move a step, Shift with an arrow and Page Up and Page Down a large step, Home and End go to the ends, Delete or Backspace resets. Escape during a drag puts the value back. Right is always more, in a right-to-left page too, because the dial still turns clockwise.",
 		"The wheel turns it only while it has focus, so scrolling past a panel of knobs changes none of them.",
 		"A finger on the dial turns it and does not scroll the page. Leave room to scroll beside it on a phone.",
 	],

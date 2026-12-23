@@ -60,6 +60,7 @@ export const gradientArtMeta: ComponentMeta = {
 			type: '("info" | "3" | "2" | "1" | "warning")[]',
 			description: "Paint these `--tone-*` colours instead of the preset's art palette. Leave unset to follow the preset's art direction.",
 		},
+		{ name: "render", type: "ReactElement | function", description: "Paint on another element instead of a `<div>`: a `<span>` where the art sits inside a line of text." },
 		{ name: "seed", type: "string | number", description: "Fixes the composition: the same seed paints the same art in every theme. Pass a stable id." },
 		{
 			name: "intensity",

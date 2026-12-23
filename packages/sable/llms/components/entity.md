@@ -25,6 +25,7 @@ Use Entity to show a compact identity block for a person, organization, file, pr
 | leading | ReactNode | — | Leading visual — typically an Avatar or an Icon. |
 | title | ReactNode | — | Primary line (text-title-sm, truncated). Required. |
 | titleWrap | boolean | false | Let the title run to a second line before it truncates, when the whole name is what tells two rows apart (a commit message, an issue title). |
+| titleTruncate | "end" \| "middle" | "end" | Where a title too long for the row is shortened. middle keeps its end, for names that differ there (a movement, an episode, a dated file). It needs a string title; titleWrap wins over it. |
 | subtitle | ReactNode | — | Secondary line (text-body-sm muted, truncated). |
 | subtitleWrap | boolean | false | Let the subtitle wrap instead of truncating, when it is a description rather than a label. |
 | action | ReactNode | — | Trailing slot — typically a ghost icon Button or a StatusDot. |
@@ -58,7 +59,7 @@ Use Entity to show a compact identity block for a person, organization, file, pr
 
 ## Related
 
-- Components: Avatar, Badge
+- Components: Avatar, Badge, MiddleTruncate
 
 ## Examples
 
@@ -76,6 +77,14 @@ import { Avatar, Button, Entity, Icon } from "@sableui/react"
 import { Avatar, Button, Entity, Icon } from "@sableui/react"
 
 <Entity interactive selected={active} render={<a href="/people/alex" />} leading={<Avatar fallback="AM" />} title="Alex Morgan" subtitle="@alex" action={<Button variant="ghost" size="icon" aria-label="More"><Icon name="ellipsis" /></Button>} />
+```
+
+### Titles that differ at the end
+
+```tsx
+import { Entity } from "@sableui/react"
+
+<div className="w-72"><Entity titleTruncate="middle" title="Symphony No. 5 in C minor, Op. 67: IV. Allegro" subtitle="Halden Philharmonic" /></div>
 ```
 
 ### Interactive (selectable) row

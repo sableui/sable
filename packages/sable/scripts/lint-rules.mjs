@@ -29,7 +29,7 @@
  * lintText applies them, and the art-* rules at the end of the table hold them.
  */
 
-import { APP_TOKEN_HINT, ART_RELAXED, appTokenDeclarations, artFindings, blank, cssArt, cssArtMotion, markupArt } from "./app-extensions.mjs"
+import { APP_TOKEN_HINT, ART_RELAXED, appTokenDeclarations, artFindings, blank, cssArt, cssArtMotion, markupArt, scopeSeeds } from "./app-extensions.mjs"
 
 const STEP = "(?:50|100|200|300|400|500|600|700|800|900|950)"
 /** Every family Tailwind ships, whether or not Sable generates it. */
@@ -90,12 +90,17 @@ export function* openingTags(text, tagPattern) {
  * depth zero, outside any string, counts.
  */
 export function attrSource(attrs, name) {
+	const at = attrSpan(attrs, name)
+	return at ? attrs.slice(at.start, at.end) : ""
+}
+/** Where that source sits in `attrs`, or null when the tag does not set it. */
+export function attrSpan(attrs, name) {
 	const at = new RegExp(`${name}\\s*=\\s*`, "y")
 	for (let i = 0; i < attrs.length; i++) {
 		const c = attrs[i]
 		if (c === '"' || c === "'" || c === "`") {
 			const end = attrs.indexOf(c, i + 1)
-			if (end === -1) return ""
+			if (end === -1) return null
 			i = end
 			continue
 		}
@@ -110,11 +115,11 @@ export function attrSource(attrs, name) {
 		if (open === '"' || open === "'" || open === "`") {
 			const end = attrs.indexOf(open, from + 1)
 			// Quotes kept: callers read the class strings out of the expression.
-			return end === -1 ? "" : attrs.slice(from, end + 1)
+			return end === -1 ? null : { start: from, end: end + 1 }
 		}
-		return open === "{" ? attrs.slice(from + 1, skipBraces(attrs, from)) : ""
+		return open === "{" ? { start: from + 1, end: skipBraces(attrs, from) } : null
 	}
-	return ""
+	return null
 }
 
 /**
@@ -2069,7 +2074,7 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 			why:
 				"A control drawn by hand inside an art region. Artwork may look like anything; it may not rebuild behaviour, because a drawn arm or key with its own pointer handler has no keyboard, no spoken value and no focus. Put the drawing in a Sable control's `render` prop (MediaScrubber or Knob for a value, Button for a press) or inside a SliderThumb, or spread the `controlProps` of Sable's `useRange` on it. Hover handlers that only light the drawing are fine.",
 			scan(text, ctx) {
-				return ctx?.isStylesheet ? [] : artFindings(text).control
+				return ctx?.isStylesheet ? [] : artFindings(text, ctx?.artNames).control
 			},
 		},
 		{
@@ -2080,7 +2085,7 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 			why:
 				"An art region that does not say what it is. A picture takes role=\"img\" and an aria-label; decoration takes aria-hidden=\"true\"; a drawing you can operate takes role=\"group\" and an aria-label, never aria-hidden or role=\"img\", which hide the control inside it.",
 			scan(text, ctx) {
-				return ctx?.isStylesheet ? [] : artFindings(text).name
+				return ctx?.isStylesheet ? [] : artFindings(text, ctx?.artNames).name
 			},
 		},
 		{
@@ -2091,7 +2096,7 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 			why:
 				"Motion in an art region with a time nothing scales. Artwork still follows reduced motion and MotionProvider: write `calc(1.8s * var(--motion-scale))`, which stops at scale 0, use a `--motion-duration-*` token, or put the animation in `@media (prefers-reduced-motion: no-preference)`.",
 			scan(text, ctx) {
-				return ctx?.isStylesheet ? cssArtMotion(text) : artFindings(text).motion
+				return ctx?.isStylesheet ? cssArtMotion(text) : artFindings(text, ctx?.artNames).motion
 			},
 		},
 		{
@@ -2100,11 +2105,11 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 			since: "0.34.0",
 			file: true,
 			why:
-				"An art region around interface. The region is for one drawn object (a turntable, an illustration, a board); around a screen's structure, or most of the app, it only turns the surface rules off. Move the attribute to the drawing. A product that really is one drawing, such as a full-screen game, disables this rule there with the reason.",
+				"An art region around interface. The region is for one drawn object (a turntable, an illustration, a board); around a screen's structure, or most of the app, it only turns the surface rules off. Move the attribute to the drawing. A file whose components are drawn only inside a region in another file says so with `// sable-art-part: <name>`, which holds while that region exists and nothing outside it draws them. A product that really is one drawing, such as a full-screen game, disables this rule there with the reason.",
 			scan(text, ctx) {
 				if (ctx?.isStylesheet) return []
 				const over = ctx?.artOverreach
-				return [...artFindings(text).scope, ...(over ? [{ index: over.index, match: over.message }] : [])]
+				return [...artFindings(text, ctx?.artNames).scope, ...(ctx?.artProblem ? [ctx.artProblem] : []), ...(over ? [{ index: over.index, match: over.message }] : [])]
 			},
 		},
 	]
@@ -2218,13 +2223,17 @@ export function lintText(text, rules, ctx) {
 	 * only for the rules that judge surfaces. Both are empty for most files, and
 	 * then the text is the file. `art: false` measures what a region set aside. */
 	const declared = ctx?.isStylesheet ? appTokenDeclarations(text) : []
-	const art = ctx?.art === false ? [] : ctx?.isStylesheet ? cssArt(text) : markupArt(text)
+	const art = ctx?.art === false ? [] : ctx?.isStylesheet ? cssArt(text) : markupArt(text, ctx?.artNames)
 	const judged = declared.length ? blank(text, declared) : text
 	const rawLines = declared.length ? judged.split(/\r?\n/) : lines
 	const codeLines = stripComments(judged).split(/\r?\n/)
 	const outside = art.length ? blank(judged, art) : null
 	const outsideLines = outside?.split(/\r?\n/)
 	const outsideCode = outside && stripComments(outside).split(/\r?\n/)
+	/* ColorScope's `seed` and `accent` are colours that belong to the content: a
+	 * literal there is data, the way a cover's own file is. */
+	const seeds = ctx?.isStylesheet ? [] : scopeSeeds(text)
+	const seedless = seeds.length ? blank(outside ?? judged, seeds).split(/\r?\n/) : null
 	const { suppress, missingReason } = parseDirectives(lines)
 	const out = []
 
@@ -2260,7 +2269,7 @@ export function lintText(text, rules, ctx) {
 			if (rule.file) continue
 			if (suppress[i].has(rule.id)) continue
 			const resting = outside !== null && ART_RELAXED.has(rule.id)
-			const subject = rule.code ? (resting ? artlessCode : scannedCode) : resting ? artless : scanned
+			const subject = seedless && rule.id === "inline-color" ? upTo(seedless[i]) : rule.code ? (resting ? artlessCode : scannedCode) : resting ? artless : scanned
 			const hits = rule.find
 				? rule.find(subject, ctx)
 				: [...subject.matchAll(rule.regex)].map((m) => ({ match: m[0] }))

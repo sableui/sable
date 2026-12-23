@@ -242,7 +242,8 @@ export function Avatar({
 			{src ? <AvatarImage src={src} alt={alt ?? ""} fit={fit} className={size ? IMAGE_FADE[size] : undefined} /> : null}
 			{variant === "art" ? (
 				<AvatarFallback delay={fallbackDelay} aria-hidden={named ? true : undefined} className="size-full">
-					<GradientArt variant="linear" seed={colorSeed} className="flex size-full items-center justify-center text-overlay-foreground">
+					{/* A span like the rest of the avatar, which is written inside sentences. */}
+					<GradientArt render={<span />} variant="linear" seed={colorSeed} className="flex size-full items-center justify-center text-overlay-foreground">
 						{fallback}
 					</GradientArt>
 				</AvatarFallback>

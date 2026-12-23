@@ -1,6 +1,7 @@
 "use client";
 
 import { type ComponentProps, useEffect, useRef } from "react"
+import { useRender } from "@base-ui/react/use-render"
 import { cn } from "../../lib/cn"
 // Types only: the renderer (WebGL plus Paper's shaders) loads on first paint, so
 // an app that never shows art, or shows only the CSS stand-in, never ships it.
@@ -180,6 +181,8 @@ export interface GradientArtProps extends ComponentProps<"div"> {
 	 * not overlay-foreground text straight on it.
 	 */
 	intensity?: ArtIntensity
+	/** Paint on another element instead of a `<div>`: `render={<span className="block" />}` inside a line of text. */
+	render?: useRender.RenderProp
 }
 
 /**
@@ -197,7 +200,7 @@ export interface GradientArtProps extends ComponentProps<"div"> {
  *
  * Children render above the art: initials, a play glyph, a caption.
  */
-export function GradientArt({ variant = "mesh", tones, seed, intensity = "vivid", className, style, children, ...props }: GradientArtProps) {
+export function GradientArt({ variant = "mesh", tones, seed, intensity = "vivid", className, style, children, render, ref, ...props }: GradientArtProps) {
 	const root = useRef<HTMLDivElement>(null)
 	const canvas = useRef<HTMLCanvasElement>(null)
 	const probes = useRef<HTMLSpanElement>(null)
@@ -307,16 +310,8 @@ export function GradientArt({ variant = "mesh", tones, seed, intensity = "vivid"
 		}
 	}, [variant, value, intensity, paletteKey])
 
-	return (
-		<div
-			ref={root}
-			data-slot="gradient-art"
-			data-variant={variant}
-			data-intensity={intensity}
-			className={cn("relative isolate overflow-hidden", className)}
-			style={{ background, ...style }}
-			{...props}
-		>
+	const content = (
+		<>
 			{flat ? null : (
 				<>
 					{/* Behind the children (isolate makes the negative z stay inside), over the fallback. */}
@@ -336,7 +331,21 @@ export function GradientArt({ variant = "mesh", tones, seed, intensity = "vivid"
 				</>
 			)}
 			{children}
-		</div>
+		</>
 	)
+	return useRender({
+		render: render ?? <div />,
+		ref: [root, ref ?? null],
+		props: {
+			"data-slot": "gradient-art",
+			"data-variant": variant,
+			"data-intensity": intensity,
+			className: cn("relative isolate overflow-hidden", className),
+			style: { background, ...style },
+			...props,
+			children: content,
+		},
+		defaultTagName: "div",
+	})
 }
 GradientArt.displayName = "GradientArt"

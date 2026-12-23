@@ -6,8 +6,17 @@ export const knobDialVariants = cva(
 	{
 		variants: {
 			size: { sm: "size-8", md: "size-12", lg: "size-18" },
+			/** Marks stand outside the dial, where the focus ring is drawn. */
+			ticks: { true: "", false: "" },
 		},
-		defaultVariants: { size: "md" },
+		// The marks end 8% of the diameter out; the ring starts past them,
+		// and the largest needs a little more room above the name.
+		compoundVariants: [
+			{ ticks: true, size: "sm", className: "focus-visible:ring-offset-3" },
+			{ ticks: true, size: "md", className: "focus-visible:ring-offset-4" },
+			{ ticks: true, size: "lg", className: "mb-1 focus-visible:ring-offset-6" },
+		],
+		defaultVariants: { size: "md", ticks: false },
 	},
 )
 

@@ -20,6 +20,12 @@ export interface MediaScrubberRenderState {
 	/** Seconds loaded so far, or 0 when `buffered` is not given. */
 	buffered: number
 	dragging: boolean
+	/**
+	 * The last drag was given up (Escape) or taken back by the browser, and
+	 * nothing was sought: `position` is already where playback is. True until the
+	 * next drag or seek, so a drawing can spring back instead of landing.
+	 */
+	cancelled: boolean
 	/** Spread on the one element that is the control. */
 	props: RangeControlProps
 	/** Optional: the still element to measure pointers against, when the control itself moves. */
@@ -38,6 +44,11 @@ export interface MediaScrubberProps
 	onSeek?: (seconds: number) => void
 	/** Called with every position the thumb passes during a drag, for a live preview. */
 	onScrub?: (seconds: number) => void
+	/**
+	 * A drag that called `onScrub` ended without a seek: Escape, or a finger that
+	 * turned out to be scrolling. Put a live preview back to `seconds`.
+	 */
+	onScrubCancel?: (seconds: number) => void
 	/** What the trailing time counts: what is left, or the whole length. @default "remaining" */
 	endTime?: "remaining" | "total"
 	/**
@@ -87,6 +98,7 @@ export function MediaScrubber({
 	buffered,
 	onSeek,
 	onScrub,
+	onScrubCancel,
 	endTime = "remaining",
 	size = "md",
 	step = 5,
@@ -102,11 +114,16 @@ export function MediaScrubber({
 	...props
 }: MediaScrubberProps) {
 	const railRef = useRef<HTMLDivElement>(null)
-	const changed = useRef(false)
 	const [hovered, setHovered] = useState<number | null>(null)
 	// Where the person put the thumb: while dragging, and after release until
 	// `position` moves off the value it had then.
 	const [held, setHeld] = useState<{ at: number; from: number; dragging: boolean } | null>(null)
+	const [cancelled, setCancelled] = useState(false)
+	// The seek the media had not caught up with when this drag began, if any.
+	const pending = useRef<typeof held>(null)
+	// Base UI's slider has no cancel: after one it goes on reporting the rest of
+	// the gesture, which is ignored until the next press or key.
+	const ignoring = useRef(false)
 
 	const known = Number.isFinite(duration) && duration > 0
 	const inert = disabled || !known
@@ -123,8 +140,27 @@ export function MediaScrubber({
 		return () => window.clearTimeout(timer)
 	}, [held])
 
+	const scrub = (at: number) => {
+		if (!dragging) pending.current = holding ? held : null
+		setHeld({ at, from: position, dragging: true })
+		setCancelled(false)
+		onScrub?.(at)
+	}
+	/** Back to where playback is now, or to the seek still on its way there. */
+	const cancel = () => {
+		const back = pending.current && Object.is(pending.current.from, position) ? pending.current : null
+		setHeld(back)
+		setCancelled(true)
+		onScrubCancel?.(clamp(back ? back.at : position))
+	}
+	/** Is this change what is left of a drag that was cancelled? */
+	const stale = (reason: string) => {
+		if (reason !== "drag" && reason !== "track-press") ignoring.current = false
+		return ignoring.current
+	}
 	const seek = (seconds: number) => {
 		const at = clamp(seconds)
+		setCancelled(false)
 		setHeld({ at, from: position, dragging: false })
 		onSeek?.(at)
 	}
@@ -134,6 +170,12 @@ export function MediaScrubber({
 	// are taken on the way down, before the slider's own input sees them.
 	const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
 		if (inert) return
+		if (event.key === "Escape" && dragging) {
+			event.preventDefault()
+			event.stopPropagation()
+			ignoring.current = true
+			return cancel()
+		}
 		const rtl = getComputedStyle(event.currentTarget).direction === "rtl"
 		const by = {
 			ArrowRight: rtl ? -1 : 1,
@@ -161,10 +203,8 @@ export function MediaScrubber({
 		disabled: inert,
 		valueText: (at) => valueLabel(at, total),
 		onValueChange: (at, { source }) => {
-			if (source === "cancel") return setHeld(null)
-			if (source !== "pointer") return
-			setHeld({ at, from: position, dragging: true })
-			onScrub?.(at)
+			if (source === "cancel") cancel()
+			else if (source === "pointer") scrub(at)
 		},
 		onValueCommitted: seek,
 	})
@@ -209,6 +249,7 @@ export function MediaScrubber({
 					duration: known ? duration : 0,
 					buffered: clamp(buffered ?? 0),
 					dragging: range.dragging,
+					cancelled,
 					props: range.controlProps,
 					areaRef: range.areaRef,
 				})}
@@ -229,6 +270,14 @@ export function MediaScrubber({
 				ref={railRef}
 				className="relative min-w-0 flex-1"
 				onKeyDownCapture={onKeyDown}
+				onPointerDownCapture={() => {
+					ignoring.current = false
+				}}
+				onPointerCancel={() => {
+					if (!dragging) return
+					ignoring.current = true
+					cancel()
+				}}
 				onPointerMove={(event) => {
 					onPointerMove?.(event)
 					// A finger covers what it points at; its time shows while it drags.
@@ -246,19 +295,11 @@ export function MediaScrubber({
 					step={dragStep}
 					largeStep={largeStep}
 					disabled={inert}
-					onValueChange={(next) => {
-						const at = next as number
-						changed.current = true
-						setHeld({ at, from: position, dragging: true })
-						onScrub?.(at)
+					onValueChange={(next, { reason }) => {
+						if (!stale(reason)) scrub(next as number)
 					}}
-					// A press on the thumb that never moves also commits, and Base UI
-					// then reports the last value it changed, however long ago: a tap
-					// on the thumb sent playback back to the previous seek.
-					onValueCommitted={(next) => {
-						if (!changed.current) return
-						changed.current = false
-						seek(next as number)
+					onValueCommitted={(next, { reason }) => {
+						if (!stale(reason)) seek(next as number)
 					}}
 				>
 					<SliderControl className={full ? undefined : "h-6"}>

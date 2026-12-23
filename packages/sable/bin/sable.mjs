@@ -1571,7 +1571,7 @@ function appTokenName(input) {
 function answerAppToken(name) {
 	const sheets = appFiles(CWD, (file) => /\.(?:css|scss)$/.test(file)).map((file) => ({ rel: relative(CWD, file).replaceAll("\\", "/"), text: readFileSync(file, "utf8") }))
 	const { tokens } = materialReport(sheets)
-	const describe = (t) => [`  ${t.name} — app token, declared in ${[...new Set(t.declared.map((d) => d.file))].join(", ")}`, ...t.declared.map((d) => `      ${d.file}:${d.line}  ${d.selector.replace(/\s+/g, " ")} (${d.mode === "base" ? "every mode" : d.mode}): ${d.value.replace(/\s+/g, " ").slice(0, 90)}`), `      use: ${t.use}`].join("\n")
+	const describe = (t) => [`  ${t.name} — app token, declared in ${[...new Set(t.declared.map((d) => d.file))].join(", ")}`, ...t.declared.map((d) => `      ${d.file}:${d.line}  ${d.selector.replace(/\s+/g, " ")} (${d.mode === "base" ? "every mode" : d.mode}): ${d.value.replace(/\s+/g, " ").slice(0, 90)}`), `      use: ${t.use}`, `      for one item: style={{ "${t.name}": value }} on its element, or on the ColorScope around it. A var() inside the declaration above is read where it is declared, never per item.`].join("\n")
 	const found = tokens.filter((t) => t.name === name || t.name.startsWith(`${name}-`)).map((t) => ({ ...t, use: appTokenUse(t.name, t.declared[0].value) }))
 	const exact = found.find((t) => t.name === name)
 	if (exact) return ok("token.app", { app: true, ...exact }, () => describe(exact))

@@ -4,6 +4,7 @@ import { useRender } from "@base-ui/react/use-render"
 import type { VariantProps } from "class-variance-authority"
 import { type ComponentPropsWithRef, isValidElement, type ReactNode } from "react"
 import { cn } from "../../lib/cn"
+import { MiddleTruncate } from "../middle-truncate"
 import { entityVariants } from "./entity.variants"
 
 interface EntityBaseProps extends VariantProps<typeof entityVariants> {
@@ -16,6 +17,12 @@ interface EntityBaseProps extends VariantProps<typeof entityVariants> {
 	 * is what tells two rows apart (a commit message, an issue title). @default false
 	 */
 	titleWrap?: boolean
+	/**
+	 * Where a title too long for the row is shortened. `middle` keeps its end, for
+	 * names that differ there ("Symphony No. 5 … IV. Allegro"). It needs a string
+	 * title, and `titleWrap` wins over it. @default "end"
+	 */
+	titleTruncate?: "end" | "middle"
 	/** Secondary line (text-body-sm muted, truncated). */
 	subtitle?: ReactNode
 	/** Let the subtitle wrap instead of truncating, when it is a description rather than a label. @default false */
@@ -74,6 +81,7 @@ export function Entity({
 	leading,
 	title,
 	titleWrap = false,
+	titleTruncate = "end",
 	subtitle,
 	subtitleWrap = false,
 	action,
@@ -91,7 +99,11 @@ export function Entity({
 				<div className="flex shrink-0 items-center">{leading}</div>
 			) : null}
 			<div className="flex min-w-0 flex-1 flex-col">
-				<span title={typeof title === "string" ? title : undefined} className={cn("text-title-sm text-foreground", titleWrap ? "line-clamp-2 wrap-anywhere" : "truncate")}>{title}</span>
+				{titleTruncate === "middle" && !titleWrap && typeof title === "string" ? (
+					<MiddleTruncate fit text={title} className="text-title-sm text-foreground normal-nums" />
+				) : (
+					<span title={typeof title === "string" ? title : undefined} className={cn("text-title-sm text-foreground", titleWrap ? "line-clamp-2 wrap-anywhere" : "truncate")}>{title}</span>
+				)}
 				{/* A space between the lines: an interactive row's name is computed
 				    from this text, and two adjacent spans run together ("Refund
 				    policyhelp.atlas.example"). A whitespace-only child of a flex

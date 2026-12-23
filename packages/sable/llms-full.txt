@@ -1833,6 +1833,19 @@ Use them by name anywhere: `bg-(image:--app-metal-ground)` for a gradient,
 lists what is declared, and where. A colour Sable already names stays Sable's:
 text that is not on the metal is still `text-foreground`.
 
+When a token's value belongs to the item (the label of this record), declare a
+default as above, then set the token itself on the item's element:
+`style={{ "--app-deck-label": cover }}`, or on the `ColorScope` around it, whose
+popups take it along. Do not write `--app-deck-label: var(--cover-color)` in the
+theme: CSS reads that `var()` where the token is declared, so no item's colour
+ever reaches it. The same goes for a second token mixed from the first.
+
+**Colour from many items.** `ColorScope` re-inks one region and everything in it:
+a player, an album page. For a grid of albums use `sable-surface
+sable-surface-ambient` with `style={{ "--ambient": album.color }}`, which is one
+CSS mix per tile and keeps the theme's own text and controls. In Chrome, 500 tiles
+took about as long to draw as plain cards, and 500 ColorScopes took over two seconds.
+
 **An art region, for a drawn object.** Put `data-sable-art="<name>"` on the
 object's root element, and write its CSS under `[data-sable-art="<name>"]`.
 Inside, the rules about surfaces, fades, shadows, radii and literal colours
@@ -1889,8 +1902,15 @@ export function Deck({ position, duration, seek }: { position: number; duration:
 ```
 
 The second, invisible path is the finger's: the drawing can be 6px wide, the
-target cannot. A component drawn in another file puts the attribute on its own
-root too, since lint reads one file at a time.
+target cannot.
+
+A file of parts that is only ever drawn inside the region (`arm.tsx`,
+`platter.tsx`) says so once, at its top: `// sable-art-part: deck`. Its markup is
+then judged as the region's: the surface rules rest and the four above still
+apply. Lint checks the claim. It is a finding, and rests nothing, when no element
+in the project is marked `data-sable-art="deck"` or when a file outside the region
+draws one of the parts. A part used in two places puts the attribute on its own
+root instead.
 
 `sable check` lists art and materials on their own lines, with their size, and
 counts neither for nor against adoption. `sable inspect` skips the layout
@@ -3902,11 +3922,15 @@ letters fill as it plays), do not strip Slider's parts or rebuild its behaviour.
 Draw the thing and take the rest from `useRange({ label, value, onValueChange,
 valueText, map })`: spread `controlProps` on the one element that is the control
 and draw from `fraction` (0 to 1). `map` says how a pointer reads on your
-drawing: `linearRange()`, `angularRange({ from, to, pivot })` in degrees from 12
+drawing: `linearRange()`, `linearRange("vertical", { inverted: true })` for one
+read from the top down (the arrow keys turn round with it), `angularRange({ from, to, pivot })` in degrees from 12
 o'clock, or your own `(event, element) => fraction`. If the control itself
 moves, put `areaRef` on the still element around it. For playback use
 `MediaScrubber render={…} map={…}`, which keeps spoken time, 5 and 30 second
-steps and one seek per drag; for a rotary control use `Knob render={…}`. The
+steps and one seek per drag. Escape, or a finger that turns out to be scrolling,
+gives a drag up: the value goes back, `useRange` reports it with the source
+`"cancel"`, and MediaScrubber's `render` gets `cancelled` and calls
+`onScrubCancel`. For a rotary control use `Knob render={…}`. The
 visual is yours; the role, value text, keys, pointer mapping, touch and focus are
 Sable's, so leave the focus outline visible and the control at least 24px
 across. Keep a conventional control for the same value within reach.
@@ -21994,7 +22018,7 @@ const parsed = isTransparent(value) ? null : parseHex(value) // null = not a col
 
 **Status:** beta
 
-Re-colours everything inside it from one colour that arrives with the content, such as an album cover, and keeps every text and control pair at WCAG AA whatever that colour is. Popups opened inside carry the colours too.
+Re-colours everything inside it from one colour that arrives with the content, such as an album cover, and keeps every text and control pair at WCAG AA whatever that colour is. Popups opened inside carry the colours too, and follow a seed that arrives or changes while they are open.
 
 **Keywords:** ambient, ambient color, artwork color, album, album art, cover, dynamic color, dynamic colour, tint, flood, now playing, color extraction, adaptive color, theme from image
 
@@ -22010,6 +22034,7 @@ Use it when the colour belongs to the item on screen and not to the product: an 
 - Don't: Do not use it to give a product its brand colour or a section some variety. A preset is authored for both modes and holds everywhere; a scope is for colour that changes with the content.
 - Don't: Do not override its ground with a `bg-*` class or a photo and keep the text: contrast is guaranteed against the scope's own surfaces. Over an image, give the text a Card or a scrim.
 - Don't: Do not flood a list or a grid of small tiles. Many strong grounds side by side compete with the covers they came from; use `ambient` or `tinted` there, or leave the tiles neutral. → use **MediaTile**
+- Don't: Do not wrap every tile of a long grid in one. Each writes about eighty properties, and 500 of them take seconds to lay out. Put `sable-surface sable-surface-ambient` on the tile with `style={{ "--ambient": color }}`: the card leans toward the colour, the theme's text stays readable on it, and it costs what a plain card does.
 
 ## Props
 
@@ -22040,6 +22065,7 @@ Use it when the colour belongs to the item on screen and not to the product: an 
 
 ## Accessibility
 
+- Keeps `primary` visibly apart from `foreground`, in lightness or chroma, so a text action does not read as plain text. On a deep or grey flood the difference is small and can match muted text: use a filled or outlined Button there, not a bare coloured word.
 - Holds 4.5:1 for foreground, muted-foreground, primary and status text on background, card, popover and muted, and for every label on its fill; 3:1 for the focus ring and control edges on the same surfaces. Tested over a grid of seeds in every strength and mode.
 - `border` and `input` stay quiet dividers, as in every Sable theme. An edge that is the only sign of a control uses `control-border`, which holds 3:1.
 - Colour is the only thing it changes. Name the item in text; the colour of its cover says nothing to someone who cannot see it.
@@ -23803,6 +23829,7 @@ Use Entity to show a compact identity block for a person, organization, file, pr
 | leading | ReactNode | — | Leading visual — typically an Avatar or an Icon. |
 | title | ReactNode | — | Primary line (text-title-sm, truncated). Required. |
 | titleWrap | boolean | false | Let the title run to a second line before it truncates, when the whole name is what tells two rows apart (a commit message, an issue title). |
+| titleTruncate | "end" \| "middle" | "end" | Where a title too long for the row is shortened. middle keeps its end, for names that differ there (a movement, an episode, a dated file). It needs a string title; titleWrap wins over it. |
 | subtitle | ReactNode | — | Secondary line (text-body-sm muted, truncated). |
 | subtitleWrap | boolean | false | Let the subtitle wrap instead of truncating, when it is a description rather than a label. |
 | action | ReactNode | — | Trailing slot — typically a ghost icon Button or a StatusDot. |
@@ -23836,7 +23863,7 @@ Use Entity to show a compact identity block for a person, organization, file, pr
 
 ## Related
 
-- Components: Avatar, Badge
+- Components: Avatar, Badge, MiddleTruncate
 
 ## Examples
 
@@ -23854,6 +23881,14 @@ import { Avatar, Button, Entity, Icon } from "@sableui/react"
 import { Avatar, Button, Entity, Icon } from "@sableui/react"
 
 <Entity interactive selected={active} render={<a href="/people/alex" />} leading={<Avatar fallback="AM" />} title="Alex Morgan" subtitle="@alex" action={<Button variant="ghost" size="icon" aria-label="More"><Icon name="ellipsis" /></Button>} />
+```
+
+### Titles that differ at the end
+
+```tsx
+import { Entity } from "@sableui/react"
+
+<div className="w-72"><Entity titleTruncate="middle" title="Symphony No. 5 in C minor, Op. 67: IV. Allegro" subtitle="Halden Philharmonic" /></div>
 ```
 
 ### Interactive (selectable) row
@@ -24766,6 +24801,7 @@ Use GradientArt where a real image belongs but none exists yet, or where the ima
 | --- | --- | --- | --- |
 | variant | "mesh" \| "grain" \| "linear" | "mesh" | mesh: soft spots of colour pulled together by gentle waves. grain: glowing light over deep corners with a printed texture. linear: two vivid neighbouring colours in a plain CSS gradient, for avatar and icon sizes; it loads no shader, and takes overlay ink for short initials. |
 | tones | ("info" \| "3" \| "2" \| "1" \| "warning")[] | — | Paint these `--tone-*` colours instead of the preset's art palette. Leave unset to follow the preset's art direction. |
+| render | ReactElement \| function | — | Paint on another element instead of a `<div>`: a `<span>` where the art sits inside a line of text. |
 | seed | string \| number | — | Fixes the composition: the same seed paints the same art in every theme. Pass a stable id. |
 | intensity | "vivid" \| "soft" | "vivid" | vivid: the preset's art at full strength. soft: every colour and the ground lifted to a light pastel of itself (high lightness, half chroma) — a wash for header bands and for staging chips and logo tiles, light in both modes. |
 | children | ReactNode | — | Rendered above the art — initials, a glyph, a short label. |
@@ -25364,7 +25400,7 @@ Use Knob where several continuous values sit close together and are set by ear o
 ## Accessibility
 
 - The dial is one element with role=slider, its range and value, and the formatted value as aria-valuetext. The name and value drawn under it are hidden from assistive tech, which has both already.
-- Arrows move a step, Shift with an arrow and Page Up and Page Down a large step, Home and End go to the ends, Delete or Backspace resets. Right is always more, in a right-to-left page too, because the dial still turns clockwise.
+- Arrows move a step, Shift with an arrow and Page Up and Page Down a large step, Home and End go to the ends, Delete or Backspace resets. Escape during a drag puts the value back. Right is always more, in a right-to-left page too, because the dial still turns clockwise.
 - The wheel turns it only while it has focus, so scrolling past a panel of knobs changes none of them.
 - A finger on the dial turns it and does not scroll the page. Leave room to scroll beside it on a phone.
 
@@ -26020,6 +26056,7 @@ Use MediaScrubber wherever a person moves through audio or video with controls y
 | buffered | number | — | Seconds loaded so far, drawn under the played part. |
 | onSeek | (seconds: number) => void | — | Seek here. Once per gesture, on release, and once per key press. |
 | onScrub | (seconds: number) => void | — | Every position the thumb passes during a drag. |
+| onScrubCancel | (seconds: number) => void | — | A drag ended without a seek: Escape, or a finger that turned out to be scrolling. Put a live preview back to `seconds`. |
 | endTime | "remaining" \| "total" | "remaining" | What the trailing time counts. |
 | size | "sm" \| "md" | "md" | md has the times either side. sm is a thin rail alone, its thumb shown on hover and focus. |
 | step | number | 5 | Seconds an arrow key moves. |
@@ -26027,8 +26064,8 @@ Use MediaScrubber wherever a person moves through audio or video with controls y
 | disabled | boolean | false | Stops seeking. |
 | label | string | "Seek" | The slider's accessible name. |
 | valueLabel | (position: number, duration: number) => string | "1 minute 24 seconds of 3 minutes 40 seconds" | What is announced for a position. |
-| render | (state: MediaScrubberRenderState) => ReactNode | — | Draw the control yourself, in place of the rail and times, from `{ fraction, position, duration, buffered, dragging, props, areaRef }`. Spread `props` on the control. `areaRef` goes on a still element around it when the control itself moves. |
-| map | RangeMap | linearRange() | With `render`: how a pointer's place becomes a place in the track. `angularRange({ from, to, pivot })` for an arm or a ring, or your own `(event, element) => fraction`. |
+| render | (state: MediaScrubberRenderState) => ReactNode | — | Draw the control yourself, in place of the rail and times, from `{ fraction, position, duration, buffered, dragging, cancelled, props, areaRef }`. `cancelled` is true from a drag given up until the next one. Spread `props` on the control. `areaRef` goes on a still element around it when the control itself moves. |
+| map | RangeMap | linearRange() | With `render`: how a pointer's place becomes a place in the track. `linearRange("vertical", { inverted: true })` for one read from the top down, `angularRange({ from, to, pivot })` for an arm or a ring, or your own `(event, element) => fraction`. |
 | ...div props | ComponentPropsWithRef<"div"> | — | Remaining <div> attributes pass to the root. |
 
 ## Variants
@@ -26051,7 +26088,8 @@ Use MediaScrubber wherever a person moves through audio or video with controls y
 - One native range input named "Seek", announced in words ("1 minute 24 seconds of 3 minutes 40 seconds"), since 1:24 alone is read as a ratio.
 - Left and Right (and Down and Up) move 5 seconds, Shift with an arrow and Page Down and Page Up move 30, Home and End go to the start and end. Each press seeks.
 - The visible times and the hover preview are hidden from assistive tech: the slider says the same thing.
-- Left and Right follow the reading direction.
+- Left and Right follow the reading direction. In a drawing that runs from the top down, Down and Page Down go forward.
+- Escape during a drag puts the position back and seeks nowhere.
 
 ## Related
 
@@ -26974,7 +27012,7 @@ import { Meter } from "@sableui/react"
 
 **Status:** stable
 
-Middle-truncates a long string (hash, address, signature) to `5J7s…8xQp`, keeping the start and end legible while preserving the full value on hover.
+Middle-truncates a long string (hash, address, signature) to `5J7s…8xQp`, keeping the start and end legible while preserving the full value on hover. With `fit` it shortens by width, for a long name whose end matters.
 
 **Keywords:** truncate, middle truncate, hash, identifier
 
@@ -26986,6 +27024,7 @@ Use MiddleTruncate when both the beginning and end of a long identifier must rem
 
 - Do: Use it for hashes, addresses, long filenames, URLs, or generated IDs.
 - Do: Provide the full value through title text, copy action, or surrounding detail when needed.
+- Do: For names people read, whose end tells them apart ("Symphony No. 5 … IV. Allegro"), pass `fit` and a type utility: `<MiddleTruncate fit text={title} className="text-body-md" />`. It shortens only when there is no room. In an Entity row, use its `titleTruncate="middle"`.
 - Don't: Do not use MiddleTruncate for human prose where the middle words carry meaning.
 - Don't: Do not middle-truncate a value with no way to obtain it in full. Truncation removes characters from the page, so the value needs a copy affordance beside it: an icon Button with useCopy, as in the Copyable value example.
 
@@ -26994,8 +27033,9 @@ Use MiddleTruncate when both the beginning and end of a long identifier must rem
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | text | string | — | The full string to render. When it is truncated, the full value is also set as the title attribute (a pointer tooltip). |
-| startChars | number | 6 | How many leading characters to keep before the ellipsis. |
-| endChars | number | 6 | How many trailing characters to keep after the ellipsis. |
+| startChars | number | 6 | How many leading characters to keep before the ellipsis. Not used with fit, which keeps as many as there is room for. |
+| endChars | number | 6 | How many trailing characters to keep after the ellipsis. With fit, 16 unless set. |
+| fit | boolean | false | Shorten by width instead of by count: whole when there is room, otherwise the start gives way and the last endChars stay, from a word boundary when one is near. It fills its container's width as a block. |
 
 ## Accessibility
 
@@ -27022,6 +27062,14 @@ import { MiddleTruncate } from "@sableui/react"
 import { MiddleTruncate } from "@sableui/react"
 
 <MiddleTruncate text="9f2c4e7a1b3d5f60c8e2a4b6d8f0e1c3a5b7d9f2" startChars={4} endChars={4} />
+```
+
+### A name whose end matters
+
+```tsx
+import { MiddleTruncate } from "@sableui/react"
+
+<div className="w-56"><MiddleTruncate fit className="text-body-md" text="Symphony No. 5 in C minor, Op. 67: IV. Allegro" /></div>
 ```
 
 ### Copyable value
@@ -35260,7 +35308,7 @@ The `@utility` and `@custom-variant` layer in `styles.css`: what each one is, wh
 
 - **Typography:** The paired `text-*` page tiers (`text-heading-1`, `text-body-md`, `text-label-sm`, `text-mono-md`, …) are documented as `registry.json → tokens.typography` (named without the `text-` prefix). Retrieve one with `sable utility text-heading-1`, all with `sable token typography`.
 
-### relative surface (6)
+### relative surface (7)
 
 - **`sable-surface`** — Paints an element as a semantic surface (card by default) and DERIVES its hover and active fills from it — background, ink, edge and both state colours from one role. *Use for:* A bespoke container whose rows or buttons need hover/selected fills that sit the right step off the container in every theme. Pick the role with a modifier (`sable-surface-muted`, `-popover`, `-accent`); descendants using `sable-surface-interactive` or `sable-well` then compute against it.
     - **Instead of** `bg-card text-card-foreground border-border` plus a hand-mixed hover like `hover:bg-[color-mix(in_oklab,var(--foreground)_8%,var(--card))]`. The utility computes the same mix from whatever role you pick, so it stays one visible step in every preset and mode. Use a component (`Card`, `Panel`) first when one fits.
@@ -35274,6 +35322,9 @@ The `@utility` and `@custom-variant` layer in `styles.css`: what each one is, wh
 - **`sable-surface-accent`** — Switches a `sable-surface` to the `accent` role: the transient-state fill with its paired ink. Sets the variables only. *Use for:* With `sable-surface`, for a container that is itself in a highlighted/current state and still hosts interactive rows whose hover must step off it.
     - **Instead of** `bg-accent text-accent-foreground` on a container whose children then hover against the page colour. Accent is a STATE, not a decoration — don't use it to make a static section stand out.
     - `<div className="sable-surface sable-surface-accent sable-frame sable-frame-r-md sable-frame-p-2">…</div>`
+- **`sable-surface-ambient`** — Leans a `sable-surface` toward one colour from the content, given in `--ambient` (an album cover, a category). The card fill with a light, fixed share of the colour's hue; the theme's own inks and controls stay, and body and muted text keep 4.5:1 on it for any colour. *Use for:* With `sable-surface`, when many items each carry their own colour: a grid of albums, a long list, hundreds of tiles. It is one custom property per element and no JavaScript.
+    - **Instead of** a `ColorScope` per tile, which derives a full palette and writes about eighty properties on each. Use ColorScope for the one region whose buttons, focus rings and popups should take the colour too: a player, an album page.
+    - `<div className="sable-surface sable-surface-ambient rounded-md p-3" style={{ "--ambient": album.color }}>…</div>`
 - **`sable-surface-interactive`** — Hover / highlighted and pressed / selected fills for a row or button, derived from the surface it sits on. Hover = the surface's hover step (8% ink); active, selected or checked = its active step (12% ink inside a `sable-surface`, `accent` outside one). *Use for:* A clickable row, list item or bespoke button inside a surface, where the hover colour must be one consistent step off THAT surface. Matches `:hover`, `[data-highlighted]` / `[data-active]` and `:active`, `[data-selected]` / `[data-checked]` / `aria-selected` / `aria-checked`, so Base UI items work without extra variants. Pair with `motion-interactive` for the transition.
     - **Instead of** `hover:bg-accent`, `hover:bg-muted` or a hand-written `color-mix(in oklab, var(--foreground) 8%, …)` hover. A fixed hover token is right on one surface and invisible or loud on the next; this one is computed from where the row actually is. Reach for `ListItem`, `Menu` or `Button variant="ghost"` first when they fit.
     - `<button className="sable-surface-interactive sable-frame-inner motion-interactive px-3 py-2 text-start text-body-sm">Rename</button>`

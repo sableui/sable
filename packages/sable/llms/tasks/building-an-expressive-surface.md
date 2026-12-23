@@ -108,6 +108,19 @@ Use them by name anywhere: `bg-(image:--app-metal-ground)` for a gradient,
 lists what is declared, and where. A colour Sable already names stays Sable's:
 text that is not on the metal is still `text-foreground`.
 
+When a token's value belongs to the item (the label of this record), declare a
+default as above, then set the token itself on the item's element:
+`style={{ "--app-deck-label": cover }}`, or on the `ColorScope` around it, whose
+popups take it along. Do not write `--app-deck-label: var(--cover-color)` in the
+theme: CSS reads that `var()` where the token is declared, so no item's colour
+ever reaches it. The same goes for a second token mixed from the first.
+
+**Colour from many items.** `ColorScope` re-inks one region and everything in it:
+a player, an album page. For a grid of albums use `sable-surface
+sable-surface-ambient` with `style={{ "--ambient": album.color }}`, which is one
+CSS mix per tile and keeps the theme's own text and controls. In Chrome, 500 tiles
+took about as long to draw as plain cards, and 500 ColorScopes took over two seconds.
+
 **An art region, for a drawn object.** Put `data-sable-art="<name>"` on the
 object's root element, and write its CSS under `[data-sable-art="<name>"]`.
 Inside, the rules about surfaces, fades, shadows, radii and literal colours
@@ -164,8 +177,15 @@ export function Deck({ position, duration, seek }: { position: number; duration:
 ```
 
 The second, invisible path is the finger's: the drawing can be 6px wide, the
-target cannot. A component drawn in another file puts the attribute on its own
-root too, since lint reads one file at a time.
+target cannot.
+
+A file of parts that is only ever drawn inside the region (`arm.tsx`,
+`platter.tsx`) says so once, at its top: `// sable-art-part: deck`. Its markup is
+then judged as the region's: the surface rules rest and the four above still
+apply. Lint checks the claim. It is a finding, and rests nothing, when no element
+in the project is marked `data-sable-art="deck"` or when a file outside the region
+draws one of the parts. A part used in two places puts the attribute on its own
+root instead.
 
 `sable check` lists art and materials on their own lines, with their size, and
 counts neither for nor against adoption. `sable inspect` skips the layout

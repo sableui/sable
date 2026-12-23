@@ -27,6 +27,15 @@ describe("linearRange", () => {
 		expect(linearRange()(at(50, 0), el, press)).toBe(0.75)
 		el.remove()
 	})
+	it("runs from the other end when inverted: from the top, or from the end edge", () => {
+		const el = box(document.createElement("div"))
+		document.body.append(el)
+		expect(linearRange("vertical", { inverted: true })(at(0, 25), el, press)).toBe(0.25)
+		expect(linearRange("horizontal", { inverted: true })(at(50, 0), el, press)).toBe(0.75)
+		el.style.direction = "rtl"
+		expect(linearRange("horizontal", { inverted: true })(at(50, 0), el, press)).toBe(0.25)
+		el.remove()
+	})
 })
 
 describe("angularRange", () => {
@@ -137,6 +146,54 @@ describe("useRange", () => {
 		fireEvent.pointerCancel(window, { pointerId: 1 })
 		expect(now()).toBe("10")
 		expect(commit).not.toHaveBeenCalled()
+	})
+
+	it("gives up a drag on Escape, and keeps the key from what is around it", () => {
+		const commit = vi.fn()
+		const live = vi.fn()
+		const outside = vi.fn()
+		document.addEventListener("keydown", outside)
+		renderWithProviders(<Range defaultValue={10} onValueChange={live} onValueCommitted={commit} />)
+		box(slider())
+		fireEvent.pointerDown(slider(), { clientX: 100, pointerId: 1, button: 0 })
+		fireEvent.keyDown(slider(), { key: "Escape" })
+		expect(now()).toBe("10")
+		expect(live).toHaveBeenLastCalledWith(10, { source: "cancel" })
+		expect(slider()).not.toHaveAttribute("data-dragging")
+		expect(outside).not.toHaveBeenCalled()
+		fireEvent.pointerMove(window, { clientX: 180, pointerId: 1 })
+		fireEvent.pointerUp(window, { pointerId: 1 })
+		expect(now()).toBe("10")
+		expect(commit).not.toHaveBeenCalled()
+		// With no drag to give up, Escape is the page's again.
+		fireEvent.keyDown(slider(), { key: "Escape" })
+		expect(outside).toHaveBeenCalledOnce()
+		document.removeEventListener("keydown", outside)
+	})
+
+	it("turns the keys and the wheel round with an inverted drawing", () => {
+		const { rerender } = renderWithProviders(<Range defaultValue={50} wheel map={linearRange("vertical", { inverted: true })} />)
+		const press = (key: string, value: string) => {
+			fireEvent.keyDown(slider(), { key })
+			expect(now(), key).toBe(value)
+		}
+		press("ArrowDown", "51")
+		press("ArrowUp", "50")
+		press("PageDown", "60")
+		press("PageUp", "50")
+		// Across the axis, right is still more.
+		press("ArrowRight", "51")
+		press("ArrowLeft", "50")
+		press("Home", "0")
+		press("End", "100")
+		press("PageUp", "90")
+		slider().focus()
+		fireEvent.wheel(slider(), { deltaY: 100 })
+		expect(now()).toBe("91")
+		rerender(<Range defaultValue={50} map={linearRange("horizontal", { inverted: true })} />)
+		press("ArrowLeft", "92")
+		press("ArrowRight", "91")
+		press("ArrowUp", "92")
 	})
 
 	it("takes a mapper of your own, and a finer step for the pointer", () => {

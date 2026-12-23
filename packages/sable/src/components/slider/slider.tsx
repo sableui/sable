@@ -2,7 +2,7 @@
 
 import { Slider as Base } from "@base-ui/react/slider"
 import type { SliderRoot as BaseSliderRoot } from "@base-ui/react/slider"
-import type { ComponentProps, ReactNode } from "react"
+import { type ComponentProps, type ReactNode, useRef } from "react"
 import { cn } from "../../lib/cn"
 
 /**
@@ -23,7 +23,31 @@ import { cn } from "../../lib/cn"
  * Drag state surfaces via Base UI data-attributes: data-[dragging] on the Root
  * and data-[dragging]/data-[focused] on each Thumb.
  */
-export const SliderRoot = Base.Root
+
+/**
+ * Base UI's Root, except that a press which changes nothing commits nothing. A
+ * press on the thumb that never moves also ends in a commit there, and it
+ * carries the last value that was changed, however long ago and whatever
+ * `value` has become since: a tap on a volume thumb set an earlier volume.
+ */
+export const SliderRoot = function SliderRoot({ onValueChange, onValueCommitted, ...props }: ComponentProps<typeof Base.Root>) {
+	const changed = useRef(false)
+	return (
+		<Base.Root
+			{...props}
+			onValueChange={(value, details) => {
+				changed.current = true
+				onValueChange?.(value, details)
+			}}
+			onValueCommitted={(value, details) => {
+				if (!changed.current) return
+				changed.current = false
+				onValueCommitted?.(value, details)
+			}}
+		/>
+	)
+} as typeof Base.Root & { displayName?: string }
+SliderRoot.displayName = "SliderRoot"
 export const SliderValue = Base.Value
 
 type ControlProps = Omit<ComponentProps<typeof Base.Control>, "className"> & {
@@ -185,7 +209,7 @@ export function Slider<Value extends SliderValueType = number>({
 	const range = thumbCount > 1
 
 	return (
-		<Base.Root
+		<SliderRoot
 			className={cn("w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-auto", className)}
 			aria-label={range ? ariaLabel : undefined}
 			{...props}
@@ -204,7 +228,7 @@ export function Slider<Value extends SliderValueType = number>({
 					))}
 				</SliderTrack>
 			</SliderControl>
-		</Base.Root>
+		</SliderRoot>
 	)
 }
 Slider.displayName = "Slider"

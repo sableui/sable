@@ -308,6 +308,7 @@ export {
 export {
 	angularRange,
 	linearRange,
+	type LinearRangeOptions,
 	useRange,
 	type AngularRangeOptions,
 	type RangeChangeSource,

@@ -20,8 +20,11 @@
  *    `@scope`). The attribute rather than a `*.art.css` file: a file name says
  *    nothing about what its selectors reach, while a selector that needs the
  *    attribute cannot paint outside the region. The region is what the source
- *    shows inside the element; a component drawn in another file puts the
- *    attribute on its own root, so no call graph decides what is exempt.
+ *    shows inside the element. A file of parts (an arm, a platter) that is only
+ *    ever drawn inside a region says so: `// sable-art-part: deck`. That is a
+ *    claim, and lint checks it (artProject): a region of that name exists, and
+ *    nothing outside one draws the file's components. Its markup then counts as
+ *    the region's, for what rests, for what does not, and for the art's share.
  *
  * Inside a region the surface, fade, shadow, radius and literal-colour rules
  * rest (ART_RELAXED). Everything about behaviour stays, and four rules are
@@ -37,7 +40,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs"
 import { dirname, join, relative } from "node:path"
 import { appFiles } from "./app-files.mjs"
-import { attrSource, maskMarkupTemplates, openingTags, skipBraces, splitSelectors, stripComments, tagEnd } from "./lint-rules.mjs"
+import { attrSource, attrSpan, maskMarkupTemplates, openingTags, skipBraces, splitSelectors, stripComments, tagEnd } from "./lint-rules.mjs"
 
 const lineOf = (text, index) => text.slice(0, index).split("\n").length
 /** `text` with every range blanked. Length and line breaks are kept. */
@@ -251,17 +254,92 @@ function outerAttrs(attrs) {
 	return out
 }
 
-/** Every element marked as art in one source file: { name, tag, attrs, start, end, src }. Offsets are the file's own. */
-export function markupArt(text) {
-	if (!text.includes("data-sable-art")) return []
+/** A file's claim that everything it draws is part of a region marked elsewhere. */
+const ART_PART = /^[ \t]*(?:\/\/|\/\*+)[ \t]*sable-art-part:[ \t]*([\w-]+)/m
+/** Does this text take part in an art region at all? Cheap, for skipping the rest. */
+export const mentionsArt = (text) => text.includes("data-sable-art") || text.includes("sable-art-part")
+
+/** A source's outermost elements, one per piece of markup it returns. */
+function outermost(src) {
+	const out = []
+	let past = -1
+	for (const open of openingTags(src, /./)) {
+		// `useRef<HTMLElement>(…)` is a type argument, not an element.
+		if (open.index < past || /[\w$)\]]/.test(src[open.index - 1] ?? "")) continue
+		past = elementEnd(src, open)
+		out.push({ open, start: open.index, end: past })
+	}
+	return out
+}
+
+/**
+ * Every element marked as art in one source file: { name, tag, attrs, start, end, src }.
+ * Offsets are the file's own. In a file that is part of a region in `names`
+ * (artProject), its outermost elements as well, with `part: true`.
+ */
+export function markupArt(text, names) {
+	if (!mentionsArt(text)) return []
 	const src = maskMarkupTemplates(stripComments(text))
 	const out = []
+	const part = ART_PART.exec(text)?.[1]
+	if (part && names?.has(part)) for (const { open, start, end } of outermost(src)) out.push({ name: part, tag: open.tag, attrs: open.attrs, start, end, src, part: true })
 	for (const open of openingTags(src, /./)) {
 		const value = attr(open.attrs, "data-sable-art")
-		if (value === null) continue
+		if (value === null || out.some((region) => region.part && region.start === open.index)) continue
 		out.push({ name: /^[\w-]+$/.test(value) && value !== "true" ? value : null, tag: open.tag, attrs: open.attrs, start: open.index, end: elementEnd(src, open), src })
 	}
 	return out
+}
+
+/**
+ * What the project's files say about its art that one file cannot:
+ * `names`, each region's name and whether it is hidden from assistive tech, and
+ * `problems`, by file: a part whose region does not exist or that is drawn elsewhere.
+ */
+export function artProject(sources) {
+	const names = new Map()
+	const problems = new Map()
+	const markup = sources.filter((s) => !/\.(?:css|scss)$/.test(s.rel))
+	for (const { text } of markup)
+		for (const { name, attrs } of markupArt(text))
+			if (name) names.set(name, names.get(name) || /^\s*(?:true)?\s*$/.test(attr(attrs, "aria-hidden") ?? "false") || /^(?:img|presentation|none)$/.test(attr(attrs, "role") ?? ""))
+	for (const { rel, text } of markup) {
+		const claim = ART_PART.exec(text)
+		if (!claim) continue
+		const name = claim[1]
+		const index = claim.index
+		if (!names.has(name)) {
+			problems.set(rel, { index, match: `sable-art-part: ${name}, and nothing in the project is marked data-sable-art="${name}"` })
+			continue
+		}
+		const file = rel.split("/").at(-1).replace(/\.\w+$/, "")
+		const from = ((file === "index" && rel.split("/").at(-2)) || file).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+		const imports = new RegExp(`import\\s+([^;"']+?)\\s+from\\s*["'](?:[^"']*/)?${from}(?:\\.\\w+)?["']`, "g")
+		for (const other of markup) {
+			if (other.rel === rel || problems.has(rel) || ART_PART.exec(other.text)?.[1] === name) continue
+			const locals = new Set([...other.text.matchAll(imports)].flatMap((m) => m[1].replace(/\b[\w$]+\s+as\s+/g, "").match(/\b[A-Z][\w$]*/g) ?? []))
+			if (!locals.size) continue
+			const regions = markupArt(other.text).filter((region) => region.name === name)
+			const stray = [...openingTags(maskMarkupTemplates(stripComments(other.text)), /^[A-Z]/)].find((t) => locals.has(t.tag) && !regions.some((region) => t.index >= region.start && t.index < region.end))
+			if (stray) problems.set(rel, { index, match: `sable-art-part: ${name}, and <${stray.tag}> is drawn outside art "${name}" at ${other.rel}:${lineOf(other.text, stray.index)}` })
+		}
+	}
+	// A claim that does not hold rests nothing, and its file is judged as interface.
+	return { names, problems }
+}
+
+/** The values of ColorScope's own `seed` and `accent`, as ranges of the file. */
+export function scopeSeeds(text) {
+	if (!text.includes("ColorScope")) return []
+	const names = sableNames(text)
+	return [...openingTags(maskMarkupTemplates(stripComments(text)), /^[A-Z]/)].flatMap((open) => {
+		if (names.get(open.tag) !== "ColorScope") return []
+		const from = open.index + 1 + open.tag.length
+		return ["seed", "accent"].flatMap((name) => {
+			const at = attrSpan(open.attrs, name)
+			return at ? [{ start: from + at.start, end: from + at.end }] : []
+		})
+	})
 }
 
 /** Local names imported from Sable. */
@@ -329,9 +407,9 @@ function spreadsHook(attrs, src, names) {
 const STRUCTURE = /^(?:main|nav|form|table|AppShell|AppHeader|TopBar|Workspace\w*|Sidebar\w*|SideNav|PageHeader|DataTable|Dialog|Sheet|Field|Form|Router|Routes|Outlet)$/
 
 /** The findings of the art rules in one source file, by rule id. */
-export function artFindings(text) {
+export function artFindings(text, artNames) {
 	const out = { control: [], name: [], scope: [], motion: [] }
-	const regions = markupArt(text)
+	const regions = markupArt(text, artNames)
 	if (!regions.length) return out
 	const { src } = regions[0]
 	const names = sableNames(text)
@@ -380,7 +458,15 @@ export function artFindings(text) {
 		for (const m of src.slice(region.start, region.end).matchAll(/\b(?:animation|transition)(?:Duration)?\s*:\s*(["'`])((?:(?!\1).)*)\1/g))
 			if (fixedTime(m[2])) out.motion.push({ index: region.start + m.index, match: `${m[0].slice(0, 60)} in ${label}` })
 
+		const structure = inside.find((t) => STRUCTURE.test(t.tag))
+		if (structure) out.scope.push({ index: region.start, match: `${label} holds <${structure.tag}>: that is interface, not artwork → mark only the drawn object` })
+
 		const at = { index: region.start }
+		// A part's name is on the region, in the other file; so is what may hide it.
+		if (region.part) {
+			if (interactive && artNames.get(region.name)) out.name.push({ ...at, match: `${label} is hidden from a screen reader or has role="img" where it is marked, and this part of it holds a control → role="group" with an aria-label there` })
+			continue
+		}
 		if (!region.name) out.name.push({ ...at, match: `<${region.tag} data-sable-art> → name it: data-sable-art="deck"` })
 		const spread = outerAttrs(region.attrs).includes("{...}")
 		const hidden = /^\s*(?:true)?\s*$/.test(attr(region.attrs, "aria-hidden") ?? "false")
@@ -390,9 +476,6 @@ export function artFindings(text) {
 		else if (interactive && /^(?:img|presentation|none)$/.test(role ?? "")) out.name.push({ ...at, match: `${label} has role="${role}", which hides the control inside it → role="group" with an aria-label` })
 		else if (!hidden && !named && !spread && !nested) out.name.push({ ...at, match: `${label} says nothing to a screen reader → ${interactive ? 'role="group"' : 'role="img"'} with an aria-label, or aria-hidden="true" if it is decoration` })
 		else if (named && role === null && !spread && !hidden && !/^(?:[A-Z].*|figure|section|img)$/.test(region.tag)) out.name.push({ ...at, match: `${label}: an aria-label on <${region.tag}> needs a role → role="${interactive ? "group" : "img"}"` })
-
-		const structure = inside.find((t) => STRUCTURE.test(t.tag))
-		if (structure) out.scope.push({ index: region.start, match: `${label} holds <${structure.tag}>: that is interface, not artwork → mark only the drawn object` })
 	}
 	return out
 }
@@ -451,6 +534,8 @@ export function projectSources(targets, cwd, match) {
  */
 export function artReport(sources, all = sources) {
 	const byRel = new Map([...all, ...sources].map((s) => [s.rel, s]))
+	const project = artProject([...byRel.values()])
+	const artIn = ({ rel, text }) => markupArt(text, project.problems.has(rel) ? null : project.names)
 	const names = new Map()
 	const entry = (name) => names.get(name) ?? names.set(name, { name, regions: 0, markup: 0, css: 0, files: new Set() }).get(name)
 	const drawn = (text, start, end) => text.slice(start, end).split("\n").filter((line) => line.trim()).length
@@ -464,33 +549,26 @@ export function artReport(sources, all = sources) {
 			}
 			continue
 		}
-		const found = markupArt(text)
+		const found = artIn({ rel, text })
 		for (const region of found) {
 			// A region inside another is already in the outer one's lines.
 			const nested = found.some((other) => other !== region && other.start <= region.start && other.end >= region.end)
 			const own = entry(region.name ?? "(unnamed)")
-			own.regions++
+			if (!region.part) own.regions++
 			own.files.add(rel)
 			if (!nested) own.markup += drawn(text, region.start, region.end)
-			regions.push({ file: rel, line: lineOf(text, region.start), index: region.start, name: region.name ?? "(unnamed)", nested })
+			regions.push({ file: rel, line: lineOf(text, region.start), index: region.start, name: region.name ?? "(unnamed)", nested, ...(region.part ? { part: true } : {}) })
 		}
 	}
 	const list = [...names.values()].map((n) => ({ ...n, files: [...n.files] }))
 	const lines = { markup: list.reduce((n, a) => n + a.markup, 0), css: list.reduce((n, a) => n + a.css, 0) }
-	const report = { informationalOnly: true, total: regions.length, regions, names: list, lines: { ...lines, total: lines.markup + lines.css }, share: 0, overreach: null }
+	const report = { informationalOnly: true, total: regions.filter((r) => !r.part).length, regions, names: list, lines: { ...lines, total: lines.markup + lines.css }, share: 0, overreach: null }
 	if (!regions.length) return report
 
 	/* The share. Every file's outermost elements, by the component that returns them. */
 	const files = [...byRel.values()].filter((s) => /\.(?:tsx|jsx)$/.test(s.rel)).map((s) => {
 		const src = maskMarkupTemplates(stripComments(s.text))
-		const elements = []
-		let past = -1
-		for (const open of openingTags(src, /./)) {
-			// `useRef<HTMLElement>(…)` is a type argument, not an element.
-			if (open.index < past || /[\w$)\]]/.test(src[open.index - 1] ?? "")) continue
-			past = elementEnd(src, open)
-			elements.push([open.index, past])
-		}
+		const elements = outermost(src).map(({ start, end }) => [start, end])
 		const starts = [...src.matchAll(/(?:^|\n)[ \t]*(?:export\s+(?:default\s+)?)?(?:async\s+)?(?:function|const)\s+([A-Z]\w*)/g)].map((m) => ({ name: m[1], at: m.index }))
 		return { ...s, src, elements, components: starts.map((d, i) => ({ name: d.name, start: d.at, end: starts[i + 1]?.at ?? src.length })) }
 	})
@@ -523,7 +601,7 @@ export function artReport(sources, all = sources) {
 	}
 	const reached = regions.filter((r) => !r.nested).flatMap((region) => {
 		const file = files.find((f) => f.rel === region.file)
-		const art = file && markupArt(file.text).find((r) => r.start === region.index)
+		const art = file && artIn(file).find((r) => r.start === region.index)
 		return art ? [{ region, lines: reach(file, art.start, art.end) }] : []
 	})
 	const art = new Set(reached.flatMap((r) => [...r.lines]))
@@ -531,13 +609,13 @@ export function artReport(sources, all = sources) {
 	report.share = +(art.size / Math.max(whole.size, art.size)).toFixed(2)
 	if (whole.size >= ART_MIN_LINES && report.share > ART_SHARE) {
 		const { region } = reached.sort((a, b) => b.lines.size - a.lines.size)[0]
-		report.overreach = { file: region.file, line: region.line, index: region.index, name: region.name, share: report.share, message: `${regions.length === 1 ? "art region wraps" : `${regions.length} art regions wrap`} ${Math.round(report.share * 100)}% of the UI: this is not artwork` }
+		report.overreach = { file: region.file, line: region.line, index: region.index, name: region.name, share: report.share, message: `${report.total === 1 ? "art region wraps" : `${report.total} art regions wrap`} ${Math.round(report.share * 100)}% of the UI: this is not artwork` }
 	}
 	return report
 }
 
 /** The source with its art taken out, for reports about interface. */
-export const withoutArt = (text) => blank(text, markupArt(text))
+export const withoutArt = (text, names) => blank(text, markupArt(text, names))
 export const cssWithoutArt = (css) => blank(css, cssArt(css))
 
 /* ── One line each, for sable check and sable grade. ───────────────────────── */

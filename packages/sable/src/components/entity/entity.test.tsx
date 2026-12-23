@@ -24,6 +24,23 @@ describe("Entity title", () => {
 	})
 })
 
+describe("Entity titleTruncate", () => {
+	const title = "Symphony No. 5 in C minor, Op. 67: IV. Allegro"
+	it("keeps the end of the title, and names the row by all of it once", () => {
+		renderWithProviders(<Entity interactive onSelect={() => {}} titleTruncate="middle" title={title} subtitle="Halden Philharmonic" />)
+		expect(screen.getByRole("button", { name: `${title} Halden Philharmonic` })).toBeInTheDocument()
+		expect(screen.getByText("67: IV. Allegro")).toHaveClass("shrink-0")
+		expect(screen.getByTitle(title)).toHaveClass("text-title-sm", "normal-nums")
+		expect(screen.getByTitle(title)).not.toHaveClass("text-mono-sm")
+	})
+	it("gives way to titleWrap, and to a title that is not text", () => {
+		const { rerender } = renderWithProviders(<Entity titleTruncate="middle" titleWrap title={title} />)
+		expect(screen.getByText(title)).toHaveClass("line-clamp-2")
+		rerender(<Entity titleTruncate="middle" title={<b>Allegro</b>} />)
+		expect(screen.getByText("Allegro").parentElement).toHaveClass("truncate")
+	})
+})
+
 describe("Entity name", () => {
 	it("announces the title and subtitle as separate words", () => {
 		renderWithProviders(<Entity interactive onSelect={() => {}} title="Refund policy" subtitle="help.atlas.example" />)

@@ -144,6 +144,13 @@ const MARK_FLOOR = 2.05
  */
 const INK_FLOOR = 6
 
+/**
+ * How far `primary` stays from `foreground`, in OKLab, so a link or a text action
+ * is not mistaken for the text beside it. About nine lightness steps, or the same
+ * distance in chroma. The flood's narrowest ground leaves room for this much.
+ */
+const APART = 0.09
+
 /** Below the first a seed's hue is noise and it counts as grey; above the second it counts in full. */
 const GREY = { below: 0.012, full: 0.035 }
 
@@ -268,6 +275,9 @@ function swatch(l: number, c: number, h: number): OklchColor {
 const write = ({ l, c, h }: OklchColor) => `oklch(${l} ${c} ${h})`
 const linear = ({ l, c, h }: OklchColor) => oklchToLinearRgb(l, c, h)
 const ratio = (a: OklchColor, b: OklchColor) => contrastRatio(linear(a), linear(b))
+/** The distance between two colours in OKLab, lightness and chroma together. */
+const distance = (a: OklchColor, b: OklchColor) =>
+	Math.hypot(a.l - b.l, a.c * Math.cos((a.h * Math.PI) / 180) - b.c * Math.cos((b.h * Math.PI) / 180), a.c * Math.sin((a.h * Math.PI) / 180) - b.c * Math.sin((b.h * Math.PI) / 180))
 const clears = (color: OklchColor, surfaces: readonly OklchColor[], floor: number) => surfaces.every((s) => ratio(color, s) >= floor)
 
 /**
@@ -278,12 +288,37 @@ const clears = (color: OklchColor, surfaces: readonly OklchColor[], floor: numbe
  * Held for every seed, strength and mode: 4.5:1 for `foreground` and
  * `muted-foreground` on background, card, popover and muted, for `primary` as
  * text on them, for each status `-text`, and for every label on its fill; 3:1
- * for `ring` and `control-border` on all four surfaces. `border` and `input`
+ * for `ring` and `control-border` on all four surfaces. `primary` is also held
+ * visibly apart from `foreground`, by lightness or chroma. `border` and `input`
  * stay quiet dividers, as they are in every Sable theme.
+ *
+ * Results are remembered by value and shared: copy one before changing it. For a
+ * grid of tiles that only lean toward their covers, use the
+ * `sable-surface-ambient` utility instead, which derives nothing.
  */
 export function deriveColorScope(seed: ColorScopeInput | null | undefined, options: ColorScopeOptions = {}): ColorScopeResult | null {
-	const source = parseScopeColor(seed)
-	if (!source) return null
+	const key = JSON.stringify([seed, options.strength, options.mode, options.accent, options.hues])
+	let result = derived.get(key)
+	if (result) derived.delete(key)
+	else {
+		const source = parseScopeColor(seed)
+		if (!source) return null
+		result = derive(source, options)
+	}
+	// Put back last, so the first entry is always the one unused for longest.
+	derived.set(key, result)
+	if (derived.size > REMEMBERED) derived.delete(derived.keys().next().value as string)
+	return result
+}
+
+/**
+ * Results by seed and options. A derivation is a few hundred contrast checks,
+ * about a millisecond, and the same cover comes back on every screen it is on.
+ */
+const derived = new Map<string, ColorScopeResult>()
+const REMEMBERED = 500
+
+function derive(source: OklchColor, options: ColorScopeOptions): ColorScopeResult {
 	const { strength = "ambient", hues = {} } = options
 	const mode: Mode = options.mode === "light" || options.mode === "dark" ? options.mode : source.l >= AUTO_SPLIT ? "light" : "dark"
 	const away = mode === "light" ? -1 : 1 // The direction ink lies in, from the ground.
@@ -338,8 +373,9 @@ export function deriveColorScope(seed: ColorScopeInput | null | undefined, optio
 
 	const labels = [tint(0.985, 0.008), tint(0.17, 0.03)]
 	/** A fill that separates from `on`, and the label that reads on it. */
+	const fills = (candidate: OklchColor, on: readonly OklchColor[], floor: number) => clears(candidate, on, floor) && labels.some((label) => labelContrast(label, candidate).reads)
 	const fill = (color: Shade, on: readonly OklchColor[], floor: number) => {
-		const found = search(color, (candidate) => clears(candidate, on, floor) && labels.some((label) => labelContrast(label, candidate).reads))
+		const found = search(color, (candidate) => fills(candidate, on, floor))
 		return [found, inkFor(found, labels)] as const
 	}
 
@@ -354,11 +390,27 @@ export function deriveColorScope(seed: ColorScopeInput | null | undefined, optio
 		c: (l) => lerp(neutral.c, Math.min(Math.max(accent.c, saturation * maxChromaAt(l, accent.h)), 0.2), accentWeight),
 		h: accentWeight > 0 ? accent.h : neutral.h,
 	})
-	const [primary, primaryForeground] = fill(accentAt(mode === "light" ? 0.17 : 0.97), all, TEXT_FLOOR)
+	const action = accentAt(mode === "light" ? 0.17 : 0.97)
+	let [primary] = fill(action, all, TEXT_FLOOR)
+	let foreground = ink(mode === "light" ? 0.2 : 0.97, mode === "light" ? 0.04 : 0.015, INK_FLOOR)
+	/* Both are searched for away from the ground, so on a deep flood, or for a seed
+	   with little colour, they arrive at the same near-white or near-black. The
+	   text then goes to the end of the scale, and the action comes back toward the
+	   ground only as far as it must. */
+	if (distance(primary, foreground) < APART) {
+		foreground = tint(strongest.l, 0)
+		for (let l = primary.l; distance(primary, foreground) < APART; ) {
+			l -= away * 0.005
+			const nearer = swatch(l, typeof action.c === "number" ? action.c : action.c(l), action.h)
+			if (!fills(nearer, all, TEXT_FLOOR)) break
+			primary = nearer
+		}
+	}
+	const primaryForeground = inkFor(primary, labels)
 
 	const values = {
 		...surface,
-		foreground: ink(mode === "light" ? 0.2 : 0.97, mode === "light" ? 0.04 : 0.015, INK_FLOOR),
+		foreground,
 		"muted-foreground": ink(mode === "light" ? 0.5 : 0.7, 0.045, TEXT_FLOOR),
 		border: tint(ground + step.border, groundChroma),
 		"border-strong": tint(ground + step.strong, groundChroma),

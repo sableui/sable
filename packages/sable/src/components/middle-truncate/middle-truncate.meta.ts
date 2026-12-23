@@ -3,7 +3,7 @@ import type { ComponentMeta } from "../../lib/meta"
 export const middleTruncateMeta: ComponentMeta = {
 	name: "MiddleTruncate",
 	summary:
-		"Middle-truncates a long string (hash, address, signature) to `5J7s…8xQp`, keeping the start and end legible while preserving the full value on hover.",
+		"Middle-truncates a long string (hash, address, signature) to `5J7s…8xQp`, keeping the start and end legible while preserving the full value on hover. With `fit` it shortens by width, for a long name whose end matters.",
 	status: "stable",
 	keywords: [
 		"truncate",
@@ -21,6 +21,10 @@ export const middleTruncateMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description: "Provide the full value through title text, copy action, or surrounding detail when needed.",
+			},
+			{
+				guidance: "do",
+				description: "For names people read, whose end tells them apart (\"Symphony No. 5 … IV. Allegro\"), pass `fit` and a type utility: `<MiddleTruncate fit text={title} className=\"text-body-md\" />`. It shortens only when there is no room. In an Entity row, use its `titleTruncate=\"middle\"`.",
 			},
 			{
 				guidance: "dont",
@@ -45,13 +49,19 @@ export const middleTruncateMeta: ComponentMeta = {
 			name: "startChars",
 			type: "number",
 			default: "6",
-			description: "How many leading characters to keep before the ellipsis.",
+			description: "How many leading characters to keep before the ellipsis. Not used with fit, which keeps as many as there is room for.",
 		},
 		{
 			name: "endChars",
 			type: "number",
 			default: "6",
-			description: "How many trailing characters to keep after the ellipsis.",
+			description: "How many trailing characters to keep after the ellipsis. With fit, 16 unless set.",
+		},
+		{
+			name: "fit",
+			type: "boolean",
+			default: "false",
+			description: "Shorten by width instead of by count: whole when there is room, otherwise the start gives way and the last endChars stay, from a word boundary when one is near. It fills its container's width as a block.",
 		},
 	],
 	tokensUsed: [],
@@ -67,6 +77,10 @@ export const middleTruncateMeta: ComponentMeta = {
 		{
 			label: "Custom start/end counts",
 			code: '<MiddleTruncate text="9f2c4e7a1b3d5f60c8e2a4b6d8f0e1c3a5b7d9f2" startChars={4} endChars={4} />',
+		},
+		{
+			label: "A name whose end matters",
+			code: '<div className="w-56"><MiddleTruncate fit className="text-body-md" text="Symphony No. 5 in C minor, Op. 67: IV. Allegro" /></div>',
 		},
 		{
 			label: "Copyable value",

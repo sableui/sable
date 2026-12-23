@@ -140,6 +140,20 @@ describe("Avatar cutout", () => {
 	})
 })
 
+describe("Avatar in a sentence", () => {
+	it("holds only elements a paragraph may, in every form", () => {
+		const { container } = render(
+			<p>
+				<Avatar fallback="AM" />
+				<Avatar variant="art" fallback="AM" alt="Alex Morgan" />
+				<Avatar src="/a.jpg" alt="" fallback="AM" status={<span />} />
+			</p>,
+		)
+		expect(container.querySelector("p div")).toBeNull()
+		expect(container.querySelector("[data-slot=gradient-art]")?.tagName).toBe("SPAN")
+	})
+})
+
 describe("Avatar outside a group", () => {
 	it("keeps its own size", () => {
 		const { container } = render(<Avatar fallback="AM" size="lg" />)

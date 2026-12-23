@@ -35,7 +35,7 @@ import { dirname, extname, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { appColorFacts, compositionNotes, iconSetFacts, iconSuggestions, ignoreGlob, lintText, makeRules, partMirrors, surfaceInventory, typeUtilityNames } from "./lint-rules.mjs"
 import { cssNotes, modeCoverage } from "./app-css.mjs"
-import { appTokenFacts, artReport, artSummary, cssWithoutArt, materialReport, materialSummary, projectSources, withoutArt } from "./app-extensions.mjs"
+import { appTokenFacts, artProject, artReport, artSummary, cssWithoutArt, materialReport, materialSummary, mentionsArt, projectSources, withoutArt } from "./app-extensions.mjs"
 import { labelContrastScanner, statusTextDrift } from "./label-contrast.mjs"
 import { skeletonize } from "./skeleton.mjs"
 import { assessReview, reviewTemplate } from "./review-evidence.mjs"
@@ -528,10 +528,13 @@ const APP_FACTS = { ...iconSetFacts(APP_TEXTS), ...appColorFacts(APP_TEXTS), ...
 /* App-owned art (app-extensions.mjs): drawn objects, reported on their own and
    left out of the inventories below. `relaxed` is what lint would have said
    about them, so the exemption is a number someone can question. */
+const ART_PARTS = { names: new Map(), problems: new Map() }
+const artNamesFor = (rel) => (ART_PARTS.problems.has(rel) ? null : ART_PARTS.names)
 const ART = (() => {
 	const own = files.map((file, i) => ({ rel: relative(CWD, file).replaceAll("\\", "/"), text: APP_TEXTS[i] }))
-	const used = own.some((s) => s.text.includes("data-sable-art"))
-	return { ...artReport(own, used ? projectSources(targets.map((t) => resolve(CWD, t)), CWD, /\.(?:tsx|jsx)$/) : own), relaxed: 0 }
+	const all = own.some((s) => mentionsArt(s.text)) ? projectSources(targets.map((t) => resolve(CWD, t)), CWD, /\.(?:tsx|jsx)$/) : own
+	Object.assign(ART_PARTS, artProject([...new Map([...all, ...own].map((s) => [s.rel, s])).values()]))
+	return { ...artReport(own, all), relaxed: 0 }
 })()
 for (const file of files) {
 	const rel = relative(CWD, file).split(/[\\/]/).join("/")
@@ -541,10 +544,10 @@ for (const file of files) {
 	/* 1. Same contract as sable-lint. An illustration exception uses the shared
 	      reasoned disable syntax; the presence of a gradient cannot exempt an
 	      unrelated inline color elsewhere on that source line. */
-	const ctx = { isStylesheet: /\.(css|scss)$/.test(rel), artOverreach: ART.overreach?.file === rel ? ART.overreach : null, ...APP_FACTS }
+	const ctx = { isStylesheet: /\.(css|scss)$/.test(rel), artOverreach: ART.overreach?.file === rel ? ART.overreach : null, artProblem: ART_PARTS.problems.get(rel), artNames: artNamesFor(rel), ...APP_FACTS }
 	const violations = lintText(text, RULES, ctx)
 	for (const v of violations) findings.contract.push({ ...v, file: rel })
-	if (text.includes("data-sable-art")) ART.relaxed += lintText(text, RULES, { ...ctx, art: false }).length - violations.length
+	if (mentionsArt(text)) ART.relaxed += lintText(text, RULES, { ...ctx, art: false }).length - violations.length
 
 	if (ctx.isStylesheet) {
 		cssSources.push({ rel, text })
@@ -606,7 +609,7 @@ for (const file of files) {
 	      Bounded to the ladder's actual range (24-44px, widened to 20-56 for
 	      slack). An unbounded `h-[\d+px]` flags every media box and collage strip
 	      on the page: `h-[380px]` is an illustration, not a control. */
-	const ui = withoutArt(text)
+	const ui = withoutArt(text, artNamesFor(rel))
 	for (const m of ui.matchAll(/\bh-\[(\d+)px\]/g)) {
 		const px = Number(m[1])
 		if (px >= 20 && px <= 56) findings.hardcodedControl.push({ file: rel, match: m[0], line: lineOf(text, m.index) })
@@ -873,7 +876,7 @@ try {
 	const pkg = JSON.parse(readFileSync(join(CWD, "package.json"), "utf8"))
 	appDeps = { ...pkg.dependencies, ...pkg.devDependencies }
 } catch { /* no package.json here: imports alone decide */ }
-const adoption = adoptionReport({ files: uiSources.map((s) => ({ ...s, text: withoutArt(s.text) })), components: REGISTRY.components ?? [], deps: appDeps })
+const adoption = adoptionReport({ files: uiSources.map((s) => ({ ...s, text: withoutArt(s.text, artNamesFor(s.rel)) })), components: REGISTRY.components ?? [], deps: appDeps })
 const exitCode = flags.has("strict") && (!clean || review.status !== "review-recorded") ? 1 : 0
 
 const result = {

@@ -4,7 +4,7 @@ export const colorScopeMeta: ComponentMeta = {
 	name: "ColorScope",
 	status: "beta",
 	summary:
-		"Re-colours everything inside it from one colour that arrives with the content, such as an album cover, and keeps every text and control pair at WCAG AA whatever that colour is. Popups opened inside carry the colours too.",
+		"Re-colours everything inside it from one colour that arrives with the content, such as an album cover, and keeps every text and control pair at WCAG AA whatever that colour is. Popups opened inside carry the colours too, and follow a seed that arrives or changes while they are open.",
 	keywords: ["ambient", "ambient color", "artwork color", "album", "album art", "cover", "dynamic color", "dynamic colour", "tint", "flood", "now playing", "color extraction", "adaptive color", "theme from image"],
 	usage: {
 		description:
@@ -16,6 +16,7 @@ export const colorScopeMeta: ComponentMeta = {
 			{ guidance: "dont", description: "Do not use it to give a product its brand colour or a section some variety. A preset is authored for both modes and holds everywhere; a scope is for colour that changes with the content." },
 			{ guidance: "dont", description: "Do not override its ground with a `bg-*` class or a photo and keep the text: contrast is guaranteed against the scope's own surfaces. Over an image, give the text a Card or a scrim." },
 			{ guidance: "dont", description: "Do not flood a list or a grid of small tiles. Many strong grounds side by side compete with the covers they came from; use `ambient` or `tinted` there, or leave the tiles neutral.", instead: ["MediaTile"] },
+			{ guidance: "dont", description: "Do not wrap every tile of a long grid in one. Each writes about eighty properties, and 500 of them take seconds to lay out. Put `sable-surface sable-surface-ambient` on the tile with `style={{ \"--ambient\": color }}`: the card leans toward the colour, the theme's text stays readable on it, and it costs what a plain card does." },
 		],
 	},
 	related: { components: ["MediaImage", "MediaTile", "PlayerBar", "GradientArt", "Card"] },
@@ -36,6 +37,7 @@ export const colorScopeMeta: ComponentMeta = {
 		{ slot: "activity", recipe: "none", part: "Root", why: "It never shows work in progress; without a seed it simply keeps the theme." },
 	],
 	a11y: [
+		"Keeps `primary` visibly apart from `foreground`, in lightness or chroma, so a text action does not read as plain text. On a deep or grey flood the difference is small and can match muted text: use a filled or outlined Button there, not a bare coloured word.",
 		"Holds 4.5:1 for foreground, muted-foreground, primary and status text on background, card, popover and muted, and for every label on its fill; 3:1 for the focus ring and control edges on the same surfaces. Tested over a grid of seeds in every strength and mode.",
 		"`border` and `input` stay quiet dividers, as in every Sable theme. An edge that is the only sign of a control uses `control-border`, which holds 3:1.",
 		"Colour is the only thing it changes. Name the item in text; the colour of its cover says nothing to someone who cannot see it.",

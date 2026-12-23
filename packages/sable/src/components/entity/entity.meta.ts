@@ -37,7 +37,7 @@ export const entityMeta: ComponentMeta = {
 		],
 	},
 	related: {
-		components: ["Avatar", "Badge"],
+		components: ["Avatar", "Badge", "MiddleTruncate"],
 	},
 	props: [
 		{
@@ -55,6 +55,12 @@ export const entityMeta: ComponentMeta = {
 			type: "boolean",
 			default: "false",
 			description: "Let the title run to a second line before it truncates, when the whole name is what tells two rows apart (a commit message, an issue title).",
+		},
+		{
+			name: "titleTruncate",
+			type: '"end" | "middle"',
+			default: '"end"',
+			description: "Where a title too long for the row is shortened. middle keeps its end, for names that differ there (a movement, an episode, a dated file). It needs a string title; titleWrap wins over it.",
 		},
 		{
 			name: "subtitle",
@@ -150,6 +156,10 @@ export const entityMeta: ComponentMeta = {
 		{
 			label: "Row that navigates",
 			code: '<Entity interactive selected={active} render={<a href="/people/alex" />} leading={<Avatar fallback="AM" />} title="Alex Morgan" subtitle="@alex" action={<Button variant="ghost" size="icon" aria-label="More"><Icon name="ellipsis" /></Button>} />',
+		},
+		{
+			label: "Titles that differ at the end",
+			code: '<div className="w-72"><Entity titleTruncate="middle" title="Symphony No. 5 in C minor, Op. 67: IV. Allegro" subtitle="Halden Philharmonic" /></div>',
 		},
 		{
 			label: "Interactive (selectable) row",

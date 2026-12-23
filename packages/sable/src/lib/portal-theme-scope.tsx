@@ -37,7 +37,10 @@ import { useIsomorphicLayoutEffect } from "./use-isomorphic-layout-effect"
  *
  * A `<ColorScope>` is the third kind of scope: tokens written inline on its
  * element. Those are copied as well, and followed while the popup is open, since
- * a queue sheet can outlast the track whose cover coloured it.
+ * a queue sheet can outlast the track whose cover coloured it. Every scope around
+ * the popup is watched, the ones still without a seed included: a toast region
+ * mounts with the app, long before the first cover has loaded. The watching is a
+ * MutationObserver on those few elements, so it costs nothing until one changes.
  */
 
 /** The scope a popup should render in, resolved from where it was opened. */
@@ -50,7 +53,11 @@ export interface PortalThemeScope {
 	fontFamily?: string
 	/** The nearest `<ColorScope>` element whose colours apply here, if any. */
 	colorScope?: HTMLElement
+	/** Every `<ColorScope>` around the popup, nearest first, with or without a seed. */
+	colorScopes?: HTMLElement[]
 }
+
+const COLOR_SCOPE = "[data-color-scope], [data-color-scope-waiting]"
 
 /** Resolve the theme scope around `from`, ignoring scopes set on `<html>`. */
 export function resolvePortalThemeScope(from: Element): PortalThemeScope {
@@ -80,16 +87,26 @@ export function resolvePortalThemeScope(from: Element): PortalThemeScope {
 	const replaced = (el: Element | null) => el !== null && el !== colorEl && colorEl?.contains(el)
 	if (colorEl && !replaced(themeEl) && !(replaced(modeEl) && scope.mode === "dark")) scope.colorScope = colorEl
 
+	// The same goes for one that has no seed yet: what replaces it will still be there.
+	const scopes: HTMLElement[] = []
+	for (let el = from.closest<HTMLElement>(COLOR_SCOPE); el; el = el.parentElement?.closest<HTMLElement>(COLOR_SCOPE) ?? null) scopes.push(el)
+	const inside = (el: Element | null) => el !== null && el !== scopes[0] && scopes[0]?.contains(el)
+	if (scopes.length && !inside(themeEl) && !(inside(modeEl) && scope.mode === "dark")) scope.colorScopes = scopes
+
 	return scope
 }
 
 /** The custom properties each portal root holds from a colour scope, so an update can clear them. */
 const carried = new WeakMap<HTMLElement, string[]>()
 
-/** Copy a colour scope's inline custom properties, or take back the ones copied before. */
+/**
+ * Copy a colour scope's inline custom properties, or take back the ones copied
+ * before. A scope still waiting for its seed has some too: the theme's own colours,
+ * which are where the first seed eases in from.
+ */
 function carryColorScope(target: HTMLElement, source: HTMLElement | undefined) {
 	const value = source?.getAttribute("data-color-scope")
-	const names = source && value != null ? Array.from(source.style).filter((name) => name.startsWith("--")) : []
+	const names = source ? Array.from(source.style).filter((name) => name.startsWith("--")) : []
 	for (const name of carried.get(target) ?? []) if (!names.includes(name)) target.style.removeProperty(name)
 	for (const name of names) target.style.setProperty(name, source!.style.getPropertyValue(name))
 	carried.set(target, names)
@@ -112,25 +129,30 @@ export function applyPortalThemeScope(target: HTMLElement, scope: PortalThemeSco
 	}
 	// Only alongside a theme: a mode-only island keeps the page's fonts.
 	if (scope.theme && scope.fontFamily) target.style.fontFamily = scope.fontFamily
+	const source = scope.colorScope ?? scope.colorScopes?.[0]
+	if (source) carryColorScope(target, source)
 	if (scope.colorScope) {
-		carryColorScope(target, scope.colorScope)
 		// The scope's easing is for a change of seed. On arrival the root goes from
 		// no colours to these, and easing that opened every popup see-through.
 		target.style.transitionProperty = "none"
 	}
 }
 
-/** Keep a portal root in step with the colour scope it was opened from. Returns a cleanup. */
-function followColorScope(target: HTMLElement, source: HTMLElement): (() => void) | undefined {
+/**
+ * Keep a portal root in step with the colour scopes it was opened inside: one
+ * that changes its seed, gains its first, or loses it to the scope around it.
+ * Returns a cleanup.
+ */
+function followColorScopes(target: HTMLElement, scopes: readonly HTMLElement[]): (() => void) | undefined {
 	if (typeof MutationObserver === "undefined") return
 	const observer = new MutationObserver(() => {
-		const { mode } = resolvePortalThemeScope(source)
+		const { mode, colorScope } = resolvePortalThemeScope(scopes[0])
 		target.style.removeProperty("transition-property")
 		target.classList.toggle("dark", mode === "dark")
 		target.classList.toggle("light", mode === "light")
-		carryColorScope(target, source)
+		carryColorScope(target, colorScope ?? scopes[0])
 	})
-	observer.observe(source, { attributes: true, attributeFilter: ["style", "class", "data-color-scope"] })
+	for (const scope of scopes) observer.observe(scope, { attributes: true, attributeFilter: ["style", "class", "data-color-scope"] })
 	return () => observer.disconnect()
 }
 
@@ -155,7 +177,7 @@ export function usePortalThemeScope(): {
 } {
 	const [portal, setPortal] = useState<HTMLElement | null>(null)
 	const [probed, setProbed] = useState<HTMLElement | null>(null)
-	const [colorScope, setColorScope] = useState<HTMLElement | null>(null)
+	const [colorScopes, setColorScopes] = useState<readonly HTMLElement[] | null>(null)
 	const probeRef = useRef<HTMLSpanElement>(null)
 	const pending = portal !== null && probed !== portal
 
@@ -165,14 +187,14 @@ export function usePortalThemeScope(): {
 		if (probe) {
 			const scope = resolvePortalThemeScope(probe)
 			applyPortalThemeScope(portal, scope)
-			setColorScope(scope.colorScope ?? null)
+			setColorScopes(scope.colorScopes ?? null)
 		}
 		setProbed(portal)
 	}, [pending, portal])
 
 	useIsomorphicLayoutEffect(() => {
-		if (portal && colorScope) return followColorScope(portal, colorScope)
-	}, [portal, colorScope])
+		if (portal && colorScopes) return followColorScopes(portal, colorScopes)
+	}, [portal, colorScopes])
 
 	return {
 		portalRef: setPortal,

@@ -174,6 +174,69 @@ describe("MediaScrubber", () => {
 		expect(onScrub.mock.calls.flat()).toEqual([110, 11])
 	})
 
+	it("tells a drawn control that its drag was cancelled, and puts the position back", () => {
+		const onSeek = vi.fn()
+		const onScrubCancel = vi.fn()
+		renderWithProviders(
+			<Player
+				onSeek={onSeek}
+				onScrubCancel={onScrubCancel}
+				map={(event) => event.clientY / 220}
+				render={({ position, dragging, cancelled, props }) => <div {...props} data-state={`${position}/${dragging}/${cancelled}`} />}
+			/>,
+		)
+		const state = () => slider().getAttribute("data-state")
+		const drag = () => {
+			fireEvent.pointerDown(slider(), { clientY: 110, pointerId: 1, button: 0 })
+			fireEvent.pointerMove(window, { clientY: 200, pointerId: 1 })
+			expect(state()).toBe("200/true/false")
+		}
+		expect(state()).toBe("84/false/false")
+		drag()
+		fireEvent.pointerCancel(window, { pointerId: 1 })
+		expect(state()).toBe("84/false/true")
+		expect(onScrubCancel).toHaveBeenLastCalledWith(84)
+		drag()
+		fireEvent.keyDown(slider(), { key: "Escape" })
+		fireEvent.pointerUp(window, { pointerId: 1 })
+		expect(state()).toBe("84/false/true")
+		expect(onScrubCancel).toHaveBeenCalledTimes(2)
+		expect(onSeek).not.toHaveBeenCalled()
+		fireEvent.keyDown(slider(), { key: "ArrowRight" })
+		expect(state()).toBe("89/false/false")
+	})
+
+	it("goes back to a seek still on its way, not to before it", () => {
+		renderWithProviders(
+			<MediaScrubber position={84} duration={220} onSeek={() => {}} map={(event) => event.clientY / 220} render={({ position, props }) => <div {...props} data-at={position} />} />,
+		)
+		fireEvent.keyDown(slider(), { key: "End" })
+		fireEvent.pointerDown(slider(), { clientY: 110, pointerId: 1, button: 0 })
+		expect(slider()).toHaveAttribute("data-at", "110")
+		fireEvent.pointerCancel(window, { pointerId: 1 })
+		expect(slider()).toHaveAttribute("data-at", "220")
+	})
+
+	it("cancels a drag on its own rail too, and ignores the rest of the gesture", () => {
+		const onSeek = vi.fn()
+		const onScrubCancel = vi.fn()
+		const { container } = renderWithProviders(<Player onSeek={onSeek} onScrubCancel={onScrubCancel} />)
+		for (const cancel of [() => fireEvent.keyDown(slider(), { key: "Escape" }), () => fireEvent.pointerCancel(rail(container), { pointerId: 1 })]) {
+			onSeek.mockClear()
+			fireEvent.pointerDown(rail(container), { clientX: 100, pointerId: 1, button: 0, buttons: 1 })
+			fireEvent.pointerMove(document, { clientX: 150, pointerId: 1, buttons: 1 })
+			cancel()
+			expect(slider()).toHaveAttribute("aria-valuenow", "84")
+			expect(onScrubCancel).toHaveBeenLastCalledWith(84)
+			fireEvent.pointerMove(document, { clientX: 180, pointerId: 1, buttons: 1 })
+			fireEvent.pointerUp(document, { clientX: 180, pointerId: 1 })
+			expect(slider()).toHaveAttribute("aria-valuenow", "84")
+			expect(onSeek).not.toHaveBeenCalled()
+		}
+		fireEvent.keyDown(slider(), { key: "End" })
+		expect(onSeek).toHaveBeenLastCalledWith(220)
+	})
+
 	it("is disabled while the length is unknown", () => {
 		const { container } = renderWithProviders(<MediaScrubber position={0} duration={Number.NaN} />)
 		expect(slider()).toBeDisabled()

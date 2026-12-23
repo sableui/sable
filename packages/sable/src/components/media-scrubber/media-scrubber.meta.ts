@@ -67,6 +67,7 @@ export const mediaScrubberMeta: ComponentMeta = {
 		{ name: "buffered", type: "number", description: "Seconds loaded so far, drawn under the played part." },
 		{ name: "onSeek", type: "(seconds: number) => void", description: "Seek here. Once per gesture, on release, and once per key press." },
 		{ name: "onScrub", type: "(seconds: number) => void", description: "Every position the thumb passes during a drag." },
+		{ name: "onScrubCancel", type: "(seconds: number) => void", description: "A drag ended without a seek: Escape, or a finger that turned out to be scrolling. Put a live preview back to `seconds`." },
 		{ name: "endTime", type: '"remaining" | "total"', default: '"remaining"', description: "What the trailing time counts." },
 		{
 			name: "size",
@@ -88,13 +89,13 @@ export const mediaScrubberMeta: ComponentMeta = {
 			name: "render",
 			type: "(state: MediaScrubberRenderState) => ReactNode",
 			description:
-				"Draw the control yourself, in place of the rail and times, from `{ fraction, position, duration, buffered, dragging, props, areaRef }`. Spread `props` on the control. `areaRef` goes on a still element around it when the control itself moves.",
+				"Draw the control yourself, in place of the rail and times, from `{ fraction, position, duration, buffered, dragging, cancelled, props, areaRef }`. `cancelled` is true from a drag given up until the next one. Spread `props` on the control. `areaRef` goes on a still element around it when the control itself moves.",
 		},
 		{
 			name: "map",
 			type: "RangeMap",
 			default: "linearRange()",
-			description: "With `render`: how a pointer's place becomes a place in the track. `angularRange({ from, to, pivot })` for an arm or a ring, or your own `(event, element) => fraction`.",
+			description: "With `render`: how a pointer's place becomes a place in the track. `linearRange(\"vertical\", { inverted: true })` for one read from the top down, `angularRange({ from, to, pivot })` for an arm or a ring, or your own `(event, element) => fraction`.",
 		},
 		{ name: "...div props", type: 'ComponentPropsWithRef<"div">', description: "Remaining <div> attributes pass to the root." },
 	],
@@ -130,7 +131,8 @@ export const mediaScrubberMeta: ComponentMeta = {
 		"One native range input named \"Seek\", announced in words (\"1 minute 24 seconds of 3 minutes 40 seconds\"), since 1:24 alone is read as a ratio.",
 		"Left and Right (and Down and Up) move 5 seconds, Shift with an arrow and Page Down and Page Up move 30, Home and End go to the start and end. Each press seeks.",
 		"The visible times and the hover preview are hidden from assistive tech: the slider says the same thing.",
-		"Left and Right follow the reading direction.",
+		"Left and Right follow the reading direction. In a drawing that runs from the top down, Down and Page Down go forward.",
+		"Escape during a drag puts the position back and seeks nowhere.",
 	],
 	examples: [
 		{

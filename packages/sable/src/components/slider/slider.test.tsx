@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest"
-import { renderWithProviders, screen } from "../../test/render"
+import { useState } from "react"
+import { describe, expect, it, vi } from "vitest"
+import { fireEvent, renderWithProviders, screen } from "../../test/render"
 import { Slider } from "./slider"
 
 /**
@@ -81,6 +82,49 @@ describe("Slider thumb", () => {
 		expect(classes).toContain("data-[orientation=vertical]:w-5")
 		expect(classes).toContain("data-[orientation=vertical]:w-1.5")
 		expect(classes).toContain("data-[orientation=vertical]:w-full")
+	})
+})
+
+describe("Slider commits", () => {
+	const setup = () => {
+		const commit = vi.fn()
+		function Volume() {
+			const [value, setValue] = useState(20)
+			return (
+				<>
+					<Slider aria-label="Volume" value={value} onValueChange={setValue} onValueCommitted={(v) => commit(v)} />
+					<button type="button" onClick={() => setValue(80)}>Louder</button>
+				</>
+			)
+		}
+		renderWithProviders(<Volume />)
+		const [thumb] = thumbs()
+		const control = thumb.parentElement?.parentElement as HTMLElement
+		control.getBoundingClientRect = () => ({ left: 0, width: 100, right: 100, top: 0, bottom: 20, height: 20, x: 0, y: 0, toJSON() {} })
+		return { commit, thumb, control }
+	}
+
+	it("commits a drag once, and a key each time", () => {
+		const { commit, control } = setup()
+		fireEvent.pointerDown(control, { clientX: 40, pointerId: 1, button: 0, buttons: 1 })
+		fireEvent.pointerMove(document, { clientX: 60, pointerId: 1, buttons: 1 })
+		expect(commit).not.toHaveBeenCalled()
+		fireEvent.pointerUp(document, { clientX: 60, pointerId: 1 })
+		expect(commit).toHaveBeenCalledExactlyOnceWith(60)
+		fireEvent.keyDown(screen.getByRole("slider"), { key: "ArrowRight" })
+		expect(commit).toHaveBeenLastCalledWith(61)
+	})
+
+	it("does not commit an old value when the thumb is pressed and not moved", () => {
+		const { commit, thumb, control } = setup()
+		fireEvent.pointerDown(control, { clientX: 40, pointerId: 1, button: 0, buttons: 1 })
+		fireEvent.pointerUp(document, { clientX: 40, pointerId: 1 })
+		fireEvent.click(screen.getByRole("button", { name: "Louder" }))
+		commit.mockClear()
+		// Base UI would commit 40 here: the last value the pointer changed.
+		fireEvent.pointerDown(thumb, { clientX: 80, pointerId: 1, button: 0, buttons: 1 })
+		fireEvent.pointerUp(document, { clientX: 80, pointerId: 1 })
+		expect(commit).not.toHaveBeenCalled()
 	})
 })
 

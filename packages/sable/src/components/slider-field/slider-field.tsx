@@ -6,6 +6,7 @@ import { Icon } from "../../icon"
 import { cn } from "../../lib/cn"
 import { useDensity, useTypeTier } from "../../lib/density"
 import { FIELD_SHELL, FIELD_SHELL_XS, MOBILE_FIELD_TIER } from "../../lib/field-shell"
+import { SliderRoot } from "../slider"
 
 export interface SliderFieldProps {
 	/** Controlled value. */
@@ -195,7 +196,7 @@ export function SliderField({
 	const spokenSuffix = typeof suffix === "string" ? suffix : null
 
 	return (
-		<Base.Root
+		<SliderRoot
 			value={value}
 			onValueChange={(next, details) => {
 				setGliding(details.reason !== "drag")
@@ -329,7 +330,7 @@ export function SliderField({
 					</span>
 				) : null}
 			</div>
-		</Base.Root>
+		</SliderRoot>
 	)
 }
 SliderField.displayName = "SliderField"

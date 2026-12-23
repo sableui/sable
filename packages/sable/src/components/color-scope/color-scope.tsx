@@ -30,7 +30,8 @@ const keyOf = (value: unknown) => JSON.stringify(value) ?? ""
  *
  * It paints its own ground and ink, because the contrast it guarantees is
  * between its own tokens. Popups opened from inside carry the scope across the
- * portal (lib/portal-theme-scope.tsx).
+ * portal (lib/portal-theme-scope.tsx), and follow it while they are open, from
+ * before it has a seed.
  */
 export function ColorScope({ seed, accent, strength, mode, hues, className, style, render, ref, ...props }: ColorScopeProps) {
 	const scope = useMemo(
@@ -46,6 +47,8 @@ export function ColorScope({ seed, accent, strength, mode, hues, className, styl
 			...(render ? null : { "data-slot": "color-scope" }),
 			...props,
 			"data-color-scope": scope ? (strength ?? "ambient") : undefined,
+			// Still a scope while it waits: popups opened inside watch it for the seed.
+			"data-color-scope-waiting": scope ? undefined : "",
 			className: cn("bg-background text-foreground", scope?.mode, className),
 			style: { ...(scope ? { ...scope.vars, colorScheme: scope.mode } : RESTING), ...style } as CSSProperties,
 		},

@@ -195,7 +195,7 @@ export function Knob({
 			{render ? (
 				render({ value, fraction, origin, angle, dragging, props: dial })
 			) : (
-				<div data-slot="knob-dial" {...dial} className={knobDialVariants({ size })}>
+				<div data-slot="knob-dial" {...dial} className={cn(knobDialVariants({ size, ticks: ticks > 1 }))}>
 					<svg viewBox="0 0 100 100" aria-hidden focusable="false" className="size-full overflow-visible" fill="none">
 						{Array.from({ length: ticks > 1 ? ticks : 0 }, (_, i) => (
 							<path
