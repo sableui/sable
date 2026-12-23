@@ -19,6 +19,11 @@ import { cva } from "class-variance-authority"
  * Their initials take the smallest tiers the label scale has (ui-micro, then
  * label-xs) — two letters still fit inside the circle at 20px.
  *
+ * A theme may raise its label tiers (a 14px label is common), and initials
+ * that followed it filled the circle and sat off its centre. So each row size
+ * also sets the largest its initials may be, and the fallback takes the smaller
+ * of the two.
+ *
  * `xl` and `2xl` are portrait sizes — a profile header, an artist hero, a
  * roster tile — not row sizes, so AvatarGroup stops at `lg`.
  */
@@ -42,11 +47,11 @@ export const avatarVariants = cva(
 	{
 		variants: {
 			size: {
-				"2xs": "size-5 text-ui-micro",
-				xs: "size-6 text-label-xs",
-				sm: "size-8 text-label-sm",
-				md: "size-10 text-label-md",
-				lg: "size-12 text-label-lg",
+				"2xs": "size-5 text-ui-micro [--avatar-initials-max:--spacing(2.5)]",
+				xs: "size-6 text-label-xs [--avatar-initials-max:--spacing(2.75)]",
+				sm: "size-8 text-label-sm [--avatar-initials-max:--spacing(3)]",
+				md: "size-10 text-label-md [--avatar-initials-max:--spacing(3.5)]",
+				lg: "size-12 text-label-lg [--avatar-initials-max:--spacing(4)]",
 				xl: "size-24 text-heading-2",
 				"2xl": "size-40 text-display-lg",
 			},

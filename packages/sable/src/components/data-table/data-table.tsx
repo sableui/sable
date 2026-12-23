@@ -741,7 +741,7 @@ export function DataTable<Row>({
 									sort && applySort({ key: sort.key, direction: sort.direction === "asc" ? "desc" : "asc" })
 								}
 							>
-								{/* One arrow that turns, as the header's chevron does. */}
+								{/* One arrow that turns, as the header's arrow does. */}
 								<Icon
 									name="arrow-up"
 									className={cn("motion-interactive", sort?.direction === "desc" && "rotate-180")}

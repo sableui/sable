@@ -37,7 +37,7 @@ Use Table for structured data with consistent columns and rows. Use DataTable wh
 | TableBody | ComponentPropsWithRef<"tbody"> | The data row group (tbody). |
 | TableFooter | ComponentPropsWithRef<"tfoot"> | Summary row group (tfoot) with a muted fill. |
 | TableRow | ComponentPropsWithRef<"tr"> | A row (tr) — hairline bottom border, hover lift, and a selected state via the data-selected attribute. |
-| TableHead | ComponentPropsWithRef<"th"> & { numeric?: boolean; sortable?: boolean; sortDirection?: "asc" \| "desc" \| null; onSort?: () => void } | A column header cell (th) in muted label styling. `numeric` marks a number column: end-aligned, tabular figures — set it on the column's cells too. `sortable` turns the header's content into the sort control: a ghost button on the column's text edge that calls `onSort`, with a quiet up-and-down mark at rest and, for the column that is the sort, full ink and one chevron that rotates for `sortDirection` (the mark leads in a numeric column) and `aria-sort` on the cell. The table does not sort — order the rows in `onSort`, or use DataTable, which renders this part. |
+| TableHead | ComponentPropsWithRef<"th"> & { numeric?: boolean; sortable?: boolean; sortDirection?: "asc" \| "desc" \| null; onSort?: () => void } | A column header cell (th) in muted label styling. `numeric` marks a number column: end-aligned, tabular figures — set it on the column's cells too. `sortable` turns the header's content into the sort control: a ghost button on the column's text edge that calls `onSort`, with a quiet up-and-down mark at rest and, for the column that is the sort, full ink and one arrow that rotates for `sortDirection` (the mark leads in a numeric column) and `aria-sort` on the cell. The table does not sort — order the rows in `onSort`, or use DataTable, which renders this part. |
 | TableCell | ComponentPropsWithRef<"td"> & { numeric?: boolean } | A data cell (td). `numeric` end-aligns it with tabular figures, matching its column's header. |
 | TableCaption | ComponentPropsWithRef<"caption"> | Accessible description of the table (caption), muted. |
 
@@ -56,7 +56,7 @@ Use Table for structured data with consistent columns and rows. Use DataTable wh
 - **arrival** · Root · _no motion_ — A table renders with the page it sits in. Staggering rows in delays reading data someone opened to scan.
 - **response** · TableRow · `motion-interactive` — Body rows ease to a muted wash under the pointer. Across a wide row, the wash is what keeps the eye on the right line, and eased it follows the cursor down the table rather than strobing.
 - **transition** · TableCell · `motion-interactive` — A `data-selected` row's fill eases in on every cell together, so the selected row reads as one band being set rather than a stamp.
-- **transition** · TableHead sort chevron · `motion-interactive` — A sortable header's one chevron turns between ascending and descending, so the reader sees the same column reverse rather than a different glyph land in its place.
+- **transition** · TableHead sort arrow · `motion-interactive` — A sortable header's one arrow turns between ascending and descending, so the reader sees the same column reverse rather than a different glyph land in its place.
 - **activity** · Root · _no motion_ — Table is markup. Loading rows are Skeletons, which carry the shimmer.
 
 ## Accessibility

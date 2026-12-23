@@ -124,7 +124,7 @@ export const tableMeta: ComponentMeta = {
 			name: "TableHead",
 			type: 'ComponentPropsWithRef<"th"> & { numeric?: boolean; sortable?: boolean; sortDirection?: "asc" | "desc" | null; onSort?: () => void }',
 			description:
-				"A column header cell (th) in muted label styling. `numeric` marks a number column: end-aligned, tabular figures — set it on the column's cells too. `sortable` turns the header's content into the sort control: a ghost button on the column's text edge that calls `onSort`, with a quiet up-and-down mark at rest and, for the column that is the sort, full ink and one chevron that rotates for `sortDirection` (the mark leads in a numeric column) and `aria-sort` on the cell. The table does not sort — order the rows in `onSort`, or use DataTable, which renders this part.",
+				"A column header cell (th) in muted label styling. `numeric` marks a number column: end-aligned, tabular figures — set it on the column's cells too. `sortable` turns the header's content into the sort control: a ghost button on the column's text edge that calls `onSort`, with a quiet up-and-down mark at rest and, for the column that is the sort, full ink and one arrow that rotates for `sortDirection` (the mark leads in a numeric column) and `aria-sort` on the cell. The table does not sort — order the rows in `onSort`, or use DataTable, which renders this part.",
 		},
 		{
 			name: "TableCell",
@@ -160,8 +160,8 @@ export const tableMeta: ComponentMeta = {
 		{
 			slot: "transition",
 			recipe: "motion-interactive",
-			part: "TableHead sort chevron",
-			why: "A sortable header's one chevron turns between ascending and descending, so the reader sees the same column reverse rather than a different glyph land in its place.",
+			part: "TableHead sort arrow",
+			why: "A sortable header's one arrow turns between ascending and descending, so the reader sees the same column reverse rather than a different glyph land in its place.",
 		},
 		{
 			slot: "activity",

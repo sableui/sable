@@ -112,7 +112,7 @@ export interface TableHeadProps extends ComponentPropsWithRef<"th"> {
 	/**
 	 * Make the header a sort control: its content becomes a button that calls
 	 * `onSort`. At rest it shows an up-and-down mark (it can be sorted); as the
-	 * sort, one chevron that turns for the direction, in full ink. The table does no
+	 * sort, one arrow that turns for the direction, in full ink. The table does no
 	 * sorting itself — order the rows in your handler (DataTable does this for you).
 	 */
 	sortable?: boolean
@@ -125,7 +125,7 @@ export interface TableHeadProps extends ComponentPropsWithRef<"th"> {
 /**
  * A column header cell. `sortable` turns its content into the sort control:
  * a ghost button on the column's text edge. The column that is the sort takes
- * full ink and one chevron that rotates between ascending and descending, with
+ * full ink and one arrow that rotates between ascending and descending, with
  * `aria-sort` on the cell; the others show a quiet up-and-down mark.
  */
 export function TableHead({
@@ -152,33 +152,36 @@ export function TableHead({
 			{sortable ? (
 				// The negative inline margin cancels Button's padding so the label
 				// stays on the column's text edge; the header's own type and ink win
-				// over Button's action tier. In a numeric column the chevron leads,
+				// over Button's action tier. In a numeric column the arrow leads,
 				// so the LABEL is what sits on the numbers' edge.
 				<Button
 					variant="ghost"
 					size="xs"
 					onClick={onSort}
 					className={cn(
-						"-mx-2 gap-1 text-label-md hover:text-foreground",
+						"-mx-2 gap-1 text-label-md hover:text-foreground [--button-icon:1em]",
 						sortDirection ? "text-foreground" : "text-muted-foreground",
 						numeric && "flex-row-reverse",
 					)}
 				>
 					{children}
-					{/* One chevron that turns, not two glyphs swapped: flipping asc to
+					{/* An arrow, not a chevron: a chevron beside a label reads as "opens
+					    a menu", and its wide angle looks a size too big next to header
+					    text. It takes the label's own size (1em), so it never
+					    outgrows the words. One arrow that turns, not two glyphs swapped: flipping asc to
 					    desc rotates the mark (motion-interactive lists `rotate`), so the
 					    reader sees the same column reverse rather than a different icon
 					    land in its place. */}
 					{sortDirection ? (
 						<Icon
-							name="chevron-up"
-							className={cn("text-xs motion-interactive", sortDirection === "desc" && "rotate-180")}
+							name="arrow-up"
+							className={cn("motion-interactive", sortDirection === "desc" && "rotate-180")}
 						/>
 					) : (
-						// A different mark, not the same chevron dimmed: a resting
-						// chevron-up read as "sorted ascending" on every column. 60% is
+						// A different mark, not the same arrow dimmed: a resting
+						// arrow-up read as "sorted ascending" on every column. 60% is
 						// still a visible mark (30% fell under 3:1).
-						<Icon name="chevron-up-down" className="text-xs opacity-60" />
+						<Icon name="sort" className="opacity-60" />
 					)}
 				</Button>
 			) : (

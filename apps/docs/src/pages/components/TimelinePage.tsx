@@ -25,7 +25,7 @@ export function TimelinePage() {
 				<Example
 					code={`<Timeline aria-label="Activity">
 	<TimelineItem
-		leading={<Avatar size="sm" fallback="MK" alt="" />}
+		leading={<Avatar size="xs" fallback="MK" alt="" />}
 		author="Mara Kim"
 		event="logged a call"
 		time={<RelativeTime format="short" date={call.at} />}
@@ -39,7 +39,7 @@ export function TimelinePage() {
 		time={<RelativeTime format="short" date={move.at} />}
 	/>
 	<TimelineItem
-		leading={<Avatar size="sm" fallback="JR" alt="" />}
+		leading={<Avatar size="xs" fallback="JR" alt="" />}
 		author="Jonas Reyes"
 		event="added a note"
 		time={<RelativeTime format="short" date={note.at} />}
@@ -50,7 +50,7 @@ export function TimelinePage() {
 				>
 					<Timeline aria-label="Activity" className="max-w-md">
 						<TimelineItem
-							leading={<Avatar size="sm" fallback="MK" alt="" />}
+							leading={<Avatar size="xs" fallback="MK" alt="" />}
 							author="Mara Kim"
 							event="logged a call"
 							time={<RelativeTime format="short" date={ago(20)} />}
@@ -64,7 +64,7 @@ export function TimelinePage() {
 							time={<RelativeTime format="short" date={ago(75)} />}
 						/>
 						<TimelineItem
-							leading={<Avatar size="sm" fallback="JR" alt="" />}
+							leading={<Avatar size="xs" fallback="JR" alt="" />}
 							author="Jonas Reyes"
 							event="added a note"
 							time={<RelativeTime format="short" date={ago(220)} />}

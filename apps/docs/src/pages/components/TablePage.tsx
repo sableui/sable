@@ -129,7 +129,7 @@ export function TablePage() {
 
 			<Section
 				title="Sortable headers"
-				description="TableHead sortable turns a header into the sort control DataTable uses: one chevron that turns for the direction, aria-sort on the cell, and the label kept on the column's edge (the chevron leads in a numeric column). The table does not sort; order the rows in onSort."
+				description="TableHead sortable turns a header into the sort control DataTable uses: one arrow that turns for the direction, aria-sort on the cell, and the label kept on the column's edge (the arrow leads in a numeric column). The table does not sort; order the rows in onSort."
 			>
 				<Example>
 					<Card className="w-full overflow-hidden">

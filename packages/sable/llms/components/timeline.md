@@ -30,7 +30,7 @@ Use Timeline for the events behind one thing: the calls and stage changes on a d
 
 | Name | Type | Description |
 | --- | --- | --- |
-| TimelineItem | { leading?: ReactNode; icon?: string; tone?: "neutral" \| "info" \| "success" \| "warning" \| "destructive"; author?: ReactNode; event?: ReactNode; time?: ReactNode; children?: ReactNode } + <li> props | One event. leading is the mark, usually an Avatar at size="sm" ("2xs" in a compact panel); icon draws a semantic icon in a quiet disc instead, inked by tone; with neither, a dot. author, event and time make the line; children is the body under it. The rail runs to the next item and stops at the last. |
+| TimelineItem | { leading?: ReactNode; icon?: string; tone?: "neutral" \| "info" \| "success" \| "warning" \| "destructive"; author?: ReactNode; event?: ReactNode; time?: ReactNode; children?: ReactNode } + <li> props | One event. leading is the mark, usually an Avatar at size="xs" ("2xs" in a compact panel); icon draws a semantic icon in a quiet disc instead, inked by tone; with neither, a dot. author, event and time make the line; children is the body under it. The rail runs to the next item and stops at the last. |
 
 ## Props
 
@@ -71,7 +71,7 @@ import { Avatar, RelativeTime, Timeline, TimelineItem, TooltipProvider } from "@
 <TooltipProvider>
 	<Timeline aria-label="Activity">
 		<TimelineItem
-			leading={<Avatar size="sm" fallback="MK" alt="" />}
+			leading={<Avatar size="xs" fallback="MK" alt="" />}
 			author="Mara Kim"
 			event="logged a call"
 			time={<RelativeTime format="short" date={call.at} />}

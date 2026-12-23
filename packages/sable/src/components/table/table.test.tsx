@@ -87,7 +87,7 @@ describe("Table density", () => {
 })
 
 describe("TableHead sortable", () => {
-	it("is a sort button with aria-sort on the cell; the chevron turns for descending", async () => {
+	it("is a sort button with aria-sort on the cell; the arrow turns for descending", async () => {
 		let clicks = 0
 		const { rerender } = renderWithProviders(
 			<Table>
@@ -104,15 +104,15 @@ describe("TableHead sortable", () => {
 		expect(name).toHaveAttribute("aria-sort", "ascending")
 		await userEvent.click(screen.getByRole("button", { name: /Name/ }))
 		expect(clicks).toBe(1)
-		// Unsorted: no aria-sort, a resting chevron. Numeric: the chevron leads.
+		// Unsorted: no aria-sort, a resting mark. Numeric: the mark leads.
 		const amount = screen.getByRole("button", { name: /Amount/ })
 		expect(screen.getByRole("columnheader", { name: /Amount/ })).not.toHaveAttribute("aria-sort")
 		expect(amount.className).toContain("flex-row-reverse")
 		// The resting mark is another glyph, so only the sorted column points a way.
-		expect(amount.querySelector("[data-icon]")).toHaveAttribute("data-icon", "chevron-up-down")
+		expect(amount.querySelector("[data-icon]")).toHaveAttribute("data-icon", "sort")
 		expect(amount).toHaveClass("text-muted-foreground")
 		const sorted = screen.getByRole("button", { name: /Name/ })
-		expect(sorted.querySelector("[data-icon]")).toHaveAttribute("data-icon", "chevron-up")
+		expect(sorted.querySelector("[data-icon]")).toHaveAttribute("data-icon", "arrow-up")
 		expect(sorted).toHaveClass("text-foreground")
 		expect(screen.queryByRole("button", { name: /Notes/ })).toBeNull()
 

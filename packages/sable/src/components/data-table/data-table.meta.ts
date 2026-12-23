@@ -316,8 +316,8 @@ export const dataTableMeta: ComponentMeta = {
 		{
 			slot: "transition",
 			recipe: "motion-interactive",
-			part: "Sort chevron",
-			why: "One chevron turns to show direction instead of two glyphs swapping, so ascending to descending reads as the same column reversing. A column that is not the sort shows a quiet up-and-down mark instead, so only one column ever points a way.",
+			part: "Sort arrow",
+			why: "One arrow turns to show direction instead of two glyphs swapping, so ascending to descending reads as the same column reversing. A column that is not the sort shows a quiet up-and-down mark instead, so only one column ever points a way.",
 		},
 		{
 			slot: "transition",
@@ -341,7 +341,7 @@ export const dataTableMeta: ComponentMeta = {
 			slot: "transition",
 			recipe: "motion-interactive",
 			part: "Sort direction",
-			why: "In the stacked layout one arrow turns between ascending and descending, as the header's chevron does.",
+			why: "In the stacked layout one arrow turns between ascending and descending, as the header's arrow does.",
 		},
 		{
 			slot: "arrival",

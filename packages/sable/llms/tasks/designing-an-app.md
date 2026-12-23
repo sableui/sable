@@ -62,7 +62,9 @@ and empty in another.
 **6. Real marks and real data carry the interest.** (When the product is
 about things people look at, pictures lead:
 [using-media.md](./using-media.md).) A working screen gets its
-visual life from avatars, company and merchant marks, thumbnails, status
+visual life from avatars, company and merchant marks (the record's own
+file, or initials coloured by name; never a logo you drew:
+[using-media.md](./using-media.md)), thumbnails, status
 glyphs, hashes and charts of real shape, not from decorative icons in tinted
 squares. Sample data is most of what a first build shows, so write it like a
 real customer: uneven amounts, long and short names, one failed item, a zero,
@@ -206,21 +208,38 @@ Identity, then story, then facts.
 
 ## A focused flow
 
-Sending money, creating a project, signing up: tasks where a mistake costs
-something.
+Sending money, creating a project, importing a file, signing up: tasks done
+in a few ordered steps, where a mistake costs something. Start from the
+`FlowPage` pattern (`sable pattern FlowPage`) and change its content; do not
+assemble the frame by hand.
 
-- **Leave the shell.** One column of about 480 to 540px, a way out, one
-  question or one short form per step, one filled button. Navigation beside a
-  payment form invites wandering.
+- **Leave the shell, and build a frame for the task.** A pinned bar with the
+  way out, the task's name and the position (`Stepper` on desktop, "Step 2 of
+  3" on a phone). Navigation beside a payment form invites wandering. A flow
+  with one step needs no position, and still needs the bar and the foot.
+- **One question a step, in a column of about 480 to 580px.** The heading is
+  the question ("Which file?"), not the step's name a second time.
+- **The rest of the screen has a job.** A lone narrow column on a 1440px
+  screen reads as unfinished, and every test build that shipped one was
+  marked down for it. Beside the step, show what has been decided so far and
+  what it will cause: the file and its rows, the recipient and the arrival
+  date, the repository and the address it will get. Values, not instructions.
+  It stacks under the step on a phone.
+- **Back and the way forward sit in a pinned foot,** Back quiet at the start
+  edge, one filled button at the end. The way forward is never below the
+  fold. The last step's button says what it does, with the number: "Import
+  48 companies", "Send $6,200.00".
+- **Choices that are objects look like objects.** A list of repositories,
+  recipients or plans is rows with a mark, a name and one fact, or
+  `RadioCard`s, not bare lines of text.
 - **State consequences beside the control:** the balance inside the account
   select, the arrival date under the amount, the fee before the confirm.
-- **Let the object of the flow lead.** In a payment that is the amount: set it
-  large (`text-num-2xl`), not as an ordinary field among fields. `Input` stops
-  at the control ladder's 40px, so the large amount is a `Field` around a
-  native input in that tier with an underline or no frame at all, which keeps
-  Field's label, message and validation.
+- **Let the object of the flow lead.** In a payment that is the amount: set
+  it large with `NumberField variant="display"`, not as an ordinary field
+  among fields.
 - **Review before the irreversible step, and a receipt after it** that states
-  what happened in the past tense, with the next useful action.
+  what happened in the past tense, counts what was left out and why, and
+  offers the next useful action.
 
 ## Chrome and the small things
 

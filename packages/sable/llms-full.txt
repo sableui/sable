@@ -3492,7 +3492,9 @@ and empty in another.
 **6. Real marks and real data carry the interest.** (When the product is
 about things people look at, pictures lead:
 [using-media.md](./llms/tasks/using-media.md).) A working screen gets its
-visual life from avatars, company and merchant marks, thumbnails, status
+visual life from avatars, company and merchant marks (the record's own
+file, or initials coloured by name; never a logo you drew:
+[using-media.md](./llms/tasks/using-media.md)), thumbnails, status
 glyphs, hashes and charts of real shape, not from decorative icons in tinted
 squares. Sample data is most of what a first build shows, so write it like a
 real customer: uneven amounts, long and short names, one failed item, a zero,
@@ -3636,21 +3638,38 @@ Identity, then story, then facts.
 
 ## A focused flow
 
-Sending money, creating a project, signing up: tasks where a mistake costs
-something.
+Sending money, creating a project, importing a file, signing up: tasks done
+in a few ordered steps, where a mistake costs something. Start from the
+`FlowPage` pattern (`sable pattern FlowPage`) and change its content; do not
+assemble the frame by hand.
 
-- **Leave the shell.** One column of about 480 to 540px, a way out, one
-  question or one short form per step, one filled button. Navigation beside a
-  payment form invites wandering.
+- **Leave the shell, and build a frame for the task.** A pinned bar with the
+  way out, the task's name and the position (`Stepper` on desktop, "Step 2 of
+  3" on a phone). Navigation beside a payment form invites wandering. A flow
+  with one step needs no position, and still needs the bar and the foot.
+- **One question a step, in a column of about 480 to 580px.** The heading is
+  the question ("Which file?"), not the step's name a second time.
+- **The rest of the screen has a job.** A lone narrow column on a 1440px
+  screen reads as unfinished, and every test build that shipped one was
+  marked down for it. Beside the step, show what has been decided so far and
+  what it will cause: the file and its rows, the recipient and the arrival
+  date, the repository and the address it will get. Values, not instructions.
+  It stacks under the step on a phone.
+- **Back and the way forward sit in a pinned foot,** Back quiet at the start
+  edge, one filled button at the end. The way forward is never below the
+  fold. The last step's button says what it does, with the number: "Import
+  48 companies", "Send $6,200.00".
+- **Choices that are objects look like objects.** A list of repositories,
+  recipients or plans is rows with a mark, a name and one fact, or
+  `RadioCard`s, not bare lines of text.
 - **State consequences beside the control:** the balance inside the account
   select, the arrival date under the amount, the fee before the confirm.
-- **Let the object of the flow lead.** In a payment that is the amount: set it
-  large (`text-num-2xl`), not as an ordinary field among fields. `Input` stops
-  at the control ladder's 40px, so the large amount is a `Field` around a
-  native input in that tier with an underline or no frame at all, which keeps
-  Field's label, message and validation.
+- **Let the object of the flow lead.** In a payment that is the amount: set
+  it large with `NumberField variant="display"`, not as an ordinary field
+  among fields.
 - **Review before the irreversible step, and a receipt after it** that states
-  what happened in the past tense, with the next useful action.
+  what happened in the past tense, counts what was left out and why, and
+  offers the next useful action.
 
 ## Chrome and the small things
 
@@ -6213,7 +6232,7 @@ page" does.
    deployments and logs; people, messages and deals). Name the two or three
    that get a form of their own, because this is what makes a bank look like a
    bank and not like a list with money in it. Then what the visual interest is
-   made of: the product's own UI enlarged and cropped, real marks and logos,
+   made of: the product's own UI enlarged and cropped, the marks and logos its records carry (supplied files, or initials coloured by name; never invented ones),
    photography, illustration, video, a 3D object, data, type alone. Say
    whether media leads, supports or is left out on purpose
    ([using-media.md](./llms/tasks/using-media.md)): a product about things people look at
@@ -6303,8 +6322,8 @@ off-white and hairlined.
 | Product | Its own objects | What the best share | What they disagree about: choose |
 |---|---|---|---|
 | Developer or infrastructure platform | Projects with a framework mark and a preview of what is live; deployments with branch, commit, author and environment; logs with levels and timestamps; copyable ids and URLs | 13 to 14px sans, mono for machine output; the object and its condition lead, not a page title; verbs (Visit, Redeploy, Rollback) on the object; a persistent frame with switchers | Vercel: black action, colour only for state, white cards on grey, 68px rows, one wide labelled sidebar. Supabase: one green as brand, action and data, a single tone with borders, 33px rows, an icon rail with a panel per tool, mono caps labels |
-| Banking, payments, finance | Accounts with masked numbers; cards with network and last four; transfers with from, to, method and arrival; receipts and statements; real merchant logos beside initials | Tabular figures in the text face; settlement visible on the amount (pending, failed, reversed are not "done"); the move-money verbs beside the balance; trust facts present | Mercury: balance at about 28px in a card, 0.3% colour, light weight, a ruled table at 50px with seven columns. Revolut: balance centred on colour that fills half the screen, bold, no rules inside panels. Betterment: 77px two-line rows and illustration |
-| Work tracker, CRM, records | People with faces, companies with real marks, messages, stages, an owner on everything | 13 to 14px sans ranked by ink before size; status as glyph plus word; 36 to 44px rows; the records lead, identity left and facts right | Linear: flat, dividerless, near-monochrome, keyboard first. Attio: tables with typed columns and coloured tags. Notion: the record is a page. Decide whether the centre is the list, the board or the record |
+| Banking, payments, finance | Accounts with masked numbers; cards with network and last four; transfers with from, to, method and arrival; receipts and statements; merchant marks from the record's own file where it has one and initials coloured by name where it does not | Tabular figures in the text face; settlement visible on the amount (pending, failed, reversed are not "done"); the move-money verbs beside the balance; trust facts present | Mercury: balance at about 28px in a card, 0.3% colour, light weight, a ruled table at 50px with seven columns. Revolut: balance centred on colour that fills half the screen, bold, no rules inside panels. Betterment: 77px two-line rows and illustration |
+| Work tracker, CRM, records | People with faces, companies with their own mark (an uploaded file, or initials coloured by name), messages, stages, an owner on everything | 13 to 14px sans ranked by ink before size; status as glyph plus word; 36 to 44px rows; the records lead, identity left and facts right | Linear: flat, dividerless, near-monochrome, keyboard first. Attio: tables with typed columns and coloured tags. Notion: the record is a page. Decide whether the centre is the list, the board or the record |
 | Consumer or creative product | The work, the feed, the person: content at size | A face with character; a wider scale; display weight chosen, not defaulted | How much of the screen the content takes, and whether the chrome has a voice or disappears |
 | Marketing site for a product | The product's own UI, enlarged; the customer's words; the price | A small type system held exactly (three or four sizes carry 90% of the text, one section-heading style, a column grid); 16 to 18px body; one idea in the first viewport | Type-led or image-led; strict and Swiss (Linear, Vercel, Notion's home) or warm and illustrated (Granola, Wispr Flow), which is a brand choice; where the one colour is spent |
 | Editorial, portfolio, brand | The work or the story | The grid is visible; generous space | One face or two with clear jobs; whether type is the image |
@@ -6773,8 +6792,22 @@ colour's share (`sable docs setting-a-direction`, commitment 7):
 **Product UI** is not illustration-led, and it is rarely pictureless.
 
 - Give every object its mark: the company's logo, the person's face, the
-  file's thumbnail, the site's preview. Reviewers marked down every test build
-  that showed grey initial tiles where the references show real marks.
+  file's thumbnail, the site's preview.
+- **A logo or a face is data, never something you draw.** In the real
+  product it is uploaded by the customer or comes in with the record. So the
+  build shows what the product will show: the file when the record has one
+  (`<Avatar src={company.logo} fit="contain" shape="square" />`), and initials
+  when it does not. Do not draw a logo, trace a real brand's mark, or write
+  SVG shapes to stand in for one. Twenty invented logos look like a demo, and
+  they hide how the screen behaves on the day most records have no logo.
+- Initials do not have to be grey. `tone="auto"` gives each name a steady
+  colour of its own, and `variant="art"` sets the initials on a gradient,
+  both picked from `seed` (pass the full name or an id). Use a square for a
+  company, project or team and a circle for a person. A list of pale grey
+  tiles is what reviewers marked down, and colour by name is the fix for it.
+  A drawn logo is not.
+- What you may make is the thing the product itself produces: the preview of
+  a deployed site, the face of a card, a chart. That is product, not a mark.
 - The detail view of a visual thing shows the thing large. A deployment has a
   preview; a card has its face; a product has its photo.
 - Empty, first-run and success states can carry one drawn or photographed
@@ -6986,7 +7019,9 @@ Media is where a page's weight and its accessibility failures live.
 
 - [ ] Every image, clip and effect has one of the five jobs, and the brief
       says whether media leads, supports, or is left out on purpose.
-- [ ] Objects with a recognisable mark, face or thumbnail show it.
+- [ ] Objects with a recognisable mark, face or thumbnail show it: the
+      record's own file, or Avatar initials coloured by name. No logo was
+      drawn or invented.
 - [ ] The set has one written treatment: light, angle, ground, subject scale,
       and two or three aspect ratios.
 - [ ] Each hero keeps its subject at 390px, and text on an image passes
@@ -9929,6 +9964,252 @@ export function FeedPage() {
 				</aside>
 			</Row>
 		</Page>
+	)
+}
+```
+
+---
+
+# FlowPage
+
+A multi-step task on a page of its own (a three-step CSV import): a pinned bar with the way out, the task's name and a Stepper; one question per step in a readable column; a running summary beside it of what has been decided; a pinned foot with Back and the one way forward; and a finished state.
+
+**Intent:** Reach for this for any task a person leaves the app shell to finish in a few ordered steps: an import, onboarding, sending money, creating a project, a checkout. Not for one short form (use AuthPage's column) or for sections that can be visited in any order (use SettingsPage).
+
+## Notes
+
+- The flow leaves the app shell. The bar holds only what the task needs: the exit, the task's name and the position. Navigation would offer ways out that lose the work.
+- The Stepper sits in the bar, not above the heading, so it frames every step without being the largest thing on the page. Below lg it gives way to the words "Step 1 of 3".
+- Each step's h1 is the question ("Which file?"), not the step's name again. The step name is already in the bar.
+- The content is two columns from lg: the step, capped at a readable width, and a summary of what has been chosen so far. A lone 480px column on a 1440px screen reads as unfinished; the summary gives the rest of the page a job. Below lg it stacks under the step.
+- The summary shows values, not instructions: the file, the row count, the columns in use, where the records go. Values not yet set stay in the list in muted ink so the list does not jump as it fills.
+- The foot is pinned and holds the two ways on: Back as a ghost button on the start edge, one primary on the end edge. Continue is never below the fold, on any step, at any height. It pads for the phone's home indicator.
+- The last step's button says what it does with the number ("Import 48 companies"), and the step before it shows the outcome as figures, including what will be left out and why.
+- Earlier steps in the Stepper take `onSelect` so they can be reopened; later ones do not, so nothing looks reachable that is not.
+- The primary is disabled only while the step has no answer at all (no file). Wrong answers are reported on the step, not by a dead button.
+- The finished state replaces the whole flow: what happened in one heading, the one next place to go, and a way to get at anything that was left out.
+
+## Accessibility
+
+- One <main> with one h1 per step; the bar is a <header>, the foot a <footer>, and the summary an <aside> labelled "This import so far".
+- The Stepper is an ordered list with aria-current="step" and a hidden status word on every step; the phone's "Step 1 of 3" says the same in text.
+- The close button's accessible name says that closing discards the import.
+- Each column's Select is named for the column it maps, so the list reads without the visual arrow.
+- The sticky bar and foot are opaque, so content never shows through them and focus is never hidden beneath them at the default scroll padding.
+
+## Source
+
+```tsx
+"use client"
+
+import { useState } from "react"
+import { Attachment, Button, Checkbox, Field, FileDropzone, Icon, Region, Row, Select, SelectContent, SelectItem, SelectTrigger, Stack, Stepper, StepperItem } from "@sableui/react"
+
+const steps = ["File", "Columns", "Check"]
+
+const fields = [
+	{ value: "name", label: "Company name" },
+	{ value: "site", label: "Website" },
+	{ value: "owner", label: "Owner" },
+	{ value: "city", label: "City" },
+	{ value: "skip", label: "Do not import" },
+]
+
+// What the file holds: its header, one real value from it, and the field we guessed.
+const columns = [
+	{ header: "Account", sample: "Oru Kitchen", guess: "name" },
+	{ header: "URL", sample: "orukitchen.example", guess: "site" },
+	{ header: "Rep", sample: "Mara Lindqvist", guess: "owner" },
+	{ header: "Town", sample: "Bristol", guess: "city" },
+	{ header: "Legacy ID", sample: "00481", guess: "skip" },
+]
+
+const questions = [
+	{ title: "Which file?", lead: "A spreadsheet export or the file your last CRM gave you. One company per row." },
+	{ title: "Which column is which?", lead: "We matched what we could from the headings. Change any that are wrong." },
+	{ title: "Ready to import", lead: "Nothing has been added yet. This is what will happen." },
+]
+
+export function FlowPage() {
+	const [step, setStep] = useState(0)
+	const [file, setFile] = useState<string | null>(null)
+	const [mapping, setMapping] = useState<Record<string, string>>(Object.fromEntries(columns.map((c) => [c.header, c.guess])))
+	const [update, setUpdate] = useState(true)
+	const [done, setDone] = useState(false)
+
+	const mapped = columns.filter((c) => mapping[c.header] !== "skip").length
+	const last = step === steps.length - 1
+	const question = questions[step]
+
+	if (done) {
+		return (
+			<main className="flex min-h-dvh flex-col items-center justify-center bg-background p-6">
+				<Stack gap={3} align="center" className="max-w-sm text-center">
+					<Icon name="circle-check" className="text-4xl text-success" />
+					<h1 className="text-heading-2">48 companies imported</h1>
+					<p className="text-body-md text-muted-foreground">Three that were already here have been updated. Two rows had no name and were left out.</p>
+					<Row gap={2} justify="center" wrap className="pt-2">
+						<Button>See the companies</Button>
+						<Button variant="ghost">Download the two rows</Button>
+					</Row>
+				</Stack>
+			</main>
+		)
+	}
+
+	return (
+		<main className="flex min-h-dvh flex-col bg-background">
+			{/* The frame: the way out, what this is, and how far along. It never scrolls away. */}
+			<header className="sticky top-0 z-10 border-b border-border bg-background">
+				<Region max="content" className="flex h-14 items-center gap-3">
+					<Button variant="ghost" size="icon-sm" bleed="start" aria-label="Close and discard this import">
+						<Icon name="xmark" />
+					</Button>
+					<p className="min-w-0 truncate text-title-sm">Import companies</p>
+					{/* On a phone the step names would crowd the title, so the count says it. */}
+					<p className="ms-auto text-body-sm text-muted-foreground lg:hidden">
+						Step {step + 1} of {steps.length}
+					</p>
+					<Stepper current={step} aria-label="Import steps" className="ms-auto hidden w-lg lg:flex">
+						{steps.map((title, i) => (
+							<StepperItem key={title} title={title} onSelect={i < step ? () => setStep(i) : undefined} />
+						))}
+					</Stepper>
+				</Region>
+			</header>
+
+			<Region max="content" className="flex-1 py-10 lg:py-14">
+				<div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:gap-16">
+					{/* One question a step. The heading is the question, not the step's name again. */}
+					<Stack gap={6} className="min-w-0 max-w-xl">
+						<Stack gap={1.5}>
+							<h1 className="text-heading-2">{question.title}</h1>
+							<p className="text-body-lg text-muted-foreground">{question.lead}</p>
+						</Stack>
+
+						{step === 0 ? (
+							file ? (
+								<Attachment
+									name={file}
+									meta="53 rows, 5 columns"
+									icon="file-text"
+									actions={
+										<Button variant="ghost" size="sm" onClick={() => setFile(null)}>
+											Replace
+										</Button>
+									}
+								/>
+							) : (
+								<Stack gap={3}>
+									<FileDropzone
+										accept=".csv"
+										acceptLabel="a CSV file"
+										label="Drop a CSV here or browse"
+										description="Up to 10,000 rows. The first row is read as headings."
+										onFilesAccepted={(files) => setFile(files[0]?.name ?? "companies.csv")}
+									/>
+									<p className="text-body-sm text-muted-foreground">
+										No file to hand?{" "}
+										<Button variant="link" size="sm" onClick={() => setFile("sample-companies.csv")}>
+											Try a sample of 53
+										</Button>
+									</p>
+								</Stack>
+							)
+						) : null}
+
+						{step === 1 ? (
+							<ul className="divide-y divide-border border-y border-border">
+								{columns.map((column) => (
+									<li key={column.header} className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 py-3">
+										<Stack gap={0} className="min-w-0">
+											<span className="truncate text-label-md">{column.header}</span>
+											<span className="truncate text-body-sm text-muted-foreground">{column.sample}</span>
+										</Stack>
+										<Icon name="arrow-right" className="text-muted-foreground" />
+										<Select
+											items={fields}
+											value={mapping[column.header]}
+											onValueChange={(value) => setMapping({ ...mapping, [column.header]: String(value) })}
+										>
+											<SelectTrigger aria-label={`Field for ${column.header}`} />
+											<SelectContent>
+												{fields.map((field) => (
+													<SelectItem key={field.value} value={field.value}>
+														{field.label}
+													</SelectItem>
+												))}
+											</SelectContent>
+										</Select>
+									</li>
+								))}
+							</ul>
+						) : null}
+
+						{step === 2 ? (
+							<Stack gap={5}>
+								<dl className="grid grid-cols-3 gap-6 border-y border-border py-5">
+									<Outcome figure="48" label="new companies" />
+									<Outcome figure="3" label="already here" />
+									<Outcome figure="2" label="left out, no name" />
+								</dl>
+								<Field label="Update the 3 that are already here" description="Their owner and city take the file's values. Notes and deals are untouched." orientation="horizontal">
+									<Checkbox checked={update} onCheckedChange={(value: boolean) => setUpdate(value)} />
+								</Field>
+							</Stack>
+						) : null}
+					</Stack>
+
+					{/* The running record of what has been decided, so the page is never a lone column in a void. */}
+					<aside aria-label="This import so far" className="lg:border-s lg:border-border lg:ps-10">
+						<Stack gap={4}>
+							<h2 className="text-label-md text-muted-foreground">This import</h2>
+							<dl className="flex flex-col gap-3">
+								<Fact term="File" value={file ?? "Not chosen yet"} quiet={!file} />
+								<Fact term="Rows" value={file ? "53" : "–"} quiet={!file} />
+								<Fact term="Columns used" value={step > 0 ? `${mapped} of ${columns.length}` : "–"} quiet={step === 0} />
+								<Fact term="Goes to" value="Companies, owned by you" />
+							</dl>
+							<p className="text-body-sm text-muted-foreground">You can undo an import for 30 days from Settings.</p>
+						</Stack>
+					</aside>
+				</div>
+			</Region>
+
+			{/* The foot holds the two ways on. It stays in view, so Continue is never below the fold. */}
+			<footer className="sticky bottom-0 border-t border-border bg-background pb-[env(safe-area-inset-bottom,0px)]">
+				<Region max="content" className="flex h-16 items-center gap-3">
+					{step > 0 ? (
+						<Button variant="ghost" bleed="start" onClick={() => setStep(step - 1)}>
+							Back
+						</Button>
+					) : null}
+					<p className="ms-auto hidden text-body-sm text-muted-foreground sm:block">{last ? "This adds records to your workspace." : "Nothing is imported until the last step."}</p>
+					{/* The last step's button says what it does, with the number. */}
+					<Button className="max-sm:ms-auto" disabled={!file} onClick={() => (last ? setDone(true) : setStep(step + 1))}>
+						{last ? "Import 48 companies" : "Continue"}
+					</Button>
+				</Region>
+			</footer>
+		</main>
+	)
+}
+
+function Outcome({ figure, label }: { figure: string; label: string }) {
+	return (
+		<div className="flex flex-col-reverse gap-1">
+			<dt className="text-body-sm text-muted-foreground">{label}</dt>
+			<dd className="text-heading-3 tabular-nums">{figure}</dd>
+		</div>
+	)
+}
+
+function Fact({ term, value, quiet = false }: { term: string; value: ReactNode; quiet?: boolean }) {
+	return (
+		<div className="flex items-baseline justify-between gap-4">
+			<dt className="text-body-sm text-muted-foreground">{term}</dt>
+			<dd className={quiet ? "min-w-0 truncate text-body-sm text-muted-foreground" : "min-w-0 truncate text-body-sm"}>{value}</dd>
+		</div>
 	)
 }
 ```
@@ -22840,10 +23121,10 @@ Use DataTable when a data array and column definition should render a sortable, 
 - **arrival** · Stacked layout · _no motion_ — The layout follows the table's width. Animating it would play while someone resizes a window or turns a phone.
 - **arrival** · Group rows · _no motion_ — Opening a group shows its rows at once: table rows cannot animate their height without leaving the table layout, and the rows are the content the reader asked for.
 - **response** · Row · `motion-interactive` — Body rows ease to a muted wash under the pointer (TableRow's recipe), which keeps the eye on the right line across a wide row of numbers. Sortable headers are TableHead's sortable part (a ghost Button) and answer on Button's recipe.
-- **transition** · Sort chevron · `motion-interactive` — One chevron turns to show direction instead of two glyphs swapping, so ascending to descending reads as the same column reversing. A column that is not the sort shows a quiet up-and-down mark instead, so only one column ever points a way.
+- **transition** · Sort arrow · `motion-interactive` — One arrow turns to show direction instead of two glyphs swapping, so ascending to descending reads as the same column reversing. A column that is not the sort shows a quiet up-and-down mark instead, so only one column ever points a way.
 - **transition** · Row · `motion-interactive` — A checked row's fill eases in across its cells, so selecting by checkbox reads as the row being picked rather than a band stamped over it.
 - **transition** · Group chevron · `motion-interactive` — A group's chevron turns from pointing along the reading direction (closed) to down (open), so the group reads as folding rather than a glyph being swapped.
-- **transition** · Sort direction · `motion-interactive` — In the stacked layout one arrow turns between ascending and descending, as the header's chevron does.
+- **transition** · Sort direction · `motion-interactive` — In the stacked layout one arrow turns between ascending and descending, as the header's arrow does.
 - **activity** · Root · _no motion_ — DataTable has no loading state. While data is fetched, render Skeleton rows (motion-shimmer) in its place — only the caller knows a fetch is in flight.
 
 ## Accessibility
@@ -32397,7 +32678,7 @@ Use Table for structured data with consistent columns and rows. Use DataTable wh
 | TableBody | ComponentPropsWithRef<"tbody"> | The data row group (tbody). |
 | TableFooter | ComponentPropsWithRef<"tfoot"> | Summary row group (tfoot) with a muted fill. |
 | TableRow | ComponentPropsWithRef<"tr"> | A row (tr) — hairline bottom border, hover lift, and a selected state via the data-selected attribute. |
-| TableHead | ComponentPropsWithRef<"th"> & { numeric?: boolean; sortable?: boolean; sortDirection?: "asc" \| "desc" \| null; onSort?: () => void } | A column header cell (th) in muted label styling. `numeric` marks a number column: end-aligned, tabular figures — set it on the column's cells too. `sortable` turns the header's content into the sort control: a ghost button on the column's text edge that calls `onSort`, with a quiet up-and-down mark at rest and, for the column that is the sort, full ink and one chevron that rotates for `sortDirection` (the mark leads in a numeric column) and `aria-sort` on the cell. The table does not sort — order the rows in `onSort`, or use DataTable, which renders this part. |
+| TableHead | ComponentPropsWithRef<"th"> & { numeric?: boolean; sortable?: boolean; sortDirection?: "asc" \| "desc" \| null; onSort?: () => void } | A column header cell (th) in muted label styling. `numeric` marks a number column: end-aligned, tabular figures — set it on the column's cells too. `sortable` turns the header's content into the sort control: a ghost button on the column's text edge that calls `onSort`, with a quiet up-and-down mark at rest and, for the column that is the sort, full ink and one arrow that rotates for `sortDirection` (the mark leads in a numeric column) and `aria-sort` on the cell. The table does not sort — order the rows in `onSort`, or use DataTable, which renders this part. |
 | TableCell | ComponentPropsWithRef<"td"> & { numeric?: boolean } | A data cell (td). `numeric` end-aligns it with tabular figures, matching its column's header. |
 | TableCaption | ComponentPropsWithRef<"caption"> | Accessible description of the table (caption), muted. |
 
@@ -32416,7 +32697,7 @@ Use Table for structured data with consistent columns and rows. Use DataTable wh
 - **arrival** · Root · _no motion_ — A table renders with the page it sits in. Staggering rows in delays reading data someone opened to scan.
 - **response** · TableRow · `motion-interactive` — Body rows ease to a muted wash under the pointer. Across a wide row, the wash is what keeps the eye on the right line, and eased it follows the cursor down the table rather than strobing.
 - **transition** · TableCell · `motion-interactive` — A `data-selected` row's fill eases in on every cell together, so the selected row reads as one band being set rather than a stamp.
-- **transition** · TableHead sort chevron · `motion-interactive` — A sortable header's one chevron turns between ascending and descending, so the reader sees the same column reverse rather than a different glyph land in its place.
+- **transition** · TableHead sort arrow · `motion-interactive` — A sortable header's one arrow turns between ascending and descending, so the reader sees the same column reverse rather than a different glyph land in its place.
 - **activity** · Root · _no motion_ — Table is markup. Loading rows are Skeletons, which carry the shimmer.
 
 ## Accessibility
@@ -33203,7 +33484,7 @@ Use Timeline for the events behind one thing: the calls and stage changes on a d
 
 | Name | Type | Description |
 | --- | --- | --- |
-| TimelineItem | { leading?: ReactNode; icon?: string; tone?: "neutral" \| "info" \| "success" \| "warning" \| "destructive"; author?: ReactNode; event?: ReactNode; time?: ReactNode; children?: ReactNode } + <li> props | One event. leading is the mark, usually an Avatar at size="sm" ("2xs" in a compact panel); icon draws a semantic icon in a quiet disc instead, inked by tone; with neither, a dot. author, event and time make the line; children is the body under it. The rail runs to the next item and stops at the last. |
+| TimelineItem | { leading?: ReactNode; icon?: string; tone?: "neutral" \| "info" \| "success" \| "warning" \| "destructive"; author?: ReactNode; event?: ReactNode; time?: ReactNode; children?: ReactNode } + <li> props | One event. leading is the mark, usually an Avatar at size="xs" ("2xs" in a compact panel); icon draws a semantic icon in a quiet disc instead, inked by tone; with neither, a dot. author, event and time make the line; children is the body under it. The rail runs to the next item and stops at the last. |
 
 ## Props
 
@@ -33244,7 +33525,7 @@ import { Avatar, RelativeTime, Timeline, TimelineItem, TooltipProvider } from "@
 <TooltipProvider>
 	<Timeline aria-label="Activity">
 		<TimelineItem
-			leading={<Avatar size="sm" fallback="MK" alt="" />}
+			leading={<Avatar size="xs" fallback="MK" alt="" />}
 			author="Mara Kim"
 			event="logged a call"
 			time={<RelativeTime format="short" date={call.at} />}

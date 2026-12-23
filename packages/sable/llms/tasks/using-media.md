@@ -47,8 +47,22 @@ colour's share (`sable docs setting-a-direction`, commitment 7):
 **Product UI** is not illustration-led, and it is rarely pictureless.
 
 - Give every object its mark: the company's logo, the person's face, the
-  file's thumbnail, the site's preview. Reviewers marked down every test build
-  that showed grey initial tiles where the references show real marks.
+  file's thumbnail, the site's preview.
+- **A logo or a face is data, never something you draw.** In the real
+  product it is uploaded by the customer or comes in with the record. So the
+  build shows what the product will show: the file when the record has one
+  (`<Avatar src={company.logo} fit="contain" shape="square" />`), and initials
+  when it does not. Do not draw a logo, trace a real brand's mark, or write
+  SVG shapes to stand in for one. Twenty invented logos look like a demo, and
+  they hide how the screen behaves on the day most records have no logo.
+- Initials do not have to be grey. `tone="auto"` gives each name a steady
+  colour of its own, and `variant="art"` sets the initials on a gradient,
+  both picked from `seed` (pass the full name or an id). Use a square for a
+  company, project or team and a circle for a person. A list of pale grey
+  tiles is what reviewers marked down, and colour by name is the fix for it.
+  A drawn logo is not.
+- What you may make is the thing the product itself produces: the preview of
+  a deployed site, the face of a card, a chart. That is product, not a mark.
 - The detail view of a visual thing shows the thing large. A deployment has a
   preview; a card has its face; a product has its photo.
 - Empty, first-run and success states can carry one drawn or photographed
@@ -260,7 +274,9 @@ Media is where a page's weight and its accessibility failures live.
 
 - [ ] Every image, clip and effect has one of the five jobs, and the brief
       says whether media leads, supports, or is left out on purpose.
-- [ ] Objects with a recognisable mark, face or thumbnail show it.
+- [ ] Objects with a recognisable mark, face or thumbnail show it: the
+      record's own file, or Avatar initials coloured by name. No logo was
+      drawn or invented.
 - [ ] The set has one written treatment: light, angle, ground, subject scale,
       and two or three aspect ratios.
 - [ ] Each hero keeps its subject at 390px, and text on an image passes

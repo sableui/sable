@@ -147,7 +147,9 @@ export function AvatarFallback({ className, ...props }: FallbackProps) {
 		<Base.Fallback
 			// Type comes from the root's size (avatarVariants); a toned root's
 			// family ink replaces the muted one.
-			className={cn("text-muted-foreground [[data-palette]>&]:text-palette-text", className)}
+			// No taller than the size allows, on a line of its own height, so a
+			// theme with larger labels still gets centred initials that fit.
+			className={cn("text-[length:min(1em,var(--avatar-initials-max,1em))] leading-none text-muted-foreground [[data-palette]>&]:text-palette-text", className)}
 			{...props}
 		/>
 	)

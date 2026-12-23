@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **`FlowPage`: a pattern for a task done in steps.** An import, onboarding, sending money or creating a project now starts from a page with a pinned bar (the way out, the task and a `Stepper`), one question per step, a running summary beside it and a pinned foot with Back and the way forward. Test builds had been assembling a lone narrow column on an empty page. `sable pattern FlowPage` prints it; the app guide's "focused flow" section is rewritten around it.
+- **Guidance: a logo is data, never something to draw.** Builds were inventing a logo per sample company. The guides now say to show the record's own file, or `Avatar` initials coloured by name (`tone="auto"` or `variant="art"`).
+- **`Table` and `DataTable` sort marks are arrows at the size of the header text.** The chevrons were larger than the label and read as a menu.
+- **`Avatar` initials stay inside the circle** when a theme raises its label sizes.
+- **`Timeline` marks are 24px on a page (were 32px),** so the mark no longer outweighs its line. Use `size="xs"` for the avatar; a larger one is held to the column.
 - **Sable makes room for designs it does not ship.** Three bold player designs on Sable (a metal turntable, a window flooded with each album's colour, a typographic cue sheet) had to work around the rules to exist. Sable still does not ship brushed metal; it now gives it a place to live, so themes, modes, checks and accessibility keep working:
   - **App tokens.** Materials Sable doesn't ship live in your theme as `--app-<material>-<part>`, per mode, and travel in a preset's `appTokens`. `sable token` finds them.
   - **Art regions.** `data-sable-art` marks a drawn object: surface rules rest inside; controls, names and reduced motion are still checked, and `sable check` reports art separately and says so when a region wraps most of the app.

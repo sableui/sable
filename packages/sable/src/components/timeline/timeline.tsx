@@ -19,7 +19,7 @@ export type TimelineProps = ComponentPropsWithRef<"ol">
  *
  *   <Timeline aria-label="Activity">
  *     <TimelineItem
- *       leading={<Avatar size="sm" fallback="MK" alt="" />}
+ *       leading={<Avatar size="xs" fallback="MK" alt="" />}
  *       author="Mara Kim"
  *       event="logged a call"
  *       time={<RelativeTime format="short" date={call.at} />}
@@ -33,14 +33,16 @@ export type TimelineProps = ComponentPropsWithRef<"ol">
  * still ahead, is a Stepper.
  */
 export function Timeline({ className, ...props }: TimelineProps) {
-	// The mark column: a `sm` avatar on a page, a `2xs` one in a tool panel.
+	// The mark column: an `xs` avatar on a page, a `2xs` one in a tool panel.
+	// A 32px mark beside one line of body text outweighed the sentence it
+	// belongs to; 24px sits inside the line the way a feed's marks do.
 	const compact = useDensity() === "compact"
 	return (
 		<ol
 			data-slot="timeline"
 			className={cn(
 				"flex w-full flex-col",
-				compact ? "[--timeline-mark:--spacing(5)]" : "[--timeline-mark:--spacing(8)]",
+				compact ? "[--timeline-mark:--spacing(5)]" : "[--timeline-mark:--spacing(6)]",
 				className,
 			)}
 			{...props}
@@ -51,7 +53,7 @@ Timeline.displayName = "Timeline"
 
 export interface TimelineItemProps extends ComponentPropsWithRef<"li"> {
 	/**
-	 * The mark on the rail, usually the author's Avatar: `size="sm"` on a page,
+	 * The mark on the rail, usually the author's Avatar: `size="xs"` on a page,
 	 * `"2xs"` in a compact panel. Wins over `icon`. With neither, a dot.
 	 */
 	leading?: ReactNode
@@ -89,12 +91,13 @@ export function TimelineItem({
 			className={cn("group/event relative flex gap-3 last:pb-0", compact ? "gap-2 pb-4" : "pb-6", className)}
 			{...props}
 		>
-			{/* Decoration unless the caller's `leading` names itself. */}
-			<span className="flex size-(--timeline-mark) shrink-0 items-center justify-center">
+			{/* Decoration unless the caller's `leading` names itself. A mark larger
+			    than the column is held to it, so it stays centred on the rail. */}
+			<span className="flex size-(--timeline-mark) shrink-0 items-center justify-center *:max-h-full *:max-w-full">
 				{leading ??
 					(icon ? (
 						<span aria-hidden="true" className={timelineMarkVariants({ tone })}>
-							<Icon name={icon} className={compact ? "text-xs" : "text-base"} />
+							<Icon name={icon} className={compact ? "text-xs" : "text-sm"} />
 						</span>
 					) : (
 						<span aria-hidden="true" className="size-2 rounded-full bg-border-strong" />
