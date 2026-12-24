@@ -45,7 +45,7 @@ Use Toast for transient feedback caused by a user action: saved, failed, copied,
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | ToastProvider | { children, timeout?, limit?, closeIcon?, dismissLabel?, position?, stacked?, viewportClassName? } | — | Wraps Base UI Toast.Provider and renders the themed Viewport + toast list. Mount once near the app root, above any caller of useToast(). |
-| position | "top-left" \| "top-center" \| "top-right" \| "bottom-left" \| "bottom-center" \| "bottom-right" | "top-right" | Screen anchor for the toast stack. A bottom position sits above a BottomNav when the page has one, and clear of an open Sheet. |
+| position | "top-left" \| "top-center" \| "top-right" \| "bottom-left" \| "bottom-center" \| "bottom-right" | "top-right" | Screen anchor for the toast stack. A bottom position sits above a BottomNav or a pinned ActionBar when the page has one, and clear of an open Sheet. |
 | stacked | boolean | false | Stack the toasts like a deck of cards, the newest in front and the older ones peeking out behind it, a step smaller, instead of listing them one under another. Hovering or focusing the stack fans it out into the list. Use it when an app can raise several toasts in a row, so they don't take over the corner of the page. |
 | viewportClassName | string | — | Extra classes merged LAST onto the fixed viewport region — for safe-area insets or an offset (e.g. clearing a sidebar). |
 | timeout | number | 5000 | Default auto-dismiss time in ms for toasts. 0 keeps a toast until it is dismissed. Error and loading toasts default to 0 regardless of this value, and a toast carrying actionProps stays twice this long and at least 10000; a per-toast timeout overrides all of them. |

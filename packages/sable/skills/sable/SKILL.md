@@ -7,8 +7,12 @@ description: Use for any UI work in a project that depends on @sableui/react (a 
 
 Build the user's idea with the installed Sable library. The brief decides content
 and behavior, the direction decides the look, Sable supplies components, tokens and
-checks. This is the core; open each guide it names with `sable docs <name>` when the
-task gets there.
+checks.
+
+Read guides a part at a time, at the step that needs them: read whole, they filled the
+context of every test build. `sable docs <name> --detail brief` prints a guide's
+**core** and when to read each later section; `--section "<heading>"` prints that
+section. A guide named here means its core; a name in quotes is a section.
 
 ## Route the request
 
@@ -27,29 +31,29 @@ need not know them.
 A new-product brief is a `build`; a follow-up edit is a `polish`, or a `fix` when it
 names one defect. Asked for a direction only, stop before implementation.
 
-| When the request is | Read first |
+| When the request is | Read first (the core) |
 | --- | --- |
 | "Move this app onto Sable", "use Sable's theme or look" | `converting-an-app`. Never a `build` or a palette copy: show the `sable check` swaps, ask once, `polish` a screen at a time. |
 | A tool: editor, console, tracker, queue, "like Linear" | `building-a-tool`. "Compact" is row height and register, not a lower `type-base`. |
-| A TV, kiosk, wall, handheld console or slide | `building-a-page`, "Screens at other distances": `data-screen` on `<html>`, never sizes scaled one by one. |
+| A TV, kiosk, wall, handheld console or slide | `building-a-page`, "Screens at other distances". `data-screen` on `<html>`, never sizes scaled one by one. |
 | Opened for fun or a moment: game, kids, feed, onboarding, launch | `building-an-expressive-surface`. Name those surfaces in the brief. |
-| Explicitly an iOS app prototype | `building-an-ios-prototype`. Sable on every screen, never `konsta`. |
+| Explicitly an iOS app prototype | `building-an-ios-prototype`, whole. Sable on every screen, never `konsta`. |
 | A supplied preset | `using-presets`. If the app exists, apply and render it (`polish`). |
 | "Show alternatives" | `developing-taste`. Stop at the comparison if the user keeps the choice. |
-| "What next?", "any ideas?", "what is missing?", "how does this compare to X?" | `explore` (`scoping-a-product`). The user need not know the word. |
+| "What next?", "any ideas?", "what is missing?", "how does this compare to X?" | `explore` (`scoping-a-product`). |
 | "What can you do?", "what can Sable do?" | List the modes above in plain words, each with an example request about their product. |
 | Upgrade, agent setup, Stop hook | `upgrading-sable` |
 
 ## Start with a conversation
 
-The user usually knows more than they typed. Before a `build`, an `inspire`, or a
+Before a `build`, an `inspire`, or a
 `polish` whose complaint is the look, find out which of these the request is. Read
 the request, the project (`design/brief.md` first) and the conversation; ask only
 for what is open.
 
 | The user has | Then |
 | --- | --- |
-| A filled brief at `design/brief.md` | Their answers are fixed input. Build to them, fill only the blanks, and say where you had to interpret (`writing-a-creative-brief`). Skip the questions it answers. Anything marked "Proposed" was the builder's and may change. |
+| A filled brief at `design/brief.md` | Their answers are fixed input. Build to them, fill only the blanks, and say where you had to interpret (`writing-a-creative-brief`, "How the builder applies"). Skip the questions it answers. Anything marked "Proposed" was the builder's and may change. |
 | An idea and little else | Ask the questions below, propose a direction, build. |
 | Their own designs (a Figma file, screenshots, a mockup folder) | Read them first: a Figma link with the Figma tools, images by viewing them. Their direction is fixed; confirm what is open. Build to the design, not toward Sable's defaults. |
 | A brand (colours, fonts, a logo, an existing site) | The brand fixes colour and type; propose the rest. |
@@ -101,9 +105,7 @@ eye, build the one signature surface in two or three named directions first
 Do not ask what the request already answers, for a `fix`, for a follow-up in a
 project whose direction is set, or when the user said to just build it. With no
 one to answer, follow the brief if there is one, derive the rest from the
-product, state it when you deliver, and go on. "Sable's default look" is never a
-direction: the default theme and the nearest pattern unchanged come out tidy and
-interchangeable.
+product, and state it when you deliver. "Sable's default look" is never a direction.
 
 ## Set up
 
@@ -122,43 +124,43 @@ layer; `getting-started` has the stack for an empty one.
 
 ## Build
 
-1. **Scope and direction.** `scoping-a-product`, then `setting-a-direction`.
-   Write both into the builder's part of `design/brief.md` (`sable brief
-   --template` has the headings): scope, the seven lines and how they differ from
-   your habits, and the screens table, where every screen and its phone layout
-   says what the signature idea does there. Design the one to three signature
-   surfaces first (`designing-a-surface`). Label invented content.
-2. **The kind of thing.** `designing-an-app` for product screens or
-   `building-a-marketing-site` for a landing, pricing or sign-up page; then
-   `building-a-page` (or `building-a-tool`) for the mechanics.
+1. **Scope and direction.** `scoping-a-product`; then `setting-a-direction` and its
+   "Starting points" entry for this kind of product (`--section "Banking"`). Write
+   both into the builder's part of `design/brief.md` (`sable brief --template` has
+   the headings): scope, the seven lines and how they differ from your habits, and
+   the screens table, where every screen and its phone layout says what the
+   signature idea does there. Label invented content.
+2. **The kind of thing.** One core: `designing-an-app` for product screens, or
+   `building-a-marketing-site` for a landing, pricing or sign-up page, with its
+   "Typography" and "The hero". Then `building-a-page` (or `building-a-tool`) for
+   the mechanics. Now write code. Read each later section as you reach that screen:
+   "Lists and tables" with the first list, "A focused flow" with the first flow.
 3. **Search, then compose.** `sable search "<need>"` for each recognizable element
-   before you write it, then `sable component <Name> --props`. Design the signature
-   surfaces first; the rest can take Sable's defaults.
+   before you write it, then `sable component <Name> --props`. Design the one to
+   three signature surfaces first (`designing-a-surface`).
    - **Behaviour** (controls, fields, overlays, menus, tabs, anything with focus,
      keyboard or ARIA) is always Sable's; a rebuilt one loses states and keys.
    - **Parts** (Card, Entity, Avatar, layout primitives) compose freely.
    - **References** (patterns, blocks, results marked ◇) show anatomy, never the
      design: apps on Sable should not all look alike.
 
-   Style in this order, so theme and density keep working: variant, Sable utility,
+   Style in this order: variant, Sable utility,
    semantic token, app CSS. `className` on a component is for layout. Check names
    (`sable token`, `sable utility`, `sable icon`): an unknown icon draws nothing.
-   `building-with-sable` has the detail, and what to do when nothing fits.
+   When nothing fits: `building-with-sable`, "Required library use".
 
-   When a signature surface is drawn (a metal faceplate, a turntable), read "Your
-   own materials and artwork" in `building-an-expressive-surface`: its material
-   becomes `--app-*` tokens in the theme, set per mode, and the object an art region
-   (`data-sable-art`). Its controls are still Sable's, drawn through `render`.
+   A drawn signature surface (a metal faceplate, a turntable):
+   `building-an-expressive-surface`, "Your own materials and artwork".
 4. **Preset.** The direction becomes the app's own preset in light and dark, with a
-   `ThemeSwitcher`, unless the brief rules a mode out (`using-presets`). A new hue
-   alone is not a direction. Load its fonts; a preset only names them.
-5. **Media.** `using-media` whenever the product is about things people look
-   at (a catalogue, a store, a game, media) and for every marketing page. A build
+   `ThemeSwitcher`, unless the brief rules a mode out (`using-presets`, then "Build a
+   product" for the code). Load its fonts; a preset only names them.
+5. **Media.** `using-media` and its section for this kind of product, whenever the
+   product is about things people look at and for every marketing page. A build
    with no pictures is a decision the brief states, not a default.
 6. **As needed:** `choosing-a-component`, `creating-design-assets`,
    `choosing-motion`, and the foundations your screens lean on
    (`typography|color|spacing|shape|surfaces|motion|scrolling|accessibility`).
-   Package `AGENTS.md` is reference (wiring, copy, form rules), not required reading.
+   `AGENTS.md` is reference, not required reading.
 
 ## Fix: the short path
 
@@ -182,10 +184,10 @@ the check turns up more than the fix. Say that you escalated, and why.
 ## Polish: keep the direction, raise the finish
 
 A `polish` improves a build that exists and keeps its idea. It skips "Set up"
-beyond the CLI and skips the build guides: read `sable docs finishing-a-design`
+beyond the CLI and skips the build guides: read `finishing-a-design`
 and `sable docs design-critique`, plus the brief or preset the project already
-has. Read a kind guide (`designing-an-app`, `building-a-tool`,
-`building-a-marketing-site`) only for a section you are restructuring.
+has. From a kind guide (`designing-an-app`, `building-a-tool`,
+`building-a-marketing-site`) read only the section you are restructuring.
 
 1. Capture every screen as it is, desktop and phone, and keep those captures.
 2. Get a critique of that state from a fresh reviewer, and run `sable inspect`.
@@ -216,15 +218,16 @@ serious problem was found there, after all the automated checks had passed.
    greyscale, and the focus ring (Sable draws it; never add a global
    `:focus-visible` rule). Fix what it reports as broken. Each observation is a
    question: answer it by fixing the screen or by saying why it is intended.
-3. **Finish.** `sable docs finishing-a-design`: first whether each main screen is
+3. **Finish.** `finishing-a-design`, its core: first whether each main screen is
    useful at 390px (can the person see what they came for, and act on it), then
-   fifteen checks of spacing, alignment and type at desktop and 390px. Fix each
-   at its source (a spacing step, a tier, the preset), not with a nudge. A desktop
+   fifteen checks of spacing, alignment and type at desktop and 390px. Read a later
+   section when its check fails. Fix each at its source, not with a nudge. A desktop
    app, kiosk or TV has no phone: write its window sizes in the brief
    (smallest, default, largest), put them in `.sable/inspect.json` as `widths`
    (`sable inspect` then uses them every time), and
    read every "390px" and "phone" in the guides as its smallest window.
-4. **Judge.** `sable docs design-critique`, by a second agent given only the
+4. **Judge.** `sable docs design-critique` (yours is "How many rounds"; the reviewer
+   reads it whole), by a second agent given only the
    captures, the direction's seven lines, the brief's references and what it must
    not look like, that guide and `sable docs craft-review`: not your reasoning or
    the code. It returns a verdict and findings. Fix them, recapture, and send the
@@ -236,13 +239,12 @@ serious problem was found there, after all the automated checks had passed.
    and anyone's" is not answered with defect fixes: go back to the direction
    and recompose the signature surfaces. Without a second agent, do it
    yourself and say so.
-5. **Use it.** `sable docs reviewing-a-journey` and
-   `sable docs testing-with-real-data`: operate the primary task and its
+5. **Use it.** `reviewing-a-journey`, and `testing-with-real-data`, "Build one
+   worst-case dataset": operate the primary task and its
    recovery path by keyboard and by touch through loading, empty, error and
-   success, with the realistic worst case for every value (the long name, the
-   missing field, a count of one, the empty and the huge list).
-6. **Watch it.** `sable docs layout-stability` and `sable docs reviewing-motion`:
-   on a slow, cold load nothing moves that the person did not move; motion
+   success, with the realistic worst case for every value.
+6. **Watch it.** `layout-stability`, "Rules", and `reviewing-motion`, "Test the
+   behavior": on a slow, cold load nothing moves that the person did not move; motion
    explains a change; with `prefers-reduced-motion` state still changes and
    nothing keeps moving.
 7. **Account for it.** Write the reuse inventory: the Sable parts, utilities and
@@ -251,7 +253,7 @@ serious problem was found there, after all the automated checks had passed.
    your own layout is fine; behaviour still comes from Sable. Record a part
    Sable lacks with `sable gap "<need>" --search "<query>" --missing "<smallest
    addition>" --stand-in <file>`.
-8. **Keep what you learned.** `sable docs learning-from-builds`. Keep conditional
+8. **Keep what you learned.** `learning-from-builds`. Keep conditional
    lessons with evidence; never fabricate human approval. When the user
    corrected the design more than once, propose those corrections as rules,
    each with its reason, and write the ones they approve into the project's

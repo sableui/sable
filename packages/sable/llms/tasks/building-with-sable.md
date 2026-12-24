@@ -4,6 +4,29 @@ Start with the product the user wants: a portfolio, shop, booking service, app,
 or another concrete task. A preset supplies visual decisions; the brief supplies
 content, information architecture, and behavior. Inspiration is optional.
 
+## The core
+
+The agent's steps are in the package's `skills/sable/SKILL.md`: conversation, scope,
+direction, build, check, review, delivery. This guide is the background: how the
+pieces fit, what "use the library" means, and the commands. Reading a guide whole is
+rarely needed. `sable docs <guide> --detail brief` prints its core and says when each
+later section matters; `--section "<heading>"` prints that section.
+
+- **Behaviour and recognizable parts come from Sable; layout is yours.** Search before
+  writing one (`sable search "<need>"`), then read its props.
+- **Set a direction before composing.** The default theme is wiring, not a design.
+- **Style in order:** variant, documented utility, semantic token, then app CSS.
+- **Passing checks is not approval.** Look at the result and have it judged.
+
+## When to read the rest
+
+- **One workflow**: choosing a route in, with or without a preset.
+- **Required library use**: before the first component, or when nothing fits.
+- **Finish the working product**: how the user's direction and Sable's rules settle.
+- **When nobody types /sable**: how a plain request reaches the skill.
+- **Move an existing app onto Sable**: low adoption.
+- **Commands, the Stop hook and MCP**: setup, upgrades, and work without the CLI.
+
 ## One workflow
 
 1. Install and wire Sable using [getting-started.md](./getting-started.md).
@@ -77,22 +100,9 @@ edges, corners, ink and interaction states come from supported variants, so do n
 override a control to imitate a reference. App-owned CSS handles uncovered content and composition; it
 does not replace component appearance or behavior. Inspect a relevant pattern's
 skeleton; compose an original layout if its structure does not fit the brief.
-Read [choosing-a-component.md](./choosing-a-component.md) and
-[designing-a-surface.md](./designing-a-surface.md).
-
-## Design is the baseline
-
-Correct components do not make a good design. Before composing, set a
-direction ([setting-a-direction.md](./setting-a-direction.md)): what each
-screen is for and what leads, type, colour, density, the product's own device
-and material. With a person there, ask first and propose the direction; with
-their designs, a brand or a reference, read those first. Then build the way
-strong screens of that kind are built ([designing-an-app.md](./designing-an-app.md),
-[building-a-marketing-site.md](./building-a-marketing-site.md)). A pattern or
-block is a reference for anatomy, never the design. After rendering, judge it
-with [design-critique.md](./design-critique.md); a verdict of tidy and
-interchangeable sends the build back to its direction, not to a list of
-defect fixes.
+[choosing-a-component.md](./choosing-a-component.md) settles look-alikes, and
+[designing-a-surface.md](./designing-a-surface.md) is how a signature surface is
+composed.
 
 For a real library gap, record it with `sable gap "<need>" --search "<query>"
 --missing "<smallest addition>" --stand-in <file>`: the search that came back
@@ -104,18 +114,11 @@ implement genuinely app-specific structure without creating parallel controls.
 
 ## Finish the working product
 
-Run `sable check <source paths>` (doctor, lint and grade) and the project's
-build/type checks. While iterating, `sable lint <paths> --json`, `sable doctor` and
-`sable grade <paths>` run the parts separately. Answer each Rebuilt parts note in the reuse inventory, and fix
-a colour-modes warning: app colours live in a preset with both modes, and a
-`ThemeSwitcher` under `SableThemeProvider` lets the user review each. Inspect desktop/mobile layouts, operate the primary task and recovery
-path, and check keyboard focus, fonts, reduced motion, and meaningful states.
-Use [reviewing-a-design.md](./reviewing-a-design.md),
-[reviewing-a-journey.md](./reviewing-a-journey.md), and
-[reviewing-motion.md](./reviewing-motion.md) as applicable. A surface that
-renders data it does not own is also run against that data's realistic worst
-case ([testing-with-real-data.md](./testing-with-real-data.md)) and watched on a
-slow, cold load ([layout-stability.md](./layout-stability.md)).
+The skill's finish checklist is the order: check, measure, finish, judge, use, watch,
+account for it. While iterating, `sable lint <paths> --json`, `sable doctor` and `sable
+grade <paths>` run the parts of `sable check` separately. Fix a colour-modes warning:
+app colours live in a preset with both modes, and a `ThemeSwitcher` under
+`SableThemeProvider` lets the user review each.
 
 The foundations (`sable docs typography`, `color`, `spacing`, `shape`,
 `surfaces`, `motion`, `scrolling`, `accessibility`) are the default for every
@@ -129,17 +132,13 @@ built, that it follows their direction, and what the foundation would do
 instead. Offer the alternative; never apply it without a yes. With no direction on
 a point, follow the rule and report nothing.
 
-Passing static checks does not establish visual quality, and a clean `sable
-inspect` is not approval. Judge composition, hierarchy, character and brief
-fit in the rendered product with [design-critique.md](./design-critique.md). Deliver the
-working result, preset/revision used, checks, and any material limitations.
-Include a reuse inventory: imported Sable components and parts, retrieved token
-groups/utilities, and the reason for each app-owned UI/CSS addition. Inspect source
-ownership; valid classes on a hand-built control still violate the contract.
-Ordinary semantic content and domain logic are app-owned; a recognizable control or
-surface uses its library implementation. Explain an uncovered capability with the
-catalog search and the smallest addition it needs, and keep the inventory with the
-build's evidence so someone else can check it.
+The reuse inventory lists the Sable components, parts and token groups used, and the
+reason for each app-owned UI or CSS addition. Inspect source ownership for it: valid
+classes on a hand-built control still violate the contract. Ordinary semantic content
+and domain logic are app-owned; a recognizable control or surface uses its library
+implementation. Explain an uncovered capability with the catalog search and the
+smallest addition it needs, and keep the inventory with the build's evidence so
+someone else can check it.
 
 ## When nobody types /sable
 

@@ -24,6 +24,8 @@ const SAFE_AREA = [
 	"pb-(--action-bar-safe) [--action-bar-safe:env(safe-area-inset-bottom,0px)]",
 	"max-lg:[:root:has([data-sable-bottom-nav])_&:not([role=dialog]_*)]:[--action-bar-safe:0px]",
 	"[:root:has([data-app-shell-dock])_&:not([role=dialog]_*)]:[--action-bar-safe:0px]",
+	// A sheet keeps its whole panel off the inset (sheet.variants).
+	"[[data-sable-sheet]_&]:[--action-bar-safe:0px]",
 ].join(" ")
 
 /**

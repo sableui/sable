@@ -4,6 +4,24 @@ import { cva } from "class-variance-authority"
 const SIDE_WIDTH =
 	"w-(--sheet-w) max-w-(--sheet-max-w) [--sheet-w:--spacing(95)] [--sheet-max-w:90vw] max-sm:[--sheet-w:100%] max-sm:[--sheet-max-w:100%]"
 
+/*
+ * The device's safe areas, on the edges a sheet touches. A transparent border
+ * rather than padding: the popup is what scrolls, and padding scrolls away with
+ * the content, which then runs under the clock or the home indicator. A border
+ * is outside the scrollport, the panel's own fill still shows through it, the
+ * corner close button is placed inside it, and a caller's `p-0` keeps it. Zero
+ * on a desktop. A keyboard already covers the home indicator, so it is taken off.
+ */
+const SAFE_TOP = [
+	"border-t-[length:env(safe-area-inset-top,0px)] border-t-transparent",
+	// A dark theme's shadow lights the panel's top edge from inside the border,
+	// which here would rule a line below the clock. This paints over that line,
+	// and is nothing where there is no inset.
+	"inset-shadow-[0_min(1px,env(safe-area-inset-top,0px))_0_0_var(--popover)]",
+].join(" ")
+const SAFE_BOTTOM =
+	"border-b-[length:max(0px,env(safe-area-inset-bottom,0px)-var(--sheet-keyboard-inset,0px))] border-b-transparent"
+
 /**
  * Edge-anchored sheet surface. The shared base pins the popup to a viewport
  * edge and wires the enter/exit slide via Base UI's data-[starting-style] /
@@ -48,11 +66,12 @@ export const sheetVariants = cva(
 		variants: {
 			side: {
 				right:
-					`inset-y-0 right-0 [transform:translateX(var(--drawer-swipe-movement-x))] h-full ${SIDE_WIDTH} border-l data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full`,
-				left: `inset-y-0 left-0 [transform:translateX(var(--drawer-swipe-movement-x))] h-full ${SIDE_WIDTH} border-r data-[ending-style]:-translate-x-full data-[starting-style]:-translate-x-full`,
-				top: "inset-x-0 top-0 [transform:translateY(var(--drawer-swipe-movement-y))] h-auto max-h-[80vh] w-full border-b data-[ending-style]:-translate-y-full data-[starting-style]:-translate-y-full",
+					`inset-y-0 right-0 [transform:translateX(var(--drawer-swipe-movement-x))] h-full ${SIDE_WIDTH} border-l ${SAFE_TOP} ${SAFE_BOTTOM} data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full`,
+				left: `inset-y-0 left-0 [transform:translateX(var(--drawer-swipe-movement-x))] h-full ${SIDE_WIDTH} border-r ${SAFE_TOP} ${SAFE_BOTTOM} data-[ending-style]:-translate-x-full data-[starting-style]:-translate-x-full`,
+				top: `inset-x-0 top-0 [transform:translateY(var(--drawer-swipe-movement-y))] h-auto max-h-[80vh] w-full border-b ${SAFE_TOP} data-[ending-style]:-translate-y-full data-[starting-style]:-translate-y-full`,
 				bottom: [
 					"inset-x-0 bottom-(--sheet-keyboard-inset,0) [transform:translateY(calc(var(--drawer-snap-point-offset,0px)_+_var(--drawer-swipe-movement-y,0px)))] h-auto max-h-[min(80vh,calc(100dvh_-_var(--sheet-keyboard-inset,0px)_-_var(--sheet-top-gap)))] w-full border-t [--sheet-top-gap:--spacing(10)] data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full",
+					SAFE_BOTTOM,
 					// Snap points: the panel is the full stop's height, and the active stop
 					// is Base UI's offset, translated down. The hidden part becomes bottom
 					// padding, so the scroll area, and SheetFooter's mt-auto, end at the

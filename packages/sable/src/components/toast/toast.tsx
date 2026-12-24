@@ -61,23 +61,28 @@ export type ToastPosition =
 	| "bottom-center"
 	| "bottom-right"
 
-/** Position → fixed-anchor utilities for the viewport. */
+/**
+ * Position → fixed-anchor utilities for the viewport. A pinned ActionBar
+ * publishes `--sable-toast-clear`, its top edge's distance from the foot of the
+ * window (lib/toast-clearance), and a bottom stack starts above it.
+ */
 const POSITION: Record<ToastPosition, string> = {
 	"top-left": "top-4 left-4 items-start",
 	"top-center": "top-4 left-1/2 -translate-x-1/2 items-center",
 	"top-right": "top-4 right-4 items-end",
-	"bottom-left": "bottom-4 left-4 items-start",
-	"bottom-center": "bottom-4 left-1/2 -translate-x-1/2 items-center",
-	"bottom-right": "bottom-4 right-4 items-end",
+	"bottom-left": "bottom-[calc(var(--sable-toast-clear,0px)+--spacing(4))] left-4 items-start",
+	"bottom-center": "bottom-[calc(var(--sable-toast-clear,0px)+--spacing(4))] left-1/2 -translate-x-1/2 items-center",
+	"bottom-right": "bottom-[calc(var(--sable-toast-clear,0px)+--spacing(4))] right-4 items-end",
 }
 
 /**
  * A bottom stack sits above a BottomNav, by its height and the home-indicator
- * inset it pads. The nav is gone at `lg`, and so is the offset. `:where`, so an
+ * inset it pads. An ActionBar on the page stands on the nav and its clearance
+ * already counts it, so the larger of the two wins. The nav is gone at `lg`, and so is the offset. `:where`, so an
  * open Sheet's own rules (styles.css) still decide.
  */
 const ABOVE_BOTTOM_NAV =
-	"max-lg:[:where(:root:has([data-sable-bottom-nav]))_&]:bottom-[calc(var(--nav-height,56px)+env(safe-area-inset-bottom,0px)+--spacing(4))]"
+	"max-lg:[:where(:root:has([data-sable-bottom-nav]))_&]:bottom-[calc(max(var(--nav-height,56px)+env(safe-area-inset-bottom,0px),var(--sable-toast-clear,0px))+--spacing(4))]"
 
 /**
  * Each toast enters from the edge its stack is anchored to — sliding in from

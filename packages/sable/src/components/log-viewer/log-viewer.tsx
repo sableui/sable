@@ -522,11 +522,12 @@ export function LogViewer({
 			{...props}
 		>
 			{hasHeader ? (
-				<div className="flex shrink-0 items-center gap-3 border-b border-border py-1.5 ps-3 pe-1.5">
+				// A long match count takes a second row in a narrow frame rather than losing its end.
+				<div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-border py-1.5 ps-3 pe-1.5">
 					{searchable ? (
 						<SearchInput
 							size="sm"
-							className="-ms-1.5 min-w-32 max-w-64 flex-1 basis-40"
+							className="-ms-1.5 min-w-24 max-w-64 flex-1 basis-24 @md:basis-40"
 							aria-label={searchLabel}
 							placeholder={searchLabel}
 							value={query}
@@ -580,6 +581,8 @@ export function LogViewer({
 				<div
 					ref={setRegion}
 					role="log"
+					// A log is written left to right in every language, like code.
+					dir="ltr"
 					aria-live="off"
 					aria-label={label}
 					// biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region has to take focus to be scrolled from the keyboard
@@ -614,7 +617,7 @@ export function LogViewer({
 					className="min-h-0 flex-1 scrollbar-quiet overflow-auto overscroll-contain motion-interactive [overflow-anchor:none] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
 				>
 					<div ref={setContent} style={layout} className={cn("py-2 text-mono-caption text-foreground", !wrap && "w-max min-w-full")}>
-						{total === 0 ? <p className="px-3 py-2 text-body-sm text-muted-foreground">{filtering ? noMatchesLabel(query.trim()) : emptyLabel}</p> : null}
+						{total === 0 ? <p dir="auto" className="px-3 py-2 font-sans text-body-sm text-muted-foreground">{filtering ? noMatchesLabel(query.trim()) : emptyLabel}</p> : null}
 						{from > 0 ? <div aria-hidden="true" style={{ height: heightOf(0, from) }} /> : null}
 						{Array.from({ length: Math.max(0, to - from) }, (_, i) => from + i).map((block) => (
 							<div key={block} data-block={block}>

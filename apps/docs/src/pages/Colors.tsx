@@ -1,5 +1,6 @@
 import {
 	APP_SHELL_TOKENS,
+	BRAND_TEXT_TOKENS,
 	CHART_TOKENS,
 	DERIVED_EDGE_TOKENS,
 	FIELD_TOKENS,
@@ -43,6 +44,7 @@ const allRoles = [
 	...DERIVED_EDGE_TOKENS,
 	...FIELD_TOKENS,
 	...MARK_TOKENS,
+	...BRAND_TEXT_TOKENS,
 	...WORKSPACE_SURFACE_TOKENS,
 	...APP_SHELL_TOKENS,
 ].filter((token) => !shownAsTone.has(token))
@@ -64,8 +66,8 @@ const groups: { title: string; description: string; match: (token: string) => bo
 		match: (t) => /^(primary|secondary|accent)(-foreground)?$/.test(t),
 	},
 	{
-		title: "Status on a surface",
-		description: "A status colour as text, icon, border or ring on a page or card. text-destructive reads these; bg-destructive keeps the fill.",
+		title: "Status and brand on a surface",
+		description: "A status colour as text, icon, border or ring on a page or card, and the brand colour as text. text-destructive and text-primary read these; bg-destructive and bg-primary keep the fill.",
 		match: (t) => t.endsWith("-text"),
 	},
 	{

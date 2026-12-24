@@ -94,7 +94,7 @@ export const taskListMeta: ComponentMeta = {
 			name: "TaskRow",
 			type: "{ title: ReactNode; record?: ReactNode; due?: ReactNode; overdue?: boolean | string; overdueLabel?: string; trailing?: ReactNode; actions?: ReactNode; done?: boolean; onDoneChange?: (done: boolean) => void; onComplete?: () => void | Promise<unknown> } + <li> props",
 			description:
-				"One task; title names its checkbox. onComplete is for a list that finished tasks leave: it is called after the row has closed up (at once with motion off, and also if the row unmounts on the way), and clearing the box first cancels it. If it returns a promise the row stays closed until that settles, and comes back if the task is still there. done with onDoneChange is for a list that keeps finished tasks. trailing takes an xs Avatar on a shared list.",
+				"One task; title names its checkbox. onComplete is for a list that finished tasks leave: it is called after the row has closed up (with motion off after the same short wait, and also if the row unmounts on the way), and clearing the box first cancels it. If it returns a promise the row stays closed until that settles, and comes back if the task is still there. done with onDoneChange is for a list that keeps finished tasks. trailing takes an xs Avatar on a shared list.",
 		},
 		{
 			name: "TaskRecord",
@@ -126,7 +126,7 @@ export const taskListMeta: ComponentMeta = {
 			slot: "transition",
 			recipe: "custom",
 			part: "TaskRow",
-			why: "A finished row holds while the tick lands, then closes its own height and fades, on the slow and base duration tokens, so the rows below travel up instead of jumping. It animates height in script because the row must finish leaving before the task is handed back. With motion off or reduced it leaves at once.",
+			why: "A finished row holds while the tick lands, then closes its own height and fades, on the slow and base duration tokens, so the rows below travel up instead of jumping. It animates height in script because the row must finish leaving before the task is handed back. With motion off or reduced it waits the same moment, then goes without travelling.",
 		},
 		{
 			slot: "activity",

@@ -40,6 +40,9 @@ describe("stacked", () => {
 		const front = (await screen.findByText("Second")).closest("[role=dialog]") as HTMLElement
 		// A mounted BottomNav lifts the stack above it.
 		expect(front.closest("[data-sable-toast-viewport]")?.className).toContain("[data-sable-bottom-nav]")
+		// So does a pinned ActionBar, with a BottomNav below it or without.
+		const clearing = front.closest("[data-sable-toast-viewport]")?.className.split(" ").filter((c) => c.includes("--sable-toast-clear"))
+		expect(clearing).toHaveLength(2)
 		// Grows up from a bottom anchor; jsdom has no layout, so the classes are the contract.
 		expect(front.className).toContain("bottom-0")
 		expect(front.className).toContain("[--toast-dir:-1]")
@@ -460,7 +463,7 @@ describe("toasts and an open side sheet on a narrow screen", () => {
 		// Any position, either side: at this width the sheet covers the screen and
 		// both of its edges hold controls (a close button, a pinned composer).
 		expect(narrow).toContain(':root:has(:is([data-sable-sheet="right"], [data-sable-sheet="left"])[data-open]) [data-sable-toast-viewport] {')
-		expect(narrow).toContain("top: var(--sable-sheet-top-inset, calc(var(--spacing) * 8 + var(--control-md)));")
+		expect(narrow).toContain("top: var(--sable-sheet-top-inset, calc(env(safe-area-inset-top, 0px) + var(--spacing) * 8 + var(--control-md)));")
 		// Not the bare top edge, where the close button is.
 		expect(narrow).not.toMatch(/\btop: calc\(var\(--spacing\) \* 4\);/)
 	})

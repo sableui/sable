@@ -98,7 +98,7 @@ const SURFACE: Record<TopBarSurface, { root: string; row: string }> = {
 			"[--top-bar-current:var(--top-bar-ink)] [--top-bar-current-foreground:var(--top-bar)]",
 			"[--muted:color-mix(in_oklab,var(--top-bar-ink)_12%,var(--top-bar))]",
 			"[--accent:color-mix(in_oklab,var(--top-bar-ink)_12%,var(--top-bar))] [--accent-foreground:var(--top-bar-ink)]",
-			"[--primary:var(--top-bar-ink)] [--primary-mark:var(--top-bar-ink)] [--primary-foreground:var(--top-bar)]",
+			"[--primary:var(--top-bar-ink)] [--primary-mark:var(--top-bar-ink)] [--primary-text:var(--top-bar-ink)] [--primary-foreground:var(--top-bar)]",
 			"[--primary-hover:color-mix(in_oklab,var(--top-bar-ink)_90%,var(--top-bar))]",
 			"[--secondary:color-mix(in_oklab,var(--top-bar-ink)_12%,var(--top-bar))] [--secondary-foreground:var(--top-bar-ink)]",
 			"[--border:color-mix(in_oklab,var(--top-bar-ink)_24%,var(--top-bar))]",

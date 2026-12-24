@@ -44,7 +44,7 @@ Use TrackList for things that are played in order: an album, a playlist, a podca
 
 ## Tokens used
 
-`foreground`, `muted-foreground`, `primary`, `accent`, `accent-foreground`, `overlay`, `overlay-foreground`, `ring`
+`foreground`, `muted-foreground`, `primary-text`, `accent`, `accent-foreground`, `overlay`, `overlay-foreground`, `ring`
 
 ## Motion
 

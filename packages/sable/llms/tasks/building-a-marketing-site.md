@@ -1,22 +1,17 @@
 # Task: build a marketing site
 
 A landing page, a pricing page, a sign-up page, a launch or brand page: pages
-whose job is to persuade. It assumes a direction is written (`sable docs
-setting-a-direction`). The page register's mechanics (regions, type tiers,
-widths) are in `sable docs building-a-page`.
+whose job is to persuade. It assumes a direction is written
+([setting-a-direction.md](./setting-a-direction.md)). Widths, type tiers and regions
+are in [building-a-page.md](./building-a-page.md).
 
-A marketing page is the one place Sable's calm product defaults work against
-you. Followed unchanged they give a correct page of evenly spaced bands with a
-heading on the left and small grey text on the right: nothing wrong, nothing
-remembered. A marketing page needs a visual idea, a hero that is an event, and
-sections that change shape as the argument changes. Motion and display type
-are welcome here (`sable docs building-an-expressive-surface`); the pricing
-table and the sign-up form under them stay calm.
+## The core
 
-The numbers below were measured on live pages and are starting ranges, to be
-bent by the direction.
-
-## Decide the page's idea first
+This is the one place Sable's calm product defaults work against you. Followed
+unchanged they give evenly spaced bands with a heading on the left and small grey
+text on the right: nothing wrong, nothing remembered. The page needs a visual idea, a
+hero that is an event, and sections that change shape as the argument changes. Motion
+and display type are welcome; the pricing table and the sign-up form stay calm.
 
 Before any section, answer three questions in the brief.
 
@@ -36,6 +31,30 @@ Before any section, answer three questions in the brief.
    no art at all is a decision to make on purpose, not a default.
 3. **What is the argument, in order?** Each section answers the question the
    previous one raised. Write the list of questions; that is the page.
+
+Then hold these while composing. The numbers in this guide were measured on live
+pages and are starting ranges, to be bent by the direction.
+
+- **Write the type system down first:** each style, its size and its one job. Two or
+  three text sizes close together, a jump of 1.8 to 3 times to two or three display
+  sizes, one style for every section heading, and one typographic move on top.
+- **The hero** is a headline of three to eight words that takes a position, a lede of
+  at most two lines, at most two actions, and art that starts in the first viewport.
+- **Sections** share one content width and two gaps, change layout as the argument
+  changes, and give the page a second and third high point after the hero.
+- **Proof is real or labelled as a sample.** Never invent customers, logos, quotes or
+  statistics for a real business.
+- **The phone is its own layout,** with its own line breaks and crops.
+
+## When to read the rest
+
+- **Typography: a system first, then one move**: writing the type system, before the
+  first section.
+- **The hero**: composing the first screen.
+- **Sections**: planning and composing everything after it.
+- **Proof**, **Pricing**, **Sign-up**, **Footer and navigation**: each when you build
+  that part.
+- **Before calling it done**: with the full-page captures.
 
 ## Typography: a system first, then one move
 

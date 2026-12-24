@@ -1,28 +1,49 @@
 # Task: building a page (page register)
 
-Marketing, docs, settings, a feed, a dashboard — anything whose primary
-interaction is reading and navigating. This is the default register; if you are
-building an editor, a canvas app, or a records workspace where people work
-through items with the selected one open beside the list (an issue tracker, a
-support queue), see [building-a-tool.md](./building-a-tool.md).
+Marketing, docs, settings, a feed, a dashboard: anything whose primary interaction
+is reading and navigating. This is the default register, and this guide is its
+mechanics. What strong screens do is in
+[designing-an-app.md](./designing-an-app.md) and
+[building-a-marketing-site.md](./building-a-marketing-site.md). An editor, a canvas
+app, or a records workspace where people work through items with the selected one
+open beside the list is [building-a-tool.md](./building-a-tool.md).
 
-## Start from the brief, then choose composition
+## The core
 
-Set the direction first ([setting-a-direction.md](./setting-a-direction.md)),
-then read what strong screens of this kind do:
-[designing-an-app.md](./designing-an-app.md) for product screens,
-[building-a-marketing-site.md](./building-a-marketing-site.md) for a landing,
-pricing or sign-up page. [designing-a-surface.md](./designing-a-surface.md)
-covers the brief: outcome, content, story, interaction and adaptation. Retrieve relevant
-lessons with `sable learn --search "<context>"`.
+- **Compose from the brief.** `sable pattern --list` offers complete compositions
+  with imports. A pattern is a worked example of one direction: take its anatomy
+  where the information architecture fits, and let your direction decide what
+  leads, the device and the material. Otherwise compose layout primitives and
+  semantic HTML, and record why.
+- **Width by what the person does, per route.** `<Region max>`: `form` to fill in,
+  `feed` for one stream, `content` for a record or settings, `wide` to compare
+  rows and charts, fluid for panes and boards. Text is capped by line length
+  inside it. Never one global `max-width`.
+- **Type by role, always the paired utility:** `text-display-*` a hero,
+  `text-heading-*` the document outline, `text-title-*` a card or panel's title,
+  `text-body-*` sentences, `text-label-*` controls and headers, `text-num-*`
+  figures people read, `text-mono-*` machine identifiers.
+- **Space in steps.** `gap` on Stack, Row and Grid counts 8px steps. One step from a
+  title to its description, one or two lines between groups, three or more between
+  sections.
+- **Colour by role,** ink always paired with its surface (`bg-card
+  text-card-foreground`), and never the only signal.
+- **One `h1` a route,** and a real phone layout. A kiosk, a TV or a slide is the same
+  design at another scale: `data-screen` on `<html>`.
 
-`sable pattern --list` offers complete compositions with imports. A pattern is
-a worked example of one direction: take its anatomy where the information
-architecture fits, and let your own direction decide what leads, the device
-and the material.
-For an original page, compose layout primitives and semantic HTML around the
-brief. Patterns encode useful defaults; they do not define the space of good
-designs. Record the reason for the chosen composition.
+## When to read the rest
+
+- **Layout, in the order it matters**: writing the shell and the first page.
+- **Choosing a width**: filling the brief's width column, or a page that looks
+  stretched or cramped.
+- **Columns and rhythm**: content that lines up across rows and columns.
+- **Typography**: unsure which tier a piece of text takes.
+- **Screens at other distances**: a kiosk, TV, handheld console or slide.
+- **Colour: role, not appearance**: a surface that is not `bg-background` or
+  `bg-card`, or tags, avatars and legends that need colours of their own.
+- **The traps**: once, before the first review.
+- **Verify**: the lint and what it covers.
+- **Read next**: the reference behind these rules.
 
 ## Layout, in the order it matters
 

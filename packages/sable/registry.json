@@ -1687,6 +1687,17 @@
         ]
       },
       {
+        "name": "primary-text",
+        "intent": "The brand colour as text on the page, a card or a muted fill.",
+        "whenToUse": "Write `text-primary`: it reads this token, and only `bg-primary` reads the fill. For a link, a text action, the title of the track that is playing, the number of the current step. Held to 4.5:1 on `background`, `card` and `muted`. It is `primary` itself unless that is too dark to read in dark mode, or too pale in light mode, and then the same hue moved until it reads. A preset sets `theme-primary-text` only where that is not enough.",
+        "insteadOf": "`var(--primary)` as a text colour. The fill is tuned to carry its label, which can leave it well under 4.5:1 as text on a dark card. And not a label on the fill itself, which is `text-primary-foreground`, nor a line or dot, which is `primary-mark`.",
+        "pairsWith": [
+          "background",
+          "card",
+          "muted"
+        ]
+      },
+      {
         "name": "chart-1",
         "intent": "Slot 1 of the categorical chart palette: the colour series 1 takes when it names none.",
         "whenToUse": "Read through `chartColor(0)` (or `var(--chart-1)`) for a series with no meaning attached — a category, a product, a region — and to hand the theme's palette to a charting library. Take the slots in order: the set is validated as neighbours, so skipping slots can put two similar hues side by side. Past eight series, fold the rest into \"Other\".",
@@ -3584,7 +3595,7 @@
           },
           {
             "guidance": "do",
-            "description": "Place it last in the column it follows, as a child of the element that holds all of that content. A sticky box travels only within its parent: inside a short side column, or in its own row of a one-column grid, it never pins. For a page that is two columns on a desktop, use `flex flex-col lg:grid` and give the bar its place in the grid with `lg:col-start-2`."
+            "description": "Place it last in the column it follows, as a child of the element that holds all of that content. A sticky box travels only within its parent: inside a short side column, or in its own row of a one-column grid, it never pins (a development build says so in the console). For a page that is two columns on a desktop, use `flex flex-col lg:grid` and give the bar its place in the grid with `lg:col-start-2`."
           },
           {
             "guidance": "do",
@@ -3624,7 +3635,7 @@
           {
             "name": "Note",
             "required": false,
-            "description": "One line in muted ink. Above the buttons when the bar is narrow."
+            "description": "One line in muted ink. Above the buttons when the bar is too narrow for both."
           },
           {
             "name": "Actions",
@@ -3660,7 +3671,7 @@
         {
           "name": "note",
           "type": "ReactNode",
-          "description": "One short line about what the action will do, or what stops it. It moves above the buttons when the bar is under 28rem wide."
+          "description": "One short line about what the action will do, or what stops it. Under 28rem wide it moves above the buttons; with no `start` and no `stretch` it stays beside a short action while there is room."
         },
         {
           "name": "max",
@@ -13664,6 +13675,7 @@
         "border-strong",
         "primary",
         "primary-mark",
+        "primary-text",
         "primary-foreground",
         "accent",
         "accent-foreground",
@@ -19032,6 +19044,10 @@
           {
             "guidance": "dont",
             "description": "Do not put a neutral badge on a secondary host. Both are the secondary surface, so the badge disappears; use primary or destructive there."
+          },
+          {
+            "guidance": "do",
+            "description": "Use tone=\"highlight\" where the theme's highlight colour already means one thing in the product, such as \"we owe a reply\". Prefer a count to a dot: a pale highlight carries its number well, but a bare dot of it can be faint on a light page."
           }
         ]
       },
@@ -19062,9 +19078,9 @@
         },
         {
           "name": "tone",
-          "type": "\"destructive\" | \"primary\" | \"neutral\"",
+          "type": "\"destructive\" | \"primary\" | \"highlight\" | \"neutral\"",
           "default": "\"destructive\"",
-          "description": "Fill color. destructive for alarming counts; primary/neutral for non-alarming ones."
+          "description": "Fill color. destructive for alarming counts; primary/neutral for non-alarming ones. highlight uses the theme's highlight token, for a count that wants attention without alarm (\"3 waiting on us\")."
         },
         {
           "name": "size",
@@ -19089,6 +19105,7 @@
         "tone": [
           "destructive",
           "primary",
+          "highlight",
           "neutral"
         ],
         "size": [
@@ -19107,6 +19124,8 @@
         "primary",
         "primary-mark",
         "primary-foreground",
+        "highlight",
+        "highlight-foreground",
         "secondary",
         "secondary-foreground"
       ],
@@ -19144,6 +19163,11 @@
         {
           "label": "Dot + counts",
           "code": "<Row gap={3}><NotificationBadge dot /><NotificationBadge count={3} /><NotificationBadge count={128} /></Row>",
+          "imports": "import { NotificationBadge, Row } from \"@sableui/react\""
+        },
+        {
+          "label": "Highlight, for attention without alarm",
+          "code": "<Row gap={3}><NotificationBadge tone=\"highlight\" count={3} /><NotificationBadge tone=\"highlight\" dot /></Row>",
           "imports": "import { NotificationBadge, Row } from \"@sableui/react\""
         },
         {
@@ -26877,6 +26901,7 @@
       "tokensUsed": [
         "primary",
         "primary-mark",
+        "primary-text",
         "primary-foreground",
         "background",
         "foreground",
@@ -27804,7 +27829,7 @@
         {
           "name": "TaskRow",
           "type": "{ title: ReactNode; record?: ReactNode; due?: ReactNode; overdue?: boolean | string; overdueLabel?: string; trailing?: ReactNode; actions?: ReactNode; done?: boolean; onDoneChange?: (done: boolean) => void; onComplete?: () => void | Promise<unknown> } + <li> props",
-          "description": "One task; title names its checkbox. onComplete is for a list that finished tasks leave: it is called after the row has closed up (at once with motion off, and also if the row unmounts on the way), and clearing the box first cancels it. If it returns a promise the row stays closed until that settles, and comes back if the task is still there. done with onDoneChange is for a list that keeps finished tasks. trailing takes an xs Avatar on a shared list."
+          "description": "One task; title names its checkbox. onComplete is for a list that finished tasks leave: it is called after the row has closed up (with motion off after the same short wait, and also if the row unmounts on the way), and clearing the box first cancels it. If it returns a promise the row stays closed until that settles, and comes back if the task is still there. done with onDoneChange is for a list that keeps finished tasks. trailing takes an xs Avatar on a shared list."
         },
         {
           "name": "TaskRecord",
@@ -27841,7 +27866,7 @@
           "slot": "transition",
           "recipe": "custom",
           "part": "TaskRow",
-          "why": "A finished row holds while the tick lands, then closes its own height and fades, on the slow and base duration tokens, so the rows below travel up instead of jumping. It animates height in script because the row must finish leaving before the task is handed back. With motion off or reduced it leaves at once."
+          "why": "A finished row holds while the tick lands, then closes its own height and fades, on the slow and base duration tokens, so the rows below travel up instead of jumping. It animates height in script because the row must finish leaving before the task is handed back. With motion off or reduced it waits the same moment, then goes without travelling."
         },
         {
           "slot": "activity",
@@ -28961,7 +28986,7 @@
           "name": "position",
           "type": "\"top-left\" | \"top-center\" | \"top-right\" | \"bottom-left\" | \"bottom-center\" | \"bottom-right\"",
           "default": "\"top-right\"",
-          "description": "Screen anchor for the toast stack. A bottom position sits above a BottomNav when the page has one, and clear of an open Sheet."
+          "description": "Screen anchor for the toast stack. A bottom position sits above a BottomNav or a pinned ActionBar when the page has one, and clear of an open Sheet."
         },
         {
           "name": "stacked",
@@ -30203,6 +30228,7 @@
         "ring",
         "primary",
         "primary-mark",
+        "primary-text",
         "primary-foreground",
         "sidebar",
         "sidebar-foreground",
@@ -30383,7 +30409,7 @@
       "tokensUsed": [
         "foreground",
         "muted-foreground",
-        "primary",
+        "primary-text",
         "accent",
         "accent-foreground",
         "overlay",
@@ -31280,8 +31306,8 @@
           "Each column's Select is named for the column it maps, so the list reads without the visual arrow.",
           "The sticky bar and foot are opaque, so content never shows through them. ActionBar sets the page's bottom scroll padding to its own height, so a field reached with Tab stops above the foot."
         ],
-        "imports": "\"use client\"\n\nimport { useState } from \"react\"\nimport { ActionBar, Attachment, Button, Checkbox, Field, FileDropzone, Icon, Region, Row, Select, SelectContent, SelectItem, SelectTrigger, Stack, Stepper, StepperItem } from \"@sableui/react\"",
-        "code": "const steps = [\"File\", \"Columns\", \"Check\"]\n\nconst fields = [\n\t{ value: \"name\", label: \"Company name\" },\n\t{ value: \"site\", label: \"Website\" },\n\t{ value: \"owner\", label: \"Owner\" },\n\t{ value: \"city\", label: \"City\" },\n\t{ value: \"skip\", label: \"Do not import\" },\n]\n\n// What the file holds: its header, one real value from it, and the field we guessed.\nconst columns = [\n\t{ header: \"Account\", sample: \"Oru Kitchen\", guess: \"name\" },\n\t{ header: \"URL\", sample: \"orukitchen.example\", guess: \"site\" },\n\t{ header: \"Rep\", sample: \"Mara Lindqvist\", guess: \"owner\" },\n\t{ header: \"Town\", sample: \"Bristol\", guess: \"city\" },\n\t{ header: \"Legacy ID\", sample: \"00481\", guess: \"skip\" },\n]\n\nconst questions = [\n\t{ title: \"Which file?\", lead: \"A spreadsheet export or the file your last CRM gave you. One company per row.\" },\n\t{ title: \"Which column is which?\", lead: \"We matched what we could from the headings. Change any that are wrong.\" },\n\t{ title: \"Ready to import\", lead: \"Nothing has been added yet. This is what will happen.\" },\n]\n\nexport function FlowPage() {\n\tconst [step, setStep] = useState(0)\n\tconst [file, setFile] = useState<string | null>(null)\n\tconst [mapping, setMapping] = useState<Record<string, string>>(Object.fromEntries(columns.map((c) => [c.header, c.guess])))\n\tconst [update, setUpdate] = useState(true)\n\tconst [done, setDone] = useState(false)\n\n\tconst mapped = columns.filter((c) => mapping[c.header] !== \"skip\").length\n\tconst last = step === steps.length - 1\n\tconst question = questions[step]\n\n\tif (done) {\n\t\treturn (\n\t\t\t<main className=\"flex min-h-dvh flex-col items-center justify-center bg-background p-6\">\n\t\t\t\t<Stack gap={3} align=\"center\" className=\"max-w-sm text-center\">\n\t\t\t\t\t<Icon name=\"circle-check\" className=\"text-4xl text-success\" />\n\t\t\t\t\t<h1 className=\"text-heading-2\">48 companies imported</h1>\n\t\t\t\t\t<p className=\"text-body-md text-muted-foreground\">Three that were already here have been updated. Two rows had no name and were left out.</p>\n\t\t\t\t\t<Row gap={2} justify=\"center\" wrap className=\"pt-2\">\n\t\t\t\t\t\t<Button>See the companies</Button>\n\t\t\t\t\t\t<Button variant=\"ghost\">Download the two rows</Button>\n\t\t\t\t\t</Row>\n\t\t\t\t</Stack>\n\t\t\t</main>\n\t\t)\n\t}\n\n\treturn (\n\t\t<main className=\"flex min-h-dvh flex-col bg-background\">\n\t\t\t{/* The frame: the way out, what this is, and how far along. It never scrolls away. */}\n\t\t\t<header className=\"sticky top-0 z-10 border-b border-border bg-background\">\n\t\t\t\t<Region max=\"content\" className=\"flex h-14 items-center gap-3\">\n\t\t\t\t\t<Button variant=\"ghost\" size=\"icon-sm\" bleed=\"start\" aria-label=\"Close and discard this import\">\n\t\t\t\t\t\t<Icon name=\"xmark\" />\n\t\t\t\t\t</Button>\n\t\t\t\t\t<p className=\"min-w-0 truncate text-title-sm\">Import companies</p>\n\t\t\t\t\t{/* On a phone the step names would crowd the title, so the count says it. */}\n\t\t\t\t\t<p className=\"ms-auto text-body-sm text-muted-foreground lg:hidden\">\n\t\t\t\t\t\tStep {step + 1} of {steps.length}\n\t\t\t\t\t</p>\n\t\t\t\t\t<Stepper current={step} aria-label=\"Import steps\" className=\"ms-auto hidden w-lg lg:flex\">\n\t\t\t\t\t\t{steps.map((title, i) => (\n\t\t\t\t\t\t\t<StepperItem key={title} title={title} onSelect={i < step ? () => setStep(i) : undefined} />\n\t\t\t\t\t\t))}\n\t\t\t\t\t</Stepper>\n\t\t\t\t</Region>\n\t\t\t</header>\n\n\t\t\t<Region max=\"content\" className=\"flex-1 py-10 lg:py-14\">\n\t\t\t\t<div className=\"grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:gap-16\">\n\t\t\t\t\t{/* One question a step. The heading is the question, not the step's name again. */}\n\t\t\t\t\t<Stack gap={6} className=\"min-w-0 max-w-xl\">\n\t\t\t\t\t\t<Stack gap={1.5}>\n\t\t\t\t\t\t\t<h1 className=\"text-heading-2\">{question.title}</h1>\n\t\t\t\t\t\t\t<p className=\"text-body-lg text-muted-foreground\">{question.lead}</p>\n\t\t\t\t\t\t</Stack>\n\n\t\t\t\t\t\t{step === 0 ? (\n\t\t\t\t\t\t\tfile ? (\n\t\t\t\t\t\t\t\t<Attachment\n\t\t\t\t\t\t\t\t\tname={file}\n\t\t\t\t\t\t\t\t\tmeta=\"53 rows, 5 columns\"\n\t\t\t\t\t\t\t\t\ticon=\"file-text\"\n\t\t\t\t\t\t\t\t\tactions={\n\t\t\t\t\t\t\t\t\t\t<Button variant=\"ghost\" size=\"sm\" onClick={() => setFile(null)}>\n\t\t\t\t\t\t\t\t\t\t\tReplace\n\t\t\t\t\t\t\t\t\t\t</Button>\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t\t) : (\n\t\t\t\t\t\t\t\t<Stack gap={3}>\n\t\t\t\t\t\t\t\t\t<FileDropzone\n\t\t\t\t\t\t\t\t\t\taccept=\".csv\"\n\t\t\t\t\t\t\t\t\t\tacceptLabel=\"a CSV file\"\n\t\t\t\t\t\t\t\t\t\tlabel=\"Drop a CSV here or browse\"\n\t\t\t\t\t\t\t\t\t\tdescription=\"Up to 10,000 rows. The first row is read as headings.\"\n\t\t\t\t\t\t\t\t\t\tonFilesAccepted={(files) => setFile(files[0]?.name ?? \"companies.csv\")}\n\t\t\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t\t\t\t<p className=\"text-body-sm text-muted-foreground\">\n\t\t\t\t\t\t\t\t\t\tNo file to hand?{\" \"}\n\t\t\t\t\t\t\t\t\t\t<Button variant=\"link\" size=\"sm\" onClick={() => setFile(\"sample-companies.csv\")}>\n\t\t\t\t\t\t\t\t\t\t\tTry a sample of 53\n\t\t\t\t\t\t\t\t\t\t</Button>\n\t\t\t\t\t\t\t\t\t</p>\n\t\t\t\t\t\t\t\t</Stack>\n\t\t\t\t\t\t\t)\n\t\t\t\t\t\t) : null}\n\n\t\t\t\t\t\t{step === 1 ? (\n\t\t\t\t\t\t\t<ul className=\"divide-y divide-border border-y border-border\">\n\t\t\t\t\t\t\t\t{columns.map((column) => (\n\t\t\t\t\t\t\t\t\t<li key={column.header} className=\"grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 py-3\">\n\t\t\t\t\t\t\t\t\t\t<Stack gap={0} className=\"min-w-0\">\n\t\t\t\t\t\t\t\t\t\t\t<span className=\"truncate text-label-md\">{column.header}</span>\n\t\t\t\t\t\t\t\t\t\t\t<span className=\"truncate text-body-sm text-muted-foreground\">{column.sample}</span>\n\t\t\t\t\t\t\t\t\t\t</Stack>\n\t\t\t\t\t\t\t\t\t\t<Icon name=\"arrow-right\" className=\"text-muted-foreground\" />\n\t\t\t\t\t\t\t\t\t\t<Select\n\t\t\t\t\t\t\t\t\t\t\titems={fields}\n\t\t\t\t\t\t\t\t\t\t\tvalue={mapping[column.header]}\n\t\t\t\t\t\t\t\t\t\t\tonValueChange={(value) => setMapping({ ...mapping, [column.header]: String(value) })}\n\t\t\t\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t\t\t\t<SelectTrigger aria-label={`Field for ${column.header}`} />\n\t\t\t\t\t\t\t\t\t\t\t<SelectContent>\n\t\t\t\t\t\t\t\t\t\t\t\t{fields.map((field) => (\n\t\t\t\t\t\t\t\t\t\t\t\t\t<SelectItem key={field.value} value={field.value}>\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t{field.label}\n\t\t\t\t\t\t\t\t\t\t\t\t\t</SelectItem>\n\t\t\t\t\t\t\t\t\t\t\t\t))}\n\t\t\t\t\t\t\t\t\t\t\t</SelectContent>\n\t\t\t\t\t\t\t\t\t\t</Select>\n\t\t\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t\t\t))}\n\t\t\t\t\t\t\t</ul>\n\t\t\t\t\t\t) : null}\n\n\t\t\t\t\t\t{step === 2 ? (\n\t\t\t\t\t\t\t<Stack gap={5}>\n\t\t\t\t\t\t\t\t<dl className=\"grid grid-cols-3 gap-6 border-y border-border py-5\">\n\t\t\t\t\t\t\t\t\t<Outcome figure=\"48\" label=\"new companies\" />\n\t\t\t\t\t\t\t\t\t<Outcome figure=\"3\" label=\"already here\" />\n\t\t\t\t\t\t\t\t\t<Outcome figure=\"2\" label=\"left out, no name\" />\n\t\t\t\t\t\t\t\t</dl>\n\t\t\t\t\t\t\t\t<Field label=\"Update the 3 that are already here\" description=\"Their owner and city take the file's values. Notes and deals are untouched.\" orientation=\"horizontal\">\n\t\t\t\t\t\t\t\t\t<Checkbox checked={update} onCheckedChange={(value: boolean) => setUpdate(value)} />\n\t\t\t\t\t\t\t\t</Field>\n\t\t\t\t\t\t\t</Stack>\n\t\t\t\t\t\t) : null}\n\t\t\t\t\t</Stack>\n\n\t\t\t\t\t{/* The running record of what has been decided, so the page is never a lone column in a void. */}\n\t\t\t\t\t<aside aria-label=\"This import so far\" className=\"lg:border-s lg:border-border lg:ps-10\">\n\t\t\t\t\t\t<Stack gap={4}>\n\t\t\t\t\t\t\t<h2 className=\"text-label-md text-muted-foreground\">This import</h2>\n\t\t\t\t\t\t\t<dl className=\"flex flex-col gap-3\">\n\t\t\t\t\t\t\t\t<Fact term=\"File\" value={file ?? \"Not chosen yet\"} quiet={!file} />\n\t\t\t\t\t\t\t\t<Fact term=\"Rows\" value={file ? \"53\" : \"–\"} quiet={!file} />\n\t\t\t\t\t\t\t\t<Fact term=\"Columns used\" value={step > 0 ? `${mapped} of ${columns.length}` : \"–\"} quiet={step === 0} />\n\t\t\t\t\t\t\t\t<Fact term=\"Goes to\" value=\"Companies, owned by you\" />\n\t\t\t\t\t\t\t</dl>\n\t\t\t\t\t\t\t<p className=\"text-body-sm text-muted-foreground\">You can undo an import for 30 days from Settings.</p>\n\t\t\t\t\t\t</Stack>\n\t\t\t\t\t</aside>\n\t\t\t\t</div>\n\t\t\t</Region>\n\n\t\t\t{/* The foot holds the two ways on. It stays in view, so Continue is never below the fold. */}\n\t\t\t<ActionBar\n\t\t\t\tmax=\"content\"\n\t\t\t\tlabel=\"Import\"\n\t\t\t\tstart={\n\t\t\t\t\tstep > 0 ? (\n\t\t\t\t\t\t<Button variant=\"ghost\" onClick={() => setStep(step - 1)}>\n\t\t\t\t\t\t\tBack\n\t\t\t\t\t\t</Button>\n\t\t\t\t\t) : null\n\t\t\t\t}\n\t\t\t\tnote={last ? \"This adds records to your workspace.\" : \"Nothing is imported until the last step.\"}\n\t\t\t\t// The last step's button says what it does, with the number.\n\t\t\t\tactions={\n\t\t\t\t\t<Button disabled={!file} onClick={() => (last ? setDone(true) : setStep(step + 1))}>\n\t\t\t\t\t\t{last ? \"Import 48 companies\" : \"Continue\"}\n\t\t\t\t\t</Button>\n\t\t\t\t}\n\t\t\t/>\n\t\t</main>\n\t)\n}\n\nfunction Outcome({ figure, label }: { figure: string; label: string }) {\n\treturn (\n\t\t<div className=\"flex flex-col-reverse gap-1\">\n\t\t\t<dt className=\"text-body-sm text-muted-foreground\">{label}</dt>\n\t\t\t<dd className=\"text-heading-3 tabular-nums\">{figure}</dd>\n\t\t</div>\n\t)\n}\n\nfunction Fact({ term, value, quiet = false }: { term: string; value: ReactNode; quiet?: boolean }) {\n\treturn (\n\t\t<div className=\"flex items-baseline justify-between gap-4\">\n\t\t\t<dt className=\"text-body-sm text-muted-foreground\">{term}</dt>\n\t\t\t<dd className={quiet ? \"min-w-0 truncate text-body-sm text-muted-foreground\" : \"min-w-0 truncate text-body-sm\"}>{value}</dd>\n\t\t</div>\n\t)\n}"
+        "imports": "\"use client\"\n\nimport { useState, useEffect, useRef } from \"react\"\nimport { ActionBar, Attachment, Button, Checkbox, FactItem, FactList, Field, FileDropzone, Icon, Region, Row, Select, SelectContent, SelectItem, SelectTrigger, Stack, Stepper, StepperItem } from \"@sableui/react\"",
+        "code": "const steps = [\"File\", \"Columns\", \"Check\"]\n\nconst fields = [\n\t{ value: \"name\", label: \"Company name\" },\n\t{ value: \"site\", label: \"Website\" },\n\t{ value: \"owner\", label: \"Owner\" },\n\t{ value: \"city\", label: \"City\" },\n\t{ value: \"skip\", label: \"Do not import\" },\n]\n\n// What the file holds: its header, one real value from it, and the field we guessed.\nconst columns = [\n\t{ header: \"Account\", sample: \"Oru Kitchen\", guess: \"name\" },\n\t{ header: \"URL\", sample: \"orukitchen.example\", guess: \"site\" },\n\t{ header: \"Rep\", sample: \"Mara Lindqvist\", guess: \"owner\" },\n\t{ header: \"Town\", sample: \"Bristol\", guess: \"city\" },\n\t{ header: \"Legacy ID\", sample: \"00481\", guess: \"skip\" },\n]\n\nconst questions = [\n\t{ title: \"Which file?\", lead: \"A spreadsheet export or the file your last CRM gave you. One company per row.\" },\n\t{ title: \"Which column is which?\", lead: \"We matched what we could from the headings. Change any that are wrong.\" },\n\t{ title: \"Ready to import\", lead: \"Nothing has been added yet. This is what will happen.\" },\n]\n\nexport function FlowPage() {\n\tconst [step, setStep] = useState(0)\n\tconst [file, setFile] = useState<string | null>(null)\n\tconst [mapping, setMapping] = useState<Record<string, string>>(Object.fromEntries(columns.map((c) => [c.header, c.guess])))\n\tconst [update, setUpdate] = useState(true)\n\tconst [done, setDone] = useState(false)\n\n\tconst mapped = columns.filter((c) => mapping[c.header] !== \"skip\").length\n\tconst last = step === steps.length - 1\n\tconst question = questions[step]\n\n\t// Each step starts at its question: focus goes there, and the page scrolls with it.\n\tconst heading = useRef<HTMLHeadingElement>(null)\n\tconst moved = useRef(false)\n\tconst go = (to: number) => {\n\t\tmoved.current = true\n\t\tif (to < steps.length) setStep(to)\n\t\telse setDone(true)\n\t}\n\tuseEffect(() => {\n\t\tif (moved.current) heading.current?.focus()\n\t}, [step, done])\n\n\tif (done) {\n\t\treturn (\n\t\t\t<main className=\"flex min-h-dvh flex-col items-center justify-center bg-background p-6\">\n\t\t\t\t<Stack gap={3} align=\"center\" className=\"max-w-sm text-center\">\n\t\t\t\t\t<Icon name=\"circle-check\" className=\"text-4xl text-success\" />\n\t\t\t\t\t<h1 ref={heading} tabIndex={-1} className=\"text-heading-2 outline-none\">\n\t\t\t\t\t\t48 companies imported\n\t\t\t\t\t</h1>\n\t\t\t\t\t<p className=\"text-body-md text-muted-foreground\">\n\t\t\t\t\t\tThree that were already here {update ? \"have been updated\" : \"were left as they are\"}. Two rows had no name and were left out.\n\t\t\t\t\t</p>\n\t\t\t\t\t<Row gap={2} justify=\"center\" wrap className=\"pt-2\">\n\t\t\t\t\t\t<Button>See the companies</Button>\n\t\t\t\t\t\t<Button variant=\"ghost\">Download the two rows</Button>\n\t\t\t\t\t</Row>\n\t\t\t\t</Stack>\n\t\t\t</main>\n\t\t)\n\t}\n\n\treturn (\n\t\t<main className=\"flex min-h-dvh flex-col bg-background\">\n\t\t\t{/* The frame: the way out, what this is, and how far along. It never scrolls away. */}\n\t\t\t<header className=\"sticky top-0 z-10 border-b border-border bg-background\">\n\t\t\t\t<Region max=\"content\" className=\"flex h-14 items-center gap-3\">\n\t\t\t\t\t<Button variant=\"ghost\" size=\"icon-sm\" bleed=\"start\" aria-label=\"Close and discard this import\">\n\t\t\t\t\t\t<Icon name=\"xmark\" />\n\t\t\t\t\t</Button>\n\t\t\t\t\t<p className=\"min-w-0 truncate text-title-sm\">Import companies</p>\n\t\t\t\t\t{/* On a phone the step names would crowd the title, so the count says it. */}\n\t\t\t\t\t<p className=\"ms-auto text-body-sm text-muted-foreground lg:hidden\">\n\t\t\t\t\t\tStep {step + 1} of {steps.length}\n\t\t\t\t\t</p>\n\t\t\t\t\t<Stepper current={step} aria-label=\"Import steps\" className=\"ms-auto hidden w-lg lg:flex\">\n\t\t\t\t\t\t{steps.map((title, i) => (\n\t\t\t\t\t\t\t<StepperItem key={title} title={title} onSelect={i < step ? () => go(i) : undefined} />\n\t\t\t\t\t\t))}\n\t\t\t\t\t</Stepper>\n\t\t\t\t</Region>\n\t\t\t</header>\n\n\t\t\t<Region max=\"content\" className=\"flex-1 py-10 lg:py-14\">\n\t\t\t\t<div className=\"grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:gap-16\">\n\t\t\t\t\t{/* One question a step. The heading is the question, not the step's name again. */}\n\t\t\t\t\t<Stack gap={6} className=\"min-w-0 max-w-xl\">\n\t\t\t\t\t\t<Stack gap={1.5}>\n\t\t\t\t\t\t\t<h1 ref={heading} tabIndex={-1} className=\"scroll-mt-24 text-heading-2 outline-none\">\n\t\t\t\t\t\t\t\t{question.title}\n\t\t\t\t\t\t\t</h1>\n\t\t\t\t\t\t\t<p className=\"text-body-lg text-muted-foreground\">{question.lead}</p>\n\t\t\t\t\t\t</Stack>\n\n\t\t\t\t\t\t{step === 0 ? (\n\t\t\t\t\t\t\tfile ? (\n\t\t\t\t\t\t\t\t<Attachment\n\t\t\t\t\t\t\t\t\tname={file}\n\t\t\t\t\t\t\t\t\tmeta=\"53 rows, 5 columns\"\n\t\t\t\t\t\t\t\t\ticon=\"file-text\"\n\t\t\t\t\t\t\t\t\tactions={\n\t\t\t\t\t\t\t\t\t\t<Button variant=\"ghost\" size=\"sm\" onClick={() => setFile(null)}>\n\t\t\t\t\t\t\t\t\t\t\tReplace\n\t\t\t\t\t\t\t\t\t\t</Button>\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t\t) : (\n\t\t\t\t\t\t\t\t<Stack gap={3}>\n\t\t\t\t\t\t\t\t\t<FileDropzone\n\t\t\t\t\t\t\t\t\t\taccept=\".csv\"\n\t\t\t\t\t\t\t\t\t\tacceptLabel=\"a CSV file\"\n\t\t\t\t\t\t\t\t\t\tlabel=\"Drop a CSV here or browse\"\n\t\t\t\t\t\t\t\t\t\tdescription=\"Up to 10,000 rows. The first row is read as headings.\"\n\t\t\t\t\t\t\t\t\t\tonFilesAccepted={(files) => setFile(files[0]?.name ?? \"companies.csv\")}\n\t\t\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t\t\t\t<p className=\"text-body-sm text-muted-foreground\">\n\t\t\t\t\t\t\t\t\t\tNo file to hand?{\" \"}\n\t\t\t\t\t\t\t\t\t\t<Button variant=\"link\" size=\"sm\" onClick={() => setFile(\"sample-companies.csv\")}>\n\t\t\t\t\t\t\t\t\t\t\tTry a sample of 53\n\t\t\t\t\t\t\t\t\t\t</Button>\n\t\t\t\t\t\t\t\t\t</p>\n\t\t\t\t\t\t\t\t</Stack>\n\t\t\t\t\t\t\t)\n\t\t\t\t\t\t) : null}\n\n\t\t\t\t\t\t{step === 1 ? (\n\t\t\t\t\t\t\t<ul className=\"divide-y divide-border border-y border-border\">\n\t\t\t\t\t\t\t\t{columns.map((column) => (\n\t\t\t\t\t\t\t\t\t<li key={column.header} className=\"grid grid-cols-[minmax(0,2fr)_auto_minmax(0,3fr)] items-center gap-3 py-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]\">\n\t\t\t\t\t\t\t\t\t\t<Stack gap={0} className=\"min-w-0\">\n\t\t\t\t\t\t\t\t\t\t\t<span className=\"truncate text-label-md\">{column.header}</span>\n\t\t\t\t\t\t\t\t\t\t\t<span className=\"truncate text-body-sm text-muted-foreground\">{column.sample}</span>\n\t\t\t\t\t\t\t\t\t\t</Stack>\n\t\t\t\t\t\t\t\t\t\t<Icon name=\"arrow-right\" className=\"text-muted-foreground rtl:-scale-x-100\" />\n\t\t\t\t\t\t\t\t\t\t<Select\n\t\t\t\t\t\t\t\t\t\t\titems={fields}\n\t\t\t\t\t\t\t\t\t\t\tvalue={mapping[column.header]}\n\t\t\t\t\t\t\t\t\t\t\tonValueChange={(value) => setMapping({ ...mapping, [column.header]: String(value) })}\n\t\t\t\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t\t\t\t<SelectTrigger aria-label={`Field for ${column.header}`} />\n\t\t\t\t\t\t\t\t\t\t\t<SelectContent>\n\t\t\t\t\t\t\t\t\t\t\t\t{fields.map((field) => (\n\t\t\t\t\t\t\t\t\t\t\t\t\t<SelectItem key={field.value} value={field.value}>\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t{field.label}\n\t\t\t\t\t\t\t\t\t\t\t\t\t</SelectItem>\n\t\t\t\t\t\t\t\t\t\t\t\t))}\n\t\t\t\t\t\t\t\t\t\t\t</SelectContent>\n\t\t\t\t\t\t\t\t\t\t</Select>\n\t\t\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t\t\t))}\n\t\t\t\t\t\t\t</ul>\n\t\t\t\t\t\t) : null}\n\n\t\t\t\t\t\t{step === 2 ? (\n\t\t\t\t\t\t\t<Stack gap={5}>\n\t\t\t\t\t\t\t\t<dl className=\"grid grid-cols-3 gap-6 border-y border-border py-5\">\n\t\t\t\t\t\t\t\t\t<Outcome figure=\"48\" label=\"new companies\" />\n\t\t\t\t\t\t\t\t\t<Outcome figure=\"3\" label=\"already here\" />\n\t\t\t\t\t\t\t\t\t<Outcome figure=\"2\" label=\"left out, no name\" />\n\t\t\t\t\t\t\t\t</dl>\n\t\t\t\t\t\t\t\t<Field label=\"Update the 3 that are already here\" description=\"Their owner and city take the file's values. Notes and deals are untouched.\" orientation=\"horizontal\">\n\t\t\t\t\t\t\t\t\t<Checkbox checked={update} onCheckedChange={(value: boolean) => setUpdate(value)} />\n\t\t\t\t\t\t\t\t</Field>\n\t\t\t\t\t\t\t</Stack>\n\t\t\t\t\t\t) : null}\n\t\t\t\t\t</Stack>\n\n\t\t\t\t\t{/* The running record of what has been decided, so the page is never a lone column in a void. */}\n\t\t\t\t\t<aside aria-label=\"This import so far\" className=\"lg:border-s lg:border-border lg:ps-10\">\n\t\t\t\t\t\t<Stack gap={4}>\n\t\t\t\t\t\t\t<h2 className=\"text-label-md text-muted-foreground\">This import</h2>\n\t\t\t\t\t\t\t<FactList align=\"end\">\n\t\t\t\t\t\t\t\t<FactItem term=\"File\" truncate=\"middle\" emptyLabel=\"Not chosen yet\">\n\t\t\t\t\t\t\t\t\t{file}\n\t\t\t\t\t\t\t\t</FactItem>\n\t\t\t\t\t\t\t\t<FactItem term=\"Rows\" emptyLabel=\"–\">\n\t\t\t\t\t\t\t\t\t{file ? 53 : null}\n\t\t\t\t\t\t\t\t</FactItem>\n\t\t\t\t\t\t\t\t<FactItem term=\"Columns used\" emptyLabel=\"–\">\n\t\t\t\t\t\t\t\t\t{step > 0 ? `${mapped} of ${columns.length}` : null}\n\t\t\t\t\t\t\t\t</FactItem>\n\t\t\t\t\t\t\t\t<FactItem term=\"Goes to\">Companies, owned by you</FactItem>\n\t\t\t\t\t\t\t</FactList>\n\t\t\t\t\t\t</Stack>\n\t\t\t\t\t</aside>\n\t\t\t\t</div>\n\t\t\t</Region>\n\n\t\t\t{/* The foot holds the two ways on. It stays in view, so Continue is never below the fold. */}\n\t\t\t<ActionBar\n\t\t\t\tmax=\"content\"\n\t\t\t\tstretch\n\t\t\t\tlabel=\"Import\"\n\t\t\t\tstart={\n\t\t\t\t\tstep > 0 ? (\n\t\t\t\t\t\t<Button variant=\"ghost\" onClick={() => go(step - 1)}>\n\t\t\t\t\t\t\tBack\n\t\t\t\t\t\t</Button>\n\t\t\t\t\t) : null\n\t\t\t\t}\n\t\t\t\tnote={last ? \"You can undo this for 30 days, from Settings.\" : \"Nothing is imported until the last step.\"}\n\t\t\t\t// The last step's button says what it does, with the number.\n\t\t\t\tactions={\n\t\t\t\t\t<Button disabled={!file} onClick={() => go(step + 1)}>\n\t\t\t\t\t\t{last ? \"Import 48 companies\" : \"Continue\"}\n\t\t\t\t\t</Button>\n\t\t\t\t}\n\t\t\t/>\n\t\t</main>\n\t)\n}\n\nfunction Outcome({ figure, label }: { figure: string; label: string }) {\n\treturn (\n\t\t<div className=\"flex flex-col-reverse gap-1\">\n\t\t\t<dt className=\"text-body-sm text-muted-foreground\">{label}</dt>\n\t\t\t<dd className=\"text-heading-3 tabular-nums\">{figure}</dd>\n\t\t</div>\n\t)\n}"
       },
       {
         "name": "LandingPage",

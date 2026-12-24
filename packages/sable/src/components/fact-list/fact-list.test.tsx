@@ -51,6 +51,21 @@ describe("FactList", () => {
 		expect(screen.getAllByRole("status")[0]).toHaveTextContent("Copied")
 	})
 
+	it("keeps room for the copy button at the end of every line, so it never drops to its own", () => {
+		renderWithProviders(
+			<FactList>
+				<FactItem term="Address" copyable>
+					trip-planner.example
+				</FactItem>
+				<FactItem term="Branch">main</FactItem>
+			</FactList>,
+		)
+		const [address, branch] = screen.getAllByRole("definition")
+		expect(address.className).toMatch(/(^| )pe-/)
+		expect(screen.getByRole("button").parentElement?.className).toMatch(/(^| )-me-/)
+		expect(branch.className).not.toMatch(/(^| )pe-/)
+	})
+
 	it("copies the text it is given when the value is a node", async () => {
 		const writeText = mockClipboard()
 		renderWithProviders(

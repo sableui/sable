@@ -1,21 +1,15 @@
 # Task: using imagery, video, 3D and motion as material
 
-Most of Sable's guidance is about type, space and colour, because most product
-screens are made of them. That leaves a blind spot: a build with no pictures
-in it is a choice, and it is often the wrong one. A marketing page with no
-imagery asks type to do everything. A game, a store, a media library or a
-catalogue of things people care about (cars, records, homes, food) is *about*
-its pictures; set as a neat list of names it has lost its subject.
+A build with no pictures in it is a choice, and often the wrong one. A marketing page
+with no imagery asks type to do everything. A game, a store, a media library or a
+catalogue of things people care about (cars, records, homes, food) is *about* its
+pictures; set as a neat list of names it has lost its subject.
 
-This guide is the decision: whether media belongs, what kind, how much, and
-how to make a set of it look like one hand made it.
-[creating-design-assets.md](./creating-design-assets.md) is how to plan,
-source and deliver each asset; [choosing-motion.md](./choosing-motion.md) and
-[reviewing-motion.md](./reviewing-motion.md) are the mechanics of movement;
-[building-an-expressive-surface.md](./building-an-expressive-surface.md) is the
-register for games and entertainment.
+This guide decides whether media belongs, what kind, how much, and how a set looks
+like one hand made it. [creating-design-assets.md](./creating-design-assets.md) is how
+to plan, source and deliver each asset.
 
-## 1. Decide what the media is for
+## The core
 
 Ask of every image, clip and moving thing: what does a person know or feel
 with it that they would not without it? There are five honest answers.
@@ -42,9 +36,31 @@ colour's share (`sable docs setting-a-direction`, commitment 7):
 - **Type and data alone.** A real choice for a dense tool or a typographic
   brand. Say why in the brief, so it is a decision and not an omission.
 
-## 2. By kind of product
+**A logo or a face is data, never something you draw.** Show the record's own file,
+or `Avatar` initials coloured by name.
 
-**Product UI** is not illustration-led, and it is rarely pictureless.
+Take media in this order, and say which in the brief: the user's own, the product's
+real screens, made for it to one written art direction, licensed, or an honest
+placeholder labelled as one. The same light, angle, ground, subject scale and few
+aspect ratios hold a set together.
+
+## When to read the rest
+
+- **By kind of product**: always, but only your kind: `--section "Product UI"`,
+  `"Marketing"`, `"Games, entertainment"` or `"Players"`.
+- **One hand: art-directing a set**: more than two images, text over an image, or
+  colour taken from artwork.
+- **Where the media comes from**: before sourcing or generating anything.
+- **Video**, **3D and WebGL**, **Motion as material**: before using that medium.
+- **Windows, not only pages**: a desktop app, a docked panel or a widget.
+- **What it costs**: adding the files to the build.
+- **The check**: before review.
+
+## By kind of product
+
+### Product UI
+
+It is not illustration-led, and it is rarely pictureless.
 
 - Give every object its mark: the company's logo, the person's face, the
   file's thumbnail, the site's preview.
@@ -70,7 +86,9 @@ colour's share (`sable docs setting-a-direction`, commitment 7):
 - Motion explains change (where the row went, what the button did) and is
   otherwise still.
 
-**Marketing** is visual design before it is product design.
+### Marketing
+
+Marketing is visual design before it is product design.
 
 - The first screen shows something: the product's own interface at real size
   and real content, a film of it in use, or the brand's imagery. A headline on
@@ -85,7 +103,9 @@ colour's share (`sable docs setting-a-direction`, commitment 7):
 - People and places need to be real, or clearly illustrative. A generated
   "customer" is a false claim.
 
-**Games, entertainment and things people collect** are led by their art.
+### Games, entertainment and things people collect
+
+These are led by their art.
 
 - The subject is the hero of every screen it appears on. Give it the space:
   large, uncropped where its shape matters, on a ground that flatters it.
@@ -98,13 +118,14 @@ colour's share (`sable docs setting-a-direction`, commitment 7):
 - Sound, haptics and a moment of ceremony (a reveal, a win) belong here and
   nowhere else in this guide.
 
-**Players** (music, podcasts, recordings) are composed, not drawn from
-scratch: `PlayerBar` with `PlayerTransport`, `MediaScrubber` and
+### Players
+
+Music, podcasts and recordings are composed, not drawn from scratch: `PlayerBar` with `PlayerTransport`, `MediaScrubber` and
 `VolumeControl` in AppShell's `dock`, `TrackList` for an album or playlist,
 and `Queue` in an `AppShellAside`. They own the controls and the keyboard;
 the audio and the art direction are yours.
 
-## 3. One hand: art-directing a set
+## One hand: art-directing a set
 
 A set of images fails as a set long before any one of them fails alone. Fix
 these for the whole product and write them in the brief.
@@ -152,7 +173,7 @@ these for the whole product and write them in the brief.
   `GradientArt` with a stable seed, so a missing or slow image is a designed
   state and the layout does not move.
 
-## 4. Where the media comes from
+## Where the media comes from
 
 In this order, and say which in the brief and the delivery:
 
@@ -172,7 +193,7 @@ artwork, characters or marks as your own. A fan project built on a publisher's
 material says so and credits it; it is the user's call whether that is
 acceptable for where it will be published.
 
-## 5. Video
+## Video
 
 - A clip earns its weight when the subject moves: an interaction, a process,
   a place. A slow zoom over a still is a still.
@@ -185,7 +206,7 @@ acceptable for where it will be published.
   phone on a poor connection or it does not load there. `Video` handles the
   mechanics; `sable docs layout-stability` is the check.
 
-## 6. 3D and WebGL
+## 3D and WebGL
 
 Real-time 3D is worth its cost in three cases, and is a liability otherwise.
 
@@ -215,7 +236,7 @@ Sable does not ship a 3D engine. Use the project's own (three.js, React Three
 Fiber) as app-owned code inside a Sable frame, and keep every control around
 it Sable's.
 
-## 7. Motion as material
+## Motion as material
 
 `choosing-motion` covers motion that explains a change. This is the other
 kind: movement as part of the look. It is welcome in marketing, launch and
@@ -237,7 +258,7 @@ entertainment work, and it has rules of its own.
 - **Verify by watching and by timing,** not by reading the code:
   `sable docs reviewing-motion`, and frame timing for anything continuous.
 
-## 8. Windows, not only pages
+## Windows, not only pages
 
 A desktop app, a docked panel and a widget are sized by their window, not by
 a phone and a laptop.
@@ -257,7 +278,7 @@ a phone and a laptop.
 - A compact or mini window is its own layout with one job (the player, the
   timer), designed as carefully as the main one.
 
-## 9. What it costs
+## What it costs
 
 Media is where a page's weight and its accessibility failures live.
 

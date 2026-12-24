@@ -44,6 +44,7 @@ export function BuildWithSablePage() {
 		<Section id={SECTIONS.start.id} title={SECTIONS.start.title} description="A portfolio, store, booking service or app can start from a brief. Your idea decides the content and behaviour; Sable supplies the components, tokens and guidance.">
 			<CodeBlock wrap highlight={false} code="/sable build a portfolio for a furniture designer, with projects, process notes, and a contact form" />
 			<p className="text-body-md text-muted-foreground max-w-(--measure-prose)">After sable init, plain requests work too: “add a pricing page” goes through Sable without naming it. /sable (Claude Code, Cursor) or $sable (Codex) just makes it explicit.</p>
+				<p className="text-body-md text-muted-foreground max-w-(--measure-prose)">Have a look in mind? Fill in a <a className="underline" href={hrefFor("writing-a-creative-brief")}>creative brief</a> first, alone or with your agent. The build follows your answers and proposes the ones you leave blank.</p>
 		</Section>
 
 		<Section id={SECTIONS.modes.id} title={SECTIONS.modes.title} description="Five modes cover a product's life. A plain request routes itself: a new brief is build, a follow-up is polish, one named defect is fix.">

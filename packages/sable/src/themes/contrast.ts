@@ -610,38 +610,70 @@ export function derivePrimaryMark<T extends OklchColor>(primary: T, mode: "light
 	return mode === "dark" && primary.l < PRIMARY_MARK_DARK_FLOOR ? { ...primary, l: PRIMARY_MARK_DARK_FLOOR } : primary
 }
 
-export interface PrimaryMarkFinding {
+/**
+ * `--primary-text`: the luminance a dark-mode brand colour is lifted to as text,
+ * and the one a light-mode brand colour is lowered to. 0.3 clears 4.5:1 on a dark
+ * muted fill up to about L 0.30 (the Sable theme's), and 0.13 on a light one down
+ * to about L 0.913 (Meridian's, the deepest bundled one). A luminance rather than
+ * a lightness, because the lightness that reads at 4.5:1 moves by a tenth with the
+ * hue, and a colour that already reads has to stay exactly as it is.
+ * styles.css writes the same numbers.
+ */
+export const PRIMARY_TEXT_DARK_FLOOR = 0.3
+export const PRIMARY_TEXT_LIGHT_CEILING = 0.13
+
+/**
+ * `--primary-text` as styles.css derives it from a `primary` with no text colour
+ * of its own. Scaling the light in all three channels keeps the hue; what the
+ * screen cannot show that way is made up with white.
+ */
+export function derivePrimaryText<T extends OklchColor>(primary: T, mode: "light" | "dark"): T {
+	const rgb = linearOf(primary)
+	const y = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
+	if (mode === "dark" ? y >= PRIMARY_TEXT_DARK_FLOOR : y <= PRIMARY_TEXT_LIGHT_CEILING) return primary
+	const some = (n: number) => Math.max(n, 0.0001)
+	const scale = mode === "light" ? PRIMARY_TEXT_LIGHT_CEILING / y : Math.max(1, Math.min(PRIMARY_TEXT_DARK_FLOOR / some(y), 1 / some(Math.max(...rgb))))
+	const keep = mode === "light" ? 1 : Math.min(1, (1 - PRIMARY_TEXT_DARK_FLOOR) / some(1 - scale * y))
+	return { ...primary, ...linearRgbToOklch(rgb.map((v) => 1 - keep * (1 - scale * v)) as LinearRgb) }
+}
+
+interface BrandFinding<Token extends string> {
 	mode: "light" | "dark"
 	/** Where the measured value came from: a token the preset sets, or `primary` through the derivation. */
-	source: "theme-primary-mark" | "primary-mark" | "primary"
+	source: `theme-${Token}` | Token | "primary"
 	/** The surfaces it falls short on, each with its ratio. */
 	surfaces: { surface: string; ratio: number }[]
 	/** The nearest value that passes on all of them, hue kept. */
 	suggestion: string
 }
+export type PrimaryMarkFinding = BrandFinding<"primary-mark">
+export type PrimaryTextFinding = BrandFinding<"primary-text">
 
-/**
- * Check `primary-mark` at NON_TEXT_FLOOR against the surfaces it is drawn on,
- * in both modes. Takes resolved values, like `checkLabelledFills`; a value it
- * cannot read is listed as unmeasured.
- */
-export function checkPrimaryMark(tokens: {
-	light: Record<string, string | undefined>
-	dark: Record<string, string | undefined>
-}): { findings: PrimaryMarkFinding[]; unmeasured: string[] } {
-	const findings: PrimaryMarkFinding[] = []
+type ModeValues = { light: Record<string, string | undefined>; dark: Record<string, string | undefined> }
+
+/** One derived form of the brand colour against the surfaces it is drawn on, in both modes. */
+function checkBrand<Token extends "primary-mark" | "primary-text">(
+	tokens: ModeValues,
+	{ token, floor, surfaces: names, derive }: { token: Token; floor: number; surfaces: readonly string[]; derive: (primary: OklchColor, mode: "light" | "dark") => OklchColor },
+): { findings: BrandFinding<Token>[]; unmeasured: string[] } {
+	const findings: BrandFinding<Token>[] = []
 	const unmeasured: string[] = []
 	for (const mode of ["light", "dark"] as const) {
 		const values = tokens[mode]
-		// A direct `primary-mark` replaces the derivation, hook included.
-		const source = values["primary-mark"] ? "primary-mark" : values["theme-primary-mark"] ? "theme-primary-mark" : "primary"
+		// The token set directly replaces the derivation, hook included.
+		const source = values[token] ? token : values[`theme-${token}`] ? (`theme-${token}` as const) : "primary"
 		if (!values[source]) continue
 		const read = (value: string | undefined): OklchColor | null => {
-			// The derivation as a browser reports it, which is how an exported look carries it.
+			// The derivations as a browser reports them, which is how an exported look carries them.
 			const lifted = value?.match(/^oklch\(from (.+) max\(l, ([\d.]+)\) c h\)$/)
 			if (lifted) {
 				const base = read(lifted[1])
 				return base && { ...base, l: Math.max(base.l, Number(lifted[2])) }
+			}
+			const moved = value?.match(/^color\(from (.+?) srgb-linear calc\(/)
+			if (moved) {
+				const base = read(moved[1])
+				return base && derivePrimaryText(base, mode)
 			}
 			const parsed = value ? parseColorWithAlpha(value) : null
 			return parsed && parsed.alpha >= 1 ? linearRgbToOklch(parsed.rgb) : null
@@ -651,30 +683,44 @@ export function checkPrimaryMark(tokens: {
 			unmeasured.push(`${mode}.${source}`)
 			continue
 		}
-		const mark = source === "primary" ? derivePrimaryMark(own, mode) : own
-		const surfaces = NON_TEXT_PAIRS["primary-mark"].surfaces.flatMap((surface) => {
+		const drawn = source === "primary" ? derive(own, mode) : own
+		const surfaces = names.flatMap((surface) => {
 			const color = read(values[surface])
 			if (!color) unmeasured.push(`${mode}.${surface}`)
 			return color ? [{ surface, color }] : []
 		})
 		const ratioOn = (candidate: OklchColor, surface: OklchColor) => contrastRatio(linearOf(candidate), linearOf(surface))
-		const short = surfaces.filter(({ color }) => ratioOn(mark, color) < NON_TEXT_FLOOR)
+		const short = surfaces.filter(({ color }) => ratioOn(drawn, color) < floor)
 		if (!short.length) continue
 		// Away from the surfaces, a little past the floor so rounding cannot undo it.
 		const step = surfaces.reduce((sum, { color }) => sum + color.l, 0) / surfaces.length < 0.5 ? 0.005 : -0.005
-		let fixed = mark
-		for (let l = mark.l + step; l > 0.02 && l < 0.99; l += step) {
-			fixed = { ...mark, l, c: Math.min(mark.c, maxChromaAt(l, mark.h) * FILL_GAMUT_SAFETY) }
-			if (surfaces.every(({ color }) => ratioOn(fixed, color) >= NON_TEXT_FLOOR + 0.05)) break
+		let fixed = drawn
+		for (let l = drawn.l + step; l > 0.02 && l < 0.99; l += step) {
+			fixed = { ...drawn, l, c: Math.min(drawn.c, maxChromaAt(l, drawn.h) * FILL_GAMUT_SAFETY) }
+			if (surfaces.every(({ color }) => ratioOn(fixed, color) >= floor + 0.05)) break
 		}
 		findings.push({
 			mode,
 			source,
-			surfaces: short.map(({ surface, color }) => ({ surface, ratio: ratioOn(mark, color) })),
+			surfaces: short.map(({ surface, color }) => ({ surface, ratio: ratioOn(drawn, color) })),
 			suggestion: formatOklchColor(fixed),
 		})
 	}
 	return { findings, unmeasured }
+}
+
+/**
+ * Check `primary-mark` at NON_TEXT_FLOOR against the surfaces it is drawn on,
+ * in both modes. Takes resolved values, like `checkLabelledFills`; a value it
+ * cannot read is listed as unmeasured.
+ */
+export function checkPrimaryMark(tokens: ModeValues): { findings: PrimaryMarkFinding[]; unmeasured: string[] } {
+	return checkBrand(tokens, { token: "primary-mark", floor: NON_TEXT_FLOOR, surfaces: NON_TEXT_PAIRS["primary-mark"].surfaces, derive: derivePrimaryMark })
+}
+
+/** Check `primary-text`, the brand colour as text, at CONTRAST_FLOOR on the same surfaces and in the same way. */
+export function checkPrimaryText(tokens: ModeValues): { findings: PrimaryTextFinding[]; unmeasured: string[] } {
+	return checkBrand(tokens, { token: "primary-text", floor: CONTRAST_FLOOR, surfaces: ["background", "card", "muted"], derive: derivePrimaryText })
 }
 
 const formatOklchColor = ({ l, c, h }: OklchColor) =>

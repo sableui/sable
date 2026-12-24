@@ -15,7 +15,9 @@ import {
 	evaluateNonTextContrast,
 	checkLabelledFills,
 	checkPrimaryMark,
+	checkPrimaryText,
 	derivePrimaryMark,
+	derivePrimaryText,
 	PRIMARY_MARK_DARK_FLOOR,
 	fitFillToInk,
 	inkFor,
@@ -132,6 +134,59 @@ describe("primary-mark — the brand as a line, dot or bar", () => {
 
 	it("lists a value it cannot read instead of guessing", () => {
 		expect(checkPrimaryMark({ ...petrol, dark: { ...petrol.dark, "theme-primary-mark": "var(--brand)" } }).unmeasured).toEqual(["dark.theme-primary-mark"])
+	})
+})
+
+describe("primary-text — the brand as text", () => {
+	const petrol = {
+		light: { primary: "oklch(38% 0.066 208)", background: "oklch(98.4% 0.004 208)", card: "oklch(100% 0 0)", muted: "oklch(95% 0.008 208)" },
+		dark: { primary: "oklch(46% 0.077 208)", background: "oklch(19% 0.014 208)", card: "oklch(22% 0.014 208)", muted: "oklch(27% 0.016 208)" },
+	}
+	const rgb = (color: { l: number; c: number; h: number }) => oklchToLinearRgb(color.l, color.c, color.h)
+
+	it("moves only a colour that does not read, and keeps its hue", () => {
+		for (const [color, mode] of [[{ l: 0.7, c: 0.1, h: 208 }, "dark"], [{ l: 0.38, c: 0.066, h: 208 }, "light"]] as const) expect(derivePrimaryText(color, mode)).toBe(color)
+		const lifted = derivePrimaryText({ l: 0.46, c: 0.077, h: 208 }, "dark")
+		expect(lifted.l).toBeGreaterThan(0.6)
+		expect(lifted.c).toBeGreaterThan(0.077)
+		expect(lifted.h).toBeCloseTo(208, 0)
+		const lowered = derivePrimaryText({ l: 0.85, c: 0.17, h: 90 }, "light")
+		expect(lowered.l).toBeLessThan(0.6)
+		expect(lowered.h).toBeCloseTo(90, 0)
+	})
+
+	it("clears 4.5:1 for every colour sRGB can show, on a muted fill as deep as the bundled themes'", () => {
+		const muted = { light: oklchToLinearRgb(0.913, 0.014, 93), dark: oklchToLinearRgb(0.3, 0.004, 264) }
+		for (const mode of ["light", "dark"] as const)
+			for (let l = 0; l <= 1; l += 0.05)
+				for (let h = 0; h < 360; h += 15)
+					for (const share of [0, 0.5, 1]) {
+						const primary = { l, c: maxChromaAt(l, h) * share, h }
+						const drawn = rgb(derivePrimaryText(primary, mode))
+						expect(contrastRatio(drawn, muted[mode]), `${mode} ${JSON.stringify(primary)}`).toBeGreaterThanOrEqual(CONTRAST_FLOOR)
+						// Below this the scale is large enough to magnify rounding in a near-black.
+						if (l >= 0.2) expect(isInSrgbGamut(drawn, 0.01)).toBe(true)
+					}
+	})
+
+	it("passes a preset that leaves it unset, and fails one that pins it to the dark fill, with a value that passes", () => {
+		expect(checkPrimaryText(petrol)).toEqual({ findings: [], unmeasured: [] })
+		const pinned = { ...petrol, dark: { ...petrol.dark, "theme-primary-text": petrol.dark.primary } }
+		const { findings } = checkPrimaryText(pinned)
+		expect(findings).toMatchObject([{ mode: "dark", source: "theme-primary-text" }])
+		expect(findings[0].surfaces.map((s) => s.surface)).toEqual(["background", "card", "muted"])
+		expect(checkPrimaryText({ ...petrol, dark: { ...petrol.dark, "theme-primary-text": findings[0].suggestion } }).findings).toEqual([])
+	})
+
+	it("reports a dark theme whose surfaces are too light for the derivation", () => {
+		const { findings } = checkPrimaryText({ ...petrol, dark: { ...petrol.dark, muted: "oklch(38% 0.02 208)" } })
+		expect(findings).toMatchObject([{ mode: "dark", source: "primary", surfaces: [{ surface: "muted" }] }])
+	})
+
+	it("reads the derivation back from an exported look, and lists what it cannot read", () => {
+		const exported = { ...petrol, dark: { ...petrol.dark, "primary-text": "color(from oklch(46% 0.077 208) srgb-linear calc(1 - 1 * (1 - 2 * r)) calc(1) calc(1))" } }
+		expect(checkPrimaryText(exported)).toEqual({ findings: [], unmeasured: [] })
+		expect(checkPrimaryText({ ...petrol, dark: { ...petrol.dark, "theme-primary-text": "var(--brand)" } }).unmeasured).toEqual(["dark.theme-primary-text"])
 	})
 })
 

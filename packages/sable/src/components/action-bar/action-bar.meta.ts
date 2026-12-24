@@ -32,7 +32,7 @@ export const actionBarMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description:
-					"Place it last in the column it follows, as a child of the element that holds all of that content. A sticky box travels only within its parent: inside a short side column, or in its own row of a one-column grid, it never pins. For a page that is two columns on a desktop, use `flex flex-col lg:grid` and give the bar its place in the grid with `lg:col-start-2`.",
+					"Place it last in the column it follows, as a child of the element that holds all of that content. A sticky box travels only within its parent: inside a short side column, or in its own row of a one-column grid, it never pins (a development build says so in the console). For a page that is two columns on a desktop, use `flex flex-col lg:grid` and give the bar its place in the grid with `lg:col-start-2`.",
 			},
 			{
 				guidance: "do",
@@ -62,7 +62,7 @@ export const actionBarMeta: ComponentMeta = {
 		],
 		anatomy: [
 			{ name: "Start", required: false, description: "The way back: a ghost Button whose label sits on the content edge." },
-			{ name: "Note", required: false, description: "One line in muted ink. Above the buttons when the bar is narrow." },
+			{ name: "Note", required: false, description: "One line in muted ink. Above the buttons when the bar is too narrow for both." },
 			{ name: "Actions", required: true, description: "One or two Buttons at the end edge, the primary last." },
 		],
 	},
@@ -73,7 +73,7 @@ export const actionBarMeta: ComponentMeta = {
 		{
 			name: "note",
 			type: "ReactNode",
-			description: "One short line about what the action will do, or what stops it. It moves above the buttons when the bar is under 28rem wide.",
+			description: "One short line about what the action will do, or what stops it. Under 28rem wide it moves above the buttons; with no `start` and no `stretch` it stays beside a short action while there is room.",
 		},
 		{
 			name: "max",

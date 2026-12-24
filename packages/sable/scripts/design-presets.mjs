@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { parse, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
-import { LABEL_CONTRAST_RULE, parsePreset, presetCss, presetLabelContrast, presetPrimaryMark, presetSurfaceContrast } from "../dist/presets/index.js"
+import { LABEL_CONTRAST_RULE, parsePreset, presetCss, presetLabelContrast, presetPrimaryMark, presetPrimaryText, presetSurfaceContrast } from "../dist/presets/index.js"
 import { parseFlags } from "./design-preferences.mjs"
 import { packageManager } from "./agent-setup.mjs"
 
@@ -208,6 +208,20 @@ try {
 				err.suggestions = ["Set the suggested theme-primary-mark in the mode that fails", "sable docs creating-a-preset"]
 				throw err
 			}
+			// The brand as text: a link or a current title in `text-primary`. Same shape, at a text ratio.
+			const brandText = presetPrimaryText(preset)
+			if (brandText.findings.length) {
+				const err = new Error(
+					"primary-text, the brand colour as text (text-primary), must clear 4.5:1 on background, card and muted:\n" +
+					brandText.findings.map(f => `  ${f.mode} ${f.source === "primary" ? "primary-text (derived from primary)" : f.source} is ${f.surfaces.map(s => `${s.ratio.toFixed(2)}:1 on ${s.surface}`).join(", ")} → set tokens.${f.mode}["${f.source === "primary-text" ? f.source : "theme-primary-text"}"]: "${f.suggestion}"`).join("\n") +
+					"\nprimary itself can stay as it is: it is the fill behind a label.",
+				)
+				err.code = "ERR_PRESET_PRIMARY_TEXT"
+				err.data = { findings: brandText.findings }
+				err.suggestions = ["Set the suggested theme-primary-text in the mode that fails", "sable docs creating-a-preset"]
+				throw err
+			}
+			const brandTextNote = brandText.unmeasured.length ? ` primary-text not measured (${brandText.unmeasured.join(", ")}).` : " primary-text clears 4.5:1."
 			const markText = marks.unmeasured.length ? ` primary-mark not measured (${marks.unmeasured.join(", ")}).` : " primary-mark clears 3:1."
 			const accepted = labels.accepted.map(f => `\n  accepted: ${pair(f)} — ${f.reason}`).join("")
 			const unmeasured = labels.unmeasured.length ? `, ${labels.unmeasured.length} unmeasured (${labels.unmeasured.join(", ")})` : ""
@@ -228,8 +242,8 @@ try {
 			]
 			emit(
 				"preset.check",
-				{ valid: true, id: preset.id, revision: preset.revision, authoredWith: preset.sableVersion, installed, warnings, surfaces, appTokens, labelContrast: { measured: labels.measured, accepted: labels.accepted, unmeasured: labels.unmeasured }, primaryMark: { unmeasured: marks.unmeasured }, fonts, next },
-				`Valid preset ${preset.id}, revision ${preset.revision}. Labels on filled roles: ${labels.measured} pairs measured${unmeasured}.${markText}${appTokens.length ? ` App tokens: ${appTokens.length}.` : ""}${accepted}${surfaceText}${warningText}\nReview rendered contrast and brief fit separately.\nTo apply it to an app:\n${next.map(step => `  - ${step}`).join("\n")}`,
+				{ valid: true, id: preset.id, revision: preset.revision, authoredWith: preset.sableVersion, installed, warnings, surfaces, appTokens, labelContrast: { measured: labels.measured, accepted: labels.accepted, unmeasured: labels.unmeasured }, primaryMark: { unmeasured: marks.unmeasured }, primaryText: { unmeasured: brandText.unmeasured }, fonts, next },
+				`Valid preset ${preset.id}, revision ${preset.revision}. Labels on filled roles: ${labels.measured} pairs measured${unmeasured}.${markText}${brandTextNote}${appTokens.length ? ` App tokens: ${appTokens.length}.` : ""}${accepted}${surfaceText}${warningText}\nReview rendered contrast and brief fit separately.\nTo apply it to an app:\n${next.map(step => `  - ${step}`).join("\n")}`,
 			)
 		} else {
 			const css = presetCss(preset)

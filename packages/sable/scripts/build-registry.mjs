@@ -1420,6 +1420,7 @@ const REGISTRY_TOKENS = JSON.parse(readFileSync(REGISTRY_PATH, "utf8")).tokens
 		...readContractArray(contractSrc, "FIELD_TOKENS"),
 		...readContractArray(contractSrc, "APP_SHELL_TOKENS"),
 		...readContractArray(contractSrc, "MARK_TOKENS"),
+		...readContractArray(contractSrc, "BRAND_TEXT_TOKENS"),
 		// Declared by the Sable theme on :root and inherited, so no theme must.
 		...readContractArray(contractSrc, "CHART_TOKENS"),
 	]

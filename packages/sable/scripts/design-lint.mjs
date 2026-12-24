@@ -63,6 +63,8 @@ const META_TOKENS = new Set([
 	...readArray(contractSrc, "APP_SHELL_TOKENS"),
 	// Status colours at graphic strength (meters, dots, charts): derived with --theme-* hooks.
 	...readArray(contractSrc, "MARK_TOKENS"),
+	// The brand as text (`text-primary` reads it): derived with a --theme-* hook.
+	...readArray(contractSrc, "BRAND_TEXT_TOKENS"),
 	// Art direction (GradientArt): optional-with-derivation, like the surfaces.
 	...readArray(contractSrc, "ART_TOKENS"),
 	// The palette slots Badge, Pill and StatusDot paint a family from.

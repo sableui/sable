@@ -14,6 +14,7 @@ Use NotificationBadge to show a compact unread count, alert count, or attention 
 
 - Do: Place it on or near the item that owns the notifications.
 - Do: Use compact counts and cap large numbers when exact precision is not useful.
+- Do: Use tone="highlight" where the theme's highlight colour already means one thing in the product, such as "we owe a reply". Prefer a count to a dot: a pale highlight carries its number well, but a bare dot of it can be faint on a light page.
 - Don't: Do not use NotificationBadge as a standalone status label or category marker.
 - Don't: Do not show a bare dot when the count is meaningful. A dot says "something"; if the user can act on "how many", show the number.
 - Don't: Do not put a neutral badge on a secondary host. Both are the secondary surface, so the badge disappears; use primary or destructive there.
@@ -25,20 +26,20 @@ Use NotificationBadge to show a compact unread count, alert count, or attention 
 | dot | boolean | false | Render a bare dot indicator with no number. Takes precedence over count. |
 | count | number | — | Unread count. Renders nothing when <= 0 and dot is unset. |
 | max | number | 99 | Cap before showing "{max}+". |
-| tone | "destructive" \| "primary" \| "neutral" | "destructive" | Fill color. destructive for alarming counts; primary/neutral for non-alarming ones. |
+| tone | "destructive" \| "primary" \| "highlight" \| "neutral" | "destructive" | Fill color. destructive for alarming counts; primary/neutral for non-alarming ones. highlight uses the theme's highlight token, for a count that wants attention without alarm ("3 waiting on us"). |
 | size | "sm" \| "md" \| "lg" | "md" | Scales the dot/pill on the spacing scale (count pill: sm 16px, md 18px, lg 20px at the default density). In a BottomNavItem badge a count defaults to sm. |
 | overlay | boolean | false | Pin to the top-end corner of the nearest relative host (an icon button) — one placement for every caller instead of hand-tuned absolute offsets. |
 | motion | "full" \| "subtle" \| "off" | "full" | How much motion this component uses: `full` (default) inherits the app's policy, `subtle` keeps feedback and drops the flourish, `off` stills it. It can only turn motion down — it never overrides a reader's reduce-motion setting. Under `subtle` the count updates in place and the badge fades in without the pop. |
 
 ## Variants
 
-- **tone**: destructive, primary, neutral
+- **tone**: destructive, primary, highlight, neutral
 - **size**: sm, md, lg
 - **overlay**: true, false
 
 ## Tokens used
 
-`destructive`, `destructive-foreground`, `primary`, `primary-mark`, `primary-foreground`, `secondary`, `secondary-foreground`
+`destructive`, `destructive-foreground`, `primary`, `primary-mark`, `primary-foreground`, `highlight`, `highlight-foreground`, `secondary`, `secondary-foreground`
 
 ## Motion
 
@@ -64,6 +65,14 @@ Use NotificationBadge to show a compact unread count, alert count, or attention 
 import { NotificationBadge, Row } from "@sableui/react"
 
 <Row gap={3}><NotificationBadge dot /><NotificationBadge count={3} /><NotificationBadge count={128} /></Row>
+```
+
+### Highlight, for attention without alarm
+
+```tsx
+import { NotificationBadge, Row } from "@sableui/react"
+
+<Row gap={3}><NotificationBadge tone="highlight" count={3} /><NotificationBadge tone="highlight" dot /></Row>
 ```
 
 ### Overlay on an icon button

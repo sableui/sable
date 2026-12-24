@@ -7,23 +7,49 @@ of the secondary places a real team would need. Reviewers called them
 "excellent concepts more than used software". A person judging a product
 notices a missing export before they notice the type scale.
 
-Do this after the first conversation ([the skill](../../skills/sable/SKILL.md),
-"Start with a conversation") and before
-[setting-a-direction.md](./setting-a-direction.md) is final, because what the
-product does changes what leads. It is also the whole of the `explore` mode,
-for a product that already exists.
+Do this after the first conversation and before the direction
+([setting-a-direction.md](./setting-a-direction.md)) is final, because what the
+product does changes what leads. It is also the whole of the `explore` mode, for a
+product that already exists.
 
-The output is three short lists, proposed to the user in one message. They are
-different kinds of thing and are never mixed:
+## The core
+
+Propose three short lists in one message. They are different kinds of thing and
+are never mixed:
 
 | List | The question it answers | How sure you are |
 | --- | --- | --- |
 | **The floor** | What must any product of this kind do before it is usable at all? | Certain. In a new build it is stated, not offered as a choice; in `explore` it is a ranked list of gaps and the user picks the order. |
-| **Parity** | What do the best products in this category do that people now expect? | Known, with sources. The user picks. |
-| **Worth exploring** | What could this product do that you did not find in the others? | A proposal, labelled as one. The user picks, or declines all. |
+| **Parity** | What do the best products in this category do that people now expect? | Known, with sources: say what you checked and what is from memory. The user picks. |
+| **Worth exploring** | What could this product do that you did not find in the others? | A proposal, labelled as one: at most three, each with the friction it removes. The user picks, or declines all. |
 
-For `explore`, read sections 1 to 3 and then section 5; sections 4 and 6 are
-for a new build.
+Find the floor by following one named person through a week, not by expanding the
+request: the objects and their verbs, finding, history, other people, getting data
+in and out, the account, the dull states. Then sort it into **built in depth** (the
+one or two flows that matter most), **present and real** (honest data and an empty
+state, from Sable's defaults with care) and **left out, and said so**. A navigation
+item always leads somewhere real.
+
+The edges are what gets forgotten, so answer each in the brief even when the answer
+is "not built": **arriving** (from nothing to the first thing of value, which is
+normally one of the flows built in depth), **getting stuck**, **coming back**,
+**growing** and **leaving**. Anything that pays, sends, deletes or publishes shows
+what will happen before, and leaves a receipt or an undo after.
+
+With nobody to answer, build the floor, take the parity items marked Expected and
+at most one exploration, and label it.
+
+## When to read the rest
+
+- **1. The floor**: writing the scope of a new product; its table of the five
+  forgotten moments has what each one needs.
+- **2. Parity**: before naming what competitors do.
+- **3. Worth exploring**: before proposing ideas of your own.
+- **4. Propose it**: writing the message to the user.
+- **5. `explore`**: the `explore` mode, with sections 1 to 3.
+- **6. Scope meets design**: when the scope changes what leads, or an exploration
+  is picked.
+- **The check**: before building.
 
 ## 1. The floor: walk the week, not the feature list
 
@@ -256,7 +282,7 @@ time, and what stops the same ideas being proposed twice.
 - **The ordinary parts get the direction too.** The settings page, the plain
   table and the phone tab bar are where products come out alike. They need
   not carry the device; they do need the direction's type, density, shape and
-  colour job ([designing-an-app.md](./designing-an-app.md), judgment 7).
+  colour job ([designing-an-app.md](./designing-an-app.md), judgment 7 of its core).
 - **An exploration is designed as part of the product,** in its type and
   components, with no "new" or "beta" decoration unless the user asks for one.
   Label it in the delivery, not on the screen.

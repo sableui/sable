@@ -2,7 +2,7 @@ import { cva } from "class-variance-authority"
 
 /**
  * Notification indicators — a bare `dot` or a `count` pill. `tone` selects the
- * fill (destructive by default; primary/neutral for non-alarming counts) and
+ * fill (destructive by default; primary/highlight/neutral for non-alarming counts) and
  * `size` scales the indicator on the spacing scale, so density moves it.
  * `overlay` pins it to the top-end corner of a `relative` host (an icon
  * button), so every caller lands on the same corner instead of hand-tuning
@@ -13,6 +13,7 @@ export const notificationDotVariants = cva("inline-block rounded-full", {
 		tone: {
 			destructive: "bg-destructive",
 			primary: "bg-primary-mark",
+			highlight: "bg-highlight",
 			neutral: "bg-muted-foreground", // StatusDot's neutral, so the two dots are one grey
 		},
 		size: {
@@ -40,6 +41,7 @@ export const notificationCountVariants = cva(
 			tone: {
 				destructive: "bg-destructive text-destructive-foreground",
 				primary: "bg-primary text-primary-foreground",
+				highlight: "bg-highlight text-highlight-foreground",
 				neutral: "bg-secondary text-secondary-foreground",
 			},
 			size: {

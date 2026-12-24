@@ -34,6 +34,10 @@ export const notificationBadgeMeta: ComponentMeta = {
 				guidance: "dont",
 				description: "Do not put a neutral badge on a secondary host. Both are the secondary surface, so the badge disappears; use primary or destructive there.",
 			},
+			{
+				guidance: "do",
+				description: "Use tone=\"highlight\" where the theme's highlight colour already means one thing in the product, such as \"we owe a reply\". Prefer a count to a dot: a pale highlight carries its number well, but a bare dot of it can be faint on a light page.",
+			},
 		],
 	},
 	related: {
@@ -60,10 +64,10 @@ export const notificationBadgeMeta: ComponentMeta = {
 		},
 		{
 			name: "tone",
-			type: '"destructive" | "primary" | "neutral"',
+			type: '"destructive" | "primary" | "highlight" | "neutral"',
 			default: '"destructive"',
 			description:
-				"Fill color. destructive for alarming counts; primary/neutral for non-alarming ones.",
+				"Fill color. destructive for alarming counts; primary/neutral for non-alarming ones. highlight uses the theme's highlight token, for a count that wants attention without alarm (\"3 waiting on us\").",
 		},
 		{
 			name: "size",
@@ -87,7 +91,7 @@ export const notificationBadgeMeta: ComponentMeta = {
 		},
 	],
 	variants: {
-		tone: ["destructive", "primary", "neutral"],
+		tone: ["destructive", "primary", "highlight", "neutral"],
 		size: ["sm", "md", "lg"],
 		overlay: ["true", "false"],
 	},
@@ -97,6 +101,8 @@ export const notificationBadgeMeta: ComponentMeta = {
 		"primary",
 		"primary-mark",
 		"primary-foreground",
+		"highlight",
+		"highlight-foreground",
 		"secondary",
 		"secondary-foreground",
 	],
@@ -134,6 +140,10 @@ export const notificationBadgeMeta: ComponentMeta = {
 		{
 			label: "Dot + counts",
 			code: '<Row gap={3}><NotificationBadge dot /><NotificationBadge count={3} /><NotificationBadge count={128} /></Row>',
+		},
+		{
+			label: "Highlight, for attention without alarm",
+			code: '<Row gap={3}><NotificationBadge tone="highlight" count={3} /><NotificationBadge tone="highlight" dot /></Row>',
 		},
 		{
 			label: "Overlay on an icon button",

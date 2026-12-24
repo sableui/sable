@@ -1,9 +1,10 @@
-import { act } from "@testing-library/react"
+import { act, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { axe } from "jest-axe"
 import { useState } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { renderWithProviders, screen, within } from "../../test/render"
+import { MotionProvider } from "../../motion/MotionProvider"
 import { Button } from "../button"
 import { TaskAdd, TaskGroup, TaskList, TaskRecord, TaskRow } from "./task-list"
 
@@ -104,6 +105,22 @@ describe("TaskList", () => {
 		await userEvent.click(box)
 		act(() => running.at(-1)?.onfinish?.())
 		expect(done).toHaveBeenCalledExactlyOnceWith("Call Sofia")
+	})
+
+	it("still waits with motion off, without animating", async () => {
+		holdAnimations()
+		const done = vi.fn()
+		renderWithProviders(
+			<MotionProvider policy="off">
+				<Queue onDone={done} />
+			</MotionProvider>,
+		)
+		const box = screen.getByRole("checkbox", { name: "Call Sofia" })
+		await userEvent.click(box)
+		expect(box).toBeChecked()
+		expect(done).not.toHaveBeenCalled()
+		await waitFor(() => expect(done).toHaveBeenCalledExactlyOnceWith("Call Sofia"))
+		expect(Element.prototype.animate).not.toHaveBeenCalled()
 	})
 
 	it("does not lose a completion when the page goes mid-way", async () => {

@@ -39,6 +39,8 @@ describe("LogViewer", () => {
 		const log = screen.getByRole("log", { name: "Build log" })
 		expect(log).toHaveAttribute("tabindex", "0")
 		expect(log).toHaveAttribute("aria-live", "off")
+		// Machine output keeps its direction inside a right-to-left page.
+		expect(log).toHaveAttribute("dir", "ltr")
 		expect((await axe(container)).violations).toEqual([])
 	})
 

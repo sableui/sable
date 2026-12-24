@@ -3,7 +3,9 @@ import {
 	actionBarMeta,
 	Avatar,
 	Button,
+	Field,
 	Icon,
+	Input,
 	Phone,
 	Stack,
 } from "@sableui/react"
@@ -185,27 +187,50 @@ export function ActionBarPage() {
 			<Section title="Unsaved changes" description="With no way back, the note starts the bar and says what the buttons are about.">
 				<Example
 					className="!block"
-					code={`<ActionBar
-	label="Unsaved changes"
-	note="3 changes not saved"
-	actions={
-		<>
-			<Button variant="ghost" onClick={discard}>Discard</Button>
-			<Button iconStart={<Icon name="check" />} onClick={save}>Save changes</Button>
-		</>
-	}
-/>`}
+					code={`<Page>
+	<CompanyFields />
+	<ActionBar
+		bleed
+		label="Unsaved changes"
+		note="3 changes not saved"
+		actions={
+			<>
+				<Button variant="ghost" onClick={discard}>Discard</Button>
+				<Button iconStart={<Icon name="check" />} onClick={save}>Save changes</Button>
+			</>
+		}
+	/>
+</Page>`}
 				>
-					<ActionBar
-						label="Unsaved changes"
-						note="3 changes not saved"
-						actions={
-							<>
-								<Button variant="ghost">Discard</Button>
-								<Button iconStart={<Icon name="check" />}>Save changes</Button>
-							</>
-						}
-					/>
+					<Scrolls label="Company details">
+						<div className="px-(--page-inset) pt-6">
+							<Stack gap={5} className="max-w-md pb-6">
+								<Field label="Company name">
+									<Input defaultValue="Bramblewick Fabrication" />
+								</Field>
+								<Field label="Website">
+									<Input defaultValue="bramblewick.example" />
+								</Field>
+								<Field label="Billing email">
+									<Input type="email" defaultValue="accounts@bramblewick.example" />
+								</Field>
+								<Field label="Phone">
+									<Input type="tel" defaultValue="0117 496 0233" />
+								</Field>
+							</Stack>
+							<ActionBar
+								bleed
+								label="Unsaved changes"
+								note="3 changes not saved"
+								actions={
+									<>
+										<Button variant="ghost">Discard</Button>
+										<Button iconStart={<Icon name="check" />}>Save changes</Button>
+									</>
+								}
+							/>
+						</div>
+					</Scrolls>
 				</Example>
 			</Section>
 

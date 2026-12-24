@@ -43,7 +43,7 @@ export interface NotificationBadgeProps
 /**
  * An unread indicator. Two modes: a bare `dot`, or a `count` pill that shows
  * "{max}+" past the cap. Renders nothing when there's nothing to show. `tone`
- * picks the fill (destructive default; primary/neutral for non-alarming counts),
+ * picks the fill (destructive default; primary/highlight/neutral for non-alarming counts),
  * `size` scales it, and `overlay` pins it to the corner of a `relative` host.
  *
  * A count that changes rolls to its new number (NumberTicker), and a badge that

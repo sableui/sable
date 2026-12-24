@@ -116,6 +116,14 @@ const areas: NavArea[] = [
 				// packages/sable/llms/tasks, which is also its markdown twin.
 				title: "Guides",
 				items: [
+					{
+						slug: "writing-a-creative-brief",
+						label: "Creative brief",
+						keywords: ["brief", "direction", "art direction", "visual direction", "style", "brand", "references", "look", "questions"],
+						anchors: [
+							{ id: "the-template", label: "Creative brief template", detail: "Twelve questions to copy into design/brief.md before a build.", keywords: ["template", "brief.md", "questions", "copy"] },
+						],
+					},
 					{ slug: "nextjs", label: "Next.js", keywords: ["next", "next.js", "nextjs", "app router", "ssr", "server components", "use client", "layout"] },
 					{ slug: "color-mode", label: "Colour mode and themes", keywords: ["dark mode", "light mode", "color mode", "colour mode", "dark default", "theme switcher", "themes.css", "data-sable-theme", "flash"] },
 					{ slug: "converting-an-app", label: "Migrate an app", keywords: ["migrate", "migration", "convert", "existing app", "adopt"] },
@@ -263,6 +271,7 @@ const areas: NavArea[] = [
 
 const pages: Record<string, ComponentType> = {
 	"ios-prototype": page(() => import("./pages/IosPrototype"), "IosPrototypePage"),
+	"writing-a-creative-brief": page(() => import("./pages/Guides"), "CreativeBriefPage"),
 	nextjs: page(() => import("./pages/Guides"), "NextjsPage"),
 	"color-mode": page(() => import("./pages/Guides"), "ColorModePage"),
 	troubleshooting: page(() => import("./pages/Guides"), "TroubleshootingPage"),
@@ -707,8 +716,9 @@ export function App() {
 	if (slug === "references" || slug.startsWith("reference/")) {
 		return <Redirect to="patterns" />
 	}
-	// The guide shelf moved to the package (agents read it there). Guidelines
-	// is the one page that stayed; every other old guide link lands home.
+	// The old /guide/* shelf moved to the package (agents read it there). The
+	// guides people read have their own routes (see Guides in the nav); of the
+	// old addresses only Guidelines still has a page, and the rest land home.
 	if (slug.startsWith("guide/")) {
 		return <Redirect to={slug === "guide/guidelines" ? "guidelines" : "introduction"} />
 	}

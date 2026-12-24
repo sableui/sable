@@ -1,5 +1,5 @@
 import { execFile, execFileSync, spawnSync } from "node:child_process"
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, relative, resolve } from "node:path"
 import { promisify } from "node:util"
@@ -665,6 +665,69 @@ describe("package guides", () => {
 		}
 		const slugs = json(["docs", "--list", "--kind", "package"]).data.docs.map((d: { slug: string }) => d.slug)
 		expect(slugs).toContain("AGENTS")
+	})
+
+	it("prints one section by its heading, with its subsections and without the rest", () => {
+		const { type, data } = json(["docs", "designing-an-app", "--section", "a focused flow"])
+		expect(type).toBe("docs.detail")
+		expect(data.sections).toEqual(["A focused flow"])
+		expect(data.content).toMatch(/^## A focused flow\n/)
+		expect(data.content.match(/^## /gm)).toHaveLength(1)
+		// Numbers in a heading are optional, a subsection prints alone, and the flag repeats.
+		expect(json(["docs", "scoping-a-product", "--section", "Parity"]).data.sections[0]).toMatch(/^2\. Parity/)
+		const two = json(["docs", "setting-a-direction", "--section", "Banking", "--section", "Test it"]).data
+		expect(two.sections).toEqual(["Banking, payments, finance", "Test it before building"])
+		expect(two.content).not.toContain("### Work tracker")
+		// A `#` comment in a code block is not a heading.
+		expect(json(["docs", "auditing-an-app", "--detail", "brief"]).data.sections.join("\n")).not.toContain("Components that gained")
+	})
+
+	it("names the sections when a heading is unknown, missing or matches several", () => {
+		const fails = (...args: string[]) => {
+			const err = JSON.parse(run(["docs", "building-a-page", ...args, "--json"]).out)
+			expect(err.code, args.join(" ")).toBe("ERR_UNKNOWN_DOC")
+			return err.suggestions
+		}
+		for (const args of [["--section", "Zebra"], ["--section"]]) expect(fails(...args)).toContain('sable docs building-a-page --section "Colour: role, not appearance"')
+		expect(fails("--section", "the")).toEqual(['sable docs building-a-page --section "The core"', 'sable docs building-a-page --section "The traps"'])
+	})
+
+	it("prints a guide's core at --detail brief, and its sections when it has none", () => {
+		const full = json(["docs", "designing-an-app"]).data.content
+		const brief = json(["docs", "designing-an-app", "--detail", "brief"]).data
+		expect(brief.content).toContain("## The core")
+		expect(brief.content).not.toContain("## Lists and tables")
+		expect(brief.content.length).toBeLessThan(full.length / 3)
+		expect(json(["docs", "designing-an-app", "--detail", "full"]).data.content).toBe(full)
+		expect(run(["docs", "layout-stability", "--detail", "brief"]).out).toMatch(/Sections:\n- Rules \(\d+ words\)/)
+	})
+
+	it("keeps every guide's reading list and the skill's named sections true", () => {
+		const dir = join(PKG_ROOT, "llms", "tasks")
+		const key = (s: string) => s.toLowerCase().replace(/[`*]/g, "").replace(/^\d+\.\s+/, "")
+		const headings = (slug: string) => {
+			const text = readFileSync(join(dir, `${slug}.md`), "utf8").replace(/\r/g, "").replace(/^```[\s\S]*?^```/gm, "")
+			return [...text.matchAll(/^(#{2,3}) (.+)$/gm)].map((m) => ({ level: m[1].length, key: key(m[2]), at: m.index }))
+		}
+		let lists = 0
+		for (const file of readdirSync(dir)) {
+			const text = readFileSync(join(dir, file), "utf8").replace(/\r/g, "")
+			const start = text.indexOf("\n## When to read the rest\n")
+			if (start === -1) continue
+			lists++
+			const body = text.slice(start + 1).split(/\n(?=## )/)[0]
+			const named = [...body.matchAll(/^- (\*\*.+?\*\*(?:, \*\*.+?\*\*)*):/gm)].flatMap((m) => m[1].split(/\*\*, \*\*/).map(key))
+			const all = headings(file.replace(/\.md$/, ""))
+			const own = all.findIndex((h) => h.key === "when to read the rest")
+			for (const name of named) expect(all.filter((h) => h.key.startsWith(name)), `${file} names "${name}"`).toHaveLength(1)
+			for (const h of all.slice(own + 1).filter((h) => h.level === 2)) expect(named.some((name) => h.key.startsWith(name)), `${file} does not say when to read "${h.key}"`).toBe(true)
+		}
+		expect(lists).toBeGreaterThan(8)
+		// `guide`, "Section" in the skill is an instruction to print it.
+		const skill = readFileSync(join(PKG_ROOT, "skills", "sable", "SKILL.md"), "utf8").replace(/\s+/g, " ")
+		const refs = [...skill.matchAll(/`(?:sable docs )?([a-z-]+)`, "([^"]+)"/g)]
+		expect(refs.length).toBeGreaterThan(6)
+		for (const [, slug, name] of refs) expect(headings(slug).filter((h) => h.key.includes(key(name))), `SKILL.md: ${slug}, "${name}"`).toHaveLength(1)
 	})
 
 	it("lists the valid names when a doc is unknown", () => {

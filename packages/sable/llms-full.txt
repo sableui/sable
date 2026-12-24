@@ -24,7 +24,8 @@ pnpm exec sable pattern --list                     # the canonical page shells
 pnpm exec sable pattern DashboardPage --skeleton   # its composition tree, demo data stripped
 pnpm exec sable component Button --props
 pnpm exec sable search "date range"                # components, patterns, layout, tokens, docs
-pnpm exec sable docs building-a-page               # the task walkthroughs
+pnpm exec sable docs building-a-page --detail brief  # a guide's core, and when to read each section
+pnpm exec sable docs building-a-page --section "Choosing a width"  # one section
 pnpm exec sable doctor                             # is this project wired correctly?
 ```
 
@@ -52,6 +53,8 @@ skill. Every build starts from a direction (`sable docs setting-a-direction`):
 what each screen is for and what leads, type, colour, density, the product's
 own device and material. Then read what strong screens of that kind do:
 `sable docs designing-an-app` or `sable docs building-a-marketing-site`.
+Read each guide's core first (`--detail brief`) and a section when the work reaches
+it (`--section "<heading>"`): guides read whole up front fill an agent's context.
 Sable's default theme is a starting point for wiring, not a direction. Retrieve conditional precedents with `sable learn
 --search "<context>"`. After building, inspect the rendered result using `sable
 docs reviewing-a-design`, finish it with `sable docs finishing-a-design`, judge it with `sable docs design-critique`, and preserve a useful discovery through `sable docs
@@ -170,7 +173,8 @@ see **Consuming**.
 
 Everything else here is organised by **artifact** (component, token, pattern).
 These are organised by **task**, and they are the fastest route in. Every guide
-in `llms/tasks/` is listed; `sable docs <slug>` serves each one offline.
+in `llms/tasks/` is listed; `sable docs <slug>` serves each one offline. The long
+ones open with a core and a "When to read the rest" list: start there.
 
 Set up and migrate:
 
@@ -982,22 +986,17 @@ For the full screen (header, grouping, avatars, answer actions, the empty state)
 # Task: build a marketing site
 
 A landing page, a pricing page, a sign-up page, a launch or brand page: pages
-whose job is to persuade. It assumes a direction is written (`sable docs
-setting-a-direction`). The page register's mechanics (regions, type tiers,
-widths) are in `sable docs building-a-page`.
+whose job is to persuade. It assumes a direction is written
+([setting-a-direction.md](./llms/tasks/setting-a-direction.md)). Widths, type tiers and regions
+are in [building-a-page.md](./llms/tasks/building-a-page.md).
 
-A marketing page is the one place Sable's calm product defaults work against
-you. Followed unchanged they give a correct page of evenly spaced bands with a
-heading on the left and small grey text on the right: nothing wrong, nothing
-remembered. A marketing page needs a visual idea, a hero that is an event, and
-sections that change shape as the argument changes. Motion and display type
-are welcome here (`sable docs building-an-expressive-surface`); the pricing
-table and the sign-up form under them stay calm.
+## The core
 
-The numbers below were measured on live pages and are starting ranges, to be
-bent by the direction.
-
-## Decide the page's idea first
+This is the one place Sable's calm product defaults work against you. Followed
+unchanged they give evenly spaced bands with a heading on the left and small grey
+text on the right: nothing wrong, nothing remembered. The page needs a visual idea, a
+hero that is an event, and sections that change shape as the argument changes. Motion
+and display type are welcome; the pricing table and the sign-up form stay calm.
 
 Before any section, answer three questions in the brief.
 
@@ -1017,6 +1016,30 @@ Before any section, answer three questions in the brief.
    no art at all is a decision to make on purpose, not a default.
 3. **What is the argument, in order?** Each section answers the question the
    previous one raised. Write the list of questions; that is the page.
+
+Then hold these while composing. The numbers in this guide were measured on live
+pages and are starting ranges, to be bent by the direction.
+
+- **Write the type system down first:** each style, its size and its one job. Two or
+  three text sizes close together, a jump of 1.8 to 3 times to two or three display
+  sizes, one style for every section heading, and one typographic move on top.
+- **The hero** is a headline of three to eight words that takes a position, a lede of
+  at most two lines, at most two actions, and art that starts in the first viewport.
+- **Sections** share one content width and two gaps, change layout as the argument
+  changes, and give the page a second and third high point after the hero.
+- **Proof is real or labelled as a sample.** Never invent customers, logos, quotes or
+  statistics for a real business.
+- **The phone is its own layout,** with its own line breaks and crops.
+
+## When to read the rest
+
+- **Typography: a system first, then one move**: writing the type system, before the
+  first section.
+- **The hero**: composing the first screen.
+- **Sections**: planning and composing everything after it.
+- **Proof**, **Pricing**, **Sign-up**, **Footer and navigation**: each when you build
+  that part.
+- **Before calling it done**: with the full-page captures.
 
 ## Typography: a system first, then one move
 
@@ -1209,29 +1232,50 @@ Then run `sable inspect` and the critique (`sable docs design-critique`).
 
 # Task: building a page (page register)
 
-Marketing, docs, settings, a feed, a dashboard — anything whose primary
-interaction is reading and navigating. This is the default register; if you are
-building an editor, a canvas app, or a records workspace where people work
-through items with the selected one open beside the list (an issue tracker, a
-support queue), see [building-a-tool.md](./llms/tasks/building-a-tool.md).
+Marketing, docs, settings, a feed, a dashboard: anything whose primary interaction
+is reading and navigating. This is the default register, and this guide is its
+mechanics. What strong screens do is in
+[designing-an-app.md](./llms/tasks/designing-an-app.md) and
+[building-a-marketing-site.md](./llms/tasks/building-a-marketing-site.md). An editor, a canvas
+app, or a records workspace where people work through items with the selected one
+open beside the list is [building-a-tool.md](./llms/tasks/building-a-tool.md).
 
-## Start from the brief, then choose composition
+## The core
 
-Set the direction first ([setting-a-direction.md](./llms/tasks/setting-a-direction.md)),
-then read what strong screens of this kind do:
-[designing-an-app.md](./llms/tasks/designing-an-app.md) for product screens,
-[building-a-marketing-site.md](./llms/tasks/building-a-marketing-site.md) for a landing,
-pricing or sign-up page. [designing-a-surface.md](./llms/tasks/designing-a-surface.md)
-covers the brief: outcome, content, story, interaction and adaptation. Retrieve relevant
-lessons with `sable learn --search "<context>"`.
+- **Compose from the brief.** `sable pattern --list` offers complete compositions
+  with imports. A pattern is a worked example of one direction: take its anatomy
+  where the information architecture fits, and let your direction decide what
+  leads, the device and the material. Otherwise compose layout primitives and
+  semantic HTML, and record why.
+- **Width by what the person does, per route.** `<Region max>`: `form` to fill in,
+  `feed` for one stream, `content` for a record or settings, `wide` to compare
+  rows and charts, fluid for panes and boards. Text is capped by line length
+  inside it. Never one global `max-width`.
+- **Type by role, always the paired utility:** `text-display-*` a hero,
+  `text-heading-*` the document outline, `text-title-*` a card or panel's title,
+  `text-body-*` sentences, `text-label-*` controls and headers, `text-num-*`
+  figures people read, `text-mono-*` machine identifiers.
+- **Space in steps.** `gap` on Stack, Row and Grid counts 8px steps. One step from a
+  title to its description, one or two lines between groups, three or more between
+  sections.
+- **Colour by role,** ink always paired with its surface (`bg-card
+  text-card-foreground`), and never the only signal.
+- **One `h1` a route,** and a real phone layout. A kiosk, a TV or a slide is the same
+  design at another scale: `data-screen` on `<html>`.
 
-`sable pattern --list` offers complete compositions with imports. A pattern is
-a worked example of one direction: take its anatomy where the information
-architecture fits, and let your own direction decide what leads, the device
-and the material.
-For an original page, compose layout primitives and semantic HTML around the
-brief. Patterns encode useful defaults; they do not define the space of good
-designs. Record the reason for the chosen composition.
+## When to read the rest
+
+- **Layout, in the order it matters**: writing the shell and the first page.
+- **Choosing a width**: filling the brief's width column, or a page that looks
+  stretched or cramped.
+- **Columns and rhythm**: content that lines up across rows and columns.
+- **Typography**: unsure which tier a piece of text takes.
+- **Screens at other distances**: a kiosk, TV, handheld console or slide.
+- **Colour: role, not appearance**: a surface that is not `bg-background` or
+  `bg-card`, or tags, avatars and legends that need colours of their own.
+- **The traps**: once, before the first review.
+- **Verify**: the lint and what it covers.
+- **Read next**: the reference behind these rules.
 
 ## Layout, in the order it matters
 
@@ -1474,20 +1518,49 @@ An editor, a canvas app, a console, or a records workspace (an issue tracker, a
 support queue, a pipeline): anything whose primary interaction is *operating on
 something* rather than reading and navigating.
 
-If the primary interaction is reading down a page, stop: you want
-[building-a-page.md](./llms/tasks/building-a-page.md). A dashboard that scrolls is a page
-with dense content, not a workspace. A tracker or inbox where people work
-through records one at a time, with the selected one open beside the list, is a
-workspace. Start that one from the `TrackerPage` pattern
-(`sable pattern TrackerPage --skeleton`) and read "A records workspace" below.
+If the primary interaction is reading down a page, you want
+[building-a-page.md](./llms/tasks/building-a-page.md): a dashboard that scrolls is a page with
+dense content. A tracker or inbox where people work through records one at a time,
+with the selected one open beside the list, is a workspace.
+
+## The core
+
+- **Decide how it is operated before choosing panels:** the operator's main task,
+  what is selected and how they move between things, the most frequent actions, and
+  what gives way in a narrow window. Editorial motion and display type do not carry
+  over to a surface used all day.
+- **Start a records workspace from `TrackerPage`** (`sable pattern TrackerPage
+  --skeleton`). An editor or canvas starts from `Workspace`, `PanelGroup`, `Panel`
+  and `WorkspaceCanvas`.
+- **`Workspace` sets the density.** Every control inside reads the compact ladder
+  (`size="md"` is 32px here, 40px on a page), menus and popovers included. Do not
+  size them one by one. Dialogs and sheets go back to page size on purpose.
+- **Dense is row height and register, not smaller type.** Leave `type-base` alone
+  ([setting-a-direction.md](./llms/tasks/setting-a-direction.md), "Put it where the build can
+  read it"). Chrome text takes the `text-ui-*` tiers; anything read in sentences
+  goes in `<Density value="comfortable">`.
+- **Use the workspace parts:** `PanelSection` and `PropertyRow` rather than a Card,
+  `ScrubField` rather than NumberField, `Tree`, `StatusBar`, `SidebarAccount`, one
+  `DataTable groupBy` rather than a table per group.
+- **One inspector, rendered once:** `Panel narrow="sheet"` docks on a desktop and
+  becomes a sheet on a phone.
+
+What strong lists, records and queues do is in
+[designing-an-app.md](./llms/tasks/designing-an-app.md); its core applies here too.
+
+## When to read the rest
+
+- **The shell**: writing the frame.
+- **A records workspace**: a tracker, support queue or pipeline.
+- **What you will need, and what to avoid reaching for**: choosing the part for a
+  panel, a property, a view switch or the account.
+- **Menus, selects and popovers adapt on their own**: before sizing a popup.
+- **The traps, all of which have shipped**: before a canvas, dragging, a tree or
+  nested scrolling.
+- **Verify**: before the first review.
+- **Read next**: the reference pages behind these parts.
 
 ## The shell
-
-First read [designing-a-surface.md](./llms/tasks/designing-a-surface.md). Define the operator's
-primary task, selection/navigation model, most frequent actions, and narrower
-viewport behavior before choosing panel furniture. Retrieve applicable precedents
-with `sable learn --search "workspace interaction"`; editorial motion and display
-hierarchy do not automatically transfer to dense operating surfaces.
 
 ```tsx
 <Workspace                                   {/* h-dvh, sets data-density="compact" */}
@@ -1594,12 +1667,10 @@ The decisions that keep it one system:
   dark; SableThemeProvider applies it, and the account menu or a Settings dialog
   holds the mode switch.
 - **"Compact and technical" is density, not a smaller `type-base`.** The Workspace
-  scope already gives 32px controls and 11 to 12px chrome type, and at the default
-  base of 16 table cells are 13px. `type-base` scales the whole ladder, so 13 or 14
-  puts cell text near 11px. Choose row heights per table, and when the direction
-  wants 13px rows in the chrome, set `type-ui-md-size`, `type-ui-sm-size` and
-  `type-ui-leading` in the preset. [setting-a-direction.md](./llms/tasks/setting-a-direction.md)
-  has the token table.
+  scope already gives 32px controls and 11 to 12px chrome type. Choose row heights
+  per table; for 13px rows in the chrome, the preset's `type-ui-*` tokens are in
+  [setting-a-direction.md](./llms/tasks/setting-a-direction.md), "Put it where the build can
+  read it".
 - **State has a shape.** A status with more than on and off (partly done, in
   review) can be an app-owned glyph, but give it a label (`role="img"`,
   `aria-label`) and colour it from the palette (`var(--yellow-500)`) so it
@@ -1697,28 +1768,15 @@ a modal is its own surface rather than part of the control that opened it.
 
 ## Verify
 
-```bash
-pnpm exec sable lint            # lints ./src; pass dirs to change (pnpm exec sable lint app components)
-```
+Lint, types and tests as for any page
+([building-a-page.md](./llms/tasks/building-a-page.md), "Verify"). Then measure in the
+browser. Every number in the workspace register came from measuring Figma and Paper
+in-page, and every register bug found so far was found by reading computed values,
+not by looking at a screenshot.
 
-`sable-lint` ships with the package and reads the token vocabulary from the
-`registry.json` of the version you installed, so it checks your app against your
-exact tokens. It exits 1 on any violation. `--rules` explains each one; `--ignore
-'<glob>'` skips a data/fixture layer, where a hex value is content rather than a
-style. A rare, genuine exception takes an auditable
-`// design-lint-disable-next-line <ruleId> -- <reason>`.
-
-Then your own `tsc` and tests. (`pnpm design-lint && pnpm build:registry &&
-pnpm test:run` are the *in-repo* gates — they only run inside the Sable repo.)
-
-Then measure in the browser. Every number in the workspace register came from
-measuring Figma and Paper in-page, and every register bug found so far was found
-by reading computed values, not by looking at a screenshot.
-
-Also inspect the rendered hierarchy and complete a real flow with a live document,
-keyboard navigation, a narrow viewport, and reduced motion. Use
-[reviewing-a-design.md](./llms/tasks/reviewing-a-design.md) to record evidence, repair defects,
-and distinguish observed behavior from untested claims.
+Also complete a real flow with a live document, by keyboard, in a narrow viewport
+and with reduced motion ([reviewing-a-design.md](./llms/tasks/reviewing-a-design.md) has how to
+record it).
 
 ## Read next
 
@@ -1739,7 +1797,35 @@ motion, colour and art turned up. Sable's defaults are tuned for products used
 all day, where restraint is the craft. On a surface people open for fun, the
 same restraint reads as unfinished: correct, aligned and flat.
 
-This guide says what to turn up, with what, and where to stop.
+## The core
+
+- **Decide per surface, and name them in the brief.** A lobby, a hero, a first success
+  or a reward is expressive. Settings, billing, the daily form and anything worked in
+  for hours stay calm, in `<MotionScope level="subtle">`.
+- **Turn up what the calm default leaves out:** one entrance per screen, cards that
+  answer the pointer, digits that roll, a celebration when something is won. Use
+  Sable's parts for it (`Reveal`, `Tilt`, `NumberTicker`, `Burst`), not keyframes.
+- **The art leads and comes from the theme.** Name who makes the real artwork.
+  `GradientArt` is its placeholder. A drawn material or object is app tokens and an
+  art region, and its controls are still Sable's.
+- **Stop where it costs the person.** Nothing blocks input, nothing repeats on a loop,
+  what changes many times a second does not animate, and reduced motion still works.
+- **It still has to be used.** A novel control is never the only way to do a basic
+  thing, and the direction reaches search, settings and lists too. Bold directions
+  failed there, not on the signature screen.
+
+## When to read the rest
+
+- **Is this surface expressive?**: sorting the screens.
+- **What to turn up, and with what**: building any expressive screen; it names the
+  part for each moment.
+- **Colour and art**: choosing category colours, artwork, icons or a display face.
+- **Your own materials and artwork**: only when the direction has a drawn material or
+  object.
+- **Where to stop**: adding motion.
+- **A bold surface still has to be used**: before review.
+- **Verify**: with the page open.
+- **Read next**: neighbouring guides.
 
 ## Is this surface expressive?
 
@@ -2114,6 +2200,29 @@ Start with the product the user wants: a portfolio, shop, booking service, app,
 or another concrete task. A preset supplies visual decisions; the brief supplies
 content, information architecture, and behavior. Inspiration is optional.
 
+## The core
+
+The agent's steps are in the package's `skills/sable/SKILL.md`: conversation, scope,
+direction, build, check, review, delivery. This guide is the background: how the
+pieces fit, what "use the library" means, and the commands. Reading a guide whole is
+rarely needed. `sable docs <guide> --detail brief` prints its core and says when each
+later section matters; `--section "<heading>"` prints that section.
+
+- **Behaviour and recognizable parts come from Sable; layout is yours.** Search before
+  writing one (`sable search "<need>"`), then read its props.
+- **Set a direction before composing.** The default theme is wiring, not a design.
+- **Style in order:** variant, documented utility, semantic token, then app CSS.
+- **Passing checks is not approval.** Look at the result and have it judged.
+
+## When to read the rest
+
+- **One workflow**: choosing a route in, with or without a preset.
+- **Required library use**: before the first component, or when nothing fits.
+- **Finish the working product**: how the user's direction and Sable's rules settle.
+- **When nobody types /sable**: how a plain request reaches the skill.
+- **Move an existing app onto Sable**: low adoption.
+- **Commands, the Stop hook and MCP**: setup, upgrades, and work without the CLI.
+
 ## One workflow
 
 1. Install and wire Sable using [getting-started.md](./llms/tasks/getting-started.md).
@@ -2187,22 +2296,9 @@ edges, corners, ink and interaction states come from supported variants, so do n
 override a control to imitate a reference. App-owned CSS handles uncovered content and composition; it
 does not replace component appearance or behavior. Inspect a relevant pattern's
 skeleton; compose an original layout if its structure does not fit the brief.
-Read [choosing-a-component.md](./llms/tasks/choosing-a-component.md) and
-[designing-a-surface.md](./llms/tasks/designing-a-surface.md).
-
-## Design is the baseline
-
-Correct components do not make a good design. Before composing, set a
-direction ([setting-a-direction.md](./llms/tasks/setting-a-direction.md)): what each
-screen is for and what leads, type, colour, density, the product's own device
-and material. With a person there, ask first and propose the direction; with
-their designs, a brand or a reference, read those first. Then build the way
-strong screens of that kind are built ([designing-an-app.md](./llms/tasks/designing-an-app.md),
-[building-a-marketing-site.md](./llms/tasks/building-a-marketing-site.md)). A pattern or
-block is a reference for anatomy, never the design. After rendering, judge it
-with [design-critique.md](./llms/tasks/design-critique.md); a verdict of tidy and
-interchangeable sends the build back to its direction, not to a list of
-defect fixes.
+[choosing-a-component.md](./llms/tasks/choosing-a-component.md) settles look-alikes, and
+[designing-a-surface.md](./llms/tasks/designing-a-surface.md) is how a signature surface is
+composed.
 
 For a real library gap, record it with `sable gap "<need>" --search "<query>"
 --missing "<smallest addition>" --stand-in <file>`: the search that came back
@@ -2214,18 +2310,11 @@ implement genuinely app-specific structure without creating parallel controls.
 
 ## Finish the working product
 
-Run `sable check <source paths>` (doctor, lint and grade) and the project's
-build/type checks. While iterating, `sable lint <paths> --json`, `sable doctor` and
-`sable grade <paths>` run the parts separately. Answer each Rebuilt parts note in the reuse inventory, and fix
-a colour-modes warning: app colours live in a preset with both modes, and a
-`ThemeSwitcher` under `SableThemeProvider` lets the user review each. Inspect desktop/mobile layouts, operate the primary task and recovery
-path, and check keyboard focus, fonts, reduced motion, and meaningful states.
-Use [reviewing-a-design.md](./llms/tasks/reviewing-a-design.md),
-[reviewing-a-journey.md](./llms/tasks/reviewing-a-journey.md), and
-[reviewing-motion.md](./llms/tasks/reviewing-motion.md) as applicable. A surface that
-renders data it does not own is also run against that data's realistic worst
-case ([testing-with-real-data.md](./llms/tasks/testing-with-real-data.md)) and watched on a
-slow, cold load ([layout-stability.md](./llms/tasks/layout-stability.md)).
+The skill's finish checklist is the order: check, measure, finish, judge, use, watch,
+account for it. While iterating, `sable lint <paths> --json`, `sable doctor` and `sable
+grade <paths>` run the parts of `sable check` separately. Fix a colour-modes warning:
+app colours live in a preset with both modes, and a `ThemeSwitcher` under
+`SableThemeProvider` lets the user review each.
 
 The foundations (`sable docs typography`, `color`, `spacing`, `shape`,
 `surfaces`, `motion`, `scrolling`, `accessibility`) are the default for every
@@ -2239,17 +2328,13 @@ built, that it follows their direction, and what the foundation would do
 instead. Offer the alternative; never apply it without a yes. With no direction on
 a point, follow the rule and report nothing.
 
-Passing static checks does not establish visual quality, and a clean `sable
-inspect` is not approval. Judge composition, hierarchy, character and brief
-fit in the rendered product with [design-critique.md](./llms/tasks/design-critique.md). Deliver the
-working result, preset/revision used, checks, and any material limitations.
-Include a reuse inventory: imported Sable components and parts, retrieved token
-groups/utilities, and the reason for each app-owned UI/CSS addition. Inspect source
-ownership; valid classes on a hand-built control still violate the contract.
-Ordinary semantic content and domain logic are app-owned; a recognizable control or
-surface uses its library implementation. Explain an uncovered capability with the
-catalog search and the smallest addition it needs, and keep the inventory with the
-build's evidence so someone else can check it.
+The reuse inventory lists the Sable components, parts and token groups used, and the
+reason for each app-owned UI or CSS addition. Inspect source ownership for it: valid
+classes on a hand-built control still violate the contract. Ordinary semantic content
+and domain logic are app-owned; a recognizable control or surface uses its library
+implementation. Explain an uncovered capability with the catalog search and the
+smallest addition it needs, and keep the inventory with the build's evidence so
+someone else can check it.
 
 ## When nobody types /sable
 
@@ -2941,6 +3026,12 @@ brand with a dark label (a yellow) needs a deeper `theme-primary-mark` in
 stops with `ERR_PRESET_PRIMARY_MARK` and a value that passes. The fix never moves
 the brand fill, so there is no exception to record.
 
+The brand as text has its own token too. `text-primary`, for a link or a current
+title, reads `primary-text`: your `primary` where it already reads, otherwise the
+same hue lifted in dark mode or deepened in light mode. `--check` holds it to
+4.5:1 on the same three surfaces and stops with `ERR_PRESET_PRIMARY_TEXT` and a
+value for `theme-primary-text`, which you can also set to choose the colour yourself.
+
 ```json
 "dark": { "primary": "oklch(46% 0.077 208)", "primary-foreground": "oklch(98% 0.008 208)", "theme-primary-mark": "oklch(66% 0.09 208)" }
 ```
@@ -3363,15 +3454,36 @@ raise at most a few places where it could go further on their terms.
 
 # Task: designing a surface with Sable
 
-Tokens make decisions consistent; they do not decide what deserves attention.
-Start with the user's task and content, then set a direction
-([setting-a-direction.md](./llms/tasks/setting-a-direction.md)): seven commitments that
-every later choice answers to. [designing-an-app.md](./llms/tasks/designing-an-app.md) and
-[building-a-marketing-site.md](./llms/tasks/building-a-marketing-site.md) say what strong
-screens of each kind do. Sable's
-default Sable identity is a starting point. A consumer can be light-first,
-photographic, editorial, playful, or quiet while retaining semantic tokens,
-accessible behavior, and a coherent interaction policy.
+Tokens make decisions consistent; they do not decide what deserves attention. This is
+how one surface gets composed once there is a direction
+([setting-a-direction.md](./llms/tasks/setting-a-direction.md)).
+
+## The core
+
+- **Design the one to three signature surfaces first,** from the direction: the places
+  the product's identity lives. Forms, settings, menus and tables can take Sable's
+  defaults.
+- **Decide what leads before choosing any container,** and set the major regions with
+  real text and assets before decorating details.
+- **Patterns are anatomy, not the design.** A palette swap on a stock page is not a
+  new composition.
+- **Sable owns behaviour; the app owns composition and assets.** Repeated overrides to
+  change a control mean a missing token or prop, so name it.
+- **Visible actions work.** A demo of success shows changed data or a confirmation, not
+  an inert button.
+
+Sable's default identity is a starting point. A product can be light-first,
+photographic, editorial, playful or quiet and keep its tokens and behaviour.
+
+## When to read the rest
+
+- **1. Write a short surface brief**: filling the builder's part of the brief; what
+  each decision has to say.
+- **2. Retrieve applicable lessons and contracts**: when the project has recorded
+  lessons, an atlas or preferences.
+- **3. Choose composition before components**: composing a signature surface.
+- **4. Make the intended behavior real**: wiring its states and motion.
+- **5. Inspect, repair, and record**: once it renders.
 
 ## 1. Write a short surface brief
 
@@ -3430,12 +3542,9 @@ over how often a reference or preference was used in the past.
 ## 3. Choose composition before components
 
 Patterns are references for anatomy and imports when their information
-architecture matches. They are never the design: start from the direction and
-what the screen is for, and decide what leads before choosing any container. Use layout primitives and semantic HTML
+architecture matches. Use layout primitives and semantic HTML
 for bespoke pages; record why a shell does or does not fit. The closest pattern's
 similarity score describes reuse and cannot establish quality.
-
-Establish the major regions with real text and assets before decorating details.
 
 Record the ownership boundary: Sable behavior components and semantic tokens,
 app-owned composition and assets, and any native controls or custom behavior.
@@ -3500,85 +3609,90 @@ rule. Do not claim timelessness or premium quality from a passing lexical score.
 # Task: design an app's screens
 
 For product UI: the home screen, lists and tables, a record, a focused flow,
-settings. It assumes a direction is already written (`sable docs
-setting-a-direction`); this guide is how that direction becomes screens. The
-shell and the dense tool register are in `sable docs building-a-page` and
-`sable docs building-a-tool`.
+settings. It assumes a direction is written
+([setting-a-direction.md](./llms/tasks/setting-a-direction.md)); this is how it becomes
+screens. Read the core before the first screen, and each section when you build
+that kind of screen.
 
-The numbers here come from measured screens of products people hold up as the
-bar (Linear, Vercel, Figma, Mercury, Stripe, Attio, Notion, Revolut). They are
-ranges to start from and reasons to weigh, not limits. Where the direction or
-the user says otherwise, that wins.
+## The core
 
-## The seven judgments that decide most of it
+Seven judgments decide most of it. The numbers were measured on Linear, Vercel,
+Figma, Mercury, Stripe, Attio, Notion and Revolut. They are ranges to start from;
+the direction or the user wins.
 
-**1. Something leads.** Every screen answers one question, and the answer is
-the most prominent thing on it. Before composing, finish the sentence "the
-person opens this screen to…". Then make that element win: by size, by
-position, by ink, by the space around it. If three things are the same size
-and weight, the screen has no answer. A screen led by its page title is
-answering "where am I", which the person already knows.
+1. **Something leads.** Finish "the person opens this screen to...". The answer
+   is the most prominent thing there, by size, position, ink or the space around
+   it. Three things of equal weight are no answer. A page title only says where
+   the person is, which they know.
+2. **Rank with ink before size.** The thing's name is `text-foreground`, and what
+   is said about it is `text-muted-foreground` at the same size, so the eye runs
+   down a clean column of names. Weight comes second and size last; a working
+   screen rarely needs more than four sizes.
+3. **Surface for the things, lines for the series.** Lists, tables, metadata and
+   sections of a record sit flat, grouped by a title, space and at most a
+   hairline. The objects the product is about get a form that could not belong
+   to another product. Name those objects before laying out.
+4. **Decide what colour is for.** Quiet neutrals where colour marks state and the
+   one action, a brand colour carried in one loud place, or a real palette for
+   colourful content. No colour means two things. One filled button per view.
+5. **Density follows the data.** Per table: 28 to 32px for machine data and
+   navigation, 36 to 44 for a one-line record, 48 to 56 with a logo or avatar, 64
+   to 72 for two true lines. One height everywhere is cramped here, empty there.
+6. **Real marks and real data carry the interest.** Faces, thumbnails, status
+   glyphs, charts of real shape. A logo is the record's own file or `Avatar`
+   initials coloured by name, never one you drew
+   ([using-media.md](./llms/tasks/using-media.md)). Write sample data like a real customer:
+   uneven amounts, long and short names, one failure, a zero, a missing value.
+7. **It is a product, not a concept, and still calm.** Search, filters that match
+   the data, the secondary places, settings and the dull states are real. Weight
+   goes to what needs a decision, depth goes into destinations before the landing
+   screen, and each fact is said once.
 
-**2. Rank with ink before size.** The strongest working screens use two text
-colours and very few sizes. In a row, the thing's name is `text-foreground`
-and everything about it is `text-muted-foreground`, at the same size. That
-keeps density and lets the eye run down a clean column of names. Reach for
-weight second and size last. A working screen rarely needs more than four
-sizes; count them.
+Build from the brief's "Screens" table, not from memory of the home screen: it
+says what the idea does on every screen and on a phone. Choose the frame (rail,
+labelled sidebar, top tabs, switchers) for this product, not from habit.
 
-**3. Surface for the things, lines for the series.** A card says "this is a
-thing"; a rule says "this is one of many". Both halves matter. Lists,
-tables, page headers, metadata and sections of a record are series or
-structure: they sit flat, grouped by a title, space and at most a hairline,
-and a border around them is noise (imagine it gone; if the grouping is still
-clear, remove it). But the objects the product is about deserve a form of
-their own: an account with its masked number, a payment card with its network
-and last four, a deployment with a preview of the site it produced, a
-document with its page. Name those objects before laying out, and give the
-main ones a shape that could not belong to another product. A screen where
-everything is a row takes its whole identity from its nouns: swap "merchant"
-for "company" and a bank has become a CRM. Test builds that followed only
-the first half of this judgment all came out as the same flat list.
+## When to read the rest
 
-**4. Decide what colour is for, then hold to it.** The strongest products
-disagree about how much colour to use and agree that it has a job. Mercury's
-home is 0.3% saturated pixels and Revolut's is about half the screen; Vercel
-keeps colour for state and Supabase makes one green its brand, its action and
-its data. What none of them do is let one colour mean two unrelated things, or
-tint everything a little. So choose: quiet neutrals where colour marks state
-and the one action, or a brand colour carried with conviction in one loud
-place, or a real palette because the content is colourful. Then count the
-meanings. One filled button per view holds in all three. The quiet posture is
-a choice, not the default: taken every time, it is why two different products
-look like one.
+- **The seven judgments, with the evidence**: when a judgment is in doubt, when
+  screens come out as flat lists, or when an overview gets loud.
+- **Home and overview**: building the home screen or a dashboard.
+- **Lists and tables**: any list, table, log or gallery.
+- **A record**: a detail page, or anywhere someone approves or declines.
+- **A work queue**: tasks, follow-ups, reviews, an inbox of things owed.
+- **A focused flow**: anything done in ordered steps: pay, import, create, sign up.
+- **Chrome and the small things**: the shell, navigation, empty states, copy.
+- **Before calling a screen done**: each screen, once it renders.
 
-**5. Density follows the data.** There is no one row height. Machine data and
-navigation read at 28 to 32px; a one-line record with metadata at 36 to 44px;
-a row with a logo or avatar at 48 to 56px; a true two-line row at 64 to 72px.
-Choose per table. A default height applied everywhere is cramped in one place
-and empty in another.
+## The seven judgments, with the evidence
 
-**6. Real marks and real data carry the interest.** (When the product is
-about things people look at, pictures lead:
-[using-media.md](./llms/tasks/using-media.md).) A working screen gets its
-visual life from avatars, company and merchant marks (the record's own
-file, or initials coloured by name; never a logo you drew:
-[using-media.md](./llms/tasks/using-media.md)), thumbnails, status
-glyphs, hashes and charts of real shape, not from decorative icons in tinted
-squares. Sample data is most of what a first build shows, so write it like a
-real customer: uneven amounts, long and short names, one failed item, a zero,
-a missing value. Tidy round numbers hide layout faults and read as generated.
+**Surface for the things.** A card says "this is a thing"; a rule says "this is
+one of many". Imagine a border gone: if the grouping is still clear, remove it.
+The product's objects are the other half: an account with its masked number, a
+payment card with its network and last four, a deployment with a preview of the
+site it produced, a document with its page. A screen where everything is a row
+takes its whole identity from its nouns: swap "merchant" for "company" and a bank
+has become a CRM. Test builds that followed only the first half all came out as
+the same flat list.
 
-**7. It is a product, not a concept.** A strong idea on three screens reads
-as a pitch ([scoping-a-product.md](./llms/tasks/scoping-a-product.md) is how to find
-what is missing). Used software has breadth around the idea: search, filters that
-match the data, the secondary destinations a real team would need (a bank
-has bill pay, statements and team access; a host has domains, logs and
-usage), settings, and the dull states. Give the ordinary parts the same care:
-a table, a control row and a phone tab bar left at their defaults are where
-four different products end up looking alike.
+**What colour is for.** Mercury's home is 0.3% saturated pixels and Revolut's is
+about half the screen; Vercel keeps colour for state and Supabase makes one green
+its brand, its action and its data. None of them lets one colour mean two
+unrelated things, or tints everything a little. The quiet posture is a choice,
+not the default: taken every time, it is why two different products look like one.
 
-Depth should not cost the calm. One deploy dashboard had fourteen real screens
+**Real marks and data.** Decorative icons in tinted squares are not marks. When
+the product is about things people look at, pictures lead. Sample data is most of
+what a first build shows; tidy round numbers hide layout faults and read as
+generated.
+
+**A product, not a concept.** A bank has bill pay, statements and team access; a
+host has domains, logs and usage ([scoping-a-product.md](./llms/tasks/scoping-a-product.md)
+is how to find what is missing). Give the ordinary parts the same care: a table,
+a control row and a phone tab bar left at their defaults are where four different
+products end up looking alike.
+
+**Depth without losing the calm.** One deploy dashboard had fourteen real screens
 and an overview where eight vivid site previews and an activity rail outshouted
 the one failed build. Four checks keep both:
 
@@ -3599,11 +3713,6 @@ the one failed build. Four checks keep both:
   compresses stage, duration and outcome works at row scale; drawn large to say
   "nothing is wrong" it is decoration. Around content that is already colourful
   (customers' images, covers), the interface gets quieter.
-
-The idea has to reach the ordinary screens too. The brief's "Screens" table says
-what it does on each one and on a phone
-([setting-a-direction.md](./llms/tasks/setting-a-direction.md), "Carry the idea to every
-screen"); build from that table, not from memory of the home screen.
 
 ## Home and overview
 
@@ -4246,6 +4355,75 @@ screen at a glance; the later ones show when the eye travels along an edge.
 Every range below was measured on those products, with the case where strong work
 breaks it. A break is fine when you can name why. A near miss never is.
 
+## First: is it useful?
+
+Measurements do not catch this. Four builds passed all of theirs, and between them
+still shipped a failed-build log cut off at the error, a sign-up page half
+blank, and a record panel that hid the board it came from. On each main screen, at phone
+width first, finish the sentence "I came here to..." and look:
+
+- **Can I see it?** The thing the person came for is in the first screen, whole.
+  A log opens at the error, scrolled to it, with the line readable to its end.
+  A list opens on what needs them.
+- **Can I act on it?** The action is on the screen, in reach, and works.
+- **Do I know where I am?** A detail keeps its context: what it belongs to, and
+  the way back to the same place. A task of several steps shows which step this
+  is and how many are left.
+- **Does every large area have a job?** Half a screen of nothing is a leftover.
+
+A "no" is fixed before anything else here. Aligning a screen that does not do its
+job is wasted.
+
+## The pass
+
+Run it on the real render, at 1440 and 390, after `sable inspect`, which
+measures several of these and reports them as observations. A clean inspect is
+not a finished design: where it raised nothing, a reviewer found 13 to 18
+faults. Each check gives a number or a yes or no. A failure means explain it or
+fix it.
+
+1. **Gap per relationship.** The gap under every heading of one level: one
+   value, or two with a stated reason.
+2. **Separation.** Between groups at least twice inside a group; two-line rows
+   at 2 to 1 or better.
+3. **Baselines.** Any two texts side by side: 0 to 1px apart, or clearly
+   separate.
+4. **Parallel columns.** Name, price, button and first item at the same height
+   in every column.
+5. **Left edges.** No two text starts 1 to 10px apart.
+6. **Decoration.** Fills hang outside; text and divider lines stay on the page
+   edge, and text stays off the edge of its fill.
+7. **Right edges.** Every block ends on the content edge or one inner column.
+8. **Dominant size.** One size carries 40% or more; no two sizes within 1px
+   doing the same job.
+9. **Weight.** Small text at 580 or heavier under about a tenth of a marketing
+   page; navigation no heavier than the headline.
+10. **Tracking and leading** in range for each size, judged on the render for
+    this face.
+11. **Lede.** Headline over lede between about 3 and 6, or a deliberate second
+    tone.
+12. **Last lines.** No stranded words in copy you wrote; reading text 50 to 78
+    characters.
+13. **Figures.** Stacked numbers tabular and on one edge.
+14. **Bars.** One control height, at most two text sizes, one weight for peers.
+15. **States.** One focus ring on every stop; siblings hover alike.
+
+Do 1 to 4 first, then 5 to 7, then 8 and 9. Fix each at its source: a gap as
+one spacing step used everywhere, a size as a tier, a weight or tracking in the
+preset. A one-off nudge leaves the disagreement in place.
+
+Then say what you changed. A finishing pass that changed nothing was not run.
+
+## When to read the rest
+
+Each has the measured ranges, the reasons and when strong work breaks them. Read one
+when its checks fail, or when you want to break them on purpose.
+
+- **1. Space**: checks 1 and 2.
+- **2. Alignment**: checks 3 to 7.
+- **3. Type**: checks 8 to 13.
+- **4. Detail**: checks 14 and 15.
+
 ## 1. Space: a few distances, used the same way every time
 
 **One relationship, one gap.** List the gap under every heading of the same
@@ -4452,65 +4630,6 @@ was left with a hole.
 layout is at its narrowest: names crushed to one letter and columns that
 should have stacked passed every overflow check. Capture them
 (`sable capture --widths 768,1024`) and look.
-
-## First: is it useful?
-
-Measurements do not catch this. Four builds passed all of theirs, and between them
-still shipped a failed-build log cut off at the error, a sign-up page half
-blank, and a record panel that hid the board it came from. On each main screen, at phone
-width first, finish the sentence "I came here to..." and look:
-
-- **Can I see it?** The thing the person came for is in the first screen, whole.
-  A log opens at the error, scrolled to it, with the line readable to its end.
-  A list opens on what needs them.
-- **Can I act on it?** The action is on the screen, in reach, and works.
-- **Do I know where I am?** A detail keeps its context: what it belongs to, and
-  the way back to the same place. A task of several steps shows which step this
-  is and how many are left.
-- **Does every large area have a job?** Half a screen of nothing is a leftover.
-
-A "no" is fixed before anything below. Aligning a screen that does not do its
-job is wasted.
-
-## The pass
-
-Run it on the real render, at 1440 and 390, after `sable inspect`, which
-measures several of these and reports them as observations. A clean inspect is
-not a finished design: where it raised nothing, a reviewer found 13 to 18
-faults. Each check gives a number or a yes or no. A failure means explain it or
-fix it.
-
-1. **Gap per relationship.** The gap under every heading of one level: one
-   value, or two with a stated reason.
-2. **Separation.** Between groups at least twice inside a group; two-line rows
-   at 2 to 1 or better.
-3. **Baselines.** Any two texts side by side: 0 to 1px apart, or clearly
-   separate.
-4. **Parallel columns.** Name, price, button and first item at the same height
-   in every column.
-5. **Left edges.** No two text starts 1 to 10px apart.
-6. **Decoration.** Fills hang outside; text and divider lines stay on the page
-   edge, and text stays off the edge of its fill.
-7. **Right edges.** Every block ends on the content edge or one inner column.
-8. **Dominant size.** One size carries 40% or more; no two sizes within 1px
-   doing the same job.
-9. **Weight.** Small text at 580 or heavier under about a tenth of a marketing
-   page; navigation no heavier than the headline.
-10. **Tracking and leading** in range for each size, judged on the render for
-    this face.
-11. **Lede.** Headline over lede between about 3 and 6, or a deliberate second
-    tone.
-12. **Last lines.** No stranded words in copy you wrote; reading text 50 to 78
-    characters.
-13. **Figures.** Stacked numbers tabular and on one edge.
-14. **Bars.** One control height, at most two text sizes, one weight for peers.
-15. **States.** One focus ring on every stop; siblings hover alike.
-
-Do 1 to 4 first, then 5 to 7, then 8 and 9. Fix each at its source: a gap as
-one spacing step used everywhere, a size as a tier, a weight or tracking in the
-preset. A one-off nudge leaves the disagreement in place.
-
-Then say what you changed. A finishing pass that changed nothing was not run.
 
 ---
 
@@ -6039,23 +6158,49 @@ of the secondary places a real team would need. Reviewers called them
 "excellent concepts more than used software". A person judging a product
 notices a missing export before they notice the type scale.
 
-Do this after the first conversation ([the skill](./skills/sable/SKILL.md),
-"Start with a conversation") and before
-[setting-a-direction.md](./llms/tasks/setting-a-direction.md) is final, because what the
-product does changes what leads. It is also the whole of the `explore` mode,
-for a product that already exists.
+Do this after the first conversation and before the direction
+([setting-a-direction.md](./llms/tasks/setting-a-direction.md)) is final, because what the
+product does changes what leads. It is also the whole of the `explore` mode, for a
+product that already exists.
 
-The output is three short lists, proposed to the user in one message. They are
-different kinds of thing and are never mixed:
+## The core
+
+Propose three short lists in one message. They are different kinds of thing and
+are never mixed:
 
 | List | The question it answers | How sure you are |
 | --- | --- | --- |
 | **The floor** | What must any product of this kind do before it is usable at all? | Certain. In a new build it is stated, not offered as a choice; in `explore` it is a ranked list of gaps and the user picks the order. |
-| **Parity** | What do the best products in this category do that people now expect? | Known, with sources. The user picks. |
-| **Worth exploring** | What could this product do that you did not find in the others? | A proposal, labelled as one. The user picks, or declines all. |
+| **Parity** | What do the best products in this category do that people now expect? | Known, with sources: say what you checked and what is from memory. The user picks. |
+| **Worth exploring** | What could this product do that you did not find in the others? | A proposal, labelled as one: at most three, each with the friction it removes. The user picks, or declines all. |
 
-For `explore`, read sections 1 to 3 and then section 5; sections 4 and 6 are
-for a new build.
+Find the floor by following one named person through a week, not by expanding the
+request: the objects and their verbs, finding, history, other people, getting data
+in and out, the account, the dull states. Then sort it into **built in depth** (the
+one or two flows that matter most), **present and real** (honest data and an empty
+state, from Sable's defaults with care) and **left out, and said so**. A navigation
+item always leads somewhere real.
+
+The edges are what gets forgotten, so answer each in the brief even when the answer
+is "not built": **arriving** (from nothing to the first thing of value, which is
+normally one of the flows built in depth), **getting stuck**, **coming back**,
+**growing** and **leaving**. Anything that pays, sends, deletes or publishes shows
+what will happen before, and leaves a receipt or an undo after.
+
+With nobody to answer, build the floor, take the parity items marked Expected and
+at most one exploration, and label it.
+
+## When to read the rest
+
+- **1. The floor**: writing the scope of a new product; its table of the five
+  forgotten moments has what each one needs.
+- **2. Parity**: before naming what competitors do.
+- **3. Worth exploring**: before proposing ideas of your own.
+- **4. Propose it**: writing the message to the user.
+- **5. `explore`**: the `explore` mode, with sections 1 to 3.
+- **6. Scope meets design**: when the scope changes what leads, or an exploration
+  is picked.
+- **The check**: before building.
 
 ## 1. The floor: walk the week, not the feature list
 
@@ -6288,7 +6433,7 @@ time, and what stops the same ideas being proposed twice.
 - **The ordinary parts get the direction too.** The settings page, the plain
   table and the phone tab bar are where products come out alike. They need
   not carry the device; they do need the direction's type, density, shape and
-  colour job ([designing-an-app.md](./llms/tasks/designing-an-app.md), judgment 7).
+  colour job ([designing-an-app.md](./llms/tasks/designing-an-app.md), judgment 7 of its core).
 - **An exploration is designed as part of the product,** in its type and
   components, with no "new" or "beta" decoration unless the user asks for one.
   Label it in the delivery, not on the screen.
@@ -6319,27 +6464,10 @@ this product's: the default theme, the nearest pattern and the stock cards come
 out tidy and interchangeable. The difference is a direction: a short set of
 commitments, made before composing, that every later choice answers to.
 
-A direction is required for every `build` and for any `polish` whose complaint
-is "it looks generic". It is seven lines under "Direction" in `design/brief.md`,
-not a document.
+Every `build` needs one, and so does a `polish` whose complaint is "it looks
+generic". It is seven lines under "Direction" in `design/brief.md`, not a document.
 
-## Where the direction comes from
-
-Work out which of these the request is, then follow that route. Ask when a
-person is there to answer; the questions are in the skill ("Start with a
-conversation").
-
-| The user has | Route |
-|---|---|
-| A filled brief: `design/brief.md` with their answers | Those answers are the direction. Write the seven commitments from them, propose only what is blank, and note under "How I read it" where you had to interpret ([writing-a-creative-brief.md](./llms/tasks/writing-a-creative-brief.md)). |
-| An idea and little else | Ask about the product, the person using it and the feeling, then propose a direction in a few lines and let them correct it. People react better to a proposal than to a questionnaire. |
-| Their own designs: a Figma file, screenshots, a folder of mockups | The direction is theirs. Read the designs first (a Figma link through the Figma tools, images by viewing them, a folder by opening it), write down the seven commitments you observe, and confirm what is fixed and what is open. Build to them; do not "improve" a decided design toward Sable's defaults. |
-| A brand: colours, fonts, a logo, a site that already exists | The brand fixes colour and type. The rest of the direction (density, containment, what leads, the device) is still yours to propose. |
-| A reference: "like Linear", a URL, a product they admire | Study what makes the reference work and name the relationships you will take and the ones you will leave. A reference is a posture to adopt, not a page to copy. |
-| An existing build they are unhappy with | Run the critique (`sable docs design-critique`) on it first and say what you found. Keep what works. The direction names what changes and what stays. |
-| Nobody to ask (an unattended run) | Derive the direction from the product and its users with the starting points below, write it at the top of the brief, and state it when you deliver. Choosing "Sable's default" is not a direction. |
-
-## The seven commitments
+## The core
 
 Write each as a choice someone could disagree with. "Clean and modern" commits
 to nothing. "13px UI type, one ink-coloured action per view, lists flat on the
@@ -6384,6 +6512,42 @@ page" does.
    ([using-media.md](./llms/tasks/using-media.md)): a product about things people look at
    is led by its pictures. And the sample world: one
    coherent fictional customer with uneven, believable data on every screen.
+
+Then test it. Put a competitor's name on it: a line that still fits describes a
+category. Put it on another kind of product: what still fits is a house style. And
+say how it differs from what you reach for by habit (lately dark teal, Instrument
+Sans, a top bar, one big plain-spoken headline) on at least two of colour,
+typeface, frame and headline voice.
+
+## When to read the rest
+
+- **Where the direction comes from**: when there is a filled brief, a design, a
+  brand or a reference to work from, or nobody to ask.
+- **Starting points by kind of product**: before writing the seven lines. Print
+  your kind only, for example `--section "Banking"`.
+- **Carry the idea to every screen**: filling the brief's "Screens" table, before
+  composing.
+- **Test it before building**: once the seven lines are written.
+- **When the direction is open**: when the user is there and wants to choose by eye.
+- **Taking from a reference**: before studying a site or product they named.
+- **Put it where the build can read it**: writing the preset; which commitment
+  lands in which token.
+
+## Where the direction comes from
+
+The questions for the user, and what to do with what they have, are in
+[the skill](./skills/sable/SKILL.md) ("Start with a conversation"). What each
+source gives the seven lines:
+
+| The user has | The seven lines |
+|---|---|
+| A filled `design/brief.md` | Their answers are the direction. Write the lines from them, propose only what is blank, and note under "How I read it" where you had to interpret ([writing-a-creative-brief.md](./llms/tasks/writing-a-creative-brief.md)). |
+| An idea and little else | Propose a few lines and let them correct it. People react better to a proposal than to a questionnaire. |
+| Their own designs | Write down the lines you observe in them, and confirm what is fixed and what is open. Do not "improve" a decided design toward Sable's defaults. |
+| A brand | Colour and type are fixed. Density, containment, what leads and the device are still yours to propose. |
+| A reference | Name the relationships you will take and the ones you will leave: a posture to adopt, not a page to copy. |
+| A build they are unhappy with | Critique it first (`sable docs design-critique`). The lines name what changes and what stays. |
+| Nobody to ask | Derive them from the product and its users with the starting points below, and state them when you deliver. "Sable's default" is not a direction. |
 
 ## Carry the idea to every screen
 
@@ -6475,22 +6639,77 @@ direction, and a fair starting point when its character matches.
 ## Starting points by kind of product
 
 The strongest products of each kind share a little and disagree about a lot.
-The table gives both, from measured screens. Start from what they share; what
-they disagree about is a decision you have to make. Skipping it is how every
-build comes out flat, off-white and hairlined.
-
-| Product | Its own objects | What the best share | What they disagree about: choose |
-|---|---|---|---|
-| Developer or infrastructure platform | Projects with a framework mark and a preview of what is live; deployments with branch, commit, author and environment; logs with levels and timestamps; copyable ids and URLs | 13 to 14px sans, mono for machine output; the object and its condition lead, not a page title; verbs (Visit, Redeploy, Rollback) on the object; a persistent frame with switchers | Vercel: black action, colour only for state, white cards on grey, 68px rows, one wide labelled sidebar. Supabase: one green as brand, action and data, a single tone with borders, 33px rows, an icon rail with a panel per tool, mono caps labels |
-| Banking, payments, finance | Accounts with masked numbers; cards with network and last four; transfers with from, to, method and arrival; receipts and statements; merchant marks from the record's own file where it has one and initials coloured by name where it does not | Tabular figures in the text face; settlement visible on the amount (pending, failed, reversed are not "done"); the move-money verbs beside the balance; trust facts present | Mercury: balance at about 28px in a card, 0.3% colour, light weight, a ruled table at 50px with seven columns. Revolut: balance centred on colour that fills half the screen, bold, no rules inside panels. Betterment: 77px two-line rows and illustration |
-| Work tracker, CRM, records | People with faces, companies with their own mark (an uploaded file, or initials coloured by name), messages, stages, an owner on everything | 13 to 14px sans ranked by ink before size; status as glyph plus word; 36 to 44px rows; the records lead, identity left and facts right | Linear: flat, dividerless, near-monochrome, keyboard first. Attio: tables with typed columns and coloured tags. Notion: the record is a page. Decide whether the centre is the list, the board or the record |
-| Consumer or creative product | The work, the feed, the person: content at size | A face with character; a wider scale; display weight chosen, not defaulted | How much of the screen the content takes, and whether the chrome has a voice or disappears |
-| Marketing site for a product | The product's own UI, enlarged; the customer's words; the price | A small type system held exactly (three or four sizes carry 90% of the text, one section-heading style, a column grid); 16 to 18px body; one idea in the first viewport | Type-led or image-led; strict and Swiss (Linear, Vercel, Notion's home) or warm and illustrated (Granola, Wispr Flow), which is a brand choice; where the one colour is spent |
-| Editorial, portfolio, brand | The work or the story | The grid is visible; generous space | One face or two with clear jobs; whether type is the image |
-
-`sable docs designing-an-app` and `sable docs building-a-marketing-site` carry
-these into screens. `sable docs design-critique` is how the result is judged
+Start from what they share, measured on their screens. What they disagree about
+is a decision you have to make; skipping it is how every build comes out flat,
+off-white and hairlined. [designing-an-app.md](./llms/tasks/designing-an-app.md) and [building-a-marketing-site.md](./llms/tasks/building-a-marketing-site.md) carry
+these into screens. [design-critique.md](./llms/tasks/design-critique.md) is how the result is judged
 against the direction once it is rendered.
+
+### Developer or infrastructure platform
+
+- **Its own objects:** Projects with a framework mark and a preview of what is
+  live; deployments with branch, commit, author and environment; logs with
+  levels and timestamps; copyable ids and URLs.
+- **What the best share:** 13 to 14px sans, mono for machine output; the object
+  and its condition lead, not a page title; verbs (Visit, Redeploy, Rollback) on
+  the object; a persistent frame with switchers.
+- **Choose, because they disagree:** Vercel: black action, colour only for
+  state, white cards on grey, 68px rows, one wide labelled sidebar. Supabase:
+  one green as brand, action and data, a single tone with borders, 33px rows, an
+  icon rail with a panel per tool, mono caps labels.
+
+### Banking, payments, finance
+
+- **Its own objects:** Accounts with masked numbers; cards with network and last
+  four; transfers with from, to, method and arrival; receipts and statements;
+  merchant marks from the record's own file where it has one and initials
+  coloured by name where it does not.
+- **What the best share:** Tabular figures in the text face; settlement visible
+  on the amount (pending, failed, reversed are not "done"); the move-money verbs
+  beside the balance; trust facts present.
+- **Choose, because they disagree:** Mercury: balance at about 28px in a card,
+  0.3% colour, light weight, a ruled table at 50px with seven columns. Revolut:
+  balance centred on colour that fills half the screen, bold, no rules inside
+  panels. Betterment: 77px two-line rows and illustration.
+
+### Work tracker, CRM, records
+
+- **Its own objects:** People with faces, companies with their own mark (an
+  uploaded file, or initials coloured by name), messages, stages, an owner on
+  everything.
+- **What the best share:** 13 to 14px sans ranked by ink before size; status as
+  glyph plus word; 36 to 44px rows; the records lead, identity left and facts
+  right.
+- **Choose, because they disagree:** Linear: flat, dividerless, near-monochrome,
+  keyboard first. Attio: tables with typed columns and coloured tags. Notion:
+  the record is a page. Decide whether the centre is the list, the board or the
+  record.
+
+### Consumer or creative product
+
+- **Its own objects:** The work, the feed, the person: content at size.
+- **What the best share:** A face with character; a wider scale; display weight
+  chosen, not defaulted.
+- **Choose, because they disagree:** How much of the screen the content takes,
+  and whether the chrome has a voice or disappears.
+
+### Marketing site for a product
+
+- **Its own objects:** The product's own UI, enlarged; the customer's words; the
+  price.
+- **What the best share:** A small type system held exactly (three or four sizes
+  carry 90% of the text, one section-heading style, a column grid); 16 to 18px
+  body; one idea in the first viewport.
+- **Choose, because they disagree:** Type-led or image-led; strict and Swiss
+  (Linear, Vercel, Notion's home) or warm and illustrated (Granola, Wispr Flow),
+  which is a brand choice; where the one colour is spent.
+
+### Editorial, portfolio, brand
+
+- **Its own objects:** The work or the story.
+- **What the best share:** The grid is visible; generous space.
+- **Choose, because they disagree:** One face or two with clear jobs; whether
+  type is the image.
 
 ---
 
@@ -6905,22 +7124,16 @@ workspace package.
 
 # Task: using imagery, video, 3D and motion as material
 
-Most of Sable's guidance is about type, space and colour, because most product
-screens are made of them. That leaves a blind spot: a build with no pictures
-in it is a choice, and it is often the wrong one. A marketing page with no
-imagery asks type to do everything. A game, a store, a media library or a
-catalogue of things people care about (cars, records, homes, food) is *about*
-its pictures; set as a neat list of names it has lost its subject.
+A build with no pictures in it is a choice, and often the wrong one. A marketing page
+with no imagery asks type to do everything. A game, a store, a media library or a
+catalogue of things people care about (cars, records, homes, food) is *about* its
+pictures; set as a neat list of names it has lost its subject.
 
-This guide is the decision: whether media belongs, what kind, how much, and
-how to make a set of it look like one hand made it.
-[creating-design-assets.md](./llms/tasks/creating-design-assets.md) is how to plan,
-source and deliver each asset; [choosing-motion.md](./llms/tasks/choosing-motion.md) and
-[reviewing-motion.md](./llms/tasks/reviewing-motion.md) are the mechanics of movement;
-[building-an-expressive-surface.md](./llms/tasks/building-an-expressive-surface.md) is the
-register for games and entertainment.
+This guide decides whether media belongs, what kind, how much, and how a set looks
+like one hand made it. [creating-design-assets.md](./llms/tasks/creating-design-assets.md) is how
+to plan, source and deliver each asset.
 
-## 1. Decide what the media is for
+## The core
 
 Ask of every image, clip and moving thing: what does a person know or feel
 with it that they would not without it? There are five honest answers.
@@ -6947,9 +7160,31 @@ colour's share (`sable docs setting-a-direction`, commitment 7):
 - **Type and data alone.** A real choice for a dense tool or a typographic
   brand. Say why in the brief, so it is a decision and not an omission.
 
-## 2. By kind of product
+**A logo or a face is data, never something you draw.** Show the record's own file,
+or `Avatar` initials coloured by name.
 
-**Product UI** is not illustration-led, and it is rarely pictureless.
+Take media in this order, and say which in the brief: the user's own, the product's
+real screens, made for it to one written art direction, licensed, or an honest
+placeholder labelled as one. The same light, angle, ground, subject scale and few
+aspect ratios hold a set together.
+
+## When to read the rest
+
+- **By kind of product**: always, but only your kind: `--section "Product UI"`,
+  `"Marketing"`, `"Games, entertainment"` or `"Players"`.
+- **One hand: art-directing a set**: more than two images, text over an image, or
+  colour taken from artwork.
+- **Where the media comes from**: before sourcing or generating anything.
+- **Video**, **3D and WebGL**, **Motion as material**: before using that medium.
+- **Windows, not only pages**: a desktop app, a docked panel or a widget.
+- **What it costs**: adding the files to the build.
+- **The check**: before review.
+
+## By kind of product
+
+### Product UI
+
+It is not illustration-led, and it is rarely pictureless.
 
 - Give every object its mark: the company's logo, the person's face, the
   file's thumbnail, the site's preview.
@@ -6975,7 +7210,9 @@ colour's share (`sable docs setting-a-direction`, commitment 7):
 - Motion explains change (where the row went, what the button did) and is
   otherwise still.
 
-**Marketing** is visual design before it is product design.
+### Marketing
+
+Marketing is visual design before it is product design.
 
 - The first screen shows something: the product's own interface at real size
   and real content, a film of it in use, or the brand's imagery. A headline on
@@ -6990,7 +7227,9 @@ colour's share (`sable docs setting-a-direction`, commitment 7):
 - People and places need to be real, or clearly illustrative. A generated
   "customer" is a false claim.
 
-**Games, entertainment and things people collect** are led by their art.
+### Games, entertainment and things people collect
+
+These are led by their art.
 
 - The subject is the hero of every screen it appears on. Give it the space:
   large, uncropped where its shape matters, on a ground that flatters it.
@@ -7003,13 +7242,14 @@ colour's share (`sable docs setting-a-direction`, commitment 7):
 - Sound, haptics and a moment of ceremony (a reveal, a win) belong here and
   nowhere else in this guide.
 
-**Players** (music, podcasts, recordings) are composed, not drawn from
-scratch: `PlayerBar` with `PlayerTransport`, `MediaScrubber` and
+### Players
+
+Music, podcasts and recordings are composed, not drawn from scratch: `PlayerBar` with `PlayerTransport`, `MediaScrubber` and
 `VolumeControl` in AppShell's `dock`, `TrackList` for an album or playlist,
 and `Queue` in an `AppShellAside`. They own the controls and the keyboard;
 the audio and the art direction are yours.
 
-## 3. One hand: art-directing a set
+## One hand: art-directing a set
 
 A set of images fails as a set long before any one of them fails alone. Fix
 these for the whole product and write them in the brief.
@@ -7057,7 +7297,7 @@ these for the whole product and write them in the brief.
   `GradientArt` with a stable seed, so a missing or slow image is a designed
   state and the layout does not move.
 
-## 4. Where the media comes from
+## Where the media comes from
 
 In this order, and say which in the brief and the delivery:
 
@@ -7077,7 +7317,7 @@ artwork, characters or marks as your own. A fan project built on a publisher's
 material says so and credits it; it is the user's call whether that is
 acceptable for where it will be published.
 
-## 5. Video
+## Video
 
 - A clip earns its weight when the subject moves: an interaction, a process,
   a place. A slow zoom over a still is a still.
@@ -7090,7 +7330,7 @@ acceptable for where it will be published.
   phone on a poor connection or it does not load there. `Video` handles the
   mechanics; `sable docs layout-stability` is the check.
 
-## 6. 3D and WebGL
+## 3D and WebGL
 
 Real-time 3D is worth its cost in three cases, and is a liability otherwise.
 
@@ -7120,7 +7360,7 @@ Sable does not ship a 3D engine. Use the project's own (three.js, React Three
 Fiber) as app-owned code inside a Sable frame, and keep every control around
 it Sable's.
 
-## 7. Motion as material
+## Motion as material
 
 `choosing-motion` covers motion that explains a change. This is the other
 kind: movement as part of the look. It is welcome in marketing, launch and
@@ -7142,7 +7382,7 @@ entertainment work, and it has rules of its own.
 - **Verify by watching and by timing,** not by reading the code:
   `sable docs reviewing-motion`, and frame timing for anything continuous.
 
-## 8. Windows, not only pages
+## Windows, not only pages
 
 A desktop app, a docked panel and a widget are sized by their window, not by
 a phone and a laptop.
@@ -7162,7 +7402,7 @@ a phone and a laptop.
 - A compact or mini window is its own layout with one job (the player, the
   timer), designed as carefully as the main one.
 
-## 9. What it costs
+## What it costs
 
 Media is where a page's weight and its accessibility failures live.
 
@@ -7201,6 +7441,30 @@ Media is where a page's weight and its accessibility failures live.
 Bundled presets are maintained with Sable. Personal presets are app-owned JSON
 files that use the same component and token contract. Canvas and the skill read
 the same portable format; no separate review app is required.
+
+## The core
+
+- With no preset supplied, the direction becomes the app's own: fonts, display weight,
+  neutrals, primary, radii and `direction` text, in light and dark. A new hue alone is
+  not a direction.
+- Start from `sable preset --template`, save it as `.sable/presets/<id>.json`, run
+  `sable preset --check`, compile it with `sable preset --css`, and import that after
+  Sable's stylesheet.
+- Load the fonts it names. A preset only names them, and a missing family falls back
+  to a system face without an error.
+- Register it on `SableThemeProvider` and mount a `ThemeSwitcher`.
+- A supplied preset is fixed input. Report a finding on its colours; do not change them.
+
+## When to read the rest
+
+- **What the record holds**: writing or editing the JSON.
+- **Without a supplied preset**: a new build with its own direction.
+- **Build a product**: wiring any preset into the app; it has the code.
+- **Apply to an existing app**: a restyle of an app that runs.
+- **Import and customize**: working in Canvas.
+- **Upgrade the package and skill**: after a Sable upgrade.
+
+## What the record holds
 
 The schema contains `schemaVersion: 1`, a lowercase slug `id`, `label`, positive
 `revision`, authoring `sableVersion`, `defaultMode`, `fonts.sans`/`fonts.mono`
@@ -10270,8 +10534,8 @@ A multi-step task on a page of its own (a three-step CSV import): a pinned bar w
 ```tsx
 "use client"
 
-import { useState } from "react"
-import { ActionBar, Attachment, Button, Checkbox, Field, FileDropzone, Icon, Region, Row, Select, SelectContent, SelectItem, SelectTrigger, Stack, Stepper, StepperItem } from "@sableui/react"
+import { useState, useEffect, useRef } from "react"
+import { ActionBar, Attachment, Button, Checkbox, FactItem, FactList, Field, FileDropzone, Icon, Region, Row, Select, SelectContent, SelectItem, SelectTrigger, Stack, Stepper, StepperItem } from "@sableui/react"
 
 const steps = ["File", "Columns", "Check"]
 
@@ -10309,13 +10573,29 @@ export function FlowPage() {
 	const last = step === steps.length - 1
 	const question = questions[step]
 
+	// Each step starts at its question: focus goes there, and the page scrolls with it.
+	const heading = useRef<HTMLHeadingElement>(null)
+	const moved = useRef(false)
+	const go = (to: number) => {
+		moved.current = true
+		if (to < steps.length) setStep(to)
+		else setDone(true)
+	}
+	useEffect(() => {
+		if (moved.current) heading.current?.focus()
+	}, [step, done])
+
 	if (done) {
 		return (
 			<main className="flex min-h-dvh flex-col items-center justify-center bg-background p-6">
 				<Stack gap={3} align="center" className="max-w-sm text-center">
 					<Icon name="circle-check" className="text-4xl text-success" />
-					<h1 className="text-heading-2">48 companies imported</h1>
-					<p className="text-body-md text-muted-foreground">Three that were already here have been updated. Two rows had no name and were left out.</p>
+					<h1 ref={heading} tabIndex={-1} className="text-heading-2 outline-none">
+						48 companies imported
+					</h1>
+					<p className="text-body-md text-muted-foreground">
+						Three that were already here {update ? "have been updated" : "were left as they are"}. Two rows had no name and were left out.
+					</p>
 					<Row gap={2} justify="center" wrap className="pt-2">
 						<Button>See the companies</Button>
 						<Button variant="ghost">Download the two rows</Button>
@@ -10340,7 +10620,7 @@ export function FlowPage() {
 					</p>
 					<Stepper current={step} aria-label="Import steps" className="ms-auto hidden w-lg lg:flex">
 						{steps.map((title, i) => (
-							<StepperItem key={title} title={title} onSelect={i < step ? () => setStep(i) : undefined} />
+							<StepperItem key={title} title={title} onSelect={i < step ? () => go(i) : undefined} />
 						))}
 					</Stepper>
 				</Region>
@@ -10351,7 +10631,9 @@ export function FlowPage() {
 					{/* One question a step. The heading is the question, not the step's name again. */}
 					<Stack gap={6} className="min-w-0 max-w-xl">
 						<Stack gap={1.5}>
-							<h1 className="text-heading-2">{question.title}</h1>
+							<h1 ref={heading} tabIndex={-1} className="scroll-mt-24 text-heading-2 outline-none">
+								{question.title}
+							</h1>
 							<p className="text-body-lg text-muted-foreground">{question.lead}</p>
 						</Stack>
 
@@ -10389,12 +10671,12 @@ export function FlowPage() {
 						{step === 1 ? (
 							<ul className="divide-y divide-border border-y border-border">
 								{columns.map((column) => (
-									<li key={column.header} className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 py-3">
+									<li key={column.header} className="grid grid-cols-[minmax(0,2fr)_auto_minmax(0,3fr)] items-center gap-3 py-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
 										<Stack gap={0} className="min-w-0">
 											<span className="truncate text-label-md">{column.header}</span>
 											<span className="truncate text-body-sm text-muted-foreground">{column.sample}</span>
 										</Stack>
-										<Icon name="arrow-right" className="text-muted-foreground" />
+										<Icon name="arrow-right" className="text-muted-foreground rtl:-scale-x-100" />
 										<Select
 											items={fields}
 											value={mapping[column.header]}
@@ -10432,13 +10714,18 @@ export function FlowPage() {
 					<aside aria-label="This import so far" className="lg:border-s lg:border-border lg:ps-10">
 						<Stack gap={4}>
 							<h2 className="text-label-md text-muted-foreground">This import</h2>
-							<dl className="flex flex-col gap-3">
-								<Fact term="File" value={file ?? "Not chosen yet"} quiet={!file} />
-								<Fact term="Rows" value={file ? "53" : "–"} quiet={!file} />
-								<Fact term="Columns used" value={step > 0 ? `${mapped} of ${columns.length}` : "–"} quiet={step === 0} />
-								<Fact term="Goes to" value="Companies, owned by you" />
-							</dl>
-							<p className="text-body-sm text-muted-foreground">You can undo an import for 30 days from Settings.</p>
+							<FactList align="end">
+								<FactItem term="File" truncate="middle" emptyLabel="Not chosen yet">
+									{file}
+								</FactItem>
+								<FactItem term="Rows" emptyLabel="–">
+									{file ? 53 : null}
+								</FactItem>
+								<FactItem term="Columns used" emptyLabel="–">
+									{step > 0 ? `${mapped} of ${columns.length}` : null}
+								</FactItem>
+								<FactItem term="Goes to">Companies, owned by you</FactItem>
+							</FactList>
 						</Stack>
 					</aside>
 				</div>
@@ -10447,18 +10734,19 @@ export function FlowPage() {
 			{/* The foot holds the two ways on. It stays in view, so Continue is never below the fold. */}
 			<ActionBar
 				max="content"
+				stretch
 				label="Import"
 				start={
 					step > 0 ? (
-						<Button variant="ghost" onClick={() => setStep(step - 1)}>
+						<Button variant="ghost" onClick={() => go(step - 1)}>
 							Back
 						</Button>
 					) : null
 				}
-				note={last ? "This adds records to your workspace." : "Nothing is imported until the last step."}
+				note={last ? "You can undo this for 30 days, from Settings." : "Nothing is imported until the last step."}
 				// The last step's button says what it does, with the number.
 				actions={
-					<Button disabled={!file} onClick={() => (last ? setDone(true) : setStep(step + 1))}>
+					<Button disabled={!file} onClick={() => go(step + 1)}>
 						{last ? "Import 48 companies" : "Continue"}
 					</Button>
 				}
@@ -10472,15 +10760,6 @@ function Outcome({ figure, label }: { figure: string; label: string }) {
 		<div className="flex flex-col-reverse gap-1">
 			<dt className="text-body-sm text-muted-foreground">{label}</dt>
 			<dd className="text-heading-3 tabular-nums">{figure}</dd>
-		</div>
-	)
-}
-
-function Fact({ term, value, quiet = false }: { term: string; value: ReactNode; quiet?: boolean }) {
-	return (
-		<div className="flex items-baseline justify-between gap-4">
-			<dt className="text-body-sm text-muted-foreground">{term}</dt>
-			<dd className={quiet ? "min-w-0 truncate text-body-sm text-muted-foreground" : "min-w-0 truncate text-body-sm"}>{value}</dd>
 		</div>
 	)
 }
@@ -18996,7 +19275,7 @@ Use ActionBar when the way forward must stay in reach while the content scrolls:
 ### Best practices
 
 - Do: Put one primary Button in `actions`, last, and make the others quieter. Label it with what happens, with the number: "Approve $22,480.00", "Import 48 companies".
-- Do: Place it last in the column it follows, as a child of the element that holds all of that content. A sticky box travels only within its parent: inside a short side column, or in its own row of a one-column grid, it never pins. For a page that is two columns on a desktop, use `flex flex-col lg:grid` and give the bar its place in the grid with `lg:col-start-2`.
+- Do: Place it last in the column it follows, as a child of the element that holds all of that content. A sticky box travels only within its parent: inside a short side column, or in its own row of a one-column grid, it never pins (a development build says so in the console). For a page that is two columns on a desktop, use `flex flex-col lg:grid` and give the bar its place in the grid with `lg:col-start-2`.
 - Do: Pass `max` with the same region name as the content when the bar spans a full-width page, so Continue ends on the content's edge. Use `bleed` instead when the bar sits inside a padded Page.
 - Do: Use `note` for the fact that makes the button safe to press ("Nothing is imported until the last step.") or for why it is off. One line; an explanation belongs in the page.
 - Don't: Pin a decision over its own evidence on a desktop, where there is room beside it. A reviewer who has to scroll the chart out from behind Approve has been asked to decide without it.
@@ -19008,7 +19287,7 @@ Use ActionBar when the way forward must stay in reach while the content scrolls:
 | Part | Required | Description |
 | --- | --- | --- |
 | Start | no | The way back: a ghost Button whose label sits on the content edge. |
-| Note | no | One line in muted ink. Above the buttons when the bar is narrow. |
+| Note | no | One line in muted ink. Above the buttons when the bar is too narrow for both. |
 | Actions | yes | One or two Buttons at the end edge, the primary last. |
 
 ## Props
@@ -19017,7 +19296,7 @@ Use ActionBar when the way forward must stay in reach while the content scrolls:
 | --- | --- | --- | --- |
 | actions | ReactNode | — | The end actions: one or two Buttons, one of them primary and last. Required. |
 | start | ReactNode | — | The way back, at the start edge: a ghost Button. Its label is pulled onto the content edge. |
-| note | ReactNode | — | One short line about what the action will do, or what stops it. It moves above the buttons when the bar is under 28rem wide. |
+| note | ReactNode | — | One short line about what the action will do, or what stops it. Under 28rem wide it moves above the buttons; with no `start` and no `stretch` it stays beside a short action while there is room. |
 | max | "prose" \| "form" \| "feed" \| "content" \| "wide" \| "full" \| string | — | The width of the page the bar runs across, by the name its Region or Page uses, with the page inset. For a bar that is a direct child of a full-width column. Leave it out inside a padded column. |
 | bleed | boolean | false | For a bar inside a padded Page or Region: runs its surface out through the page inset to both edges, while the actions stay on the column. |
 | stretch | boolean | false | Share the bar's width between the actions while it is under 28rem wide, so on a phone one action fills it. |
@@ -24995,7 +25274,7 @@ Use FileDropzone where adding files is the main job of a section — an upload s
 
 ## Tokens used
 
-`card`, `foreground`, `muted`, `muted-foreground`, `border-strong`, `primary`, `primary-mark`, `primary-foreground`, `accent`, `accent-foreground`, `ring`, `destructive`
+`card`, `foreground`, `muted`, `muted-foreground`, `border-strong`, `primary`, `primary-mark`, `primary-text`, `primary-foreground`, `accent`, `accent-foreground`, `ring`, `destructive`
 
 ## Motion
 
@@ -28277,6 +28556,7 @@ Use NotificationBadge to show a compact unread count, alert count, or attention 
 
 - Do: Place it on or near the item that owns the notifications.
 - Do: Use compact counts and cap large numbers when exact precision is not useful.
+- Do: Use tone="highlight" where the theme's highlight colour already means one thing in the product, such as "we owe a reply". Prefer a count to a dot: a pale highlight carries its number well, but a bare dot of it can be faint on a light page.
 - Don't: Do not use NotificationBadge as a standalone status label or category marker.
 - Don't: Do not show a bare dot when the count is meaningful. A dot says "something"; if the user can act on "how many", show the number.
 - Don't: Do not put a neutral badge on a secondary host. Both are the secondary surface, so the badge disappears; use primary or destructive there.
@@ -28288,20 +28568,20 @@ Use NotificationBadge to show a compact unread count, alert count, or attention 
 | dot | boolean | false | Render a bare dot indicator with no number. Takes precedence over count. |
 | count | number | — | Unread count. Renders nothing when <= 0 and dot is unset. |
 | max | number | 99 | Cap before showing "{max}+". |
-| tone | "destructive" \| "primary" \| "neutral" | "destructive" | Fill color. destructive for alarming counts; primary/neutral for non-alarming ones. |
+| tone | "destructive" \| "primary" \| "highlight" \| "neutral" | "destructive" | Fill color. destructive for alarming counts; primary/neutral for non-alarming ones. highlight uses the theme's highlight token, for a count that wants attention without alarm ("3 waiting on us"). |
 | size | "sm" \| "md" \| "lg" | "md" | Scales the dot/pill on the spacing scale (count pill: sm 16px, md 18px, lg 20px at the default density). In a BottomNavItem badge a count defaults to sm. |
 | overlay | boolean | false | Pin to the top-end corner of the nearest relative host (an icon button) — one placement for every caller instead of hand-tuned absolute offsets. |
 | motion | "full" \| "subtle" \| "off" | "full" | How much motion this component uses: `full` (default) inherits the app's policy, `subtle` keeps feedback and drops the flourish, `off` stills it. It can only turn motion down — it never overrides a reader's reduce-motion setting. Under `subtle` the count updates in place and the badge fades in without the pop. |
 
 ## Variants
 
-- **tone**: destructive, primary, neutral
+- **tone**: destructive, primary, highlight, neutral
 - **size**: sm, md, lg
 - **overlay**: true, false
 
 ## Tokens used
 
-`destructive`, `destructive-foreground`, `primary`, `primary-mark`, `primary-foreground`, `secondary`, `secondary-foreground`
+`destructive`, `destructive-foreground`, `primary`, `primary-mark`, `primary-foreground`, `highlight`, `highlight-foreground`, `secondary`, `secondary-foreground`
 
 ## Motion
 
@@ -28327,6 +28607,14 @@ Use NotificationBadge to show a compact unread count, alert count, or attention 
 import { NotificationBadge, Row } from "@sableui/react"
 
 <Row gap={3}><NotificationBadge dot /><NotificationBadge count={3} /><NotificationBadge count={128} /></Row>
+```
+
+### Highlight, for attention without alarm
+
+```tsx
+import { NotificationBadge, Row } from "@sableui/react"
+
+<Row gap={3}><NotificationBadge tone="highlight" count={3} /><NotificationBadge tone="highlight" dot /></Row>
 ```
 
 ### Overlay on an icon button
@@ -33073,7 +33361,7 @@ Use Stepper above or beside a flow that is split into a known, small number of n
 
 ## Tokens used
 
-`primary`, `primary-mark`, `primary-foreground`, `background`, `foreground`, `muted-foreground`, `border-strong`, `destructive`, `destructive-foreground`, `ring`, `destructive-mark`
+`primary`, `primary-mark`, `primary-text`, `primary-foreground`, `background`, `foreground`, `muted-foreground`, `border-strong`, `destructive`, `destructive-foreground`, `ring`, `destructive-mark`
 
 ## Motion
 
@@ -33637,7 +33925,7 @@ Use TaskList for the screen a person opens to see what they owe and work through
 | Name | Type | Description |
 | --- | --- | --- |
 | TaskGroup | { title?: ReactNode; count?: ReactNode; titleAs?: "h2" \| "h3" \| "h4"; action?: ReactNode; add?: ReactNode; emptyLabel?: ReactNode; children?: ReactNode } + <section> props | One group of rows under a small muted heading. count is counted from the rows unless given (null shows none). add takes a quiet TaskAdd under the rows. With no rows it draws nothing, unless it has add or emptyLabel. Leave title out for a list with no groups. |
-| TaskRow | { title: ReactNode; record?: ReactNode; due?: ReactNode; overdue?: boolean \| string; overdueLabel?: string; trailing?: ReactNode; actions?: ReactNode; done?: boolean; onDoneChange?: (done: boolean) => void; onComplete?: () => void \| Promise<unknown> } + <li> props | One task; title names its checkbox. onComplete is for a list that finished tasks leave: it is called after the row has closed up (at once with motion off, and also if the row unmounts on the way), and clearing the box first cancels it. If it returns a promise the row stays closed until that settles, and comes back if the task is still there. done with onDoneChange is for a list that keeps finished tasks. trailing takes an xs Avatar on a shared list. |
+| TaskRow | { title: ReactNode; record?: ReactNode; due?: ReactNode; overdue?: boolean \| string; overdueLabel?: string; trailing?: ReactNode; actions?: ReactNode; done?: boolean; onDoneChange?: (done: boolean) => void; onComplete?: () => void \| Promise<unknown> } + <li> props | One task; title names its checkbox. onComplete is for a list that finished tasks leave: it is called after the row has closed up (with motion off after the same short wait, and also if the row unmounts on the way), and clearing the box first cancels it. If it returns a promise the row stays closed until that settles, and comes back if the task is still there. done with onDoneChange is for a list that keeps finished tasks. trailing takes an xs Avatar on a shared list. |
 | TaskRecord | { leading?: ReactNode; render?: useRender.RenderProp } + <span> props | The record a task belongs to: a 2xs Avatar with an empty alt or an Icon in leading, its name as children, and its link in render. |
 | TaskAdd | { onAdd: (title: string) => void; variant?: "field" \| "quiet"; placeholder?: string; label?: string; addLabel?: string; trailing?: ReactNode } + <form> props | Adds a task in place. Enter adds and keeps focus for the next one; Escape clears. field is for the top of the list; quiet reads as the next row until it is focused. trailing holds a small Select or DatePicker for the due date, shown while there is text. |
 
@@ -33658,7 +33946,7 @@ Use TaskList for the screen a person opens to see what they owe and work through
 
 - **arrival** · TaskRow · _no motion_ — The list is opened to be read and worked through. Rows that arrived in turn would hold up the first tick.
 - **response** · TaskRow actions · _custom (outside the recipe layer)_ — A row's actions fade in under the pointer or on focus, so thirty rows do not show thirty sets of controls.
-- **transition** · TaskRow · _custom (outside the recipe layer)_ — A finished row holds while the tick lands, then closes its own height and fades, on the slow and base duration tokens, so the rows below travel up instead of jumping. It animates height in script because the row must finish leaving before the task is handed back. With motion off or reduced it leaves at once.
+- **transition** · TaskRow · _custom (outside the recipe layer)_ — A finished row holds while the tick lands, then closes its own height and fades, on the slow and base duration tokens, so the rows below travel up instead of jumping. It animates height in script because the row must finish leaving before the task is handed back. With motion off or reduced it waits the same moment, then goes without travelling.
 - **activity** · Root · _no motion_ — A tick is taken at its word and shown at once. Show a failed save in a Toast and put the task back.
 
 ## Accessibility
@@ -34468,7 +34756,7 @@ Use Toast for transient feedback caused by a user action: saved, failed, copied,
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | ToastProvider | { children, timeout?, limit?, closeIcon?, dismissLabel?, position?, stacked?, viewportClassName? } | — | Wraps Base UI Toast.Provider and renders the themed Viewport + toast list. Mount once near the app root, above any caller of useToast(). |
-| position | "top-left" \| "top-center" \| "top-right" \| "bottom-left" \| "bottom-center" \| "bottom-right" | "top-right" | Screen anchor for the toast stack. A bottom position sits above a BottomNav when the page has one, and clear of an open Sheet. |
+| position | "top-left" \| "top-center" \| "top-right" \| "bottom-left" \| "bottom-center" \| "bottom-right" | "top-right" | Screen anchor for the toast stack. A bottom position sits above a BottomNav or a pinned ActionBar when the page has one, and clear of an open Sheet. |
 | stacked | boolean | false | Stack the toasts like a deck of cards, the newest in front and the older ones peeking out behind it, a step smaller, instead of listing them one under another. Hovering or focusing the stack fans it out into the list. Use it when an app can raise several toasts in a row, so they don't take over the corner of the page. |
 | viewportClassName | string | — | Extra classes merged LAST onto the fixed viewport region — for safe-area insets or an offset (e.g. clearing a sidebar). |
 | timeout | number | 5000 | Default auto-dismiss time in ms for toasts. 0 keeps a toast until it is dismissed. Error and loading toasts default to 0 regardless of this value, and a toast carrying actionProps stays twice this long and at least 10000; a per-toast timeout overrides all of them. |
@@ -35143,7 +35431,7 @@ Use TopBar when a product's primary navigation runs across the top on desktop: a
 
 ## Tokens used
 
-`background`, `foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `border`, `ring`, `primary`, `primary-mark`, `primary-foreground`, `sidebar`, `sidebar-foreground`, `sidebar-accent`, `sidebar-accent-foreground`, `sidebar-border`, `sidebar-ring`
+`background`, `foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `border`, `ring`, `primary`, `primary-mark`, `primary-text`, `primary-foreground`, `sidebar`, `sidebar-foreground`, `sidebar-accent`, `sidebar-accent-foreground`, `sidebar-border`, `sidebar-ring`
 
 ## Motion
 
@@ -35326,7 +35614,7 @@ Use TrackList for things that are played in order: an album, a playlist, a podca
 
 ## Tokens used
 
-`foreground`, `muted-foreground`, `primary`, `accent`, `accent-foreground`, `overlay`, `overlay-foreground`, `ring`
+`foreground`, `muted-foreground`, `primary-text`, `accent`, `accent-foreground`, `overlay`, `overlay-foreground`, `ring`
 
 ## Motion
 
@@ -36337,7 +36625,7 @@ Which token to reach for, and what it is most often confused with. Generated fro
 - **`type-mono-sm-tracking`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
     - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
 
-### derived (29)
+### derived (30)
 
 - **`canvas`** — The WORK surface — the artboard, the document being edited. *Use for:* Behind the thing the tool operates on. `WorkspaceCanvas` uses it.
     - **Not** `background`. The thing being edited is not the page behind the UI, and collapsing the two makes the document indistinguishable from its chrome.
@@ -36381,6 +36669,8 @@ Which token to reach for, and what it is most often confused with. Generated fro
     - **Not** `bg-tone-2` on a mark. The fill is pinned dark enough to carry a white label, so a meter or dot painted with it reads brown, forest or plum. And not for text — that is `text-tone-2` — nor for a graphic that is the only carrier of its meaning, which owes 3:1 (WCAG 1.4.11): use the fill or add the text.
 - **`tone-3-mark`** — `tone-3` at graphic strength: the same hue lifted and saturated, for a mark that carries no text. *Use for:* A meter's or progress fill, a segmented bar, a status dot, a chart series, and the soft tint behind a badge or note (`bg-tone-3-mark/15`). Held to 2:1 on the page — visibility, not a text ratio — because each of these sits beside text that says the same thing. Every bundled theme tunes its own; a preset sets `--theme-tone-3-mark` or gets one derived from `tone-3`.
     - **Not** `bg-tone-3` on a mark. The fill is pinned dark enough to carry a white label, so a meter or dot painted with it reads brown, forest or plum. And not for text — that is `text-tone-3` — nor for a graphic that is the only carrier of its meaning, which owes 3:1 (WCAG 1.4.11): use the fill or add the text.
+- **`primary-text`** — The brand colour as text on the page, a card or a muted fill. *Use for:* Write `text-primary`: it reads this token, and only `bg-primary` reads the fill. For a link, a text action, the title of the track that is playing, the number of the current step. Held to 4.5:1 on `background`, `card` and `muted`. It is `primary` itself unless that is too dark to read in dark mode, or too pale in light mode, and then the same hue moved until it reads. A preset sets `theme-primary-text` only where that is not enough.
+    - **Not** `var(--primary)` as a text colour. The fill is tuned to carry its label, which can leave it well under 4.5:1 as text on a dark card. And not a label on the fill itself, which is `text-primary-foreground`, nor a line or dot, which is `primary-mark`.
 - **`chart-1`** — Slot 1 of the categorical chart palette: the colour series 1 takes when it names none. *Use for:* Read through `chartColor(0)` (or `var(--chart-1)`) for a series with no meaning attached — a category, a product, a region — and to hand the theme's palette to a charting library. Take the slots in order: the set is validated as neighbours, so skipping slots can put two similar hues side by side. Past eight series, fold the rest into "Other".
     - **Not** A tone mark (`tone-1-mark`, `success-mark`) when the series MEANS something — revenue is the brand, errors are destructive. The chart palette is for categories with no meaning, and a reader will not map its colours to status. And not a palette family step (`blue-500`): those are tuned for washes and text, not for separating eight neighbours under colour-blindness.
 - **`chart-2`** — Slot 2 of the categorical chart palette: the colour series 2 takes when it names none. *Use for:* Read through `chartColor(1)` (or `var(--chart-2)`) for a series with no meaning attached — a category, a product, a region — and to hand the theme's palette to a charting library. Take the slots in order: the set is validated as neighbours, so skipping slots can put two similar hues side by side. Past eight series, fold the rest into "Other".

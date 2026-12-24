@@ -134,6 +134,8 @@ export function FactItem({
 			text={source}
 			label={copyLabel ?? ["Copy", typeof term === "string" ? inSentence(term) : "", source].filter(Boolean).join(" ")}
 			copiedLabel={copiedLabel}
+			end={end}
+			hanging={!shortened}
 		/>
 	) : null
 
@@ -147,7 +149,16 @@ export function FactItem({
 			{...props}
 		>
 			<dt className="min-w-0 break-words text-muted-foreground">{term}</dt>
-			<dd className={cn("min-w-0 break-words", end && "text-end", shortened && "flex items-center", shortened && end && "justify-end")}>
+			<dd
+				className={cn(
+					"min-w-0 break-words",
+					end && "text-end",
+					shortened && "flex items-center",
+					shortened && end && "justify-end",
+					// The copy button's room, kept on every line: see CopyFact.
+					copy && !shortened && (end ? "pe-[calc(var(--control-xs)/2+--spacing(2.5))]" : "pe-[calc(var(--control-xs)+--spacing(0.5))]"),
+				)}
+			>
 				{empty ? (
 					<span className="text-muted-foreground">{emptyLabel}</span>
 				) : shortened ? (
@@ -155,8 +166,6 @@ export function FactItem({
 				) : (
 					<span className={type}>{children}</span>
 				)}
-				{/* A word joiner: the button never wraps onto a line of its own. */}
-				{copy && !shortened ? <span aria-hidden="true" className="select-none">{"\u2060"}</span> : null}
 				{copy}
 			</dd>
 		</div>
@@ -169,12 +178,23 @@ FactItem.displayName = "FactItem"
  * on the text at every density, and a 28px button does not make a 20px row
  * taller. In flow after the last word, so it stays beside a short value in a
  * wide column and follows a long one onto its last line.
+ *
+ * `hanging` takes no width in that line: it stands in padding the value keeps
+ * free at its end. So a value that fills its last line never drops the button
+ * onto a line of its own, and end-aligned lines all stop at one edge. With `end`
+ * the glyph, not the button's box, sits on the list's edge.
  */
-function CopyFact({ text, label, copiedLabel }: { text: string; label: string; copiedLabel: string }) {
+function CopyFact({ text, label, copiedLabel, end, hanging }: { text: string; label: string; copiedLabel: string; end: boolean; hanging: boolean }) {
 	const { copy, copied } = useCopy(text)
 	return (
-		<span className="inline-flex h-[1lh] shrink-0 items-center align-top">
-			<Button variant="ghost" size="icon-xs" aria-label={label} onClick={copy} className="text-muted-foreground">
+		<span
+			className={cn(
+				// The start margin is the focus ring's width, so it never covers the last character.
+				"ms-0.5 inline-flex h-[1lh] shrink-0 items-center align-top",
+				hanging && (end ? "-me-[calc(var(--control-xs)/2+--spacing(2.5))]" : "-me-[calc(var(--control-xs)+--spacing(0.5))]"),
+			)}
+		>
+			<Button variant="ghost" size="icon-xs" bleed={end ? "end" : undefined} aria-label={label} onClick={copy} className="text-muted-foreground">
 				<CopyGlyph copied={copied} />
 			</Button>
 			<CopiedStatus copied={copied} label={copiedLabel} />

@@ -160,7 +160,8 @@ export function SearchInput({
 					FIELD_SHELL,
 					FIELD_INVALID,
 					rung.field,
-					"[&::-webkit-search-cancel-button]:appearance-none",
+					// WebKit can keep its own clear glyph with appearance off, beside ours.
+					"[&::-webkit-search-cancel-button]:hidden",
 					tier.body,
 					density === "comfortable" && MOBILE_FIELD_TIER,
 					inputClassName,

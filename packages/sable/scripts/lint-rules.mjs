@@ -1031,7 +1031,7 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 			file: true,
 			code: true,
 			why:
-				"A colour utility that does not exist, so Tailwind generates nothing and the element keeps the colour it inherits. A status token's `-text` half is read by the plain utility: `text-destructive`, `text-success`, `text-tone-warning` and `text-tone-info` already paint `--destructive-text` and the rest. Other names here are one or two letters from a real token. Use the utility the finding names. If the name is your own colour, declare it (`@theme inline { --color-<name>: … }`) in a stylesheet the linter reads.",
+				"A colour utility that does not exist, so Tailwind generates nothing and the element keeps the colour it inherits. A status token's `-text` half is read by the plain utility: `text-destructive`, `text-success`, `text-tone-warning` and `text-tone-info` already paint `--destructive-text` and the rest, and `text-primary` paints `--primary-text`. Other names here are one or two letters from a real token. Use the utility the finding names. If the name is your own colour, declare it (`@theme inline { --color-<name>: … }`) in a stylesheet the linter reads.",
 			scan(text, ctx) {
 				const out = []
 				let ranges = null

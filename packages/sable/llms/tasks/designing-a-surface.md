@@ -1,14 +1,35 @@
 # Task: designing a surface with Sable
 
-Tokens make decisions consistent; they do not decide what deserves attention.
-Start with the user's task and content, then set a direction
-([setting-a-direction.md](./setting-a-direction.md)): seven commitments that
-every later choice answers to. [designing-an-app.md](./designing-an-app.md) and
-[building-a-marketing-site.md](./building-a-marketing-site.md) say what strong
-screens of each kind do. Sable's
-default Sable identity is a starting point. A consumer can be light-first,
-photographic, editorial, playful, or quiet while retaining semantic tokens,
-accessible behavior, and a coherent interaction policy.
+Tokens make decisions consistent; they do not decide what deserves attention. This is
+how one surface gets composed once there is a direction
+([setting-a-direction.md](./setting-a-direction.md)).
+
+## The core
+
+- **Design the one to three signature surfaces first,** from the direction: the places
+  the product's identity lives. Forms, settings, menus and tables can take Sable's
+  defaults.
+- **Decide what leads before choosing any container,** and set the major regions with
+  real text and assets before decorating details.
+- **Patterns are anatomy, not the design.** A palette swap on a stock page is not a
+  new composition.
+- **Sable owns behaviour; the app owns composition and assets.** Repeated overrides to
+  change a control mean a missing token or prop, so name it.
+- **Visible actions work.** A demo of success shows changed data or a confirmation, not
+  an inert button.
+
+Sable's default identity is a starting point. A product can be light-first,
+photographic, editorial, playful or quiet and keep its tokens and behaviour.
+
+## When to read the rest
+
+- **1. Write a short surface brief**: filling the builder's part of the brief; what
+  each decision has to say.
+- **2. Retrieve applicable lessons and contracts**: when the project has recorded
+  lessons, an atlas or preferences.
+- **3. Choose composition before components**: composing a signature surface.
+- **4. Make the intended behavior real**: wiring its states and motion.
+- **5. Inspect, repair, and record**: once it renders.
 
 ## 1. Write a short surface brief
 
@@ -67,12 +88,9 @@ over how often a reference or preference was used in the past.
 ## 3. Choose composition before components
 
 Patterns are references for anatomy and imports when their information
-architecture matches. They are never the design: start from the direction and
-what the screen is for, and decide what leads before choosing any container. Use layout primitives and semantic HTML
+architecture matches. Use layout primitives and semantic HTML
 for bespoke pages; record why a shell does or does not fit. The closest pattern's
 similarity score describes reuse and cannot establish quality.
-
-Establish the major regions with real text and assets before decorating details.
 
 Record the ownership boundary: Sable behavior components and semantic tokens,
 app-owned composition and assets, and any native controls or custom behavior.

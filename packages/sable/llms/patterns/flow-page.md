@@ -30,8 +30,8 @@ A multi-step task on a page of its own (a three-step CSV import): a pinned bar w
 ```tsx
 "use client"
 
-import { useState } from "react"
-import { ActionBar, Attachment, Button, Checkbox, Field, FileDropzone, Icon, Region, Row, Select, SelectContent, SelectItem, SelectTrigger, Stack, Stepper, StepperItem } from "@sableui/react"
+import { useState, useEffect, useRef } from "react"
+import { ActionBar, Attachment, Button, Checkbox, FactItem, FactList, Field, FileDropzone, Icon, Region, Row, Select, SelectContent, SelectItem, SelectTrigger, Stack, Stepper, StepperItem } from "@sableui/react"
 
 const steps = ["File", "Columns", "Check"]
 
@@ -69,13 +69,29 @@ export function FlowPage() {
 	const last = step === steps.length - 1
 	const question = questions[step]
 
+	// Each step starts at its question: focus goes there, and the page scrolls with it.
+	const heading = useRef<HTMLHeadingElement>(null)
+	const moved = useRef(false)
+	const go = (to: number) => {
+		moved.current = true
+		if (to < steps.length) setStep(to)
+		else setDone(true)
+	}
+	useEffect(() => {
+		if (moved.current) heading.current?.focus()
+	}, [step, done])
+
 	if (done) {
 		return (
 			<main className="flex min-h-dvh flex-col items-center justify-center bg-background p-6">
 				<Stack gap={3} align="center" className="max-w-sm text-center">
 					<Icon name="circle-check" className="text-4xl text-success" />
-					<h1 className="text-heading-2">48 companies imported</h1>
-					<p className="text-body-md text-muted-foreground">Three that were already here have been updated. Two rows had no name and were left out.</p>
+					<h1 ref={heading} tabIndex={-1} className="text-heading-2 outline-none">
+						48 companies imported
+					</h1>
+					<p className="text-body-md text-muted-foreground">
+						Three that were already here {update ? "have been updated" : "were left as they are"}. Two rows had no name and were left out.
+					</p>
 					<Row gap={2} justify="center" wrap className="pt-2">
 						<Button>See the companies</Button>
 						<Button variant="ghost">Download the two rows</Button>
@@ -100,7 +116,7 @@ export function FlowPage() {
 					</p>
 					<Stepper current={step} aria-label="Import steps" className="ms-auto hidden w-lg lg:flex">
 						{steps.map((title, i) => (
-							<StepperItem key={title} title={title} onSelect={i < step ? () => setStep(i) : undefined} />
+							<StepperItem key={title} title={title} onSelect={i < step ? () => go(i) : undefined} />
 						))}
 					</Stepper>
 				</Region>
@@ -111,7 +127,9 @@ export function FlowPage() {
 					{/* One question a step. The heading is the question, not the step's name again. */}
 					<Stack gap={6} className="min-w-0 max-w-xl">
 						<Stack gap={1.5}>
-							<h1 className="text-heading-2">{question.title}</h1>
+							<h1 ref={heading} tabIndex={-1} className="scroll-mt-24 text-heading-2 outline-none">
+								{question.title}
+							</h1>
 							<p className="text-body-lg text-muted-foreground">{question.lead}</p>
 						</Stack>
 
@@ -149,12 +167,12 @@ export function FlowPage() {
 						{step === 1 ? (
 							<ul className="divide-y divide-border border-y border-border">
 								{columns.map((column) => (
-									<li key={column.header} className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 py-3">
+									<li key={column.header} className="grid grid-cols-[minmax(0,2fr)_auto_minmax(0,3fr)] items-center gap-3 py-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
 										<Stack gap={0} className="min-w-0">
 											<span className="truncate text-label-md">{column.header}</span>
 											<span className="truncate text-body-sm text-muted-foreground">{column.sample}</span>
 										</Stack>
-										<Icon name="arrow-right" className="text-muted-foreground" />
+										<Icon name="arrow-right" className="text-muted-foreground rtl:-scale-x-100" />
 										<Select
 											items={fields}
 											value={mapping[column.header]}
@@ -192,13 +210,18 @@ export function FlowPage() {
 					<aside aria-label="This import so far" className="lg:border-s lg:border-border lg:ps-10">
 						<Stack gap={4}>
 							<h2 className="text-label-md text-muted-foreground">This import</h2>
-							<dl className="flex flex-col gap-3">
-								<Fact term="File" value={file ?? "Not chosen yet"} quiet={!file} />
-								<Fact term="Rows" value={file ? "53" : "–"} quiet={!file} />
-								<Fact term="Columns used" value={step > 0 ? `${mapped} of ${columns.length}` : "–"} quiet={step === 0} />
-								<Fact term="Goes to" value="Companies, owned by you" />
-							</dl>
-							<p className="text-body-sm text-muted-foreground">You can undo an import for 30 days from Settings.</p>
+							<FactList align="end">
+								<FactItem term="File" truncate="middle" emptyLabel="Not chosen yet">
+									{file}
+								</FactItem>
+								<FactItem term="Rows" emptyLabel="–">
+									{file ? 53 : null}
+								</FactItem>
+								<FactItem term="Columns used" emptyLabel="–">
+									{step > 0 ? `${mapped} of ${columns.length}` : null}
+								</FactItem>
+								<FactItem term="Goes to">Companies, owned by you</FactItem>
+							</FactList>
 						</Stack>
 					</aside>
 				</div>
@@ -207,18 +230,19 @@ export function FlowPage() {
 			{/* The foot holds the two ways on. It stays in view, so Continue is never below the fold. */}
 			<ActionBar
 				max="content"
+				stretch
 				label="Import"
 				start={
 					step > 0 ? (
-						<Button variant="ghost" onClick={() => setStep(step - 1)}>
+						<Button variant="ghost" onClick={() => go(step - 1)}>
 							Back
 						</Button>
 					) : null
 				}
-				note={last ? "This adds records to your workspace." : "Nothing is imported until the last step."}
+				note={last ? "You can undo this for 30 days, from Settings." : "Nothing is imported until the last step."}
 				// The last step's button says what it does, with the number.
 				actions={
-					<Button disabled={!file} onClick={() => (last ? setDone(true) : setStep(step + 1))}>
+					<Button disabled={!file} onClick={() => go(step + 1)}>
 						{last ? "Import 48 companies" : "Continue"}
 					</Button>
 				}
@@ -232,15 +256,6 @@ function Outcome({ figure, label }: { figure: string; label: string }) {
 		<div className="flex flex-col-reverse gap-1">
 			<dt className="text-body-sm text-muted-foreground">{label}</dt>
 			<dd className="text-heading-3 tabular-nums">{figure}</dd>
-		</div>
-	)
-}
-
-function Fact({ term, value, quiet = false }: { term: string; value: ReactNode; quiet?: boolean }) {
-	return (
-		<div className="flex items-baseline justify-between gap-4">
-			<dt className="text-body-sm text-muted-foreground">{term}</dt>
-			<dd className={quiet ? "min-w-0 truncate text-body-sm text-muted-foreground" : "min-w-0 truncate text-body-sm"}>{value}</dd>
 		</div>
 	)
 }

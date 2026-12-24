@@ -62,6 +62,18 @@ describe("NotificationBadge", () => {
 		expect(container.querySelector("[data-slot=notification-badge]")).toHaveAttribute("data-motion", "subtle")
 	})
 
+	it("fills with the theme's highlight and its paired ink", () => {
+		const { container } = renderWithProviders(
+			<>
+				<NotificationBadge count={3} tone="highlight" />
+				<NotificationBadge dot tone="highlight" />
+			</>,
+		)
+		const [count, dot] = container.querySelectorAll("[data-slot=notification-badge]")
+		expect(count).toHaveClass("bg-highlight", "text-highlight-foreground")
+		expect(dot).toHaveClass("bg-highlight")
+	})
+
 	it("renders nothing at zero", () => {
 		const { container } = renderWithProviders(<NotificationBadge count={0} />)
 		expect(container.querySelector("[data-slot=notification-badge]")).toBeNull()

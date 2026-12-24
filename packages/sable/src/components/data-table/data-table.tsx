@@ -596,8 +596,9 @@ export function DataTable<Row>({
 						: undefined
 				}
 				className={cn(
+					// An outline, not a ring: Safari paints no box-shadow on a table row.
 					onRowClick &&
-						"cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+						"cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
 					stackWidth && STACK_ROW,
 					stackWidth && bleed && STACK_RULE,
 					stackWidth && selectable && "[--stack-select:--spacing(7)]",

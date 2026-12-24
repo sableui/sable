@@ -47,6 +47,25 @@ describe("Sheet", () => {
 		expect(list).toContainElement(screen.getByText("Low tide, high noon"))
 	})
 
+	it.each([
+		["right", true, true],
+		["left", true, true],
+		["top", true, false],
+		["bottom", false, true],
+	] as const)("keeps a %s sheet off the safe areas it touches, outside its scrollport", async (side, top, bottom) => {
+		render(
+			<Sheet open>
+				<SheetContent side={side} className="p-0">
+					<SheetTitle>Filters</SheetTitle>
+				</SheetContent>
+			</Sheet>,
+		)
+		// Borders, so neither a caller's p-0 nor scrolling takes them away.
+		const { className } = await screen.findByRole("dialog")
+		expect(className.includes("border-t-[length:env(safe-area-inset-top,0px)]")).toBe(top)
+		expect(className.includes("env(safe-area-inset-bottom,0px)")).toBe(bottom)
+	})
+
 	it("opens from the trigger as a labelled, described dialog", async () => {
 		render(
 			<Sheet>

@@ -5,6 +5,7 @@ import { Region, type RegionMax } from "../../layout/Region"
 import { BLEED_FIRST_START } from "../../lib/bleed"
 import { cn } from "../../lib/cn"
 import { mergeRefs } from "../../lib/refs"
+import { setToastClearance, toastClearanceIn } from "../../lib/toast-clearance"
 import { useIsomorphicLayoutEffect } from "../../lib/use-isomorphic-layout-effect"
 import type { ViewportBreakpoint } from "../../lib/use-media-query"
 import { actionBarVariants } from "./action-bar.variants"
@@ -55,6 +56,35 @@ function boxBefore(bar: HTMLElement): Element | null {
 	return node
 }
 
+declare const process: { env: { NODE_ENV?: string } }
+
+/** Inside try, not behind `typeof process`: bundlers replace the literal text, and a build that defines nothing reads as production. */
+function isDevelopment() {
+	try {
+		return process.env.NODE_ENV !== "production"
+	} catch {
+		return false
+	}
+}
+
+/**
+ * Whether the bar has nowhere to travel, so it can never pin: it is out of view
+ * below, where a working one would be at the scroller's foot, and its parent (or
+ * its row of a grid) holds nothing else for it to ride over. A bar that is only
+ * waiting for its section to scroll into view shares that section with content.
+ */
+function isStranded(bar: HTMLElement, box: DOMRect, scroller: HTMLElement): boolean {
+	const parent = bar.parentElement
+	const foot = scroller === document.documentElement ? window.innerHeight : scroller.getBoundingClientRect().bottom
+	if (!parent || box.height === 0 || box.top < foot) return false
+	const grid = getComputedStyle(parent).display.includes("grid")
+	return !Array.from(parent.children).some((node) => {
+		if (node === bar) return false
+		const { top, bottom, height } = node.getBoundingClientRect()
+		return height > 0 && (!grid || (top < box.bottom && bottom > box.top))
+	})
+}
+
 /**
  * ActionBar: the actions that finish a page or a step, pinned to the foot of
  * whatever scrolls so they are never below the fold.
@@ -91,6 +121,7 @@ export function ActionBar({
 	const setBar = useMemo(() => mergeRefs(ref, barRef), [ref])
 	const measureRef = useRef<(() => void) | null>(null)
 	const [overlapping, setOverlapping] = useState(false)
+	const warned = useRef(false)
 
 	useIsomorphicLayoutEffect(() => {
 		const bar = barRef.current
@@ -105,9 +136,17 @@ export function ActionBar({
 			const before = pinned ? boxBefore(bar) : null
 			// More than a pixel, or a fractional layout draws the edge at rest.
 			setOverlapping(before !== null && before.getBoundingClientRect().bottom > box.top + 1)
+			const reach = Math.ceil(box.height + (Number.parseFloat(bottom) || 0))
 			// Focus moved by Tab stops above the bar, not behind it.
-			if (pads) {
-				scroller.style.scrollPaddingBottom = pinned ? `${Math.ceil(box.height + (Number.parseFloat(bottom) || 0))}px` : ""
+			if (pads) scroller.style.scrollPaddingBottom = pinned ? `${reach}px` : ""
+			// A bottom toast sits above it too. A hidden bar has no height and claims nothing.
+			setToastClearance(bar, pinned && box.height > 0 ? toastClearanceIn(scroller, reach) : null)
+			if (!warned.current && pinned && isDevelopment() && isStranded(bar, box, scroller)) {
+				warned.current = true
+				console.warn(
+					"Sable: <ActionBar> cannot pin here. A sticky bar travels only within its parent, and this one's parent has no other content above it. Make it the last child of the element that holds the page's content, or set `staticFrom` if it belongs in the flow.",
+					bar,
+				)
 			}
 		}
 		measureRef.current = measure
@@ -129,6 +168,7 @@ export function ActionBar({
 			window.removeEventListener("resize", schedule)
 			observer?.disconnect()
 			if (pads) scroller.style.scrollPaddingBottom = ""
+			setToastClearance(bar, null)
 			measureRef.current = null
 		}
 	}, [])
@@ -146,8 +186,11 @@ export function ActionBar({
 						"min-w-0 flex-1 text-body-sm text-pretty text-muted-foreground",
 						// Beside a way back it belongs to the actions; alone it starts the bar.
 						start != null && "text-end",
-						// No room for one row: the note goes above, at full width.
-						"@max-md/action-bar:order-first @max-md/action-bar:basis-full @max-md/action-bar:text-start",
+						// No room for one row: the note goes above, at full width. Alone with a
+						// short action it may still fit beside it, so it wraps only when it has to.
+						start != null || stretch
+							? "@max-md/action-bar:order-first @max-md/action-bar:basis-full @max-md/action-bar:text-start"
+							: "@max-md/action-bar:basis-48",
 					)}
 				>
 					{note}

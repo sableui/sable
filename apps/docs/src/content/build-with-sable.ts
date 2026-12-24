@@ -122,6 +122,13 @@ export const COMMANDS: Command[] = [
 		keywords: ["score", "hallucinated", "adoption", "inventory"],
 	},
 	{
+		name: "brief",
+		run: "pnpm exec sable brief --template",
+		does: "Prints the blank creative brief: twelve questions about who it is for, the brand, the look and what it must not look like.",
+		when: "Before a build you have a direction for. Save it as design/brief.md and the build follows it.",
+		keywords: ["creative brief", "direction", "art direction", "template", "questions"],
+	},
+	{
 		name: "capture",
 		run: "pnpm exec sable capture --serve dist",
 		does: "Photographs every screen and state listed in design/captures.json, at desktop and phone width in light and dark, with contact sheets. Names any picture that may be wrong.",

@@ -729,6 +729,14 @@ export const TOKEN_DOCS: Record<string, TokenDoc> = {
 			} satisfies TokenDoc,
 		]),
 	),
+	"primary-text": {
+		intent: "The brand colour as text on the page, a card or a muted fill.",
+		whenToUse:
+			"Write `text-primary`: it reads this token, and only `bg-primary` reads the fill. For a link, a text action, the title of the track that is playing, the number of the current step. Held to 4.5:1 on `background`, `card` and `muted`. It is `primary` itself unless that is too dark to read in dark mode, or too pale in light mode, and then the same hue moved until it reads. A preset sets `theme-primary-text` only where that is not enough.",
+		insteadOf:
+			"`var(--primary)` as a text colour. The fill is tuned to carry its label, which can leave it well under 4.5:1 as text on a dark card. And not a label on the fill itself, which is `text-primary-foreground`, nor a line or dot, which is `primary-mark`.",
+		pairsWith: ["background", "card", "muted"],
+	},
 	"primary-mark": {
 		intent: "The brand colour as a line, dot, ring or bar on the page, a card or a muted fill.",
 		whenToUse:

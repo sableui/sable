@@ -4,6 +4,30 @@ Bundled presets are maintained with Sable. Personal presets are app-owned JSON
 files that use the same component and token contract. Canvas and the skill read
 the same portable format; no separate review app is required.
 
+## The core
+
+- With no preset supplied, the direction becomes the app's own: fonts, display weight,
+  neutrals, primary, radii and `direction` text, in light and dark. A new hue alone is
+  not a direction.
+- Start from `sable preset --template`, save it as `.sable/presets/<id>.json`, run
+  `sable preset --check`, compile it with `sable preset --css`, and import that after
+  Sable's stylesheet.
+- Load the fonts it names. A preset only names them, and a missing family falls back
+  to a system face without an error.
+- Register it on `SableThemeProvider` and mount a `ThemeSwitcher`.
+- A supplied preset is fixed input. Report a finding on its colours; do not change them.
+
+## When to read the rest
+
+- **What the record holds**: writing or editing the JSON.
+- **Without a supplied preset**: a new build with its own direction.
+- **Build a product**: wiring any preset into the app; it has the code.
+- **Apply to an existing app**: a restyle of an app that runs.
+- **Import and customize**: working in Canvas.
+- **Upgrade the package and skill**: after a Sable upgrade.
+
+## What the record holds
+
 The schema contains `schemaVersion: 1`, a lowercase slug `id`, `label`, positive
 `revision`, authoring `sableVersion`, `defaultMode`, `fonts.sans`/`fonts.mono`
 (optional `display`), design `direction`, optional `references`, and

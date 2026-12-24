@@ -81,7 +81,7 @@ export const trackListMeta: ComponentMeta = {
 				"One track. With artwork and no number, play sits on the cover. detail is a second column (the album) shown from 42rem. duration is in seconds. Pass label when title is not a string. Outside a TrackList it is a plain row, as a Queue's current item is.",
 		},
 	],
-	tokensUsed: ["foreground", "muted-foreground", "primary", "accent", "accent-foreground", "overlay", "overlay-foreground", "ring"],
+	tokensUsed: ["foreground", "muted-foreground", "primary-text", "accent", "accent-foreground", "overlay", "overlay-foreground", "ring"],
 	motion: [
 		{ slot: "arrival", recipe: "none", part: "Rows", why: "A list opened to be played from. Staggered rows would move under the first click." },
 		{

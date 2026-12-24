@@ -13,7 +13,7 @@
  */
 
 import { parseHex } from "../components/color-field/color"
-import type { MarkToken, SemanticToken } from "../themes/_contract"
+import type { BrandTextToken, MarkToken, SemanticToken } from "../themes/_contract"
 import {
 	contrastRatio,
 	inkFor,
@@ -61,7 +61,7 @@ export interface ColorScopeOptions {
 	hues?: Partial<Record<ColorScopeHue, ColorScopeInput>>
 }
 
-export type ColorScopeToken = SemanticToken | MarkToken
+export type ColorScopeToken = SemanticToken | MarkToken | BrandTextToken
 
 export interface ColorScopeResult {
 	/** The mode that was used. Put it on the element as a class. */
@@ -233,6 +233,7 @@ const SAME_AS: Partial<Record<ColorScopeToken, (typeof COLOR_SCOPE_EASED)[number
 	"sidebar-ring": "ring",
 	// `primary` is already held to 4.5:1 on every surface of a scope.
 	"primary-mark": "primary",
+	"primary-text": "primary",
 }
 
 /**

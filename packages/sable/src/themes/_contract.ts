@@ -607,6 +607,20 @@ export const MARK_TOKENS = [
 export type MarkToken = (typeof MARK_TOKENS)[number]
 
 /**
+ * The brand colour drawn as text on a surface: a link, a current track's title.
+ * `text-primary` reads it, as `text-destructive` reads `destructive-text`, while
+ * `bg-primary` keeps the fill.
+ *
+ * Unlike the status text tokens it is derived (styles.css), so a theme that
+ * predates it needs nothing: it is `primary` itself wherever that reads at 4.5:1,
+ * and otherwise the same hue lifted in dark mode or lowered in light mode. A
+ * theme overrides it with `--theme-primary-text`.
+ */
+export const BRAND_TEXT_TOKENS = ["primary-text"] as const
+
+export type BrandTextToken = (typeof BRAND_TEXT_TOKENS)[number]
+
+/**
  * The categorical chart palette — the colour of series 1…8 when a series names
  * none (`chartColor(i)` in lib/chart, and every Sable chart's default).
  *

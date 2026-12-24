@@ -52,7 +52,7 @@ Use TopBar when a product's primary navigation runs across the top on desktop: a
 
 ## Tokens used
 
-`background`, `foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `border`, `ring`, `primary`, `primary-mark`, `primary-foreground`, `sidebar`, `sidebar-foreground`, `sidebar-accent`, `sidebar-accent-foreground`, `sidebar-border`, `sidebar-ring`
+`background`, `foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `border`, `ring`, `primary`, `primary-mark`, `primary-text`, `primary-foreground`, `sidebar`, `sidebar-foreground`, `sidebar-accent`, `sidebar-accent-foreground`, `sidebar-border`, `sidebar-ring`
 
 ## Motion
 

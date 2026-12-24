@@ -282,7 +282,9 @@ const COMMANDS = [
 		flags: [
 			{ name: "--list", value: null, describe: "List every doc slug." },
 			{ name: "--kind", value: "package|components|layout|patterns|blocks|foundations|reference|tasks|taste", describe: "With --list: one kind." },
+			{ name: "--section", value: "heading", repeatable: true, describe: "Print one section by its heading, or by enough of it to be unambiguous. Repeatable." },
 		],
+		notes: ["Start a long guide with --detail brief: its core, then its sections and when to read each. Without it, docs prints the whole guide."],
 		returns: ["docs.list", "docs.detail"],
 	},
 	{
@@ -491,7 +493,7 @@ const ERROR_CODES = [
 	{ code: "ERR_UNKNOWN_LAYOUT", when: "No layout primitive by that name." },
 	{ code: "ERR_UNKNOWN_TOKEN_GROUP", when: "No token group or token by that name." },
 	{ code: "ERR_UNKNOWN_UTILITY", when: "No utility or variant by that name. `suggestions` carries near matches." },
-	{ code: "ERR_UNKNOWN_DOC", when: "No package guide or doc mirror by that slug. `suggestions` carries near matches and the package guides." },
+	{ code: "ERR_UNKNOWN_DOC", when: "No package guide or doc mirror by that slug, or no single section of it by that heading. `suggestions` carries near matches and the package guides, or the guide's sections." },
 	{ code: "ERR_UNKNOWN_PROVIDER", when: "No provider by that name. `suggestions` carries near matches." },
 	{ code: "ERR_UNKNOWN_ICON", when: "No icon by that name in the contract. `suggestions` carries the names to use instead." },
 	{ code: "ERR_UNKNOWN_EXAMPLE", when: "The component has no example with that label. `suggestions` carries near matches as commands." },
@@ -1791,6 +1793,54 @@ function docSlugs() {
 	return out
 }
 
+/** The `##` and `###` sections of a doc, in order, with fenced code skipped. A section holds its own subsections. */
+function docSections(lines) {
+	const heads = []
+	let fence = false
+	lines.forEach((line, i) => {
+		if (/^\s*(```|~~~)/.test(line)) fence = !fence
+		const m = fence ? null : line.match(/^(#{2,3})\s+(.+?)\s*$/)
+		if (m) heads.push({ level: m[1].length, title: m[2], start: i })
+	})
+	return heads.map((h, i) => {
+		const end = heads.slice(i + 1).find((next) => next.level <= h.level)?.start ?? lines.length
+		return { ...h, end, text: lines.slice(h.start, end).join("\n").trimEnd() }
+	})
+}
+
+/** A heading as someone would type it: no number, no code marks, no case. */
+const headingKey = (title) => title.toLowerCase().replace(/[`*]/g, "").replace(/^\d+\.\s+/, "").replace(/[.:?!]+$/, "").trim()
+
+function findDocSection(sections, want, slug) {
+	const key = headingKey(want)
+	const tiers = [(k) => k === key, (k) => k.startsWith(key), (k) => k.includes(key)]
+	const hits = key ? (tiers.map((test) => sections.filter((s) => test(headingKey(s.title)))).find((found) => found.length) ?? []) : []
+	if (hits.length === 1) return hits[0]
+	fail(
+		"ERR_UNKNOWN_DOC",
+		hits.length ? `"${want}" matches ${hits.length} sections of ${slug}.` : `${slug} has no section "${want}".`,
+		(hits.length ? hits : sections).map((s) => `sable docs ${slug} --section "${s.title.replace(/`/g, "")}"`),
+	)
+}
+
+/** The guide's own "When to read the rest" list closes its core. */
+const CONTENTS_HEADING = "when to read the rest"
+
+/** A guide's core: through its contents list when it has one, else its opening and a list of its sections. */
+function docBrief(lines, sections, slug) {
+	const how = `Print a section: sable docs ${slug} --section "<heading>". The whole guide: sable docs ${slug}`
+	const contents = sections.find((s) => headingKey(s.title) === CONTENTS_HEADING)
+	if (contents) return `${lines.slice(0, contents.end).join("\n").trimEnd()}\n\n${how}`
+	const top = sections.filter((s) => s.level === 2)
+	if (!top.length) return lines.join("\n")
+	const list = top.map((s) => {
+		const prose = s.text.split("\n").slice(1).join("\n").split(/\n\s*\n/).find((p) => /^\s*[A-Za-z*`[]/.test(p))
+		const first = prose?.replace(/\s+/g, " ").replace(/\*\*/g, "").trim().match(/^.{15,200}?[.?](?=\s|$)/)?.[0]
+		return `- ${s.title} (${s.text.split(/\s+/).length} words)${first ? `: ${first}` : ""}`
+	})
+	return `${lines.slice(0, top[0].start).join("\n").trimEnd()}\n\nSections:\n${list.join("\n")}\n\n${how}`
+}
+
 function cmdDocs() {
 	const all = docSlugs()
 	const kind = flags.get("kind")
@@ -1823,7 +1873,17 @@ function cmdDocs() {
 			"sable docs --list — every slug, by kind",
 		])
 	const content = readFileSync(hit.path, "utf8")
-	ok("docs.detail", { kind: hit.kind, slug: hit.slug, content }, content)
+	const wanted = flags.get("section")
+	if (!wanted && detailLevel("full") !== "brief") return ok("docs.detail", { kind: hit.kind, slug: hit.slug, content }, content)
+	const lines = content.split(/\r?\n/)
+	const sections = docSections(lines)
+	if (wanted) {
+		const picked = wanted.map((name) => findDocSection(sections, name === true ? "" : name, hit.slug))
+		const text = picked.map((s) => s.text).join("\n\n")
+		return ok("docs.detail", { kind: hit.kind, slug: hit.slug, sections: picked.map((s) => s.title), content: text }, text)
+	}
+	const brief = docBrief(lines, sections, hit.slug)
+	ok("docs.detail", { kind: hit.kind, slug: hit.slug, detail: "brief", sections: sections.map((s) => s.title), content: brief }, brief)
 }
 
 /* ── doctor ─────────────────────────────────────────────────────────────────── */
@@ -2435,7 +2495,7 @@ const PATTERN_IS_AN_EXAMPLE = [
  */
 const MANUAL_REVIEW = [
 	{ step: "Measure the rendered design", how: "sable inspect <url> --captures .sable/review on every route (--mode both when it ships light and dark), desktop (≥1024px) and mobile (≤480px). It measures what lint cannot see (line length, baselines, gaps, edges, font sizes and weights, colour share, overflow), asks about layouts that often read as generic, and saves the captures the next steps need (each width, greyscale, focus ring). sable capture photographs the rest of the set: every screen, open dialog and later step, in both modes, with a contact sheet. Fix what it reports as broken; answer each observation by fixing the screen or saying why it is intended (--accept keeps what the user's direction calls for)." },
-	{ step: "Finish it", how: "sable docs finishing-a-design — first, at 390px, whether each main screen shows what the person came for and lets them act on it; then a pass over spacing, alignment and type on the rendered screen at desktop and at 390px: one gap per relationship, shared baselines, exact edges, one dominant size, weight used sparingly, lede in proportion, no stranded last lines. Fix each at its source (a spacing step, a tier, the preset), not with a nudge." },
+	{ step: "Finish it", how: "sable docs finishing-a-design --detail brief — first, at 390px, whether each main screen shows what the person came for and lets them act on it; then a pass over spacing, alignment and type on the rendered screen at desktop and at 390px: one gap per relationship, shared baselines, exact edges, one dominant size, weight used sparingly, lede in proportion, no stranded last lines. Fix each at its source (a spacing step, a tier, the preset), not with a nudge." },
 	{ step: "Have it judged", how: "sable docs design-critique — by a reviewer that did not build the page, given only the captures, the direction's seven lines, that guide and sable docs craft-review. It returns a verdict and findings. Fix, recapture, and send the new captures to a fresh reviewer until the verdict is \"holds up\", for as many rounds as the review depth chosen for this project allows (quick 1, standard up to 3, thorough up to 7; standard when none was chosen). \"Holds up, if these are fixed\" is not a pass while any is blocking: fix them and have a fresh reviewer check those fixes. \"Tidy and anyone's\" sends the build back to its direction. No command scores how a screen looks, and a quiet report is not approval." },
 	{ step: "Use it", how: "sable docs reviewing-a-journey and sable docs testing-with-real-data — operate the primary task and its recovery path by keyboard and by touch through loading, empty, error and success, with the realistic worst case for every value: the long and the two-letter name, the missing field, a count of one, the empty and the huge list, at its real container width." },
 	{ step: "Watch it", how: "sable docs layout-stability and sable docs reviewing-motion — on a slow, cold load nothing moves that the person did not move; motion explains a change; with prefers-reduced-motion (or MotionProvider \"reduced\") state still changes and nothing keeps moving." },

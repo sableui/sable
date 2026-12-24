@@ -24,6 +24,14 @@ const ACCENT_TONE = "primary"
 const VARIANT_EXCEPTIONS: Record<string, string[]> = { Button: ["destructive"] }
 /** Avatar's `auto` is not a tone: it picks one of the shared tones from the seed. */
 const TONE_SELECTORS: Record<string, string[]> = { Avatar: ["auto"] }
+/**
+ * NotificationBadge's `highlight` is the theme's own `highlight` token, not a
+ * severity: a product uses it for one meaning of its own ("we owe a reply"),
+ * which no status tone says and `primary` cannot when the brand is another
+ * colour. Allowed on a count bubble only. A surface that states a status still
+ * picks from the shared list.
+ */
+const EXTRA_TONES: Record<string, string[]> = { NotificationBadge: ["highlight"] }
 
 describe("tone vocabulary", () => {
 	it("keeps the status tones a subset of Badge's tones", () => {
@@ -35,7 +43,7 @@ describe("tone vocabulary", () => {
 		const offenders = registry.components.flatMap((c) =>
 			(c.props ?? [])
 				.filter((p) => p.name === "tone")
-				.flatMap((p) => values(p.type).filter((v) => !allowed.has(v) && !TONE_SELECTORS[c.name]?.includes(v)).map((v) => `${c.name}: tone "${v}"`)),
+				.flatMap((p) => values(p.type).filter((v) => !allowed.has(v) && !TONE_SELECTORS[c.name]?.includes(v) && !EXTRA_TONES[c.name]?.includes(v)).map((v) => `${c.name}: tone "${v}"`)),
 		)
 		expect(offenders).toEqual([])
 	})

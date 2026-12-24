@@ -13,6 +13,7 @@ import {
 	useState,
 } from "react"
 import { Icon } from "../../icon"
+import { BLEED_LAST_END } from "../../lib/bleed"
 import { cn } from "../../lib/cn"
 import { hitTargetTouch } from "../../lib/hit-target"
 import { isPromise } from "../../lib/is-promise"
@@ -142,7 +143,7 @@ export function TaskGroup({
 							{total != null ? <span className="ms-1 text-body-sm tabular-nums">{total}</span> : null}
 						</Heading>
 					) : null}
-					{action != null ? <div className="ms-auto flex shrink-0 items-center">{action}</div> : null}
+					{action != null ? <div className={cn("ms-auto flex shrink-0 items-center", BLEED_LAST_END)}>{action}</div> : null}
 				</div>
 			) : null}
 			{rows > 0 ? (
@@ -186,6 +187,9 @@ export interface TaskRowProps extends Omit<ComponentPropsWithRef<"li">, "title">
 	 */
 	onComplete?: () => void | Promise<unknown>
 }
+
+/** How long a ticked row stays before it leaves, in ms, when the motion tokens do not say. */
+const HOLD = 300
 
 /** One task. Goes in a TaskGroup. */
 export function TaskRow({
@@ -233,9 +237,14 @@ export function TaskRow({
 			} else settle()
 		}
 		let animation: Animation | undefined
-		if (latest.current.enabled && typeof row.animate === "function") {
+		let wait: ReturnType<typeof setTimeout> | undefined
+		if (typeof row.animate !== "function") finish(true)
+		// Without motion the row does not travel, but it still waits: a row that is
+		// gone at the press shows no tick and leaves no moment to take one back.
+		else if (!latest.current.enabled) wait = setTimeout(() => finish(true), HOLD)
+		else {
 			// Long enough to see the tick land, and to take it back; then the row closes up.
-			const hold = durationToken(row, "--motion-duration-slow") ?? 300
+			const hold = durationToken(row, "--motion-duration-slow") || HOLD
 			const close = durationToken(row, "--motion-duration-base") ?? 200
 			const height = `${row.offsetHeight}px`
 			animation = row.animate(
@@ -246,7 +255,7 @@ export function TaskRow({
 				{ delay: hold, duration: close, easing: EXIT_EASING, fill: "forwards" },
 			)
 			animation.onfinish = () => finish(true)
-		} else finish(true)
+		}
 		// Animations stop in a hidden tab; the person's tick must not wait there.
 		const hidden = () => {
 			if (document.visibilityState === "hidden") finish(true)
@@ -254,6 +263,7 @@ export function TaskRow({
 		document.addEventListener("visibilitychange", hidden)
 		return () => {
 			document.removeEventListener("visibilitychange", hidden)
+			clearTimeout(wait)
 			if (animation) animation.onfinish = null
 			animation?.cancel()
 			// Unmounted on the way out (a route change): the task was still done.
@@ -274,6 +284,8 @@ export function TaskRow({
 
 	const ticked = done || leaving
 	const late = overdue === true ? overdueLabel : overdue || null
+	const dated = due != null || late != null
+	const meta = record != null || dated || trailing != null
 	return (
 		<li
 			ref={setRow}
@@ -306,26 +318,46 @@ export function TaskRow({
 					{title}
 				</span>
 				{actions != null ? (
-					<div className="reveal-on-hover row-span-2 -my-1 flex shrink-0 items-center self-center">{actions}</div>
-				) : null}
-				{record != null || due != null || late != null || trailing != null ? (
-					<div className="col-start-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-body-sm text-muted-foreground @2xl/tasks:shrink-0 @2xl/tasks:flex-nowrap @2xl/tasks:gap-x-4">
-						{record != null ? <div className="flex min-w-0 @2xl/tasks:w-48">{record}</div> : null}
-						{/* Held open in a wide list, so the records line up down the page. */}
-						<div
-							className={cn(
-								"whitespace-nowrap tabular-nums @2xl/tasks:min-w-36 @2xl/tasks:text-end",
-								due == null && late == null && "hidden @2xl/tasks:block",
-								late != null && !ticked && "text-destructive",
-							)}
-						>
-							{late}
-							{late != null && due != null ? ", " : null}
-							{due}
-						</div>
-						{trailing != null ? <div className="flex shrink-0 items-center">{trailing}</div> : null}
+					<div className={cn("reveal-on-hover row-span-2 -my-1 flex shrink-0 items-center self-center", BLEED_LAST_END, "@2xl/tasks:*:last:data-[bleed=auto]:me-0")}>
+						{actions}
 					</div>
 				) : null}
+				{/* In a wide list the columns are held open where another row fills them, so
+				    records, dates and the row menus each line up down the page. */}
+				<div
+					data-task-meta={meta ? "" : undefined}
+					className={cn(
+						"col-start-2 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-body-sm text-muted-foreground @2xl/tasks:shrink-0 @2xl/tasks:flex-nowrap @2xl/tasks:gap-x-4",
+						meta ? "flex" : "hidden @2xl/tasks:[[data-slot=task-list]:has([data-task-meta])_&]:flex",
+					)}
+				>
+					{record != null ? (
+						<div data-task-record="" className="flex min-w-0 @2xl/tasks:w-48">
+							{record}
+						</div>
+					) : (
+						<div aria-hidden="true" className="hidden w-48 @2xl/tasks:[[data-slot=task-list]:has([data-task-record])_&]:block" />
+					)}
+					<div
+						data-task-due={dated ? "" : undefined}
+						className={cn(
+							"whitespace-nowrap tabular-nums @2xl/tasks:min-w-36 @2xl/tasks:text-end",
+							!dated && "hidden @2xl/tasks:[[data-slot=task-list]:has([data-task-due])_&]:block",
+							late != null && !ticked && "text-destructive",
+						)}
+					>
+						{late}
+						{late != null && due != null ? ", " : null}
+						{due}
+					</div>
+					{trailing != null ? (
+						<div data-task-trailing="" className="flex shrink-0 items-center">
+							{trailing}
+						</div>
+					) : (
+						<div aria-hidden="true" className="hidden w-6 shrink-0 @2xl/tasks:[[data-slot=task-list]:has([data-task-trailing])_&]:block" />
+					)}
+				</div>
 			</div>
 		</li>
 	)
@@ -424,7 +456,7 @@ export function TaskAdd({
 						: undefined
 				}
 				leading={
-					<span className="me-1.5 flex w-4.5 justify-center">
+					<span className={cn("me-1.5 flex w-4.5 justify-center", variant === "quiet" && "@2xl/tasks:me-2.5")}>
 						<Icon name="plus" />
 					</span>
 				}

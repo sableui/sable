@@ -1090,10 +1090,11 @@ describe("unknown-color-utility", () => {
 	const hits = (source: string) => [...lint(source).out.matchAll(/→ {2}(\S+ → \S+)/g)].map((m) => m[1])
 
 	it("names the real utility for a status token's -text half, wherever it is written", () => {
-		expect(hits(`const TONE = { error: "text-destructive-text", ok: "hover:text-success-text/80" }
+		expect(hits(`const TONE = { error: "text-destructive-text", ok: "hover:text-success-text/80", link: "text-primary-text" }
 export const A = () => <p className="border-tone-warning-text bg-tone-info-text">x</p>`)).toEqual([
 			"text-destructive-text → text-destructive",
 			"text-success-text → text-success",
+			"text-primary-text → text-primary",
 			"border-tone-warning-text → border-tone-warning",
 			"bg-tone-info-text → bg-tone-info",
 		])

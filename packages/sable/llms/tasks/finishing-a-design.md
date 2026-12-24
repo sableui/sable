@@ -17,6 +17,75 @@ screen at a glance; the later ones show when the eye travels along an edge.
 Every range below was measured on those products, with the case where strong work
 breaks it. A break is fine when you can name why. A near miss never is.
 
+## First: is it useful?
+
+Measurements do not catch this. Four builds passed all of theirs, and between them
+still shipped a failed-build log cut off at the error, a sign-up page half
+blank, and a record panel that hid the board it came from. On each main screen, at phone
+width first, finish the sentence "I came here to..." and look:
+
+- **Can I see it?** The thing the person came for is in the first screen, whole.
+  A log opens at the error, scrolled to it, with the line readable to its end.
+  A list opens on what needs them.
+- **Can I act on it?** The action is on the screen, in reach, and works.
+- **Do I know where I am?** A detail keeps its context: what it belongs to, and
+  the way back to the same place. A task of several steps shows which step this
+  is and how many are left.
+- **Does every large area have a job?** Half a screen of nothing is a leftover.
+
+A "no" is fixed before anything else here. Aligning a screen that does not do its
+job is wasted.
+
+## The pass
+
+Run it on the real render, at 1440 and 390, after `sable inspect`, which
+measures several of these and reports them as observations. A clean inspect is
+not a finished design: where it raised nothing, a reviewer found 13 to 18
+faults. Each check gives a number or a yes or no. A failure means explain it or
+fix it.
+
+1. **Gap per relationship.** The gap under every heading of one level: one
+   value, or two with a stated reason.
+2. **Separation.** Between groups at least twice inside a group; two-line rows
+   at 2 to 1 or better.
+3. **Baselines.** Any two texts side by side: 0 to 1px apart, or clearly
+   separate.
+4. **Parallel columns.** Name, price, button and first item at the same height
+   in every column.
+5. **Left edges.** No two text starts 1 to 10px apart.
+6. **Decoration.** Fills hang outside; text and divider lines stay on the page
+   edge, and text stays off the edge of its fill.
+7. **Right edges.** Every block ends on the content edge or one inner column.
+8. **Dominant size.** One size carries 40% or more; no two sizes within 1px
+   doing the same job.
+9. **Weight.** Small text at 580 or heavier under about a tenth of a marketing
+   page; navigation no heavier than the headline.
+10. **Tracking and leading** in range for each size, judged on the render for
+    this face.
+11. **Lede.** Headline over lede between about 3 and 6, or a deliberate second
+    tone.
+12. **Last lines.** No stranded words in copy you wrote; reading text 50 to 78
+    characters.
+13. **Figures.** Stacked numbers tabular and on one edge.
+14. **Bars.** One control height, at most two text sizes, one weight for peers.
+15. **States.** One focus ring on every stop; siblings hover alike.
+
+Do 1 to 4 first, then 5 to 7, then 8 and 9. Fix each at its source: a gap as
+one spacing step used everywhere, a size as a tier, a weight or tracking in the
+preset. A one-off nudge leaves the disagreement in place.
+
+Then say what you changed. A finishing pass that changed nothing was not run.
+
+## When to read the rest
+
+Each has the measured ranges, the reasons and when strong work breaks them. Read one
+when its checks fail, or when you want to break them on purpose.
+
+- **1. Space**: checks 1 and 2.
+- **2. Alignment**: checks 3 to 7.
+- **3. Type**: checks 8 to 13.
+- **4. Detail**: checks 14 and 15.
+
 ## 1. Space: a few distances, used the same way every time
 
 **One relationship, one gap.** List the gap under every heading of the same
@@ -223,62 +292,3 @@ was left with a hole.
 layout is at its narrowest: names crushed to one letter and columns that
 should have stacked passed every overflow check. Capture them
 (`sable capture --widths 768,1024`) and look.
-
-## First: is it useful?
-
-Measurements do not catch this. Four builds passed all of theirs, and between them
-still shipped a failed-build log cut off at the error, a sign-up page half
-blank, and a record panel that hid the board it came from. On each main screen, at phone
-width first, finish the sentence "I came here to..." and look:
-
-- **Can I see it?** The thing the person came for is in the first screen, whole.
-  A log opens at the error, scrolled to it, with the line readable to its end.
-  A list opens on what needs them.
-- **Can I act on it?** The action is on the screen, in reach, and works.
-- **Do I know where I am?** A detail keeps its context: what it belongs to, and
-  the way back to the same place. A task of several steps shows which step this
-  is and how many are left.
-- **Does every large area have a job?** Half a screen of nothing is a leftover.
-
-A "no" is fixed before anything below. Aligning a screen that does not do its
-job is wasted.
-
-## The pass
-
-Run it on the real render, at 1440 and 390, after `sable inspect`, which
-measures several of these and reports them as observations. A clean inspect is
-not a finished design: where it raised nothing, a reviewer found 13 to 18
-faults. Each check gives a number or a yes or no. A failure means explain it or
-fix it.
-
-1. **Gap per relationship.** The gap under every heading of one level: one
-   value, or two with a stated reason.
-2. **Separation.** Between groups at least twice inside a group; two-line rows
-   at 2 to 1 or better.
-3. **Baselines.** Any two texts side by side: 0 to 1px apart, or clearly
-   separate.
-4. **Parallel columns.** Name, price, button and first item at the same height
-   in every column.
-5. **Left edges.** No two text starts 1 to 10px apart.
-6. **Decoration.** Fills hang outside; text and divider lines stay on the page
-   edge, and text stays off the edge of its fill.
-7. **Right edges.** Every block ends on the content edge or one inner column.
-8. **Dominant size.** One size carries 40% or more; no two sizes within 1px
-   doing the same job.
-9. **Weight.** Small text at 580 or heavier under about a tenth of a marketing
-   page; navigation no heavier than the headline.
-10. **Tracking and leading** in range for each size, judged on the render for
-    this face.
-11. **Lede.** Headline over lede between about 3 and 6, or a deliberate second
-    tone.
-12. **Last lines.** No stranded words in copy you wrote; reading text 50 to 78
-    characters.
-13. **Figures.** Stacked numbers tabular and on one edge.
-14. **Bars.** One control height, at most two text sizes, one weight for peers.
-15. **States.** One focus ring on every stop; siblings hover alike.
-
-Do 1 to 4 first, then 5 to 7, then 8 and 9. Fix each at its source: a gap as
-one spacing step used everywhere, a size as a tier, a weight or tracking in the
-preset. A one-off nudge leaves the disagreement in place.
-
-Then say what you changed. A finishing pass that changed nothing was not run.

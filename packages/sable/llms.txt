@@ -24,7 +24,8 @@ pnpm exec sable pattern --list                     # the canonical page shells
 pnpm exec sable pattern DashboardPage --skeleton   # its composition tree, demo data stripped
 pnpm exec sable component Button --props
 pnpm exec sable search "date range"                # components, patterns, layout, tokens, docs
-pnpm exec sable docs building-a-page               # the task walkthroughs
+pnpm exec sable docs building-a-page --detail brief  # a guide's core, and when to read each section
+pnpm exec sable docs building-a-page --section "Choosing a width"  # one section
 pnpm exec sable doctor                             # is this project wired correctly?
 ```
 
@@ -52,6 +53,8 @@ skill. Every build starts from a direction (`sable docs setting-a-direction`):
 what each screen is for and what leads, type, colour, density, the product's
 own device and material. Then read what strong screens of that kind do:
 `sable docs designing-an-app` or `sable docs building-a-marketing-site`.
+Read each guide's core first (`--detail brief`) and a section when the work reaches
+it (`--section "<heading>"`): guides read whole up front fill an agent's context.
 Sable's default theme is a starting point for wiring, not a direction. Retrieve conditional precedents with `sable learn
 --search "<context>"`. After building, inspect the rendered result using `sable
 docs reviewing-a-design`, finish it with `sable docs finishing-a-design`, judge it with `sable docs design-critique`, and preserve a useful discovery through `sable docs
@@ -170,7 +173,8 @@ see **Consuming**.
 
 Everything else here is organised by **artifact** (component, token, pattern).
 These are organised by **task**, and they are the fastest route in. Every guide
-in `llms/tasks/` is listed; `sable docs <slug>` serves each one offline.
+in `llms/tasks/` is listed; `sable docs <slug>` serves each one offline. The long
+ones open with a core and a "When to read the rest" list: start there.
 
 Set up and migrate:
 

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
-import { MARK_TOKENS, SEMANTIC_TOKENS } from "../themes/_contract"
+import { BRAND_TEXT_TOKENS, MARK_TOKENS, SEMANTIC_TOKENS } from "../themes/_contract"
 import { contrastRatio, HAIRLINE_VISIBILITY_FLOOR, isInSrgbGamut, labelContrast, linearRgbToOklch, oklchToLinearRgb, parseColor, PERCEPTUAL_FLOOR } from "../themes/contrast"
 import { type ColorScopeStrength, type ColorScopeToken, deriveColorScope, parseScopeColor } from "./color-scope"
 
@@ -9,7 +9,7 @@ const STRENGTHS: ColorScopeStrength[] = ["ambient", "tinted", "flood"]
 const MODES = ["auto", "light", "dark"] as const
 const SURFACES = ["background", "card", "popover", "muted"] as const
 const FILLS = ["primary", "highlight", "sidebar-primary", "destructive", "success", "tone-warning", "tone-info", "tone-1", "tone-2", "tone-3"] as const
-const TEXT = ["foreground", "muted-foreground", "primary", "destructive-text", "success-text", "tone-warning-text", "tone-info-text", "tone-1", "tone-2", "tone-3"] as const
+const TEXT = ["foreground", "muted-foreground", "primary", "primary-text", "destructive-text", "success-text", "tone-warning-text", "tone-info-text", "tone-1", "tone-2", "tone-3"] as const
 
 /** Every lightness, chroma and hue a cover could hand over, out-of-gamut ones included. */
 const GRID = [0, 0.05, 0.15, 0.3, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.8, 0.9, 0.97, 1].flatMap((l) =>
@@ -88,7 +88,7 @@ describe("deriveColorScope", () => {
 	const ground = (seed: string, options = {}) => parseScopeColor(deriveColorScope(seed, options)!.tokens.background)!
 
 	it("covers the whole semantic contract", () => {
-		expect(Object.keys(deriveColorScope("#e0301e")!.tokens).sort()).toEqual([...SEMANTIC_TOKENS, ...MARK_TOKENS].sort())
+		expect(Object.keys(deriveColorScope("#e0301e")!.tokens).sort()).toEqual([...SEMANTIC_TOKENS, ...MARK_TOKENS, ...BRAND_TEXT_TOKENS].sort())
 	})
 
 	it("picks the mode from the seed's lightness, and lets the caller choose", () => {

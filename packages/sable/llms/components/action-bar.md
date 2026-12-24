@@ -13,7 +13,7 @@ Use ActionBar when the way forward must stay in reach while the content scrolls:
 ### Best practices
 
 - Do: Put one primary Button in `actions`, last, and make the others quieter. Label it with what happens, with the number: "Approve $22,480.00", "Import 48 companies".
-- Do: Place it last in the column it follows, as a child of the element that holds all of that content. A sticky box travels only within its parent: inside a short side column, or in its own row of a one-column grid, it never pins. For a page that is two columns on a desktop, use `flex flex-col lg:grid` and give the bar its place in the grid with `lg:col-start-2`.
+- Do: Place it last in the column it follows, as a child of the element that holds all of that content. A sticky box travels only within its parent: inside a short side column, or in its own row of a one-column grid, it never pins (a development build says so in the console). For a page that is two columns on a desktop, use `flex flex-col lg:grid` and give the bar its place in the grid with `lg:col-start-2`.
 - Do: Pass `max` with the same region name as the content when the bar spans a full-width page, so Continue ends on the content's edge. Use `bleed` instead when the bar sits inside a padded Page.
 - Do: Use `note` for the fact that makes the button safe to press ("Nothing is imported until the last step.") or for why it is off. One line; an explanation belongs in the page.
 - Don't: Pin a decision over its own evidence on a desktop, where there is room beside it. A reviewer who has to scroll the chart out from behind Approve has been asked to decide without it.
@@ -25,7 +25,7 @@ Use ActionBar when the way forward must stay in reach while the content scrolls:
 | Part | Required | Description |
 | --- | --- | --- |
 | Start | no | The way back: a ghost Button whose label sits on the content edge. |
-| Note | no | One line in muted ink. Above the buttons when the bar is narrow. |
+| Note | no | One line in muted ink. Above the buttons when the bar is too narrow for both. |
 | Actions | yes | One or two Buttons at the end edge, the primary last. |
 
 ## Props
@@ -34,7 +34,7 @@ Use ActionBar when the way forward must stay in reach while the content scrolls:
 | --- | --- | --- | --- |
 | actions | ReactNode | — | The end actions: one or two Buttons, one of them primary and last. Required. |
 | start | ReactNode | — | The way back, at the start edge: a ghost Button. Its label is pulled onto the content edge. |
-| note | ReactNode | — | One short line about what the action will do, or what stops it. It moves above the buttons when the bar is under 28rem wide. |
+| note | ReactNode | — | One short line about what the action will do, or what stops it. Under 28rem wide it moves above the buttons; with no `start` and no `stretch` it stays beside a short action while there is room. |
 | max | "prose" \| "form" \| "feed" \| "content" \| "wide" \| "full" \| string | — | The width of the page the bar runs across, by the name its Region or Page uses, with the page inset. For a bar that is a direct child of a full-width column. Leave it out inside a padded column. |
 | bleed | boolean | false | For a bar inside a padded Page or Region: runs its surface out through the page inset to both edges, while the actions stay on the column. |
 | stretch | boolean | false | Share the bar's width between the actions while it is under 28rem wide, so on a phone one action fills it. |

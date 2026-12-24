@@ -104,7 +104,7 @@ export const toastMeta: ComponentMeta = {
 			name: "position",
 			type: '"top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"',
 			default: '"top-right"',
-			description: "Screen anchor for the toast stack. A bottom position sits above a BottomNav when the page has one, and clear of an open Sheet.",
+			description: "Screen anchor for the toast stack. A bottom position sits above a BottomNav or a pinned ActionBar when the page has one, and clear of an open Sheet.",
 		},
 		{
 			name: "stacked",

@@ -143,6 +143,11 @@
 	   `border-destructive`, `ring-destructive` (and outline, decoration, fill,
 	   stroke) read --destructive-text while `bg-destructive` keeps the fill.
 	   Same class names; the value fits the job. */
+	/* The brand as text works the same way: `text-primary` (and a link's
+	   underline) reads --primary-text, derived below; every other primary
+	   utility keeps the fill, and a line or dot is `primary-mark`. */
+	--text-color-primary: var(--primary-text);
+	--text-decoration-color-primary: var(--primary-text);
 	--text-color-destructive: var(--destructive-text);
 	--border-color-destructive: var(--destructive-text);
 	--ring-color-destructive: var(--destructive-text);
@@ -627,13 +632,27 @@
    Its own rule, in the base layer, because one element often re-points
    `--primary` for what is inside it (`[--primary:…]`, an inline style): the
    mark has to be derived again there, and a class that sets it has to win.
+
+   The brand as text (`primary-text`, read by `text-primary`) is derived beside
+   it, for a link or a current title at 4.5:1. The lightness that reads moves with
+   the hue, so this one works on luminance: a primary too dark in dark mode is
+   scaled up to the floor, one too pale in light mode down to the ceiling, and one
+   that already reads is not touched. Scaling keeps the hue; `keep` makes up with
+   white what sRGB cannot show. `r`, `g` and `b` are the channels of `--primary`,
+   filled in where the helpers are read. A theme sets `--theme-primary-text` to
+   choose its own. The numbers are PRIMARY_TEXT_DARK_FLOOR and
+   PRIMARY_TEXT_LIGHT_CEILING, and derivePrimaryText is the same sum.
    ========================================================================== */
 :root,
 .light {
 	--primary-mark-floor: 0;
+	--primary-text-floor: 0;
+	--primary-text-ceiling: 0.13;
 }
 .dark {
 	--primary-mark-floor: 0.58;
+	--primary-text-floor: 0.3;
+	--primary-text-ceiling: 1;
 }
 
 @layer base {
@@ -645,6 +664,10 @@
 	[class*="[--primary:"],
 	[style*="--primary:"] {
 		--primary-mark: var(--theme-primary-mark, oklch(from var(--primary) max(l, var(--primary-mark-floor)) c h));
+		--primary-text-light: (0.2126 * r + 0.7152 * g + 0.0722 * b);
+		--primary-text-scale: max(min(1, var(--primary-text-ceiling) / max(var(--primary-text-light), 0.0001)), min(var(--primary-text-floor) / max(var(--primary-text-light), 0.0001), 1 / max(r, g, b, 0.0001)));
+		--primary-text-keep: min(1, (1 - var(--primary-text-floor)) / max(1 - var(--primary-text-scale) * var(--primary-text-light), 0.0001));
+		--primary-text: var(--theme-primary-text, color(from var(--primary) srgb-linear calc(1 - var(--primary-text-keep) * (1 - var(--primary-text-scale) * r)) calc(1 - var(--primary-text-keep) * (1 - var(--primary-text-scale) * g)) calc(1 - var(--primary-text-keep) * (1 - var(--primary-text-scale) * b))));
 	}
 }
 
@@ -2224,7 +2247,7 @@ html[dir="rtl"]:has([data-sable-sheet="left"]) {
 }
 @media (width < 52rem) {
 	:root:has(:is([data-sable-sheet="right"], [data-sable-sheet="left"])[data-open]) [data-sable-toast-viewport] {
-		top: var(--sable-sheet-top-inset, calc(var(--spacing) * 8 + var(--control-md)));
+		top: var(--sable-sheet-top-inset, calc(env(safe-area-inset-top, 0px) + var(--spacing) * 8 + var(--control-md)));
 		bottom: auto;
 	}
 	:root:has(:is([data-sable-sheet="right"], [data-sable-sheet="left"])[data-open]) [data-sable-toast-viewport][data-position^="bottom"] [data-sable-toast-stacked] {

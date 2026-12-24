@@ -5,27 +5,10 @@ this product's: the default theme, the nearest pattern and the stock cards come
 out tidy and interchangeable. The difference is a direction: a short set of
 commitments, made before composing, that every later choice answers to.
 
-A direction is required for every `build` and for any `polish` whose complaint
-is "it looks generic". It is seven lines under "Direction" in `design/brief.md`,
-not a document.
+Every `build` needs one, and so does a `polish` whose complaint is "it looks
+generic". It is seven lines under "Direction" in `design/brief.md`, not a document.
 
-## Where the direction comes from
-
-Work out which of these the request is, then follow that route. Ask when a
-person is there to answer; the questions are in the skill ("Start with a
-conversation").
-
-| The user has | Route |
-|---|---|
-| A filled brief: `design/brief.md` with their answers | Those answers are the direction. Write the seven commitments from them, propose only what is blank, and note under "How I read it" where you had to interpret ([writing-a-creative-brief.md](./writing-a-creative-brief.md)). |
-| An idea and little else | Ask about the product, the person using it and the feeling, then propose a direction in a few lines and let them correct it. People react better to a proposal than to a questionnaire. |
-| Their own designs: a Figma file, screenshots, a folder of mockups | The direction is theirs. Read the designs first (a Figma link through the Figma tools, images by viewing them, a folder by opening it), write down the seven commitments you observe, and confirm what is fixed and what is open. Build to them; do not "improve" a decided design toward Sable's defaults. |
-| A brand: colours, fonts, a logo, a site that already exists | The brand fixes colour and type. The rest of the direction (density, containment, what leads, the device) is still yours to propose. |
-| A reference: "like Linear", a URL, a product they admire | Study what makes the reference work and name the relationships you will take and the ones you will leave. A reference is a posture to adopt, not a page to copy. |
-| An existing build they are unhappy with | Run the critique (`sable docs design-critique`) on it first and say what you found. Keep what works. The direction names what changes and what stays. |
-| Nobody to ask (an unattended run) | Derive the direction from the product and its users with the starting points below, write it at the top of the brief, and state it when you deliver. Choosing "Sable's default" is not a direction. |
-
-## The seven commitments
+## The core
 
 Write each as a choice someone could disagree with. "Clean and modern" commits
 to nothing. "13px UI type, one ink-coloured action per view, lists flat on the
@@ -70,6 +53,42 @@ page" does.
    ([using-media.md](./using-media.md)): a product about things people look at
    is led by its pictures. And the sample world: one
    coherent fictional customer with uneven, believable data on every screen.
+
+Then test it. Put a competitor's name on it: a line that still fits describes a
+category. Put it on another kind of product: what still fits is a house style. And
+say how it differs from what you reach for by habit (lately dark teal, Instrument
+Sans, a top bar, one big plain-spoken headline) on at least two of colour,
+typeface, frame and headline voice.
+
+## When to read the rest
+
+- **Where the direction comes from**: when there is a filled brief, a design, a
+  brand or a reference to work from, or nobody to ask.
+- **Starting points by kind of product**: before writing the seven lines. Print
+  your kind only, for example `--section "Banking"`.
+- **Carry the idea to every screen**: filling the brief's "Screens" table, before
+  composing.
+- **Test it before building**: once the seven lines are written.
+- **When the direction is open**: when the user is there and wants to choose by eye.
+- **Taking from a reference**: before studying a site or product they named.
+- **Put it where the build can read it**: writing the preset; which commitment
+  lands in which token.
+
+## Where the direction comes from
+
+The questions for the user, and what to do with what they have, are in
+[the skill](../../skills/sable/SKILL.md) ("Start with a conversation"). What each
+source gives the seven lines:
+
+| The user has | The seven lines |
+|---|---|
+| A filled `design/brief.md` | Their answers are the direction. Write the lines from them, propose only what is blank, and note under "How I read it" where you had to interpret ([writing-a-creative-brief.md](./writing-a-creative-brief.md)). |
+| An idea and little else | Propose a few lines and let them correct it. People react better to a proposal than to a questionnaire. |
+| Their own designs | Write down the lines you observe in them, and confirm what is fixed and what is open. Do not "improve" a decided design toward Sable's defaults. |
+| A brand | Colour and type are fixed. Density, containment, what leads and the device are still yours to propose. |
+| A reference | Name the relationships you will take and the ones you will leave: a posture to adopt, not a page to copy. |
+| A build they are unhappy with | Critique it first (`sable docs design-critique`). The lines name what changes and what stays. |
+| Nobody to ask | Derive them from the product and its users with the starting points below, and state them when you deliver. "Sable's default" is not a direction. |
 
 ## Carry the idea to every screen
 
@@ -161,19 +180,74 @@ direction, and a fair starting point when its character matches.
 ## Starting points by kind of product
 
 The strongest products of each kind share a little and disagree about a lot.
-The table gives both, from measured screens. Start from what they share; what
-they disagree about is a decision you have to make. Skipping it is how every
-build comes out flat, off-white and hairlined.
-
-| Product | Its own objects | What the best share | What they disagree about: choose |
-|---|---|---|---|
-| Developer or infrastructure platform | Projects with a framework mark and a preview of what is live; deployments with branch, commit, author and environment; logs with levels and timestamps; copyable ids and URLs | 13 to 14px sans, mono for machine output; the object and its condition lead, not a page title; verbs (Visit, Redeploy, Rollback) on the object; a persistent frame with switchers | Vercel: black action, colour only for state, white cards on grey, 68px rows, one wide labelled sidebar. Supabase: one green as brand, action and data, a single tone with borders, 33px rows, an icon rail with a panel per tool, mono caps labels |
-| Banking, payments, finance | Accounts with masked numbers; cards with network and last four; transfers with from, to, method and arrival; receipts and statements; merchant marks from the record's own file where it has one and initials coloured by name where it does not | Tabular figures in the text face; settlement visible on the amount (pending, failed, reversed are not "done"); the move-money verbs beside the balance; trust facts present | Mercury: balance at about 28px in a card, 0.3% colour, light weight, a ruled table at 50px with seven columns. Revolut: balance centred on colour that fills half the screen, bold, no rules inside panels. Betterment: 77px two-line rows and illustration |
-| Work tracker, CRM, records | People with faces, companies with their own mark (an uploaded file, or initials coloured by name), messages, stages, an owner on everything | 13 to 14px sans ranked by ink before size; status as glyph plus word; 36 to 44px rows; the records lead, identity left and facts right | Linear: flat, dividerless, near-monochrome, keyboard first. Attio: tables with typed columns and coloured tags. Notion: the record is a page. Decide whether the centre is the list, the board or the record |
-| Consumer or creative product | The work, the feed, the person: content at size | A face with character; a wider scale; display weight chosen, not defaulted | How much of the screen the content takes, and whether the chrome has a voice or disappears |
-| Marketing site for a product | The product's own UI, enlarged; the customer's words; the price | A small type system held exactly (three or four sizes carry 90% of the text, one section-heading style, a column grid); 16 to 18px body; one idea in the first viewport | Type-led or image-led; strict and Swiss (Linear, Vercel, Notion's home) or warm and illustrated (Granola, Wispr Flow), which is a brand choice; where the one colour is spent |
-| Editorial, portfolio, brand | The work or the story | The grid is visible; generous space | One face or two with clear jobs; whether type is the image |
-
-`sable docs designing-an-app` and `sable docs building-a-marketing-site` carry
-these into screens. `sable docs design-critique` is how the result is judged
+Start from what they share, measured on their screens. What they disagree about
+is a decision you have to make; skipping it is how every build comes out flat,
+off-white and hairlined. [designing-an-app.md](./designing-an-app.md) and [building-a-marketing-site.md](./building-a-marketing-site.md) carry
+these into screens. [design-critique.md](./design-critique.md) is how the result is judged
 against the direction once it is rendered.
+
+### Developer or infrastructure platform
+
+- **Its own objects:** Projects with a framework mark and a preview of what is
+  live; deployments with branch, commit, author and environment; logs with
+  levels and timestamps; copyable ids and URLs.
+- **What the best share:** 13 to 14px sans, mono for machine output; the object
+  and its condition lead, not a page title; verbs (Visit, Redeploy, Rollback) on
+  the object; a persistent frame with switchers.
+- **Choose, because they disagree:** Vercel: black action, colour only for
+  state, white cards on grey, 68px rows, one wide labelled sidebar. Supabase:
+  one green as brand, action and data, a single tone with borders, 33px rows, an
+  icon rail with a panel per tool, mono caps labels.
+
+### Banking, payments, finance
+
+- **Its own objects:** Accounts with masked numbers; cards with network and last
+  four; transfers with from, to, method and arrival; receipts and statements;
+  merchant marks from the record's own file where it has one and initials
+  coloured by name where it does not.
+- **What the best share:** Tabular figures in the text face; settlement visible
+  on the amount (pending, failed, reversed are not "done"); the move-money verbs
+  beside the balance; trust facts present.
+- **Choose, because they disagree:** Mercury: balance at about 28px in a card,
+  0.3% colour, light weight, a ruled table at 50px with seven columns. Revolut:
+  balance centred on colour that fills half the screen, bold, no rules inside
+  panels. Betterment: 77px two-line rows and illustration.
+
+### Work tracker, CRM, records
+
+- **Its own objects:** People with faces, companies with their own mark (an
+  uploaded file, or initials coloured by name), messages, stages, an owner on
+  everything.
+- **What the best share:** 13 to 14px sans ranked by ink before size; status as
+  glyph plus word; 36 to 44px rows; the records lead, identity left and facts
+  right.
+- **Choose, because they disagree:** Linear: flat, dividerless, near-monochrome,
+  keyboard first. Attio: tables with typed columns and coloured tags. Notion:
+  the record is a page. Decide whether the centre is the list, the board or the
+  record.
+
+### Consumer or creative product
+
+- **Its own objects:** The work, the feed, the person: content at size.
+- **What the best share:** A face with character; a wider scale; display weight
+  chosen, not defaulted.
+- **Choose, because they disagree:** How much of the screen the content takes,
+  and whether the chrome has a voice or disappears.
+
+### Marketing site for a product
+
+- **Its own objects:** The product's own UI, enlarged; the customer's words; the
+  price.
+- **What the best share:** A small type system held exactly (three or four sizes
+  carry 90% of the text, one section-heading style, a column grid); 16 to 18px
+  body; one idea in the first viewport.
+- **Choose, because they disagree:** Type-led or image-led; strict and Swiss
+  (Linear, Vercel, Notion's home) or warm and illustrated (Granola, Wispr Flow),
+  which is a brand choice; where the one colour is spent.
+
+### Editorial, portfolio, brand
+
+- **Its own objects:** The work or the story.
+- **What the best share:** The grid is visible; generous space.
+- **Choose, because they disagree:** One face or two with clear jobs; whether
+  type is the image.

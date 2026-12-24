@@ -61,7 +61,7 @@ export const stepperIndicatorVariants = cva(
 		variants: {
 			status: {
 				complete: "border-primary-mark bg-primary text-primary-foreground",
-				current: "border-2 border-primary-mark bg-[var(--sable-surface-bg,var(--background))] text-primary-mark",
+				current: "border-2 border-primary-mark bg-[var(--sable-surface-bg,var(--background))] text-primary",
 				upcoming: "border-border-strong bg-[var(--sable-surface-bg,var(--background))] text-muted-foreground",
 				error: "border-destructive bg-destructive text-destructive-foreground",
 			},

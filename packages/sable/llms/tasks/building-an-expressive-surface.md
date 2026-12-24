@@ -6,7 +6,35 @@ motion, colour and art turned up. Sable's defaults are tuned for products used
 all day, where restraint is the craft. On a surface people open for fun, the
 same restraint reads as unfinished: correct, aligned and flat.
 
-This guide says what to turn up, with what, and where to stop.
+## The core
+
+- **Decide per surface, and name them in the brief.** A lobby, a hero, a first success
+  or a reward is expressive. Settings, billing, the daily form and anything worked in
+  for hours stay calm, in `<MotionScope level="subtle">`.
+- **Turn up what the calm default leaves out:** one entrance per screen, cards that
+  answer the pointer, digits that roll, a celebration when something is won. Use
+  Sable's parts for it (`Reveal`, `Tilt`, `NumberTicker`, `Burst`), not keyframes.
+- **The art leads and comes from the theme.** Name who makes the real artwork.
+  `GradientArt` is its placeholder. A drawn material or object is app tokens and an
+  art region, and its controls are still Sable's.
+- **Stop where it costs the person.** Nothing blocks input, nothing repeats on a loop,
+  what changes many times a second does not animate, and reduced motion still works.
+- **It still has to be used.** A novel control is never the only way to do a basic
+  thing, and the direction reaches search, settings and lists too. Bold directions
+  failed there, not on the signature screen.
+
+## When to read the rest
+
+- **Is this surface expressive?**: sorting the screens.
+- **What to turn up, and with what**: building any expressive screen; it names the
+  part for each moment.
+- **Colour and art**: choosing category colours, artwork, icons or a display face.
+- **Your own materials and artwork**: only when the direction has a drawn material or
+  object.
+- **Where to stop**: adding motion.
+- **A bold surface still has to be used**: before review.
+- **Verify**: with the page open.
+- **Read next**: neighbouring guides.
 
 ## Is this surface expressive?
 

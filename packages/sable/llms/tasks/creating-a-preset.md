@@ -112,6 +112,12 @@ brand with a dark label (a yellow) needs a deeper `theme-primary-mark` in
 stops with `ERR_PRESET_PRIMARY_MARK` and a value that passes. The fix never moves
 the brand fill, so there is no exception to record.
 
+The brand as text has its own token too. `text-primary`, for a link or a current
+title, reads `primary-text`: your `primary` where it already reads, otherwise the
+same hue lifted in dark mode or deepened in light mode. `--check` holds it to
+4.5:1 on the same three surfaces and stops with `ERR_PRESET_PRIMARY_TEXT` and a
+value for `theme-primary-text`, which you can also set to choose the colour yourself.
+
 ```json
 "dark": { "primary": "oklch(46% 0.077 208)", "primary-foreground": "oklch(98% 0.008 208)", "theme-primary-mark": "oklch(66% 0.09 208)" }
 ```

@@ -1,85 +1,90 @@
 # Task: design an app's screens
 
 For product UI: the home screen, lists and tables, a record, a focused flow,
-settings. It assumes a direction is already written (`sable docs
-setting-a-direction`); this guide is how that direction becomes screens. The
-shell and the dense tool register are in `sable docs building-a-page` and
-`sable docs building-a-tool`.
+settings. It assumes a direction is written
+([setting-a-direction.md](./setting-a-direction.md)); this is how it becomes
+screens. Read the core before the first screen, and each section when you build
+that kind of screen.
 
-The numbers here come from measured screens of products people hold up as the
-bar (Linear, Vercel, Figma, Mercury, Stripe, Attio, Notion, Revolut). They are
-ranges to start from and reasons to weigh, not limits. Where the direction or
-the user says otherwise, that wins.
+## The core
 
-## The seven judgments that decide most of it
+Seven judgments decide most of it. The numbers were measured on Linear, Vercel,
+Figma, Mercury, Stripe, Attio, Notion and Revolut. They are ranges to start from;
+the direction or the user wins.
 
-**1. Something leads.** Every screen answers one question, and the answer is
-the most prominent thing on it. Before composing, finish the sentence "the
-person opens this screen to…". Then make that element win: by size, by
-position, by ink, by the space around it. If three things are the same size
-and weight, the screen has no answer. A screen led by its page title is
-answering "where am I", which the person already knows.
+1. **Something leads.** Finish "the person opens this screen to...". The answer
+   is the most prominent thing there, by size, position, ink or the space around
+   it. Three things of equal weight are no answer. A page title only says where
+   the person is, which they know.
+2. **Rank with ink before size.** The thing's name is `text-foreground`, and what
+   is said about it is `text-muted-foreground` at the same size, so the eye runs
+   down a clean column of names. Weight comes second and size last; a working
+   screen rarely needs more than four sizes.
+3. **Surface for the things, lines for the series.** Lists, tables, metadata and
+   sections of a record sit flat, grouped by a title, space and at most a
+   hairline. The objects the product is about get a form that could not belong
+   to another product. Name those objects before laying out.
+4. **Decide what colour is for.** Quiet neutrals where colour marks state and the
+   one action, a brand colour carried in one loud place, or a real palette for
+   colourful content. No colour means two things. One filled button per view.
+5. **Density follows the data.** Per table: 28 to 32px for machine data and
+   navigation, 36 to 44 for a one-line record, 48 to 56 with a logo or avatar, 64
+   to 72 for two true lines. One height everywhere is cramped here, empty there.
+6. **Real marks and real data carry the interest.** Faces, thumbnails, status
+   glyphs, charts of real shape. A logo is the record's own file or `Avatar`
+   initials coloured by name, never one you drew
+   ([using-media.md](./using-media.md)). Write sample data like a real customer:
+   uneven amounts, long and short names, one failure, a zero, a missing value.
+7. **It is a product, not a concept, and still calm.** Search, filters that match
+   the data, the secondary places, settings and the dull states are real. Weight
+   goes to what needs a decision, depth goes into destinations before the landing
+   screen, and each fact is said once.
 
-**2. Rank with ink before size.** The strongest working screens use two text
-colours and very few sizes. In a row, the thing's name is `text-foreground`
-and everything about it is `text-muted-foreground`, at the same size. That
-keeps density and lets the eye run down a clean column of names. Reach for
-weight second and size last. A working screen rarely needs more than four
-sizes; count them.
+Build from the brief's "Screens" table, not from memory of the home screen: it
+says what the idea does on every screen and on a phone. Choose the frame (rail,
+labelled sidebar, top tabs, switchers) for this product, not from habit.
 
-**3. Surface for the things, lines for the series.** A card says "this is a
-thing"; a rule says "this is one of many". Both halves matter. Lists,
-tables, page headers, metadata and sections of a record are series or
-structure: they sit flat, grouped by a title, space and at most a hairline,
-and a border around them is noise (imagine it gone; if the grouping is still
-clear, remove it). But the objects the product is about deserve a form of
-their own: an account with its masked number, a payment card with its network
-and last four, a deployment with a preview of the site it produced, a
-document with its page. Name those objects before laying out, and give the
-main ones a shape that could not belong to another product. A screen where
-everything is a row takes its whole identity from its nouns: swap "merchant"
-for "company" and a bank has become a CRM. Test builds that followed only
-the first half of this judgment all came out as the same flat list.
+## When to read the rest
 
-**4. Decide what colour is for, then hold to it.** The strongest products
-disagree about how much colour to use and agree that it has a job. Mercury's
-home is 0.3% saturated pixels and Revolut's is about half the screen; Vercel
-keeps colour for state and Supabase makes one green its brand, its action and
-its data. What none of them do is let one colour mean two unrelated things, or
-tint everything a little. So choose: quiet neutrals where colour marks state
-and the one action, or a brand colour carried with conviction in one loud
-place, or a real palette because the content is colourful. Then count the
-meanings. One filled button per view holds in all three. The quiet posture is
-a choice, not the default: taken every time, it is why two different products
-look like one.
+- **The seven judgments, with the evidence**: when a judgment is in doubt, when
+  screens come out as flat lists, or when an overview gets loud.
+- **Home and overview**: building the home screen or a dashboard.
+- **Lists and tables**: any list, table, log or gallery.
+- **A record**: a detail page, or anywhere someone approves or declines.
+- **A work queue**: tasks, follow-ups, reviews, an inbox of things owed.
+- **A focused flow**: anything done in ordered steps: pay, import, create, sign up.
+- **Chrome and the small things**: the shell, navigation, empty states, copy.
+- **Before calling a screen done**: each screen, once it renders.
 
-**5. Density follows the data.** There is no one row height. Machine data and
-navigation read at 28 to 32px; a one-line record with metadata at 36 to 44px;
-a row with a logo or avatar at 48 to 56px; a true two-line row at 64 to 72px.
-Choose per table. A default height applied everywhere is cramped in one place
-and empty in another.
+## The seven judgments, with the evidence
 
-**6. Real marks and real data carry the interest.** (When the product is
-about things people look at, pictures lead:
-[using-media.md](./using-media.md).) A working screen gets its
-visual life from avatars, company and merchant marks (the record's own
-file, or initials coloured by name; never a logo you drew:
-[using-media.md](./using-media.md)), thumbnails, status
-glyphs, hashes and charts of real shape, not from decorative icons in tinted
-squares. Sample data is most of what a first build shows, so write it like a
-real customer: uneven amounts, long and short names, one failed item, a zero,
-a missing value. Tidy round numbers hide layout faults and read as generated.
+**Surface for the things.** A card says "this is a thing"; a rule says "this is
+one of many". Imagine a border gone: if the grouping is still clear, remove it.
+The product's objects are the other half: an account with its masked number, a
+payment card with its network and last four, a deployment with a preview of the
+site it produced, a document with its page. A screen where everything is a row
+takes its whole identity from its nouns: swap "merchant" for "company" and a bank
+has become a CRM. Test builds that followed only the first half all came out as
+the same flat list.
 
-**7. It is a product, not a concept.** A strong idea on three screens reads
-as a pitch ([scoping-a-product.md](./scoping-a-product.md) is how to find
-what is missing). Used software has breadth around the idea: search, filters that
-match the data, the secondary destinations a real team would need (a bank
-has bill pay, statements and team access; a host has domains, logs and
-usage), settings, and the dull states. Give the ordinary parts the same care:
-a table, a control row and a phone tab bar left at their defaults are where
-four different products end up looking alike.
+**What colour is for.** Mercury's home is 0.3% saturated pixels and Revolut's is
+about half the screen; Vercel keeps colour for state and Supabase makes one green
+its brand, its action and its data. None of them lets one colour mean two
+unrelated things, or tints everything a little. The quiet posture is a choice,
+not the default: taken every time, it is why two different products look like one.
 
-Depth should not cost the calm. One deploy dashboard had fourteen real screens
+**Real marks and data.** Decorative icons in tinted squares are not marks. When
+the product is about things people look at, pictures lead. Sample data is most of
+what a first build shows; tidy round numbers hide layout faults and read as
+generated.
+
+**A product, not a concept.** A bank has bill pay, statements and team access; a
+host has domains, logs and usage ([scoping-a-product.md](./scoping-a-product.md)
+is how to find what is missing). Give the ordinary parts the same care: a table,
+a control row and a phone tab bar left at their defaults are where four different
+products end up looking alike.
+
+**Depth without losing the calm.** One deploy dashboard had fourteen real screens
 and an overview where eight vivid site previews and an activity rail outshouted
 the one failed build. Four checks keep both:
 
@@ -100,11 +105,6 @@ the one failed build. Four checks keep both:
   compresses stage, duration and outcome works at row scale; drawn large to say
   "nothing is wrong" it is decoration. Around content that is already colourful
   (customers' images, covers), the interface gets quieter.
-
-The idea has to reach the ordinary screens too. The brief's "Screens" table says
-what it does on each one and on a phone
-([setting-a-direction.md](./setting-a-direction.md), "Carry the idea to every
-screen"); build from that table, not from memory of the home screen.
 
 ## Home and overview
 

@@ -27,11 +27,14 @@ import {
 	NON_TEXT_PAIRS,
 	PERCEPTUAL_FLOOR,
 	PRIMARY_MARK_DARK_FLOOR,
+	PRIMARY_TEXT_DARK_FLOOR,
+	PRIMARY_TEXT_LIGHT_CEILING,
 	type ParsedColor,
 	apcaLc,
 	compositeOver,
 	contrastRatio,
 	derivePrimaryMark,
+	derivePrimaryText,
 	evaluateContrast,
 	evaluateNonTextContrast,
 	gamutExcursion,
@@ -427,6 +430,16 @@ describe("workspace register foundation", () => {
 		for (const theme of themeIds) expect(cssFor(theme), theme).not.toContain("primary-mark")
 	})
 
+	it("reads the brand as text through text-primary, derived from primary wherever the mark is", () => {
+		expect(stylesCss).toContain("--text-color-primary: var(--primary-text);")
+		expect(stylesCss).toContain("--primary-text: var(--theme-primary-text, color(from var(--primary) srgb-linear ")
+		// The mark's rule, so every place that derives the mark again derives this too.
+		expect(stylesCss).toMatch(/\{\s*--primary-mark: var[^{}]*--primary-text: var/)
+		expect(stylesCss).toMatch(new RegExp(`\\n\\.light \\{[^}]*--primary-text-floor: 0;\\s*--primary-text-ceiling: ${PRIMARY_TEXT_LIGHT_CEILING};`))
+		expect(stylesCss).toMatch(new RegExp(`\\n\\.dark \\{[^}]*--primary-text-floor: ${PRIMARY_TEXT_DARK_FLOOR};\\s*--primary-text-ceiling: 1;`))
+		for (const theme of themeIds) expect(cssFor(theme), theme).not.toContain("primary-text")
+	})
+
 	it("derives the inset shell's ground off the rail for every theme", () => {
 		// Most themes paint the rail the page's colour, so an inset panel on a plain
 		// `sidebar` ground had nothing to lift it but a hairline. The ground is a
@@ -651,11 +664,11 @@ describe("theme contrast", () => {
 		return parseColorWithAlpha(raw)
 	}
 
-	/** `--primary-mark` as styles.css derives it, which no static resolver can read. */
-	function derivedPrimaryMark(vars: Map<string, string>, appearance: "light" | "dark"): ParsedColor | null {
+	/** `--primary-mark` or `--primary-text` as styles.css derives it, which no static resolver can read. */
+	function derivedPrimary(derive: typeof derivePrimaryMark, vars: Map<string, string>, appearance: "light" | "dark"): ParsedColor | null {
 		const primary = resolve("--primary", vars)
 		if (!primary) return null
-		const { l, c, h } = derivePrimaryMark(linearRgbToOklch(primary.rgb), appearance)
+		const { l, c, h } = derive(linearRgbToOklch(primary.rgb), appearance)
 		return { rgb: oklchToLinearRgb(l, c, h), alpha: primary.alpha }
 	}
 
@@ -1084,7 +1097,7 @@ describe("theme contrast", () => {
 				for (const [token, doc] of Object.entries(TOKEN_DOCS)) {
 					// `-text` is a status colour drawn on a surface: ink, measured the same way.
 					if (token !== "foreground" && !token.endsWith("-foreground") && !token.endsWith("-text")) continue
-					const ink = resolve(`--${token}`, vars)
+					const ink = resolve(`--${token}`, vars) ?? (token === "primary-text" ? derivedPrimary(derivePrimaryText, vars, appearance) : null)
 					if (!ink) continue
 					// `pairsWith` is the authoritative statement of which surfaces this
 					// ink sits on — better than the X/X-foreground naming convention,
@@ -1188,7 +1201,7 @@ describe("theme contrast", () => {
 				const vars = resolveVars(css, appearance)
 				for (const [token, { surfaces, tier }] of Object.entries(NON_TEXT_PAIRS)) {
 					// A derived token (a mark) is declared by the theme as its `--theme-*` hook.
-					const mark = resolve(`--${token}`, vars) ?? resolve(`--theme-${token}`, vars) ?? (token === "primary-mark" ? derivedPrimaryMark(vars, appearance) : null)
+					const mark = resolve(`--${token}`, vars) ?? resolve(`--theme-${token}`, vars) ?? (token === "primary-mark" ? derivedPrimary(derivePrimaryMark, vars, appearance) : null)
 					if (!mark) continue
 					for (const surface of surfaces) {
 						const bg = surfaceOf(surface, vars)

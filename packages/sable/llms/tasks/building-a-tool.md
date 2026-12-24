@@ -4,20 +4,49 @@ An editor, a canvas app, a console, or a records workspace (an issue tracker, a
 support queue, a pipeline): anything whose primary interaction is *operating on
 something* rather than reading and navigating.
 
-If the primary interaction is reading down a page, stop: you want
-[building-a-page.md](./building-a-page.md). A dashboard that scrolls is a page
-with dense content, not a workspace. A tracker or inbox where people work
-through records one at a time, with the selected one open beside the list, is a
-workspace. Start that one from the `TrackerPage` pattern
-(`sable pattern TrackerPage --skeleton`) and read "A records workspace" below.
+If the primary interaction is reading down a page, you want
+[building-a-page.md](./building-a-page.md): a dashboard that scrolls is a page with
+dense content. A tracker or inbox where people work through records one at a time,
+with the selected one open beside the list, is a workspace.
+
+## The core
+
+- **Decide how it is operated before choosing panels:** the operator's main task,
+  what is selected and how they move between things, the most frequent actions, and
+  what gives way in a narrow window. Editorial motion and display type do not carry
+  over to a surface used all day.
+- **Start a records workspace from `TrackerPage`** (`sable pattern TrackerPage
+  --skeleton`). An editor or canvas starts from `Workspace`, `PanelGroup`, `Panel`
+  and `WorkspaceCanvas`.
+- **`Workspace` sets the density.** Every control inside reads the compact ladder
+  (`size="md"` is 32px here, 40px on a page), menus and popovers included. Do not
+  size them one by one. Dialogs and sheets go back to page size on purpose.
+- **Dense is row height and register, not smaller type.** Leave `type-base` alone
+  ([setting-a-direction.md](./setting-a-direction.md), "Put it where the build can
+  read it"). Chrome text takes the `text-ui-*` tiers; anything read in sentences
+  goes in `<Density value="comfortable">`.
+- **Use the workspace parts:** `PanelSection` and `PropertyRow` rather than a Card,
+  `ScrubField` rather than NumberField, `Tree`, `StatusBar`, `SidebarAccount`, one
+  `DataTable groupBy` rather than a table per group.
+- **One inspector, rendered once:** `Panel narrow="sheet"` docks on a desktop and
+  becomes a sheet on a phone.
+
+What strong lists, records and queues do is in
+[designing-an-app.md](./designing-an-app.md); its core applies here too.
+
+## When to read the rest
+
+- **The shell**: writing the frame.
+- **A records workspace**: a tracker, support queue or pipeline.
+- **What you will need, and what to avoid reaching for**: choosing the part for a
+  panel, a property, a view switch or the account.
+- **Menus, selects and popovers adapt on their own**: before sizing a popup.
+- **The traps, all of which have shipped**: before a canvas, dragging, a tree or
+  nested scrolling.
+- **Verify**: before the first review.
+- **Read next**: the reference pages behind these parts.
 
 ## The shell
-
-First read [designing-a-surface.md](./designing-a-surface.md). Define the operator's
-primary task, selection/navigation model, most frequent actions, and narrower
-viewport behavior before choosing panel furniture. Retrieve applicable precedents
-with `sable learn --search "workspace interaction"`; editorial motion and display
-hierarchy do not automatically transfer to dense operating surfaces.
 
 ```tsx
 <Workspace                                   {/* h-dvh, sets data-density="compact" */}
@@ -124,12 +153,10 @@ The decisions that keep it one system:
   dark; SableThemeProvider applies it, and the account menu or a Settings dialog
   holds the mode switch.
 - **"Compact and technical" is density, not a smaller `type-base`.** The Workspace
-  scope already gives 32px controls and 11 to 12px chrome type, and at the default
-  base of 16 table cells are 13px. `type-base` scales the whole ladder, so 13 or 14
-  puts cell text near 11px. Choose row heights per table, and when the direction
-  wants 13px rows in the chrome, set `type-ui-md-size`, `type-ui-sm-size` and
-  `type-ui-leading` in the preset. [setting-a-direction.md](./setting-a-direction.md)
-  has the token table.
+  scope already gives 32px controls and 11 to 12px chrome type. Choose row heights
+  per table; for 13px rows in the chrome, the preset's `type-ui-*` tokens are in
+  [setting-a-direction.md](./setting-a-direction.md), "Put it where the build can
+  read it".
 - **State has a shape.** A status with more than on and off (partly done, in
   review) can be an app-owned glyph, but give it a label (`role="img"`,
   `aria-label`) and colour it from the palette (`var(--yellow-500)`) so it
@@ -227,28 +254,15 @@ a modal is its own surface rather than part of the control that opened it.
 
 ## Verify
 
-```bash
-pnpm exec sable lint            # lints ./src; pass dirs to change (pnpm exec sable lint app components)
-```
+Lint, types and tests as for any page
+([building-a-page.md](./building-a-page.md), "Verify"). Then measure in the
+browser. Every number in the workspace register came from measuring Figma and Paper
+in-page, and every register bug found so far was found by reading computed values,
+not by looking at a screenshot.
 
-`sable-lint` ships with the package and reads the token vocabulary from the
-`registry.json` of the version you installed, so it checks your app against your
-exact tokens. It exits 1 on any violation. `--rules` explains each one; `--ignore
-'<glob>'` skips a data/fixture layer, where a hex value is content rather than a
-style. A rare, genuine exception takes an auditable
-`// design-lint-disable-next-line <ruleId> -- <reason>`.
-
-Then your own `tsc` and tests. (`pnpm design-lint && pnpm build:registry &&
-pnpm test:run` are the *in-repo* gates — they only run inside the Sable repo.)
-
-Then measure in the browser. Every number in the workspace register came from
-measuring Figma and Paper in-page, and every register bug found so far was found
-by reading computed values, not by looking at a screenshot.
-
-Also inspect the rendered hierarchy and complete a real flow with a live document,
-keyboard navigation, a narrow viewport, and reduced motion. Use
-[reviewing-a-design.md](./reviewing-a-design.md) to record evidence, repair defects,
-and distinguish observed behavior from untested claims.
+Also complete a real flow with a live document, by keyboard, in a narrow viewport
+and with reduced motion ([reviewing-a-design.md](./reviewing-a-design.md) has how to
+record it).
 
 ## Read next
 

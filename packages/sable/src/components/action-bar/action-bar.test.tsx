@@ -83,6 +83,91 @@ describe("ActionBar", () => {
 		expect(document.documentElement.style.scrollPaddingBottom).toBe("10px")
 	})
 
+	describe("clearing bottom toasts", () => {
+		const clear = () => document.documentElement.style.getPropertyValue("--sable-toast-clear")
+
+		it("claims its height plus what it stands on, and lets go when it unmounts", async () => {
+			const { unmount } = renderWithProviders(<Page />)
+			const bar = screen.getByRole("group")
+			place(screen.getByTestId("content"), bar, { end: 900, top: 480 })
+			// The BottomNav it stands on, as the browser resolves the class.
+			bar.style.bottom = "56px"
+			await scroll()
+			expect(clear()).toBe("120px")
+			unmount()
+			expect(clear()).toBe("")
+		})
+
+		it("claims nothing in flow, and lets go when it stops being pinned", async () => {
+			renderWithProviders(<Page staticFrom="lg" />)
+			const bar = screen.getByRole("group")
+			place(screen.getByTestId("content"), bar, { end: 900, top: 536 })
+			await scroll()
+			expect(clear()).toBe("64px")
+			bar.style.position = "static"
+			await scroll()
+			expect(clear()).toBe("")
+		})
+
+		it("counts a nested scroller only where it ends at the foot of the window", async () => {
+			vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(800)
+			renderWithProviders(
+				<div data-testid="scroller" style={{ overflowY: "auto" }}>
+					<Page />
+				</div>,
+			)
+			place(screen.getByTestId("content"), screen.getByRole("group"), { end: 900, top: 600 })
+			const scroller = screen.getByTestId("scroller")
+			scroller.getBoundingClientRect = () => rect(0, 780)
+			await scroll()
+			expect(clear()).toBe("84px")
+			scroller.getBoundingClientRect = () => rect(0, 400)
+			await scroll()
+			expect(clear()).toBe("")
+		})
+	})
+
+	describe("where it cannot pin", () => {
+		it("says so once, when nothing else shares its parent", async () => {
+			const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+			renderWithProviders(
+				<main>
+					<div data-testid="content">Evidence</div>
+					<div>
+						<ActionBar actions={<Button>Continue</Button>} />
+					</div>
+				</main>,
+			)
+			place(screen.getByTestId("content"), screen.getByRole("group"), { end: 2000, top: 2000 })
+			await scroll()
+			await scroll()
+			expect(warn).toHaveBeenCalledOnce()
+			expect(warn.mock.calls[0][0]).toContain("cannot pin")
+		})
+
+		it("says so in a row of its own in a grid", async () => {
+			const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+			renderWithProviders(<Page />)
+			const bar = screen.getByRole("group")
+			place(screen.getByTestId("content"), bar, { end: 1990, top: 2000 })
+			await scroll()
+			// A section further down the page: it has content to ride over once it is reached.
+			expect(warn).not.toHaveBeenCalled()
+			if (bar.parentElement) bar.parentElement.style.display = "grid"
+			await scroll()
+			expect(warn).toHaveBeenCalledOnce()
+		})
+
+		it("is silent in the flow", async () => {
+			const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+			renderWithProviders(<ActionBar staticFrom="lg" actions={<Button>Continue</Button>} />)
+			const bar = screen.getByRole("group")
+			place(bar, bar, { end: 2064, top: 2000, position: "static" })
+			await scroll()
+			expect(warn).not.toHaveBeenCalled()
+		})
+	})
+
 	it("stands above a BottomNav", () => {
 		renderWithProviders(<Page />)
 		expect(screen.getByRole("group").className).toContain("[data-sable-bottom-nav]")
