@@ -3286,7 +3286,9 @@ any other step.
 - Is the sample data a coherent, believable world, with the awkward cases in
   it?
 - Does the copy sound like someone who knows the subject? Could a headline be
-  reused unchanged by a competitor?
+  reused unchanged by a competitor? Read the section endings in a row: one short
+  contrast ("Not a feature. A platform.") is a voice, and three are a machine's
+  habit.
 
 **Whose product is this?** Cover the names and the content. What is left that
 says which product this is, and which kind? Look for the product's own
@@ -3484,6 +3486,8 @@ photographic, editorial, playful or quiet and keep its tokens and behaviour.
 - **3. Choose composition before components**: composing a signature surface.
 - **4. Make the intended behavior real**: wiring its states and motion.
 - **5. Inspect, repair, and record**: once it renders.
+- **When one part reads flat**: "make it bolder", or a correct section nobody would
+  remember.
 
 ## 1. Write a short surface brief
 
@@ -3603,6 +3607,24 @@ complete or the remaining limitation is explicitly recorded.
 Distill a useful discovery through
 [learning-from-builds.md](./llms/tasks/learning-from-builds.md). Good builds may teach no new
 rule. Do not claim timelessness or premium quality from a passing lexical score.
+
+## When one part reads flat
+
+"Bolder" is usually about one part of something that exists, and the reflex is to
+add effects to it. Look at its neighbours first. A flat section is mostly one that
+left out what the rest of the page does well: display type at full strength, the
+device, real material, a change of density.
+
+1. **Name the part, and leave the rest alone.** If the system cannot express what is
+   needed, say which addition would and ask. A new colour or typeface is a change
+   of direction, not a bolder section.
+2. **Bring it up with what the product already owns:** its device, its type scale,
+   its own objects, larger or closer. It should look more like this product
+   afterwards, not less.
+3. **Make one move completely, then quiet what surrounds it.** When every element
+   gets louder the section gets flatter.
+4. **Check the skeleton.** Cover the words. If size, position and material no longer
+   show what the section is for, only the text got bigger.
 
 ---
 
@@ -6492,7 +6514,10 @@ page" does.
    (`sable docs building-a-marketing-site`, "Typography").
 4. **Colour posture.** The temperature of the neutrals, what colour the
    primary action is (ink is a legitimate choice, and it frees colour to mean
-   state or data), and the few places saturated colour may appear.
+   state or data), and the few places saturated colour may appear. Say which mode
+   opens first and picture the scene that decides it: who, where, in what light. A
+   night porter at a dim desk opens dark; a surveyor in the sun opens light. "It is
+   a developer tool" is the category talking, not the scene.
 5. **Density and shape.** Row heights for this product's data, the radius
    posture (tight and technical, soft and consumer), and what gets a container
    versus what sits flat on the page.
@@ -7853,7 +7878,7 @@ Every tier belongs to one family, and the family is the decision. Size follows f
 
 1. **One paired utility per text node. Compose it with a color and margin only.** Each utility is a tuned set of size, weight, leading and tracking. Splitting it into text-* + font-* + tracking-* breaks the tuning and every theme override of it. *Enforced by sable-lint: decomposed-type.*
 2. **Pick the tier by role, not by the size it renders at.** A card title is title-lg even when body-lg is the same size: role fixes the weight (600 vs 400) and the rhythm around it.
-3. **Two text colors: foreground and muted-foreground.** Both are contrast-tested against every surface in every theme. A third grey, or an opacity step, is untested contrast.
+3. **Two text colors: foreground and muted-foreground.** Both are contrast-tested against every surface (page, card, muted, popover) in every theme. A coloured fill such as bg-primary is not one of them: text there takes the fill's own ink (sable docs color). A third grey, or an opacity step, is untested contrast.
 4. **One heading-1 per route; headings descend without skipping levels.** The heading outline is how screen-reader users navigate a page. Restyle with a tier rather than jumping a level for its size.
 5. **Hierarchy comes from a clear jump (heading → title → body), then weight and space, before size. One screen needs few sizes: a title, a heading or two, body, a label and a caption.** Two sizes one step apart read as the same level. Space and weight separate levels more cheaply than another size. A screen with a dozen font sizes has no levels left to read, and looks cluttered before anyone can say which element is wrong. *Measured by sable inspect: type-size-count.*
 6. **Cap reading text at --measure-prose (about 66 characters a line).** Past roughly 75 characters the eye loses the line return; under 45 the eye returns too often. A wide region can still hold a reading column. The token is in em, not ch, so the column keeps its width when the web font replaces the fallback. *Measured by sable inspect: measure.*
@@ -7980,7 +8005,8 @@ A starting point for a screen that reads flat or busy, not a target. Strong prod
 6. **Hierarchy survives greyscale.** If the primary action and the focal point disappear when the screen is turned grey, colour is doing the work that size, weight, space and contrast should share. Check it on the rendered screen with filter: grayscale(1) on the root. *Measured by sable inspect: hue-only-action.*
 7. **A preset's neutrals lean toward its brand hue.** Pure grey looks out of place beside a strong brand colour. Give background, card, muted, border and foreground a little of the brand's hue (warm with warm, cool with cool); the generated neutral family and the shadows follow them.
 8. **Dark mode is authored, not inverted. The page is a dark grey, surfaces lighten as they rise, and a fill moves its lightness and keeps its hue.** Pure black leaves no room below the page for a shadow and none above it for a step. Sable keeps tones vivid in dark mode instead of desaturating them: label-contrast holds the labels, and the -mark tokens lift colour that carries no text. *Enforced by contrast.test.ts; sable-lint: label-contrast, colour-modes warning.*
-9. **Judge a colour where it is used, in every mode the app ships.** The same grey reads lighter on black than on white, and an orange changes beside blue. A swatch or a token report says nothing about the rendered screen.
+9. **On a coloured fill, every line of text takes the fill's own ink (bg-primary with text-primary-foreground). Rank the lines by size, weight and space. A large coloured area that needs a quieter ink is a ColorScope.** text-muted-foreground is tuned for the page, card, muted and popover surfaces. On bg-primary it measures 1.1:1 to 3:1 in every bundled theme. Fading the fill's ink is no way round it: a label pair may sit just above 4.5:1, so at 80% it can fail. ColorScope works out a secondary ink that holds 4.5:1 on its own ground. *Measured by sable inspect: quiet-ink-on-fill.*
+10. **Judge a colour where it is used, in every mode the app ships.** The same grey reads lighter on black than on white, and an orange changes beside blue. A swatch or a token report says nothing about the rendered screen.
 
 ## Never
 
@@ -8150,6 +8176,7 @@ Each step is 4px apart, so common insets land on a real step. Themes and the cus
 - **Never:** rounded-[10px] or any off-ladder radius. **Instead:** The ladder step for the role. Off-ladder radii cannot follow a theme or the customizer's radius control.
 - **Never:** A card inside a card with the same radius. **Instead:** Flatten the inner one, or use rounded-concentric-*. Nested surfaces with equal corners look misaligned at every corner.
 - **Never:** <Button className="rounded-full">, <Pill className="border bg-card">, a -mx-1 separator in a popup. **Instead:** The component's variant (add one if it is missing); popup-bleed for the separator. An override fights the component's own states and does not follow the radius ladder, the density or a theme. *Enforced by sable-lint: component-restyle, popup-separator-bleed.*
+- **Never:** A thick coloured stripe down one side of a rounded box (border-s-4 on a card, a callout or an alert). **Instead:** Note or Banner for a message; a tonal fill, a leading icon or a Badge for anything else. A square-edged quotation may keep a rule at its side. The stripe bends into the rounded corners and tapers off, so it reads as a rendering fault, and it says by colour alone what an icon or a word would say to everyone. *Measured by sable inspect: side-stripe.*
 - **Never:** border-2 for emphasis or focus. **Instead:** ring-2 ring-ring for focus; a tonal fill for emphasis. A thick border shifts layout and competes with the focus ring.
 
 ## Details
@@ -37077,6 +37104,7 @@ Keep it to what a person would notice, at most five, each with what was built, w
 - Most of a screen is neutral. Saturated colour goes where attention should land. (`saturated-share`)
 - The colour that marks an action marks only actions. (`action-colour-heading`)
 - Hierarchy survives greyscale. (`hue-only-action`)
+- On a coloured fill, every line of text takes the fill's own ink (bg-primary with text-primary-foreground). Rank the lines by size, weight and space. A large coloured area that needs a quieter ink is a ColorScope. (`quiet-ink-on-fill`)
 - Never: A pure black page, or pure grey neutrals under a saturated brand colour, in a preset. Instead: A dark grey page (the bundled themes sit at 14–22% lightness) and neutrals carrying a little of the brand hue. (`black-page`)
 
 **Judged on the rendered screen**
@@ -37118,6 +37146,7 @@ Keep it to what a person would notice, at most five, each with what was built, w
 **Measured by `sable inspect`**
 
 - A line that structures the screen is drawn at full strength: border-border for an edge, border-border-strong for the frames and rules a dense screen is read by. Never thin one with opacity. (`faint-structure`)
+- Never: A thick coloured stripe down one side of a rounded box (border-s-4 on a card, a callout or an alert). Instead: Note or Banner for a message; a tonal fill, a leading icon or a Badge for anything else. A square-edged quotation may keep a rule at its side. (`side-stripe`)
 
 **Judged on the rendered screen**
 

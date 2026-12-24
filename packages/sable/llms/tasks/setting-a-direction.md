@@ -33,7 +33,10 @@ page" does.
    (`sable docs building-a-marketing-site`, "Typography").
 4. **Colour posture.** The temperature of the neutrals, what colour the
    primary action is (ink is a legitimate choice, and it frees colour to mean
-   state or data), and the few places saturated colour may appear.
+   state or data), and the few places saturated colour may appear. Say which mode
+   opens first and picture the scene that decides it: who, where, in what light. A
+   night porter at a dim desk opens dark; a surveyor in the sun opens light. "It is
+   a developer tool" is the category talking, not the scene.
 5. **Density and shape.** Row heights for this product's data, the radius
    posture (tight and technical, soft and consumer), and what gets a container
    versus what sits flat on the page.

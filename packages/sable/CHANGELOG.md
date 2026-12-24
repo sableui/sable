@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Selected text and native controls take your theme's colours** instead of the browser's blue. Your own `::selection` or `accent-color` still wins.
+- **`sable inspect` finds quiet text that fades out on a coloured fill.** `text-muted-foreground` on `bg-primary` measures 1.1:1 to 3:1 in every bundled theme. The colour guide now says to use the fill's own ink and rank by size or weight, or to wrap a large coloured area in `ColorScope`. A suggestion, not a failure.
+- **`sable inspect` finds a thick coloured stripe down one side of a rounded box** and points to `Note`, `Banner` or a tonal fill. A square-edged quotation is left alone.
+- **Guidance:** pick light or dark from where the product is used, raise one flat section with what the product already owns, and catch copy whose sections all end on the same short contrast. Several of these started from a review of [Impeccable](https://impeccable.style) (Apache 2.0), measured and rewritten for Sable.
 - **Build guides open with a short core, and one section can be printed at a time.** `sable docs <guide> --section "<heading>"` prints one section and `--detail brief` prints the core and when to read the rest. The Sable skill names the section each step needs, so an app or marketing build is told to read about 60% fewer words before its first line of code.
 - **Brand-coloured text stays readable when the brand colour is dark or very pale.** `text-primary` (links, the playing track's title, the current step number) uses a new `primary-text` token: your `primary` where it reads at 4.5:1, otherwise the same hue made lighter in dark mode or deeper in light mode. Themes and presets can set `--theme-primary-text`. Ember's brand text changes slightly in both modes. If your CSS re-points `--primary` with a selector, or puts a light brand colour on a dark band in a light page, set `--primary-text` there too. `sable preset --check` measures it.
 - **`Sheet` keeps clear of the status bar and home indicator on phones.** Nothing moves on a desktop. If you padded a sheet for safe areas yourself, remove that padding.

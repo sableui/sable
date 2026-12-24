@@ -292,6 +292,26 @@ describe.skipIf(!hasBrowser)("sable inspect: on a rendered page", { timeout: 30_
 		expect((await probe(shell(`<div style="overflow:hidden"><div>${inner}</div></div><div style="overflow-x:auto">${line}</div>`), [390])).ids).not.toContain("text-overflow")
 	})
 
+	it("finds quiet ink on a coloured fill, by the token's value where the text sits", async () => {
+		const page = (inner: string) => `<style>:root{--muted-foreground:rgb(95,95,100)}.quiet{color:var(--muted-foreground)}</style><h1>Plans</h1>${inner}`
+		const band = (text: string, scope = "") => `<div style="background:rgb(20,70,200);color:#fff;padding:24px;${scope}">${text}</div>`
+		const found = async (inner: string) => (await probe(page(inner))).ids.includes("quiet-ink-on-fill")
+		expect(await found(band(`<p class="quiet">Billed yearly</p>`))).toBe(true)
+		expect(await found(band(`<p style="color:rgb(255 255 255 / .5)">Billed yearly</p>`))).toBe(true)
+		// The fill's own ink, the same quiet ink on a surface, and a scope that sets its own.
+		expect(await found(band("<p>Billed yearly</p>"))).toBe(false)
+		expect(await found(`<div class="card"><p class="quiet">Billed yearly</p></div>`)).toBe(false)
+		expect(await found(band(`<p class="quiet">Billed yearly</p>`, "--muted-foreground:rgb(225,230,250)"))).toBe(false)
+	})
+
+	it("finds a stripe on a rounded box, not a square quotation or an even frame", async () => {
+		const found = async (style: string) => (await probe(`<h1>Notes</h1><div style="padding:16px;${style}">Payment failed</div>`)).ids.includes("side-stripe")
+		expect(await found("border-radius:12px;border-left:4px solid red")).toBe(true)
+		expect(await found("border:1px solid #ccc;border-right:4px solid red;border-radius:12px")).toBe(true)
+		expect(await found("border-left:2px solid red")).toBe(false)
+		expect(await found("border:2px solid red;border-radius:12px")).toBe(false)
+	})
+
 	it("says so when nothing was drawn", async () => {
 		expect((await probe("")).ids).toContain("empty-page")
 	})

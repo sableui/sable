@@ -32947,7 +32947,7 @@
         },
         {
           "rule": "Two text colors: foreground and muted-foreground.",
-          "why": "Both are contrast-tested against every surface in every theme. A third grey, or an opacity step, is untested contrast."
+          "why": "Both are contrast-tested against every surface (page, card, muted, popover) in every theme. A coloured fill such as bg-primary is not one of them: text there takes the fill's own ink (sable docs color). A third grey, or an opacity step, is untested contrast."
         },
         {
           "rule": "One heading-1 per route; headings descend without skipping levels.",
@@ -33184,6 +33184,13 @@
           "rule": "Dark mode is authored, not inverted. The page is a dark grey, surfaces lighten as they rise, and a fill moves its lightness and keeps its hue.",
           "why": "Pure black leaves no room below the page for a shadow and none above it for a step. Sable keeps tones vivid in dark mode instead of desaturating them: label-contrast holds the labels, and the -mark tokens lift colour that carries no text.",
           "enforcedBy": "contrast.test.ts; sable-lint: label-contrast, colour-modes warning"
+        },
+        {
+          "rule": "On a coloured fill, every line of text takes the fill's own ink (bg-primary with text-primary-foreground). Rank the lines by size, weight and space. A large coloured area that needs a quieter ink is a ColorScope.",
+          "inspect": [
+            "quiet-ink-on-fill"
+          ],
+          "why": "text-muted-foreground is tuned for the page, card, muted and popover surfaces. On bg-primary it measures 1.1:1 to 3:1 in every bundled theme. Fading the fill's ink is no way round it: a label pair may sit just above 4.5:1, so at 80% it can fail. ColorScope works out a secondary ink that holds 4.5:1 on its own ground."
         },
         {
           "rule": "Judge a colour where it is used, in every mode the app ships.",
@@ -33518,6 +33525,14 @@
           "instead": "The component's variant (add one if it is missing); popup-bleed for the separator.",
           "why": "An override fights the component's own states and does not follow the radius ladder, the density or a theme.",
           "enforcedBy": "sable-lint: component-restyle, popup-separator-bleed"
+        },
+        {
+          "never": "A thick coloured stripe down one side of a rounded box (border-s-4 on a card, a callout or an alert).",
+          "instead": "Note or Banner for a message; a tonal fill, a leading icon or a Badge for anything else. A square-edged quotation may keep a rule at its side.",
+          "why": "The stripe bends into the rounded corners and tapers off, so it reads as a rendering fault, and it says by colour alone what an icon or a word would say to everyone.",
+          "inspect": [
+            "side-stripe"
+          ]
         },
         {
           "never": "border-2 for emphasis or focus.",

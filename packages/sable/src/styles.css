@@ -293,6 +293,34 @@
 }
 
 /* ==========================================================================
+   What the browser draws: selected text, and native controls an app left in.
+   Both ship in the browser's own blue, which belongs to no theme.
+
+   Selection is a solid pair, not a tint: a translucent wash dropped muted text
+   under 3:1 in half the themes. `primary-mark` is the brand colour held at 3:1
+   on every surface, so the selection shows where a deep `primary` would not. On
+   a primary fill the pair swaps, or the selection would vanish into it. The
+   caret stays the browser's: it follows the text, so it is visible anywhere.
+   ========================================================================== */
+@layer base {
+	html,
+	.dark,
+	.light {
+		accent-color: var(--primary-mark);
+	}
+	@media (forced-colors: none) {
+		::selection {
+			background-color: var(--primary-mark);
+			color: var(--primary-foreground);
+		}
+		:where(.bg-primary, .bg-primary *)::selection {
+			background-color: var(--primary-foreground);
+			color: var(--primary);
+		}
+	}
+}
+
+/* ==========================================================================
    Focus on plain elements.
 
    Components draw their own focus. This covers what no component owns — an

@@ -55,7 +55,7 @@ const typography: Foundation = {
 		},
 		{
 			rule: "Two text colors: foreground and muted-foreground.",
-			why: "Both are contrast-tested against every surface in every theme. A third grey, or an opacity step, is untested contrast.",
+			why: "Both are contrast-tested against every surface (page, card, muted, popover) in every theme. A coloured fill such as bg-primary is not one of them: text there takes the fill's own ink (sable docs color). A third grey, or an opacity step, is untested contrast.",
 		},
 		{
 			rule: "One heading-1 per route; headings descend without skipping levels.",

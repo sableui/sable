@@ -67,6 +67,11 @@ const color: Foundation = {
 			enforcedBy: "contrast.test.ts; sable-lint: label-contrast, colour-modes warning",
 		},
 		{
+			rule: "On a coloured fill, every line of text takes the fill's own ink (bg-primary with text-primary-foreground). Rank the lines by size, weight and space. A large coloured area that needs a quieter ink is a ColorScope.",
+			inspect: ["quiet-ink-on-fill"],
+			why: "text-muted-foreground is tuned for the page, card, muted and popover surfaces. On bg-primary it measures 1.1:1 to 3:1 in every bundled theme. Fading the fill's ink is no way round it: a label pair may sit just above 4.5:1, so at 80% it can fail. ColorScope works out a secondary ink that holds 4.5:1 on its own ground.",
+		},
+		{
 			rule: "Judge a colour where it is used, in every mode the app ships.",
 			why: "The same grey reads lighter on black than on white, and an orange changes beside blue. A swatch or a token report says nothing about the rendered screen.",
 		},

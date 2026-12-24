@@ -45,6 +45,7 @@ Each step is 4px apart, so common insets land on a real step. Themes and the cus
 - **Never:** rounded-[10px] or any off-ladder radius. **Instead:** The ladder step for the role. Off-ladder radii cannot follow a theme or the customizer's radius control.
 - **Never:** A card inside a card with the same radius. **Instead:** Flatten the inner one, or use rounded-concentric-*. Nested surfaces with equal corners look misaligned at every corner.
 - **Never:** <Button className="rounded-full">, <Pill className="border bg-card">, a -mx-1 separator in a popup. **Instead:** The component's variant (add one if it is missing); popup-bleed for the separator. An override fights the component's own states and does not follow the radius ladder, the density or a theme. *Enforced by sable-lint: component-restyle, popup-separator-bleed.*
+- **Never:** A thick coloured stripe down one side of a rounded box (border-s-4 on a card, a callout or an alert). **Instead:** Note or Banner for a message; a tonal fill, a leading icon or a Badge for anything else. A square-edged quotation may keep a rule at its side. The stripe bends into the rounded corners and tapers off, so it reads as a rendering fault, and it says by colour alone what an icon or a word would say to everyone. *Measured by sable inspect: side-stripe.*
 - **Never:** border-2 for emphasis or focus. **Instead:** ring-2 ring-ring for focus; a tonal fill for emphasis. A thick border shifts layout and competes with the focus ring.
 
 ## Details

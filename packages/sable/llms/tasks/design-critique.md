@@ -104,7 +104,9 @@ any other step.
 - Is the sample data a coherent, believable world, with the awkward cases in
   it?
 - Does the copy sound like someone who knows the subject? Could a headline be
-  reused unchanged by a competitor?
+  reused unchanged by a competitor? Read the section endings in a row: one short
+  contrast ("Not a feature. A platform.") is a voice, and three are a machine's
+  habit.
 
 **Whose product is this?** Cover the names and the content. What is left that
 says which product this is, and which kind? Look for the product's own

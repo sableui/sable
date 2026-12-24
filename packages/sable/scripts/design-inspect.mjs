@@ -42,6 +42,8 @@ export const INSPECT_CHECKS = [
 	{ id: "control-height-count", foundation: "spacing", title: "Controls at more heights than the ladder has", suggestion: "Give each control a size from the ladder (Button size, or h-(--control-sm|md|cta|lg)) so buttons, fields and toggles that sit together share a height." },
 	{ id: "text-overflow", foundation: "spacing", title: "Text that runs outside its box", suggestion: "Let the box follow the text: padding-inline instead of a fixed width, a wrap or truncate on the label, and min-w-0 on the flex child that holds it." },
 	{ id: "faint-structure", foundation: "shape", title: "A frame or divider too faint to see", suggestion: "Draw it at full strength (border-border, or border-border-strong for a dense screen's frames and rules) with no opacity on it, or remove it and separate with space or a tonal step." },
+	{ id: "side-stripe", foundation: "shape", title: "A thick stripe down one side of a rounded box", suggestion: "Use Note or Banner for a message, or a tonal fill, a leading icon or a Badge. If the rule belongs there, as beside a quotation, square the corners." },
+	{ id: "quiet-ink-on-fill", foundation: "color", title: "Quiet text that fades out on its fill", suggestion: "Give it the fill's own ink (text-primary-foreground on bg-primary) at full strength and rank it by size or weight. For a large coloured area, wrap it in ColorScope, whose secondary ink holds 4.5:1." },
 	{ id: "saturated-share", foundation: "color", title: "Saturated colour over much of the first screen", suggestion: "Right when the direction spends its colour here on purpose (a brand moment, a hero band): record that with --accept. Otherwise keep surfaces neutral and put the colour on the one element the view is for." },
 	{ id: "hue-only-action", foundation: "color", title: "A coloured action that differs from its background by hue only", suggestion: "Give the fill a lightness step away from its backdrop so it survives greyscale: a different surface behind it, or the action's own token pair." },
 	{ id: "action-colour-heading", foundation: "color", title: "A heading painted in the action colour", suggestion: "Use text-foreground for the heading; keep the primary colour for things a person can act on." },
@@ -821,7 +823,38 @@ export function probe(measureFinish, FINISH) {
 		if (ratio < FAINT) add("faint-structure", el, `${Math.round(ratio * 100) / 100}:1 against the surface it sits on`)
 	}
 
+	for (const el of [...doc.querySelectorAll("body *")]) {
+		if (/^(button|input|select|textarea|svg|path|img|video|canvas)$/i.test(el.tagName) || el.getAttribute("role") === "tab" || inArt(el)) continue
+		const rect = el.getBoundingClientRect()
+		if (rect.width < 80 || rect.height < 32 || !visible(el)) continue
+		const style = getComputedStyle(el)
+		const edge = (side) => (style[`border${side}Style`] === "none" ? 0 : parseFloat(style[`border${side}Width`]) || 0)
+		const [left, right, top, bottom] = ["Left", "Right", "Top", "Bottom"].map(edge)
+		const side = left >= right ? "Left" : "Right"
+		if (Math.max(left, right) < 2 || Math.max(left, right) < Math.max(Math.min(left, right), top, bottom) + 1) continue
+		if (rgba(style[`border${side}Color`])[3] < 0.1) continue
+		if (Math.max(parseFloat(style[`borderTop${side}Radius`]) || 0, parseFloat(style[`borderBottom${side}Radius`]) || 0) < 3) continue
+		add("side-stripe", el, `a ${Math.max(left, right)}px ${side.toLowerCase()} edge on a rounded box`)
+	}
+
 	/* ── Colour ──────────────────────────────────────────────────────────── */
+	// Quiet ink is tested on the surfaces, not on fills. Read the token at the
+	// element, so a dark panel or a ColorScope is held to its own value.
+	for (const el of [...doc.querySelectorAll("body *")]) {
+		if (!ownText(el) || inArt(el) || el.closest("svg, [disabled], [aria-disabled='true'], [data-disabled]") || !visible(el)) continue
+		const style = getComputedStyle(el)
+		const ink = rgba(style.color)
+		const muted = rgba(style.getPropertyValue("--muted-foreground").trim())
+		const quiet = muted[3] > 0 && [0, 1, 2].every((i) => Math.abs(ink[i] - muted[i]) <= 2)
+		if (!quiet && ink[3] > 0.98) continue
+		const ground = fillAt(el)
+		if (ground.media || ground.color[3] < 0.98) continue
+		const ratio = contrast(over(ink, ground.color), ground.color)
+		// 4 and not 4.5: a selected row or a muted avatar is a step of the surface, sits
+		// a hair under, and wants no fill ink. On the themes' real fills it is 3 or less.
+		if (ratio < 4) add("quiet-ink-on-fill", el, `${Math.floor(ratio * 100) / 100}:1 on its fill; text needs 4.5:1`)
+	}
+
 	const page = pageColor()
 	if (page[0] === 0 && page[1] === 0 && page[2] === 0) add("black-page", doc.body, "the page background is #000")
 

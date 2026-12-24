@@ -30,6 +30,8 @@ photographic, editorial, playful or quiet and keep its tokens and behaviour.
 - **3. Choose composition before components**: composing a signature surface.
 - **4. Make the intended behavior real**: wiring its states and motion.
 - **5. Inspect, repair, and record**: once it renders.
+- **When one part reads flat**: "make it bolder", or a correct section nobody would
+  remember.
 
 ## 1. Write a short surface brief
 
@@ -149,3 +151,21 @@ complete or the remaining limitation is explicitly recorded.
 Distill a useful discovery through
 [learning-from-builds.md](./learning-from-builds.md). Good builds may teach no new
 rule. Do not claim timelessness or premium quality from a passing lexical score.
+
+## When one part reads flat
+
+"Bolder" is usually about one part of something that exists, and the reflex is to
+add effects to it. Look at its neighbours first. A flat section is mostly one that
+left out what the rest of the page does well: display type at full strength, the
+device, real material, a change of density.
+
+1. **Name the part, and leave the rest alone.** If the system cannot express what is
+   needed, say which addition would and ask. A new colour or typeface is a change
+   of direction, not a bolder section.
+2. **Bring it up with what the product already owns:** its device, its type scale,
+   its own objects, larger or closer. It should look more like this product
+   afterwards, not less.
+3. **Make one move completely, then quiet what surrounds it.** When every element
+   gets louder the section gets flatter.
+4. **Check the skeleton.** Cover the words. If size, position and material no longer
+   show what the section is for, only the text got bigger.

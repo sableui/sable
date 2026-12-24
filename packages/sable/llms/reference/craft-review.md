@@ -67,6 +67,7 @@ Keep it to what a person would notice, at most five, each with what was built, w
 - Most of a screen is neutral. Saturated colour goes where attention should land. (`saturated-share`)
 - The colour that marks an action marks only actions. (`action-colour-heading`)
 - Hierarchy survives greyscale. (`hue-only-action`)
+- On a coloured fill, every line of text takes the fill's own ink (bg-primary with text-primary-foreground). Rank the lines by size, weight and space. A large coloured area that needs a quieter ink is a ColorScope. (`quiet-ink-on-fill`)
 - Never: A pure black page, or pure grey neutrals under a saturated brand colour, in a preset. Instead: A dark grey page (the bundled themes sit at 14–22% lightness) and neutrals carrying a little of the brand hue. (`black-page`)
 
 **Judged on the rendered screen**
@@ -108,6 +109,7 @@ Keep it to what a person would notice, at most five, each with what was built, w
 **Measured by `sable inspect`**
 
 - A line that structures the screen is drawn at full strength: border-border for an edge, border-border-strong for the frames and rules a dense screen is read by. Never thin one with opacity. (`faint-structure`)
+- Never: A thick coloured stripe down one side of a rounded box (border-s-4 on a card, a callout or an alert). Instead: Note or Banner for a message; a tonal fill, a leading icon or a Badge for anything else. A square-edged quotation may keep a rule at its side. (`side-stripe`)
 
 **Judged on the rendered screen**
 

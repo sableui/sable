@@ -197,7 +197,8 @@ has. From a kind guide (`designing-an-app`, `building-a-tool`,
 4. Work in this order: what leads on each screen and how far it stands above
    the rest; the rhythm between sections; shared edges and baselines; the
    phone as its own layout; then states. Finishing detail on a screen with no
-   lead is wasted.
+   lead is wasted. For "make it bolder" or one flat section: `designing-a-surface`,
+   "When one part reads flat".
 5. Run the finish checklist. Report before and after with measured values, and
    list any copy you wrote so the user can approve it.
 
