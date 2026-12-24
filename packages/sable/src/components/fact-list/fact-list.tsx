@@ -12,9 +12,10 @@ interface FactListLayout {
 	orientation: "horizontal" | "vertical"
 	align: "start" | "end"
 	divided: boolean
+	figures: boolean
 }
 
-const FactListContext = createContext<FactListLayout>({ orientation: "horizontal", align: "start", divided: false })
+const FactListContext = createContext<FactListLayout>({ orientation: "horizontal", align: "start", divided: false, figures: false })
 
 export interface FactListProps extends ComponentPropsWithRef<"dl"> {
 	/**
@@ -33,8 +34,17 @@ export interface FactListProps extends ComponentPropsWithRef<"dl"> {
 	/** Rule a hairline between facts, for a review or a receipt. @default false */
 	divided?: boolean
 	/**
+	 * `figures` sets each value large, in the display face, with its term beneath:
+	 * a few numbers that are the picture (a result, a spec, a landing page's
+	 * three). Figures never wrap; the columns do. `orientation`, `align` and
+	 * `divided` do not apply.
+	 * @default "default"
+	 */
+	appearance?: "default" | "figures"
+	/**
 	 * A fixed term column ("7rem"), so the values of separate lists line up. By
-	 * default the column fits its longest term, up to 45% of the list.
+	 * default the column fits its longest term, up to 45% of the list. With
+	 * `appearance="figures"`, the least width of a column (8rem by default).
 	 */
 	termWidth?: string
 }
@@ -53,15 +63,17 @@ export function FactList({
 	orientation = "horizontal",
 	align = "start",
 	divided = false,
+	appearance = "default",
 	termWidth,
 	className,
 	style,
 	...props
 }: FactListProps) {
+	const figures = appearance === "figures"
 	return (
-		<FactListContext.Provider value={{ orientation, align, divided }}>
+		<FactListContext.Provider value={{ orientation, align, divided, figures }}>
 			<dl
-				className={cn(factListVariants({ orientation, divided }), className)}
+				className={cn(factListVariants({ orientation, divided, appearance }), className)}
 				style={termWidth ? ({ "--fact-term": termWidth, ...style } as CSSProperties) : style}
 				{...props}
 			/>
@@ -121,8 +133,8 @@ export function FactItem({
 	className,
 	...props
 }: FactItemProps) {
-	const { orientation, align, divided } = useContext(FactListContext)
-	const horizontal = orientation === "horizontal"
+	const { orientation, align, divided, figures } = useContext(FactListContext)
+	const horizontal = orientation === "horizontal" && !figures
 	const end = horizontal && align === "end"
 	const text = textOf(children)
 	const empty = text != null && text.trim() === ""
@@ -142,8 +154,13 @@ export function FactItem({
 	return (
 		<div
 			className={cn(
-				horizontal ? "col-span-2 grid grid-cols-subgrid items-baseline" : "flex min-w-0 flex-col gap-1",
-				divided && "border-t border-border py-3 first:border-t-0 first:pt-0 last:pb-0",
+				figures
+					? // Term first in the DOM, as a dl reads; the figure first to the eye.
+						"flex min-w-[min(var(--fact-term,8rem),100%)] max-w-full flex-col-reverse justify-end gap-1"
+					: horizontal
+						? "col-span-2 grid grid-cols-subgrid items-baseline"
+						: "flex min-w-0 flex-col gap-1",
+				divided && !figures && "border-t border-border py-3 first:border-t-0 first:pt-0 last:pb-0",
 				className,
 			)}
 			{...props}
@@ -151,7 +168,7 @@ export function FactItem({
 			<dt className="min-w-0 break-words text-muted-foreground">{term}</dt>
 			<dd
 				className={cn(
-					"min-w-0 break-words",
+					figures ? "text-num-display" : "min-w-0 break-words",
 					end && "text-end",
 					shortened && "flex items-center",
 					shortened && end && "justify-end",

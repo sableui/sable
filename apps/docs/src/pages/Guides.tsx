@@ -5,6 +5,7 @@ import BRIEF_TEMPLATE from "../generated/guides/brief-template.md?raw"
 import COLOR_MODE from "../generated/guides/color-mode.md?raw"
 import CONVERTING from "../generated/guides/converting-an-app.md?raw"
 import SHADCN from "../generated/guides/migrating-from-shadcn.md?raw"
+import DETAILS from "../generated/guides/deciding-the-details.md?raw"
 import NEXTJS from "../generated/guides/nextjs.md?raw"
 import TROUBLESHOOTING from "../generated/guides/troubleshooting.md?raw"
 import CREATIVE_BRIEF from "../generated/guides/writing-a-creative-brief.md?raw"
@@ -18,7 +19,7 @@ import CREATIVE_BRIEF from "../generated/guides/writing-a-creative-brief.md?raw"
 
 const TEMPLATE_INTRO = `## The template
 
-Copy it into \`design/brief.md\`, or print the same file from your project. The first half is yours; your agent fills in the second.
+Your agent fills it in after you pick a direction. To write it yourself, copy it into \`design/brief.md\`, or print the same file from your project. The first half is yours; your agent fills in the second.
 
 \`\`\`bash
 pnpm exec sable brief --template
@@ -27,7 +28,7 @@ pnpm exec sable brief --template
 /** The guide, then the blank brief itself: the file `sable brief --template` prints. */
 export function CreativeBriefPage() {
 	return <>
-		<PageHeader title="Creative brief" lede="Give a build your direction before it starts: the brand, the taste, the pictures and the look you would reject. Twelve questions, three of them required." />
+		<PageHeader title="Creative brief" lede="The record of how your product should look, and why. Pick one of three directions and your agent writes it from your choice, or write it yourself first. Twelve questions, three of them required." />
 		<p className="text-body-md text-muted-foreground max-w-(--measure-prose)">Know what you want to say? Go straight to <a className="text-foreground underline underline-offset-2" href="#the-template">the template</a>.</p>
 		<Markdown source={CREATIVE_BRIEF} skipTitle base="/llms/tasks/writing-a-creative-brief.md" />
 		{/* Through the same renderer, so its heading matches the guide's above. */}
@@ -35,6 +36,13 @@ export function CreativeBriefPage() {
 			<Markdown source={TEMPLATE_INTRO} />
 			<CodeBlock wrap highlight={false} filename="design/brief.md" copyLabel="Copy the brief template" code={BRIEF_TEMPLATE.trimEnd()} />
 		</div>
+	</>
+}
+
+export function DecidingTheDetailsPage() {
+	return <>
+		<PageHeader title="Deciding the details" lede="The judgments an experienced product designer makes without being asked, each with its reason and the case where the opposite is right. Agents read it before the first screen." />
+		<Markdown source={DETAILS} skipTitle base="/llms/tasks/deciding-the-details.md" />
 	</>
 }
 

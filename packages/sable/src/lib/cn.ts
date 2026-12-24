@@ -30,6 +30,7 @@ const dsTypographyTokens = [
 	"label-sm",
 	"label-xs",
 	"caption",
+	"num-display",
 	"num-2xl",
 	"num-xl",
 	"num-lg",

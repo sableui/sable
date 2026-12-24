@@ -38,7 +38,7 @@ the direction or the user wins.
 7. **It is a product, not a concept, and still calm.** Search, filters that match
    the data, the secondary places, settings and the dull states are real. Weight
    goes to what needs a decision, depth goes into destinations before the landing
-   screen, and each fact is said once.
+   screen, and each fact is said once, names included.
 
 Build from the brief's "Screens" table, not from memory of the home screen: it
 says what the idea does on every screen and on a phone. Choose the frame (rail,
@@ -276,10 +276,17 @@ in a few ordered steps, where a mistake costs something. Start from the
 `FlowPage` pattern (`sable pattern FlowPage`) and change its content; do not
 assemble the frame by hand.
 
+**Count the decisions first.** The frame earns its place when there are several
+ordered steps, or one step whose mistake costs something. An import that takes one
+file and needs no answers is one action: accept the file where the person already is
+(the button and the whole window as the drop target), show it being read in place, and
+open the frame only if something needs deciding. A page of its own for one drop zone
+gives a small act a ceremony.
+
 - **Leave the shell, and build a frame for the task.** A pinned bar with the
   way out, the task's name and the position (`Stepper` on desktop, "Step 2 of
-  3" on a phone). Navigation beside a payment form invites wandering. A flow
-  with one step needs no position, and still needs the bar and the foot.
+  3" on a phone). Navigation beside a payment form invites wandering. One
+  consequential step needs no position, and still needs the bar and the foot.
 - **One question a step, in a column of about 480 to 580px.** The heading is
   the question ("Which file?"), not the step's name a second time.
 - **The rest of the screen has a job.** A lone narrow column on a 1440px
@@ -329,7 +336,8 @@ assemble the frame by hand.
 - **Write like the product knows its subject.** Buttons are a verb and a noun.
   A description adds a fact or a consequence, or it is deleted. An unknown
   value is a dash.
-- **Show shortcuts where they are used,** quietly: in menus, beside search.
+- **Show shortcuts where they are used,** quietly: in menus, tooltips, beside search.
+  A standing row of key hints on the main surface belongs behind a help button.
 
 ## Before calling a screen done
 

@@ -29,6 +29,21 @@ describe("FactList", () => {
 		expect((await axe(container)).violations).toEqual([])
 	})
 
+	it("sets figures large, still term before value for a screen reader", async () => {
+		const { container } = renderWithProviders(
+			<FactList appearance="figures" divided termWidth="10rem" aria-label="Route">
+				<FactItem term="Climb">1,180 m</FactItem>
+				<FactItem term="Rest days" />
+			</FactList>,
+		)
+		expect(container.querySelector("dl")?.style.getPropertyValue("--fact-term")).toBe("10rem")
+		const value = screen.getAllByRole("definition")[0]
+		expect(value).toHaveClass("text-num-display")
+		expect(value.previousElementSibling).toHaveTextContent("Climb")
+		expect(value.parentElement).not.toHaveClass("border-t")
+		expect((await axe(container)).violations).toEqual([])
+	})
+
 	it("names the copy button after the fact, copies the value and says so", async () => {
 		const writeText = mockClipboard()
 		renderWithProviders(

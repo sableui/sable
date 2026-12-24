@@ -78,6 +78,83 @@ export function catalogSearch(pkgRoot, query) {
 	}
 }
 
+/* ── Near matches: what the search a person typed did not show them. ─────────── */
+
+const COMMON = new Set("a an the and or of to in on at by for from with without that this it its is are be as no not one two some any each own set sets same into over under than then when while which what who whose only just so but if you your they them their there has have had do does can could would should will app apps sable component components part parts prop props variant variants slot slots missing need needs needed todo small large new real use used uses using make makes made take takes keep keeps show shows shown today between across behind plus also instead other others more most less like such way ways thing things".split(" "))
+/** Set on the 17 gaps one real project recorded: the one Sable already covered is found, and three of the other sixteen show a match. */
+const NEAR_FLOOR = 4.5
+/** Words with their common endings off, so "rotating" meets "rotate" and "keys" meets "key". */
+const termsOf = (text) => (text.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().match(/[a-z][a-z0-9]+/g) ?? []).filter((word) => word.length > 2 && !COMMON.has(word)).map((word) => word.replace(/(?:ing|ed|es|s|e)$/, "")).filter((word) => word.length > 2)
+
+/** Everything the registry says a part can do, a sentence at a time, with the command that prints it. */
+function statements(registry) {
+	const out = []
+	for (const c of registry.components ?? []) {
+		const at = { name: c.name, kind: "component" }
+		out.push({ ...at, text: `${c.name}. ${c.summary ?? ""}`, more: (c.keywords ?? []).join(" "), says: c.summary ?? "", retrieve: `sable component ${c.name}` })
+		for (const p of c.usage?.bestPractices ?? []) if (p.guidance === "do") out.push({ ...at, text: p.description, says: p.description, retrieve: `sable component ${c.name}` })
+		for (const e of c.examples ?? []) out.push({ ...at, text: `${c.name} ${e.label}`, more: (e.imports ?? "").match(/\{([^}]*)\}/)?.[1] ?? "", says: `Example: ${e.label}`, retrieve: `sable component ${c.name} --example "${e.label.replace(/"/g, '\\"')}"` })
+		for (const s of c.subcomponents ?? []) if (s?.name) out.push({ ...at, name: s.name, text: `${s.name}. ${s.description ?? ""}`, says: s.description ?? "", retrieve: `sable component ${s.name}` })
+		for (const p of c.props ?? []) if (p?.description) out.push({ ...at, text: `${c.name} ${p.name}. ${p.description}`, says: `${p.name}: ${p.description}`, retrieve: `sable component ${c.name} --props` })
+	}
+	for (const [kind, items] of [["pattern", registry.patterns?.items], ["block", registry.blocks?.items]]) for (const p of items ?? []) out.push({ name: p.name, kind, text: `${p.name}. ${p.summary ?? ""}`, says: p.summary ?? "", retrieve: `sable ${kind} ${p.name}` })
+	for (const p of registry.layoutPrimitives?.primitives ?? []) out.push({ name: p.name, kind: "layout", text: `${p.name}. ${p.summary ?? ""}`, says: p.summary ?? "", retrieve: `sable layout ${p.name}` })
+	for (const u of registry.utilities?.items ?? []) out.push({ name: u.name, kind: "utility", text: `${u.name}. ${u.intent ?? ""} ${u.whenToUse ?? ""}`, more: (u.keywords ?? []).join(" "), says: u.intent ?? "", retrieve: `sable utility ${u.name}` })
+	return out
+}
+
+/**
+ * The parts whose own description comes closest to a need, whatever words the
+ * search used. A build recorded "a headless Slider" as missing after searching
+ * for "drag to rotate object canvas"; the hook that does it is on Slider's page.
+ * Rare words count for more, so "headless" outweighs "button". Hooks are named
+ * when the sentence or the example that matched names one.
+ */
+export function nearMatches(registry, { need, missing = "", near = "" }, limit = 3) {
+	const all = statements(registry).map((s) => ({ ...s, terms: new Set(termsOf(`${s.text} ${s.more ?? ""}`)) }))
+	const seen = new Map()
+	for (const s of all) for (const term of s.terms) seen.set(term, (seen.get(term) ?? 0) + 1)
+	const wanted = new Set(termsOf(`${need} ${missing}`))
+	const weight = (term) => Math.log(all.length / (seen.get(term) ?? all.length))
+	const full = [...wanted].reduce((sum, term) => sum + weight(term), 0)
+	const hits = all
+		.map((s) => {
+			const shared = [...wanted].filter((term) => s.terms.has(term))
+			const hook = `${s.text} ${s.more ?? ""}`.match(/\buse[A-Z]\w+/)?.[0]
+			const sum = shared.reduce((total, term) => total + weight(term), 0)
+			// The part they called nearest is where an unnoticed alternative lives.
+			const score = (sum / Math.sqrt(6 + s.terms.size)) * (near && s.retrieve.includes(` ${near}`) ? 1.5 : 1) * (hook ? 1.25 : 1)
+			return { name: hook && hook !== s.name ? hook : s.name, on: s.name, kind: s.kind, says: s.says, retrieve: s.retrieve, shared: shared.length, score }
+		})
+		.filter((s) => s.shared >= 2 && full > 0)
+		.sort((a, b) => b.score - a.score)
+	const best = hits.filter((hit, i) => hits.findIndex((other) => other.name === hit.name) === i)
+	return best
+		// The part they named as nearest is no news. A hook on its page is.
+		.filter((hit) => hit.name !== near && hit.score >= NEAR_FLOOR && hit.score >= (best[0]?.score ?? 0) * 0.6)
+		.slice(0, limit)
+		.map(({ name, on, kind, says, retrieve }) => {
+			if (on === name) return { name, kind, says, retrieve }
+			// A hook is described by the sentence that says when to use it, and shown by the example that uses it.
+			const about = all.filter((s) => `${s.text} ${s.more ?? ""}`.includes(name))
+			const told = about.find((s) => s.says.includes(name) && !s.says.startsWith("Example:"))?.says
+			return { name, on, kind, says: told ?? says, retrieve: about.find((s) => s.says.startsWith("Example:"))?.retrieve ?? retrieve }
+		})
+}
+
+/** The matches, as something to read before the gap is believed. */
+export function nearText(matches, id) {
+	if (!matches.length) return ""
+	const brief = (text) => (text.length > 240 ? `${text.slice(0, 237).trim()}…` : text)
+	return [
+		"Read these before you rely on the record. Your search may have missed them, and Sable may already do this:",
+		...matches.map((m) => `  ${m.name}${m.on ? ` (with ${m.on})` : ""}: ${brief(m.says)}\n    ${m.retrieve}`),
+		`If one fits, use it and run: sable gap ${id} --close --with ${matches[0].name}`,
+		"",
+		"",
+	].join("\n")
+}
+
 /**
  * One doctor note per recorded gap. `warn` when there is something to do: the
  * stand-in is gone, or the installed Sable returns a part it did not when the
@@ -208,11 +285,12 @@ if (isMain) {
 				if (!search || !missing)
 					throw Object.assign(new Error('A gap records the search that came back short and what is missing: pass --search "<the sable search query>" and --missing "<the smallest part, variant, slot or prop that would cover it>".'), { code: "ERR_BAD_ARGUMENT" })
 				const record = { id, need: subject, search, found: catalogSearch(pkgRoot, search), missing, standIn, ...(one("--near") ? { near: one("--near") } : {}), version: installed, ...(one("--issue") ? { issue: one("--issue") } : {}), recorded: new Date().toISOString().slice(0, 10) }
+				const matches = nearMatches(JSON.parse(readFileSync(join(pkgRoot, "registry.json"), "utf8")), record)
 				writeGaps(root, [...gaps, record])
 				emit(
 					"gap.recorded",
-					record,
-					`Recorded "${subject}" as ${id} in ${posix(GAPS_FILE)}.\n  search "${search}" at ${installed} → ${record.found.length ? record.found.map((hit) => hit.split(":")[1]).join(", ") : "nothing"}\n  missing: ${missing}\n  stand-in: ${standIn.join(", ")}\nBuild the stand-in from Sable's parts and tokens. sable doctor searches again on every upgrade and says when Sable may cover it.\nsable gap --report prints every gap to send upstream.`,
+					{ ...record, nearMatches: matches },
+					`${nearText(matches, id)}Recorded "${subject}" as ${id} in ${posix(GAPS_FILE)}.\n  search "${search}" at ${installed} → ${record.found.length ? record.found.map((hit) => hit.split(":")[1]).join(", ") : "nothing"}\n  missing: ${missing}\n  stand-in: ${standIn.join(", ")}\nBuild the stand-in from Sable's parts and tokens. sable doctor searches again on every upgrade and says when Sable may cover it.\nsable gap --report prints every gap to send upstream.`,
 				)
 			}
 		}

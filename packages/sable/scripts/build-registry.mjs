@@ -1418,6 +1418,7 @@ const REGISTRY_TOKENS = JSON.parse(readFileSync(REGISTRY_PATH, "utf8")).tokens
 		...readContractArray(contractSrc, "WORKSPACE_SURFACE_TOKENS"),
 		...readContractArray(contractSrc, "DERIVED_EDGE_TOKENS"),
 		...readContractArray(contractSrc, "FIELD_TOKENS"),
+		...readContractArray(contractSrc, "FLOATING_TOKENS"),
 		...readContractArray(contractSrc, "APP_SHELL_TOKENS"),
 		...readContractArray(contractSrc, "MARK_TOKENS"),
 		...readContractArray(contractSrc, "BRAND_TEXT_TOKENS"),
@@ -1860,6 +1861,7 @@ const REQUIRED_TASKS = [
 	"using-presets.md",
 	"designing-a-surface.md",
 	"setting-a-direction.md",
+	"deciding-the-details.md",
 	"writing-a-creative-brief.md",
 	"scoping-a-product.md",
 	"using-media.md",
@@ -2073,6 +2075,7 @@ registry.themes = {
 registry.enforcement = { ...registry.enforcement, rules: enforcementRules }
 registry.consume.designWorkflow = {
 	direction: "sable docs setting-a-direction",
+	details: "sable docs deciding-the-details",
 	appScreens: "sable docs designing-an-app",
 	marketing: "sable docs building-a-marketing-site",
 	finish: "sable docs finishing-a-design",
@@ -2087,7 +2090,7 @@ registry.consume.designWorkflow = {
 	stability: "sable docs layout-stability",
 	motionReview: "sable docs reviewing-motion",
 	visualAtlas: "Optional, project-owned (.sable/atlas/atlas.json); the package ships none. sable atlas --search \"<context>\" --contrast --limit 3 --json; then --show <id> and view the returned evidence paths",
-	exploration: "Optional when alternatives materially affect the brief: sable explore --template; build bounded rendered directions; --check <manifest.json>; --compare <manifest.json>",
+	exploration: "The recommended first step when the look is open: show three directions and let the user choose (sable docs setting-a-direction --section \"Show three directions\", which also says when to narrow it or skip it). sable explore --template; build bounded rendered directions; --check <manifest.json>; --compare <manifest.json>",
 	preferences: "sable prefer --search \"<decision>\" --scope project:<id> --json; human choices and agent observations remain distinct",
 	precedents: "sable learn --search \"<context>\" --json",
 	composition: "Inspect a relevant pattern skeleton. Reuse when its information architecture fits; original compositions from layout primitives are equally valid.",

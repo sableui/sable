@@ -2,6 +2,7 @@
 	"$comment": "The markdown twin of each docs route that is not a component page (a component's twin is /llms/components/<slug>.md). Read by scripts/prerender-routes.mjs, which publishes each twin at /<route>.md, and by the page header's Copy Markdown action. /llms.txt means the route has no twin of its own, only the index.",
 	"getting-started": "/llms/tasks/getting-started.md",
 	"build-with-sable": "/llms/tasks/building-with-sable.md",
+	"deciding-the-details": "/llms/tasks/deciding-the-details.md",
 	"writing-a-creative-brief": "/llms/tasks/writing-a-creative-brief.md",
 	"nextjs": "/llms/tasks/nextjs.md",
 	"color-mode": "/llms/tasks/color-mode.md",

@@ -72,8 +72,9 @@ typeface, frame and headline voice.
 - **Carry the idea to every screen**: filling the brief's "Screens" table, before
   composing.
 - **Test it before building**: once the seven lines are written.
-- **When the direction is open**: when the user is there and wants to choose by eye.
-- **Taking from a reference**: before studying a site or product they named.
+- **Show three directions**: when the look is open, which is most new builds.
+- **Study what was supplied**: whenever there are images, screenshots, art direction or a
+  product they named, before writing the seven lines.
 - **Put it where the build can read it**: writing the preset; which commitment
   lands in which token.
 
@@ -86,12 +87,12 @@ source gives the seven lines:
 | The user has | The seven lines |
 |---|---|
 | A filled `design/brief.md` | Their answers are the direction. Write the lines from them, propose only what is blank, and note under "How I read it" where you had to interpret ([writing-a-creative-brief.md](./writing-a-creative-brief.md)). |
-| An idea and little else | Propose a few lines and let them correct it. People react better to a proposal than to a questionnaire. |
+| An idea and little else | Show three directions (below). Write the lines from the one they pick. |
 | Their own designs | Write down the lines you observe in them, and confirm what is fixed and what is open. Do not "improve" a decided design toward Sable's defaults. |
 | A brand | Colour and type are fixed. Density, containment, what leads and the device are still yours to propose. |
-| A reference | Name the relationships you will take and the ones you will leave: a posture to adopt, not a page to copy. |
+| A reference, images or art direction | Study it for layout and treatment, not only colour ("Study what was supplied"). Name the relationships you will take and the ones you will leave. |
 | A build they are unhappy with | Critique it first (`sable docs design-critique`). The lines name what changes and what stays. |
-| Nobody to ask | Derive them from the product and its users with the starting points below, and state them when you deliver. "Sable's default" is not a direction. |
+| Nobody to ask, or "you choose" | Derive them from the product and its users with the starting points below, and state them when you deliver. "Sable's default" is not a direction. |
 
 ## Carry the idea to every screen
 
@@ -131,34 +132,79 @@ settings is a plain form" is a good entry. A blank one is the fade starting.
 - **Trace it to a token or a component.** Each commitment has to land
   somewhere you can point at, or it will not survive the build.
 
-## When the direction is open, show it instead of describing it
+## Show three directions
 
-People choose a direction by looking, not by reading seven lines. When the
-user is there and has not fixed the look, build the one signature surface
-(the home screen, the hero) in two or three directions before building the
-product, and let them pick.
+The recommended way to set the look of a new build: when it is open and someone is
+there, build the real main screen three ways and let them pick. People correct what they
+see faster than what they read.
 
-- **Each direction differs on a named axis:** density, type character,
-  containment, what leads, colour posture. Say the axis before building it.
-  Two versions that differ only in accent colour or copy are one direction.
-- **Name them for what they are** ("Quiet ledger", "Dense console"), not A and
-  B, and say when each is right and what it costs.
-- **Same content, full size, working,** in every mode promised. A direction
-  judged from a thumbnail or with dead buttons teaches nothing.
-- Do not pick for them in the comparison. After they choose, build from the
-  winner and remove the others. `sable docs developing-taste` and `sable
-  explore` cover recording the comparison.
+**What to build.** The screen the person will open most, at full size, in a browser,
+with the same content in all three and the main action working. Not a mood board, a
+palette or a hero alone: a direction has to survive ordinary parts, so draw a list, a
+field and an open menu on the screen or beside it. Check a phone width. Leave out every
+other screen and state.
 
-Skip this when the user gave designs, a filled brief or a clear reference,
-said to just build it, or nobody is there to choose.
+**Make them different.** Each starts from another answer to "what leads, and what is
+this place?", and then differs in layout, type and material to match. For a boat hire
+site: "Harbour wall" (one boat fills the window, its name across it), "Tide table" (the
+day's free hours are the page, boats are rows) and "Logbook" (past trips and
+photographs lead, booking is a line at the foot). Cover the colours: three that now
+look alike are one direction. Make one bolder than you expect them to choose.
 
-## Taking from a reference
+**Show them side by side.** One page with the three captures at the same size, each
+with its name, one sentence of intent, what it is best at and what it costs, and a link
+to the live version. Say which you would choose and why in one line, after the three.
+Then wait. They may pick one, or mix: "the first, with the second's type".
 
-Take the reason, not the look. A detail transfers only when the constraint
-behind it holds here too: Linear's 13px type suits people who live in the tool
-all day, not a booking page opened twice a year. Measure a reference in the
-browser or view its captures; memory tells you where to look, not what is
-there. Public "DESIGN.md" write-ups of brands mostly describe marketing sites
+**After the pick.** For a mix, say what now leads, and redraw the main screen first if
+the mix changed that. Write the brief from the pick
+([writing-a-creative-brief.md](./writing-a-creative-brief.md), "Record the pick"),
+build the rest from it, and take the other two out of the app.
+
+**What it costs.** In the one project timed, about 17 minutes to show three, before any
+of the product existed, and about an hour to build the one chosen. The same product
+built with no directions shown took about 30 minutes in all, and came out complete but
+safe. Say so when you offer it.
+
+### When to narrow it or skip it
+
+| The situation | Do this |
+| --- | --- |
+| They wrote a brief that settles the look, or supplied a design or a preset | Follow it. Nothing to pick. |
+| Brand guidelines | Colour, type and marks are fixed. Follow them, and offer directions only for what they leave open: layout, what leads, imagery. |
+| A brief with the look left blank | Three directions inside what it does fix. |
+| "Just build it", "you choose", or nobody there to answer | Pick one. Say which and why in a sentence, record it as "Proposed", go on. |
+| A fix, a polish, one screen in a product with a direction, a small internal tool | Skip it. The existing direction holds. |
+| One choice is in doubt, not the whole look | Show two versions of that choice only. |
+
+`sable docs developing-taste` and `sable explore` can record the comparison as evidence.
+
+## Study what was supplied
+
+Images, art direction, screenshots and named products are the best material a build
+gets, and the usual use of them is too small: sample the colours, put one in a header
+band, and lay the page out as before. Ask first what they make possible in layout and
+treatment. For each, write three things you can see, then the decision each one causes:
+
+- **The subject:** how large it is, how many there are, what is cropped, what is left empty.
+- **The light and ground:** where it comes from, what falls dark, where text could sit.
+- **The type:** its size against the picture, and whether it sits on, behind or beside it.
+
+Worked example. Supplied: four stills for a climbing film. Colours only: a grey page, an
+orange button, a row of equal cards.
+
+| Seen in the stills | What it makes possible | The decision |
+| --- | --- | --- |
+| One climber, small, on a face that fills the frame | One subject and a lot of rock | One route a screen, full height; the list is a strip at the foot |
+| Low side light, the lower third nearly black | A quiet place for text that belongs to the picture | Facts and actions sit in the dark third, with no panel |
+| The title is as wide as the wall, with the climber in front | Type as part of the place | The route's name at wall scale, behind the climber |
+
+If the study changed nothing but the palette, look again. Then take the reason, not the
+look. A detail transfers only when the constraint behind it holds here too: Linear's
+13px type suits people who live in the tool all day, not a booking page opened twice a
+year. Take the relationships and never the artwork itself, unless it is theirs to use.
+View the captures or measure the site in a browser; memory tells you where to look, not
+what is there. Public "DESIGN.md" write-ups of brands mostly describe marketing sites
 and are often out of date.
 
 ## Put it where the build can read it

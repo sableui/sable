@@ -4,7 +4,7 @@ The `@utility` and `@custom-variant` layer in `styles.css`: what each one is, wh
 
 - **Typography:** The paired `text-*` page tiers (`text-heading-1`, `text-body-md`, `text-label-sm`, `text-mono-md`, …) are documented as `registry.json → tokens.typography` (named without the `text-` prefix). Retrieve one with `sable utility text-heading-1`, all with `sable token typography`.
 
-### relative surface (7)
+### relative surface (8)
 
 - **`sable-surface`** — Paints an element as a semantic surface (card by default) and DERIVES its hover and active fills from it — background, ink, edge and both state colours from one role. *Use for:* A bespoke container whose rows or buttons need hover/selected fills that sit the right step off the container in every theme. Pick the role with a modifier (`sable-surface-muted`, `-popover`, `-accent`); descendants using `sable-surface-interactive` or `sable-well` then compute against it.
     - **Instead of** `bg-card text-card-foreground border-border` plus a hand-mixed hover like `hover:bg-[color-mix(in_oklab,var(--foreground)_8%,var(--card))]`. The utility computes the same mix from whatever role you pick, so it stays one visible step in every preset and mode. Use a component (`Card`, `Panel`) first when one fits.
@@ -21,6 +21,9 @@ The `@utility` and `@custom-variant` layer in `styles.css`: what each one is, wh
 - **`sable-surface-ambient`** — Leans a `sable-surface` toward one colour from the content, given in `--ambient` (an album cover, a category). The card fill with a light, fixed share of the colour's hue; the theme's own inks and controls stay, and body and muted text keep 4.5:1 on it for any colour. *Use for:* With `sable-surface`, when many items each carry their own colour: a grid of albums, a long list, hundreds of tiles. It is one custom property per element and no JavaScript.
     - **Instead of** a `ColorScope` per tile, which derives a full palette and writes about eighty properties on each. Use ColorScope for the one region whose buttons, focus rings and popups should take the colour too: a player, an album page.
     - `<div className="sable-surface sable-surface-ambient rounded-md p-3" style={{ "--ambient": album.color }}>…</div>`
+- **`sable-floating`** — The material of a control over a picture, a map or a scene, for something that is not a Sable control: the theme's solid popover, or blurred glass where `--theme-floating-glass: 1` or `data-floating="glass"` chose it. Its ink holds 4.5:1 over any picture by the tint alone, with or without the blur. *Use for:* A place name that follows a point, a caption over a clip, a frame counter. It is the rest state only, with one ink; add your own radius, padding and type.
+    - **Instead of** `bg-background/60 backdrop-blur`, whose text fails over a pale picture. For anything pressed use the floating variant of Button or ToggleGroup, which carry hover, press, focus and disabled. No `text-muted-foreground` on it.
+    - `<span className="sable-floating absolute start-4 top-4 rounded-full px-3 py-1 text-label-md">Ridge, first light</span>`
 - **`sable-surface-interactive`** — Hover / highlighted and pressed / selected fills for a row or button, derived from the surface it sits on. Hover = the surface's hover step (8% ink); active, selected or checked = its active step (12% ink inside a `sable-surface`, `accent` outside one). *Use for:* A clickable row, list item or bespoke button inside a surface, where the hover colour must be one consistent step off THAT surface. Matches `:hover`, `[data-highlighted]` / `[data-active]` and `:active`, `[data-selected]` / `[data-checked]` / `aria-selected` / `aria-checked`, so Base UI items work without extra variants. Pair with `motion-interactive` for the transition.
     - **Instead of** `hover:bg-accent`, `hover:bg-muted` or a hand-written `color-mix(in oklab, var(--foreground) 8%, …)` hover. A fixed hover token is right on one surface and invisible or loud on the next; this one is computed from where the row actually is. Reach for `ListItem`, `Menu` or `Button variant="ghost"` first when they fit.
     - `<button className="sable-surface-interactive sable-frame-inner motion-interactive px-3 py-2 text-start text-body-sm">Rename</button>`
@@ -97,7 +100,7 @@ The `@utility` and `@custom-variant` layer in `styles.css`: what each one is, wh
     - **Instead of** `scrollbar-quiet` on a vertical list. A vertical region with no bar and no fade tells a reader nothing about how far through they are.
     - `<div className="flex gap-3 overflow-x-auto scrollbar-hidden">…</div>`
 
-### text (14)
+### text (15)
 
 - **`sable-list`** — A bulleted list as typography: body type, a hanging muted marker, and item rhythm. Put it on a native `<ul>`. *Use for:* Running content with bullets: release notes, a feature list, steps that are not ordered.
     - **Instead of** A stack of `<div>`s with a hand-drawn dot, or an unstyled `<ul>` that inherits the reset (no markers, no indent).
@@ -117,6 +120,9 @@ The `@utility` and `@custom-variant` layer in `styles.css`: what each one is, wh
 - **`text-overline`** — The eyebrow / overline / kicker tier: small, letter-spaced, uppercase by default (a theme may set sentence case via `--type-overline-transform`). *Use for:* A section eyebrow above a heading, a stat's label, a badge-style category line. Sits ABOVE and categorises.
     - **Instead of** `text-label-xs uppercase tracking-wider` assembled by hand, or `text-caption`, which sits BELOW and explains. In tool chrome, panel headers use `text-ui-section` instead.
     - `<p className="text-overline text-muted-foreground">Latest news</p>`
+- **`text-num-display`** — Figures that are the picture: the theme's display face at 48px, with tabular lining digits, never wrapping. Weight and tracking follow display-lg. *Use for:* The two to five numbers a section is built on: a result, a spec, a landing page's three. FactList `appearance="figures"` sets it with a label beneath. A preset retunes it with `type-num-display-size`, `-weight`, `-leading` and `-tracking`.
+    - **Instead of** `text-display-*`, whose digits differ in width and whose "318 km/h" breaks onto two lines. For the balance or total a product screen is for, use `text-num-2xl`, which stays in the text face.
+    - `<span className="text-num-display">318 km/h</span>`
 - **`text-ui-title`** — The title of what a panel or inspector shows — the open issue, the selected object: 14px at 600 on a 20px line, one step above `text-ui-md`. *Use for:* The one title at the top of an inspector, a docked panel or a peek view inside the workspace register. Compact `text-title-lg` resolves to it on its own.
     - **Instead of** `text-ui-md` made heavier (a title the size of the description under it reads as a label), or `text-heading-*`, which is page structure rather than chrome.
     - `<h2 className="text-ui-title text-panel-foreground">Refine product detail page</h2>`

@@ -10,7 +10,7 @@ import {
 } from "react"
 import { cn } from "../../lib/cn"
 import { useDensity, useTypeTier } from "../../lib/density"
-import { MOBILE_FIELD_TIER } from "../../lib/field-shell"
+import { FIELD_PX, MOBILE_FIELD_TIER } from "../../lib/field-shell"
 
 /** The control wiring a Field hands its child, forwarded to the input. */
 type ControlProps = {
@@ -83,9 +83,10 @@ export function InputGroup({
 			data-slot="input-group"
 			className={cn(
 				"flex h-(--control-md) w-full items-center",
+				FIELD_PX.md,
 				// The field shell, moved from the input to the group: focus is the
 				// ring on the whole field, and so are the error and disabled states.
-				"rounded-sm border border-field-border bg-field motion-interactive focus-within:ring-2 focus-within:ring-ring field-focus",
+				"rounded-sm border border-field-border bg-field not-has-[>input:disabled]:hover:bg-field-hover motion-interactive focus-within:ring-2 focus-within:ring-ring field-focus",
 				"has-[>input[aria-invalid=true]]:border-destructive has-[>input[aria-invalid=true]]:ring-destructive/30",
 				"has-[>input:disabled]:cursor-not-allowed has-[>input:disabled]:opacity-50",
 				// The Input keeps its type, padding and behaviour; the box is the group's.
@@ -97,13 +98,13 @@ export function InputGroup({
 			{...props}
 		>
 			{leading != null ? (
-				<span data-slot="input-group-leading" className={cn(addon, "ps-3 has-[>[data-variant]]:ps-1")}>
+				<span data-slot="input-group-leading" className={cn(addon, "ps-(--field-px) has-[>[data-variant]]:ps-1")}>
 					{leading}
 				</span>
 			) : null}
 			{control}
 			{trailing != null ? (
-				<span data-slot="input-group-trailing" className={cn(addon, "pe-3 has-[>[data-variant]]:pe-1")}>
+				<span data-slot="input-group-trailing" className={cn(addon, "pe-(--field-px) has-[>[data-variant]]:pe-1")}>
 					{trailing}
 				</span>
 			) : null}

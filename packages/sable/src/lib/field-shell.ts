@@ -26,7 +26,7 @@
  * Kept as literal strings so Tailwind's source scan generates every class.
  */
 export const FIELD_SHELL =
-	"rounded-sm border border-field-border bg-field motion-interactive placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring field-focus disabled:cursor-not-allowed disabled:opacity-50"
+	"rounded-sm border border-field-border bg-field [&:not(:disabled,[data-disabled])]:hover:bg-field-hover motion-interactive placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring field-focus disabled:cursor-not-allowed disabled:opacity-50"
 
 /**
  * The 16px iOS floor for a text-entry field in the page register: Safari zooms
@@ -38,6 +38,25 @@ export const FIELD_SHELL =
  * does a field-shaped trigger standing in the same form row.
  */
 export const MOBILE_FIELD_TIER = "max-sm:pointer-coarse:text-body-lg"
+
+/**
+ * A field's inline padding, per rung: `ps-(--field-px)` and friends read it. It
+ * starts at the rung's own step and grows with the corner, so a rounded preset
+ * keeps its text off the curve and a square one is unchanged (styles.css →
+ * "Padding that follows the corner"). The type term covers a field an app sets
+ * larger: display type in a pill needs more room than body text does.
+ */
+export const FIELD_PX = {
+	sm: "[--field-px:max(--spacing(2.5),min((var(--field-radius)-var(--control-sm)*0.4)*4,max(var(--control-sm)*var(--round-inset)+--spacing(0.5),var(--round-inset-type))))]",
+	md: "[--field-px:max(--spacing(3),min((var(--field-radius)-var(--control-md)*0.4)*4,max(var(--control-md)*var(--round-inset)+--spacing(0.5),var(--round-inset-type))))]",
+}
+
+/**
+ * The corner of a field that can grow past one line (Textarea, ComboboxChips):
+ * the field's, but never more than a one-line pill's, or a tall box under a
+ * fully rounded preset turns into a stadium with its text in the curve.
+ */
+export const FIELD_RADIUS_MULTILINE = "rounded-[min(var(--field-radius),calc(var(--control-md)/2))]"
 
 /** The field's error treatment, for the elements that can be invalid. */
 export const FIELD_INVALID =
@@ -57,4 +76,4 @@ export const FIELD_INVALID =
  * `sable-frame-tool` the corner is the frame's `--panel-field-radius`, concentric
  * with its curve; elsewhere `radius-xs`.
  */
-export const FIELD_SHELL_XS = "rounded-[var(--panel-field-radius,var(--radius-xs))] border-transparent bg-panel-field hover:bg-panel-field-hover"
+export const FIELD_SHELL_XS = "rounded-[var(--panel-field-radius,var(--radius-xs))] border-transparent bg-panel-field hover:bg-panel-field-hover [--field-hover:var(--panel-field-hover)]"

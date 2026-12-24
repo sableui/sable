@@ -660,7 +660,7 @@ function stylesheets(root) {
 			return
 		}
 		for (const entry of entries) {
-			if (SKIP_DIRS.has(entry.name)) continue
+			if (SKIP_DIRS.has(entry.name) || (entry.isDirectory() && entry.name.startsWith("."))) continue
 			const full = join(dir, entry.name)
 			if (entry.isDirectory()) walk(full)
 			else if (/\.css$/.test(entry.name)) files.push({ path: full, text: read(full) ?? "" })

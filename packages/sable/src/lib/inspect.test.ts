@@ -5,7 +5,7 @@ import { join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
 import { describe, expect, it } from "vitest"
 // @ts-expect-error — a plain .mjs script, shipped as-is.
-import { FINISH_LIMITS, INSPECT_BREAKAGE, INSPECT_CHECKS, INSPECT_FINISH, INSPECT_IDS, INSPECT_OBSERVATIONS, PROBE_SOURCE, accept, browserCommand, inspectUrl, installedBrowsers, launchWithFallback, measureFinish, measureFocus, readAccepted, readSizes, render, renderCaptures, resolveLibrary, summarize } from "../../scripts/design-inspect.mjs"
+import { DEFAULT_WIDTHS, FINISH_LIMITS, INSPECT_BREAKAGE, INSPECT_CHECKS, INSPECT_FINISH, INSPECT_IDS, INSPECT_OBSERVATIONS, PROBE_SOURCE, accept, browserCommand, heightFor, inspectUrl, installedBrowsers, launchWithFallback, measureFinish, measureFocus, readAccepted, readSizes, render, renderCaptures, resolveLibrary, summarize } from "../../scripts/design-inspect.mjs"
 import { FOUNDATIONS } from "../foundations"
 
 const PKG_ROOT = resolve(__dirname, "..", "..")
@@ -512,7 +512,7 @@ describe("sable inspect: finish, from measurements", () => {
 })
 
 describe.skipIf(!hasBrowser)("sable inspect: finish, on a rendered page", { timeout: 30_000 }, () => {
-	const detail = (result: Awaited<ReturnType<typeof probe>>, id: string) => result.summary.finish.find((item: { id: string }) => item.id === id)?.items[0].detail as string | undefined
+	const detail = (result: Awaited<ReturnType<typeof probe>>, id: string) => [...result.summary.finish, ...result.summary.broken].find((item: { id: string }) => item.id === id)?.items[0].detail as string | undefined
 
 	it("compares the first line of neighbours", async () => {
 		const row = (align: string) => `<div style="display:flex;gap:40px;align-items:${align}"><h2 style="font-size:40px;line-height:48px">Plans</h2><p style="width:200px">A note beside the heading that wraps onto more lines.</p></div>`
@@ -573,5 +573,56 @@ describe.skipIf(!hasBrowser)("sable inspect: finish, on a rendered page", { time
 		expect(detail(mixed, "inconsistent-focus")).toContain(`the browser's default ring on "Logo" (a)`)
 		expect(detail(mixed, "inconsistent-focus")).toContain("The usual ring is 4px ring, on 4")
 		expect((await probe(`${style}${links}`)).ids).not.toContain("inconsistent-focus")
+	})
+
+	it("finds large letters cut by a clip on their own line, and not ones given room", async () => {
+		const word = (style: string, text = "Ógypt") => `<h1 style="font:700 96px/1.2 sans-serif;margin:40px;${style}">${text}</h1>`
+		const cut = detail(await probe(word("line-height:.7;overflow:hidden")), "clipped-type")
+		expect(cut).toMatch(/"Ógypt" loses \d+(\.\d)?px at the (top|bottom) to overflow: hidden/)
+		const painted = "background:linear-gradient(#c00,#00c);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:.7"
+		expect(detail(await probe(word(painted)), "clipped-type")).toContain("background-clip: text")
+		expect((await probe(word(`${painted};padding-block:.4em;margin-block:-.4em`))).ids).not.toContain("clipped-type")
+		expect((await probe(word("line-height:.7"))).ids).not.toContain("clipped-type")
+		expect((await probe(word("overflow:hidden"))).ids).not.toContain("clipped-type")
+	}, 180_000)
+
+	it("finds text pushed into a round end, and not a pill with room, an icon there, or a square", async () => {
+		const button = (style: string, inner = "Compare") => `<h1>Page</h1><button style="height:40px;border:0;background:#14c;color:#fff;font:16px sans-serif;border-radius:20px;${style}">${inner}</button>`
+		expect(detail(await probe(button("padding:0 8px")), "round-end-padding")).toContain('"Compare" starts 8px from the round end of a 40px control')
+		expect((await probe(button("padding:0 16px"))).ids).not.toContain("round-end-padding")
+		expect((await probe(button("padding:0 8px;border-radius:8px"))).ids).not.toContain("round-end-padding")
+		expect((await probe(button("padding:0 16px 0 8px", '<svg width="24" height="24"></svg> Compare'))).ids).not.toContain("round-end-padding")
+		// A label that waits its turn, as ConfirmButton's does, is not on the screen.
+		expect((await probe(button("padding:0 16px;display:inline-grid;width:110px", '<span style="grid-area:1/1">Clear</span><span style="grid-area:1/1;opacity:0;margin:0 -14px">Clear history?</span>'))).ids).not.toContain("round-end-padding")
+	}, 180_000)
+
+	it("finds the name said again under itself, and not a different heading or a card's link", async () => {
+		const page = (second: string) => `<h1 style="font-size:96px;line-height:1.1">Hermes</h1><section>${second}<p>Muscle car, first of eight.</p></section>`
+		expect(detail(await probe(page('<h2 style="font-size:20px">Hermes</h2>')), "repeated-name")).toContain('"Hermes" is a 20px heading on a screen that already says it at 96px')
+		expect((await probe(page('<h2 style="font-size:20px">Performance</h2>'))).ids).not.toContain("repeated-name")
+		expect((await probe(page('<h2 style="font-size:20px"><a href="#x">Vigero</a></h2>'))).ids).not.toContain("repeated-name")
+	}, 180_000)
+
+	it("finds one label in two lines beside its number, and not a list where all of them wrap", async () => {
+		const rows = (labels: string[], width: number) => `<h1>Ratings</h1><div style="width:300px">${labels.map((label) => `<div style="display:flex;gap:16px"><span style="width:${width}px">${label}</span><span>7.5</span></div>`).join("")}</div>`
+		expect(detail(await probe(rows(["Speed", "Off-road handling", "Braking"], 70)), "wrapped-row-label")).toContain('"Off-road handling" takes 2 lines beside "7.5"')
+		expect((await probe(rows(["Speed", "Off-road handling", "Braking"], 200))).ids).not.toContain("wrapped-row-label")
+		expect((await probe(rows(["Off-road handling", "Asphalt road handling", "Off-road braking"], 70))).ids).not.toContain("wrapped-row-label")
+	}, 180_000)
+
+	it("holds a screen to the window only when it says it fits", async () => {
+		const screen = (attr: string, height: string) => `<div ${attr} style="height:${height};overflow:hidden"><h1>Stage</h1><p style="margin-top:95vh;height:60px">Compare</p></div>`
+		expect((await probe(screen("", "200vh"))).ids).not.toContain("fit-overflow")
+		expect(detail(await probe(screen("data-sable-fits", "200vh")), "fit-overflow")).toMatch(/the page is \d+px tall in a 800px window/)
+		expect(detail(await probe(screen("data-sable-fits", "100vh")), "fit-overflow")).toMatch(/is cut by/)
+		expect((await probe(screen('data-sable-fits="1600"', "200vh"))).ids).not.toContain("fit-overflow")
+		expect((await probe('<div data-sable-fits style="height:100vh"><h1>Stage</h1></div>')).ids).not.toContain("fit-overflow")
+	}, 180_000)
+
+	it("measures the large windows by default, and names one finding once however many sizes it has", () => {
+		expect(DEFAULT_WIDTHS).toEqual([1280, 390, 1920, 2560])
+		expect(DEFAULT_WIDTHS.map(heightFor)).toEqual([800, 844, 1080, 1440])
+		const at = (width: number) => page({ viewport: { width, height: 800 }, findings: [{ check: "measure", selector: "p.lede", text: "Copy", detail: "long" }], counts: { measure: 1 } })
+		expect(render(summarize([at(1280), at(1920)]))).toContain("1280, 1920px  p.lede")
 	})
 })

@@ -31,7 +31,7 @@ Use Progress to communicate determinate or indeterminate completion for a task o
 | Name | Type | Description |
 | --- | --- | --- |
 | ProgressTrack | Base UI Track props + className | The rail. Rendered automatically when Progress has no children; renders a ProgressIndicator child by default. Takes `size` (inherited from Progress) for its thickness — use that rather than a className height. |
-| ProgressIndicator | Base UI Indicator props + className | The fill. Width is set by Base UI from the value; spans full width and pulses while indeterminate. |
+| ProgressIndicator | Base UI Indicator props + className | The fill. Width is set by Base UI from the value; spans full width and pulses while indeterminate; under reduced motion it is a still segment in the middle of the track, so it never looks finished. |
 | ProgressLabel | Base UI Label props + className | Accessible label; wires aria-labelledby on the Root. |
 | ProgressValue | Base UI Value props + className | Formatted value readout. Accepts a render-function child for custom formatting. |
 

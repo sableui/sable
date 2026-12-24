@@ -10,7 +10,7 @@
  *                                    guides that are also site pages (Next.js,
  *                                    Colour mode, Troubleshooting, the two
  *                                    migration guides, Creative brief, with the
- *                                    template it shows). Each of those pages
+ *                                    template it shows, Deciding the details). Each of those pages
  *                                    renders its guide, so the page and its
  *                                    markdown twin are one file.
  *   src/generated/instructions-block.md
@@ -60,6 +60,7 @@ const GUIDES = [
 	["llms/tasks/converting-an-app.md", "converting-an-app.md"],
 	["llms/tasks/migrating-from-shadcn.md", "migrating-from-shadcn.md"],
 	["llms/tasks/writing-a-creative-brief.md", "writing-a-creative-brief.md"],
+	["llms/tasks/deciding-the-details.md", "deciding-the-details.md"],
 	// What `sable brief --template` prints, shown whole on the creative brief page.
 	["skills/sable/brief-template.md", "brief-template.md"],
 ]

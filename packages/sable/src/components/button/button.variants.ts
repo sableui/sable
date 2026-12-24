@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority"
+import { FLOATING_STATES, FLOATING_SURFACE } from "../../lib/floating"
 
 /**
  * Pill-shaped by default, label-lg typography. Neutral tiers only here — primary is
@@ -66,9 +67,13 @@ export const buttonVariants = cva(
 				 * because the content under it is arbitrary; the page tiers assume
 				 * the page behind them. One look for all of them: three components
 				 * restyling secondary/ghost three different ways was the alternative.
+				 *
+				 * The material is the theme's: solid by default, or glass
+				 * (`--theme-floating-glass: 1`, or `data-floating="glass"` on a
+				 * region) for a control over photography or a scene. See
+				 * lib/floating and styles.css → "Floating controls".
 				 */
-				floating:
-					"border border-border-floating bg-popover/90 text-popover-foreground shadow-md backdrop-blur hover:bg-popover",
+				floating: `${FLOATING_SURFACE} ${FLOATING_STATES}`,
 				/*
 				 * A button docked in a panel among compact fields — a picker that
 				 * opens a popover, "Add fill", a swatch's trigger. It wears the xs
@@ -149,13 +154,16 @@ export const buttonVariants = cva(
 				 * outward by exactly this much and land the label on the edge. The
 				 * padding READS it, so the two cannot drift; to retune a button's
 				 * padding set the var (`[--button-px:--spacing(2)]`), not px-*.
+				 * From `sm` up it grows with a round corner when the control or its
+				 * type is set larger than the rung (styles.css → "Padding that
+				 * follows the corner"); at the rung's own sizes it is the step.
 				 * Icon-only sizes have no padding — the glyph is centred in a
 				 * square — so theirs is the inset from the box edge to the glyph's.
 				 */
 				xs: "h-(--control-xs) px-(--button-px) [--button-px:--spacing(2)] [--button-icon:0.875rem]",
-				sm: "h-(--control-sm) px-(--button-px) [--button-px:--spacing(3)] [--button-icon:1rem]",
-				md: "h-(--control-md) px-(--button-px) [--button-px:--spacing(4)] [--button-icon:1.125rem]",
-				cta: "h-(--control-cta) px-(--button-px) [--button-px:--spacing(5)] [--button-icon:1.25rem]",
+				sm: "h-(--control-sm) px-(--button-px) [--button-px:max(--spacing(3),min(var(--button-radius,9999px),max(var(--control-sm)*var(--round-inset),var(--round-inset-type))))] [--button-icon:1rem]",
+				md: "h-(--control-md) px-(--button-px) [--button-px:max(--spacing(4),min(var(--button-radius,9999px),max(var(--control-md)*var(--round-inset),var(--round-inset-type))))] [--button-icon:1.125rem]",
+				cta: "h-(--control-cta) px-(--button-px) [--button-px:max(--spacing(5),min(var(--button-radius,9999px),max(var(--control-cta)*var(--round-inset),var(--round-inset-type))))] [--button-icon:1.25rem]",
 				icon: "h-(--control-md) w-(--control-md) [--button-icon:1.25rem] [--button-px:calc((var(--control-md)-var(--button-icon))/2)]",
 				"icon-sm":
 					"h-(--control-sm) w-(--control-sm) [--button-icon:1.125rem] [--button-px:calc((var(--control-sm)-var(--button-icon))/2)]",

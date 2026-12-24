@@ -8,6 +8,15 @@ describe("Progress", () => {
 		expect(screen.getByRole("progressbar", { name: "Upload" })).toHaveAttribute("aria-valuenow", "64")
 	})
 
+	it("does not rest full when an indeterminate bar is stilled", () => {
+		// jsdom resolves no custom-property maths: the rest width was looked at in
+		// a browser. This holds the wiring: the fill narrows with the motion scale.
+		const { container } = renderWithProviders(<Progress aria-label="Import" />)
+		const fill = container.querySelector("[data-indeterminate].bg-primary-mark")
+		expect(fill?.className).toContain("var(--motion-scale,1)")
+		expect(fill?.className).toContain("data-[indeterminate]:w-[calc(100%-64%*var(--progress-rest))]")
+	})
+
 	it("defaults to the md rail, matching Meter", () => {
 		const { container } = renderWithProviders(<Progress value={10} aria-label="Upload" />)
 		expect(container.querySelector(".h-2")).not.toBeNull()

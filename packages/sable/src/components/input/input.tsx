@@ -3,7 +3,7 @@
 import { Input as BaseInput } from "@base-ui/react/input"
 import type { ComponentPropsWithRef } from "react"
 import { cn } from "../../lib/cn"
-import { FIELD_INVALID, FIELD_SHELL, FIELD_SHELL_XS, MOBILE_FIELD_TIER } from "../../lib/field-shell"
+import { FIELD_INVALID, FIELD_PX, FIELD_SHELL, FIELD_SHELL_XS, MOBILE_FIELD_TIER } from "../../lib/field-shell"
 import { useDensity, useTypeTier } from "../../lib/density"
 
 /**
@@ -82,8 +82,8 @@ export function Input({ className, type, size = "md", ref, ...props }: InputProp
 				FIELD_SHELL,
 				FIELD_INVALID,
 				size === "xs" && cn("h-(--control-xs) px-1.5", FIELD_SHELL_XS),
-				size === "sm" && "h-(--control-sm) px-2.5",
-				size === "md" && "h-(--control-md) px-3",
+				size === "sm" && cn("h-(--control-sm) px-(--field-px)", FIELD_PX.sm),
+				size === "md" && cn("h-(--control-md) px-(--field-px)", FIELD_PX.md),
 				// type="file": style the native selector button (otherwise unstyled).
 				"file:mr-3 file:cursor-pointer file:border-0 file:bg-transparent file:py-2 file:text-foreground",
 				tier.body,

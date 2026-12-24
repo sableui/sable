@@ -5,7 +5,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Icon } from "../../icon";
 import { cn } from "../../lib/cn";
 import { useTypeTier } from "../../lib/density";
-import { FIELD_SHELL } from "../../lib/field-shell";
+import { FIELD_PX, FIELD_SHELL } from "../../lib/field-shell";
 import { useIsomorphicLayoutEffect } from "../../lib/use-isomorphic-layout-effect";
 import { Kbd, KbdGroup } from "../kbd/kbd";
 
@@ -178,8 +178,8 @@ export function CommandMenuTrigger({
 				"flex w-full items-center gap-2 text-start text-muted-foreground motion-interactive hover:text-foreground",
 				FIELD_SHELL,
 				size === "sm"
-					? `h-(--control-sm) ps-2.5 pe-1.5 ${tier.supporting}`
-					: `h-(--control-md) ps-3 pe-2 ${tier.body}`,
+					? `h-(--control-sm) ps-(--field-px) pe-[calc(var(--field-px)-(--spacing(1)))] ${FIELD_PX.sm} ${tier.supporting}`
+					: `h-(--control-md) ps-(--field-px) pe-[calc(var(--field-px)-(--spacing(1)))] ${FIELD_PX.md} ${tier.body}`,
 				className,
 			)}
 			{...props}

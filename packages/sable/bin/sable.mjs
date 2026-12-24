@@ -47,6 +47,7 @@ import { claudeStopHook, installAgentSkill, installClaudeStopHook } from "../scr
 import { adoptionReport, swapLines } from "../scripts/adoption.mjs"
 import { patchChecks } from "../scripts/patches.mjs"
 import { gapChecks, readGaps } from "../scripts/gaps.mjs"
+import { browserCommand, readRuns, resolveLibrary } from "../scripts/design-inspect.mjs"
 import { APP_TOKEN, artSummary, appTokenUse, materialReport, materialSummary } from "../scripts/app-extensions.mjs"
 import { appFiles, appStylesheets, SKIP_DIRS } from "../scripts/app-files.mjs"
 import { presetDriftChecks } from "../scripts/preset-drift.mjs"
@@ -105,6 +106,10 @@ const COMMANDS = [
 			{ name: "--check", value: "file.json", describe: "Validate the schema, the Sable token contract, and labels on brand and status fills (accept a pair with `exceptions`). Warns when a control fill or surface nearly matches the one beneath it." },
 			{ name: "--css", value: "file.json", describe: "Generate scoped theme CSS from a validated preset." },
 		],
+		notes: [
+			"Fonts: change them in `fonts` only. The template carries no font tokens, and --css writes them from there.",
+			"Fields: for filled fields, set `theme-field` to `var(--muted)`, `theme-field-border` to `transparent`, and `theme-field-hover` to one step further. In some themes `--muted` and `--accent` are the same colour, so check that the hover shows.",
+		],
 		returns: ["preset.list", "preset.template", "preset.check", "preset.css"],
 	},
 	{
@@ -128,7 +133,7 @@ const COMMANDS = [
 		arg: { name: "need", required: false },
 		flags: [
 			{ name: "--search", value: "query", describe: "The sable search query that came back short. Its results are stored with the record. Required to record a gap." },
-			{ name: "--missing", value: "text", describe: "The smallest part, variant, slot or prop that would cover the need. Required to record a gap." },
+			{ name: "--missing", value: "text", describe: "The smallest part, variant, slot or prop that would cover the need. Required to record a gap. The parts whose own description comes closest are printed with the record, in case the search missed one." },
 			{ name: "--stand-in", value: "file", describe: "The file holding the app-built stand-in. Repeat it, or record the same need again, for each place it turns up.", repeatable: true },
 			{ name: "--near", value: "Component", describe: "The nearest Sable component, so doctor can cite its changelog on an upgrade." },
 			{ name: "--issue", value: "id", describe: "Where it was reported upstream." },
@@ -181,7 +186,7 @@ const COMMANDS = [
 	},
 	{
 		name: "check",
-		summary: "Run before declaring a build done: doctor, lint and grade in one pass, then the review steps no tool can verify. Exits 1 if any check fails.",
+		summary: "Run before declaring a build done: doctor, lint and grade in one pass, then what was measured on the rendered page, what no tool judged, and the review steps that remain. A pass is about the code, never approval of the design. Exits 1 if any check fails.",
 		arg: { name: "path...", required: false },
 		flags: [
 			{ name: "--ignore", value: "glob", repeatable: true, describe: "Skip matching paths in lint and grade. Repeatable. Without it, check uses the --ignore globs of the package.json script that runs sable-lint." },
@@ -358,7 +363,8 @@ const COMMANDS = [
 		arg: { name: "url", required: false },
 		flags: [
 			{ name: "--list", value: null, describe: "List the checks and the foundation each comes from." },
-			{ name: "--widths", value: "px,px", describe: "Viewport widths to measure at. Default: the widths in .sable/inspect.json, else 1280,390." },
+			{ name: "--widths", value: "px,px", describe: "Viewport widths to measure at. Default: the widths in .sable/inspect.json, else 1280,390,1920,2560." },
+			{ name: "--fits", value: null, describe: "Treat the page as a screen that fits the window: report a page that scrolls, and anything the window or a clipping box cuts. A screen that always should says so itself, with data-sable-fits." },
 			{ name: "--mode", value: "light|dark|both", describe: "Colour mode to measure in; both when the product ships light and dark. Default: as served." },
 			{ name: "--captures", value: "dir", describe: "Also save the capture set a visual review needs: each width and mode full page, the first width in greyscale and after three presses of Tab. Lists them with what to judge in each." },
 			{ name: "--grayscale", value: "file.png", describe: "Also save a greyscale capture of the page, to check hierarchy without hue." },
@@ -369,13 +375,15 @@ const COMMANDS = [
 		],
 		notes: [
 			'Sizes: a desktop app, TV or kiosk declares its own once in .sable/inspect.json, e.g. { "widths": [1440, 1024], "heights": [900, 700] }. heights is optional and pairs with widths by position. --widths overrides both.',
+			'Fits the window: put data-sable-fits on an element of a screen that must not scroll (data-sable-fits="1024" when it fits from 1024px wide and scrolls below), and every run checks it at every size.',
+			"In a project that uses Sable, each run is noted in .sable/inspect-last.json, so sable check can say what was measured and when.",
 			"Browser: Puppeteer or Playwright (or their -core packages) from the app, else from beside Sable. PUPPETEER_EXECUTABLE_PATH is the full path of the Chrome or Edge to drive; puppeteer-core still has to be installed to drive it.",
 		],
 		returns: ["inspect", "inspect.checks", "inspect.probe", "inspect.accepted"],
 	},
 	{
 		name: "capture",
-		summary: "Photograph every screen and state a review needs: list them once in design/captures.json, with the steps that reach an open dialog, a later step of a flow or a refused form, and this takes each at desktop and phone width in light and dark, with contact sheets and an index. Reports a picture that may be wrong (a chart that has not drawn, the wrong colour mode) as suspect and a step that did not work as failed.",
+		summary: "Photograph every screen and state a review needs: list them once in design/captures.json, with the steps that reach an open dialog, a later step of a flow or a refused form, and this takes each at laptop, phone and large-monitor width, in light and dark, with contact sheets and an index. Reports a picture that may be wrong (a chart that has not drawn, the wrong colour mode) as suspect and a step that did not work as failed.",
 		arg: { name: "file", required: false },
 		flags: [
 			{ name: "--template", value: null, describe: "Print a starter captures file." },
@@ -384,8 +392,9 @@ const COMMANDS = [
 			{ name: "--only", value: "name,name", repeatable: true, describe: "Retake these screens and keep the rest of the set. Repeatable." },
 			{ name: "--out", value: "dir", describe: "Where to save. Default: out in the file, else .sable/captures. Use a folder per review round to keep the earlier ones." },
 			{ name: "--mode", value: "light|dark|both", describe: "Only this colour mode. Default: the modes in the file, else both." },
-			{ name: "--widths", value: "px,px", describe: "Only these widths. Default: the widths in the file, else those in .sable/inspect.json, else 1440,390." },
-			{ name: "--jobs", value: "n", describe: "Pages open at once. Default: 4, or half the processors when that is fewer." },
+			{ name: "--widths", value: "px,px", describe: "Only these widths. Default: the widths in the file, else those in .sable/inspect.json, else 1440, 390, 1920 and 2560, the two large ones in one mode." },
+			{ name: "--jobs", value: "n", describe: "Pages open at once. Default: 2, or 4 with --serve. Drops to 1 by itself when the server drops requests." },
+			{ name: "--record", value: "name|/path", describe: "Film one screen as it loads and runs its steps, instead of photographing the set: every frame, a strip, how much each frame changed, anything that changed and changed back, and the longest frame. A path needs no captures file." },
 			{ name: "--motion", value: null, describe: "Leave animation on. Off by default: the page is asked for reduced motion, and what still moves is finished before the picture." },
 			{ name: "--strict", value: null, describe: "Exit 1 for a suspect picture too. A failed one always does." },
 		],
@@ -395,9 +404,10 @@ const COMMANDS = [
 			'A step does one thing: click, hover, scrollTo or waitFor a target; { "type": "text", "into": target }; { "press": "Mod+k" }; { "wait": 500 }. A target is { "role": "button", "name": "Save" }, { "text": "Save" } or { "selector": ".row" }, with "nth" for a later match. "on": "mobile" runs a step at that size only.',
 			"Saved as <name>-<desktop|mobile>-<light|dark>.png, the whole page, or one window when a dialog or menu is open. captures.json lists them.",
 			"Colour mode is set through the preference SableThemeProvider stores, whatever the key. Another stored preference is found where it can be, and otherwise named in storage: { \"my-key\": \"{mode}\" }.",
-			"Browser: the one sable inspect drives.",
+			"A page has 20 seconds to load and a step written as code 30 (or timeout, when longer). After that the report says what it was waiting for.",
+			`Browser: the one sable inspect drives. Without a library, run: npm install -D puppeteer-core (it drives the Chrome or Edge you have), or puppeteer, which brings its own.`,
 		],
-		returns: ["capture", "capture.template"],
+		returns: ["capture", "capture.recording", "capture.template"],
 	},
 	{
 		name: "brief",
@@ -1841,6 +1851,18 @@ function docBrief(lines, sections, slug) {
 	return `${lines.slice(0, top[0].start).join("\n").trimEnd()}\n\nSections:\n${list.join("\n")}\n\n${how}`
 }
 
+/** What `sable <command> --help` prints. */
+function commandHelp(c) {
+	return [
+		`sable ${c.name}${c.arg ? ` <${c.arg.name}>` : ""} — ${c.summary}`,
+		...(c.flags.length ? ["", "Flags:", ...c.flags.map((f) => `  ${(f.name + (f.value ? ` <${f.value}>` : "")).padEnd(24)}${f.describe}`)] : []),
+		...(c.notes ? ["", ...c.notes] : []),
+		"",
+		`Returns: ${c.returns.join(", ")}`,
+		"",
+	].join("\n")
+}
+
 function cmdDocs() {
 	const all = docSlugs()
 	const kind = flags.get("kind")
@@ -1865,6 +1887,9 @@ function cmdDocs() {
 		all.find((d) => d.slug === rest[0]) ??
 		all.find((d) => d.slug === want) ??
 		all.find((d) => d.slug === slugify(rest[0]))
+	// `sable docs capture`: a command's documentation is its --help.
+	const named = hit ? null : COMMANDS.find((c) => c.name === rest[0].toLowerCase())
+	if (named) return ok("docs.detail", { kind: "command", slug: named.name, content: commandHelp(named) }, commandHelp(named))
 	if (!hit)
 		fail("ERR_UNKNOWN_DOC", `No package guide or doc mirror for "${rest[0]}".`, [
 			...nearest(want, all.map((d) => d.slug), 5).map((s) => `Did you mean sable docs ${s}?`),
@@ -2049,6 +2074,10 @@ function doctorReport() {
 	 * again on a newer Sable, so the stand-in is replaced when the part ships
 	 * instead of outliving the reason for it. Notes and warnings, never failures. */
 	checks.push(...gapChecks(PKG_ROOT, CWD, R.version))
+
+	/* inspect and capture drive a browser the package does not bring. Said here,
+	 * at setup, rather than when the first capture refuses. */
+	if (usesSable && !resolveLibrary(CWD)) add("info", "browser", "sable inspect and sable capture need a browser library, and this project has none.", browserCommand(CWD))
 
 	/* Compiled presets: the stylesheet an app imports is a copy of the preset,
 	 * made once. Compile each preset again and say when the copy has drifted,
@@ -2408,7 +2437,8 @@ function collectSources(match, limit = 4000) {
 			} catch {
 				continue
 			}
-			if (st.isDirectory()) walk(full)
+			// A dot folder holds a tool's files or a copy someone parked, never the app.
+			if (st.isDirectory()) name.startsWith(".") || walk(full)
 			else if (match.test(name)) out.push({ path: full, text: readFileSync(full, "utf8") })
 		}
 	}
@@ -2494,14 +2524,34 @@ const PATTERN_IS_AN_EXAMPLE = [
  * that reads "✓" as "done" skips exactly these.
  */
 const MANUAL_REVIEW = [
-	{ step: "Measure the rendered design", how: "sable inspect <url> --captures .sable/review on every route (--mode both when it ships light and dark), desktop (≥1024px) and mobile (≤480px). It measures what lint cannot see (line length, baselines, gaps, edges, font sizes and weights, colour share, overflow), asks about layouts that often read as generic, and saves the captures the next steps need (each width, greyscale, focus ring). sable capture photographs the rest of the set: every screen, open dialog and later step, in both modes, with a contact sheet. Fix what it reports as broken; answer each observation by fixing the screen or saying why it is intended (--accept keeps what the user's direction calls for)." },
+	{ step: "Measure the rendered design", how: "sable inspect <url> --captures .sable/review on every route (--mode both when it ships light and dark), at the default sizes: a laptop, a phone, and large windows of 1920 and 2560px. It measures what lint cannot see (line length, baselines, gaps, edges, font sizes and weights, colour share, overflow, large type cut by its box), checks a screen marked data-sable-fits for scrolling, asks about layouts that often read as generic, and saves the captures the next steps need (each width, greyscale, focus ring). sable capture photographs the rest of the set: every screen, open dialog and later step, in both modes, with a contact sheet; sable capture --record films a load or an interaction. Fix what it reports as broken; answer each observation by fixing the screen or saying why it is intended (--accept keeps what the user's direction calls for)." },
 	{ step: "Finish it", how: "sable docs finishing-a-design --detail brief — first, at 390px, whether each main screen shows what the person came for and lets them act on it; then a pass over spacing, alignment and type on the rendered screen at desktop and at 390px: one gap per relationship, shared baselines, exact edges, one dominant size, weight used sparingly, lede in proportion, no stranded last lines. Fix each at its source (a spacing step, a tier, the preset), not with a nudge." },
-	{ step: "Have it judged", how: "sable docs design-critique — by a reviewer that did not build the page, given only the captures, the direction's seven lines, that guide and sable docs craft-review. It returns a verdict and findings. Fix, recapture, and send the new captures to a fresh reviewer until the verdict is \"holds up\", for as many rounds as the review depth chosen for this project allows (quick 1, standard up to 3, thorough up to 7; standard when none was chosen). \"Holds up, if these are fixed\" is not a pass while any is blocking: fix them and have a fresh reviewer check those fixes. \"Tidy and anyone's\" sends the build back to its direction. No command scores how a screen looks, and a quiet report is not approval." },
+	{ step: "Have it judged", how: "sable docs design-critique — by a reviewer that did not build the page, given only the captures (a large window and the hover, focus, open and error states among them, and a recording wherever something moves), the direction's seven lines, the decisions already recorded in the brief, that guide, sable docs deciding-the-details and sable docs craft-review. It returns a verdict and findings. Fix, recapture, and send the new captures to a fresh reviewer until the verdict is \"holds up\", for as many rounds as the review depth chosen for this project allows (quick 1, standard up to 3, thorough up to 7; standard when none was chosen). \"Holds up, if these are fixed\" is not a pass while any is blocking: fix them and have a fresh reviewer check those fixes. \"Tidy and anyone's\" sends the build back to its direction. No command scores how a screen looks, and a quiet report is not approval." },
 	{ step: "Use it", how: "sable docs reviewing-a-journey and sable docs testing-with-real-data — operate the primary task and its recovery path by keyboard and by touch through loading, empty, error and success, with the realistic worst case for every value: the long and the two-letter name, the missing field, a count of one, the empty and the huge list, at its real container width." },
 	{ step: "Watch it", how: "sable docs layout-stability and sable docs reviewing-motion — on a slow, cold load nothing moves that the person did not move; motion explains a change; with prefers-reduced-motion (or MotionProvider \"reduced\") state still changes and nothing keeps moving." },
 	{ step: "Write the reuse inventory", how: "List the Sable components, parts, utilities and token groups used, and every app-owned UI or CSS addition with the catalog search that justified it. Start from the app-owned surfaces and rebuilt parts sable check lists (sable grade --json → inventory, rebuiltParts) and note, for each, whether you used the Sable part named beside it or kept your own, and why. Either is fine for layout and look. Behaviour (controls, overlays, keyboard handling) comes from Sable. A capability Sable lacks is recorded, not only described: sable gap \"<need>\" --search \"<query>\" --missing \"<smallest addition>\" --stand-in <file>." },
 	{ step: "Record what you learned", how: "sable docs learning-from-builds — keep conditional lessons with evidence (sable learn --record); never record human approval you did not get. If the user corrected the design more than once, propose those corrections as rules and write the ones they approve." },
 ]
+
+/** The number in the JSON, for whatever parses it. Printed without this it was read as a mark for the design. */
+const SCORE_MEANING = "How much of Sable's code contract the source keeps, out of 100. It says nothing about how the design looks or works."
+
+/** What no command here looks at. Named, because a list of passing checks reads as if it covered them. */
+const NOT_JUDGED = ["direction", "hierarchy", "composition", "whether it is good"]
+
+/** What sable inspect last measured in this project, and whether the source has changed since. */
+function renderedReport(paths) {
+	const runs = readRuns(CWD)
+	if (!runs.length) return { status: "not-measured", pages: [] }
+	let edited = 0
+	try {
+		for (const file of appFiles(CWD, (name) => /\.(tsx?|jsx?|css|scss)$/.test(name), paths.filter((path) => existsSync(resolve(CWD, path))))) edited = Math.max(edited, statSync(file).mtimeMs)
+	} catch {
+		/* Without the source's dates, what was measured is still worth saying. */
+	}
+	const pages = runs.map((run) => ({ ...run, stale: Date.parse(run.at) < edited }))
+	return { status: pages.every((page) => page.stale) ? "stale" : "measured", pages }
+}
 
 function cmdCheck() {
 	/* Where to check. A Stop hook's command must carry no shell syntax — Claude
@@ -2584,7 +2634,7 @@ function cmdCheck() {
 			name: "grade",
 			status: found.length || reviewMissing ? "fail" : "pass",
 			summary: [
-				`score ${grade.score}`,
+				...(grade.score === 100 ? [] : [`static contract ${grade.score} of 100`]),
 				found.length ? found.map(([k]) => `${grade.counts[k]} ${LABELS[k]}`).join(", ") : "no hallucinated components or props, Radix idioms, hardcoded heights or off-contract icons",
 				reviewMissing ? `review ${grade.review?.status ?? "missing"}` : "",
 			]
@@ -2597,7 +2647,7 @@ function cmdCheck() {
 				...(grade.modes?.status === "warn" ? [`warn — colour modes: ${grade.modes.lightOnly.length} colour token(s) set for light with no dark value (${grade.modes.lightOnly.slice(0, 4).map((t) => `--${t.name}`).join(", ")}${grade.modes.lightOnly.length > 4 ? ", …" : ""}) → ${grade.modes.fix}`] : []),
 				...(grade.modes && !grade.modes.modeControl ? ["colour modes: nothing imports ThemeSwitcher, ThemeSelector or useSableTheme, so no one can switch modes to review both → mount ThemeSwitcher under SableThemeProvider, or pin the one mode the brief asks for"] : []),
 			],
-			data: { score: grade.score, contract: grade.contract, counts: grade.counts, review: grade.review, findings: grade.findings, modes: grade.modes },
+			data: { score: grade.score, scoreMeaning: SCORE_MEANING, contract: grade.contract, counts: grade.counts, review: grade.review, findings: grade.findings, modes: grade.modes },
 		})
 	}
 	/* App-owned surfaces, from grade. Never a failure: the input to the reuse
@@ -2619,6 +2669,8 @@ function cmdCheck() {
 		/* doctor reports an unreadable gaps file. */
 	}
 	const gapFor = (file) => {
+		// A stylesheet holds many things, and one of them having a gap says nothing about the rest.
+		if (/\.(css|scss)$/.test(file)) return ""
 		const g = gaps.find((x) => (x.standIn ?? []).includes(file))
 		return g ? ` [gap: ${g.id}]` : ""
 	}
@@ -2635,8 +2687,31 @@ function cmdCheck() {
 	const art = grade && grade.type !== "error" ? (grade.art ?? null) : null
 	const materials = grade && grade.type !== "error" ? (grade.materials ?? null) : null
 	const data = { paths, passed: !failed.length, failed, checks, inventory, adoption, rebuiltParts: rebuilt, art, materials, gaps, manualReview: manual }
+	const recorded = grade?.review?.status === "review-recorded"
+	Object.assign(data, {
+		contract: { status: failed.length ? "fail" : "pass", verified: ["wiring", "lint rules", "tokens", "component names and props"], score: { value: grade?.score ?? null, of: 100, meaning: SCORE_MEANING } },
+		rendered: renderedReport(paths),
+		design: { status: recorded ? "review-recorded" : "not-reviewed", notJudged: NOT_JUDGED },
+	})
 	const MARK = { pass: "✓", fail: "✗", error: "✗" }
 	const MAX_DETAILS = 12
+	const standingLines = () => {
+		const { status, pages } = data.rendered
+		const broken = pages.filter((page) => page.broken.length)
+		const widths = [...new Set(pages.flatMap((page) => page.widths))].sort((a, b) => a - b)
+		const measured = `${pages.length} page${pages.length === 1 ? "" : "s"} at ${widths.join(", ")}px${broken.length ? `; still broken: ${broken.slice(0, 3).map((page) => `${page.broken.join(", ")} on ${page.url}`).join("; ")}` : "; nothing broken"}${pages.some((page) => page.stale) ? `. ${status === "stale" ? "The source has changed since, so measure again" : `${pages.filter((page) => page.stale).length} of them before the last change`}` : ""}`
+		return [
+			...(failed.length ? [] : ["  Verified in the source: the wiring, the lint rules, tokens, and that every component and prop exists."]),
+			`  Measured on the page:   ${status === "not-measured" ? "nothing yet. sable inspect <url> measures overflow, faint text on fills, clipped type, spacing and focus" : measured}.`,
+			`  Judged by no tool:      ${NOT_JUDGED.slice(0, -1).join(", ")}, and ${NOT_JUDGED.at(-1)}.${recorded ? " A review is recorded." : ""}`,
+		]
+	}
+	/** Every recorded gap in full buried the failures above them. One that needs an answer is a warning, and stays. */
+	const shortNotes = (c) => {
+		const quiet = c.name === "doctor" ? c.data.checks.filter((each) => each.status === "info" && each.name.startsWith("gap:")).map((each) => `${each.name}: `) : []
+		if (quiet.length < 3) return c.notes ?? []
+		return [...c.notes.filter((note) => !quiet.some((start) => note.startsWith(start))), `${quiet.length} recorded gaps still stand: sable gap --list`]
+	}
 	const summaryText = () =>
 		[
 			`sable check — ${paths.join(" ")}`,
@@ -2644,10 +2719,11 @@ function cmdCheck() {
 				`  ${MARK[c.status]} ${c.name.padEnd(7)}${c.summary}`,
 				...c.details.slice(0, MAX_DETAILS).map((d) => `      ${d}`),
 				...(c.details.length > MAX_DETAILS ? [`      … ${c.details.length - MAX_DETAILS} more: sable ${c.name}${c.name === "doctor" ? "" : ` ${paths.join(" ")}`}`] : []),
-				...(c.notes ?? []).map((n) => (n.startsWith("warn — ") ? `      ${n}` : `      note — ${n}`)),
+				...shortNotes(c).map((n) => (n.startsWith("warn — ") ? `      ${n}` : `      note — ${n}`)),
 			]),
 			"",
-			failed.length ? `[sable check] ✗ ${failed.join(", ")} failed. Fix these and run sable check again.` : "[sable check] ✓ doctor, lint and grade pass.",
+			failed.length ? `[sable check] ✗ ${failed.join(", ")} failed. Fix these and run sable check again.` : "[sable check] ✓ doctor, lint and grade pass. That is about the code, and not approval of the design.",
+			...standingLines(),
 		].join("\n")
 	const inventoryText = () => {
 		const list = inventory?.surfaces ?? []
@@ -2661,13 +2737,41 @@ function cmdCheck() {
 		].join("\n")
 	}
 	const rebuiltText = () => {
-		const list = rebuilt?.items ?? []
-		if (!list.length) return ""
+		const all = rebuilt?.items ?? []
+		if (!all.length) return ""
+		const more = (list) => (list.length > MAX_DETAILS ? [`      … ${list.length - MAX_DETAILS} more: sable grade ${paths.join(" ")} --json → rebuiltParts.items`] : [])
+		const list = all.filter((r) => r.kind !== "override")
+		// One line per remedy: twelve rules on one table are one decision, not twelve.
+		const outside = new Map()
+		for (const r of all) if (r.kind === "override") outside.set(r.consider, [...(outside.get(r.consider) ?? []), r])
+		const count = all.length - list.length
+		const alike = new Map()
+		for (const r of list) alike.set(r.consider, [...(alike.get(r.consider) ?? []), r])
+		for (const [consider, items] of alike) if (items.length < 3) alike.delete(consider)
+		const single = list.filter((r) => !alike.has(r.consider))
+		const grouped = (groups) => [...groups].flatMap(([consider, items]) => [`      ${items[0].what}${items.length > 1 ? `, and ${items.length - 1} more like it` : ""} → ${consider}`, `        ${where(items)}`])
+		const where = (items) => {
+			const files = new Map()
+			for (const r of items) files.set(r.file, [...(files.get(r.file) ?? []), r.line])
+			return [...files].map(([file, lines]) => `${file}:${lines.slice(0, 6).join(",")}${lines.length > 6 ? `,… (${lines.length})` : ""}`).join("  ")
+		}
 		return [
-			"",
-			`Rebuilt parts — ${list.length}. Sable ships these, or the app styles one from outside. Use the part (or its variant or prop), or say in the reuse inventory why yours stays. A part that cannot fit your design is a missing variant to record (sable gap), not a reason to rebuild it.`,
-			...list.slice(0, MAX_DETAILS).map((r) => `      ${r.file}:${r.line}  ${r.what}${r.count ? ` ×${r.count}` : ""} → ${r.consider}${gapFor(r.file)}`),
-			...(list.length > MAX_DETAILS ? [`      … ${list.length - MAX_DETAILS} more: sable grade ${paths.join(" ")} --json → rebuiltParts.items`] : []),
+			...(list.length
+				? [
+						"",
+						`Rebuilt parts — ${list.length}. Sable ships these. Use the part (or its variant or prop), or say in the reuse inventory why yours stays. A part that cannot fit your design is a missing variant to record (sable gap), not a reason to rebuild it.`,
+						...single.slice(0, MAX_DETAILS).map((r) => `      ${r.file}:${r.line}  ${r.what}${r.count ? ` ×${r.count}` : ""} → ${r.consider}${gapFor(r.file)}`),
+						...more(single),
+						...grouped(alike),
+					]
+				: []),
+			...(count
+				? [
+						"",
+						`Sable parts restyled from outside — ${count} rule${count === 1 ? "" : "s"}, ${outside.size} kind${outside.size === 1 ? "" : "s"}. Each kind is one decision: use what is named, or record one gap for it (sable gap).`,
+						...grouped(outside),
+					]
+				: []),
 			"",
 		].join("\n")
 	}
@@ -2848,16 +2952,7 @@ const HANDLERS = {
 if (!command || flags.has("help") || command === "help") {
 	if (command && command !== "help" && HANDLERS[command]) {
 		const c = COMMANDS.find((x) => x.name === command)
-		process.stdout.write(
-			[
-				`sable ${c.name}${c.arg ? ` <${c.arg.name}>` : ""} — ${c.summary}`,
-				...(c.flags.length ? ["", "Flags:", ...c.flags.map((f) => `  ${(f.name + (f.value ? ` <${f.value}>` : "")).padEnd(24)}${f.describe}`)] : []),
-				...(c.notes ? ["", ...c.notes] : []),
-				"",
-				`Returns: ${c.returns.join(", ")}`,
-				"",
-			].join("\n"),
-		)
+		process.stdout.write(commandHelp(c))
 		process.exit(0)
 	}
 	cmdManifest()

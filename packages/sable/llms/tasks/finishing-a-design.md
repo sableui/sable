@@ -38,7 +38,8 @@ job is wasted.
 
 ## The pass
 
-Run it on the real render, at 1440 and 390, after `sable inspect`, which
+Run it on the real render, at 1440 and 390, then look once at 1920 or wider for what
+stopped holding together. It comes after `sable inspect`, which
 measures several of these and reports them as observations. A clean inspect is
 not a finished design: where it raised nothing, a reviewer found 13 to 18
 faults. Each check gives a number or a yes or no. A failure means explain it or

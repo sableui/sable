@@ -16,6 +16,9 @@ Use Toggle for button-like controls that can be pressed on or off within a toolb
 - Do: Make the pressed state visually and programmatically clear.
 - Do: Use ToggleGroup appearance="segmented" for a single-select view switch (List / Grid). It is the same capsule ThemeSwitcher wears — do not hand-build a track around a row of toggles.
 - Do: Use ToggleGroup appearance="tiles" when totals are the switch for what a chart plots: each Toggle a caption over a figure, square, edge to edge in the card and padded from its --card-p. Do not restyle Toggles with rounded-none, borders and padding to get there.
+- Do: Use ToggleGroup appearance="list" for a pick-one or pick-many list with a count, price or unit at each row's end: `<Toggle value="cars" trailing="24">Cars</Toggle>`. A filter, a map's legend, the parts of a configurator. When each option needs a sentence or a form submits it, use RadioCard or CheckboxCard.
+- Do: For a live preview, keep the highlighted option apart from the chosen one: onHighlightChange sets it, onValueChange commits, and the screen shows `highlighted ?? value`. Leaving the list or Escape reports null, so the choice comes back without any undo of your own.
+- Do: Over a picture, a map or a scene use variant="floating", inside data-floating="glass" where the product wants glass. The pressed option is the material's two colours reversed; do not put an accent fill on it.
 - Don't: Do not use Toggle for persistent application settings; use Switch. → use **Switch**
 - Don't: Do not leave an icon-only Toggle without an accessible name. It announces as "button, pressed", which tells a screen-reader user the state but never what the state applies to.
 
@@ -31,15 +34,19 @@ Use Toggle for button-like controls that can be pressed on or off within a toolb
 
 | Name | Type | Description |
 | --- | --- | --- |
-| ToggleGroup | Base UI ToggleGroup props (value, defaultValue, onValueChange, multiple, disabled, orientation, loopFocus) + appearance?: "default" \| "segmented" \| "tiles" + motion?: "full" \| "subtle" \| "off" + className | Groups child Toggles and shares pressed state across them — each Toggle inside carries a value. Defaults to multiple: false (single-select) — the fit for view-mode switches and segmented controls; pass multiple to allow several pressed at once, e.g. a row of formatting toggles. |
+| ToggleGroup | Base UI ToggleGroup props (value, defaultValue, onValueChange, multiple, disabled, orientation, loopFocus) + appearance?: "default" \| "segmented" \| "tiles" \| "list" + variant?: "default" \| "floating" + onHighlightChange + motion?: "full" \| "subtle" \| "off" + className | Groups child Toggles and shares pressed state across them — each Toggle inside carries a value. Defaults to multiple: false (single-select) — the fit for view-mode switches and segmented controls; pass multiple to allow several pressed at once, e.g. a row of formatting toggles. |
 | ToggleGroupItem | Alias of Toggle | Re-export of Toggle for group composition — a Toggle carrying a value is the group item. |
 
 ## Props
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| appearance | "default" \| "segmented" \| "tiles" | "default" | On ToggleGroup: `default` is a loose row of toggles; `segmented` draws the capsule segmented control (one track, the pressed option filled) shared with ThemeSwitcher. Single-select segmented draws ONE fill that glides to the pressed option and resizes to its label, and always keeps an option chosen: pressing the chosen one does nothing. Multi-select keeps a fill per pressed option. `tiles` makes each toggle a stat tile (caption over figure), square and edge to edge, padded from the card's --card-p and divided by hairlines, with the pressed tile filled; single-select tiles also keep one chosen. Toggles inside inherit it. |
+| appearance | "default" \| "segmented" \| "tiles" \| "list" | "default" | On ToggleGroup: `default` is a loose row of toggles; `segmented` draws the capsule segmented control (one track, the pressed option filled) shared with ThemeSwitcher. Single-select segmented draws ONE fill that glides to the pressed option and resizes to its label, and always keeps an option chosen: pressing the chosen one does nothing. Multi-select keeps a fill per pressed option. `tiles` makes each toggle a stat tile (caption over figure), square and edge to edge, padded from the card's --card-p and divided by hairlines, with the pressed tile filled; single-select tiles also keep one chosen. `list` is one large row per option, with `trailing` figures lined up at the end; it is vertical, so Up and Down move through it, and a single-select list keeps one chosen under one gliding fill. Toggles inside inherit it. |
 | size | "sm" \| "md" | "sm" | On ToggleGroup or a lone Toggle: `sm` is a 34px segmented track (32px loose toggles); `md` matches the height of a default Button, Input or NumberField, on touch screens too. Use `md` whenever the group shares a row with one of those. |
+| variant | "default" \| "floating" | "default" | On ToggleGroup or a lone Toggle: `floating` is for a control over a picture or a scene. The track (or each loose toggle) wears the theme's floating material, solid or glass, and the pressed option reverses its two colours. |
+| onHighlightChange | (value: string \| null) => void | — | On ToggleGroup: the option under the pointer or reached with the keyboard, before it is chosen; null when there is none, on leaving the group, and on Escape. For a preview that commits on select: show `highlighted ?? value`. Not reported for touch, where a tap chooses. |
+| leading | ReactNode | — | On Toggle: before the label, an icon, a colour dot, a thumbnail. |
+| trailing | ReactNode | — | On Toggle: after the label, a count, a price or a unit, in tabular figures. In a list it stands at the row's end. It is read as part of the option's name. |
 | stretch | boolean | false | On ToggleGroup: run the whole width, sharing it equally between the toggles. |
 | multiple | boolean | false | On ToggleGroup: allow several toggles pressed at once. The default is single-select, which behaves like a radio group. |
 | motion | "full" \| "subtle" \| "off" | "full" | On ToggleGroup: how much motion this component uses: `full` (default) inherits the app's policy, `subtle` keeps feedback and drops the glide, `off` stills it. It can only turn motion down — it never overrides a reader's reduce-motion setting. |
@@ -47,12 +54,13 @@ Use Toggle for button-like controls that can be pressed on or off within a toolb
 
 ## Variants
 
-- **appearance**: default, segmented, tiles
+- **appearance**: default, segmented, tiles, list
+- **variant**: default, floating
 - **size**: sm, md
 
 ## Tokens used
 
-`muted-foreground`, `foreground`, `accent`, `accent-foreground`, `card`, `border`, `ring`
+`muted-foreground`, `foreground`, `accent`, `accent-foreground`, `card`, `border`, `ring`, `floating`, `floating-foreground`, `floating-hover`, `floating-press`, `floating-selected`, `floating-selected-foreground`, `floating-focus`, `floating-disabled-foreground`
 
 ## Motion
 
@@ -65,7 +73,9 @@ Use Toggle for button-like controls that can be pressed on or off within a toolb
 ## Accessibility
 
 - Base UI sets aria-pressed on each Toggle and manages the pressed/disabled states.
-- ToggleGroup provides arrow-key roving focus across its items; loopFocus wraps at the ends.
+- ToggleGroup provides arrow-key roving focus across its items; loopFocus wraps at the ends. A list moves with Up and Down.
+- In forced colors the pressed option of a list or a floating group takes the system's selected colours.
+- onHighlightChange is visual preview only: focus moves, the pressed state does not, so a screen reader hears each option and its state as it always did. Announce nothing for a preview; the choice is announced when it is made. Escape ends a preview without closing the dialog around it.
 - Pressed styling reads from the data-[pressed] attribute; disabled items are dimmed and non-interactive.
 - Always supply an aria-label (or visible text) when a Toggle holds only an icon.
 
@@ -113,6 +123,22 @@ import { Toggle, ToggleGroup } from "@sableui/react"
 import { Card, Toggle, ToggleGroup } from "@sableui/react"
 
 <Card className="overflow-hidden"><ToggleGroup appearance="tiles" defaultValue={["desktop"]} aria-label="Device"><Toggle value="desktop"><span className="text-caption text-muted-foreground">Desktop</span><span className="text-num-lg">12,480</span></Toggle><Toggle value="mobile"><span className="text-caption text-muted-foreground">Mobile</span><span className="text-num-lg">9,215</span></Toggle></ToggleGroup></Card>
+```
+
+### List with counts
+
+```tsx
+import { Toggle, ToggleGroup } from "@sableui/react"
+
+<ToggleGroup appearance="list" defaultValue={[""]} aria-label="Kind"><Toggle value="" trailing="148">All</Toggle><Toggle value="cars" trailing="96">Cars</Toggle><Toggle value="bikes" trailing="52">Bikes</Toggle></ToggleGroup>
+```
+
+### Over a picture, on glass
+
+```tsx
+import { Toggle, ToggleGroup } from "@sableui/react"
+
+<div data-floating="glass"><ToggleGroup variant="floating" appearance="segmented" size="md" defaultValue={["map"]} aria-label="View"><Toggle value="map">Map</Toggle><Toggle value="photo">Photo</Toggle></ToggleGroup></div>
 ```
 
 ### Multi-select group

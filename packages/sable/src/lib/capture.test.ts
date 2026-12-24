@@ -1,10 +1,12 @@
 import { execFileSync } from "node:child_process"
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
+import { createServer } from "node:http"
+import type { AddressInfo } from "node:net"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { describe, expect, it } from "vitest"
 // @ts-expect-error -- plain JS build script, no types.
-import { TEMPLATE, capture, describeStep, nameSizes, parseArgs, planCaptures, renderRun, serveFolder } from "../../scripts/design-capture.mjs"
+import { TEMPLATE, capture, record, renderRecordings, describeStep, nameSizes, parseArgs, planCaptures, renderRun, serveFolder } from "../../scripts/design-capture.mjs"
 // @ts-expect-error -- plain JS build script, no types.
 import { openBrowser } from "../../scripts/design-inspect.mjs"
 
@@ -15,8 +17,10 @@ const screens = [{ name: "home", path: "/" }, { name: "orders", path: "/orders" 
 
 describe("sable capture: the list", () => {
 	it("names each picture for its screen, size and mode, and lets a screen override", () => {
-		expect(ids({ screens: [screens[0]] })).toEqual(["home-desktop-light", "home-desktop-dark", "home-mobile-light", "home-mobile-dark"])
-		expect(ids({ modes: ["dark"], screens: [screens[0], { ...screens[1], widths: [390], modes: ["light"] }] })).toEqual(["home-desktop-dark", "home-mobile-dark", "orders-mobile-light"])
+		expect(ids({ screens: [screens[0]] })).toEqual(["home-desktop-light", "home-desktop-dark", "home-mobile-light", "home-mobile-dark", "home-desktop-1920-light", "home-desktop-2560-light"])
+		expect(planCaptures({ screens: [screens[0]] }).sizes.map((size: { height: number }) => size.height)).toEqual([900, 844, 1080, 1440])
+		expect(ids({ widths: [1920], screens: [screens[0]] })).toEqual(["home-desktop-light", "home-desktop-dark"])
+		expect(ids({ widths: [1440, 390], modes: ["dark"], screens: [screens[0], { ...screens[1], widths: [390], modes: ["light"] }] })).toEqual(["home-desktop-dark", "home-mobile-dark", "orders-mobile-light"])
 	})
 	it("keeps a file name when only one screen, mode or width is retaken", () => {
 		const config = { widths: [1440, 1024, 390], screens }
@@ -36,7 +40,7 @@ describe("sable capture: the list", () => {
 	})
 	it("prints a starter that is valid, and describes itself in --help", () => {
 		expect(JSON.parse(run(["--template"]))).toEqual(TEMPLATE)
-		expect(planCaptures(TEMPLATE).shots).toHaveLength(14)
+		expect(planCaptures(TEMPLATE).shots).toHaveLength(22)
 		const help = run(["--help"])
 		for (const flag of ["--template", "--base", "--serve", "--only", "--strict"]) expect(help).toContain(flag)
 	}, 30_000)
@@ -131,4 +135,60 @@ describe.skipIf(!hasBrowser)("sable capture: in a browser", () => {
 			rmSync(root, { recursive: true, force: true })
 		}
 	}, 180_000)
+
+	it("films a hand-over that flickers, and calls a fade a fade", async () => {
+		const root = mkdtempSync(join(tmpdir(), "sable-record-"))
+		mkdirSync(join(root, "dist"))
+		writeFileSync(join(root, "dist", "index.html"), `<!doctype html><body><h1>Car</h1><div id="a" style="width:700px;height:500px;background:#247;transition:opacity .4s"></div><button onclick="a.style.background='#fff';setTimeout(()=>a.style.background='#247',60)">Swap</button><button onclick="a.style.opacity=.2">Fade</button>`)
+		const swap = (name: string) => ({ name: name.toLowerCase(), path: "/", modes: ["light"], steps: [{ click: { role: "button", name } }] })
+		try {
+			const config = { serve: "dist", out: "shots", screens: [swap("Swap"), swap("Fade")] }
+			const { recordings } = await record(root, config, "swap")
+			expect(recordings).toHaveLength(1)
+			expect(recordings[0].flickers).toHaveLength(1)
+			expect(recordings[0].flickers[0].share).toBeGreaterThan(0.1)
+			expect(existsSync(join(root, recordings[0].strip))).toBe(true)
+			expect(JSON.parse(readFileSync(join(root, recordings[0].dir, "recording.json"), "utf8")).timeline).toHaveLength(recordings[0].frames)
+			expect(renderRecordings({ recordings })).toContain("Possible flicker: 1. at ")
+			expect((await record(root, config, "fade")).recordings[0].flickers).toEqual([])
+			// A path on its own needs no entry in the file.
+			expect((await record(root, { serve: "dist", out: "shots" }, "/other", { mode: "light" })).recordings[0]).toMatchObject({ id: "other-desktop-light" })
+		} finally {
+			rmSync(root, { recursive: true, force: true })
+		}
+	}, 120_000)
+
+	it("slows down for a server that drops requests, draws WebGL, and says what a page never finished", async () => {
+		let busy = 0
+		const server = createServer((request, response) => {
+			if (request.url === "/never.png") return
+			if (request.url?.endsWith(".css")) {
+				if (busy) return void response.writeHead(503).end()
+				busy++
+				return void setTimeout(() => {
+					busy--
+					response.writeHead(200, { "content-type": "text/css" }).end("p{color:red}")
+				}, 700)
+			}
+			const body = request.url === "/gl" ? `<canvas id="c" width="300" height="200"></canvas><script>const g=c.getContext("webgl");g.enable(g.SCISSOR_TEST);(function f(){g.scissor(0,0,300,200);g.clearColor(.2,.4,.9,1);g.clear(16384);g.scissor(50,50,80,80);g.clearColor(1,1,0,1);g.clear(16384);requestAnimationFrame(f)})()</script>` : request.url === "/hang" ? `<h1>Hang</h1><img src="/never.png">` : `<link rel="stylesheet" href="${request.url}.css"><p>Small</p>`
+			response.writeHead(200, { "content-type": "text/html" }).end(`<!doctype html><body>${body}`)
+		})
+		await new Promise<void>((done) => server.listen(0, "127.0.0.1", done))
+		const root = mkdtempSync(join(tmpdir(), "sable-capture-"))
+		const at = (path: string) => ({ name: path, path: `/${path}` })
+		try {
+			const config = { base: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, out: "shots", widths: [800], modes: ["light"], screens: [at("one"), at("two"), at("three"), at("gl"), at("hang")] }
+			const result = await capture(root, config, { jobs: 2 })
+			expect(result.failed).toEqual([])
+			expect(result.slowed.retaken.length).toBeGreaterThan(0)
+			expect(renderRun(result)).toContain("Next time: --jobs 1")
+			const of = (screen: string) => result.captures.find((entry: { screen: string }) => entry.screen === screen)
+			expect(of("gl").suspect).toBeUndefined()
+			expect(of("hang").notes.join(" ")).toMatch(/never finished loading \(20s, still waiting for .*never\.png\)/)
+		} finally {
+			server.closeAllConnections()
+			server.close()
+			rmSync(root, { recursive: true, force: true })
+		}
+	}, 120_000)
 })

@@ -1,7 +1,7 @@
 import {
 	SEMANTIC_TOKENS, MOTION_TOKENS, RADIUS_TOKENS, TYPE_SCALE_TOKENS,
 	TYPE_REFINEMENT_TOKENS, TYPE_OVERLINE_TOKENS, DENSITY_TOKENS, RHYTHM_TOKENS,
-	LAYERING_TOKENS, WORKSPACE_SURFACE_TOKENS, DERIVED_EDGE_TOKENS, FIELD_TOKENS, APP_SHELL_TOKENS, MARK_TOKENS, BRAND_TEXT_TOKENS, TYPE_UI_TOKENS, ART_TOKENS, PALETTE_TOKENS,
+	LAYERING_TOKENS, WORKSPACE_SURFACE_TOKENS, DERIVED_EDGE_TOKENS, FIELD_TOKENS, FLOATING_HOOKS, ROUND_INSET_HOOKS, APP_SHELL_TOKENS, MARK_TOKENS, BRAND_TEXT_TOKENS, TYPE_UI_TOKENS, ART_TOKENS, PALETTE_TOKENS,
 	type ThemeManifest,
 } from "../themes/_contract"
 import { CONTRAST_FLOOR, contrastRatio, HAIRLINE_VISIBILITY_FLOOR, LABEL_CONTRAST_RULE, LABELLED_FILLS, checkLabelledFills, checkPrimaryMark, checkPrimaryText, parseColor, type LabelFinding, type PrimaryMarkFinding, type PrimaryTextFinding } from "../themes/contrast"
@@ -26,8 +26,12 @@ export const PRESET_TOKEN_NAMES: readonly string[] = [...new Set([
 	...SEMANTIC_TOKENS,
 	...WORKSPACE_SURFACE_TOKENS.map(name => `theme-${name}`),
 	...DERIVED_EDGE_TOKENS.map(name => `theme-${name}`),
-	// The field's fill and outline: optional — a preset without them keeps outlined fields.
+	// The field's fill, outline and hover: optional — a preset without them keeps outlined fields.
 	...FIELD_TOKENS.map(name => `theme-${name}`),
+	// The material of controls over pictures: optional — a preset without them keeps the solid one.
+	...FLOATING_HOOKS,
+	// How far text stands from a round end: optional.
+	...ROUND_INSET_HOOKS,
 	// The inset frame's ground: optional — a preset without it keeps the derived step off the rail.
 	...APP_SHELL_TOKENS.map(name => `theme-${name}`),
 	// Graphic-strength status colours: optional — a preset without them derives them from its fills.

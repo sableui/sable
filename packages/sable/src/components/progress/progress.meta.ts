@@ -115,7 +115,7 @@ export const progressMeta: ComponentMeta = {
 			name: "ProgressIndicator",
 			type: "Base UI Indicator props + className",
 			description:
-				"The fill. Width is set by Base UI from the value; spans full width and pulses while indeterminate.",
+				"The fill. Width is set by Base UI from the value; spans full width and pulses while indeterminate; under reduced motion it is a still segment in the middle of the track, so it never looks finished.",
 		},
 		{
 			name: "ProgressLabel",

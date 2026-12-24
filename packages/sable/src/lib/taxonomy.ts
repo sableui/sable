@@ -208,9 +208,11 @@ export const COMPONENT_TAXONOMY: Record<string, [ComponentGroup, ComponentRegist
 	DataTable: ["Data display", "either"],
 	DateTile: ["Data display", "page"],
 	Entity: ["Data display", "either"],
+	ComparisonTable: ["Data display", "either"],
 	FactList: ["Data display", "either"],
 	IconTile: ["Data display", "either"],
-	GlidingHighlight: ["Data display", "either"],
+	// A moving highlight under a set of items: how a list is laid out, not data.
+	GlidingHighlight: ["Layout", "either"],
 	Meter: ["Data display", "either"],
 	NumberTicker: ["Data display", "either"],
 	RelativeTime: ["Data display", "either"],

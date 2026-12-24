@@ -642,6 +642,27 @@ export const A = () => <Tabs><TabsList><TabsTrigger value="a">A</TabsTrigger></T
 		})
 	})
 
+	describe("single-item-menu", () => {
+		it.each([
+			["a menu", `<Menu><MenuTrigger>More</MenuTrigger><MenuContent><MenuItem>Remove</MenuItem></MenuContent></Menu>`],
+			["an overflow menu", `<OverflowMenu label="Row actions">{/* one for now */}<MenuItem onClick={() => go()}><Icon name="trash" /> Remove</MenuItem></OverflowMenu>`],
+		])("catches %s with one item", (_, jsx) => {
+			expect(lint(`export const A = () => ${jsx}`).out).toContain("single-item-menu")
+		})
+
+		it.each([
+			["two items", `<MenuContent><MenuItem>Edit</MenuItem><MenuItem>Remove</MenuItem></MenuContent>`],
+			["a list from data", `<MenuContent>{items.map((i) => <MenuItem key={i}>{i}</MenuItem>)}</MenuContent>`],
+			["one item and a condition", `<MenuContent><MenuItem>Edit</MenuItem>{admin && <MenuItem>Remove</MenuItem>}</MenuContent>`],
+			["one item and a component of the app's", `<MenuContent><MenuItem>Edit</MenuItem><MoreItems /></MenuContent>`],
+			["one item and a submenu", `<MenuContent><MenuItem>Edit</MenuItem><MenuSubmenu><MenuSubmenuTrigger>Move</MenuSubmenuTrigger></MenuSubmenu></MenuContent>`],
+			["a menu bar's title", `<Menubar><Menu><MenubarTrigger>Help</MenubarTrigger><MenuContent><MenuItem>Documentation</MenuItem></MenuContent></Menu></Menubar>`],
+			["a context menu", `<ContextMenuContent><ContextMenuItem>Remove</ContextMenuItem></ContextMenuContent>`],
+		])("leaves %s alone", (_, jsx) => {
+			expect(lint(`export const A = () => ${jsx}`).out).not.toContain("single-item-menu")
+		})
+	})
+
 	describe("viewport-height", () => {
 		it.each([
 			["h-screen", `<div className="flex h-screen flex-col" />`],

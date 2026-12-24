@@ -49,7 +49,7 @@ describe("Dialog size=fullscreen", () => {
 	it("uses the floating close button and closes on click", async () => {
 		await open(<Harness size="fullscreen" />)
 		const close = screen.getByRole("button", { name: "Close" })
-		expect(close.className).toContain("border-border-floating")
+		expect(close.className).toContain("border-floating-edge")
 		expect(close.className).not.toContain("bg-overlay/50")
 		await userEvent.click(close)
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())

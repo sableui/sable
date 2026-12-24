@@ -121,9 +121,10 @@ const areas: NavArea[] = [
 						label: "Creative brief",
 						keywords: ["brief", "direction", "art direction", "visual direction", "style", "brand", "references", "look", "questions"],
 						anchors: [
-							{ id: "the-template", label: "Creative brief template", detail: "Twelve questions to copy into design/brief.md before a build.", keywords: ["template", "brief.md", "questions", "copy"] },
+							{ id: "the-template", label: "Creative brief template", detail: "Twelve questions, saved as design/brief.md: written from the direction you pick, or by you.", keywords: ["template", "brief.md", "questions", "copy"] },
 						],
 					},
+					{ slug: "deciding-the-details", label: "Deciding the details", keywords: ["design decisions", "judgment", "senior", "button order", "alignment", "labels", "fit", "imagery", "review"] },
 					{ slug: "nextjs", label: "Next.js", keywords: ["next", "next.js", "nextjs", "app router", "ssr", "server components", "use client", "layout"] },
 					{ slug: "color-mode", label: "Colour mode and themes", keywords: ["dark mode", "light mode", "color mode", "colour mode", "dark default", "theme switcher", "themes.css", "data-sable-theme", "flash"] },
 					{ slug: "converting-an-app", label: "Migrate an app", keywords: ["migrate", "migration", "convert", "existing app", "adopt"] },
@@ -271,6 +272,7 @@ const areas: NavArea[] = [
 
 const pages: Record<string, ComponentType> = {
 	"ios-prototype": page(() => import("./pages/IosPrototype"), "IosPrototypePage"),
+	"deciding-the-details": page(() => import("./pages/Guides"), "DecidingTheDetailsPage"),
 	"writing-a-creative-brief": page(() => import("./pages/Guides"), "CreativeBriefPage"),
 	nextjs: page(() => import("./pages/Guides"), "NextjsPage"),
 	"color-mode": page(() => import("./pages/Guides"), "ColorModePage"),
@@ -486,6 +488,7 @@ const pages: Record<string, ComponentType> = {
 		"CodeBlockPage",
 	),
 	"log-viewer": page(() => import("./pages/components/LogViewerPage"), "LogViewerPage"),
+	"comparison-table": page(() => import("./pages/components/ComparisonTablePage"), "ComparisonTablePage"),
 	"fact-list": page(() => import("./pages/components/FactListPage"), "FactListPage"),
 	kbd: page(() => import("./pages/components/KbdPage"), "KbdPage"),
 	note: page(() => import("./pages/components/NotePage"), "NotePage"),

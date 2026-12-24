@@ -1,6 +1,7 @@
 import userEvent from "@testing-library/user-event"
 import { axe } from "jest-axe"
-import { describe, expect, it, vi } from "vitest"
+import type * as React from "react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { renderWithProviders, screen } from "../../test/render"
 import { Toggle, ToggleGroup } from "./toggle"
 
@@ -217,5 +218,115 @@ describe("ToggleGroup size", () => {
 		)
 		expect(getByRole("button", { name: "Bold" }).className).toContain("h-(--control-sm)")
 		expect(getByRole("button", { name: "Mute" }).className).toContain("h-(--control-md)")
+	})
+})
+
+describe("an empty value", () => {
+	it("is a value: it shows as chosen, can be chosen, and is reported as an empty string", async () => {
+		const onValueChange = vi.fn()
+		renderWithProviders(
+			<ToggleGroup appearance="segmented" defaultValue={[""]} onValueChange={onValueChange}>
+				<Toggle value="">All</Toggle>
+				<Toggle value="cars">Cars</Toggle>
+			</ToggleGroup>,
+		)
+		const all = screen.getByRole("button", { name: "All" })
+		expect(all).toHaveAttribute("aria-pressed", "true")
+		await userEvent.click(screen.getByRole("button", { name: "Cars" }))
+		expect(onValueChange.mock.lastCall?.[0]).toEqual(["cars"])
+		await userEvent.click(all)
+		expect(onValueChange.mock.lastCall?.[0]).toEqual([""])
+		expect(all).toHaveAttribute("aria-pressed", "true")
+	})
+})
+
+describe("ToggleGroup list", () => {
+	// jsdom answers false to :focus-visible for an element that arrow keys have
+	// just focused; a browser answers true.
+	const matches = Element.prototype.matches
+	beforeEach(() => {
+		vi.spyOn(Element.prototype, "matches").mockImplementation(function (this: Element, selector: string) {
+			return selector === ":focus-visible" ? this === document.activeElement : matches.call(this, selector)
+		})
+	})
+	afterEach(() => vi.restoreAllMocks())
+
+	const List = (props: Partial<React.ComponentProps<typeof ToggleGroup>>) => (
+		<ToggleGroup appearance="list" aria-label="Paint" defaultValue={["white"]} {...props}>
+			<Toggle value="white" trailing="12">White</Toggle>
+			<Toggle value="blue" trailing="4">Blue</Toggle>
+			<Toggle value="red" trailing="9" disabled>Red</Toggle>
+		</ToggleGroup>
+	)
+
+	it("reads the count as part of the name, moves with Down, keeps one chosen", async () => {
+		const user = userEvent.setup()
+		const { container } = renderWithProviders(<List />)
+		const white = screen.getByRole("button", { name: "White 12" })
+		await user.tab()
+		expect(white).toHaveFocus()
+		await user.keyboard("{ArrowDown}")
+		expect(screen.getByRole("button", { name: "Blue 4" })).toHaveFocus()
+		await user.click(white)
+		expect(white).toHaveAttribute("aria-pressed", "true")
+		expect((await axe(container)).violations).toEqual([])
+	})
+
+	it("lets a multi-select list empty", async () => {
+		const onValueChange = vi.fn()
+		renderWithProviders(<List multiple onValueChange={onValueChange} />)
+		await userEvent.click(screen.getByRole("button", { name: "White 12" }))
+		expect(onValueChange.mock.lastCall?.[0]).toEqual([])
+	})
+
+	it("reports the highlighted option from the pointer and the keyboard, and null on leaving", async () => {
+		const user = userEvent.setup()
+		const onHighlightChange = vi.fn()
+		const onValueChange = vi.fn()
+		renderWithProviders(<><List onHighlightChange={onHighlightChange} onValueChange={onValueChange} /><button type="button">After</button></>)
+		await user.hover(screen.getByRole("button", { name: "Blue 4" }))
+		expect(onHighlightChange.mock.calls).toEqual([["blue"]])
+		await user.hover(screen.getByRole("button", { name: "After" }))
+		expect(onHighlightChange.mock.lastCall).toEqual([null])
+		await user.tab()
+		await user.keyboard("{ArrowDown}")
+		expect(onHighlightChange.mock.lastCall).toEqual(["blue"])
+		expect(onValueChange).not.toHaveBeenCalled()
+		await user.keyboard("{Enter}")
+		expect(onValueChange.mock.lastCall?.[0]).toEqual(["blue"])
+		await user.tab()
+		expect(onHighlightChange.mock.lastCall).toEqual([null])
+	})
+
+	it("takes Escape only to end a preview, so a dialog around it closes on the next one", async () => {
+		const user = userEvent.setup()
+		const onHighlightChange = vi.fn()
+		const outer = vi.fn()
+		renderWithProviders(
+			<div onKeyDown={(event) => event.key === "Escape" && outer()}><List onHighlightChange={onHighlightChange} /></div>,
+		)
+		await user.tab()
+		await user.keyboard("{Escape}")
+		expect(outer).toHaveBeenCalledTimes(1)
+		await user.keyboard("{ArrowDown}{Escape}")
+		expect(onHighlightChange.mock.lastCall).toEqual([null])
+		expect(outer).toHaveBeenCalledTimes(1)
+		await user.keyboard("{Escape}")
+		expect(outer).toHaveBeenCalledTimes(2)
+	})
+})
+
+describe("floating toggles", () => {
+	it("put the material on the track, or on each loose toggle", () => {
+		renderWithProviders(
+			<>
+				<ToggleGroup variant="floating" appearance="segmented" aria-label="View" defaultValue={["a"]}><Toggle value="a">A</Toggle></ToggleGroup>
+				<Toggle variant="floating">Lone</Toggle>
+			</>,
+		)
+		expect(screen.getByRole("group", { name: "View" })).toHaveClass("bg-floating", "border-floating-edge")
+		expect(screen.getByRole("button", { name: "A" })).not.toHaveClass("bg-floating")
+		expect(screen.getByRole("button", { name: "A" })).toHaveClass("data-[pressed]:bg-floating-selected")
+		expect(screen.getByRole("button", { name: "Lone" })).toHaveClass("bg-floating")
 	})
 })

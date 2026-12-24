@@ -37,6 +37,15 @@ Do not synthesize intermediate frames or assign evenly spaced timestamps to
 captures that were not taken that way. If recording is unavailable, say so;
 observed behavior can still be reported with its limits.
 
+`sable capture --record <screen>` films a load or an interaction and reports the
+change per frame and the longest frame. A possible flicker it names is a place to
+look, not a verdict: something large passing across reads the same.
+
+Record loading hand-overs too, not only transitions: a cold load, and each swap from a
+placeholder or a still to the live thing. Step through the frames for a blank one, a
+jump in size or position, or a flash of another colour. One still after it settles shows
+none of these.
+
 Record viewport, route/state, color mode, full/reduced motion, input actions, and
 capture conditions. Preserve the real playback speed. A slowed study copy may
 help inspection, but label its retiming and retain the original. Mask or avoid

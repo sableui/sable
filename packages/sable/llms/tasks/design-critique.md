@@ -9,7 +9,8 @@ from "it looks generic".
 `sable check` reads source. `sable inspect` measures craft that holds in any
 style (line length, alignment, contrast) and makes a few composition
 observations. Neither can tell a considered screen from a tidy, forgettable
-one, and a clean result from either is not approval. That call is this pass.
+one. A passing check is a statement about the contract (tokens, components, wiring), not
+about the design, whatever number it shows. That call is this pass.
 
 Craft rules are checked in `sable docs craft-review`. This guide is about
 judgment, so it is written as questions. Devices such as an eyebrow, a second
@@ -20,10 +21,26 @@ whether it serves this screen.
 
 The builder sees what was intended. When you can start a second agent, give
 it only the capture files, the direction's seven lines, the brief's "References"
-and "What it must not look like", and this guide: not your reasoning, not the
-code. Ask for the verdict and the findings below. Without a second agent, do
-the pass yourself after looking at something else first, and say so when you
-deliver.
+and "What it must not look like", the list of decisions already made, `sable docs
+deciding-the-details` and this guide: not your reasoning, not the code. Ask for the
+verdict and the findings below. Without a second agent, do the pass yourself after
+looking at something else first, and say so when you deliver.
+
+### What the review has to see
+
+Stills of the resting screen at one default size are not enough to judge from. In one
+project they hid a layout that came apart on a large monitor, a drag that selected the
+title, and a flicker on load. So the set has:
+
+- **A large window and a phone:** 1920 (2560 when the page is fluid or fits a scene to the
+  window) and 390, beside the default. A desktop app uses its largest and smallest.
+- **Interactive states:** hover, focus, an open menu and dialog, something selected, and
+  loading, empty and error.
+- **Motion, where there is any:** a recording or frame sequence of each main change, the
+  cold load and a drag, viewed at normal speed ([reviewing-motion.md](./reviewing-motion.md)).
+
+`sable inspect --widths` and `sable capture` take the stills. A reviewer given less says
+what was not seen, and gives no verdict on it.
 
 Look at each screen three ways: at full size; small, as a thumbnail or a
 full-page strip; and in greyscale (`sable inspect --captures` saves these).
@@ -117,6 +134,12 @@ is the house style of whoever built it, and it would fit a different product
 unchanged. When you are shown more than one product by the same maker,
 compare them directly: matching frame, mark shape, row and small graphic is a
 finding against both.
+
+**The unasked decisions.** Run the pass at the end of `sable docs deciding-the-details`:
+action order, one-item menus, explaining text, repeated names, labels and figures, fit,
+controls over imagery, movement. These are what the person will otherwise correct one by
+one. Each has a case where the opposite is right, so ask whether there is a reason
+before calling it a fault.
 
 ## 6. Finish
 
@@ -251,9 +274,7 @@ Four things keep the rounds from going in circles:
   each. A fresh reviewer who does not know them asks for the opposite, and
   the build swings back and forth. They may still challenge a decision; they
   have to say why the reason fails.
-- **When two rounds disagree, the direction decides.** Take the reading that
-  serves what leads and the device. If the direction does not settle it, it
-  is a product question: ask the user, or keep the first choice and say so.
+- **When two rounds disagree,** see "When a reviewer reverses an earlier one" below.
 - **A build no reviewer passed is reported as that,** never as finished.
 - **Check the captures before sending them.** Keep them in the project (a
   folder per round), never in a shared temporary folder another task may
@@ -263,6 +284,23 @@ Four things keep the rounds from going in circles:
   takes the whole set, open dialogs and later steps included, from a list in
   `design/captures.json`. It handles those three cases, retakes one screen with
   `--only`, and names any picture it is unsure of (`sable capture --help`).
+
+### When a reviewer reverses an earlier one
+
+A later review is not worth more for being later. Before undoing anything, settle it in
+this order:
+
+1. **The person's own words, their brief and their pick.** A reviewer cannot overturn
+   these. A strong objection goes to the person as a question, with both versions shown.
+2. **The direction.** Take the reading that serves what leads and the device.
+3. **Evidence.** A measured fault, or a task someone could not finish, beats a preference.
+4. **Still open:** it is a product question. Ask, or with nobody to ask keep the first
+   choice and say so.
+
+Then write one line under "Decisions and reviews" in the brief: the date, what was
+decided, who decided, why, and what it replaced. "Round 3: list back to one line a row.
+Round 1 had asked for two. Direction: thirty rows on a laptop." The next reviewer is
+given that list, and can reopen a line only by showing that its reason no longer holds.
 
 ## When the user has given direction
 

@@ -14,7 +14,8 @@ later section matters; `--section "<heading>"` prints that section.
 
 - **Behaviour and recognizable parts come from Sable; layout is yours.** Search before
   writing one (`sable search "<need>"`), then read its props.
-- **Set a direction before composing.** The default theme is wiring, not a design.
+- **Set a direction before composing,** by showing three and letting the person pick when
+  the look is open. The default theme is wiring, not a design.
 - **Style in order:** variant, documented utility, semantic token, then app CSS.
 - **Passing checks is not approval.** Look at the result and have it judged.
 
@@ -36,9 +37,10 @@ later section matters; `--section "<heading>"` prints that section.
    product asks for it.
 2. Choose a bundled preset, customize one in Canvas, or use `inspire` to develop
    an original preset from references. See [creating-a-preset.md](./creating-a-preset.md).
-   Starting directly from an idea is equally valid. To steer the look yourself,
-   fill in the creative brief first (`sable brief --template`, saved as
-   `design/brief.md`): [writing-a-creative-brief.md](./writing-a-creative-brief.md).
+   Starting directly from an idea is equally valid: you are shown three directions and
+   pick. To steer the look yourself, fill in the creative brief first (`sable brief
+   --template`, saved as `design/brief.md`). Either way that file records the result:
+   [writing-a-creative-brief.md](./writing-a-creative-brief.md).
 3. Put a downloaded preset in `.sable/presets/<id>.json` in the target project.
    Ask the agent to build your idea using that exact file. Read
    [using-presets.md](./using-presets.md) for validation, CSS, and fonts.
@@ -67,8 +69,10 @@ and a look at the affected state, escalating to `polish` when the change grows. 
 An explicit reconstruction request does fix fidelity to the reference: keep that
 scope and note each departure you had to make. The user's current instructions
 override an older preset or recorded preference.
-Develop alternative rendered directions when requested or when a consequential
-choice needs comparison. A three-design comparison is not a mandatory build step.
+For a new product whose look is open, showing three rendered directions and letting the
+person pick is the recommended step ([setting-a-direction.md](./setting-a-direction.md),
+"Show three directions"). It is skipped when a brief, a design or a preset settles the
+look, for a scoped task, or when they ask for no choice.
 
 ## Required library use
 

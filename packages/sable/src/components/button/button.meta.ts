@@ -76,6 +76,11 @@ export const buttonMeta: ComponentMeta = {
 					"Use a button for plain navigation. Compose with render={<a />} when the element should behave like a link.",
 			},
 			{
+				guidance: "do",
+				description:
+					"Over a photo, a video or a 3D scene use variant=\"floating\". It is solid by default; put data-floating=\"glass\" on the region, or --theme-floating-glass: 1 in the preset, for a blurred tint with no outline. Its label holds 4.5:1 over any picture in either material, and on glass focus fills the button inside a halo instead of ringing it. Do not mix your own translucent fill and blur.",
+			},
+			{
 				guidance: "dont",
 				description:
 					"Use secondary on a tinted surface — inside a Note, a soft Banner, or any tone fill. `secondary` is a near-background surface token (in some themes within 2% of the page), so on a tint it reads as a hole punched in the fill rather than as a control sitting on it. On a soft tint use outline or ghost; on a full-strength fill use the on-color tiers.",
@@ -216,6 +221,14 @@ export const buttonMeta: ComponentMeta = {
 		"panel-field",
 		"panel-field-hover",
 		"panel-foreground",
+		"floating",
+		"floating-foreground",
+		"floating-hover",
+		"floating-press",
+		"floating-edge",
+		"floating-focus",
+		"floating-focus-foreground",
+		"floating-disabled-foreground",
 	],
 	motion: [
 		{

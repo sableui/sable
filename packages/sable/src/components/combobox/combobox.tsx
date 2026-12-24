@@ -17,7 +17,7 @@ import {
 import { Icon } from "../../icon"
 import { anchoredListScroll } from "../../lib/anchored-scroll"
 import { cn } from "../../lib/cn"
-import { FIELD_SHELL_XS, MOBILE_FIELD_TIER } from "../../lib/field-shell"
+import { FIELD_PX, FIELD_RADIUS_MULTILINE, FIELD_SHELL_XS, MOBILE_FIELD_TIER } from "../../lib/field-shell"
 import { withPortalThemeScope } from "../../lib/portal-theme-scope"
 import { useAnchoredDensity, useDensity, useTypeTier } from "../../lib/density"
 import { useResizeObserver } from "../../lib/use-resize-observer"
@@ -253,8 +253,8 @@ type ComboboxFieldSize = "md" | "sm" | "xs"
  */
 const FIELD_SHELL = {
 	xs: cn(FIELD_SHELL_XS, "pe-7 text-ui-md"),
-	sm: "rounded-sm border border-field-border bg-field pe-8",
-	md: "rounded-sm border border-field-border bg-field pe-9",
+	sm: cn("rounded-sm border border-field-border bg-field [&:not(:disabled,[data-disabled])]:hover:bg-field-hover pe-8", FIELD_PX.sm),
+	md: cn("rounded-sm border border-field-border bg-field [&:not(:disabled,[data-disabled])]:hover:bg-field-hover pe-9", FIELD_PX.md),
 }
 
 /**
@@ -309,8 +309,8 @@ export function ComboboxInput({
 				className={cn(
 					"flex w-full text-foreground motion-interactive",
 					size === "xs" && cn("h-(--control-xs) ps-1.5", FIELD_SHELL.xs),
-					size === "sm" && cn("h-(--control-sm) ps-2.5", FIELD_SHELL.sm),
-					size === "md" && cn("h-(--control-md) ps-3", FIELD_SHELL.md),
+					size === "sm" && cn("h-(--control-sm) ps-(--field-px)", FIELD_SHELL.sm),
+					size === "md" && cn("h-(--control-md) ps-(--field-px)", FIELD_SHELL.md),
 					type,
 					"placeholder:text-muted-foreground",
 					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring field-focus",
@@ -383,8 +383,8 @@ export function ComboboxChips<Item = unknown>({
 			className={cn(
 				"relative flex w-full flex-wrap items-center text-foreground motion-interactive",
 				size === "xs" && cn("min-h-(--control-xs) gap-0.5 py-0.5 ps-0.5", FIELD_SHELL.xs),
-				size === "sm" && cn("min-h-(--control-sm) gap-1 py-0.5 ps-1", FIELD_SHELL.sm),
-				size === "md" && cn("min-h-(--control-md) gap-1 py-1 ps-1.5", FIELD_SHELL.md),
+				size === "sm" && cn("min-h-(--control-sm) gap-1 py-0.5 ps-1", FIELD_SHELL.sm, FIELD_RADIUS_MULTILINE),
+				size === "md" && cn("min-h-(--control-md) gap-1 py-1 ps-1.5", FIELD_SHELL.md, FIELD_RADIUS_MULTILINE),
 				type,
 				"has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring field-focus",
 				"has-[input[aria-invalid=true]]:border-destructive has-[input[aria-invalid=true]]:ring-destructive/30",

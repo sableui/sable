@@ -50,6 +50,7 @@
     },
     "designWorkflow": {
       "direction": "sable docs setting-a-direction",
+      "details": "sable docs deciding-the-details",
       "appScreens": "sable docs designing-an-app",
       "marketing": "sable docs building-a-marketing-site",
       "finish": "sable check <source paths> runs doctor, lint and grade in one pass and exits 1 on any failure, then lists the review steps no tool can verify. Optional Claude Code Stop hook: sable setup --agent --target claude --hook",
@@ -64,7 +65,7 @@
       "stability": "sable docs layout-stability",
       "motionReview": "sable docs reviewing-motion",
       "visualAtlas": "Optional, project-owned (.sable/atlas/atlas.json); the package ships none. sable atlas --search \"<context>\" --contrast --limit 3 --json; then --show <id> and view the returned evidence paths",
-      "exploration": "Optional when alternatives materially affect the brief: sable explore --template; build bounded rendered directions; --check <manifest.json>; --compare <manifest.json>",
+      "exploration": "The recommended first step when the look is open: show three directions and let the user choose (sable docs setting-a-direction --section \"Show three directions\", which also says when to narrow it or skip it). sable explore --template; build bounded rendered directions; --check <manifest.json>; --compare <manifest.json>",
       "preferences": "sable prefer --search \"<decision>\" --scope project:<id> --json; human choices and agent observations remain distinct",
       "precedents": "sable learn --search \"<context>\" --json",
       "composition": "Inspect a relevant pattern skeleton. Reuse when its information architecture fits; original compositions from layout primitives are equally valid.",
@@ -775,32 +776,32 @@
       },
       {
         "name": "num-2xl",
-        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
-        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
         "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
       },
       {
         "name": "num-xl",
-        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
-        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
         "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
       },
       {
         "name": "num-lg",
-        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
-        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
         "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
       },
       {
         "name": "num-md",
-        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
-        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
         "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
       },
       {
         "name": "num-sm",
-        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
-        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
         "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
       },
       {
@@ -1265,123 +1266,147 @@
         "insteadOf": "`text-overline`. Caption sits *below* and explains; overline sits *above* and categorises."
       },
       {
+        "name": "type-num-display-size",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
+      },
+      {
+        "name": "type-num-display-weight",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
+      },
+      {
+        "name": "type-num-display-leading",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
+      },
+      {
+        "name": "type-num-display-tracking",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
+      },
+      {
         "name": "type-num-2xl-size",
-        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
-        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
         "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
       },
       {
         "name": "type-num-2xl-weight",
-        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
-        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
         "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
       },
       {
         "name": "type-num-2xl-leading",
-        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
-        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
         "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
       },
       {
         "name": "type-num-2xl-tracking",
-        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
-        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
         "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
       },
       {
         "name": "type-num-xl-size",
-        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
-        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
         "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
       },
       {
         "name": "type-num-xl-weight",
-        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
-        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
         "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
       },
       {
         "name": "type-num-xl-leading",
-        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
-        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
         "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
       },
       {
         "name": "type-num-xl-tracking",
-        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
-        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
         "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
       },
       {
         "name": "type-num-lg-size",
-        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
-        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
         "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
       },
       {
         "name": "type-num-lg-weight",
-        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
-        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
         "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
       },
       {
         "name": "type-num-lg-leading",
-        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
-        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
         "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
       },
       {
         "name": "type-num-lg-tracking",
-        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
-        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
         "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
       },
       {
         "name": "type-num-md-size",
-        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
-        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
         "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
       },
       {
         "name": "type-num-md-weight",
-        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
-        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
         "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
       },
       {
         "name": "type-num-md-leading",
-        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
-        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
         "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
       },
       {
         "name": "type-num-md-tracking",
-        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
-        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
         "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
       },
       {
         "name": "type-num-sm-size",
-        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
-        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
         "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
       },
       {
         "name": "type-num-sm-weight",
-        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
-        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
         "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
       },
       {
         "name": "type-num-sm-leading",
-        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
-        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
         "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
       },
       {
         "name": "type-num-sm-tracking",
-        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
-        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+        "intent": "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
+        "whenToUse": "Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
         "insteadOf": "`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`."
       },
       {
@@ -1595,6 +1620,92 @@
         "pairsWith": [
           "field"
         ]
+      },
+      {
+        "name": "field-hover",
+        "intent": "The fill of a text field under the pointer. `field` itself by default, so nothing moves.",
+        "whenToUse": "Set it with `--theme-field-hover` in a theme whose fields are filled: they have no edge to answer with, so take one step further from the page than `--theme-field`. Every field reads it.",
+        "insteadOf": "A hover class on each Input and Select, which misses the next field someone adds. On the compact `xs` rung the step is `panel-field-hover`.",
+        "pairsWith": [
+          "field"
+        ]
+      },
+      {
+        "name": "floating",
+        "intent": "The fill of a control over a picture, a video or a scene: the popover at 90%, or a tint you can see through where the theme or region chose glass.",
+        "whenToUse": "You rarely name it: `<Button variant=\"floating\">`, `<ToggleGroup variant=\"floating\">` and the `sable-floating` utility (a label that follows a point, a caption) carry it. Choose the material with `--theme-floating-glass: 1` in a preset, or `data-floating=\"glass\"` on a region.",
+        "insteadOf": "A hand-mixed translucent fill with a blur. Blur alone does not hold a label on a white picture; this tint is mixed so its ink clears 4.5:1 over black and over white, which bound every picture.",
+        "pairsWith": [
+          "floating-foreground"
+        ]
+      },
+      {
+        "name": "floating-foreground",
+        "intent": "The one ink on `floating`.",
+        "whenToUse": "Text and glyphs on the floating material. For a quieter line use size or weight.",
+        "insteadOf": "`muted-foreground`, which is measured on the page's surfaces and not over a picture.",
+        "pairsWith": [
+          "floating"
+        ]
+      },
+      {
+        "name": "floating-hover",
+        "intent": "`floating` under the pointer: more of the same tint, so contrast only rises.",
+        "whenToUse": "`hover:bg-floating-hover` on a control of your own that wears `sable-floating`.",
+        "pairsWith": [
+          "floating"
+        ]
+      },
+      {
+        "name": "floating-press",
+        "intent": "`floating` while pressed: one step past the hover.",
+        "whenToUse": "`active:bg-floating-press`, beside `motion-press`.",
+        "pairsWith": [
+          "floating"
+        ]
+      },
+      {
+        "name": "floating-edge",
+        "intent": "The line round a floating control: `border-floating` when solid, transparent on glass.",
+        "whenToUse": "Kept as a transparent border rather than none, because forced colors draws it. A glass theme that wants a line sets `--theme-floating-edge`."
+      },
+      {
+        "name": "floating-selected",
+        "intent": "The fill of the chosen option in a floating group: the ink, opaque.",
+        "whenToUse": "The pressed state of a control of your own on the floating material, with `floating-selected-foreground` on it.",
+        "insteadOf": "`accent`, which can match whatever shows through the track.",
+        "pairsWith": [
+          "floating-selected-foreground"
+        ]
+      },
+      {
+        "name": "floating-selected-foreground",
+        "intent": "The label on `floating-selected`: the tint, opaque.",
+        "whenToUse": "With `floating-selected` only.",
+        "pairsWith": [
+          "floating-selected"
+        ]
+      },
+      {
+        "name": "floating-focus",
+        "intent": "The fill a focused floating button takes on glass, in place of a ring. Transparent when solid, where the ring is the sign.",
+        "whenToUse": "Read by Button. On glass the control fills with its ink inside a halo of its tint, so focus shows on a picture of any colour. `--theme-floating-focus-ring: 2px` draws the ring as well.",
+        "pairsWith": [
+          "floating-focus-foreground"
+        ]
+      },
+      {
+        "name": "floating-focus-foreground",
+        "intent": "The label of a focused floating button.",
+        "whenToUse": "With `floating-focus` only.",
+        "pairsWith": [
+          "floating-focus"
+        ]
+      },
+      {
+        "name": "floating-disabled-foreground",
+        "intent": "The ink of a disabled floating control. Glass keeps its body and quiets the ink, because fading the whole control lets the picture through its label.",
+        "whenToUse": "Read by Button. A disabled control is exempt from the contrast floor, and this one is not held to it."
       },
       {
         "name": "shell-ground",
@@ -2195,6 +2306,10 @@
       {
         "id": "art-scope",
         "fails-on": "An art region around interface. The region is for one drawn object (a turntable, an illustration, a board); around a screen's structure, or most of the app, it only turns the surface rules off. Move the attribute to the drawing. A product that really is one drawing, such as a full-screen game, disables this rule there with the reason."
+      },
+      {
+        "id": "single-item-menu",
+        "fails-on": "A menu with one item hides a single action behind a press. Show the action: a `Button`, or an icon `Button` with a `tooltip` where room is short. Keep a menu for two or more choices."
       }
     ],
     "escapeHatch": {
@@ -7050,6 +7165,10 @@
             "description": "Use a button for plain navigation. Compose with render={<a />} when the element should behave like a link."
           },
           {
+            "guidance": "do",
+            "description": "Over a photo, a video or a 3D scene use variant=\"floating\". It is solid by default; put data-floating=\"glass\" on the region, or --theme-floating-glass: 1 in the preset, for a blurred tint with no outline. Its label holds 4.5:1 over any picture in either material, and on glass focus fills the button inside a halo instead of ringing it. Do not mix your own translucent fill and blur."
+          },
+          {
             "guidance": "dont",
             "description": "Use secondary on a tinted surface — inside a Note, a soft Banner, or any tone fill. `secondary` is a near-background surface token (in some themes within 2% of the page), so on a tint it reads as a hole punched in the fill rather than as a control sitting on it. On a soft tint use outline or ghost; on a full-strength fill use the on-color tiers."
           },
@@ -7193,7 +7312,15 @@
         "ring",
         "panel-field",
         "panel-field-hover",
-        "panel-foreground"
+        "panel-foreground",
+        "floating",
+        "floating-foreground",
+        "floating-hover",
+        "floating-press",
+        "floating-edge",
+        "floating-focus",
+        "floating-focus-foreground",
+        "floating-disabled-foreground"
       ],
       "motion": [
         {
@@ -10578,6 +10705,187 @@
       ]
     },
     {
+      "name": "ComparisonTable",
+      "status": "stable",
+      "group": "Data display",
+      "register": "either",
+      "path": "components/comparison-table",
+      "summary": "Two subjects compared measure by measure: the measures down the middle, a value on each side, the difference on the side that wins, and optional bars growing outward on a shared scale. A real table.",
+      "keywords": [
+        "compare",
+        "comparison",
+        "versus",
+        "vs",
+        "side by side",
+        "head to head",
+        "spec comparison",
+        "diverging bars",
+        "butterfly chart",
+        "tale of the tape",
+        "difference"
+      ],
+      "usage": {
+        "description": "Use ComparisonTable when someone is choosing between two things, or reading how two things differ: two cars, two plans, two builds, this month and last. The eye goes down the middle and out to whichever side wins.",
+        "bestPractices": [
+          {
+            "guidance": "do",
+            "description": "Give each row the numbers and say which way is better. The table ranks them and writes the difference in the row's own unit through `format`, so the margin is read and not worked out: +25 km on the longer range, −1.5 kg on the lighter bike."
+          },
+          {
+            "guidance": "do",
+            "description": "Leave `better` out when neither is better: a height, a colour, a price where cheaper is not the point. A winner on every row turns a comparison into a sales pitch."
+          },
+          {
+            "guidance": "do",
+            "description": "Order the rows by what decides the choice, and drop measures on which the two are the same unless their being equal matters."
+          },
+          {
+            "guidance": "do",
+            "description": "Turn on `bars` when the sizes matter as well as the order. Each row has its own scale, so bars compare across a row and never down a column. Set `max` for a rating with a known top."
+          },
+          {
+            "guidance": "dont",
+            "description": "Do not use it for three or more subjects. Columns of values with the measure at the start read better.",
+            "instead": [
+              "Table",
+              "DataTable"
+            ]
+          },
+          {
+            "guidance": "dont",
+            "description": "Do not use it for one subject's facts.",
+            "instead": [
+              "FactList"
+            ]
+          }
+        ],
+        "anatomy": [
+          {
+            "name": "ComparisonTable",
+            "required": true,
+            "description": "The table: a caption, the two subjects as column headings, and a row per measure."
+          }
+        ]
+      },
+      "related": {
+        "components": [
+          "Table",
+          "DataTable",
+          "FactList",
+          "BarChart"
+        ],
+        "patterns": []
+      },
+      "props": [
+        {
+          "name": "subjects",
+          "type": "readonly [ReactNode, ReactNode]",
+          "description": "Required. The two things compared: a name, or a picture and a name."
+        },
+        {
+          "name": "rows",
+          "type": "readonly ComparisonRow[]",
+          "description": "Required. { label, values: [a, b], better?: \"higher\" | \"lower\", format?: (value: number) => string, max?: number, key? }. Two numbers can be ranked and drawn; any other value is shown as it is. `better` names the winning direction; without it neither side wins. `format` writes the values and the difference. `max` is what a full bar stands for, the larger value by default."
+        },
+        {
+          "name": "caption",
+          "type": "ReactNode",
+          "description": "Required. Names the table for a screen reader; `showCaption` shows it as a title too."
+        },
+        {
+          "name": "showCaption",
+          "type": "boolean",
+          "default": "false",
+          "description": "Show the caption above the table."
+        },
+        {
+          "name": "bars",
+          "type": "boolean",
+          "default": "false",
+          "description": "Bars growing outward from the middle, on one scale per row."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\"",
+          "default": "\"md\"",
+          "description": "Row height and type."
+        },
+        {
+          "name": "measureLabel",
+          "type": "string",
+          "default": "\"Measure\"",
+          "description": "The middle column's heading, read by a screen reader."
+        },
+        {
+          "name": "betterLabel",
+          "type": "string",
+          "default": "\"better by\"",
+          "description": "Read by a screen reader before the winner's difference. Translate it."
+        },
+        {
+          "name": "...table props",
+          "type": "ComponentPropsWithRef<\"table\">",
+          "description": "Remaining <table> attributes pass through."
+        }
+      ],
+      "variants": {
+        "size": [
+          "sm",
+          "md"
+        ]
+      },
+      "tokensUsed": [
+        "foreground",
+        "muted-foreground",
+        "border",
+        "primary-mark",
+        "primary-text"
+      ],
+      "motion": [
+        {
+          "slot": "arrival",
+          "recipe": "none",
+          "part": "Root",
+          "why": "The values are what someone came to read. Bars that grew in would hold back the comparison."
+        },
+        {
+          "slot": "response",
+          "recipe": "none",
+          "part": "Root",
+          "why": "Nothing here is pressed."
+        },
+        {
+          "slot": "transition",
+          "recipe": "none",
+          "part": "Bar",
+          "why": "When a subject is swapped the new numbers are simply true. A bar sliding from the old value would show amounts that never existed."
+        },
+        {
+          "slot": "activity",
+          "recipe": "none",
+          "part": "Root",
+          "why": "Nothing works in the background. While the subjects load, show a Skeleton."
+        }
+      ],
+      "a11y": [
+        "A table with a caption, a column heading per subject and a row heading per measure. The measure sits between the two values, so each value names its headings with `headers`: a screen reader says the subject and the measure on both sides.",
+        "The winner is marked by the written difference, not by colour: it is read as \"410 km, better by 45 km\".",
+        "The bars are hidden from assistive technology; they repeat the numbers."
+      ],
+      "examples": [
+        {
+          "label": "Two bikes",
+          "code": "<ComparisonTable\n\tcaption=\"Fjell compared with Havn\"\n\tsubjects={[\"Fjell\", \"Havn\"]}\n\trows={[\n\t\t{ label: \"Range\", values: [120, 95], better: \"higher\", format: (n) => `${n} km` },\n\t\t{ label: \"Weight\", values: [18.4, 16.9], better: \"lower\", format: (n) => `${n} kg` },\n\t\t{ label: \"Frame\", values: [\"Steel\", \"Aluminium\"] },\n\t]}\n/>",
+          "imports": "import { ComparisonTable } from \"@sableui/react\""
+        },
+        {
+          "label": "With bars, out of ten",
+          "code": "<ComparisonTable\n\tbars\n\tcaption=\"Ratings for Fjell and Havn\"\n\tsubjects={[\"Fjell\", \"Havn\"]}\n\trows={[\n\t\t{ label: \"Climbing\", values: [8.5, 6], better: \"higher\", max: 10 },\n\t\t{ label: \"Handling\", values: [7, 9], better: \"higher\", max: 10 },\n\t]}\n/>",
+          "imports": "import { ComparisonTable } from \"@sableui/react\""
+        }
+      ]
+    },
+    {
       "name": "ConfirmButton",
       "status": "stable",
       "group": "Actions",
@@ -11516,7 +11824,7 @@
         },
         {
           "label": "Group totals in their column, before a row menu",
-          "code": "<DataTable bleed data={deals} rowKey={(d) => d.id} groupBy={(d) => d.stage} groupSummary={(_, rows) => formatMoney(rows.reduce((sum, d) => sum + d.value, 0))} groupSummaryColumn=\"value\" columns={[{ key: \"name\", header: \"Deal\" }, { key: \"value\", header: \"Value\", align: \"end\", cell: (d) => formatMoney(d.value) }, { key: \"menu\", header: <span className=\"sr-only\">Actions</span>, align: \"end\", cell: (d) => <OverflowMenu label={`Actions for ${d.name}`}><MenuItem onClick={() => move(d.id)}>Move</MenuItem></OverflowMenu> }]} />",
+          "code": "<DataTable bleed data={deals} rowKey={(d) => d.id} groupBy={(d) => d.stage} groupSummary={(_, rows) => formatMoney(rows.reduce((sum, d) => sum + d.value, 0))} groupSummaryColumn=\"value\" columns={[{ key: \"name\", header: \"Deal\" }, { key: \"value\", header: \"Value\", align: \"end\", cell: (d) => formatMoney(d.value) }, { key: \"menu\", header: <span className=\"sr-only\">Actions</span>, align: \"end\", cell: (d) => <OverflowMenu label={`Actions for ${d.name}`}><MenuItem onClick={() => move(d.id)}>Move</MenuItem><MenuItem onClick={() => archive(d.id)}>Archive</MenuItem></OverflowMenu> }]} />",
           "imports": "import { DataTable, MenuItem, OverflowMenu } from \"@sableui/react\""
         },
         {
@@ -13028,7 +13336,11 @@
         "dl",
         "copyable value",
         "dns record",
-        "review summary"
+        "review summary",
+        "big numbers",
+        "key figures",
+        "headline stats",
+        "specs"
       ],
       "usage": {
         "description": "Use FactList for what is true about the record on screen: a deployment's branch, commit and duration, a contact's owner and phone number, the review step before a payment. It is for reading. A value people change where it stands is a control in a PropertyRow or a Field.",
@@ -13048,6 +13360,10 @@
           {
             "guidance": "do",
             "description": "Keep a fact that could have a value and does not: an empty FactItem says \"Not set\". Put the action there instead when the reader can set it (a \"Set owner\" button). Leave out a fact that does not apply to this record."
+          },
+          {
+            "guidance": "do",
+            "description": "Use `appearance=\"figures\"` for two to five numbers that are the picture: a result, a spec, a landing page's three. Each value is set in `text-num-display` with its term beneath, never wraps, and keeps its unit (\"318 km/h\"). Set `termWidth` to the widest value when two rows of figures should share columns. A metric to monitor, with a change or a trend, is a Metric."
           },
           {
             "guidance": "dont",
@@ -13115,9 +13431,15 @@
           "description": "A hairline between facts, for a review or a receipt."
         },
         {
+          "name": "appearance",
+          "type": "\"default\" | \"figures\"",
+          "default": "\"default\"",
+          "description": "figures sets each value large in the display face with its muted term beneath, in columns that wrap as a whole while a figure never does. orientation, align and divided do not apply."
+        },
+        {
           "name": "termWidth",
           "type": "string",
-          "description": "A fixed term column (\"7rem\"), so the values of separate lists line up. By default the column fits its longest term, up to 45% of the list, and a longer term wraps."
+          "description": "A fixed term column (\"7rem\"), so the values of separate lists line up. By default the column fits its longest term, up to 45% of the list, and a longer term wraps. With appearance=\"figures\" it is the least width of a column, 8rem by default."
         },
         {
           "name": "...dl props",
@@ -13140,6 +13462,10 @@
         "align": [
           "start",
           "end"
+        ],
+        "appearance": [
+          "default",
+          "figures"
         ]
       },
       "tokensUsed": [
@@ -13188,6 +13514,11 @@
         {
           "label": "Review before sending",
           "code": "<FactList align=\"end\" divided>\n\t<FactItem term=\"From\">Operating account</FactItem>\n\t<FactItem term=\"To\">Halden Print Works</FactItem>\n\t<FactItem term=\"Fee\"><span className=\"text-num-sm\">$0.00</span></FactItem>\n\t<FactItem term=\"Amount\"><span className=\"text-num-sm\">$4,218.50</span></FactItem>\n</FactList>",
+          "imports": "import { FactItem, FactList } from \"@sableui/react\""
+        },
+        {
+          "label": "Figures",
+          "code": "<FactList appearance=\"figures\" aria-label=\"Route\">\n\t<FactItem term=\"Distance\">12.4 km</FactItem>\n\t<FactItem term=\"Climb\">1,180 m</FactItem>\n\t<FactItem term=\"Usual time\">5 h 20</FactItem>\n</FactList>",
           "imports": "import { FactItem, FactList } from \"@sableui/react\""
         },
         {
@@ -14400,7 +14731,7 @@
     {
       "name": "GlidingHighlight",
       "status": "stable",
-      "group": "Data display",
+      "group": "Layout",
       "register": "either",
       "path": "components/gliding-highlight",
       "summary": "One highlight that travels to the active item, instead of each item toggling its own background. Measured, not assumed, so rows of unequal height stay exact.",
@@ -21796,7 +22127,7 @@
         {
           "name": "ProgressIndicator",
           "type": "Base UI Indicator props + className",
-          "description": "The fill. Width is set by Base UI from the value; spans full width and pulses while indeterminate."
+          "description": "The fill. Width is set by Base UI from the value; spans full width and pulses while indeterminate; under reduced motion it is a still segment in the middle of the track, so it never looks finished."
         },
         {
           "name": "ProgressLabel",
@@ -29211,6 +29542,18 @@
             "description": "Use ToggleGroup appearance=\"tiles\" when totals are the switch for what a chart plots: each Toggle a caption over a figure, square, edge to edge in the card and padded from its --card-p. Do not restyle Toggles with rounded-none, borders and padding to get there."
           },
           {
+            "guidance": "do",
+            "description": "Use ToggleGroup appearance=\"list\" for a pick-one or pick-many list with a count, price or unit at each row's end: `<Toggle value=\"cars\" trailing=\"24\">Cars</Toggle>`. A filter, a map's legend, the parts of a configurator. When each option needs a sentence or a form submits it, use RadioCard or CheckboxCard."
+          },
+          {
+            "guidance": "do",
+            "description": "For a live preview, keep the highlighted option apart from the chosen one: onHighlightChange sets it, onValueChange commits, and the screen shows `highlighted ?? value`. Leaving the list or Escape reports null, so the choice comes back without any undo of your own."
+          },
+          {
+            "guidance": "do",
+            "description": "Over a picture, a map or a scene use variant=\"floating\", inside data-floating=\"glass\" where the product wants glass. The pressed option is the material's two colours reversed; do not put an accent fill on it."
+          },
+          {
             "guidance": "dont",
             "description": "Do not use Toggle for persistent application settings; use Switch.",
             "instead": [
@@ -29250,15 +29593,36 @@
       "props": [
         {
           "name": "appearance",
-          "type": "\"default\" | \"segmented\" | \"tiles\"",
+          "type": "\"default\" | \"segmented\" | \"tiles\" | \"list\"",
           "default": "\"default\"",
-          "description": "On ToggleGroup: `default` is a loose row of toggles; `segmented` draws the capsule segmented control (one track, the pressed option filled) shared with ThemeSwitcher. Single-select segmented draws ONE fill that glides to the pressed option and resizes to its label, and always keeps an option chosen: pressing the chosen one does nothing. Multi-select keeps a fill per pressed option. `tiles` makes each toggle a stat tile (caption over figure), square and edge to edge, padded from the card's --card-p and divided by hairlines, with the pressed tile filled; single-select tiles also keep one chosen. Toggles inside inherit it."
+          "description": "On ToggleGroup: `default` is a loose row of toggles; `segmented` draws the capsule segmented control (one track, the pressed option filled) shared with ThemeSwitcher. Single-select segmented draws ONE fill that glides to the pressed option and resizes to its label, and always keeps an option chosen: pressing the chosen one does nothing. Multi-select keeps a fill per pressed option. `tiles` makes each toggle a stat tile (caption over figure), square and edge to edge, padded from the card's --card-p and divided by hairlines, with the pressed tile filled; single-select tiles also keep one chosen. `list` is one large row per option, with `trailing` figures lined up at the end; it is vertical, so Up and Down move through it, and a single-select list keeps one chosen under one gliding fill. Toggles inside inherit it."
         },
         {
           "name": "size",
           "type": "\"sm\" | \"md\"",
           "default": "\"sm\"",
           "description": "On ToggleGroup or a lone Toggle: `sm` is a 34px segmented track (32px loose toggles); `md` matches the height of a default Button, Input or NumberField, on touch screens too. Use `md` whenever the group shares a row with one of those."
+        },
+        {
+          "name": "variant",
+          "type": "\"default\" | \"floating\"",
+          "default": "\"default\"",
+          "description": "On ToggleGroup or a lone Toggle: `floating` is for a control over a picture or a scene. The track (or each loose toggle) wears the theme's floating material, solid or glass, and the pressed option reverses its two colours."
+        },
+        {
+          "name": "onHighlightChange",
+          "type": "(value: string | null) => void",
+          "description": "On ToggleGroup: the option under the pointer or reached with the keyboard, before it is chosen; null when there is none, on leaving the group, and on Escape. For a preview that commits on select: show `highlighted ?? value`. Not reported for touch, where a tap chooses."
+        },
+        {
+          "name": "leading",
+          "type": "ReactNode",
+          "description": "On Toggle: before the label, an icon, a colour dot, a thumbnail."
+        },
+        {
+          "name": "trailing",
+          "type": "ReactNode",
+          "description": "On Toggle: after the label, a count, a price or a unit, in tabular figures. In a list it stands at the row's end. It is read as part of the option's name."
         },
         {
           "name": "stretch",
@@ -29288,7 +29652,7 @@
       "subcomponents": [
         {
           "name": "ToggleGroup",
-          "type": "Base UI ToggleGroup props (value, defaultValue, onValueChange, multiple, disabled, orientation, loopFocus) + appearance?: \"default\" | \"segmented\" | \"tiles\" + motion?: \"full\" | \"subtle\" | \"off\" + className",
+          "type": "Base UI ToggleGroup props (value, defaultValue, onValueChange, multiple, disabled, orientation, loopFocus) + appearance?: \"default\" | \"segmented\" | \"tiles\" | \"list\" + variant?: \"default\" | \"floating\" + onHighlightChange + motion?: \"full\" | \"subtle\" | \"off\" + className",
           "description": "Groups child Toggles and shares pressed state across them — each Toggle inside carries a value. Defaults to multiple: false (single-select) — the fit for view-mode switches and segmented controls; pass multiple to allow several pressed at once, e.g. a row of formatting toggles."
         },
         {
@@ -29301,7 +29665,12 @@
         "appearance": [
           "default",
           "segmented",
-          "tiles"
+          "tiles",
+          "list"
+        ],
+        "variant": [
+          "default",
+          "floating"
         ],
         "size": [
           "sm",
@@ -29315,7 +29684,15 @@
         "accent-foreground",
         "card",
         "border",
-        "ring"
+        "ring",
+        "floating",
+        "floating-foreground",
+        "floating-hover",
+        "floating-press",
+        "floating-selected",
+        "floating-selected-foreground",
+        "floating-focus",
+        "floating-disabled-foreground"
       ],
       "motion": [
         {
@@ -29351,7 +29728,9 @@
       ],
       "a11y": [
         "Base UI sets aria-pressed on each Toggle and manages the pressed/disabled states.",
-        "ToggleGroup provides arrow-key roving focus across its items; loopFocus wraps at the ends.",
+        "ToggleGroup provides arrow-key roving focus across its items; loopFocus wraps at the ends. A list moves with Up and Down.",
+        "In forced colors the pressed option of a list or a floating group takes the system's selected colours.",
+        "onHighlightChange is visual preview only: focus moves, the pressed state does not, so a screen reader hears each option and its state as it always did. Announce nothing for a preview; the choice is announced when it is made. Escape ends a preview without closing the dialog around it.",
         "Pressed styling reads from the data-[pressed] attribute; disabled items are dimmed and non-interactive.",
         "Always supply an aria-label (or visible text) when a Toggle holds only an icon."
       ],
@@ -29380,6 +29759,16 @@
           "label": "Stat tiles that switch a chart",
           "code": "<Card className=\"overflow-hidden\"><ToggleGroup appearance=\"tiles\" defaultValue={[\"desktop\"]} aria-label=\"Device\"><Toggle value=\"desktop\"><span className=\"text-caption text-muted-foreground\">Desktop</span><span className=\"text-num-lg\">12,480</span></Toggle><Toggle value=\"mobile\"><span className=\"text-caption text-muted-foreground\">Mobile</span><span className=\"text-num-lg\">9,215</span></Toggle></ToggleGroup></Card>",
           "imports": "import { Card, Toggle, ToggleGroup } from \"@sableui/react\""
+        },
+        {
+          "label": "List with counts",
+          "code": "<ToggleGroup appearance=\"list\" defaultValue={[\"\"]} aria-label=\"Kind\"><Toggle value=\"\" trailing=\"148\">All</Toggle><Toggle value=\"cars\" trailing=\"96\">Cars</Toggle><Toggle value=\"bikes\" trailing=\"52\">Bikes</Toggle></ToggleGroup>",
+          "imports": "import { Toggle, ToggleGroup } from \"@sableui/react\""
+        },
+        {
+          "label": "Over a picture, on glass",
+          "code": "<div data-floating=\"glass\"><ToggleGroup variant=\"floating\" appearance=\"segmented\" size=\"md\" defaultValue={[\"map\"]} aria-label=\"View\"><Toggle value=\"map\">Map</Toggle><Toggle value=\"photo\">Photo</Toggle></ToggleGroup></div>",
+          "imports": "import { Toggle, ToggleGroup } from \"@sableui/react\""
         },
         {
           "label": "Multi-select group",
@@ -32908,9 +33297,9 @@
               "use": "The eyebrow: an editorial kicker above a marketing heading, at most one per view. Label `eyebrow` renders it. Never product chrome."
             },
             {
-              "name": "Number  num-2xl/xl/lg/md/sm",
-              "value": "40 / 28 / 20px · 500; 15 / 13px · 400 · tabular",
-              "use": "Figures people read: money, counts, metrics, table amounts. The text face with tabular figures. num-2xl is the one figure a screen is for; num-md and num-sm match body-md and body-sm beside them."
+              "name": "Number  num-display/2xl/xl/lg/md/sm",
+              "value": "48 · 600; 40 / 28 / 20px · 500; 15 / 13px · 400 · tabular",
+              "use": "Figures people read: money, counts, metrics, table amounts. The text face with tabular figures; num-display takes the display face, for figures that are the picture. num-2xl is the one figure a screen is for; num-md and num-sm match body-md and body-sm beside them."
             },
             {
               "name": "Mono  mono-xl/lg/md/caption/sm",
@@ -34314,6 +34703,29 @@
         ]
       },
       {
+        "name": "sable-floating",
+        "kind": "utility",
+        "family": "relative surface",
+        "intent": "The material of a control over a picture, a map or a scene, for something that is not a Sable control: the theme's solid popover, or blurred glass where `--theme-floating-glass: 1` or `data-floating=\"glass\"` chose it. Its ink holds 4.5:1 over any picture by the tint alone, with or without the blur.",
+        "whenToUse": "A place name that follows a point, a caption over a clip, a frame counter. It is the rest state only, with one ink; add your own radius, padding and type.",
+        "insteadOf": "`bg-background/60 backdrop-blur`, whose text fails over a pale picture. For anything pressed use the floating variant of Button or ToggleGroup, which carry hover, press, focus and disabled. No `text-muted-foreground` on it.",
+        "example": "<span className=\"sable-floating absolute start-4 top-4 rounded-full px-3 py-1 text-label-md\">Ridge, first light</span>",
+        "keywords": [
+          "glass",
+          "frosted",
+          "blur",
+          "over image",
+          "over photo",
+          "overlay label",
+          "map label",
+          "caption",
+          "translucent"
+        ],
+        "pairsWith": [
+          "sable-surface"
+        ]
+      },
+      {
         "name": "sable-surface-interactive",
         "kind": "utility",
         "family": "relative surface",
@@ -34807,6 +35219,27 @@
           "uppercase label",
           "section label",
           "small caps label"
+        ]
+      },
+      {
+        "name": "text-num-display",
+        "kind": "utility",
+        "family": "text",
+        "intent": "Figures that are the picture: the theme's display face at 48px, with tabular lining digits, never wrapping. Weight and tracking follow display-lg.",
+        "whenToUse": "The two to five numbers a section is built on: a result, a spec, a landing page's three. FactList `appearance=\"figures\"` sets it with a label beneath. A preset retunes it with `type-num-display-size`, `-weight`, `-leading` and `-tracking`.",
+        "insteadOf": "`text-display-*`, whose digits differ in width and whose \"318 km/h\" breaks onto two lines. For the balance or total a product screen is for, use `text-num-2xl`, which stays in the text face.",
+        "example": "<span className=\"text-num-display\">318 km/h</span>",
+        "keywords": [
+          "big number",
+          "display numeral",
+          "headline figure",
+          "stat",
+          "hero number",
+          "spec",
+          "score"
+        ],
+        "pairsWith": [
+          "text-num-2xl"
         ]
       },
       {
@@ -36699,6 +37132,16 @@
         "shortcut",
         "size"
       ],
+      "ComparisonTable": [
+        "bars",
+        "betterLabel",
+        "caption",
+        "measureLabel",
+        "rows",
+        "showCaption",
+        "size",
+        "subjects"
+      ],
       "ConfirmButton": [
         "badge",
         "bleed",
@@ -37140,6 +37583,7 @@
       ],
       "FactList": [
         "align",
+        "appearance",
         "divided",
         "orientation",
         "termWidth"
@@ -39048,13 +39492,16 @@
         "className",
         "defaultPressed",
         "disabled",
+        "leading",
         "nativeButton",
         "onPressedChange",
         "pressed",
         "render",
         "size",
         "style",
-        "value"
+        "trailing",
+        "value",
+        "variant"
       ],
       "ToggleGroup": [
         "appearance",
@@ -39064,25 +39511,30 @@
         "loopFocus",
         "motion",
         "multiple",
+        "onHighlightChange",
         "onValueChange",
         "orientation",
         "render",
         "size",
         "stretch",
         "style",
-        "value"
+        "value",
+        "variant"
       ],
       "ToggleGroupItem": [
         "className",
         "defaultPressed",
         "disabled",
+        "leading",
         "nativeButton",
         "onPressedChange",
         "pressed",
         "render",
         "size",
         "style",
-        "value"
+        "trailing",
+        "value",
+        "variant"
       ],
       "Toolbar": [
         "className",

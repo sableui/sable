@@ -15,7 +15,7 @@ import type { DateRange } from "../calendar/calendar"
 import { Icon } from "../../icon"
 import { cn } from "../../lib/cn"
 import { useDensity, useTypeTier } from "../../lib/density"
-import { FIELD_INVALID, FIELD_SHELL, FIELD_SHELL_XS, MOBILE_FIELD_TIER } from "../../lib/field-shell"
+import { FIELD_INVALID, FIELD_PX, FIELD_SHELL, FIELD_SHELL_XS, MOBILE_FIELD_TIER } from "../../lib/field-shell"
 import { mergeRefs } from "../../lib/refs"
 import { Calendar } from "../calendar/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/popover"
@@ -451,8 +451,8 @@ export function DatePicker(props: DatePickerProps) {
 							className={cn(
 								"inline-flex items-center text-start text-foreground",
 								xs && "h-(--control-xs) gap-1 px-1.5",
-								size === "sm" && "h-(--control-sm) gap-1.5 ps-2.5 pe-2.5",
-								size === "md" && "h-(--control-md) gap-2 ps-3 pe-3",
+								size === "sm" && cn("h-(--control-sm) gap-1.5 px-(--field-px)", FIELD_PX.sm),
+								size === "md" && cn("h-(--control-md) gap-2 px-(--field-px)", FIELD_PX.md),
 								// Select's type: the density tier, plus the 16px phone tier
 								// its form-row neighbours take (lib/field-shell). Only the md
 								// rung stands in a page-register form row, as on SelectTrigger.

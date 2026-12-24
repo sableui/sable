@@ -18,6 +18,7 @@ import { FocusReturnProvider, useFocusReturn, useFocusReturnDefault } from "../.
 import { withPortalThemeScope } from "../../lib/portal-theme-scope"
 import { PresentationProvider, StackedActionsContext, usePresentation } from "../../lib/presentation"
 import { mergeRefs } from "../../lib/refs"
+import { useRootMark } from "../../lib/root-mark"
 import { useIsomorphicLayoutEffect } from "../../lib/use-isomorphic-layout-effect"
 import { Button } from "../button/button"
 import { sheetVariants } from "./sheet.variants"
@@ -242,9 +243,13 @@ export function SheetContent({
 	// The popup mounts when the sheet opens, after this component, so its width
 	// is followed through state rather than read from the ref at mount.
 	const [popup, setPopup] = useState<HTMLDivElement | null>(null)
+	const scrimMark = useRootMark("data-sable-scrim-open")
+	const edgeMark = useRootMark(
+		resolvedSide === "right" ? "data-sable-sheet-open-right" : resolvedSide === "left" ? "data-sable-sheet-open-left" : undefined,
+	)
 	const mergedRef = useMemo(
-		() => mergeRefs<HTMLDivElement>(popupRef, ref, setPopup, focusReturn?.popupRef),
-		[ref, focusReturn],
+		() => mergeRefs<HTMLDivElement>(popupRef, ref, setPopup, focusReturn?.popupRef, edgeMark),
+		[ref, focusReturn, edgeMark],
 	)
 
 	// Measured only while this bottom sheet is open: a closed one has nothing
@@ -272,7 +277,7 @@ export function SheetContent({
 
 	return (
 		<SheetPortal>
-			<Base.Backdrop data-sable-scrim="" className="fixed inset-0 z-(--z-overlay) bg-overlay/(--scrim-alpha) opacity-[calc(1_-_var(--drawer-swipe-progress))] motion-fade data-[swiping]:transition-none" />
+			<Base.Backdrop ref={scrimMark} data-sable-scrim="" className="fixed inset-0 z-(--z-overlay) bg-overlay/(--scrim-alpha) opacity-[calc(1_-_var(--drawer-swipe-progress))] motion-fade data-[swiping]:transition-none" />
 			<Base.Viewport className="fixed inset-0 z-(--z-overlay)">
 				<Base.Popup
 					ref={mergedRef}

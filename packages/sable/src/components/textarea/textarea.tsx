@@ -3,7 +3,7 @@
 import { Field as BaseField } from "@base-ui/react/field"
 import type { ComponentPropsWithRef, Ref } from "react"
 import { cn } from "../../lib/cn"
-import { FIELD_INVALID, FIELD_SHELL, MOBILE_FIELD_TIER } from "../../lib/field-shell"
+import { FIELD_INVALID, FIELD_PX, FIELD_RADIUS_MULTILINE, FIELD_SHELL, MOBILE_FIELD_TIER } from "../../lib/field-shell"
 import { useDensity, useTypeTier } from "../../lib/density"
 
 export interface TextareaProps extends ComponentPropsWithRef<"textarea"> {
@@ -45,10 +45,12 @@ export function Textarea({
 			ref={ref as unknown as Ref<HTMLInputElement>}
 			render={<textarea />}
 			className={cn(
-				"flex min-h-20 w-full p-3 text-foreground",
+				"flex min-h-20 w-full px-(--field-px) py-3 text-foreground",
+				FIELD_PX.md,
 				// The shell Input wears too — lib/field-shell. Hand-copied, this had
 				// already lost the invalid ring Input shows on focus.
 				FIELD_SHELL,
+				FIELD_RADIUS_MULTILINE,
 				FIELD_INVALID,
 				// Text being edited must not rewrap above the caret. `text-wrap-style`
 				// inherits, so a field inside a `text-pretty` or `text-balance` block

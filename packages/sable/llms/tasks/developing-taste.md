@@ -73,8 +73,9 @@ viewport and one representative interaction, including a mobile adaptation.
 Use the same content and function. Change composition or information rhythm as
 well as another meaningful axis. Palette swaps alone do not explore a direction.
 For a small refinement or a user-pinned identity, keep the existing direction and
-compare only the decision in question. A new build can proceed directly from its
-brief and selected preset. The `explore` tool requires three to six evidence-bound
+compare only the decision in question. For a new product whose look is open, use
+[setting-a-direction.md](./setting-a-direction.md), "Show three directions": the real main
+screen, three ways, for the person to pick. The `explore` tool requires three to six evidence-bound
 directions; smaller comparisons can be delivered directly.
 
 ```bash

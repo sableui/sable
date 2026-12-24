@@ -30,7 +30,8 @@ const RangeContext = createContext<{ value: number | null; min?: number; max?: n
  *   </Progress>
  *
  * Pass `value={null}` (or omit it) for an indeterminate bar — the fill spans the
- * full track and pulses while work is in flight.
+ * full track and pulses while work is in flight. Under reduced motion it is a
+ * still segment in the middle of the track, not a full bar.
  */
 type RootProps = Omit<
 	ComponentProps<typeof Base.Root>,
@@ -112,7 +113,12 @@ export function ProgressIndicator({ className, style, ...props }: IndicatorProps
 			className={cn(
 				"h-full rounded-full bg-primary-mark transition-[translate] duration-(--motion-duration-slower) ease-decelerate",
 				slide && SLIDE_FILL,
-				"data-[indeterminate]:w-full data-[indeterminate]:motion-pulse",
+				// Still (reduced motion, `motion="off"`), a full pulsing bar is a full
+				// bar, which says "done". `--progress-rest` is 1 then and 0 while it
+				// pulses: at rest the fill is a segment in the middle of the track,
+				// touching neither end, so it reads as neither done nor a third of the way.
+				"[--progress-rest:calc(1-min(1,var(--motion-scale,1)*1000))]",
+				"data-[indeterminate]:w-[calc(100%-64%*var(--progress-rest))] data-[indeterminate]:ms-[calc(32%*var(--progress-rest))] data-[indeterminate]:motion-pulse",
 				className,
 			)}
 			style={slide && typeof style !== "function" ? { ...slide, ...style } : style}

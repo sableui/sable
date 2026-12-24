@@ -254,6 +254,8 @@ const CLEARED = [
 	"theme-border-floating",
 	"theme-field",
 	"theme-field-border",
+	"theme-field-hover",
+	"theme-floating-edge",
 	"theme-shell-ground",
 	"theme-shadow-color",
 	"theme-slider-grip",

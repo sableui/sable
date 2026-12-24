@@ -90,6 +90,17 @@
 	--color-input: var(--input);
 	--color-field: var(--field);
 	--color-field-border: var(--field-border);
+	--color-field-hover: var(--field-hover);
+	--color-floating: var(--floating);
+	--color-floating-foreground: var(--floating-foreground);
+	--color-floating-hover: var(--floating-hover);
+	--color-floating-press: var(--floating-press);
+	--color-floating-edge: var(--floating-edge);
+	--color-floating-selected: var(--floating-selected);
+	--color-floating-selected-foreground: var(--floating-selected-foreground);
+	--color-floating-focus: var(--floating-focus);
+	--color-floating-focus-foreground: var(--floating-focus-foreground);
+	--color-floating-disabled-foreground: var(--floating-disabled-foreground);
 	--color-shell-ground: var(--shell-ground);
 	--color-primary-mark: var(--primary-mark);
 	--color-destructive-mark: var(--destructive-mark);
@@ -572,6 +583,9 @@
 	   lib/field-shell, so one choice restyles them all. */
 	--field: var(--theme-field, var(--card));
 	--field-border: var(--theme-field-border, var(--input));
+	/* Under the pointer. The fill itself by default, so an outlined field does
+	   not move; a filled one has no edge to answer with and sets a step here. */
+	--field-hover: var(--theme-field-hover, var(--field));
 
 	/* The ground of an inset app frame (`AppShell frame="inset"`): the rail and
 	   the gap around the raised main panel. One step off the rail toward its ink,
@@ -643,6 +657,127 @@
 	--art-warp: var(--theme-art-warp, 0.8);
 	--art-softness: var(--theme-art-softness, 0.88);
 	--art-grain: var(--theme-art-grain, 0);
+}
+
+/* ==========================================================================
+   Padding that follows the corner.
+
+   Text beside a round end needs more room than beside a square one, and the
+   room grows with the control: a preset that rounded its fields fully got 12px
+   beside a 20px curve, and display type in a pill ran into both ends. So a
+   control whose corner is a round end pads by at least
+     max(control height x --round-inset, --round-inset-type)
+   and never by less than its own step. A square or gently rounded control keeps
+   its step, and so does every bundled theme at every rung: this only ever adds,
+   and only where a preset or an app went rounder or larger. A button's label is
+   centred, so its corner caps the padding directly. A field's value starts at
+   the curve, so it gets half a step more, eased in once the corner passes 0.4 of
+   the height. `--round-inset-type` is in em: it follows whatever type the control
+   is given, even with the height set by hand. Written where they are read:
+   lib/field-shell (fields, Toggle) and Button.
+   ========================================================================== */
+:root,
+[data-sable-theme],
+[data-color-scope],
+.dark {
+	--round-inset: var(--theme-round-inset, 0.325);
+	--round-inset-type: var(--theme-round-inset-type, 0.75em);
+	--field-radius: var(--theme-radius-sm, 8px);
+}
+
+/* ==========================================================================
+   Floating controls — what a control over a picture, a video or a scene is made
+   of: `<Button variant="floating">`, `<ToggleGroup variant="floating">`, and an
+   app's own label through the `sable-floating` utility.
+
+   One number chooses the material. `--theme-floating-glass: 0` (the default) is
+   the solid look: the popover at 90%, an edge, a ring for focus. `1` is glass:
+   a tint you can see the picture through, blurred, with no outline, and focus
+   drawn as a filled control in a soft halo. A preset sets the hook; a region
+   sets `data-floating="glass"` (or `"solid"` to go back). It is a switch, not a
+   slider: only 0 and 1 are designed and measured.
+
+   HOW THE CONTRAST HOLDS. The tint alone carries it, never the blur. Over any
+   picture the composite lies, channel by channel, between the tint over black
+   and the tint over white, and blur only averages what is there, so those two
+   bound every photo, video and scene. Glass pins both sides of the pair: a dark
+   tint is no lighter than L 0.2 under ink of at least 0.94, a light one no
+   darker than 0.97 under ink of at most 0.28, chroma capped, and the tint never
+   thinner than 70%. The worst pair those limits allow, in any hue, is over
+   4.5:1 on black and on white (themes/floating.test.ts sweeps it), so a preset
+   cannot tune its way under. A browser that ignores `backdrop-filter`, or an
+   ancestor whose opacity cuts the blur off, changes the look and not the ratio.
+   It is one ink: `text-muted-foreground` is not measured on glass.
+
+   Declared on every element that can re-declare the base colours, like the
+   workspace surfaces above, so a `.dark` island tints from its own popover.
+   ========================================================================== */
+[data-floating][data-floating="glass"] {
+	--theme-floating-glass: 1;
+}
+[data-floating][data-floating="solid"] {
+	--theme-floating-glass: 0;
+}
+:root,
+[data-sable-theme],
+[data-color-scope],
+[data-floating],
+.dark {
+	--floating-glass: var(--theme-floating-glass, 0);
+	--floating-strength: max(70%, var(--theme-floating-strength, 70%));
+
+	/* The opaque pair glass is mixed from; at 0 the popover pair as it is. */
+	--floating-selected-foreground: color-mix(
+		in oklab,
+		oklch(from var(--popover) max(min(l, 0.2 + max(0, (l - 0.6) * 1000)), min(0.97, (l - 0.6) * 1000)) min(c, 0.06) h) calc(100% * var(--floating-glass)),
+		var(--popover)
+	);
+	--floating-selected: color-mix(
+		in oklab,
+		oklch(from var(--popover-foreground) max(min(l, 0.28 + max(0, (l - 0.6) * 1000)), min(0.94, (l - 0.6) * 1000)) min(c, 0.06) h) calc(100% * var(--floating-glass)),
+		var(--popover-foreground)
+	);
+
+	--floating: color-mix(in oklab, var(--floating-selected-foreground) calc(90% - (90% - var(--floating-strength)) * var(--floating-glass)), transparent);
+	--floating-hover: color-mix(in oklab, var(--floating-selected-foreground) calc(100% - (100% - min(100%, var(--floating-strength) + 12%)) * var(--floating-glass)), transparent);
+	--floating-press: color-mix(in oklab, var(--floating-selected-foreground) calc(100% - (100% - min(100%, var(--floating-strength) + 22%)) * var(--floating-glass)), transparent);
+	--floating-foreground: var(--floating-selected);
+	/* Transparent, not absent: forced colors draws a transparent border, so the control keeps an edge there. */
+	--floating-edge: var(--theme-floating-edge, color-mix(in oklab, var(--border-floating) calc(100% - 100% * var(--floating-glass)), transparent));
+	--floating-blur: calc(8px + (var(--theme-floating-blur, 20px) - 8px) * var(--floating-glass));
+	--floating-saturate: calc(100% + (var(--theme-floating-saturate, 160%) - 100%) * var(--floating-glass));
+
+	/* Focus. Solid keeps the ring. Glass fills with the ink and turns the label to
+	   the tint, inside a halo of the tint, so it shows on a picture of any colour
+	   without a drawn line. `--theme-floating-focus-ring: 2px` adds the ring back. */
+	--floating-focus: color-mix(in oklab, var(--floating-selected) calc(100% * var(--floating-glass)), transparent);
+	--floating-focus-foreground: color-mix(in oklab, var(--floating-selected-foreground) calc(100% * var(--floating-glass)), var(--floating-selected));
+	--floating-focus-ring: var(--theme-floating-focus-ring, calc(2px - 2px * var(--floating-glass)));
+	--floating-focus-halo: 0 0 calc(10px * var(--floating-glass)) calc(4px * var(--floating-glass)) color-mix(in oklab, var(--floating-selected-foreground) calc(80% * var(--floating-glass)), transparent);
+
+	/* Disabled. Fading a whole glass control lets the picture through its label,
+	   so glass keeps its body and quiets the ink. */
+	--floating-disabled-foreground: color-mix(in oklab, var(--floating-foreground) calc(100% - 50% * var(--floating-glass)), transparent);
+	--floating-disabled-opacity: calc(50% + 50% * var(--floating-glass));
+}
+/* Less to see through where nothing blurs, or where the reader asked for less. */
+@supports not (backdrop-filter: blur(1px)) {
+	:root,
+	[data-sable-theme],
+	[data-color-scope],
+	[data-floating],
+	.dark {
+		--floating-strength: 88%;
+	}
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+	:root,
+	[data-sable-theme],
+	[data-color-scope],
+	[data-floating],
+	.dark {
+		--floating-strength: 100%;
+	}
 }
 
 /* ==========================================================================
@@ -1140,7 +1275,20 @@
 
    num-2xl is larger than a page title on purpose, so the one figure a screen is
    for can lead. num-md and num-sm take the body tier's size and leading unless a
-   theme sets their own, so an amount always matches the row text beside it. */
+   theme sets their own, so an amount always matches the row text beside it.
+
+   num-display is the exception in face: figures that are the picture (a landing
+   page's three numbers, a result, a spec), set in the display face, its weight and
+   tracking those of display-lg unless a theme says otherwise. It never wraps, so "12.4 km" stays one figure. */
+@utility text-num-display {
+	font-family: var(--font-display, var(--font-sans));
+	font-size: calc(var(--type-num-display-size, 3rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
+	font-weight: var(--type-num-display-weight, var(--type-display-lg-weight, 600));
+	line-height: round(nearest, calc(var(--type-num-display-leading, 1.1) * 1em), var(--baseline-step, 0.25rem));
+	letter-spacing: var(--type-num-display-tracking, var(--type-display-lg-tracking, -0.025em));
+	font-variant-numeric: tabular-nums lining-nums;
+	white-space: nowrap;
+}
 @utility text-num-2xl {
 	font-family: var(--font-sans);
 	font-size: calc(var(--type-num-2xl-size, 2.5rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
@@ -1481,6 +1629,19 @@
 	}
 }
 
+/* The floating material for something that is not a Sable control: a place name
+   that follows a point on a map, a caption over a clip, a frame counter. The rest
+   state only; put controls on Button or ToggleGroup `variant="floating"`, which
+   carry the states too. */
+@utility sable-floating {
+	border: 1px solid var(--floating-edge);
+	background-color: var(--floating);
+	color: var(--floating-foreground);
+	box-shadow: var(--shadow-md);
+	-webkit-backdrop-filter: blur(var(--floating-blur)) saturate(var(--floating-saturate));
+	backdrop-filter: blur(var(--floating-blur)) saturate(var(--floating-saturate));
+}
+
 /* Popup geometry, derived from the popup's own radius so rows nest
    concentrically at every corner setting (Menu, Select, Combobox, ContextMenu). The inset grows with the radius: a rounder popup needs more
    room, or its rows' corners approach half their height and every row turns
@@ -1672,17 +1833,22 @@
    The page itself must not pick that colour up. <html> paints the page in the
    base layer, so while the root is tinted <body> takes over, and it fills the
    window so a short page does not show the tint under the scrim. In the base
-   layer: an app that paints its own body keeps it. */
-html:has([data-sable-scrim]) {
+   layer: an app that paints its own body keeps it.
+
+   Dialog and Sheet mark <html> while they are mounted (lib/root-mark) rather
+   than the rules asking with html:has(…): a rule whose subject is the root
+   re-resolved every inherited token on each element added or removed anywhere,
+   about 14ms a time on a page of 840 elements. */
+html[data-sable-scrim-open] {
 	background-color: color-mix(in oklab, var(--overlay) var(--scrim-alpha), var(--background));
 	transition: background-color var(--motion-duration-base) var(--motion-ease-standard);
 }
-html:not([dir="rtl"]):has([data-sable-sheet="right"]),
-html[dir="rtl"]:has([data-sable-sheet="left"]) {
+html[data-sable-sheet-open-right]:not([dir="rtl"]),
+html[data-sable-sheet-open-left][dir="rtl"] {
 	background-color: var(--popover);
 }
 @layer base {
-	:where(html:has([data-sable-scrim])) body {
+	:where(html[data-sable-scrim-open]) body {
 		background-color: var(--background);
 		min-height: 100dvh;
 	}

@@ -44,6 +44,9 @@ export {
 	RHYTHM_TOKENS,
 	WORKSPACE_SURFACE_TOKENS,
 	FIELD_TOKENS,
+	FLOATING_TOKENS,
+	FLOATING_HOOKS,
+	ROUND_INSET_HOOKS,
 	APP_SHELL_TOKENS,
 	MARK_TOKENS,
 	BRAND_TEXT_TOKENS,
@@ -64,6 +67,9 @@ export type {
 	RhythmToken,
 	WorkspaceSurfaceToken,
 	TypeUiToken,
+	FloatingToken,
+	FloatingHook,
+	RoundInsetHook,
 	ThemeManifest,
 	ThemeMode as ThemeManifestMode,
 } from "./themes/_contract"
@@ -193,6 +199,7 @@ export * from "./components/pagination"
 export * from "./components/code"
 export * from "./components/code-block"
 export * from "./components/log-viewer"
+export * from "./components/comparison-table"
 export * from "./components/fact-list"
 export * from "./components/kbd"
 export * from "./components/note"

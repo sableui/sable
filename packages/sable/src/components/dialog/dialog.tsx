@@ -10,6 +10,7 @@ import { FocusReturnProvider, useFocusReturn, useFocusReturnDefault } from "../.
 import { withPortalThemeScope } from "../../lib/portal-theme-scope"
 import { PresentationProvider } from "../../lib/presentation"
 import { mergeRefs } from "../../lib/refs"
+import { useRootMark } from "../../lib/root-mark"
 import { Button } from "../button/button"
 
 /**
@@ -74,9 +75,12 @@ type OverlayProps = Omit<ComponentProps<typeof Base.Backdrop>, "className"> & {
  * viewing surface at size="fullscreen". Composed into DialogContent by default;
  * exported so it can be styled or placed manually.
  */
-export function DialogOverlay({ className, size = "default", ...props }: OverlayProps) {
+export function DialogOverlay({ className, size = "default", ref, ...props }: OverlayProps) {
+	const mark = useRootMark("data-sable-scrim-open")
+	const mergedRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, mark), [ref, mark])
 	return (
 		<Base.Backdrop
+			ref={mergedRef}
 			data-size={size}
 			data-sable-scrim=""
 			className={cn(

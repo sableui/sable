@@ -36,6 +36,18 @@ export const toggleMeta: ComponentMeta = {
 				description: "Use ToggleGroup appearance=\"tiles\" when totals are the switch for what a chart plots: each Toggle a caption over a figure, square, edge to edge in the card and padded from its --card-p. Do not restyle Toggles with rounded-none, borders and padding to get there.",
 			},
 			{
+				guidance: "do",
+				description: "Use ToggleGroup appearance=\"list\" for a pick-one or pick-many list with a count, price or unit at each row's end: `<Toggle value=\"cars\" trailing=\"24\">Cars</Toggle>`. A filter, a map's legend, the parts of a configurator. When each option needs a sentence or a form submits it, use RadioCard or CheckboxCard.",
+			},
+			{
+				guidance: "do",
+				description: "For a live preview, keep the highlighted option apart from the chosen one: onHighlightChange sets it, onValueChange commits, and the screen shows `highlighted ?? value`. Leaving the list or Escape reports null, so the choice comes back without any undo of your own.",
+			},
+			{
+				guidance: "do",
+				description: "Over a picture, a map or a scene use variant=\"floating\", inside data-floating=\"glass\" where the product wants glass. The pressed option is the material's two colours reversed; do not put an accent fill on it.",
+			},
+			{
 				guidance: "dont",
 				description: "Do not use Toggle for persistent application settings; use Switch.",
 				instead: ["Switch"],
@@ -73,10 +85,10 @@ export const toggleMeta: ComponentMeta = {
 	props: [
 		{
 			name: "appearance",
-			type: '"default" | "segmented" | "tiles"',
+			type: '"default" | "segmented" | "tiles" | "list"',
 			default: '"default"',
 			description:
-				"On ToggleGroup: `default` is a loose row of toggles; `segmented` draws the capsule segmented control (one track, the pressed option filled) shared with ThemeSwitcher. Single-select segmented draws ONE fill that glides to the pressed option and resizes to its label, and always keeps an option chosen: pressing the chosen one does nothing. Multi-select keeps a fill per pressed option. `tiles` makes each toggle a stat tile (caption over figure), square and edge to edge, padded from the card's --card-p and divided by hairlines, with the pressed tile filled; single-select tiles also keep one chosen. Toggles inside inherit it.",
+				"On ToggleGroup: `default` is a loose row of toggles; `segmented` draws the capsule segmented control (one track, the pressed option filled) shared with ThemeSwitcher. Single-select segmented draws ONE fill that glides to the pressed option and resizes to its label, and always keeps an option chosen: pressing the chosen one does nothing. Multi-select keeps a fill per pressed option. `tiles` makes each toggle a stat tile (caption over figure), square and edge to edge, padded from the card's --card-p and divided by hairlines, with the pressed tile filled; single-select tiles also keep one chosen. `list` is one large row per option, with `trailing` figures lined up at the end; it is vertical, so Up and Down move through it, and a single-select list keeps one chosen under one gliding fill. Toggles inside inherit it.",
 		},
 		{
 			name: "size",
@@ -84,6 +96,29 @@ export const toggleMeta: ComponentMeta = {
 			default: '"sm"',
 			description:
 				"On ToggleGroup or a lone Toggle: `sm` is a 34px segmented track (32px loose toggles); `md` matches the height of a default Button, Input or NumberField, on touch screens too. Use `md` whenever the group shares a row with one of those.",
+		},
+		{
+			name: "variant",
+			type: '"default" | "floating"',
+			default: '"default"',
+			description:
+				"On ToggleGroup or a lone Toggle: `floating` is for a control over a picture or a scene. The track (or each loose toggle) wears the theme's floating material, solid or glass, and the pressed option reverses its two colours.",
+		},
+		{
+			name: "onHighlightChange",
+			type: "(value: string | null) => void",
+			description:
+				"On ToggleGroup: the option under the pointer or reached with the keyboard, before it is chosen; null when there is none, on leaving the group, and on Escape. For a preview that commits on select: show `highlighted ?? value`. Not reported for touch, where a tap chooses.",
+		},
+		{
+			name: "leading",
+			type: "ReactNode",
+			description: "On Toggle: before the label, an icon, a colour dot, a thumbnail.",
+		},
+		{
+			name: "trailing",
+			type: "ReactNode",
+			description: "On Toggle: after the label, a count, a price or a unit, in tabular figures. In a list it stands at the row's end. It is read as part of the option's name.",
 		},
 		{
 			name: "stretch",
@@ -116,7 +151,7 @@ export const toggleMeta: ComponentMeta = {
 	subcomponents: [
 		{
 			name: "ToggleGroup",
-			type: "Base UI ToggleGroup props (value, defaultValue, onValueChange, multiple, disabled, orientation, loopFocus) + appearance?: \"default\" | \"segmented\" | \"tiles\" + motion?: \"full\" | \"subtle\" | \"off\" + className",
+			type: "Base UI ToggleGroup props (value, defaultValue, onValueChange, multiple, disabled, orientation, loopFocus) + appearance?: \"default\" | \"segmented\" | \"tiles\" | \"list\" + variant?: \"default\" | \"floating\" + onHighlightChange + motion?: \"full\" | \"subtle\" | \"off\" + className",
 			description:
 				"Groups child Toggles and shares pressed state across them — each Toggle inside carries a value. Defaults to multiple: false (single-select) — the fit for view-mode switches and segmented controls; pass multiple to allow several pressed at once, e.g. a row of formatting toggles.",
 		},
@@ -128,10 +163,11 @@ export const toggleMeta: ComponentMeta = {
 		},
 	],
 	variants: {
-		appearance: ["default", "segmented", "tiles"],
+		appearance: ["default", "segmented", "tiles", "list"],
+		variant: ["default", "floating"],
 		size: ["sm", "md"],
 	},
-	tokensUsed: ["muted-foreground", "foreground", "accent", "accent-foreground", "card", "border", "ring"],
+	tokensUsed: ["muted-foreground", "foreground", "accent", "accent-foreground", "card", "border", "ring", "floating", "floating-foreground", "floating-hover", "floating-press", "floating-selected", "floating-selected-foreground", "floating-focus", "floating-disabled-foreground"],
 	motion: [
 		{
 			slot: "arrival",
@@ -166,7 +202,9 @@ export const toggleMeta: ComponentMeta = {
 	],
 	a11y: [
 		"Base UI sets aria-pressed on each Toggle and manages the pressed/disabled states.",
-		"ToggleGroup provides arrow-key roving focus across its items; loopFocus wraps at the ends.",
+		"ToggleGroup provides arrow-key roving focus across its items; loopFocus wraps at the ends. A list moves with Up and Down.",
+		"In forced colors the pressed option of a list or a floating group takes the system's selected colours.",
+		"onHighlightChange is visual preview only: focus moves, the pressed state does not, so a screen reader hears each option and its state as it always did. Announce nothing for a preview; the choice is announced when it is made. Escape ends a preview without closing the dialog around it.",
 		"Pressed styling reads from the data-[pressed] attribute; disabled items are dimmed and non-interactive.",
 		"Always supply an aria-label (or visible text) when a Toggle holds only an icon.",
 	],
@@ -190,6 +228,14 @@ export const toggleMeta: ComponentMeta = {
 		{
 			label: "Stat tiles that switch a chart",
 			code: '<Card className="overflow-hidden"><ToggleGroup appearance="tiles" defaultValue={["desktop"]} aria-label="Device"><Toggle value="desktop"><span className="text-caption text-muted-foreground">Desktop</span><span className="text-num-lg">12,480</span></Toggle><Toggle value="mobile"><span className="text-caption text-muted-foreground">Mobile</span><span className="text-num-lg">9,215</span></Toggle></ToggleGroup></Card>',
+		},
+		{
+			label: "List with counts",
+			code: '<ToggleGroup appearance="list" defaultValue={[""]} aria-label="Kind"><Toggle value="" trailing="148">All</Toggle><Toggle value="cars" trailing="96">Cars</Toggle><Toggle value="bikes" trailing="52">Bikes</Toggle></ToggleGroup>',
+		},
+		{
+			label: "Over a picture, on glass",
+			code: '<div data-floating="glass"><ToggleGroup variant="floating" appearance="segmented" size="md" defaultValue={["map"]} aria-label="View"><Toggle value="map">Map</Toggle><Toggle value="photo">Photo</Toggle></ToggleGroup></div>',
 		},
 		{
 			label: "Multi-select group",

@@ -249,6 +249,10 @@ export const TYPE_REFINEMENT_TOKENS = [
 	"type-caption-weight",
 	"type-caption-leading",
 	"type-caption-tracking",
+	"type-num-display-size",
+	"type-num-display-weight",
+	"type-num-display-leading",
+	"type-num-display-tracking",
 	"type-num-2xl-size",
 	"type-num-2xl-weight",
 	"type-num-2xl-leading",
@@ -551,10 +555,73 @@ export const DERIVED_EDGE_TOKENS = ["border-floating"] as const
  * product UIs use for every input. Every field wears the pair through
  * lib/field-shell, so the choice reaches them all at once instead of being
  * restyled per control.
+ *
+ * - `field-hover` is the fill under the pointer. It defaults to `field`, no
+ *   change: an outlined field needs none. A filled field has no edge to answer
+ *   with, so a theme that sets the pair above sets this one step further.
  */
-export const FIELD_TOKENS = ["field", "field-border"] as const
+export const FIELD_TOKENS = ["field", "field-border", "field-hover"] as const
 
 export type FieldToken = (typeof FIELD_TOKENS)[number]
+
+/**
+ * How a control's inline padding answers its corner (mode-independent,
+ * optional). A fully rounded field or button gets at least
+ * `control height x theme-round-inset` (0.325), or `theme-round-inset-type`
+ * (0.75em) when its type is set large, and never less than its own step. Raise
+ * them for a roomier pill; a square theme reads neither.
+ */
+export const ROUND_INSET_HOOKS = ["theme-round-inset", "theme-round-inset-type"] as const
+
+export type RoundInsetHook = (typeof ROUND_INSET_HOOKS)[number]
+
+/**
+ * What a control over a picture or a scene is made of — derived (styles.css →
+ * "Floating controls") from `popover` and its ink, and read by Button and
+ * ToggleGroup `variant="floating"` and the `sable-floating` utility.
+ *
+ * They are results, not hooks: a theme chooses the material with
+ * FLOATING_HOOKS, and the pair is mixed so its contrast holds over any picture.
+ */
+export const FLOATING_TOKENS = [
+	"floating",
+	"floating-foreground",
+	"floating-hover",
+	"floating-press",
+	"floating-edge",
+	"floating-selected",
+	"floating-selected-foreground",
+	"floating-focus",
+	"floating-focus-foreground",
+	"floating-disabled-foreground",
+] as const
+
+export type FloatingToken = (typeof FLOATING_TOKENS)[number]
+
+/**
+ * How a theme or preset chooses the floating material, all optional and
+ * mode-independent.
+ *
+ * - `theme-floating-glass` — 0 solid (the default) or 1 glass. Also settable on
+ *   a region as `data-floating="glass"`.
+ * - `theme-floating-strength` — how much of the tint is laid down, 70% to 100%.
+ *   Values under 70% are raised to it: that is the contrast floor.
+ * - `theme-floating-blur`, `theme-floating-saturate` — what the picture behind
+ *   does (20px, 160%). Look only; the contrast does not depend on them.
+ * - `theme-floating-edge` — a line round the control, for glass that wants one.
+ * - `theme-floating-focus-ring` — the ring's width; 0 on glass, where focus is a
+ *   filled control in a halo.
+ */
+export const FLOATING_HOOKS = [
+	"theme-floating-glass",
+	"theme-floating-strength",
+	"theme-floating-blur",
+	"theme-floating-saturate",
+	"theme-floating-edge",
+	"theme-floating-focus-ring",
+] as const
+
+export type FloatingHook = (typeof FLOATING_HOOKS)[number]
 
 /**
  * The ground of an inset app frame — derived, with a `--theme-*` hook.

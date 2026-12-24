@@ -431,7 +431,7 @@ export const dataTableMeta: ComponentMeta = {
 		},
 		{
 			label: "Group totals in their column, before a row menu",
-			code: '<DataTable bleed data={deals} rowKey={(d) => d.id} groupBy={(d) => d.stage} groupSummary={(_, rows) => formatMoney(rows.reduce((sum, d) => sum + d.value, 0))} groupSummaryColumn="value" columns={[{ key: "name", header: "Deal" }, { key: "value", header: "Value", align: "end", cell: (d) => formatMoney(d.value) }, { key: "menu", header: <span className="sr-only">Actions</span>, align: "end", cell: (d) => <OverflowMenu label={`Actions for ${d.name}`}><MenuItem onClick={() => move(d.id)}>Move</MenuItem></OverflowMenu> }]} />',
+			code: '<DataTable bleed data={deals} rowKey={(d) => d.id} groupBy={(d) => d.stage} groupSummary={(_, rows) => formatMoney(rows.reduce((sum, d) => sum + d.value, 0))} groupSummaryColumn="value" columns={[{ key: "name", header: "Deal" }, { key: "value", header: "Value", align: "end", cell: (d) => formatMoney(d.value) }, { key: "menu", header: <span className="sr-only">Actions</span>, align: "end", cell: (d) => <OverflowMenu label={`Actions for ${d.name}`}><MenuItem onClick={() => move(d.id)}>Move</MenuItem><MenuItem onClick={() => archive(d.id)}>Archive</MenuItem></OverflowMenu> }]} />',
 		},
 		{
 			label: "Issues grouped by status",

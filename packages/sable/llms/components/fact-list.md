@@ -4,7 +4,7 @@
 
 Read-only facts about one record, as a description list: a muted term and its value on one baseline, beside each other or stacked. A value can be text, an identifier in mono, a link or any node, and can carry a copy button right after it.
 
-**Keywords:** facts, fact list, description list, definition list, details, key value, label value, metadata, properties list, record details, dl, copyable value, dns record, review summary
+**Keywords:** facts, fact list, description list, definition list, details, key value, label value, metadata, properties list, record details, dl, copyable value, dns record, review summary, big numbers, key figures, headline stats, specs
 
 ## Usage
 
@@ -16,6 +16,7 @@ Use FactList for what is true about the record on screen: a deployment's branch,
 - Do: Keep the list as narrow as a side rail (280 to 400px) or give it its own max width. Terms and values far apart are hard to read across.
 - Do: Leave values at `align="start"` in a rail, so the eye runs down one edge. Use `align="end"` with `divided` when the values are amounts in a review or a receipt.
 - Do: Keep a fact that could have a value and does not: an empty FactItem says "Not set". Put the action there instead when the reader can set it (a "Set owner" button). Leave out a fact that does not apply to this record.
+- Do: Use `appearance="figures"` for two to five numbers that are the picture: a result, a spec, a landing page's three. Each value is set in `text-num-display` with its term beneath, never wraps, and keeps its unit ("318 km/h"). Set `termWidth` to the widest value when two rows of figures should share columns. A metric to monitor, with a change or a trend, is a Metric.
 - Don't: Do not use it for controls. PropertyRow is the dense label and control line of an inspector, and Field is the form's. → use **PropertyRow**, **Field**
 - Don't: Do not use it for the same facts about many records. Those are compared down a column, so they belong in a table. → use **DataTable**
 - Don't: Do not box each fact in a card or give it an icon. The list is the quiet part of a record page; the term already says what the value is.
@@ -40,13 +41,15 @@ Use FactList for what is true about the record on screen: a deployment's branch,
 | orientation | "horizontal" \| "vertical" | "horizontal" | horizontal puts the term beside its value, for a rail or a sheet. vertical puts it above, for long values or a narrow column; add grid-cols-2 in className to set stacked facts side by side. |
 | align | "start" \| "end" | "start" | Which side of the value column values sit on. Horizontal only. |
 | divided | boolean | false | A hairline between facts, for a review or a receipt. |
-| termWidth | string | — | A fixed term column ("7rem"), so the values of separate lists line up. By default the column fits its longest term, up to 45% of the list, and a longer term wraps. |
+| appearance | "default" \| "figures" | "default" | figures sets each value large in the display face with its muted term beneath, in columns that wrap as a whole while a figure never does. orientation, align and divided do not apply. |
+| termWidth | string | — | A fixed term column ("7rem"), so the values of separate lists line up. By default the column fits its longest term, up to 45% of the list, and a longer term wraps. With appearance="figures" it is the least width of a column, 8rem by default. |
 | ...dl props | ComponentPropsWithRef<"dl"> | — | Remaining <dl> attributes pass through. Name the list with aria-label or aria-labelledby when no heading sits above it. |
 
 ## Variants
 
 - **orientation**: horizontal, vertical
 - **align**: start, end
+- **appearance**: default, figures
 
 ## Tokens used
 
@@ -97,6 +100,18 @@ import { FactItem, FactList } from "@sableui/react"
 	<FactItem term="To">Halden Print Works</FactItem>
 	<FactItem term="Fee"><span className="text-num-sm">$0.00</span></FactItem>
 	<FactItem term="Amount"><span className="text-num-sm">$4,218.50</span></FactItem>
+</FactList>
+```
+
+### Figures
+
+```tsx
+import { FactItem, FactList } from "@sableui/react"
+
+<FactList appearance="figures" aria-label="Route">
+	<FactItem term="Distance">12.4 km</FactItem>
+	<FactItem term="Climb">1,180 m</FactItem>
+	<FactItem term="Usual time">5 h 20</FactItem>
 </FactList>
 ```
 

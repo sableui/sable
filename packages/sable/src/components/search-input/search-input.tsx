@@ -3,7 +3,7 @@
 import { type ComponentPropsWithRef, useState } from "react"
 import { Icon } from "../../icon"
 import { cn } from "../../lib/cn"
-import { FIELD_INVALID, FIELD_SHELL, FIELD_SHELL_XS, MOBILE_FIELD_TIER } from "../../lib/field-shell"
+import { FIELD_INVALID, FIELD_PX, FIELD_SHELL, FIELD_SHELL_XS, MOBILE_FIELD_TIER } from "../../lib/field-shell"
 import { useDensity, useTypeTier } from "../../lib/density"
 import { hitTargetMin } from "../../lib/hit-target"
 import { Button } from "../button/button"
@@ -35,24 +35,27 @@ export type SearchInputSize = "md" | "sm" | "xs"
  */
 const SIZES = {
 	md: {
-		field: "h-(--control-md) ps-9 pe-9",
-		icon: "start-3 text-sm",
+		root: FIELD_PX.md,
+		field: "h-(--control-md) ps-[calc(var(--field-px)+--spacing(6))] pe-9",
+		icon: "start-(--field-px) text-sm",
 		clear: "end-2",
 		button: undefined,
 	},
 	sm: {
-		field: "h-(--control-sm) ps-8 pe-8",
-		icon: "start-2.5 text-sm",
+		root: FIELD_PX.sm,
+		field: "h-(--control-sm) ps-[calc(var(--field-px)+--spacing(5.5))] pe-8",
+		icon: "start-(--field-px) text-sm",
 		clear: "end-1",
 		button: cn("size-[calc(var(--control-sm)-var(--spacing)*2)] [--button-icon:0.875rem]", hitTargetMin),
 	},
 	xs: {
+		root: undefined,
 		field: cn("h-(--control-xs) ps-6 pe-7", FIELD_SHELL_XS),
 		icon: "start-1.5 text-xs",
 		clear: "end-0.5",
 		button: cn("size-[calc(var(--control-xs)-var(--spacing))] [--button-icon:0.75rem]", hitTargetMin),
 	},
-} satisfies Record<SearchInputSize, { field: string; icon: string; clear: string; button: string | undefined }>
+} satisfies Record<SearchInputSize, { root: string | undefined; field: string; icon: string; clear: string; button: string | undefined }>
 
 export interface SearchInputProps
 	extends Omit<ComponentPropsWithRef<"input">, "onChange" | "value" | "defaultValue" | "size"> {
@@ -142,7 +145,7 @@ export function SearchInput({
 		// The wrapper is the field: className lands here, so a width cap moves the
 		// clear button with the input instead of leaving it at the far edge of a
 		// wider box.
-		<div className={cn("relative inline-flex w-full items-center", className)}>
+		<div className={cn("relative inline-flex w-full items-center", rung.root, className)}>
 			<Icon
 				name="search"
 				className={cn("pointer-events-none absolute text-muted-foreground", rung.icon)}

@@ -66,6 +66,27 @@ export function FactListPage() {
 			</Section>
 
 			<Section
+				title="Figures"
+				description="For a few numbers that are the picture. Each is set in the display face with tabular digits and its term beneath. A figure never wraps; the columns do, at 8rem or the width you give termWidth."
+			>
+				<Example
+					code={`<FactList appearance="figures" aria-label="Route">
+	<FactItem term="Distance">12.4 km</FactItem>
+	<FactItem term="Climb">1,180 m</FactItem>
+	<FactItem term="Usual time">5 h 20</FactItem>
+	<FactItem term="Highest point">2,998 m</FactItem>
+</FactList>`}
+				>
+					<FactList appearance="figures" aria-label="Route" className="w-full">
+						<FactItem term="Distance">12.4 km</FactItem>
+						<FactItem term="Climb">1,180 m</FactItem>
+						<FactItem term="Usual time">5 h 20</FactItem>
+						<FactItem term="Highest point">2,998 m</FactItem>
+					</FactList>
+				</Example>
+			</Section>
+
+			<Section
 				title="Values to paste elsewhere"
 				description="In a wide column the button stays beside a short value. A fixed term width lines this list up with another one."
 			>

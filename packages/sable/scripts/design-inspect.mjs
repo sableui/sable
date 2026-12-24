@@ -50,10 +50,17 @@ export const INSPECT_CHECKS = [
 	{ id: "black-page", foundation: "color", title: "A pure black page", suggestion: "Use a dark grey page (the bundled themes sit at 14 to 22% lightness) so surfaces can step lighter above it." },
 ]
 
-/** Breakage, not taste: the page does not fit. Listed first in the report. */
+/**
+ * Breakage, not taste: something a person cannot read or reach. Listed first in
+ * the report. `fit-overflow` runs only on a screen that says it fits: put
+ * `data-sable-fits` on an element of that screen (`data-sable-fits="1024"` when
+ * it fits from 1024px wide and scrolls below), or pass --fits.
+ */
 export const INSPECT_BREAKAGE = [
 	{ id: "empty-page", title: "The page drew nothing to inspect", suggestion: "Open it in a browser and read the console. Every other result below is about an empty page.", docs: "sable doctor" },
 	{ id: "page-overflow", title: "The page scrolls sideways", suggestion: "Find what sets the width: a fixed width, a long unbroken string, or a flex child without min-w-0. Let a wide table or board scroll inside its own container.", docs: "sable docs testing-with-real-data" },
+	{ id: "fit-overflow", title: "A screen that says it fits the window does not", suggestion: "Size the main object, its type and its gaps from one length that follows the window's height, so they shrink together. If this screen is a document after all, remove data-sable-fits.", docs: "sable docs building-a-page" },
+	{ id: "clipped-type", title: "Large letters cut by their own box", suggestion: "Give the letters room: a taller line height, or padding-block: 0.15em with the same negative margin on the element that clips. A gradient-filled word (background-clip: text) is painted only inside its box.", docs: "sable docs typography" },
 ]
 
 /**
@@ -93,6 +100,10 @@ export const INSPECT_FINISH = [
 	{ id: "ragged-figures", title: "Stacked figures whose digits differ in width", why: "Proportional digits make a column wobble by a pixel or two, which makes the values harder to compare.", question: "Is this intended? If the values are compared down the column, can they take tabular-nums or a text-num-* tier?" },
 	{ id: "uneven-row-pitch", title: "Row spacing that nearly matches, or barely groups", why: "Rows are read by their rhythm, so near-equal spacing blurs which lines and lists belong together.", question: "Is this intended? Could the lists share one row height, and could each row's lines sit closer together than the rows do?" },
 	{ id: "inconsistent-focus", title: "Focus rings that do not match", why: "Someone moving by keyboard looks for the same mark at every stop, so a different one is easier to lose.", question: "Is this intended? If not, can these stops use the same ring as the rest?" },
+	{ id: "round-end-padding", title: "Text tight against a fully rounded end", why: "A round end curves away from the corners, so text at a square control's padding looks pushed into the curve.", question: "Is this intended? If not, can the padding grow to about half the control's height?" },
+	{ id: "repeated-name", title: "A heading that repeats the largest text on the screen", why: "Once the subject's name leads, a second heading with the same words takes room and tells the reader nothing new.", question: "Is this intended? What would this heading say if it could not use the name?" },
+	{ id: "wrapped-row-label", title: "A short label that wraps beside its number", why: "In a list of labels and values the lines are read across, and one label on two lines breaks the rhythm and the line to its value.", question: "Is this intended? If not, can the label column be sized from the longest label?" },
+	{ id: "fit-scroll-region", title: "A region scrolls on a screen that says it fits", why: "A panel that scrolls inside a fitted screen hides content without the page showing that there is more.", question: "Is this intended? A list that can grow may scroll: does it show an edge fade or a cut row, so a person knows?" },
 ].map((entry) => ({ ...entry, docs: "sable docs design-critique" }))
 
 /**
@@ -165,6 +176,9 @@ export const FINISH_LIMITS = {
 	// How many examples one observation lists.
 	examples: 5,
 }
+
+/** Measured only on a screen that declares it. */
+const FIT_CHECKS = ["fit-overflow", "fit-scroll-region"]
 
 export const INSPECT_IDS = [...INSPECT_CHECKS, ...INSPECT_BREAKAGE, ...INSPECT_OBSERVATIONS, ...INSPECT_FINISH, ...INSPECT_ART].map((check) => check.id)
 
@@ -963,6 +977,197 @@ export function probe(measureFinish, FINISH) {
 	const inMain = (el) => main.contains(el) && !el.closest(CHROME)
 	const onFirst = (rect) => rect.top < view.height && rect.bottom > 0 && rect.left < view.width && rect.right > 0
 
+	const edged = (style) => {
+		const sides = ["Top", "Right", "Bottom", "Left"].every((side) => style[`border${side}Style`] !== "none" && parseFloat(style[`border${side}Width`]) >= 0.5 && rgba(style[`border${side}Color`])[3] > 0.04)
+		if (sides) return true
+		// A ring or a resting shadow draws the same edge. Tailwind leaves transparent
+		// layers in the value, and an offset with no blur or spread is one hairline
+		// between rows, not a box.
+		return [...(style.boxShadow ?? "").matchAll(/((?:rgba?|oklch|oklab|color|lab|lch)\([^)]*\)) (-?[\d.]+)px (-?[\d.]+)px (-?[\d.]+)px (-?[\d.]+)px/g)].some(([, color, , , blur, spread]) => (Number(blur) > 0 || Number(spread) > 0) && rgba(color)[3] > 0.03)
+	}
+
+	/* ── Large type cut by its own box. ──────────────────────────────────────
+	 * Layout knows the line box and not the letters, so a tight line height with
+	 * a clip slices the round of an O or the tail of a g and nothing overflows.
+	 * Glyph extents come from the canvas, the clip from the element. */
+	const single = (check, items, format, el) => {
+		if (!items.length) return
+		counts[check] = 1
+		findings.push({ check, selector: el ? describe(el) : "", text: "", detail: `${items.slice(0, FINISH.examples).map(format).join("; ")}${items.length > FINISH.examples ? `; and ${items.length - FINISH.examples} more` : ""}` })
+	}
+	const quoted = (text, max = 28) => `"${text.length > max ? `${text.slice(0, max - 1).trim()}\u2026` : text}"`
+	const cased = (text, style) => (style.textTransform === "uppercase" ? text.toUpperCase() : style.textTransform === "lowercase" ? text.toLowerCase() : text)
+	/** The boxes that cut what `el` paints, nearest first, each with what does the cutting. */
+	const clippersOf = (el) => {
+		const out = []
+		for (let node = el, depth = 0; node && node !== doc.body && depth < 6; node = node.parentElement, depth++) {
+			const style = getComputedStyle(node)
+			if (/auto|scroll/.test(`${style.overflowX} ${style.overflowY}`)) break
+			const rect = node.getBoundingClientRect()
+			const border = (side) => parseFloat(style[`border${side}Width`]) || 0
+			if (/\btext\b/.test(style.backgroundClip || style.webkitBackgroundClip || "") && rgba(style.webkitTextFillColor || style.color)[3] < 0.1) out.push({ node, how: "background-clip: text", sides: true, boxes: style.display === "inline" ? [...node.getClientRects()] : [rect] })
+			else if (/hidden|clip/.test(style.overflowY) && !(parseFloat(style.overflowClipMargin) > 0)) out.push({ node, how: `overflow: ${style.overflowY}`, boxes: [{ left: rect.left, right: rect.right, top: rect.top + border("Top"), bottom: rect.bottom - border("Bottom") }] })
+			else if ((style.maskImage || style.webkitMaskImage || "none") !== "none") out.push({ node, how: "a mask", boxes: [rect] })
+			// What leaves the flow is placed by hand, and its ancestors' boxes say nothing about its lines.
+			if (style.position === "absolute" || style.position === "fixed") break
+		}
+		return out
+	}
+	for (const item of ctx ? texts : []) {
+		if (item.size < 20 || /small-caps/.test(getComputedStyle(item.el).fontVariantCaps) || item.el.closest("pre, code, [contenteditable='true'], [aria-roledescription='carousel']")) continue
+		const clippers = clippersOf(item.el)
+		if (!clippers.length) continue
+		const style = getComputedStyle(item.el)
+		const font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+		const slack = Math.max(1.5, item.size * 0.01)
+		const spacing = parseFloat(style.letterSpacing) || 0
+		let worst = null
+		for (const node of item.el.childNodes) {
+			if (node.nodeType !== 3) continue
+			for (const match of node.nodeValue.matchAll(/\S+/g)) {
+				const range = doc.createRange()
+				range.setStart(node, match.index)
+				range.setEnd(node, match.index + match[0].length)
+				const rects = range.getClientRects()
+				if (rects.length !== 1 || rects[0].width < 1) continue
+				const [rect] = rects
+				ctx.font = font
+				const metrics = ctx.measureText(cased(match[0], style))
+				const height = metrics.fontBoundingBoxAscent + metrics.fontBoundingBoxDescent
+				// Scaled, turned or drawn with a font the canvas does not have: these numbers would be about something else.
+				if (Math.abs(rect.height / height - 1) > 0.04) continue
+				const baseline = rect.top + (rect.height - height) / 2 + metrics.fontBoundingBoxAscent
+				const ink = { top: baseline - metrics.actualBoundingBoxAscent, bottom: baseline + metrics.actualBoundingBoxDescent, left: rect.left - metrics.actualBoundingBoxLeft, right: rect.right - spacing + metrics.actualBoundingBoxRight - metrics.width }
+				const middle = (rect.top + rect.bottom) / 2
+				const half = lineHeight(style) / 2
+				for (const clip of clippers) {
+					const box = clip.boxes.find((each) => middle > each.top && middle < each.bottom)
+					if (!box) continue
+					// A box shorter than the line it holds is a crop someone chose, unless the text is all it holds.
+					const only = clip.node.textContent.trim() === item.el.textContent.trim()
+					const cuts = [
+						["top", box.top - ink.top, only || box.top <= middle - half + 1],
+						["bottom", ink.bottom - box.bottom, only || box.bottom >= middle + half - 1],
+						...(clip.sides ? [["left", box.left - ink.left, true], ["right", ink.right - box.right, true]] : []),
+					]
+					for (const [side, by, own] of cuts) if (own && by > slack && by < (ink.bottom - ink.top) * 0.45 && by > (worst?.by ?? 0)) worst = { by, side, clip, word: match[0] }
+				}
+			}
+		}
+		if (worst) add("clipped-type", item.el, `${quoted(worst.word)} loses ${Math.round(worst.by * 10) / 10}px at the ${worst.side} to ${worst.clip.how}${worst.clip.node === item.el ? "" : ` on ${describe(worst.clip.node)}`}, at ${Math.round(item.size)}px type on a ${Math.round(lineHeight(style))}px line`)
+	}
+
+	/* ── Text against a round end. ───────────────────────────────────────── */
+	{
+		const tight = new Map()
+		/** A second label that waits its turn (Confirm?) is in the layout and not on the screen. */
+		const hiddenIn = (node, el) => {
+			for (let each = node; each && each !== el; each = each.parentElement) if (unseen(each) || Number(getComputedStyle(each).opacity) === 0 || getComputedStyle(each).visibility === "hidden") return true
+			return false
+		}
+		for (const el of doc.querySelectorAll("button, a, [role='button'], [role='combobox'], [role='tab'], select, input")) {
+			if (!visible(el) || inArt(el)) continue
+			const rect = el.getBoundingClientRect()
+			const style = getComputedStyle(el)
+			if (rect.height < 24 || rect.height > 80 || rect.width < rect.height * 1.6) continue
+			if (parseFloat(style.borderTopLeftRadius) < rect.height / 2 - 1 || parseFloat(style.borderBottomRightRadius) < rect.height / 2 - 1) continue
+			// Only an end a person can see: a fill, or an edge.
+			if (rgba(style.backgroundColor)[3] < 0.06 && style.backgroundImage === "none" && !edged(style)) continue
+			const parts = []
+			if (/^(input|select)$/i.test(el.tagName)) {
+				if (!/^(text|email|search|url|tel|password|number|select-one)$/.test(el.type)) continue
+				parts.push({ text: true, left: rect.left + parseFloat(style.paddingLeft), right: rect.right - parseFloat(style.paddingRight) })
+			} else {
+				const walker = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT)
+				for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+					if (node.nodeType === 1) {
+						// An icon, a picture, an avatar or a badge fills the round end by itself.
+						if (/^(svg|img|canvas|video)$/i.test(node.tagName) || (rgba(getComputedStyle(node).backgroundColor)[3] > 0.1 && node.getBoundingClientRect().width < rect.width * 0.8)) parts.push(node.getBoundingClientRect())
+						continue
+					}
+					if (!node.nodeValue.trim() || hiddenIn(node.parentElement, el) || node.parentElement.closest("svg")) continue
+					const range = doc.createRange()
+					range.selectNodeContents(node)
+					const box = range.getBoundingClientRect()
+					// An emoji is a picture set as type.
+					if (box.width > 1) parts.push({ text: !/^\s*[\p{Extended_Pictographic}\uFE0F\u200D]+\s*$/u.test(node.nodeValue), left: box.left, right: box.right, top: box.top, bottom: box.bottom, height: box.height })
+				}
+			}
+			const shown = parts.filter((part) => part.right > part.left)
+			if (!shown.some((part) => part.text)) continue
+			const first = shown.reduce((a, b) => (b.left < a.left ? b : a))
+			const last = shown.reduce((a, b) => (b.right > a.right ? b : a))
+			const inset = Math.min(first.text ? first.left - rect.left : Infinity, last.text ? rect.right - last.right : Infinity)
+			// Sable's own pills sit at 0.33 to 0.4 of their height. Small type needs less room than its box suggests.
+			if (inset >= rect.height * 0.3 || inset >= parseFloat(style.fontSize) * 0.85) continue
+			const key = `${Math.round(inset)} ${Math.round(rect.height)}`
+			const label = (el.innerText || el.getAttribute("aria-label") || el.getAttribute("placeholder") || el.tagName.toLowerCase()).replace(/\s+/g, " ").trim()
+			if (!tight.has(key)) tight.set(key, { el, inset, height: rect.height, size: parseFloat(style.fontSize), labels: [] })
+			if (!tight.get(key).labels.includes(label)) tight.get(key).labels.push(label)
+		}
+		const items = [...tight.values()].sort((a, b) => a.inset / a.height - b.inset / b.height)
+		single("round-end-padding", items, (item) => `${quoted(item.labels[0])}${item.labels.length > 1 ? ` and ${item.labels.length - 1} more` : ""} starts ${Math.round(item.inset)}px from the round end of a ${Math.round(item.height)}px control`, items[0]?.el)
+	}
+
+	/* ── The subject's name, large, twice. ───────────────────────────────── */
+	{
+		const words = (text) => text.toLowerCase().replace(/[^\p{L}\d]+/gu, " ").trim()
+		const first = texts.filter((item) => onFirst(item.rect) && !unseen(item.el) && !item.el.closest(CHROME) && !item.el.closest("table, [role='table'], [role='grid'], [aria-roledescription='carousel']"))
+		const largest = Math.max(0, ...first.map((item) => item.size))
+		const lead = largest >= 40 ? first.filter((item) => item.size >= largest * 0.98 && words(item.text).length > 2 && !/^[\d\s]+$/.test(words(item.text))) : []
+		const again = []
+		for (const top of lead.slice(0, 2)) {
+			// The whole name, when a brand and a model are set as two lines of one heading.
+			const whole = top.el.closest("h1, h2, h3, [role='heading']") ?? top.el
+			const names = [...new Set([words(top.text), words(whole.innerText || whole.textContent)])].filter(Boolean)
+			for (const heading of doc.querySelectorAll("h1, h2, h3, h4, [role='heading']")) {
+				if (heading.contains(top.el) || whole.contains(heading) || heading.closest(`a, button, ${CHROME}, [aria-hidden='true'], [inert], [data-sable-art]`) || unseen(heading) || !drawn(heading)) continue
+				const at = heading.getBoundingClientRect()
+				if (!onFirst(at) || parseFloat(getComputedStyle(heading).fontSize) < 16) continue
+				const said = words(heading.innerText)
+				if (!names.includes(said) || parseFloat(getComputedStyle(heading).fontSize) > top.size * 0.75) continue
+				// One over the other is an animation or a shadow of the same word.
+				if (Math.min(at.right, top.rect.right) - Math.max(at.left, top.rect.left) > 0 && Math.min(at.bottom, top.rect.bottom) - Math.max(at.top, top.rect.top) > 0) continue
+				if (!again.some((item) => item.heading === heading)) again.push({ heading, top })
+			}
+		}
+		single("repeated-name", again, ({ heading, top }) => `${quoted(heading.innerText.replace(/\s+/g, " ").trim())} is a ${Math.round(parseFloat(getComputedStyle(heading).fontSize))}px heading on a screen that already says it at ${Math.round(top.size)}px`, again[0]?.heading)
+	}
+
+	/* ── A screen that says it fits. ─────────────────────────────────────── */
+	const fitted = [...doc.querySelectorAll("[data-sable-fits]")].some((el) => el.dataset.sableFits !== "false" && view.width >= (parseInt(el.dataset.sableFits, 10) || 0) && drawn(el))
+	const fits = fitted || window[Symbol.for("sable.inspect.fits")] === true
+	if (fits) {
+		const tall = scroller.scrollHeight - view.height
+		if (tall > 1 && !/hidden|clip/.test(getComputedStyle(doc.documentElement).overflowY)) add("fit-overflow", doc.body, `the page is ${scroller.scrollHeight}px tall in a ${view.height}px window`)
+		const lost = []
+		for (const el of new Set([...texts.map((item) => item.el), ...[...doc.querySelectorAll("button, input, select, textarea, a[href], [role='slider']")].filter(drawn)])) {
+			if (el.closest("[aria-hidden='true'], [inert], [aria-roledescription='carousel'], svg") || unseen(el) || lost.some((item) => item.el.contains(el))) continue
+			const rect = el.getBoundingClientRect()
+			let by = Math.max(rect.bottom - view.height, -rect.top)
+			let edge = "the window"
+			for (let node = el.parentElement; node && node !== doc.documentElement; node = node.parentElement) {
+				const style = getComputedStyle(node)
+				if (/auto|scroll/.test(style.overflowY) || (style.webkitLineClamp && style.webkitLineClamp !== "none") || unseen(node)) {
+					by = 0
+					break
+				}
+				if (!/hidden|clip/.test(style.overflowY) || node === doc.body) continue
+				const box = node.getBoundingClientRect()
+				const cut = Math.max(rect.bottom - box.bottom, box.top - rect.top)
+				if (cut > by) {
+					by = cut
+					edge = describe(node)
+				}
+			}
+			// The page's own scroll is already reported once.
+			if (by > 2 && !(tall > 1 && edge === "the window")) lost.push({ el, by, edge })
+		}
+		for (const { el, by, edge } of lost) add("fit-overflow", el, `${Math.round(by)}px of it is cut by ${edge}`)
+		const regions = [...doc.querySelectorAll("body *")].filter((el) => !/^textarea$/i.test(el.tagName) && /auto|scroll/.test(getComputedStyle(el).overflowY) && el.clientHeight > 40 && el.scrollHeight > el.clientHeight + 1 && drawn(el) && !el.closest("[inert], [aria-hidden='true']"))
+		single("fit-scroll-region", regions, (el) => `${el.getAttribute("aria-label") ? quoted(el.getAttribute("aria-label")) : describe(el)} shows ${el.clientHeight} of ${el.scrollHeight}px`, regions[0])
+	}
+
 	/* no-lead. A list, a table or an editor leads by being the screen, with its
 	 * name set at interface size, so those are left alone. */
 	{
@@ -989,14 +1194,6 @@ export function probe(measureFinish, FINISH) {
 
 	/* Boxes: a region with its own edge or fill. */
 	const mainRect = main.getBoundingClientRect()
-	const edged = (style) => {
-		const sides = ["Top", "Right", "Bottom", "Left"].every((side) => style[`border${side}Style`] !== "none" && parseFloat(style[`border${side}Width`]) >= 0.5 && rgba(style[`border${side}Color`])[3] > 0.04)
-		if (sides) return true
-		// A ring or a resting shadow draws the same edge. Tailwind leaves transparent
-		// layers in the value, and an offset with no blur or spread is one hairline
-		// between rows, not a box.
-		return [...(style.boxShadow ?? "").matchAll(/((?:rgba?|oklch|oklab|color|lab|lch)\([^)]*\)) (-?[\d.]+)px (-?[\d.]+)px (-?[\d.]+)px (-?[\d.]+)px/g)].some(([, color, , , blur, spread]) => (Number(blur) > 0 || Number(spread) > 0) && rgba(color)[3] > 0.03)
-	}
 	const boxes = new Map()
 	for (const el of main.querySelectorAll("*")) {
 		if (/^(input|select|textarea|svg|path|img|video|canvas|picture|iframe|pre|code|kbd|table|thead|tbody|tr|td|th|hr)$/i.test(el.tagName) || el.closest(`svg, pre, ${CHROME}`)) continue
@@ -1546,6 +1743,25 @@ export function probe(measureFinish, FINISH) {
 			})
 		}
 
+		// A name on two lines beside a one-line number, in a list where the other rows keep to one.
+		// A table's cells hold data, which wraps when it is long; its row headings are labels.
+		const wrappedLabels = []
+		const figure = (block) => block.lines.length === 1 && /\d/.test(block.text) && FIGURES.test(block.text.replace(/\s+/g, " "))
+		for (const block of plain) {
+			if (block.lines.length < 2 || block.chrome || block.text.length > 32 || block.text.split(" ").length > 4 || block.size > 22 || figure(block) || block.el.closest("h1, h2, h3, a, button, td, [role='cell'], [role='gridcell']")) continue
+			for (let row = block.el.parentElement, depth = 0; row && row !== doc.body && depth < 3; row = row.parentElement, depth++) {
+				const height = row.getBoundingClientRect().height
+				if (height > 120) break
+				const beside = blocks.filter((other) => row.contains(other.el) && figure(other) && Math.min(other.bottom, block.bottom) - Math.max(other.top, block.top) > 4 && (other.left >= block.right || other.right <= block.left))
+				if (!beside.length) continue
+				const rows = [...(row.parentElement?.children ?? [])].filter((other) => other !== row && blocks.some((each) => other.contains(each.el) && figure(each)))
+				const steady = rows.filter((other) => blocks.some((each) => other.contains(each.el) && !figure(each) && each.lines.length === 1 && Math.abs(each.left - block.left) < 2))
+				if (steady.length) wrappedLabels.push({ block, value: beside[0] })
+				break
+			}
+		}
+		single("wrapped-row-label", wrappedLabels, ({ block, value }) => `${quoted(block.text)} takes ${block.lines.length} lines beside ${quoted(value.text)}`, wrappedLabels[0]?.block.el)
+
 		const measured = measureFinish(
 			{
 				rows,
@@ -1576,6 +1792,7 @@ export function probe(measureFinish, FINISH) {
 		counts,
 		composition,
 		finish: true,
+		fits,
 		...(artRoots.length || surfaces.length ? { art: { regions: artRoots.length, texts: surfaces.length } } : {}),
 		stats: {
 			saturatedShare: Math.round(share * 100) / 100,
@@ -1603,6 +1820,15 @@ function readConfig(root) {
 	}
 	return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {}
 }
+
+/**
+ * The sizes measured when a product declares none: a laptop, a phone, a large
+ * monitor and a very large one. A layout can hold at 1280 and fall apart at
+ * 2560, where nobody looked.
+ */
+export const DEFAULT_WIDTHS = [1280, 390, 1920, 2560]
+/** The window height that goes with a width when none is given. */
+export const heightFor = (width) => (width < 600 ? 844 : width >= 2400 ? 1440 : width >= 1800 ? 1080 : 800)
 
 export const isSize = (value) => Number.isInteger(value) && value >= 240 && value <= 4000
 
@@ -1667,8 +1893,9 @@ export function summarize(results, accepted = []) {
 	].filter((id) => !byCheck.has(id))
 	// Said to be clear only where there was a material or a drawing to measure.
 	const absent = INSPECT_ART.map((check) => check.id).filter((id) => !results.some((result) => (id === "art-focus" ? result.artFocus : result.art)))
+	if (!results.some((result) => result.fits)) absent.push(...FIT_CHECKS)
 	return {
-		pages: results.map((result) => ({ url: result.url, viewport: result.viewport, mode: result.mode, stats: result.stats, ...(result.composition ? { composition: result.composition } : {}), ...(result.focus ? { focus: result.focus } : {}) })),
+		pages: results.map((result) => ({ url: result.url, viewport: result.viewport, mode: result.mode, stats: result.stats, ...(result.fits ? { fits: true } : {}), ...(result.composition ? { composition: result.composition } : {}), ...(result.focus ? { focus: result.focus } : {}) })),
 		broken: collect(INSPECT_BREAKAGE),
 		suggestions: collect(INSPECT_CHECKS),
 		observations: collect(INSPECT_OBSERVATIONS),
@@ -1691,6 +1918,17 @@ function mergeModes(items) {
 	return [...merged.values()]
 }
 
+/** The same finding at several widths is one line that names them, so four sizes read no longer than two. */
+function mergeWidths(items) {
+	const merged = new Map()
+	for (const { width, ...item } of items) {
+		const key = JSON.stringify([item.selector, item.text, item.detail, item.modes])
+		if (!merged.has(key)) merged.set(key, { ...item, widths: [] })
+		if (width && !merged.get(key).widths.includes(width)) merged.get(key).widths.push(width)
+	}
+	return [...merged.values()]
+}
+
 /** One item per width: an observation is about the page. A mode that measured differently is its own line. */
 function perWidth(items) {
 	const seen = new Set()
@@ -1708,14 +1946,14 @@ export function render(summary) {
 	out.push(`sable inspect — ${summary.pages[0]?.url ?? "no page"}${pages ? ` (${pages})` : ""}`)
 	// With both modes measured, a finding that does not say which one sends the reader to the wrong theme.
 	const both = new Set(summary.pages.map((page) => page.mode).filter(Boolean)).size > 1
-	const at = (item) => [item.width ? `${item.width}px` : "", both ? item.modes.join(" + ") : ""].filter(Boolean).join(" ")
+	const at = (item) => [item.widths.length ? `${item.widths.join(", ")}px` : "", both ? item.modes.join(" + ") : ""].filter(Boolean).join(" ")
 	const prefix = (item) => (at(item) ? `${at(item)}  ` : "")
 	const where = (item) => `      ${prefix(item)}${item.selector}${item.text ? `  "${item.text}"` : ""}${item.detail ? ` — ${item.detail}` : ""}`
 	const broken = summary.broken ?? []
 	if (broken.length) {
 		out.push("", `Broken — ${broken.length}. Fix before anything else.`)
 		for (const item of broken) {
-			out.push("", `  ${item.id} — ${item.title}`, ...mergeModes(item.items).slice(0, 4).map(where), `      → ${item.suggestion} (${item.docs})`)
+			out.push("", `  ${item.id} — ${item.title}`, ...mergeWidths(mergeModes(item.items)).slice(0, 4).map(where), `      → ${item.suggestion} (${item.docs})`)
 		}
 	}
 	if (summary.suggestions.length) {
@@ -1727,7 +1965,7 @@ export function render(summary) {
 		)
 		for (const suggestion of summary.suggestions) {
 			out.push("", `  ${suggestion.foundation} · ${suggestion.id} — ${suggestion.title}${suggestion.count > 1 ? ` (${suggestion.count})` : ""}`)
-			const items = mergeModes(suggestion.items)
+			const items = mergeWidths(mergeModes(suggestion.items))
 			for (const item of items.slice(0, 4)) out.push(where(item))
 			const more = items.slice(4)
 			if (more.length) out.push(`      … ${more.length} more${both ? ` (${[...new Set(more.flatMap((item) => item.modes))].join(" + ")})` : ""}: --json`)
@@ -1738,7 +1976,7 @@ export function render(summary) {
 	if (art.length) {
 		out.push("", `Materials and artwork — ${art.length}. The look is yours; reading it and reaching it are not optional.`)
 		for (const item of art) {
-			const items = mergeModes(item.items)
+			const items = mergeWidths(mergeModes(item.items))
 			out.push("", `  ${item.id} — ${item.title}${item.count > 1 ? ` (${item.count})` : ""}`, ...items.slice(0, 4).map(where), ...(items.length > 4 ? [`      … ${items.length - 4} more: --json`] : []), `      → ${item.suggestion} (${item.docs})`)
 		}
 	}
@@ -1751,7 +1989,7 @@ export function render(summary) {
 		out.push("", `${heading} — ${observations.length} observation(s). Not rules: each is something to answer before you call the design done.`, advice)
 		for (const item of observations) {
 			out.push("", `  ${item.id} — ${item.title}`)
-			for (const each of perWidth(item.items).slice(0, 3)) out.push(`      ${prefix(each)}${each.detail}`)
+			for (const each of mergeWidths(perWidth(item.items)).slice(0, 4)) out.push(`      ${prefix(each)}${each.detail}`)
 			out.push(`      Why it matters: ${item.why}`, `      Ask: ${item.question}`)
 		}
 	}
@@ -1849,6 +2087,9 @@ export async function launchWithFallback(library, launch, find = installedBrowse
 	}
 }
 
+/** A machine with no GPU still draws WebGL, slowly. Chrome no longer does that unasked, and the canvas came out blank. */
+const LAUNCH_ARGS = ["--enable-unsafe-swiftshader"]
+
 const LIBRARIES = ["puppeteer", "puppeteer-core", "playwright", "playwright-core"]
 const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 
@@ -1884,7 +2125,7 @@ export async function openBrowser(root) {
 		const module = await import(`file://${pathname}`)
 		const api = module.default ?? module
 		if (name.startsWith("puppeteer")) {
-			const { browser, note } = await launchWithFallback(name, (options) => api.launch({ headless: true, ...options }))
+			const { browser, note } = await launchWithFallback(name, (options) => api.launch({ headless: true, args: LAUNCH_ARGS, ...options }))
 			return {
 				name,
 				note,
@@ -1899,9 +2140,10 @@ export async function openBrowser(root) {
 					if (media.length) await page.emulateMediaFeatures(media)
 					return {
 						raw: page,
+						cdp: () => page.createCDPSession(),
 						resize: viewport,
 						before: (source) => page.evaluateOnNewDocument(source),
-						load: (url) => page.goto(url, { waitUntil: "load", timeout: 45000 }),
+						load: (url, timeout = 45000) => page.goto(url, { waitUntil: "load", timeout }),
 						// Pages side by side each believe they have focus, as the one in front does.
 						focus: async () => (await page.createCDPSession()).send("Emulation.setFocusEmulationEnabled", { enabled: true }),
 						goto: (url) => page.goto(url, { waitUntil: "networkidle2", timeout: 45000 }),
@@ -1915,7 +2157,7 @@ export async function openBrowser(root) {
 				},
 			}
 		}
-		const { browser, note } = await launchWithFallback(name, (options) => api.chromium.launch(options))
+		const { browser, note } = await launchWithFallback(name, (options) => api.chromium.launch({ args: LAUNCH_ARGS, ...options }))
 		return {
 			name,
 			note,
@@ -1925,9 +2167,10 @@ export async function openBrowser(root) {
 				const page = await context.newPage()
 				return {
 					raw: page,
+					cdp: () => context.newCDPSession(page),
 					resize: (size) => page.setViewportSize(size),
 					before: (source) => page.addInitScript({ content: source }),
-					load: (url) => page.goto(url, { waitUntil: "load", timeout: 45000 }),
+					load: (url, timeout = 45000) => page.goto(url, { waitUntil: "load", timeout }),
 					focus: async () => {}, // Playwright does this for every page.
 					goto: (url) => page.goto(url, { waitUntil: "networkidle", timeout: 45000 }),
 					evaluate: (source) => page.evaluate(source),
@@ -2100,7 +2343,7 @@ async function accentShare(browser, page) {
  * visual review needs: every width and mode full page, the first width in
  * greyscale, and the first width after three presses of Tab (the focus ring).
  */
-export async function inspectUrl(root, url, { widths = [1280, 390], heights = [], mode, grayscale, captures } = {}) {
+export async function inspectUrl(root, url, { widths = DEFAULT_WIDTHS, heights = [], mode, grayscale, captures, fits = false } = {}) {
 	const browser = await openBrowser(root)
 	const results = []
 	const saved = []
@@ -2114,7 +2357,8 @@ export async function inspectUrl(root, url, { widths = [1280, 390], heights = []
 	try {
 		for (const each of modes) {
 			for (const [i, width] of widths.entries()) {
-				const page = await browser.page({ width, height: heights[i] ?? (width < 600 ? 844 : 800), mode: each })
+				const page = await browser.page({ width, height: heights[i] ?? heightFor(width), mode: each })
+				if (fits) await page.before(`Object.defineProperty(window, Symbol.for("sable.inspect.fits"), { value: true })`)
 				await page.goto(url)
 				if (each) await page.evaluate(MODE_SOURCE(each))
 				// Scroll-in content is only drawn once it has been on screen, and a mode
@@ -2185,9 +2429,41 @@ export function renderCaptures(captures) {
 	].join("\n")
 }
 
+/* ── What was measured last, for `sable check` to report. ─────────────────── */
+const RUNS_FILE = join(".sable", "inspect-last.json")
+
+/** The pages measured in this project, newest first. Empty when there is no record. */
+export function readRuns(root) {
+	try {
+		const { runs } = JSON.parse(readFileSync(join(root, RUNS_FILE), "utf8"))
+		return Array.isArray(runs) ? runs.filter((run) => typeof run?.url === "string" && typeof run.at === "string" && Array.isArray(run.broken) && Array.isArray(run.widths)) : []
+	} catch {
+		return []
+	}
+}
+
+/** Only in a project that uses Sable, so measuring from any other folder leaves nothing behind. */
+function recordRun(root, url, summary) {
+	try {
+		const { dependencies, devDependencies } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"))
+		if (!dependencies?.["@sableui/react"] && !devDependencies?.["@sableui/react"]) return
+		const run = {
+			url,
+			at: new Date().toISOString(),
+			widths: [...new Set(summary.pages.map((page) => page.viewport?.width).filter(Boolean))],
+			broken: summary.broken.map((item) => item.id),
+			toAnswer: summary.suggestions.length + summary.observations.length + summary.finish.length + summary.art.length,
+		}
+		mkdirSync(join(root, ".sable"), { recursive: true })
+		writeFileSync(join(root, RUNS_FILE), `${JSON.stringify({ schemaVersion: 1, runs: [run, ...readRuns(root).filter((other) => other.url !== url)].slice(0, 30) }, null, "\t")}\n`)
+	} catch {
+		/* A folder that cannot be written to still gets its report. */
+	}
+}
+
 /* ── CLI ─────────────────────────────────────────────────────────────────── */
 const VALUE_FLAGS = new Set(["--report", "--widths", "--mode", "--grayscale", "--captures", "--accept", "--reason", "--detail"])
-const BOOLEAN_FLAGS = new Set(["--probe", "--list", "--json", "--dense", "--help"])
+const BOOLEAN_FLAGS = new Set(["--probe", "--fits", "--list", "--json", "--dense", "--help"])
 
 function parse(argv) {
 	const flags = new Map()
@@ -2237,7 +2513,11 @@ async function main() {
 				"and the focus ring. --mode both when the product ships light and dark.",
 				"",
 				"A desktop app, TV or kiosk declares its window sizes once in .sable/inspect.json:",
-				'{ "widths": [1440, 1024], "heights": [900, 700] }. Without it: 1280 and 390 wide.',
+				'{ "widths": [1440, 1024], "heights": [900, 700] }. Without it: 1280, 390, 1920 and 2560 wide.',
+				"",
+				"A screen meant to fit the window says so on one of its elements: data-sable-fits, or",
+				'data-sable-fits="1024" when it fits from 1024px wide and scrolls below. inspect then reports',
+				"a page that scrolls and anything the window or a clipping box cuts. --fits asks it of any page.",
 				"",
 				"Findings are suggestions, never failures. Needs Puppeteer or Playwright (or a -core package)",
 				"in the project; PUPPETEER_EXECUTABLE_PATH names the browser to drive. Without a library, evaluate `sable inspect --probe` in any browser tool and pass the JSON to --report.",
@@ -2253,15 +2533,16 @@ async function main() {
 		if (results.some((result) => !result || !Array.isArray(result.findings))) throw Object.assign(new Error("--report needs the JSON the probe returned, or an array of them."), { code: "ERR_INSPECT_REPORT" })
 	} else {
 		const declared = flags.has("--widths") ? null : readSizes(root)
-		const widths = declared?.widths ?? (flags.get("--widths") ?? "1280,390").split(",").map((value) => Number(value.trim()))
+		const widths = declared?.widths ?? (flags.get("--widths") ?? DEFAULT_WIDTHS.join(",")).split(",").map((value) => Number(value.trim()))
 		if (!widths.every(isSize)) throw Object.assign(new Error("--widths takes viewport widths in px, e.g. 1280,390."), { code: "ERR_BAD_FLAG" })
 		const mode = flags.get("--mode")
 		if (mode !== undefined && mode !== "light" && mode !== "dark" && mode !== "both") throw Object.assign(new Error("--mode is light, dark or both."), { code: "ERR_BAD_FLAG" })
-		results = await inspectUrl(root, url, { widths, heights: declared?.heights, mode, grayscale: flags.get("--grayscale"), captures: flags.get("--captures") })
-		if (declared) sizes = `Sizes: ${widths.map((width, i) => (declared.heights[i] ? `${width}x${declared.heights[i]}` : width)).join(", ")}, from .sable/inspect.json.`
-		else if (!flags.has("--widths")) sizes = 'Sizes: the default 1280 and 390. If this product does not run at those (a desktop app, TV or kiosk), declare its own once in .sable/inspect.json: { "widths": [1440, 1024] }.'
+		results = await inspectUrl(root, url, { widths, heights: declared?.heights, mode, grayscale: flags.get("--grayscale"), captures: flags.get("--captures"), fits: flags.has("--fits") })
+		if (declared) sizes = `Sizes: ${widths.map((width, i) => `${width}x${declared.heights[i] ?? heightFor(width)}`).join(", ")}, from .sable/inspect.json.`
+		else if (!flags.has("--widths")) sizes = `Sizes: the default ${DEFAULT_WIDTHS.map((width) => `${width}x${heightFor(width)}`).join(", ")}. If this product does not run at those (a desktop app, TV or kiosk), declare its own once in .sable/inspect.json: { "widths": [1440, 1024] }.`
 	}
 	const summary = summarize(results, readAccepted(root))
+	if (!flags.has("--report")) recordRun(root, url, summary)
 	if (sizes) summary.sizes = sizes
 	if (results.browser) summary.browser = results.browser
 	if (flags.get("--grayscale") && !flags.has("--report")) summary.grayscale = flags.get("--grayscale")

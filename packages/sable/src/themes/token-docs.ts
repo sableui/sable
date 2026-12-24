@@ -119,6 +119,68 @@ const SEMANTIC_BASES: Record<string, TokenDoc> = {
 			"`input` on a text field. `input` stays the theme's outline colour for form chrome; this is the field's outline, which a filled theme turns off.",
 		pairsWith: ["field"],
 	},
+	"field-hover": {
+		intent: "The fill of a text field under the pointer. `field` itself by default, so nothing moves.",
+		whenToUse:
+			"Set it with `--theme-field-hover` in a theme whose fields are filled: they have no edge to answer with, so take one step further from the page than `--theme-field`. Every field reads it.",
+		insteadOf: "A hover class on each Input and Select, which misses the next field someone adds. On the compact `xs` rung the step is `panel-field-hover`.",
+		pairsWith: ["field"],
+	},
+	floating: {
+		intent: "The fill of a control over a picture, a video or a scene: the popover at 90%, or a tint you can see through where the theme or region chose glass.",
+		whenToUse:
+			'You rarely name it: `<Button variant="floating">`, `<ToggleGroup variant="floating">` and the `sable-floating` utility (a label that follows a point, a caption) carry it. Choose the material with `--theme-floating-glass: 1` in a preset, or `data-floating="glass"` on a region.',
+		insteadOf:
+			"A hand-mixed translucent fill with a blur. Blur alone does not hold a label on a white picture; this tint is mixed so its ink clears 4.5:1 over black and over white, which bound every picture.",
+		pairsWith: ["floating-foreground"],
+	},
+	"floating-foreground": {
+		intent: "The one ink on `floating`.",
+		whenToUse: "Text and glyphs on the floating material. For a quieter line use size or weight.",
+		insteadOf: "`muted-foreground`, which is measured on the page's surfaces and not over a picture.",
+		pairsWith: ["floating"],
+	},
+	"floating-hover": {
+		intent: "`floating` under the pointer: more of the same tint, so contrast only rises.",
+		whenToUse: "`hover:bg-floating-hover` on a control of your own that wears `sable-floating`.",
+		pairsWith: ["floating"],
+	},
+	"floating-press": {
+		intent: "`floating` while pressed: one step past the hover.",
+		whenToUse: "`active:bg-floating-press`, beside `motion-press`.",
+		pairsWith: ["floating"],
+	},
+	"floating-edge": {
+		intent: "The line round a floating control: `border-floating` when solid, transparent on glass.",
+		whenToUse:
+			"Kept as a transparent border rather than none, because forced colors draws it. A glass theme that wants a line sets `--theme-floating-edge`.",
+	},
+	"floating-selected": {
+		intent: "The fill of the chosen option in a floating group: the ink, opaque.",
+		whenToUse: "The pressed state of a control of your own on the floating material, with `floating-selected-foreground` on it.",
+		insteadOf: "`accent`, which can match whatever shows through the track.",
+		pairsWith: ["floating-selected-foreground"],
+	},
+	"floating-selected-foreground": {
+		intent: "The label on `floating-selected`: the tint, opaque.",
+		whenToUse: "With `floating-selected` only.",
+		pairsWith: ["floating-selected"],
+	},
+	"floating-focus": {
+		intent: "The fill a focused floating button takes on glass, in place of a ring. Transparent when solid, where the ring is the sign.",
+		whenToUse:
+			"Read by Button. On glass the control fills with its ink inside a halo of its tint, so focus shows on a picture of any colour. `--theme-floating-focus-ring: 2px` draws the ring as well.",
+		pairsWith: ["floating-focus-foreground"],
+	},
+	"floating-focus-foreground": {
+		intent: "The label of a focused floating button.",
+		whenToUse: "With `floating-focus` only.",
+		pairsWith: ["floating-focus"],
+	},
+	"floating-disabled-foreground": {
+		intent: "The ink of a disabled floating control. Glass keeps its body and quiets the ink, because fading the whole control lets the picture through its label.",
+		whenToUse: "Read by Button. A disabled control is exempt from the contrast floor, and this one is not held to it.",
+	},
 	"shell-ground": {
 		intent: "The ground of an inset app frame: the rail and the gap around the raised main panel.",
 		whenToUse:
@@ -553,9 +615,9 @@ const TEXT_TIERS: Record<string, TokenDoc> = {
 			"`text-overline`. Caption sits *below* and explains; overline sits *above* and categorises.",
 	},
 	num: {
-		intent: "Figures people read, num-2xl through num-sm: the text face with tabular lining figures.",
+		intent: "Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face.",
 		whenToUse:
-			"Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
+			"Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance=\"figures\"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.",
 		insteadOf:
 			"`mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.",
 	},

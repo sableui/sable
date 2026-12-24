@@ -11,6 +11,8 @@ how one surface gets composed once there is a direction
   defaults.
 - **Decide what leads before choosing any container,** and set the major regions with
   real text and assets before decorating details.
+- **Make the unasked decisions on purpose:** action order, labels, fit, controls over
+  imagery ([deciding-the-details.md](./deciding-the-details.md)).
 - **Patterns are anatomy, not the design.** A palette swap on a stock page is not a
   new composition.
 - **Sable owns behaviour; the app owns composition and assets.** Repeated overrides to
@@ -60,8 +62,8 @@ differs. Between them they settle:
 | Review | Target routes, states, widths, and the uncertainty the proof build must resolve. |
 
 For small changes, record only decisions that change. When the user requests
-alternatives or competing directions materially affect the brief, compare bounded
-rendered studies using [developing-taste.md](./developing-taste.md).
+alternatives, or the look of a new product is open, show directions as
+[setting-a-direction.md](./setting-a-direction.md) describes.
 Keep a user-pinned identity fixed. Do not create decorative variation just to
 satisfy a checklist.
 

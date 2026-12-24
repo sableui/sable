@@ -20,6 +20,10 @@ export const factListMeta: ComponentMeta = {
 		"copyable value",
 		"dns record",
 		"review summary",
+		"big numbers",
+		"key figures",
+		"headline stats",
+		"specs",
 	],
 	usage: {
 		description:
@@ -44,6 +48,11 @@ export const factListMeta: ComponentMeta = {
 				guidance: "do",
 				description:
 					"Keep a fact that could have a value and does not: an empty FactItem says \"Not set\". Put the action there instead when the reader can set it (a \"Set owner\" button). Leave out a fact that does not apply to this record.",
+			},
+			{
+				guidance: "do",
+				description:
+					"Use `appearance=\"figures\"` for two to five numbers that are the picture: a result, a spec, a landing page's three. Each value is set in `text-num-display` with its term beneath, never wraps, and keeps its unit (\"318 km/h\"). Set `termWidth` to the widest value when two rows of figures should share columns. A metric to monitor, with a change or a trend, is a Metric.",
 			},
 			{
 				guidance: "dont",
@@ -75,6 +84,7 @@ export const factListMeta: ComponentMeta = {
 	variants: {
 		orientation: ["horizontal", "vertical"],
 		align: ["start", "end"],
+		appearance: ["default", "figures"],
 	},
 	props: [
 		{
@@ -97,10 +107,17 @@ export const factListMeta: ComponentMeta = {
 			description: "A hairline between facts, for a review or a receipt.",
 		},
 		{
+			name: "appearance",
+			type: '"default" | "figures"',
+			default: '"default"',
+			description:
+				"figures sets each value large in the display face with its muted term beneath, in columns that wrap as a whole while a figure never does. orientation, align and divided do not apply.",
+		},
+		{
 			name: "termWidth",
 			type: "string",
 			description:
-				'A fixed term column ("7rem"), so the values of separate lists line up. By default the column fits its longest term, up to 45% of the list, and a longer term wraps.',
+				'A fixed term column ("7rem"), so the values of separate lists line up. By default the column fits its longest term, up to 45% of the list, and a longer term wraps. With appearance="figures" it is the least width of a column, 8rem by default.',
 		},
 		{
 			name: "...dl props",
@@ -167,6 +184,14 @@ export const factListMeta: ComponentMeta = {
 	<FactItem term="To">Halden Print Works</FactItem>
 	<FactItem term="Fee"><span className="text-num-sm">$0.00</span></FactItem>
 	<FactItem term="Amount"><span className="text-num-sm">$4,218.50</span></FactItem>
+</FactList>`,
+		},
+		{
+			label: "Figures",
+			code: `<FactList appearance="figures" aria-label="Route">
+	<FactItem term="Distance">12.4 km</FactItem>
+	<FactItem term="Climb">1,180 m</FactItem>
+	<FactItem term="Usual time">5 h 20</FactItem>
 </FactList>`,
 		},
 		{

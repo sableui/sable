@@ -1,19 +1,26 @@
 # Task: write a creative brief
 
-A build with no direction from you is still a designed build, but the design is
-the builder's. In a trial of four products from one-line requests, the results
-were sound and came out related: two had nearly the same dark teal, two the same
-typeface and top bar, all four the same large plain headline. The brief is where you put what only you know: the brand,
-the taste, the pictures, the thing you would hate.
+The creative brief is the record of what your product should look like and why, kept
+in `design/brief.md`. Every later screen and session is held to it. There are two ways
+to get one:
+
+- **Pick a direction, and the builder writes it.** The usual way. You are shown three
+  directions as real screens, you choose or mix, and the choice is recorded here in
+  your words.
+- **Write it yourself first,** when you already know what you want or have a brand to
+  keep. Your answers lead, and the builder follows them instead of showing options.
+
+Either way it holds what only you know: the brand, the taste, the pictures, the thing
+you would hate.
 
 ```bash
 pnpm exec sable brief --template    # save it as design/brief.md
 ```
 
 Twelve questions, about a page. Three are required: who it is for, the brand,
-and what already exists. The rest you can leave blank, and the builder proposes
-an answer marked "Proposed" that you can change. Fill it in yourself, or ask
-your agent to go through it with you.
+and what already exists. Leave the rest blank if you want: a picked direction settles
+them, or the builder proposes an answer marked "Proposed" that you can change. You can
+also ask your agent to go through it with you.
 
 ## If you only have ten minutes
 
@@ -30,6 +37,23 @@ ones that move the result most.
    shop. References from the same category pull the design toward the category.
 5. **One heading in your own voice** (section 7). A single real line sets the tone
    better than three adjectives.
+
+## Record the pick
+
+For the builder. Write the brief as soon as a direction is chosen, before the second
+screen, while the reasons are fresh:
+
+1. **Under "The pick":** the direction's name and sentence, who chose it and when, why in
+   their words, anything mixed in from another, and what the others were and why they
+   lost. The losing reasons stop a later session from proposing them again.
+2. **Fill sections 3 to 10 from the screen they chose,** each marked "Picked: ...". Write
+   what is on the screen ("one boat fills the window, its name across it"), not the mood.
+3. **Keep their own words** in quotation marks wherever they gave them, there and later.
+4. **Mark by how firm it is.** Their own answers and "Picked" are fixed until they change
+   them. "Proposed" is the builder's and may move.
+
+A later screen is checked against this file, not against memory of the first one. When
+the person corrects the design, the correction goes in here too.
 
 ## Strong and weak answers
 
@@ -77,7 +101,8 @@ them. Say which wins, or let the builder say how it settled them.
    habits and the builder's taste. Where one breaks a foundation rule it is built
    your way, and the delivery says what the rule would have done.
 2. **Blanks become proposals.** Each is written under its question as
-   "Proposed: ..." and shown to you with the scope, before building. A build
+   "Proposed: ..." and shown to you with the scope, before building. When the blanks are
+   the look itself, you are shown directions that keep to what you did answer. A build
    with nobody to ask goes on and lists them in the delivery.
 3. **Interpretations are written down** under "How I read it": "'Loud' taken as
    one full-screen colour and 96px type, not motion."
@@ -100,6 +125,10 @@ who writes them in the second half of the same file:
   and every empty, loading and error state;
 - what to do when an answer does not work on screen. It is shown to you with an
   alternative, not quietly changed.
+
+When two reviewers disagree, or a later one reverses an earlier decision, the outcome and
+its reason go under "Decisions and reviews" (`sable docs design-critique`, "When a
+reviewer reverses an earlier one").
 
 One product has one `design/brief.md`. A large new surface can have its own
 short `design/<surface>/brief.md` with only what differs.

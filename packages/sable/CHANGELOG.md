@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+- **A new build offers to show three directions first.** Your agent builds your main screen three different ways, each with a name and a sentence of intent, and you pick one or mix them. It took about 17 minutes in the one project we timed. It is skipped when you supply a brief, a design or a preset, or ask for no choice.
+- **The creative brief records your pick.** After you choose, the agent writes `design/brief.md` from it, so later screens and sessions hold the direction. A brief you write yourself still leads. `sable brief --template` has a place for the pick and for later decisions.
+- **New guide: `sable docs deciding-the-details`.** The judgments an experienced designer makes unasked: action order, menus, explaining text, labels and figures, fit to the window, controls over imagery, modes, movement and loading. Each has its reason, and most say when the opposite is right.
+- **Supplied images and references shape the layout, not only the colours.** `sable docs setting-a-direction --section "Study what was supplied"`.
+- **Reviews look at more than the default size:** a large window, a phone, open and selected states, and a recording where something moves. A later reviewer can no longer quietly reverse a decision you made.
+- **`sable check` says what it verified and what nobody has judged.** A pass is about the code. It lists what `sable inspect` last measured and names direction, hierarchy and composition as unjudged. The score is no longer printed; it stays in `--json` with its meaning. Standing gaps fold into one line and dot folders are no longer read as app source.
+- **`sable inspect` measures 1920 and 2560 as well as a laptop and a phone.** Put `data-sable-fits` on a screen that must fit the window, and it reports anything that scrolls or is cut.
+- **`sable inspect` finds large letters cut by their own box,** text tight against a round end, a heading that repeats the screen's largest text, and a label that wraps beside its number.
+- **`sable capture --record` films a load or an interaction** and measures what a still misses: changes that are taken back, the largest jump and the longest frame.
+- **`sable capture` is gentler and clearer.** It opens two pages at once, slows down when a server drops requests, adds two large sizes by default, and says what a page that never finished was waiting for. `sable doctor` prints the install line for the browser library it needs.
+- **`sable lint` flags a menu with a single written-out item** (`single-item-menu`). Show the action as a `Button`. This can newly fail an app's lint.
+- **`sable gap` shows the parts closest to your need as it records,** in case your search missed one. `sable docs <command>` prints that command's help.
+- **`sable preset --template` takes its fonts from `fonts` alone** and includes the field tokens. A stale font token gets an error that says what to delete.
+- **Floating controls can be glass.** Set `data-floating="glass"` on a region, or `theme-floating-glass: 1` in a preset, and `variant="floating"` becomes a blurred tint with no outline. The label holds 4.5:1 over any picture because of the tint, not the blur. Solid stays the default. `Toggle` and `ToggleGroup` take `variant="floating"` too, and `sable-floating` gives the material to a label.
+- **Padding follows the corner.** A fully rounded field, or large type in a pill button, gets more room at its ends. Bundled themes are unchanged. Tune it with `theme-round-inset` and `theme-round-inset-type`.
+- **Fields can answer the pointer.** `theme-field-hover` sets a field's hover fill. It matches the field until you set it.
+- **`ToggleGroup appearance="list"`:** one row per option, with `leading` and `trailing` for a swatch and a count. `onHighlightChange` reports the option being considered, for a preview that goes back by itself.
+- **New `ComparisonTable`:** two subjects, the measures down the middle, the difference on the side that wins, and optional bars.
+- **`FactList appearance="figures"` and `text-num-display`:** a few large numbers in the display face that never wrap.
+- **Faster pages.** Sable no longer styles `<html>` by looking for an open dialog or sheet inside it, which cost about 14ms for every element added or removed on a page of 840 elements.
+- **Fixed:** a `ToggleGroup` option with an empty value could not be chosen or shown as chosen, and an indeterminate `Progress` looked finished under reduced motion.
 - **Selected text and native controls take your theme's colours** instead of the browser's blue. Your own `::selection` or `accent-color` still wins.
 - **`sable inspect` finds quiet text that fades out on a coloured fill.** `text-muted-foreground` on `bg-primary` measures 1.1:1 to 3:1 in every bundled theme. The colour guide now says to use the fill's own ink and rank by size or weight, or to wrap a large coloured area in `ColorScope`. A suggestion, not a failure.
 - **`sable inspect` finds a thick coloured stripe down one side of a rounded box** and points to `Note`, `Banner` or a tonal fill. A square-edged quotation is left alone.

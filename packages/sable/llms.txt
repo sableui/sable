@@ -1,6 +1,6 @@
 # Sable (@sableui/react)
 
-> An owned, themeable React component system. Default theme: **Sable** (designed dark-first, content-first, fluid product UI). Behavior from Base UI; styling via Tailwind v4 + semantic CSS-variable tokens; icons through a pluggable adapter, with Reicon's set ready to mount. 144 components, layout primitives, blocks, and a **patterns** tier of canonical page shells. The full, per-component contract is the generated `registry.json`.
+> An owned, themeable React component system. Default theme: **Sable** (designed dark-first, content-first, fluid product UI). Behavior from Base UI; styling via Tailwind v4 + semantic CSS-variable tokens; icons through a pluggable adapter, with Reicon's set ready to mount. 145 components, layout primitives, blocks, and a **patterns** tier of canonical page shells. The full, per-component contract is the generated `registry.json`.
 
 ## Start here
 
@@ -189,12 +189,13 @@ Set up and migrate:
 Design and build:
 
 - [llms/tasks/building-with-sable.md](./llms/tasks/building-with-sable.md) — the agent workflow: build, inspire, audit, polish, fix; required library use
-- [llms/tasks/setting-a-direction.md](./llms/tasks/setting-a-direction.md) — the seven commitments every build makes before composing: what leads, the company it keeps, type, colour, density, the device, the material; where a direction comes from (an idea, the user's designs, a brand, a reference, an unhappy build)
-- [llms/tasks/writing-a-creative-brief.md](./llms/tasks/writing-a-creative-brief.md) — the creative brief a person fills in before a build (sable brief --template): what each answer controls, strong and weak answers, how the build applies it, what the builder still decides
+- [llms/tasks/setting-a-direction.md](./llms/tasks/setting-a-direction.md) — the seven commitments every build makes before composing: what leads, the company it keeps, type, colour, density, the device, the material; showing three directions for the person to pick, and studying what they supplied; where a direction comes from (an idea, the user's designs, a brand, a reference, an unhappy build)
+- [llms/tasks/writing-a-creative-brief.md](./llms/tasks/writing-a-creative-brief.md) — the creative brief (sable brief --template), the record of the direction a person picked or wrote: how to record a pick, what each answer controls, strong and weak answers, how the build applies it
 - [llms/tasks/scoping-a-product.md](./llms/tasks/scoping-a-product.md) — what the product does, before how it looks: the floor any product of its kind needs, parity with the category leaders, and two or three ideas worth exploring, proposed for the user to pick; also the `explore` mode for an existing app.
 - [llms/tasks/using-media.md](./llms/tasks/using-media.md) — imagery, video, 3D and motion as material: what each is for, whether media leads or supports, art-directing a set, sources and rights, when video and WebGL earn their cost, and expressive motion; for marketing pages, catalogues, stores, games and media.
 - [llms/tasks/designing-an-app.md](./llms/tasks/designing-an-app.md) — what strong product screens do, with reasons: home, lists and tables, a record, a focused flow, chrome
 - [llms/tasks/building-a-marketing-site.md](./llms/tasks/building-a-marketing-site.md) — a landing, pricing or sign-up page: the page's visual idea, a hero that is an event, sections that change shape, proof, pricing
+- [llms/tasks/deciding-the-details.md](./llms/tasks/deciding-the-details.md) — the judgments an experienced designer makes unasked, each with its reason and when the opposite is right: action order, menus, explaining text, labels and figures, fit to the window, controls over imagery, modes, movement, stand-ins
 - [llms/tasks/designing-a-surface.md](./llms/tasks/designing-a-surface.md) — brief, art direction, content-led composition, purposeful behavior
 - [llms/tasks/choosing-a-component.md](./llms/tasks/choosing-a-component.md) — look-alike components that do different jobs, and how to pick
 - [llms/tasks/building-a-page.md](./llms/tasks/building-a-page.md) — page register: patterns, regions, type tiers, colour by role
@@ -444,14 +445,14 @@ export function Providers({ children }: { children: ReactNode }) {
 - **SafeArea** — Pads for device safe-areas (notch, home indicator) on fixed or native-shell surfaces. → [`llms/layout/safe-area.md`](./llms/layout/safe-area.md)
 - **GridOverlay** — Dev/docs structure visualizer — overlays the column grid so the layout skeleton is legible. → [`llms/layout/grid-overlay.md`](./llms/layout/grid-overlay.md)
 
-### Utilities (82) — relative surfaces, frames, state variants, scroll policies, chrome type, motion recipes; reach for these before hand-written CSS (registry.json → utilities; `sable utility <name>`) → [`llms/reference/utilities.md`](./llms/reference/utilities.md)
+### Utilities (84) — relative surfaces, frames, state variants, scroll policies, chrome type, motion recipes; reach for these before hand-written CSS (registry.json → utilities; `sable utility <name>`) → [`llms/reference/utilities.md`](./llms/reference/utilities.md)
 
-- **relative surface** — `sable-surface`, `sable-surface-muted`, `sable-surface-popover`, `sable-surface-accent`, `sable-surface-ambient`, `sable-surface-interactive`, `sable-well`
+- **relative surface** — `sable-surface`, `sable-surface-muted`, `sable-surface-popover`, `sable-surface-accent`, `sable-surface-ambient`, `sable-floating`, `sable-surface-interactive`, `sable-well`
 - **frame** — `sable-frame`, `sable-frame-popover`, `sable-frame-tool`, `sable-frame-borderless`, `sable-frame-r-*`, `sable-frame-p-*`, `sable-frame-inner`
 - **geometry** — `rounded-concentric-*`, `popup-inset`, `rounded-popup-item`, `popup-bleed`
 - **state variant** — `sable-highlighted:`, `sable-selected:`, `sable-open:`, `sable-disabled:`, `sable-invalid:`, `dark:`
 - **scroll** — `scrollbar-quiet`, `scrollbar-hidden`
-- **text** — `sable-list`, `sable-list-numbered`, `sable-quote`, `sable-list-dl`, `sable-list-dl-2`, `text-overline`, `text-ui-title`, `text-ui-md`, `text-ui-sm`, `text-ui-body`, `text-ui-section`, `text-ui-micro`, `text-ui-num`, `stream-tail`
+- **text** — `sable-list`, `sable-list-numbered`, `sable-quote`, `sable-list-dl`, `sable-list-dl-2`, `text-overline`, `text-num-display`, `text-ui-title`, `text-ui-md`, `text-ui-sm`, `text-ui-body`, `text-ui-section`, `text-ui-micro`, `text-ui-num`, `stream-tail`
 - **motion** — `motion-swap-in`, `motion-swap-out`, `motion-stack-card`, `motion-interactive`, `motion-press`, `motion-fade`, `motion-pop`, `motion-slide-up`, `motion-slide-down`, `motion-slide-left`, `motion-slide-right`, `motion-disclosure`, `motion-icon-swap`, `motion-glide`, `motion-shake`, `motion-tick`, `motion-appear`, `motion-arrive`, `motion-bloom`, `motion-size`, `motion-spin`, `motion-orbit`, `motion-pulse`, `motion-shimmer`, `motion-text-shimmer`, `motion-dot-bounce`, `motion-equalizer`, `motion-ping`, `animate-fade-in`, `animate-fade-up`, `animate-fade-down`, `motion-stream-in`, `motion-caret`, `motion-reveal`, `motion-draw`
 - **helper** — `hit-target`, `reveal-on-hover`, `stretched-link`, `field-focus`, `link-underline`, `checkerboard`, `texture-dither`
 - **elsewhere** — paired `text-*` page tiers: registry.json → tokens.typography (also `sable utility text-heading-1`).
@@ -468,7 +469,7 @@ export function Providers({ children }: { children: ReactNode }) {
 - **ToastProvider** (part of Toast) — Wraps Base UI Toast.Provider and renders the themed Viewport + toast list.
 - **TooltipProvider** (part of Tooltip) — Wraps an app or group of Tooltips to share open/close delays.
 
-### Components (144) — full props/subcomponents/variants/guidance/a11y/examples in registry.json → components
+### Components (145) — full props/subcomponents/variants/guidance/a11y/examples in registry.json → components
 
 - **Accordion** — Stacked, collapsible disclosure sections over Base UI Accordion — roving focus, arrow-key navigation, ARIA region/heading/button wiring, and an animated height transition. *Parts:* AccordionItem, AccordionTrigger, AccordionPanel. → [`llms/components/accordion.md`](./llms/components/accordion.md)
 - **ActionBar** — The actions that finish a page or a step, pinned to the foot of whatever scrolls: a way back at the start, a short note, and one or two end actions. → [`llms/components/action-bar.md`](./llms/components/action-bar.md)
@@ -504,6 +505,7 @@ export function Providers({ children }: { children: ReactNode }) {
 - **ColorScope** — **BETA.** Re-colours everything inside it from one colour that arrives with the content, such as an album cover, and keeps every text and control pair at WCAG AA whatever that colour is. → [`llms/components/color-scope.md`](./llms/components/color-scope.md)
 - **Combobox** — Autocomplete over Base UI Combobox — type-to-filter, roving focus, ARIA combobox/listbox wiring, collision-aware positioning, Esc/outside dismissal. *Parts:* ComboboxInput, ComboboxChips, ComboboxContent, ComboboxList, ComboboxVirtualList, ComboboxItem, ComboboxEmpty, ComboboxGroup, ComboboxGroupLabel, ComboboxValue, ComboboxClear, ComboboxItemIndicator. → [`llms/components/combobox.md`](./llms/components/combobox.md)
 - **CommandMenu** — A command palette (Cmd+K) built on our Dialog: a top-aligned wide surface with a search input and a scrollable, JS-filtered list of grouped commands. *Parts:* CommandMenuTrigger, useCommandMenuShortcut, CommandMenuPanel, CommandMenuGroup, CommandMenuItem. → [`llms/components/command-menu.md`](./llms/components/command-menu.md)
+- **ComparisonTable** — Two subjects compared measure by measure: the measures down the middle, a value on each side, the difference on the side that wins, and optional bars growing outward on a shared scale. → [`llms/components/comparison-table.md`](./llms/components/comparison-table.md)
 - **ConfirmButton** — An inline two-step confirm for a low-stakes destructive or irreversible action: the first press arms it ("Delete" → "Confirm delete?", destructive), a second press within a few seconds runs it, and leaving it disarms it. → [`llms/components/confirm-button.md`](./llms/components/confirm-button.md)
 - **ContextCard** — Hover/focus-triggered rich preview card over Base UI PreviewCard. *Parts:* ContextCardTrigger, ContextCardContent, ContextCardArrow. → [`llms/components/context-card.md`](./llms/components/context-card.md)
 - **ContextMenu** — Right-click menu over Base UI ContextMenu — opens on the native contextmenu event or long press and positions at the pointer. *Parts:* ContextMenuTrigger, ContextMenuContent, ContextMenuItem, ContextMenuLinkItem, ContextMenuSubmenu, ContextMenuSubmenuTrigger, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuCheckboxItem, ContextMenuSeparator, ContextMenuGroup, ContextMenuGroupLabel. → [`llms/components/context-menu.md`](./llms/components/context-menu.md)

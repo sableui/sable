@@ -1,6 +1,7 @@
 import {
 	Button,
 	buttonMeta,
+	Grid,
 	Icon,
 	Menu,
 	MenuContent,
@@ -164,6 +165,35 @@ export function ButtonPage() {
 						<Button variant="on-color">Start free trial</Button>
 						<Button variant="on-color-outline">Book a demo</Button>
 					</div>
+				</Example>
+			</Section>
+
+			<Section
+				id="floating"
+				title="Over a picture"
+				description="The floating variant is for a control over a photo, a video or a scene. It is solid by default. A region that sets data-floating=&quot;glass&quot;, or a preset that sets --theme-floating-glass to 1, makes it glass: a blurred tint with no outline, whose label holds 4.5:1 over any picture because the tint is mixed for black and for white, not because of the blur. Tab to one: on glass, focus fills the button instead of ringing it."
+			>
+				<Example
+					flush
+					code={`<div data-floating="glass">
+	<Button variant="floating" size="icon" aria-label="Previous photo"><Icon name="chevron-left" /></Button>
+	<Button variant="floating">Open map</Button>
+	<Button variant="floating" disabled>Next photo</Button>
+</div>`}
+				>
+					<Grid cols={{ base: 1, sm: 2 }} gap={0} className="w-full">
+						{(["solid", "glass"] as const).map((material) => (
+							<div key={material} data-floating={material} className="relative flex min-h-72 flex-wrap items-end gap-2 p-4">
+								<img src="/media/photos/ridge-first-light.jpg" alt="" className="absolute inset-0 size-full object-cover" />
+								<span className="sable-floating absolute start-4 top-4 rounded-full px-3 py-1 text-label-md capitalize">{material}</span>
+								<Button variant="floating" size="icon" className="relative" aria-label="Previous photo">
+									<Icon name="chevron-left" />
+								</Button>
+								<Button variant="floating" className="relative">Open map</Button>
+								<Button variant="floating" className="relative" disabled>Next photo</Button>
+							</div>
+						))}
+					</Grid>
 				</Example>
 			</Section>
 

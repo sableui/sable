@@ -167,9 +167,9 @@ describe("typography art direction", () => {
 
 	it("sets numbers in the text face with tabular lining figures, registered with cn()", () => {
 		const nums = utilities.filter((u) => u[1].startsWith("num-"))
-		expect(nums.map((u) => u[1])).toEqual(["num-2xl", "num-xl", "num-lg", "num-md", "num-sm"])
+		expect(nums.map((u) => u[1])).toEqual(["num-display", "num-2xl", "num-xl", "num-lg", "num-md", "num-sm"])
 		for (const [, tier, block] of nums) {
-			expect(block, tier).toContain("font-family: var(--font-sans);")
+			expect(block, tier).toContain(tier === "num-display" ? "font-family: var(--font-display, var(--font-sans));" : "font-family: var(--font-sans);")
 			expect(block, tier).toContain("font-variant-numeric: tabular-nums lining-nums;")
 			// Unregistered, tailwind-merge reads the tier as a colour and drops the real one.
 			expect(cn(`text-${tier}`, "text-success"), tier).toBe(`text-${tier} text-success`)

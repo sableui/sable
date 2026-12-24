@@ -107,7 +107,7 @@ describe("Carousel arrows", () => {
 			</Carousel>,
 		)
 		const next = screen.getByRole("button", { name: "Next slide" })
-		expect(next.className).toContain("bg-popover/90")
+		expect(next.className).toContain("bg-floating")
 		// The arrow's positioning box wraps the viewport only.
 		const box = next.parentElement as HTMLElement
 		expect(box.querySelector("[aria-keyshortcuts]")).not.toBeNull()

@@ -59,6 +59,8 @@ const META_TOKENS = new Set([
 	...readArray(contractSrc, "DERIVED_EDGE_TOKENS"),
 	// The field surface (Input, Select, Textarea…): derived with a --theme-* hook.
 	...readArray(contractSrc, "FIELD_TOKENS"),
+	// The floating material (`sable-floating`, variant="floating"): derived with --theme-* hooks.
+	...readArray(contractSrc, "FLOATING_TOKENS"),
 	// The inset AppShell's ground: derived with a --theme-* hook.
 	...readArray(contractSrc, "APP_SHELL_TOKENS"),
 	// Status colours at graphic strength (meters, dots, charts): derived with --theme-* hooks.

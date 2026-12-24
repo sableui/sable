@@ -1,6 +1,6 @@
 # Sable (@sableui/react)
 
-> An owned, themeable React component system. Default theme: **Sable** (designed dark-first, content-first, fluid product UI). Behavior from Base UI; styling via Tailwind v4 + semantic CSS-variable tokens; icons through a pluggable adapter, with Reicon's set ready to mount. 144 components, layout primitives, blocks, and a **patterns** tier of canonical page shells. The full, per-component contract is the generated `registry.json`.
+> An owned, themeable React component system. Default theme: **Sable** (designed dark-first, content-first, fluid product UI). Behavior from Base UI; styling via Tailwind v4 + semantic CSS-variable tokens; icons through a pluggable adapter, with Reicon's set ready to mount. 145 components, layout primitives, blocks, and a **patterns** tier of canonical page shells. The full, per-component contract is the generated `registry.json`.
 
 ## Start here
 
@@ -189,12 +189,13 @@ Set up and migrate:
 Design and build:
 
 - [llms/tasks/building-with-sable.md](./llms/tasks/building-with-sable.md) — the agent workflow: build, inspire, audit, polish, fix; required library use
-- [llms/tasks/setting-a-direction.md](./llms/tasks/setting-a-direction.md) — the seven commitments every build makes before composing: what leads, the company it keeps, type, colour, density, the device, the material; where a direction comes from (an idea, the user's designs, a brand, a reference, an unhappy build)
-- [llms/tasks/writing-a-creative-brief.md](./llms/tasks/writing-a-creative-brief.md) — the creative brief a person fills in before a build (sable brief --template): what each answer controls, strong and weak answers, how the build applies it, what the builder still decides
+- [llms/tasks/setting-a-direction.md](./llms/tasks/setting-a-direction.md) — the seven commitments every build makes before composing: what leads, the company it keeps, type, colour, density, the device, the material; showing three directions for the person to pick, and studying what they supplied; where a direction comes from (an idea, the user's designs, a brand, a reference, an unhappy build)
+- [llms/tasks/writing-a-creative-brief.md](./llms/tasks/writing-a-creative-brief.md) — the creative brief (sable brief --template), the record of the direction a person picked or wrote: how to record a pick, what each answer controls, strong and weak answers, how the build applies it
 - [llms/tasks/scoping-a-product.md](./llms/tasks/scoping-a-product.md) — what the product does, before how it looks: the floor any product of its kind needs, parity with the category leaders, and two or three ideas worth exploring, proposed for the user to pick; also the `explore` mode for an existing app.
 - [llms/tasks/using-media.md](./llms/tasks/using-media.md) — imagery, video, 3D and motion as material: what each is for, whether media leads or supports, art-directing a set, sources and rights, when video and WebGL earn their cost, and expressive motion; for marketing pages, catalogues, stores, games and media.
 - [llms/tasks/designing-an-app.md](./llms/tasks/designing-an-app.md) — what strong product screens do, with reasons: home, lists and tables, a record, a focused flow, chrome
 - [llms/tasks/building-a-marketing-site.md](./llms/tasks/building-a-marketing-site.md) — a landing, pricing or sign-up page: the page's visual idea, a hero that is an event, sections that change shape, proof, pricing
+- [llms/tasks/deciding-the-details.md](./llms/tasks/deciding-the-details.md) — the judgments an experienced designer makes unasked, each with its reason and when the opposite is right: action order, menus, explaining text, labels and figures, fit to the window, controls over imagery, modes, movement, stand-ins
 - [llms/tasks/designing-a-surface.md](./llms/tasks/designing-a-surface.md) — brief, art direction, content-led composition, purposeful behavior
 - [llms/tasks/choosing-a-component.md](./llms/tasks/choosing-a-component.md) — look-alike components that do different jobs, and how to pick
 - [llms/tasks/building-a-page.md](./llms/tasks/building-a-page.md) — page register: patterns, regions, type tiers, colour by role
@@ -2210,7 +2211,8 @@ later section matters; `--section "<heading>"` prints that section.
 
 - **Behaviour and recognizable parts come from Sable; layout is yours.** Search before
   writing one (`sable search "<need>"`), then read its props.
-- **Set a direction before composing.** The default theme is wiring, not a design.
+- **Set a direction before composing,** by showing three and letting the person pick when
+  the look is open. The default theme is wiring, not a design.
 - **Style in order:** variant, documented utility, semantic token, then app CSS.
 - **Passing checks is not approval.** Look at the result and have it judged.
 
@@ -2232,9 +2234,10 @@ later section matters; `--section "<heading>"` prints that section.
    product asks for it.
 2. Choose a bundled preset, customize one in Canvas, or use `inspire` to develop
    an original preset from references. See [creating-a-preset.md](./llms/tasks/creating-a-preset.md).
-   Starting directly from an idea is equally valid. To steer the look yourself,
-   fill in the creative brief first (`sable brief --template`, saved as
-   `design/brief.md`): [writing-a-creative-brief.md](./llms/tasks/writing-a-creative-brief.md).
+   Starting directly from an idea is equally valid: you are shown three directions and
+   pick. To steer the look yourself, fill in the creative brief first (`sable brief
+   --template`, saved as `design/brief.md`). Either way that file records the result:
+   [writing-a-creative-brief.md](./llms/tasks/writing-a-creative-brief.md).
 3. Put a downloaded preset in `.sable/presets/<id>.json` in the target project.
    Ask the agent to build your idea using that exact file. Read
    [using-presets.md](./llms/tasks/using-presets.md) for validation, CSS, and fonts.
@@ -2263,8 +2266,10 @@ and a look at the affected state, escalating to `polish` when the change grows. 
 An explicit reconstruction request does fix fidelity to the reference: keep that
 scope and note each departure you had to make. The user's current instructions
 override an older preset or recorded preference.
-Develop alternative rendered directions when requested or when a consequential
-choice needs comparison. A three-design comparison is not a mandatory build step.
+For a new product whose look is open, showing three rendered directions and letting the
+person pick is the recommended step ([setting-a-direction.md](./llms/tasks/setting-a-direction.md),
+"Show three directions"). It is skipped when a brief, a design or a preset settles the
+look, for a scoped task, or when they ask for no choice.
 
 ## Required library use
 
@@ -3180,6 +3185,215 @@ requirement that every future brand use the same illustration or font pairing.
 
 ---
 
+# Task: decide the details nobody asked about
+
+A direction says what the product should feel like. Between it and a finished
+screen are dozens of small decisions that an experienced designer makes without
+being asked. When a build skips them, the person has to state them one by one: in
+one two-day project they had to give about a dozen.
+
+Each entry is a judgment with its reason. When the reason does not hold on your
+screen, choose the opposite and say why.
+
+## The core
+
+Decide these before the first screen, and go through them again on the render.
+
+1. **Order a group of actions from its anchor.** The strongest sits at the edge the
+   group is anchored to, and emphasis steps down away from it.
+2. **One action is shown as itself.** A menu earns its extra click by holding two or
+   more.
+3. **The main surface does not explain itself.** Captions, legends, key hints and
+   "all good" messages usually mean a label or control needs work. Give them another
+   home.
+4. **Say it once at display size.** After the name leads, everything near it adds
+   facts.
+5. **Labels and numerals are set, not left to fall.** Full names on one line, tabular
+   figures, columns sized from the longest label.
+6. **A document scrolls; a stage fits.** Decide which this screen is, then which
+   region inside a stage may scroll.
+7. **Controls over a picture are a material,** and their contrast is measured on the
+   palest and the darkest picture.
+8. **Rounder and larger means more padding.**
+9. **A mode of one scene is not a page.** It keeps the scene, and Back leaves it.
+10. **Movement follows what the thing is made of,** and starts with the input.
+11. **Dragging never selects decoration.**
+12. **A stand-in is honest, and its hand-over is recorded.**
+13. **Judge at a large window as well as the default.**
+
+## When to read the rest
+
+- **Actions**: 1 and 2, before placing the first group of buttons.
+- **Words and numbers**: 3 to 5, before writing labels and columns.
+- **Fit and scale**: 6, 8 and 13, before setting the layout.
+- **Scenes and imagery**: 7 and 9, when a picture, a map or an object fills the view.
+- **Movement and loading**: 10 to 12, when something moves, drags or arrives late.
+- **Run it as a pass**: once the screen renders, and in the critique.
+
+## Actions
+
+**Emphasis steps down from the anchor.** The eye meets the group at the edge it
+hangs from, and that is the place it can find again without reading.
+
+| The group is | Order on screen | Example |
+| --- | --- | --- |
+| At the end edge: a header, a footer, a dialog | weakest to strongest, left to right | `Remove   Edit   [Compare]` |
+| At the start edge: under a heading, in a form | strongest first | `[Book a visit]   See prices` |
+| Centred under an object | strongest first, or one action alone | `[Play]   Trailer` |
+
+*Another order is right* when position already carries meaning, as Back and Next do,
+or when the platform's convention is stronger than yours.
+
+**Groups share the edges of the grid.** An action group ends on the edge its content
+ends on, and keeps that anchor on sibling screens. Facts about an object share its
+centre line or one of its sides. Before: a centred product, its price at the left
+margin, its buttons at the right. After: all three on the product's centre.
+*Break it* when a control belongs to one part of the object; then it sits on that part.
+
+**One action, no menu.** A menu costs a click and hides the answer. Before: a "..."
+button that opens onto "Delete". After: a quiet Delete button, with undo.
+*A menu is right for one item* when more will appear by role or state, or when every
+sibling row has several and the column has to stay regular.
+
+## Words and numbers
+
+**Explanation has a better home.** Text about the interface competes with what the
+person came for, and is read once and then seen every day.
+
+| The urge | Where it goes |
+| --- | --- |
+| A caption under a control | Into the label: "Sort" with a caption becomes "Newest first" |
+| A legend | Onto the thing: name the line at its end, the region in place |
+| Key hints | In menus and tooltips, or behind one help button |
+| "Up to date", "All systems normal" | Nowhere, until it is not. Then say what is wrong and what to do |
+
+*Keep it on the surface* when a mistake is costly, when a control is new and cannot
+be guessed, or when status is the product: a monitoring wall shows "normal" on purpose.
+
+**Do not say again what is already large.** Before: "Harbour House" across the
+picture, then a panel titled "Harbour House". After: the panel opens with its first
+fact, "3 bedrooms, sleeps 6". *Repeat the name* when the large one can scroll away, or
+when the panel is a dialog or a receipt that has to make sense alone. A panel with no
+visible title still needs an accessible name.
+
+**Labels in full, on one line.** An abbreviation saves the designer space and costs
+every reader a guess. Size the label column from the longest label in every language
+you ship, then place the values: `Acceleration   8.4`, not `Accel.` or a wrapped
+second line that breaks the rhythm. When it does not fit, change the layout: fewer
+columns, or the label above its value. *Wrap or shorten* for names people typed, and
+for abbreviations the audience says aloud (km, GDP).
+
+**Numbers that are compared line up.** Use tabular figures in whatever face they are
+in, display faces included (`tabular-nums`, when the face has them), one number of
+decimals, one edge. Choose the column gaps: a label sits closer to its own value than
+to the next pair. *Proportional figures* suit one number alone at display size.
+
+## Fit and scale
+
+**Fit a single scene to the window.** A document is read down, so it scrolls. A
+player, a configurator or a board is looked at whole, and scrolling pushes part of
+the answer away. Tie the object, its type and its gaps to one length, so the
+composition scales together:
+
+```css
+/* App-owned: one length for the whole stage, limited by the shorter side. */
+.stage { --app-stage-unit: min(1vw, 1.8vh); block-size: 100dvh; }
+```
+
+Name what may scroll inside it (the list, never the stage), with a visible sign that
+there is more. Fitting holds down to the smallest window you wrote in the brief; below
+that, or with enlarged text, let it scroll and never cut content off. Mark such a
+screen with `data-sable-fits` (`data-sable-fits="1024"` if it scrolls below that
+width), and `sable inspect` checks at every size that the page does not scroll and
+nothing is cut off. *Let the screen
+scroll* when its content has no natural end.
+
+**Padding grows with roundness and type.** A curve takes away the corner that text
+would otherwise have as clearance. In a full pill, start from about half the height on
+each round end: near 24px in a 48px control, where a square one is happy with 14.
+Set it in the preset or a component's size, not control by control. *Tighter is
+right* for a lone icon or a one-digit count, which should be a circle.
+Sable's buttons, fields and toggles already pad themselves for a round end and for
+large type, so do not add padding to a pill by hand; for a roomier pill everywhere,
+raise `theme-round-inset` or `theme-round-inset-type` in the preset.
+
+**Look at it large.** At 1920 and 2560 a layout tuned at 1440 shows small type in a
+wide field, a cap that strands the content, and gaps that no longer group. Decide what
+the extra room is for: a larger object, another column, or margin on purpose. *Margin
+is a good answer* for reading, where the measure matters more than the window.
+
+## Scenes and imagery
+
+**Controls over a picture are made of something.** An outline has to fight every edge
+in the picture. Give the control a body: a tint of the picture's own darks, a blur
+that calms what is behind, a soft light on its top edge. Blur alone adds little
+contrast. In one build white text on blurred glass over a white car measured 2.1:1;
+darkening what was behind took it to 5.5:1. Sable ships this material: use
+`variant="floating"` on Button, Toggle and ToggleGroup and `sable-floating` on a
+label, and put `data-floating="glass"` on the region or `theme-floating-glass: 1` in
+the preset. Its contrast comes from the tint, so adjust `theme-floating-strength` and
+`theme-floating-blur` rather than mixing your own translucent fill.
+
+- Measure text at 4.5:1, and icons and the control's own cue at 3:1, on the palest and
+  the darkest picture, at the pixels behind each control.
+- Focus stays plain to see on any picture: Sable's ring, with a contrasting line
+  outside it where the picture can match its colour. Removing drawn outlines from the
+  resting look does not remove focus.
+- *Solid fills are right* over busy or unknown pictures, for dense controls, and
+  wherever blur costs frames. *An outline is right* on a flat, known ground.
+
+**Modes stay in the scene.** When compare, edit and inspect all act on the same
+object, keep the object in place and change what surrounds it. Losing it to a new page
+makes the person find it again. Give the way out one place, let the browser's Back and
+Escape use it, and return to the same object and position. Give a mode a URL when
+someone would reload or share it. *A separate page is right* when the subject changes,
+the task is long, or the scene would only be a backdrop to a form.
+
+## Movement and loading
+
+**Ask what it is made of.** A heavy rigid thing slides, rolls and settles; it does not
+squash, stretch or bounce. Paper can flip and a ball can bounce. Before: a safe door
+that overshoots and springs back. After: it starts slowly, swings and stops dead.
+*Exaggerate* when the world is a cartoon and everything in it moves that way.
+
+**Answer on the next frame.** The press state, the start of the turn or the thumb under
+the finger appears with the input, before any data or heavy work. Later input takes
+over from where the movement is. *Wait* only when moving early would claim a result
+that has not happened: a payment, a deletion.
+
+**Selection and drag.** Display text near a drag surface gets `select-none`, or a drag
+that starts beside the object paints a selection across the name. Test a drag that
+starts outside and passes over the text. *Keep selection* on anything people copy: a
+code, an address, a price, body text.
+
+**Stand-ins.** While something heavy loads, show a true version of it: a still of the
+same object, pose, crop and light. If you do not have one, hold its space quietly. Do
+not show a different object as though it were the real one, or a progress bar that
+measures nothing. *Show nothing* when it settles in under about 300ms.
+
+**Record the hand-over.** One still can miss a blank frame, a jump in size or a flash of
+the wrong colour. Record a cold load, and each swap from stand-in to real, then step
+through the frames (`sable docs reviewing-motion`).
+
+## Run it as a pass
+
+On the rendered screens, at a phone size, the default and a large window:
+
+- Point at each group of actions: which edge does it hang from, and is the strongest
+  action there? Open every menu and count its items.
+- Cover every line that explains the interface. What can the person no longer do?
+- Read each name and figure aloud. Which did you say twice?
+- Find the longest label and the widest number. Did either change the rhythm?
+- Does the stage fit at the smallest window in the brief and hold together at the largest?
+- Put the palest and the darkest picture behind the controls. Measure, then press Tab.
+- Drag across the text, press Back out of each mode, and record one cold load.
+
+Write each miss as a finding with its fix. Where you chose the opposite on purpose, put
+the reason under "Decisions and reviews" in the brief, so the next reviewer does not
+reverse it.
+
+---
+
 # Task: critique a rendered design
 
 The judged review of how a screen looks and reads: whether it has a point of
@@ -3191,7 +3405,8 @@ from "it looks generic".
 `sable check` reads source. `sable inspect` measures craft that holds in any
 style (line length, alignment, contrast) and makes a few composition
 observations. Neither can tell a considered screen from a tidy, forgettable
-one, and a clean result from either is not approval. That call is this pass.
+one. A passing check is a statement about the contract (tokens, components, wiring), not
+about the design, whatever number it shows. That call is this pass.
 
 Craft rules are checked in `sable docs craft-review`. This guide is about
 judgment, so it is written as questions. Devices such as an eyebrow, a second
@@ -3202,10 +3417,26 @@ whether it serves this screen.
 
 The builder sees what was intended. When you can start a second agent, give
 it only the capture files, the direction's seven lines, the brief's "References"
-and "What it must not look like", and this guide: not your reasoning, not the
-code. Ask for the verdict and the findings below. Without a second agent, do
-the pass yourself after looking at something else first, and say so when you
-deliver.
+and "What it must not look like", the list of decisions already made, `sable docs
+deciding-the-details` and this guide: not your reasoning, not the code. Ask for the
+verdict and the findings below. Without a second agent, do the pass yourself after
+looking at something else first, and say so when you deliver.
+
+### What the review has to see
+
+Stills of the resting screen at one default size are not enough to judge from. In one
+project they hid a layout that came apart on a large monitor, a drag that selected the
+title, and a flicker on load. So the set has:
+
+- **A large window and a phone:** 1920 (2560 when the page is fluid or fits a scene to the
+  window) and 390, beside the default. A desktop app uses its largest and smallest.
+- **Interactive states:** hover, focus, an open menu and dialog, something selected, and
+  loading, empty and error.
+- **Motion, where there is any:** a recording or frame sequence of each main change, the
+  cold load and a drag, viewed at normal speed ([reviewing-motion.md](./llms/tasks/reviewing-motion.md)).
+
+`sable inspect --widths` and `sable capture` take the stills. A reviewer given less says
+what was not seen, and gives no verdict on it.
 
 Look at each screen three ways: at full size; small, as a thumbnail or a
 full-page strip; and in greyscale (`sable inspect --captures` saves these).
@@ -3299,6 +3530,12 @@ is the house style of whoever built it, and it would fit a different product
 unchanged. When you are shown more than one product by the same maker,
 compare them directly: matching frame, mark shape, row and small graphic is a
 finding against both.
+
+**The unasked decisions.** Run the pass at the end of `sable docs deciding-the-details`:
+action order, one-item menus, explaining text, repeated names, labels and figures, fit,
+controls over imagery, movement. These are what the person will otherwise correct one by
+one. Each has a case where the opposite is right, so ask whether there is a reason
+before calling it a fault.
 
 ## 6. Finish
 
@@ -3433,9 +3670,7 @@ Four things keep the rounds from going in circles:
   each. A fresh reviewer who does not know them asks for the opposite, and
   the build swings back and forth. They may still challenge a decision; they
   have to say why the reason fails.
-- **When two rounds disagree, the direction decides.** Take the reading that
-  serves what leads and the device. If the direction does not settle it, it
-  is a product question: ask the user, or keep the first choice and say so.
+- **When two rounds disagree,** see "When a reviewer reverses an earlier one" below.
 - **A build no reviewer passed is reported as that,** never as finished.
 - **Check the captures before sending them.** Keep them in the project (a
   folder per round), never in a shared temporary folder another task may
@@ -3445,6 +3680,23 @@ Four things keep the rounds from going in circles:
   takes the whole set, open dialogs and later steps included, from a list in
   `design/captures.json`. It handles those three cases, retakes one screen with
   `--only`, and names any picture it is unsure of (`sable capture --help`).
+
+### When a reviewer reverses an earlier one
+
+A later review is not worth more for being later. Before undoing anything, settle it in
+this order:
+
+1. **The person's own words, their brief and their pick.** A reviewer cannot overturn
+   these. A strong objection goes to the person as a question, with both versions shown.
+2. **The direction.** Take the reading that serves what leads and the device.
+3. **Evidence.** A measured fault, or a task someone could not finish, beats a preference.
+4. **Still open:** it is a product question. Ask, or with nobody to ask keep the first
+   choice and say so.
+
+Then write one line under "Decisions and reviews" in the brief: the date, what was
+decided, who decided, why, and what it replaced. "Round 3: list back to one line a row.
+Round 1 had asked for two. Direction: thirty rows on a laptop." The next reviewer is
+given that list, and can reopen a line only by showing that its reason no longer holds.
 
 ## When the user has given direction
 
@@ -3467,6 +3719,8 @@ how one surface gets composed once there is a direction
   defaults.
 - **Decide what leads before choosing any container,** and set the major regions with
   real text and assets before decorating details.
+- **Make the unasked decisions on purpose:** action order, labels, fit, controls over
+  imagery ([deciding-the-details.md](./llms/tasks/deciding-the-details.md)).
 - **Patterns are anatomy, not the design.** A palette swap on a stock page is not a
   new composition.
 - **Sable owns behaviour; the app owns composition and assets.** Repeated overrides to
@@ -3516,8 +3770,8 @@ differs. Between them they settle:
 | Review | Target routes, states, widths, and the uncertainty the proof build must resolve. |
 
 For small changes, record only decisions that change. When the user requests
-alternatives or competing directions materially affect the brief, compare bounded
-rendered studies using [developing-taste.md](./llms/tasks/developing-taste.md).
+alternatives, or the look of a new product is open, show directions as
+[setting-a-direction.md](./llms/tasks/setting-a-direction.md) describes.
 Keep a user-pinned identity fixed. Do not create decorative variation just to
 satisfy a checklist.
 
@@ -3668,7 +3922,7 @@ the direction or the user wins.
 7. **It is a product, not a concept, and still calm.** Search, filters that match
    the data, the secondary places, settings and the dull states are real. Weight
    goes to what needs a decision, depth goes into destinations before the landing
-   screen, and each fact is said once.
+   screen, and each fact is said once, names included.
 
 Build from the brief's "Screens" table, not from memory of the home screen: it
 says what the idea does on every screen and on a phone. Choose the frame (rail,
@@ -3906,10 +4160,17 @@ in a few ordered steps, where a mistake costs something. Start from the
 `FlowPage` pattern (`sable pattern FlowPage`) and change its content; do not
 assemble the frame by hand.
 
+**Count the decisions first.** The frame earns its place when there are several
+ordered steps, or one step whose mistake costs something. An import that takes one
+file and needs no answers is one action: accept the file where the person already is
+(the button and the whole window as the drop target), show it being read in place, and
+open the frame only if something needs deciding. A page of its own for one drop zone
+gives a small act a ceremony.
+
 - **Leave the shell, and build a frame for the task.** A pinned bar with the
   way out, the task's name and the position (`Stepper` on desktop, "Step 2 of
-  3" on a phone). Navigation beside a payment form invites wandering. A flow
-  with one step needs no position, and still needs the bar and the foot.
+  3" on a phone). Navigation beside a payment form invites wandering. One
+  consequential step needs no position, and still needs the bar and the foot.
 - **One question a step, in a column of about 480 to 580px.** The heading is
   the question ("Which file?"), not the step's name a second time.
 - **The rest of the screen has a job.** A lone narrow column on a 1440px
@@ -3959,7 +4220,8 @@ assemble the frame by hand.
 - **Write like the product knows its subject.** Buttons are a verb and a noun.
   A description adds a fact or a consequence, or it is deleted. An unknown
   value is a dash.
-- **Show shortcuts where they are used,** quietly: in menus, beside search.
+- **Show shortcuts where they are used,** quietly: in menus, tooltips, beside search.
+  A standing row of key hints on the main surface belongs behind a help button.
 
 ## Before calling a screen done
 
@@ -4050,8 +4312,9 @@ viewport and one representative interaction, including a mobile adaptation.
 Use the same content and function. Change composition or information rhythm as
 well as another meaningful axis. Palette swaps alone do not explore a direction.
 For a small refinement or a user-pinned identity, keep the existing direction and
-compare only the decision in question. A new build can proceed directly from its
-brief and selected preset. The `explore` tool requires three to six evidence-bound
+compare only the decision in question. For a new product whose look is open, use
+[setting-a-direction.md](./llms/tasks/setting-a-direction.md), "Show three directions": the real main
+screen, three ways, for the person to pick. The `explore` tool requires three to six evidence-bound
 directions; smaller comparisons can be delivered directly.
 
 ```bash
@@ -4398,7 +4661,8 @@ job is wasted.
 
 ## The pass
 
-Run it on the real render, at 1440 and 390, after `sable inspect`, which
+Run it on the real render, at 1440 and 390, then look once at 1920 or wider for what
+stopped holding together. It comes after `sable inspect`, which
 measures several of these and reports them as observations. A clean inspect is
 not a finished design: where it raised nothing, a reviewer found 13 to 18
 faults. Each check gives a number or a yes or no. A failure means explain it or
@@ -5740,10 +6004,14 @@ still taken with full motion shows the ones below the fold empty. Scroll the rou
 through first and let the motion finish, or take that capture with
 `prefers-reduced-motion: reduce` emulated (everything then starts drawn). Don't
 report an undrawn chart as a defect without checking which happened.
-Also capture a route that sets a width cap, or goes fluid, at 1920px: a cap applies
-only once the viewport minus app chrome exceeds it, so at 1024–1440px `wide`,
-`full` and fluid usually look the same and the width decision never shows. Add
-2560px for a fluid route.
+Capture every main route at 1920px as well, and at 2560px when it is fluid or fits one
+scene to the window. Many people work at that size, and faults there (small type in a
+wide field, stranded content) do not show at 1440. A width cap also applies only once
+the viewport minus app chrome exceeds it, so at 1024–1440px `wide`, `full` and fluid
+usually look the same.
+Capture the interactive states too: hover and focus, an open menu and dialog, a
+selection, loading, empty and error. Stills of the resting screen miss most of what a
+person does with it.
 Use a recording or an observed interaction report for behavior that a still cannot
 show. Include reduced motion and every color mode the surface promises to support.
 
@@ -6059,6 +6327,15 @@ small manifest listing their order, timestamps, actions, and observed outcomes.
 Do not synthesize intermediate frames or assign evenly spaced timestamps to
 captures that were not taken that way. If recording is unavailable, say so;
 observed behavior can still be reported with its limits.
+
+`sable capture --record <screen>` films a load or an interaction and reports the
+change per frame and the longest frame. A possible flicker it names is a place to
+look, not a verdict: something large passing across reads the same.
+
+Record loading hand-overs too, not only transitions: a cold load, and each swap from a
+placeholder or a still to the live thing. Step through the frames for a blank one, a
+jump in size or position, or a flash of another colour. One still after it settles shows
+none of these.
 
 Record viewport, route/state, color mode, full/reduced motion, input actions, and
 capture conditions. Preserve the real playback speed. A slowed study copy may
@@ -6553,8 +6830,9 @@ typeface, frame and headline voice.
 - **Carry the idea to every screen**: filling the brief's "Screens" table, before
   composing.
 - **Test it before building**: once the seven lines are written.
-- **When the direction is open**: when the user is there and wants to choose by eye.
-- **Taking from a reference**: before studying a site or product they named.
+- **Show three directions**: when the look is open, which is most new builds.
+- **Study what was supplied**: whenever there are images, screenshots, art direction or a
+  product they named, before writing the seven lines.
 - **Put it where the build can read it**: writing the preset; which commitment
   lands in which token.
 
@@ -6567,12 +6845,12 @@ source gives the seven lines:
 | The user has | The seven lines |
 |---|---|
 | A filled `design/brief.md` | Their answers are the direction. Write the lines from them, propose only what is blank, and note under "How I read it" where you had to interpret ([writing-a-creative-brief.md](./llms/tasks/writing-a-creative-brief.md)). |
-| An idea and little else | Propose a few lines and let them correct it. People react better to a proposal than to a questionnaire. |
+| An idea and little else | Show three directions (below). Write the lines from the one they pick. |
 | Their own designs | Write down the lines you observe in them, and confirm what is fixed and what is open. Do not "improve" a decided design toward Sable's defaults. |
 | A brand | Colour and type are fixed. Density, containment, what leads and the device are still yours to propose. |
-| A reference | Name the relationships you will take and the ones you will leave: a posture to adopt, not a page to copy. |
+| A reference, images or art direction | Study it for layout and treatment, not only colour ("Study what was supplied"). Name the relationships you will take and the ones you will leave. |
 | A build they are unhappy with | Critique it first (`sable docs design-critique`). The lines name what changes and what stays. |
-| Nobody to ask | Derive them from the product and its users with the starting points below, and state them when you deliver. "Sable's default" is not a direction. |
+| Nobody to ask, or "you choose" | Derive them from the product and its users with the starting points below, and state them when you deliver. "Sable's default" is not a direction. |
 
 ## Carry the idea to every screen
 
@@ -6612,34 +6890,79 @@ settings is a plain form" is a good entry. A blank one is the fade starting.
 - **Trace it to a token or a component.** Each commitment has to land
   somewhere you can point at, or it will not survive the build.
 
-## When the direction is open, show it instead of describing it
+## Show three directions
 
-People choose a direction by looking, not by reading seven lines. When the
-user is there and has not fixed the look, build the one signature surface
-(the home screen, the hero) in two or three directions before building the
-product, and let them pick.
+The recommended way to set the look of a new build: when it is open and someone is
+there, build the real main screen three ways and let them pick. People correct what they
+see faster than what they read.
 
-- **Each direction differs on a named axis:** density, type character,
-  containment, what leads, colour posture. Say the axis before building it.
-  Two versions that differ only in accent colour or copy are one direction.
-- **Name them for what they are** ("Quiet ledger", "Dense console"), not A and
-  B, and say when each is right and what it costs.
-- **Same content, full size, working,** in every mode promised. A direction
-  judged from a thumbnail or with dead buttons teaches nothing.
-- Do not pick for them in the comparison. After they choose, build from the
-  winner and remove the others. `sable docs developing-taste` and `sable
-  explore` cover recording the comparison.
+**What to build.** The screen the person will open most, at full size, in a browser,
+with the same content in all three and the main action working. Not a mood board, a
+palette or a hero alone: a direction has to survive ordinary parts, so draw a list, a
+field and an open menu on the screen or beside it. Check a phone width. Leave out every
+other screen and state.
 
-Skip this when the user gave designs, a filled brief or a clear reference,
-said to just build it, or nobody is there to choose.
+**Make them different.** Each starts from another answer to "what leads, and what is
+this place?", and then differs in layout, type and material to match. For a boat hire
+site: "Harbour wall" (one boat fills the window, its name across it), "Tide table" (the
+day's free hours are the page, boats are rows) and "Logbook" (past trips and
+photographs lead, booking is a line at the foot). Cover the colours: three that now
+look alike are one direction. Make one bolder than you expect them to choose.
 
-## Taking from a reference
+**Show them side by side.** One page with the three captures at the same size, each
+with its name, one sentence of intent, what it is best at and what it costs, and a link
+to the live version. Say which you would choose and why in one line, after the three.
+Then wait. They may pick one, or mix: "the first, with the second's type".
 
-Take the reason, not the look. A detail transfers only when the constraint
-behind it holds here too: Linear's 13px type suits people who live in the tool
-all day, not a booking page opened twice a year. Measure a reference in the
-browser or view its captures; memory tells you where to look, not what is
-there. Public "DESIGN.md" write-ups of brands mostly describe marketing sites
+**After the pick.** For a mix, say what now leads, and redraw the main screen first if
+the mix changed that. Write the brief from the pick
+([writing-a-creative-brief.md](./llms/tasks/writing-a-creative-brief.md), "Record the pick"),
+build the rest from it, and take the other two out of the app.
+
+**What it costs.** In the one project timed, about 17 minutes to show three, before any
+of the product existed, and about an hour to build the one chosen. The same product
+built with no directions shown took about 30 minutes in all, and came out complete but
+safe. Say so when you offer it.
+
+### When to narrow it or skip it
+
+| The situation | Do this |
+| --- | --- |
+| They wrote a brief that settles the look, or supplied a design or a preset | Follow it. Nothing to pick. |
+| Brand guidelines | Colour, type and marks are fixed. Follow them, and offer directions only for what they leave open: layout, what leads, imagery. |
+| A brief with the look left blank | Three directions inside what it does fix. |
+| "Just build it", "you choose", or nobody there to answer | Pick one. Say which and why in a sentence, record it as "Proposed", go on. |
+| A fix, a polish, one screen in a product with a direction, a small internal tool | Skip it. The existing direction holds. |
+| One choice is in doubt, not the whole look | Show two versions of that choice only. |
+
+`sable docs developing-taste` and `sable explore` can record the comparison as evidence.
+
+## Study what was supplied
+
+Images, art direction, screenshots and named products are the best material a build
+gets, and the usual use of them is too small: sample the colours, put one in a header
+band, and lay the page out as before. Ask first what they make possible in layout and
+treatment. For each, write three things you can see, then the decision each one causes:
+
+- **The subject:** how large it is, how many there are, what is cropped, what is left empty.
+- **The light and ground:** where it comes from, what falls dark, where text could sit.
+- **The type:** its size against the picture, and whether it sits on, behind or beside it.
+
+Worked example. Supplied: four stills for a climbing film. Colours only: a grey page, an
+orange button, a row of equal cards.
+
+| Seen in the stills | What it makes possible | The decision |
+| --- | --- | --- |
+| One climber, small, on a face that fills the frame | One subject and a lot of rock | One route a screen, full height; the list is a strip at the foot |
+| Low side light, the lower third nearly black | A quiet place for text that belongs to the picture | Facts and actions sit in the dark third, with no panel |
+| The title is as wide as the wall, with the climber in front | Type as part of the place | The route's name at wall scale, behind the climber |
+
+If the study changed nothing but the palette, look again. Then take the reason, not the
+look. A detail transfers only when the constraint behind it holds here too: Linear's
+13px type suits people who live in the tool all day, not a booking page opened twice a
+year. Take the relationships and never the artwork itself, unless it is theirs to use.
+View the captures or measure the site in a browser; memory tells you where to look, not
+what is there. Public "DESIGN.md" write-ups of brands mostly describe marketing sites
 and are often out of date.
 
 ## Put it where the build can read it
@@ -7175,6 +7498,10 @@ with it that they would not without it? There are five honest answers.
 image with no job is decoration, and decoration is where generated-looking
 pages come from.
 
+When the person supplied pictures, study what they make possible in layout before
+placing any ([setting-a-direction.md](./llms/tasks/setting-a-direction.md), "Study what was
+supplied").
+
 Then decide the **posture** for the whole product, as the direction decides
 colour's share (`sable docs setting-a-direction`, commitment 7):
 
@@ -7314,7 +7641,8 @@ these for the whole product and write them in the brief.
   scope must stay light or dark with the page around it.
 - **Controls over an image belong to the image's quiet part.** Put them
   where the picture is calm, give them their own backing (a blur, a scrim,
-  a solid chip) so they pass contrast on any cover, and show them on hover
+  a solid chip) so they pass contrast on any cover (blur alone rarely does:
+  [deciding-the-details.md](./llms/tasks/deciding-the-details.md), "Scenes and imagery"), and show them on hover
   and on keyboard focus alike. A caption laid over artwork hides the
   artwork; below it or beside it is usually better for anything a person
   came to look at.
@@ -7630,20 +7958,27 @@ and recheck the product when upgrading.
 
 # Task: write a creative brief
 
-A build with no direction from you is still a designed build, but the design is
-the builder's. In a trial of four products from one-line requests, the results
-were sound and came out related: two had nearly the same dark teal, two the same
-typeface and top bar, all four the same large plain headline. The brief is where you put what only you know: the brand,
-the taste, the pictures, the thing you would hate.
+The creative brief is the record of what your product should look like and why, kept
+in `design/brief.md`. Every later screen and session is held to it. There are two ways
+to get one:
+
+- **Pick a direction, and the builder writes it.** The usual way. You are shown three
+  directions as real screens, you choose or mix, and the choice is recorded here in
+  your words.
+- **Write it yourself first,** when you already know what you want or have a brand to
+  keep. Your answers lead, and the builder follows them instead of showing options.
+
+Either way it holds what only you know: the brand, the taste, the pictures, the thing
+you would hate.
 
 ```bash
 pnpm exec sable brief --template    # save it as design/brief.md
 ```
 
 Twelve questions, about a page. Three are required: who it is for, the brand,
-and what already exists. The rest you can leave blank, and the builder proposes
-an answer marked "Proposed" that you can change. Fill it in yourself, or ask
-your agent to go through it with you.
+and what already exists. Leave the rest blank if you want: a picked direction settles
+them, or the builder proposes an answer marked "Proposed" that you can change. You can
+also ask your agent to go through it with you.
 
 ## If you only have ten minutes
 
@@ -7660,6 +7995,23 @@ ones that move the result most.
    shop. References from the same category pull the design toward the category.
 5. **One heading in your own voice** (section 7). A single real line sets the tone
    better than three adjectives.
+
+## Record the pick
+
+For the builder. Write the brief as soon as a direction is chosen, before the second
+screen, while the reasons are fresh:
+
+1. **Under "The pick":** the direction's name and sentence, who chose it and when, why in
+   their words, anything mixed in from another, and what the others were and why they
+   lost. The losing reasons stop a later session from proposing them again.
+2. **Fill sections 3 to 10 from the screen they chose,** each marked "Picked: ...". Write
+   what is on the screen ("one boat fills the window, its name across it"), not the mood.
+3. **Keep their own words** in quotation marks wherever they gave them, there and later.
+4. **Mark by how firm it is.** Their own answers and "Picked" are fixed until they change
+   them. "Proposed" is the builder's and may move.
+
+A later screen is checked against this file, not against memory of the first one. When
+the person corrects the design, the correction goes in here too.
 
 ## Strong and weak answers
 
@@ -7707,7 +8059,8 @@ them. Say which wins, or let the builder say how it settled them.
    habits and the builder's taste. Where one breaks a foundation rule it is built
    your way, and the delivery says what the rule would have done.
 2. **Blanks become proposals.** Each is written under its question as
-   "Proposed: ..." and shown to you with the scope, before building. A build
+   "Proposed: ..." and shown to you with the scope, before building. When the blanks are
+   the look itself, you are shown directions that keep to what you did answer. A build
    with nobody to ask goes on and lists them in the delivery.
 3. **Interpretations are written down** under "How I read it": "'Loud' taken as
    one full-screen colour and 96px type, not motion."
@@ -7730,6 +8083,10 @@ who writes them in the second half of the same file:
   and every empty, loading and error state;
 - what to do when an answer does not work on screen. It is shown to you with an
   alternative, not quietly changed.
+
+When two reviewers disagree, or a later one reverses an earlier decision, the outcome and
+its reason go under "Decisions and reviews" (`sable docs design-critique`, "When a
+reviewer reverses an earlier one").
 
 One product has one `design/brief.md`. A large new surface can have its own
 short `design/<surface>/brief.md` with only what differs.
@@ -7864,7 +8221,7 @@ Every tier belongs to one family, and the family is the decision. Size follows f
 | `Body  body-lg/md/sm/xs` | 17 / 15 / 13 / 12px · 400 | Reading text. -lg is the lede; -xs is a dense-UI floor, not a prose size. |
 | `Label  label-lg/md/sm/xs · caption` | 14 / 12 / 11 / 11px · 500; caption 12 · 400 | Functional, scannable text of one to three words, sentence case. Caption is also the group-label tier: nav sections, menu groups. |
 | `Overline  overline` | 12px · 600 · uppercase, tracked | The eyebrow: an editorial kicker above a marketing heading, at most one per view. Label `eyebrow` renders it. Never product chrome. |
-| `Number  num-2xl/xl/lg/md/sm` | 40 / 28 / 20px · 500; 15 / 13px · 400 · tabular | Figures people read: money, counts, metrics, table amounts. The text face with tabular figures. num-2xl is the one figure a screen is for; num-md and num-sm match body-md and body-sm beside them. |
+| `Number  num-display/2xl/xl/lg/md/sm` | 48 · 600; 40 / 28 / 20px · 500; 15 / 13px · 400 · tabular | Figures people read: money, counts, metrics, table amounts. The text face with tabular figures; num-display takes the display face, for figures that are the picture. num-2xl is the one figure a screen is for; num-md and num-sm match body-md and body-sm beside them. |
 | `Mono  mono-xl/lg/md/caption/sm` | 28 / 20 / 13 / 12 / 11px · tabular | Machine identifiers and code: hashes, IDs, keys, log lines, technical readouts. |
 
 ## Text color
@@ -21436,6 +21793,7 @@ Use Button when the user commits an action, submits a form, opens UI, or confirm
 - Do: Use loading with loadingLabel for async work so the action cannot double-fire and the state is announced.
 - Do: Put icons in iconStart / iconEnd rather than as children, so the button applies its optical padding. Start icons say what the action is (plus, share); end icons say where it goes (chevron-right, external).
 - Do: Set bleed on a ghost or link button that sits at the start or end of a row, so its LABEL lines up with the content edge the row shares ("View all" over a grid, "Add task" under a list, "Resend code" at a card footer's end). The box moves out by exactly its own padding; the hit area and hover fill stay full size and run past the edge. SectionHeader, PageHeader (back and actions) and CardAction already do this for their outermost ghost/link child — don't add it there, and use bleed="none" to opt one out.
+- Do: Over a photo, a video or a 3D scene use variant="floating". It is solid by default; put data-floating="glass" on the region, or --theme-floating-glass: 1 in the preset, for a blurred tint with no outline. Its label holds 4.5:1 over any picture in either material, and on glass focus fills the button inside a halo instead of ringing it. Do not mix your own translucent fill and blur.
 - Do: On a coloured fill — a solid Banner, a bg-tone-* or bg-primary band, an inverse (bg-foreground) section, a brand panel — use variant="on-color" for the main action and on-color-outline / on-color-ghost for the rest. They paint with the band's inherited ink (currentColor), so the surface must set its paired ink (text-tone-info-foreground, text-primary-foreground, text-background…), which it already should. Name the fill once on the surface, e.g. [--on-color-fill:var(--tone-info)], and the solid button's label takes the fill colour; unnamed, it falls back to black or white against the ink. Both clear 4.5:1 in every shipped theme and mode.
 - Don't: Pull a ghost button onto an edge with -ms-3 / -me-3 classNames. That number is one size's padding: it is wrong at xs, md and cta, wrong on a side carrying an icon, and wrong once a preset retunes the spacing. bleed reads the button's own padding var. And don't bleed a filled or outlined button — its visible edge is what aligns, so bleed is a no-op there.
 - Don't: Use destructive for reversible or low-risk actions; reserve it for operations with real loss or danger.
@@ -21474,7 +21832,7 @@ Use Button when the user commits an action, submits a form, opens UI, or confirm
 
 ## Tokens used
 
-`primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `accent`, `accent-foreground`, `input`, `destructive`, `destructive-foreground`, `ring`, `panel-field`, `panel-field-hover`, `panel-foreground`
+`primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `accent`, `accent-foreground`, `input`, `destructive`, `destructive-foreground`, `ring`, `panel-field`, `panel-field-hover`, `panel-foreground`, `floating`, `floating-foreground`, `floating-hover`, `floating-press`, `floating-edge`, `floating-focus`, `floating-focus-foreground`, `floating-disabled-foreground`
 
 ## Motion
 
@@ -23452,6 +23810,108 @@ useCommandMenuShortcut(() => setOpen((value) => !value))
 
 ---
 
+# ComparisonTable
+
+**Status:** stable
+
+Two subjects compared measure by measure: the measures down the middle, a value on each side, the difference on the side that wins, and optional bars growing outward on a shared scale. A real table.
+
+**Keywords:** compare, comparison, versus, vs, side by side, head to head, spec comparison, diverging bars, butterfly chart, tale of the tape, difference
+
+## Usage
+
+Use ComparisonTable when someone is choosing between two things, or reading how two things differ: two cars, two plans, two builds, this month and last. The eye goes down the middle and out to whichever side wins.
+
+### Best practices
+
+- Do: Give each row the numbers and say which way is better. The table ranks them and writes the difference in the row's own unit through `format`, so the margin is read and not worked out: +25 km on the longer range, −1.5 kg on the lighter bike.
+- Do: Leave `better` out when neither is better: a height, a colour, a price where cheaper is not the point. A winner on every row turns a comparison into a sales pitch.
+- Do: Order the rows by what decides the choice, and drop measures on which the two are the same unless their being equal matters.
+- Do: Turn on `bars` when the sizes matter as well as the order. Each row has its own scale, so bars compare across a row and never down a column. Set `max` for a rating with a known top.
+- Don't: Do not use it for three or more subjects. Columns of values with the measure at the start read better. → use **Table**, **DataTable**
+- Don't: Do not use it for one subject's facts. → use **FactList**
+
+### Anatomy
+
+| Part | Required | Description |
+| --- | --- | --- |
+| ComparisonTable | yes | The table: a caption, the two subjects as column headings, and a row per measure. |
+
+## Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| subjects | readonly [ReactNode, ReactNode] | — | Required. The two things compared: a name, or a picture and a name. |
+| rows | readonly ComparisonRow[] | — | Required. { label, values: [a, b], better?: "higher" \| "lower", format?: (value: number) => string, max?: number, key? }. Two numbers can be ranked and drawn; any other value is shown as it is. `better` names the winning direction; without it neither side wins. `format` writes the values and the difference. `max` is what a full bar stands for, the larger value by default. |
+| caption | ReactNode | — | Required. Names the table for a screen reader; `showCaption` shows it as a title too. |
+| showCaption | boolean | false | Show the caption above the table. |
+| bars | boolean | false | Bars growing outward from the middle, on one scale per row. |
+| size | "sm" \| "md" | "md" | Row height and type. |
+| measureLabel | string | "Measure" | The middle column's heading, read by a screen reader. |
+| betterLabel | string | "better by" | Read by a screen reader before the winner's difference. Translate it. |
+| ...table props | ComponentPropsWithRef<"table"> | — | Remaining <table> attributes pass through. |
+
+## Variants
+
+- **size**: sm, md
+
+## Tokens used
+
+`foreground`, `muted-foreground`, `border`, `primary-mark`, `primary-text`
+
+## Motion
+
+- **arrival** · Root · _no motion_ — The values are what someone came to read. Bars that grew in would hold back the comparison.
+- **response** · Root · _no motion_ — Nothing here is pressed.
+- **transition** · Bar · _no motion_ — When a subject is swapped the new numbers are simply true. A bar sliding from the old value would show amounts that never existed.
+- **activity** · Root · _no motion_ — Nothing works in the background. While the subjects load, show a Skeleton.
+
+## Accessibility
+
+- A table with a caption, a column heading per subject and a row heading per measure. The measure sits between the two values, so each value names its headings with `headers`: a screen reader says the subject and the measure on both sides.
+- The winner is marked by the written difference, not by colour: it is read as "410 km, better by 45 km".
+- The bars are hidden from assistive technology; they repeat the numbers.
+
+## Related
+
+- Components: Table, DataTable, FactList, BarChart
+
+## Examples
+
+### Two bikes
+
+```tsx
+import { ComparisonTable } from "@sableui/react"
+
+<ComparisonTable
+	caption="Fjell compared with Havn"
+	subjects={["Fjell", "Havn"]}
+	rows={[
+		{ label: "Range", values: [120, 95], better: "higher", format: (n) => `${n} km` },
+		{ label: "Weight", values: [18.4, 16.9], better: "lower", format: (n) => `${n} kg` },
+		{ label: "Frame", values: ["Steel", "Aluminium"] },
+	]}
+/>
+```
+
+### With bars, out of ten
+
+```tsx
+import { ComparisonTable } from "@sableui/react"
+
+<ComparisonTable
+	bars
+	caption="Ratings for Fjell and Havn"
+	subjects={["Fjell", "Havn"]}
+	rows={[
+		{ label: "Climbing", values: [8.5, 6], better: "higher", max: 10 },
+		{ label: "Handling", values: [7, 9], better: "higher", max: 10 },
+	]}
+/>
+```
+
+---
+
 # ConfirmButton
 
 **Status:** stable
@@ -23967,7 +24427,7 @@ import { DataTable, SectionHeader, Stack } from "@sableui/react"
 ```tsx
 import { DataTable, MenuItem, OverflowMenu } from "@sableui/react"
 
-<DataTable bleed data={deals} rowKey={(d) => d.id} groupBy={(d) => d.stage} groupSummary={(_, rows) => formatMoney(rows.reduce((sum, d) => sum + d.value, 0))} groupSummaryColumn="value" columns={[{ key: "name", header: "Deal" }, { key: "value", header: "Value", align: "end", cell: (d) => formatMoney(d.value) }, { key: "menu", header: <span className="sr-only">Actions</span>, align: "end", cell: (d) => <OverflowMenu label={`Actions for ${d.name}`}><MenuItem onClick={() => move(d.id)}>Move</MenuItem></OverflowMenu> }]} />
+<DataTable bleed data={deals} rowKey={(d) => d.id} groupBy={(d) => d.stage} groupSummary={(_, rows) => formatMoney(rows.reduce((sum, d) => sum + d.value, 0))} groupSummaryColumn="value" columns={[{ key: "name", header: "Deal" }, { key: "value", header: "Value", align: "end", cell: (d) => formatMoney(d.value) }, { key: "menu", header: <span className="sr-only">Actions</span>, align: "end", cell: (d) => <OverflowMenu label={`Actions for ${d.name}`}><MenuItem onClick={() => move(d.id)}>Move</MenuItem><MenuItem onClick={() => archive(d.id)}>Archive</MenuItem></OverflowMenu> }]} />
 ```
 
 ### Issues grouped by status
@@ -24922,7 +25382,7 @@ import { Avatar, Entity } from "@sableui/react"
 
 Read-only facts about one record, as a description list: a muted term and its value on one baseline, beside each other or stacked. A value can be text, an identifier in mono, a link or any node, and can carry a copy button right after it.
 
-**Keywords:** facts, fact list, description list, definition list, details, key value, label value, metadata, properties list, record details, dl, copyable value, dns record, review summary
+**Keywords:** facts, fact list, description list, definition list, details, key value, label value, metadata, properties list, record details, dl, copyable value, dns record, review summary, big numbers, key figures, headline stats, specs
 
 ## Usage
 
@@ -24934,6 +25394,7 @@ Use FactList for what is true about the record on screen: a deployment's branch,
 - Do: Keep the list as narrow as a side rail (280 to 400px) or give it its own max width. Terms and values far apart are hard to read across.
 - Do: Leave values at `align="start"` in a rail, so the eye runs down one edge. Use `align="end"` with `divided` when the values are amounts in a review or a receipt.
 - Do: Keep a fact that could have a value and does not: an empty FactItem says "Not set". Put the action there instead when the reader can set it (a "Set owner" button). Leave out a fact that does not apply to this record.
+- Do: Use `appearance="figures"` for two to five numbers that are the picture: a result, a spec, a landing page's three. Each value is set in `text-num-display` with its term beneath, never wraps, and keeps its unit ("318 km/h"). Set `termWidth` to the widest value when two rows of figures should share columns. A metric to monitor, with a change or a trend, is a Metric.
 - Don't: Do not use it for controls. PropertyRow is the dense label and control line of an inspector, and Field is the form's. → use **PropertyRow**, **Field**
 - Don't: Do not use it for the same facts about many records. Those are compared down a column, so they belong in a table. → use **DataTable**
 - Don't: Do not box each fact in a card or give it an icon. The list is the quiet part of a record page; the term already says what the value is.
@@ -24958,13 +25419,15 @@ Use FactList for what is true about the record on screen: a deployment's branch,
 | orientation | "horizontal" \| "vertical" | "horizontal" | horizontal puts the term beside its value, for a rail or a sheet. vertical puts it above, for long values or a narrow column; add grid-cols-2 in className to set stacked facts side by side. |
 | align | "start" \| "end" | "start" | Which side of the value column values sit on. Horizontal only. |
 | divided | boolean | false | A hairline between facts, for a review or a receipt. |
-| termWidth | string | — | A fixed term column ("7rem"), so the values of separate lists line up. By default the column fits its longest term, up to 45% of the list, and a longer term wraps. |
+| appearance | "default" \| "figures" | "default" | figures sets each value large in the display face with its muted term beneath, in columns that wrap as a whole while a figure never does. orientation, align and divided do not apply. |
+| termWidth | string | — | A fixed term column ("7rem"), so the values of separate lists line up. By default the column fits its longest term, up to 45% of the list, and a longer term wraps. With appearance="figures" it is the least width of a column, 8rem by default. |
 | ...dl props | ComponentPropsWithRef<"dl"> | — | Remaining <dl> attributes pass through. Name the list with aria-label or aria-labelledby when no heading sits above it. |
 
 ## Variants
 
 - **orientation**: horizontal, vertical
 - **align**: start, end
+- **appearance**: default, figures
 
 ## Tokens used
 
@@ -25015,6 +25478,18 @@ import { FactItem, FactList } from "@sableui/react"
 	<FactItem term="To">Halden Print Works</FactItem>
 	<FactItem term="Fee"><span className="text-num-sm">$0.00</span></FactItem>
 	<FactItem term="Amount"><span className="text-num-sm">$4,218.50</span></FactItem>
+</FactList>
+```
+
+### Figures
+
+```tsx
+import { FactItem, FactList } from "@sableui/react"
+
+<FactList appearance="figures" aria-label="Route">
+	<FactItem term="Distance">12.4 km</FactItem>
+	<FactItem term="Climb">1,180 m</FactItem>
+	<FactItem term="Usual time">5 h 20</FactItem>
 </FactList>
 ```
 
@@ -30301,7 +30776,7 @@ Use Progress to communicate determinate or indeterminate completion for a task o
 | Name | Type | Description |
 | --- | --- | --- |
 | ProgressTrack | Base UI Track props + className | The rail. Rendered automatically when Progress has no children; renders a ProgressIndicator child by default. Takes `size` (inherited from Progress) for its thickness — use that rather than a className height. |
-| ProgressIndicator | Base UI Indicator props + className | The fill. Width is set by Base UI from the value; spans full width and pulses while indeterminate. |
+| ProgressIndicator | Base UI Indicator props + className | The fill. Width is set by Base UI from the value; spans full width and pulses while indeterminate; under reduced motion it is a still segment in the middle of the track, so it never looks finished. |
 | ProgressLabel | Base UI Label props + className | Accessible label; wires aria-labelledby on the Root. |
 | ProgressValue | Base UI Value props + className | Formatted value readout. Accepts a render-function child for custom formatting. |
 
@@ -34900,6 +35375,9 @@ Use Toggle for button-like controls that can be pressed on or off within a toolb
 - Do: Make the pressed state visually and programmatically clear.
 - Do: Use ToggleGroup appearance="segmented" for a single-select view switch (List / Grid). It is the same capsule ThemeSwitcher wears — do not hand-build a track around a row of toggles.
 - Do: Use ToggleGroup appearance="tiles" when totals are the switch for what a chart plots: each Toggle a caption over a figure, square, edge to edge in the card and padded from its --card-p. Do not restyle Toggles with rounded-none, borders and padding to get there.
+- Do: Use ToggleGroup appearance="list" for a pick-one or pick-many list with a count, price or unit at each row's end: `<Toggle value="cars" trailing="24">Cars</Toggle>`. A filter, a map's legend, the parts of a configurator. When each option needs a sentence or a form submits it, use RadioCard or CheckboxCard.
+- Do: For a live preview, keep the highlighted option apart from the chosen one: onHighlightChange sets it, onValueChange commits, and the screen shows `highlighted ?? value`. Leaving the list or Escape reports null, so the choice comes back without any undo of your own.
+- Do: Over a picture, a map or a scene use variant="floating", inside data-floating="glass" where the product wants glass. The pressed option is the material's two colours reversed; do not put an accent fill on it.
 - Don't: Do not use Toggle for persistent application settings; use Switch. → use **Switch**
 - Don't: Do not leave an icon-only Toggle without an accessible name. It announces as "button, pressed", which tells a screen-reader user the state but never what the state applies to.
 
@@ -34915,15 +35393,19 @@ Use Toggle for button-like controls that can be pressed on or off within a toolb
 
 | Name | Type | Description |
 | --- | --- | --- |
-| ToggleGroup | Base UI ToggleGroup props (value, defaultValue, onValueChange, multiple, disabled, orientation, loopFocus) + appearance?: "default" \| "segmented" \| "tiles" + motion?: "full" \| "subtle" \| "off" + className | Groups child Toggles and shares pressed state across them — each Toggle inside carries a value. Defaults to multiple: false (single-select) — the fit for view-mode switches and segmented controls; pass multiple to allow several pressed at once, e.g. a row of formatting toggles. |
+| ToggleGroup | Base UI ToggleGroup props (value, defaultValue, onValueChange, multiple, disabled, orientation, loopFocus) + appearance?: "default" \| "segmented" \| "tiles" \| "list" + variant?: "default" \| "floating" + onHighlightChange + motion?: "full" \| "subtle" \| "off" + className | Groups child Toggles and shares pressed state across them — each Toggle inside carries a value. Defaults to multiple: false (single-select) — the fit for view-mode switches and segmented controls; pass multiple to allow several pressed at once, e.g. a row of formatting toggles. |
 | ToggleGroupItem | Alias of Toggle | Re-export of Toggle for group composition — a Toggle carrying a value is the group item. |
 
 ## Props
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| appearance | "default" \| "segmented" \| "tiles" | "default" | On ToggleGroup: `default` is a loose row of toggles; `segmented` draws the capsule segmented control (one track, the pressed option filled) shared with ThemeSwitcher. Single-select segmented draws ONE fill that glides to the pressed option and resizes to its label, and always keeps an option chosen: pressing the chosen one does nothing. Multi-select keeps a fill per pressed option. `tiles` makes each toggle a stat tile (caption over figure), square and edge to edge, padded from the card's --card-p and divided by hairlines, with the pressed tile filled; single-select tiles also keep one chosen. Toggles inside inherit it. |
+| appearance | "default" \| "segmented" \| "tiles" \| "list" | "default" | On ToggleGroup: `default` is a loose row of toggles; `segmented` draws the capsule segmented control (one track, the pressed option filled) shared with ThemeSwitcher. Single-select segmented draws ONE fill that glides to the pressed option and resizes to its label, and always keeps an option chosen: pressing the chosen one does nothing. Multi-select keeps a fill per pressed option. `tiles` makes each toggle a stat tile (caption over figure), square and edge to edge, padded from the card's --card-p and divided by hairlines, with the pressed tile filled; single-select tiles also keep one chosen. `list` is one large row per option, with `trailing` figures lined up at the end; it is vertical, so Up and Down move through it, and a single-select list keeps one chosen under one gliding fill. Toggles inside inherit it. |
 | size | "sm" \| "md" | "sm" | On ToggleGroup or a lone Toggle: `sm` is a 34px segmented track (32px loose toggles); `md` matches the height of a default Button, Input or NumberField, on touch screens too. Use `md` whenever the group shares a row with one of those. |
+| variant | "default" \| "floating" | "default" | On ToggleGroup or a lone Toggle: `floating` is for a control over a picture or a scene. The track (or each loose toggle) wears the theme's floating material, solid or glass, and the pressed option reverses its two colours. |
+| onHighlightChange | (value: string \| null) => void | — | On ToggleGroup: the option under the pointer or reached with the keyboard, before it is chosen; null when there is none, on leaving the group, and on Escape. For a preview that commits on select: show `highlighted ?? value`. Not reported for touch, where a tap chooses. |
+| leading | ReactNode | — | On Toggle: before the label, an icon, a colour dot, a thumbnail. |
+| trailing | ReactNode | — | On Toggle: after the label, a count, a price or a unit, in tabular figures. In a list it stands at the row's end. It is read as part of the option's name. |
 | stretch | boolean | false | On ToggleGroup: run the whole width, sharing it equally between the toggles. |
 | multiple | boolean | false | On ToggleGroup: allow several toggles pressed at once. The default is single-select, which behaves like a radio group. |
 | motion | "full" \| "subtle" \| "off" | "full" | On ToggleGroup: how much motion this component uses: `full` (default) inherits the app's policy, `subtle` keeps feedback and drops the glide, `off` stills it. It can only turn motion down — it never overrides a reader's reduce-motion setting. |
@@ -34931,12 +35413,13 @@ Use Toggle for button-like controls that can be pressed on or off within a toolb
 
 ## Variants
 
-- **appearance**: default, segmented, tiles
+- **appearance**: default, segmented, tiles, list
+- **variant**: default, floating
 - **size**: sm, md
 
 ## Tokens used
 
-`muted-foreground`, `foreground`, `accent`, `accent-foreground`, `card`, `border`, `ring`
+`muted-foreground`, `foreground`, `accent`, `accent-foreground`, `card`, `border`, `ring`, `floating`, `floating-foreground`, `floating-hover`, `floating-press`, `floating-selected`, `floating-selected-foreground`, `floating-focus`, `floating-disabled-foreground`
 
 ## Motion
 
@@ -34949,7 +35432,9 @@ Use Toggle for button-like controls that can be pressed on or off within a toolb
 ## Accessibility
 
 - Base UI sets aria-pressed on each Toggle and manages the pressed/disabled states.
-- ToggleGroup provides arrow-key roving focus across its items; loopFocus wraps at the ends.
+- ToggleGroup provides arrow-key roving focus across its items; loopFocus wraps at the ends. A list moves with Up and Down.
+- In forced colors the pressed option of a list or a floating group takes the system's selected colours.
+- onHighlightChange is visual preview only: focus moves, the pressed state does not, so a screen reader hears each option and its state as it always did. Announce nothing for a preview; the choice is announced when it is made. Escape ends a preview without closing the dialog around it.
 - Pressed styling reads from the data-[pressed] attribute; disabled items are dimmed and non-interactive.
 - Always supply an aria-label (or visible text) when a Toggle holds only an icon.
 
@@ -34997,6 +35482,22 @@ import { Toggle, ToggleGroup } from "@sableui/react"
 import { Card, Toggle, ToggleGroup } from "@sableui/react"
 
 <Card className="overflow-hidden"><ToggleGroup appearance="tiles" defaultValue={["desktop"]} aria-label="Device"><Toggle value="desktop"><span className="text-caption text-muted-foreground">Desktop</span><span className="text-num-lg">12,480</span></Toggle><Toggle value="mobile"><span className="text-caption text-muted-foreground">Mobile</span><span className="text-num-lg">9,215</span></Toggle></ToggleGroup></Card>
+```
+
+### List with counts
+
+```tsx
+import { Toggle, ToggleGroup } from "@sableui/react"
+
+<ToggleGroup appearance="list" defaultValue={[""]} aria-label="Kind"><Toggle value="" trailing="148">All</Toggle><Toggle value="cars" trailing="96">Cars</Toggle><Toggle value="bikes" trailing="52">Bikes</Toggle></ToggleGroup>
+```
+
+### Over a picture, on glass
+
+```tsx
+import { Toggle, ToggleGroup } from "@sableui/react"
+
+<div data-floating="glass"><ToggleGroup variant="floating" appearance="segmented" size="md" defaultValue={["map"]} aria-label="View"><Toggle value="map">Map</Toggle><Toggle value="photo">Photo</Toggle></ToggleGroup></div>
 ```
 
 ### Multi-select group
@@ -36429,15 +36930,15 @@ Which token to reach for, and what it is most often confused with. Generated fro
     - **Not** `body-*` at the same size. Labels carry more weight and tighter leading because they are scanned, not read.
 - **`caption`** — The smallest page-register tier. Metadata beneath something. *Use for:* Image captions, timestamps, footnotes, a card's secondary line.
     - **Not** `text-overline`. Caption sits *below* and explains; overline sits *above* and categorises.
-- **`num-2xl`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+- **`num-2xl`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
     - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
-- **`num-xl`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+- **`num-xl`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
     - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
-- **`num-lg`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+- **`num-lg`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
     - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
-- **`num-md`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+- **`num-md`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
     - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
-- **`num-sm`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+- **`num-sm`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
     - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
 - **`mono-xl`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
     - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
@@ -36485,7 +36986,7 @@ Which token to reach for, and what it is most often confused with. Generated fro
 - **`region-ultrawide (legacy — prefer region-full)`** — Deprecated. Kept so existing usage keeps resolving. *Use for:* Nothing new. Use `region-full`.
     - **Not** `region-full`, which is what this became.
 
-### typographyOverrides (82)
+### typographyOverrides (86)
 
 - **`type-base`** — The base size the page type scale is built on, as a unitless px number — 16 by default. Every page tier keeps its ratio to it, so `14` rebuilds the whole scale at 14, and the baseline step and spacing follow the body down. *Use for:* When the product asks for smaller or larger type everywhere: a dense technical tool at 13-14, a reading product at 17. Set it on :root, a theme scope or a preset (`tokens.shared["type-base"]: "14"`), not per component.
     - **Not** Changing the root font-size, which also moves every rem the app wrote and the control ladder; or overriding tier sizes one by one, which breaks the ratios between them. Unitless: `14`, never `14px`.
@@ -36571,45 +37072,53 @@ Which token to reach for, and what it is most often confused with. Generated fro
     - **Not** `text-overline`. Caption sits *below* and explains; overline sits *above* and categorises.
 - **`type-caption-tracking`** — The smallest page-register tier. Metadata beneath something. *Use for:* Image captions, timestamps, footnotes, a card's secondary line.
     - **Not** `text-overline`. Caption sits *below* and explains; overline sits *above* and categorises.
-- **`type-num-2xl-size`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+- **`type-num-display-size`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
     - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
-- **`type-num-2xl-weight`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+- **`type-num-display-weight`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
     - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
-- **`type-num-2xl-leading`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+- **`type-num-display-leading`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
     - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
-- **`type-num-2xl-tracking`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+- **`type-num-display-tracking`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
     - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
-- **`type-num-xl-size`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+- **`type-num-2xl-size`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
     - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
-- **`type-num-xl-weight`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+- **`type-num-2xl-weight`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
     - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
-- **`type-num-xl-leading`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+- **`type-num-2xl-leading`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
     - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
-- **`type-num-xl-tracking`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+- **`type-num-2xl-tracking`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
     - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
-- **`type-num-lg-size`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+- **`type-num-xl-size`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
     - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
-- **`type-num-lg-weight`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+- **`type-num-xl-weight`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
     - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
-- **`type-num-lg-leading`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+- **`type-num-xl-leading`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
     - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
-- **`type-num-lg-tracking`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+- **`type-num-xl-tracking`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
     - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
-- **`type-num-md-size`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+- **`type-num-lg-size`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
     - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
-- **`type-num-md-weight`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+- **`type-num-lg-weight`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
     - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
-- **`type-num-md-leading`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+- **`type-num-lg-leading`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
     - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
-- **`type-num-md-tracking`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+- **`type-num-lg-tracking`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
     - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
-- **`type-num-sm-size`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+- **`type-num-md-size`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
     - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
-- **`type-num-sm-weight`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+- **`type-num-md-weight`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
     - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
-- **`type-num-sm-leading`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+- **`type-num-md-leading`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
     - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
-- **`type-num-sm-tracking`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. *Use for:* Money, counts, metrics, percentages and table amounts. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+- **`type-num-md-tracking`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`type-num-sm-size`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`type-num-sm-weight`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`type-num-sm-leading`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
+    - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
+- **`type-num-sm-tracking`** — Figures people read, num-2xl through num-sm: the text face with tabular lining figures. num-display is the same figures in the display face. *Use for:* Money, counts, metrics, percentages and table amounts. `num-display` is for figures that are the picture: a landing page's three numbers, a result, a spec, usually through FactList `appearance="figures"`. `num-2xl` is the one figure a screen is for, `num-xl` and `num-lg` are secondary figures, `num-md` and `num-sm` sit in rows and cells beside `body-md` and `body-sm` text and take their size and leading unless set.
     - **Not** `mono-*`, which reads as machine output, or `body-*`, whose proportional digits make a column ragged and shift as a value updates. In workspace chrome use `text-ui-num`.
 - **`type-mono-xl-size`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
     - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
@@ -36652,7 +37161,7 @@ Which token to reach for, and what it is most often confused with. Generated fro
 - **`type-mono-sm-tracking`** — The monospace family: mono-xl through mono-sm, plus mono-caption. *Use for:* Code, identifiers, hashes, keyboard keys, log lines and technical readouts: text a machine wrote or will read.
     - **Not** `num-*` for a figure a person reads (a balance, a count, a table amount). Those align just as well in the text face, and mono makes them look like output.
 
-### derived (30)
+### derived (41)
 
 - **`canvas`** — The WORK surface — the artboard, the document being edited. *Use for:* Behind the thing the tool operates on. `WorkspaceCanvas` uses it.
     - **Not** `background`. The thing being edited is not the page behind the UI, and collapsing the two makes the document indistinguishable from its chrome.
@@ -36678,6 +37187,21 @@ Which token to reach for, and what it is most often confused with. Generated fro
     - **Not** `card` or `muted` on a hand-built field. A field that paints `card` keeps its outline when the theme fills the rest, and one that paints `muted` stays filled when the theme outlines them.
 - **`field-border`** — The outline of a text field. Derived from `input`; `transparent` in a theme with filled fields. *Use for:* With `field`, on the same field-shaped surfaces. Tune it with `--theme-field-border`.
     - **Not** `input` on a text field. `input` stays the theme's outline colour for form chrome; this is the field's outline, which a filled theme turns off.
+- **`field-hover`** — The fill of a text field under the pointer. `field` itself by default, so nothing moves. *Use for:* Set it with `--theme-field-hover` in a theme whose fields are filled: they have no edge to answer with, so take one step further from the page than `--theme-field`. Every field reads it.
+    - **Not** A hover class on each Input and Select, which misses the next field someone adds. On the compact `xs` rung the step is `panel-field-hover`.
+- **`floating`** — The fill of a control over a picture, a video or a scene: the popover at 90%, or a tint you can see through where the theme or region chose glass. *Use for:* You rarely name it: `<Button variant="floating">`, `<ToggleGroup variant="floating">` and the `sable-floating` utility (a label that follows a point, a caption) carry it. Choose the material with `--theme-floating-glass: 1` in a preset, or `data-floating="glass"` on a region.
+    - **Not** A hand-mixed translucent fill with a blur. Blur alone does not hold a label on a white picture; this tint is mixed so its ink clears 4.5:1 over black and over white, which bound every picture.
+- **`floating-foreground`** — The one ink on `floating`. *Use for:* Text and glyphs on the floating material. For a quieter line use size or weight.
+    - **Not** `muted-foreground`, which is measured on the page's surfaces and not over a picture.
+- **`floating-hover`** — `floating` under the pointer: more of the same tint, so contrast only rises. *Use for:* `hover:bg-floating-hover` on a control of your own that wears `sable-floating`.
+- **`floating-press`** — `floating` while pressed: one step past the hover. *Use for:* `active:bg-floating-press`, beside `motion-press`.
+- **`floating-edge`** — The line round a floating control: `border-floating` when solid, transparent on glass. *Use for:* Kept as a transparent border rather than none, because forced colors draws it. A glass theme that wants a line sets `--theme-floating-edge`.
+- **`floating-selected`** — The fill of the chosen option in a floating group: the ink, opaque. *Use for:* The pressed state of a control of your own on the floating material, with `floating-selected-foreground` on it.
+    - **Not** `accent`, which can match whatever shows through the track.
+- **`floating-selected-foreground`** — The label on `floating-selected`: the tint, opaque. *Use for:* With `floating-selected` only.
+- **`floating-focus`** — The fill a focused floating button takes on glass, in place of a ring. Transparent when solid, where the ring is the sign. *Use for:* Read by Button. On glass the control fills with its ink inside a halo of its tint, so focus shows on a picture of any colour. `--theme-floating-focus-ring: 2px` draws the ring as well.
+- **`floating-focus-foreground`** — The label of a focused floating button. *Use for:* With `floating-focus` only.
+- **`floating-disabled-foreground`** — The ink of a disabled floating control. Glass keeps its body and quiets the ink, because fading the whole control lets the picture through its label. *Use for:* Read by Button. A disabled control is exempt from the contrast floor, and this one is not held to it.
 - **`shell-ground`** — The ground of an inset app frame: the rail and the gap around the raised main panel. *Use for:* Painted by `<AppShell frame="inset">` and the Sidebar in its slot; you rarely name it. Derived for every theme as one step off `sidebar` toward its ink, so the panel reads as lifted even where the rail is the page colour. Tune it with `--theme-shell-ground`.
     - **Not** `sidebar` or `canvas` behind an inset panel. `sidebar` is the page colour in most themes, so the panel would sit on itself; `canvas` is a workspace's artboard, not app chrome.
 - **`primary-mark`** — The brand colour as a line, dot, ring or bar on the page, a card or a muted fill. *Use for:* The ring and dot of a chosen radio, the edge of a selected card or checked box, a switch track, the filled part of a meter, progress bar or slider, a bar beside the current item. Held to 3:1 on `background`, `card` and `muted`. It is `primary` itself unless a dark-mode primary is too dark to show, and then the same colour lifted. A preset sets `theme-primary-mark` only where the lift is not enough.
@@ -36759,7 +37283,7 @@ The `@utility` and `@custom-variant` layer in `styles.css`: what each one is, wh
 
 - **Typography:** The paired `text-*` page tiers (`text-heading-1`, `text-body-md`, `text-label-sm`, `text-mono-md`, …) are documented as `registry.json → tokens.typography` (named without the `text-` prefix). Retrieve one with `sable utility text-heading-1`, all with `sable token typography`.
 
-### relative surface (7)
+### relative surface (8)
 
 - **`sable-surface`** — Paints an element as a semantic surface (card by default) and DERIVES its hover and active fills from it — background, ink, edge and both state colours from one role. *Use for:* A bespoke container whose rows or buttons need hover/selected fills that sit the right step off the container in every theme. Pick the role with a modifier (`sable-surface-muted`, `-popover`, `-accent`); descendants using `sable-surface-interactive` or `sable-well` then compute against it.
     - **Instead of** `bg-card text-card-foreground border-border` plus a hand-mixed hover like `hover:bg-[color-mix(in_oklab,var(--foreground)_8%,var(--card))]`. The utility computes the same mix from whatever role you pick, so it stays one visible step in every preset and mode. Use a component (`Card`, `Panel`) first when one fits.
@@ -36776,6 +37300,9 @@ The `@utility` and `@custom-variant` layer in `styles.css`: what each one is, wh
 - **`sable-surface-ambient`** — Leans a `sable-surface` toward one colour from the content, given in `--ambient` (an album cover, a category). The card fill with a light, fixed share of the colour's hue; the theme's own inks and controls stay, and body and muted text keep 4.5:1 on it for any colour. *Use for:* With `sable-surface`, when many items each carry their own colour: a grid of albums, a long list, hundreds of tiles. It is one custom property per element and no JavaScript.
     - **Instead of** a `ColorScope` per tile, which derives a full palette and writes about eighty properties on each. Use ColorScope for the one region whose buttons, focus rings and popups should take the colour too: a player, an album page.
     - `<div className="sable-surface sable-surface-ambient rounded-md p-3" style={{ "--ambient": album.color }}>…</div>`
+- **`sable-floating`** — The material of a control over a picture, a map or a scene, for something that is not a Sable control: the theme's solid popover, or blurred glass where `--theme-floating-glass: 1` or `data-floating="glass"` chose it. Its ink holds 4.5:1 over any picture by the tint alone, with or without the blur. *Use for:* A place name that follows a point, a caption over a clip, a frame counter. It is the rest state only, with one ink; add your own radius, padding and type.
+    - **Instead of** `bg-background/60 backdrop-blur`, whose text fails over a pale picture. For anything pressed use the floating variant of Button or ToggleGroup, which carry hover, press, focus and disabled. No `text-muted-foreground` on it.
+    - `<span className="sable-floating absolute start-4 top-4 rounded-full px-3 py-1 text-label-md">Ridge, first light</span>`
 - **`sable-surface-interactive`** — Hover / highlighted and pressed / selected fills for a row or button, derived from the surface it sits on. Hover = the surface's hover step (8% ink); active, selected or checked = its active step (12% ink inside a `sable-surface`, `accent` outside one). *Use for:* A clickable row, list item or bespoke button inside a surface, where the hover colour must be one consistent step off THAT surface. Matches `:hover`, `[data-highlighted]` / `[data-active]` and `:active`, `[data-selected]` / `[data-checked]` / `aria-selected` / `aria-checked`, so Base UI items work without extra variants. Pair with `motion-interactive` for the transition.
     - **Instead of** `hover:bg-accent`, `hover:bg-muted` or a hand-written `color-mix(in oklab, var(--foreground) 8%, …)` hover. A fixed hover token is right on one surface and invisible or loud on the next; this one is computed from where the row actually is. Reach for `ListItem`, `Menu` or `Button variant="ghost"` first when they fit.
     - `<button className="sable-surface-interactive sable-frame-inner motion-interactive px-3 py-2 text-start text-body-sm">Rename</button>`
@@ -36852,7 +37379,7 @@ The `@utility` and `@custom-variant` layer in `styles.css`: what each one is, wh
     - **Instead of** `scrollbar-quiet` on a vertical list. A vertical region with no bar and no fade tells a reader nothing about how far through they are.
     - `<div className="flex gap-3 overflow-x-auto scrollbar-hidden">…</div>`
 
-### text (14)
+### text (15)
 
 - **`sable-list`** — A bulleted list as typography: body type, a hanging muted marker, and item rhythm. Put it on a native `<ul>`. *Use for:* Running content with bullets: release notes, a feature list, steps that are not ordered.
     - **Instead of** A stack of `<div>`s with a hand-drawn dot, or an unstyled `<ul>` that inherits the reset (no markers, no indent).
@@ -36872,6 +37399,9 @@ The `@utility` and `@custom-variant` layer in `styles.css`: what each one is, wh
 - **`text-overline`** — The eyebrow / overline / kicker tier: small, letter-spaced, uppercase by default (a theme may set sentence case via `--type-overline-transform`). *Use for:* A section eyebrow above a heading, a stat's label, a badge-style category line. Sits ABOVE and categorises.
     - **Instead of** `text-label-xs uppercase tracking-wider` assembled by hand, or `text-caption`, which sits BELOW and explains. In tool chrome, panel headers use `text-ui-section` instead.
     - `<p className="text-overline text-muted-foreground">Latest news</p>`
+- **`text-num-display`** — Figures that are the picture: the theme's display face at 48px, with tabular lining digits, never wrapping. Weight and tracking follow display-lg. *Use for:* The two to five numbers a section is built on: a result, a spec, a landing page's three. FactList `appearance="figures"` sets it with a label beneath. A preset retunes it with `type-num-display-size`, `-weight`, `-leading` and `-tracking`.
+    - **Instead of** `text-display-*`, whose digits differ in width and whose "318 km/h" breaks onto two lines. For the balance or total a product screen is for, use `text-num-2xl`, which stays in the text face.
+    - `<span className="text-num-display">318 km/h</span>`
 - **`text-ui-title`** — The title of what a panel or inspector shows — the open issue, the selected object: 14px at 600 on a 20px line, one step above `text-ui-md`. *Use for:* The one title at the top of an inspector, a docked panel or a peek view inside the workspace register. Compact `text-title-lg` resolves to it on its own.
     - **Instead of** `text-ui-md` made heavier (a title the size of the description under it reads as a label), or `text-heading-*`, which is page structure rather than chrome.
     - `<h2 className="text-ui-title text-panel-foreground">Refine product detail page</h2>`

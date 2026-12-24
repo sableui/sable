@@ -17,6 +17,13 @@ export const factListVariants = cva("text-body-sm text-foreground", {
 			true: "",
 			false: "",
 		},
+		// Columns are at least one width (`termWidth`, or 8rem) and as wide as the
+		// figure needs. Flex, not an auto-fit grid: a grid holds every column to the
+		// fixed width once the row is full, and a long figure then ran into the next.
+		appearance: {
+			default: "",
+			figures: "flex flex-wrap gap-x-10 gap-y-6",
+		},
 	},
 	compoundVariants: [
 		{ orientation: "horizontal", divided: false, className: "gap-y-2" },
@@ -25,5 +32,6 @@ export const factListVariants = cva("text-body-sm text-foreground", {
 	defaultVariants: {
 		orientation: "horizontal",
 		divided: false,
+		appearance: "default",
 	},
 })

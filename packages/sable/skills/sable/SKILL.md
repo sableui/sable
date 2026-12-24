@@ -7,7 +7,8 @@ description: Use for any UI work in a project that depends on @sableui/react (a 
 
 Build the user's idea with the installed Sable library. The brief decides content
 and behavior, the direction decides the look, Sable supplies components, tokens and
-checks.
+checks. Where a guide's default disagrees with the person's brief or the direction they
+picked, theirs wins, in every guide; "Deliver" says how to record it.
 
 Read guides a part at a time, at the step that needs them: read whole, they filled the
 context of every test build. `sable docs <name> --detail brief` prints a guide's
@@ -39,7 +40,7 @@ names one defect. Asked for a direction only, stop before implementation.
 | Opened for fun or a moment: game, kids, feed, onboarding, launch | `building-an-expressive-surface`. Name those surfaces in the brief. |
 | Explicitly an iOS app prototype | `building-an-ios-prototype`, whole. Sable on every screen, never `konsta`. |
 | A supplied preset | `using-presets`. If the app exists, apply and render it (`polish`). |
-| "Show alternatives" | `developing-taste`. Stop at the comparison if the user keeps the choice. |
+| "Show alternatives" | `setting-a-direction`, "Show three directions". Stop at the comparison. |
 | "What next?", "any ideas?", "what is missing?", "how does this compare to X?" | `explore` (`scoping-a-product`). |
 | "What can you do?", "what can Sable do?" | List the modes above in plain words, each with an example request about their product. |
 | Upgrade, agent setup, Stop hook | `upgrading-sable` |
@@ -53,11 +54,11 @@ for what is open.
 
 | The user has | Then |
 | --- | --- |
-| A filled brief at `design/brief.md` | Their answers are fixed input. Build to them, fill only the blanks, and say where you had to interpret (`writing-a-creative-brief`, "How the builder applies"). Skip the questions it answers. Anything marked "Proposed" was the builder's and may change. |
-| An idea and little else | Ask the questions below, propose a direction, build. |
+| A filled brief at `design/brief.md` | Their answers, and anything marked "Picked", are fixed input. Build to them, fill only the blanks, and say where you had to interpret (`writing-a-creative-brief`, "How the builder applies"). Skip the questions it answers. Anything marked "Proposed" was the builder's and may change. |
+| An idea and little else | Ask the questions below, show three directions, build the one they pick. |
 | Their own designs (a Figma file, screenshots, a mockup folder) | Read them first: a Figma link with the Figma tools, images by viewing them. Their direction is fixed; confirm what is open. Build to the design, not toward Sable's defaults. |
-| A brand (colours, fonts, a logo, an existing site) | The brand fixes colour and type; propose the rest. |
-| A reference ("like Linear", a URL) | Study it, say what you will take and what you will leave. |
+| A brand (colours, fonts, a logo, an existing site) | The brand fixes colour and type; directions cover only what it leaves open. |
+| Images, art direction, or a reference ("like Linear", a URL) | Study what they make possible in layout and treatment, not only colour (`setting-a-direction`, "Study what was supplied"). Say what you will take and leave. |
 | A build they are unhappy with | This is `polish`, not a new build. Run the critique (`sable docs design-critique`) on what exists, say what you found, agree what changes and what stays. |
 
 For a new product, ask in one message, each question with two to four concrete
@@ -78,34 +79,31 @@ has one.
    "How many rounds"): a quick draft (1), standard (3) or thorough (up to 7),
    each with the time it adds, and your recommendation.
 
-End the same message by offering **three ways to set the look**, in plain words:
+When the look is open, end the same message with how to set it, in plain words:
 
-> 1. **Fill in the creative brief yourself.** About a page: what your colours
->    mean, imagery, voice, references, what to avoid. I'll save a blank one at
->    `design/brief.md` (`sable brief --template` prints it); tell me when it's done.
-> 2. **Answer it with me now,** a few questions at a time.
-> 3. **Skip it.** I'll propose a direction and you correct it.
+> 1. **See three directions and pick (recommended).** I build your main screen three
+>    different ways and you choose or mix. In the one build we timed it took about 17
+>    minutes before the rest began; going straight to one was quicker and came out
+>    safer.
+> 2. **Write the creative brief,** alone or with me, if you already know what you want.
+>    About a page; I'll save a blank one at `design/brief.md` (`sable brief --template`).
+> 3. **Leave it to me.** I pick one, say which and why, and carry on.
 
-Recommend 1 or 2 when they have a brand or a strong taste, 3 when they want to
-react to something. For 1, save the template with the answers you already have
-filled in, then wait. For 2, ask sections 3 to 10 in two or three messages with
-options that differ in character, and keep their words as they said them.
-Whichever they pick, `design/brief.md` is the one brief: their answers first,
-blanks marked "Proposed: ...", your part below.
+Then **propose the scope** (`scoping-a-product`): what the product must do, including
+the moments usually forgotten (onboarding, first run, failure, leaving), what the best
+in its category do, and two or three ideas of your own, each with your recommendation.
 
-Then **propose the scope and the direction** before building. Scope first
-(`scoping-a-product`): what the product must do, including the moments usually
-forgotten (onboarding, first run, failure, leaving), what the best in its category
-do, and two or three ideas of your own, each with your recommendation. Then
-the seven lines from `setting-a-direction`, in plain words, naming where you
-interpreted the brief. Let the user correct both. When they want to choose by
-eye, build the one signature surface in two or three named directions first
-(that guide says how).
+Then **show the directions** (`setting-a-direction`, "Show three directions") and wait
+for the pick. They are the first screens you write, so do "Set up" and read what "Build"
+steps 1 and 2 name first. After the pick, and before the second screen, write
+`design/brief.md` (`writing-a-creative-brief`, "Record the pick"). It is the one brief:
+their words, the pick, blanks marked "Proposed: ...", your part below.
 
-Do not ask what the request already answers, for a `fix`, for a follow-up in a
-project whose direction is set, or when the user said to just build it. With no
-one to answer, follow the brief if there is one, derive the rest from the
-product, and state it when you deliver. "Sable's default look" is never a direction.
+Skip the choice when a brief, a design or a preset settles the look, for a `fix`, a
+small or scoped task, a follow-up in a project whose direction is set, or when the user
+said to just build it. Do not ask what the request already answers. With no one to
+answer, pick one direction, derive the rest from the product, and state both when you
+deliver. "Sable's default look" is never a direction.
 
 ## Set up
 
@@ -125,15 +123,16 @@ layer; `getting-started` has the stack for an empty one.
 ## Build
 
 1. **Scope and direction.** `scoping-a-product`; then `setting-a-direction` and its
-   "Starting points" entry for this kind of product (`--section "Banking"`). Write
-   both into the builder's part of `design/brief.md` (`sable brief --template` has
-   the headings): scope, the seven lines and how they differ from your habits, and
+   "Starting points" entry for this kind of product (`--section "Banking"`). Write scope
+   and the chosen direction into the builder's part of `design/brief.md` (`sable brief
+   --template` has the headings): scope, the seven lines and how they differ from your habits, and
    the screens table, where every screen and its phone layout says what the
    signature idea does there. Label invented content.
 2. **The kind of thing.** One core: `designing-an-app` for product screens, or
    `building-a-marketing-site` for a landing, pricing or sign-up page, with its
    "Typography" and "The hero". Then `building-a-page` (or `building-a-tool`) for
-   the mechanics. Now write code. Read each later section as you reach that screen:
+   the mechanics. Then `deciding-the-details`: the judgments a senior designer makes
+   unasked. Now write code. Read each later section as you reach that screen:
    "Lists and tables" with the first list, "A focused flow" with the first flow.
 3. **Search, then compose.** `sable search "<need>"` for each recognizable element
    before you write it, then `sable component <Name> --props`. Design the one to
@@ -217,8 +216,10 @@ serious problem was found there, after all the automated checks had passed.
    (`--mode both` when it ships light and dark). It measures what lint cannot
    see and saves the captures the next steps need: each width full page,
    greyscale, and the focus ring (Sable draws it; never add a global
-   `:focus-visible` rule). Fix what it reports as broken. Each observation is a
-   question: answer it by fixing the screen or by saying why it is intended.
+   `:focus-visible` rule). Include a phone, the default and a large window
+   (the default sizes are 1280, 390, 1920 and 2560). Take open menus,
+   dialogs and later steps with `sable capture`, and film anything that moves or loads with `sable capture --record <screen>`. Fix what it reports as broken. Each
+   observation is a question: answer it by fixing the screen or by saying why it is intended.
 3. **Finish.** `finishing-a-design`, its core: first whether each main screen is
    useful at 390px (can the person see what they came for, and act on it), then
    fifteen checks of spacing, alignment and type at desktop and 390px. Read a later
@@ -229,10 +230,11 @@ serious problem was found there, after all the automated checks had passed.
    read every "390px" and "phone" in the guides as its smallest window.
 4. **Judge.** `sable docs design-critique` (yours is "How many rounds"; the reviewer
    reads it whole), by a second agent given only the
-   captures, the direction's seven lines, the brief's references and what it must
-   not look like, that guide and `sable docs craft-review`: not your reasoning or
-   the code. It returns a verdict and findings. Fix them, recapture, and send the
-   new captures to a fresh agent. Repeat until the verdict is "holds up" or the
+   captures (large and phone sizes, interactive states, a recording where something
+   moves), the direction's seven lines, the brief's references and what it must
+   not look like, the decisions already made, that guide, `deciding-the-details` and
+   `sable docs craft-review`: not your reasoning or the code. It returns a verdict and
+   findings. Fix them, recapture, and send the new captures to a fresh agent. Repeat until the verdict is "holds up" or the
    rounds the user chose run out (three when nobody chose). "Holds up, if these
    are fixed" is not a pass while any of them is blocking: fix them and have a
    fresh reviewer check those fixes, in the last round too. Say which round you
@@ -260,10 +262,10 @@ serious problem was found there, after all the automated checks had passed.
    each with its reason, and write the ones they approve into the project's
    instructions.
 
-No Sable command scores taste. A passing check is a contract result and a clean
-`inspect` is a set of measurements; neither is design approval, and the delivery
-must not imply it. Report which captures were judged, by whom, the verdict, and
-which of these steps you did not do.
+No Sable command scores taste. A passing `sable check`, whatever number it prints, says
+the code keeps Sable's contract, and a clean `inspect` is a set of measurements. Neither
+says the design is good, and the delivery must not imply it. Report which captures were
+judged, by whom, the verdict, and which of these steps you did not do.
 
 ## Deliver
 
@@ -284,7 +286,7 @@ unfinished or untested.
   During a `fix` or `polish`, a missing basic you happen to see (no search on
   a long list, no way to undo) gets one line at the end, not a detour. Do not
   repeat an offer the user has declined in this project; the brief records it.
-- **The user's direction wins over a foundation rule.** Build it their way, record it
+- **Where the user's direction won over a rule or a guide,** record it
   (`sable inspect --accept <check> --reason "<whose direction>"`), and list at most
   five such places with what the rule would do. Offer; never apply without a yes
   (`craft-review`).

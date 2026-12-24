@@ -5,7 +5,7 @@ import type { ComponentProps, MouseEvent, ReactNode } from "react"
 import { Icon } from "../../icon"
 import { cn } from "../../lib/cn"
 import { useDensity, useTypeTier } from "../../lib/density"
-import { FIELD_SHELL, FIELD_SHELL_XS, MOBILE_FIELD_TIER } from "../../lib/field-shell"
+import { FIELD_PX, FIELD_SHELL, FIELD_SHELL_XS, MOBILE_FIELD_TIER } from "../../lib/field-shell"
 import { Button } from "../button/button"
 
 export type NumberFieldProps = Omit<
@@ -75,13 +75,13 @@ const SIZES = {
 		group: "h-(--control-md)",
 		step: "icon-sm",
 		stepClass: "mx-[calc((var(--control-md)-var(--control-sm)-2px)/2)]",
-		text: "px-3",
+		text: cn("px-(--field-px)", FIELD_PX.md),
 	},
 	sm: {
 		group: "h-(--control-sm)",
 		step: "icon-xs",
 		stepClass: "mx-[calc((var(--control-sm)-var(--control-xs)-2px)/2)]",
-		text: "px-2.5",
+		text: cn("px-(--field-px)", FIELD_PX.sm),
 	},
 	xs: {
 		group: cn("h-(--control-xs)", FIELD_SHELL_XS),

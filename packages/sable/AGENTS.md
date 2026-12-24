@@ -114,7 +114,7 @@ The numbered steps are the manual route and what `init` and `doctor` check again
 
 10. **Build with a brief and a learning loop.** `sable docs designing-a-surface` covers purpose, story, visual direction, interaction, and adaptation. `sable learn --search "editorial hierarchy"` retrieves conditional precedents from the installed package and project-owned `.sable/lessons/`. `sable grade --template` supplies an evidence review record; `sable docs reviewing-a-design` explains the rendered checks. Record a useful discovery with `sable learn --template` and `--record <file.json>`. Local records survive package upgrades and remain provisional observations. Neither source conformance nor a complete evidence record independently proves taste.
 
-For a substantial new visual direction, read `sable docs developing-taste`. If the project keeps a
+When the look is open, show three directions built as the real main screen and let the person pick (`sable docs setting-a-direction --section "Show three directions"`), then record the pick in `design/brief.md`. Before the first screen read `sable docs deciding-the-details`. For references, an atlas and recorded preferences, read `sable docs developing-taste`. If the project keeps a
 visual atlas (`.sable/atlas/`), use `sable atlas --search "<context>" --contrast
 --limit 3 --json`, then `--show <id>`, and actually view the returned capture paths. When meaningful alternatives need comparison, use bounded rendered
 directions with `sable explore`. Keep the factual brief and primary flow fixed.

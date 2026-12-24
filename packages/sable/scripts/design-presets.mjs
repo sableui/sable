@@ -139,9 +139,47 @@ const TEMPLATE_TONES = {
 	"tone-1": "var(--primary)", "tone-1-foreground": "var(--primary-foreground)", "theme-tone-1-mark": "var(--primary)",
 	"tone-2": "var(--muted-foreground)", "tone-2-foreground": "var(--background)",
 }
+/** Sable's own field, written out: an outlined field on the card. Nobody found the filled one while the template said nothing about fields. */
+const TEMPLATE_FIELDS = { "theme-field": "var(--card)", "theme-field-border": "var(--input)", "theme-field-hover": "var(--card)" }
+
 function templateTokens(tokens) {
-	const { "theme-tone-2-mark": _, ...own } = tokens
-	return { ...own, ...TEMPLATE_HIGHLIGHT, ...TEMPLATE_TONES }
+	// The font tokens come from `fonts`. Repeated here, they went stale the moment an author changed a typeface.
+	const { "theme-tone-2-mark": _mark, "font-sans": _sans, "font-mono": _mono, "font-display": _display, ...own } = tokens
+	return { ...own, ...TEMPLATE_HIGHLIGHT, ...TEMPLATE_TONES, ...TEMPLATE_FIELDS }
+}
+
+/** A preset that names a typeface twice, two ways: which tokens to drop, rather than that something differs. */
+function fontDrift(input) {
+	const drift = ["shared", "light", "dark"].flatMap((group) =>
+		["sans", "mono", "display"].flatMap((role) => {
+			const token = input?.tokens?.[group]?.[`font-${role}`]
+			const declared = input?.fonts?.[role]
+			return typeof token === "string" && typeof declared === "string" && token !== declared ? [{ group, role, token, declared }] : []
+		}),
+	)
+	if (!drift.length) return null
+	const first = (stack) => stack.split(",")[0].trim().replace(/^["']|["']$/g, "")
+	const error = new Error(
+		`fonts and the font tokens disagree:\n${drift.map((d) => `  tokens.${d.group}["font-${d.role}"] ${first(d.token) === first(d.declared) ? `lists other fallbacks than fonts.${d.role}` : `is ${first(d.token)}, and fonts.${d.role} is ${first(d.declared)}`}`).join("\n")}\nDelete ${drift.length === 1 ? "that token" : "those tokens"}: sable preset --css writes --font-sans, --font-mono and --font-display from fonts. Or set each to the same stack as fonts.`,
+	)
+	error.code = "ERR_PRESET_INVALID"
+	error.data = { fontTokens: drift.map(({ group, role, declared }) => ({ path: `tokens.${group}.font-${role}`, set: declared })) }
+	error.suggestions = [`Delete ${drift.map((d) => `tokens.${d.group}["font-${d.role}"]`).join(", ")}`, "sable docs creating-a-preset"]
+	return error
+}
+
+/** Everything wrong with the file. When fonts are all that is wrong, the answer that fixes it. */
+function readPreset(file) {
+	const input = JSON.parse(readFileSync(resolve(file), "utf8"))
+	try {
+		return parsePreset(input)
+	} catch (error) {
+		const fonts = fontDrift(input)
+		if (!fonts) throw error
+		const others = String(error.message).split("\n").filter((line) => !/^font-\w+ differs from the declared font stack\.$/.test(line))
+		if (others.length) fonts.message = `${others.join("\n")}\n${fonts.message}`
+		throw fonts
+	}
 }
 
 /** Warn when a preset has its own primary and still carries Sable's purple highlight: a leftover, not a choice. */
@@ -173,7 +211,7 @@ try {
 	} else {
 		const file = flags.get(action)
 		if (!file || file.startsWith("--")) throw new Error(`${action} requires a preset JSON path.`)
-		const preset = parsePreset(JSON.parse(readFileSync(resolve(file), "utf8")))
+		const preset = readPreset(file)
 		const installed = JSON.parse(readFileSync(resolve(packageRoot, "package.json"), "utf8")).version
 		const warnings = [...versionWarnings(preset, installed), ...(action === "--check" ? await highlightWarnings(preset) : [])]
 		const warningText = warnings.map((w) => `\nWarning: ${w.message}\n  → ${w.suggestion}`).join("")

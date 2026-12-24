@@ -202,6 +202,20 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 		pairsWith: ["sable-surface", "sable-surface-interactive"],
 	},
 	{
+		name: "sable-floating",
+		kind: "utility",
+		family: "relative surface",
+		intent:
+			"The material of a control over a picture, a map or a scene, for something that is not a Sable control: the theme's solid popover, or blurred glass where `--theme-floating-glass: 1` or `data-floating=\"glass\"` chose it. Its ink holds 4.5:1 over any picture by the tint alone, with or without the blur.",
+		whenToUse:
+			"A place name that follows a point, a caption over a clip, a frame counter. It is the rest state only, with one ink; add your own radius, padding and type.",
+		insteadOf:
+			"`bg-background/60 backdrop-blur`, whose text fails over a pale picture. For anything pressed use the floating variant of Button or ToggleGroup, which carry hover, press, focus and disabled. No `text-muted-foreground` on it.",
+		example: `<span className="sable-floating absolute start-4 top-4 rounded-full px-3 py-1 text-label-md">Ridge, first light</span>`,
+		keywords: ["glass", "frosted", "blur", "over image", "over photo", "overlay label", "map label", "caption", "translucent"],
+		pairsWith: ["sable-surface"],
+	},
+	{
 		name: "sable-surface-interactive",
 		kind: "utility",
 		family: "relative surface",
@@ -578,6 +592,20 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 			"`text-label-xs uppercase tracking-wider` assembled by hand, or `text-caption`, which sits BELOW and explains. In tool chrome, panel headers use `text-ui-section` instead.",
 		example: `<p className="text-overline text-muted-foreground">Latest news</p>`,
 		keywords: ["eyebrow", "overline", "kicker", "uppercase label", "section label", "small caps label"],
+	},
+	{
+		name: "text-num-display",
+		kind: "utility",
+		family: "text",
+		intent:
+			"Figures that are the picture: the theme's display face at 48px, with tabular lining digits, never wrapping. Weight and tracking follow display-lg.",
+		whenToUse:
+			"The two to five numbers a section is built on: a result, a spec, a landing page's three. FactList `appearance=\"figures\"` sets it with a label beneath. A preset retunes it with `type-num-display-size`, `-weight`, `-leading` and `-tracking`.",
+		insteadOf:
+			"`text-display-*`, whose digits differ in width and whose \"318 km/h\" breaks onto two lines. For the balance or total a product screen is for, use `text-num-2xl`, which stays in the text face.",
+		example: `<span className="text-num-display">318 km/h</span>`,
+		keywords: ["big number", "display numeral", "headline figure", "stat", "hero number", "spec", "score"],
+		pairsWith: ["text-num-2xl"],
 	},
 	{
 		name: "text-ui-title",

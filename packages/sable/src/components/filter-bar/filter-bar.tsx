@@ -4,7 +4,7 @@ import { type ComponentPropsWithRef, type ReactNode, useId, useRef } from "react
 import { Icon } from "../../icon"
 import { cn } from "../../lib/cn"
 import { useTypeTier } from "../../lib/density"
-import { FIELD_SHELL } from "../../lib/field-shell"
+import { FIELD_PX, FIELD_SHELL } from "../../lib/field-shell"
 import { useEdgeFade } from "../../lib/use-edge-fade"
 import { Button } from "../button/button"
 import { Field } from "../form/form"
@@ -152,7 +152,8 @@ function CustomFilterTrigger({ filter, chosen, onChosenChange }: CustomFilterPro
 			<PopoverTrigger
 				data-set={set ? "" : undefined}
 				className={cn(
-					"flex h-(--control-sm) min-w-0 items-center justify-between gap-1.5 px-2.5",
+					"flex h-(--control-sm) min-w-0 items-center justify-between gap-1.5 px-(--field-px)",
+					FIELD_PX.sm,
 					tier.control,
 					FIELD_SHELL,
 					"data-[popup-open]:ring-2 data-[popup-open]:ring-ring",

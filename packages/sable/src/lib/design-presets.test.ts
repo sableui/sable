@@ -37,6 +37,28 @@ describe("preset CLI", () => {
 			expect(css).not.toMatch(/var\(--(?:zinc|white|torch-red)/)
 		} finally { rmSync(root, { recursive: true, force: true }) }
 	})
+	it("takes a change of typeface in one place, and says which token is stale when a file has two", () => {
+		const root = mkdtempSync(join(tmpdir(), "sable-preset-cli-"))
+		const file = join(root, "p.json")
+		const run = (...args: string[]) => spawnSync(process.execPath, [cli, "preset", ...args], { cwd: root, encoding: "utf8" })
+		try {
+			const preset = template()
+			for (const group of ["shared", "light", "dark"]) expect(Object.keys(preset.tokens[group]).filter((name) => name.startsWith("font-"))).toEqual([])
+			preset.fonts = { ...preset.fonts, sans: '"Barlow", sans-serif' }
+			writeFileSync(file, JSON.stringify(preset))
+			expect(run("--check", file).status).toBe(0)
+			expect(run("--css", file).stdout).toContain('--font-sans: "Barlow", sans-serif')
+			// A file made from the older template still carries the tokens.
+			preset.tokens.light["font-sans"] = '"Figtree", sans-serif'
+			writeFileSync(file, JSON.stringify(preset))
+			const stale = run("--check", file)
+			expect(stale.status).toBe(1)
+			const error = JSON.parse(stale.stderr)
+			expect(error.message).toContain('tokens.light["font-sans"] is Figtree, and fonts.sans is Barlow')
+			expect(error.suggestions[0]).toBe('Delete tokens.light["font-sans"]')
+			expect(error.data.fontTokens).toEqual([{ path: "tokens.light.font-sans", set: '"Barlow", sans-serif' }])
+		} finally { rmSync(root, { recursive: true, force: true }) }
+	})
 	it("warns, without failing, when the preset was authored with a newer Sable than is installed", () => {
 		const root = mkdtempSync(join(tmpdir(), "sable-preset-cli-"))
 		try {

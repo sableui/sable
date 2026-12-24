@@ -1,12 +1,14 @@
 # Creative brief: <product name>
 
-Save as `design/brief.md`. Answer in your own words; a line or two each is enough.
-Answer the three marked **required**. Leave any other blank and the builder
-proposes it, marked "Proposed". What you write is followed; where it needed
-interpreting, the builder says so below.
+Save as `design/brief.md`. This is the record every screen is held to. If you picked a
+direction from ones you were shown, the builder fills this in from your pick, marked
+"Picked". If you are writing it first, answer in your own words; a line or two each is
+enough. Answer the three marked **required**. Leave any other blank and the builder
+shows you options or proposes it, marked "Proposed". What you write or picked is
+followed; where it needed interpreting, the builder says so below.
 Delete the help lines (>) as you go. Help with answers: `sable docs writing-a-creative-brief`.
 
-Filled in by: <you / you and the builder>
+Filled in by: <you / you and the builder / the builder, from your pick>
 
 ## 1. Who and what (required)
 Who opens this, on what screen, how often, and what one thing do they open it to do?
@@ -98,6 +100,9 @@ Answer:
 
 The builder fills this in. It never changes an answer above; a blank gets "Proposed: ...".
 
+## The pick
+The direction chosen: its name and sentence, who chose it and when, why in their words, what was mixed in, and why the others lost. "None shown" and the reason, if it was skipped.
+
 ## How I read it
 Each place an answer had to be interpreted or two answers disagreed, and what was done.
 
@@ -114,3 +119,4 @@ The seven commitments (`setting-a-direction`), and how this differs from the bui
 ## States, journey and motion
 
 ## Decisions and reviews
+One line each: date, what was decided, who decided, why, and what it replaced. A later review reads this first.

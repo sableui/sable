@@ -26,6 +26,10 @@ with it that they would not without it? There are five honest answers.
 image with no job is decoration, and decoration is where generated-looking
 pages come from.
 
+When the person supplied pictures, study what they make possible in layout before
+placing any ([setting-a-direction.md](./setting-a-direction.md), "Study what was
+supplied").
+
 Then decide the **posture** for the whole product, as the direction decides
 colour's share (`sable docs setting-a-direction`, commitment 7):
 
@@ -165,7 +169,8 @@ these for the whole product and write them in the brief.
   scope must stay light or dark with the page around it.
 - **Controls over an image belong to the image's quiet part.** Put them
   where the picture is calm, give them their own backing (a blur, a scrim,
-  a solid chip) so they pass contrast on any cover, and show them on hover
+  a solid chip) so they pass contrast on any cover (blur alone rarely does:
+  [deciding-the-details.md](./deciding-the-details.md), "Scenes and imagery"), and show them on hover
   and on keyboard focus alike. A caption laid over artwork hides the
   artwork; below it or beside it is usually better for anything a person
   came to look at.

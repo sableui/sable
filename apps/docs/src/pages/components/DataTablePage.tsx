@@ -209,6 +209,7 @@ function PageLedger() {
 					cell: (c) => (
 						<OverflowMenu label={`Actions for ${c.merchant}`}>
 							<MenuItem>Add a note</MenuItem>
+							<MenuItem>Mark as reviewed</MenuItem>
 						</OverflowMenu>
 					),
 				},

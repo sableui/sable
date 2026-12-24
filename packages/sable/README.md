@@ -239,6 +239,10 @@ and distinguish an actual human judgment from an agent observation. Human-only
 retrieval is the default. These tools do not update model weights. See
 `sable docs developing-taste` for the complete workflow.
 
+A new build with no direction supplied starts by showing three directions as the real
+main screen; the person picks or mixes, and the pick is recorded in `design/brief.md`
+(`sable docs setting-a-direction`, `sable docs deciding-the-details`).
+
 ### iOS prototypes
 
 For a clickable iOS prototype (demos and presentations, not production), ask the

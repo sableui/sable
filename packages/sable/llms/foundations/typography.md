@@ -31,7 +31,7 @@ Every tier belongs to one family, and the family is the decision. Size follows f
 | `Body  body-lg/md/sm/xs` | 17 / 15 / 13 / 12px · 400 | Reading text. -lg is the lede; -xs is a dense-UI floor, not a prose size. |
 | `Label  label-lg/md/sm/xs · caption` | 14 / 12 / 11 / 11px · 500; caption 12 · 400 | Functional, scannable text of one to three words, sentence case. Caption is also the group-label tier: nav sections, menu groups. |
 | `Overline  overline` | 12px · 600 · uppercase, tracked | The eyebrow: an editorial kicker above a marketing heading, at most one per view. Label `eyebrow` renders it. Never product chrome. |
-| `Number  num-2xl/xl/lg/md/sm` | 40 / 28 / 20px · 500; 15 / 13px · 400 · tabular | Figures people read: money, counts, metrics, table amounts. The text face with tabular figures. num-2xl is the one figure a screen is for; num-md and num-sm match body-md and body-sm beside them. |
+| `Number  num-display/2xl/xl/lg/md/sm` | 48 · 600; 40 / 28 / 20px · 500; 15 / 13px · 400 · tabular | Figures people read: money, counts, metrics, table amounts. The text face with tabular figures; num-display takes the display face, for figures that are the picture. num-2xl is the one figure a screen is for; num-md and num-sm match body-md and body-sm beside them. |
 | `Mono  mono-xl/lg/md/caption/sm` | 28 / 20 / 13 / 12 / 11px · tabular | Machine identifiers and code: hashes, IDs, keys, log lines, technical readouts. |
 
 ## Text color

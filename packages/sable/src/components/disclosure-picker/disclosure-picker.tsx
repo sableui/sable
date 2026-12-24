@@ -15,7 +15,7 @@ import {
 } from "react"
 import { Icon } from "../../icon"
 import { cn } from "../../lib/cn"
-import { FIELD_SHELL_XS } from "../../lib/field-shell"
+import { FIELD_PX, FIELD_SHELL_XS } from "../../lib/field-shell"
 import { useIsomorphicLayoutEffect } from "../../lib/use-isomorphic-layout-effect"
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../collapsible/collapsible"
 import { SearchInput } from "../search-input/search-input"
@@ -361,7 +361,7 @@ export function DisclosurePickerTrigger({
 							// Hover is a step off whatever surface the row sits on, never a
 							// fixed fill: a popover-coloured hover read as a hole in the panel.
 							"rounded-[inherit] sable-surface-interactive",
-							size === "sm" ? "h-(--control-sm) px-2.5" : "h-(--control-md) px-3",
+							size === "sm" ? cn("h-(--control-sm) px-(--field-px)", FIELD_PX.sm) : cn("h-(--control-md) px-(--field-px)", FIELD_PX.md),
 							// Closed, the row is its own well; open, the root's well holds both.
 							!open && "sable-well",
 						),

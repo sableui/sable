@@ -20,17 +20,19 @@ import { createServer } from "node:http"
 import { availableParallelism } from "node:os"
 import { dirname, extname, join, relative, resolve, sep } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
-import { MODE_SOURCE, SETTLE_SOURCE, WALK_SOURCE, isSize, openBrowser, readSizes } from "./design-inspect.mjs"
+import { MODE_SOURCE, SETTLE_SOURCE, WALK_SOURCE, heightFor, isSize, openBrowser, readSizes } from "./design-inspect.mjs"
 
 const DEFAULT_OUT = join(".sable", "captures")
 const DEFAULT_FILES = ["design/captures.json", "design/captures.mjs", "design/captures.js"]
 const MODES = ["light", "dark"]
+/** With no widths of its own a file gets these: a laptop, a phone, and the two large monitors nobody opens the build on. */
+const DEFAULT_WIDTHS = [1440, 390, 1920, 2560]
+const LARGE = 1800
 const MAX_HEIGHT = 16000 // Chrome cannot paint a taller surface in one piece.
 
 export const TEMPLATE = {
 	base: "http://localhost:5173",
 	out: ".sable/captures",
-	widths: [1440, 390],
 	modes: ["light", "dark"],
 	screens: [
 		{ name: "home", path: "/" },
@@ -97,7 +99,7 @@ export function nameSizes(widths) {
 		const kind = size.width < 600 ? "mobile" : size.width < 1024 ? "tablet" : "desktop"
 		const name = size.name ?? (sizes.some((known) => known.name === kind) ? `${kind}-${size.width}` : kind)
 		if (!/^[\w-]+$/.test(name) || sizes.some((known) => known.name === name)) throw configError(`Size name "${name}" must be unique, and only letters, digits, - and _.`)
-		sizes.push({ name, width: size.width, height: size.height ?? (kind === "mobile" ? 844 : kind === "tablet" ? 1024 : 900), touch: kind === "mobile" })
+		sizes.push({ name, width: size.width, height: size.height ?? (kind === "mobile" ? 844 : kind === "tablet" ? 1024 : size.width >= LARGE ? heightFor(size.width) : 900), touch: kind === "mobile" })
 	}
 	return sizes
 }
@@ -112,7 +114,7 @@ export function planCaptures(config, { only, widths, mode, declared } = {}) {
 	if (!config || typeof config !== "object" || Array.isArray(config)) throw configError("A captures file holds one object with a list of screens.")
 	onlyKeys(config, FILE_KEYS, "The captures file")
 	if (!Array.isArray(config.screens) || !config.screens.length) throw configError("The captures file needs a list of screens.")
-	const fileWidths = config.widths ?? declared ?? [1440, 390]
+	const fileWidths = config.widths ?? declared ?? DEFAULT_WIDTHS
 	if (!Array.isArray(fileWidths) || !fileWidths.length) throw configError("widths is a list, such as [1440, 390].")
 	// Named over every width the file and the flags mention, so a retake at one width keeps its file name.
 	const sizes = nameSizes([...fileWidths, ...config.screens.flatMap((screen) => (Array.isArray(screen?.widths) ? screen.widths : [])), ...(widths ?? [])])
@@ -137,7 +139,9 @@ export function planCaptures(config, { only, widths, mode, declared } = {}) {
 		const modes = checkModes(screen.modes ?? fileModes, where)
 		for (const entry of own) {
 			const size = sizeOf(entry)
-			for (const each of mode ? [mode] : modes) shots.push({ id: `${screen.name}-${size.name}-${each}`, screen, size, mode: each })
+			// The large sizes are there for the layout, which is the same in both modes, so by default they are taken in one.
+			const once = own === DEFAULT_WIDTHS && size.width >= LARGE
+			for (const each of mode ? [mode] : once ? modes.slice(0, 1) : modes) shots.push({ id: `${screen.name}-${size.name}-${each}`, screen, size, mode: each })
 		}
 	}
 	if (only?.length) {
@@ -453,8 +457,13 @@ const pause = (ms) => new Promise((done) => setTimeout(done, ms))
 
 class StepError extends Error {}
 
+/** A page gets this long to fire its load event. After it, what is on the screen is photographed, and the note says what was missing. */
+const LOAD_LIMIT = 20_000
+/** A step written as code gets this long, or the file's timeout when that is longer. */
+const FUNCTION_LIMIT = 30_000
+
 /** Requests under way. A quiet moment is what "loaded" means once a step has changed the route. */
-function watchRequests(raw) {
+function watchRequests(raw, strained = () => {}) {
 	const open = new Set()
 	let last = Date.now()
 	raw.on("request", (request) => {
@@ -465,8 +474,13 @@ function watchRequests(raw) {
 	for (const event of ["requestfinished", "requestfailed"])
 		raw.on(event, (request) => {
 			if (open.delete(request)) last = Date.now()
+			if (event === "requestfailed" && NO_ANSWER.test(request.failure()?.errorText ?? "")) strained()
 		})
-	return async (idle, limit) => {
+	// What the app itself asks for may be refused on purpose, by a step that shows the error. Its files may not.
+	raw.on("response", (response) => {
+		if (/^(429|502|503|504)$/.test(response.status()) && !/xhr|fetch/.test(response.request().resourceType())) strained()
+	})
+	const quiet = async (idle, limit) => {
 		const end = Date.now() + limit
 		while (Date.now() < end) {
 			if (!open.size && Date.now() - last >= idle) return true
@@ -474,7 +488,12 @@ function watchRequests(raw) {
 		}
 		return false
 	}
+	/** What is still unanswered, for the message that says why a page never came to rest. */
+	quiet.waiting = () => [...open].map((request) => request.url().split("?")[0].slice(-80))
+	return quiet
 }
+/** The server gave up on a request, which is what a small one does when several pages load at once. */
+const NO_ANSWER = /ERR_(CONNECTION_(REFUSED|RESET|CLOSED|TIMED_OUT|ABORTED)|EMPTY_RESPONSE|TIMED_OUT|HTTP2_\w+)/
 
 export function describeStep(step) {
 	if (typeof step === "function") return `the function ${step.name || "in the file"}`
@@ -510,7 +529,17 @@ async function find(page, value, timeout, options) {
 
 async function runStep(page, step, shot, timeout) {
 	const { mouse, keyboard } = page.raw
-	if (typeof step === "function") return step(page.raw, { size: shot.size.name, width: shot.size.width, mode: shot.mode })
+	if (typeof step === "function") {
+		// It may wait for a signal the page never gives, and nothing else would end it.
+		const limit = Math.max(FUNCTION_LIMIT, timeout)
+		let timer
+		const late = new Promise((_, fail) => {
+			timer = setTimeout(() => fail(new StepError(`it had not finished after ${limit / 1000}s. If it waits for a signal from the page, the signal never came: give that wait a timeout of its own, or use { "waitFor": target }`)), limit)
+		})
+		const work = Promise.resolve(step(page.raw, { size: shot.size.name, width: shot.size.width, mode: shot.mode }))
+		work.catch(() => {}) // Late, it fails when its page closes, and the run is past it.
+		return Promise.race([work, late]).finally(() => clearTimeout(timer))
+	}
 	if (step.click !== undefined) {
 		const { x, y } = await find(page, step.click, timeout)
 		return mouse.click(x, y)
@@ -576,11 +605,12 @@ async function takeOne(run, shot) {
 	const limit = 90_000
 	let page
 	let timer
+	const at = { doing: "opening the page" }
 	const late = new Promise((done) => {
-		timer = setTimeout(() => done({ failed: `the page did not answer within ${limit / 1000}s`, picture: null, notes: [] }), limit)
+		timer = setTimeout(() => done({ failed: `the page did not answer within ${limit / 1000}s. It stopped while ${at.doing}`, picture: null, notes: [] }), limit)
 	})
 	try {
-		return await Promise.race([late, photograph(run, shot, (opened) => (page = opened))])
+		return await Promise.race([late, photograph(run, shot, (opened) => (page = opened), at)])
 	} finally {
 		clearTimeout(timer)
 		// Not waited for: closing a page that has stopped answering can take as long again.
@@ -588,56 +618,92 @@ async function takeOne(run, shot) {
 	}
 }
 
-async function photograph(run, shot, opened) {
-	const { config, browser, base } = run
-	const { screen, size, mode } = shot
-	const motion = run.motion || (screen.motion ?? config.motion ?? false)
+/** A page of this shot's size and mode, with what goes wrong on it collected. */
+async function openPage(run, shot, motion) {
+	const { config, browser } = run
+	const { size, mode } = shot
 	const notes = []
-	const page = await browser.page({ ...size, mode, isolated: true, reduced: !motion, scale: config.scale ?? 1 })
-	opened(page)
-	const quiet = watchRequests(page.raw)
 	const say = (text) => notes.includes(text) || notes.push(text)
+	const page = await browser.page({ ...size, mode, isolated: true, reduced: !motion, scale: config.scale ?? 1 })
+	let strained = false
+	const quiet = watchRequests(page.raw, () => (strained = true))
 	page.raw.on("pageerror", (error) => say(`error on the page: ${String(error.message ?? error).split("\n")[0].slice(0, 200)}`))
 	page.raw.on("console", (message) => message.type() === "error" && !/Failed to load resource/.test(message.text()) && say(`console error: ${message.text().split("\n")[0].slice(0, 200)}`))
 	page.raw.on("response", (response) => response.status() >= 400 && say(`${response.status()} from ${response.url().slice(0, 120)}`))
-	try {
-		await page.focus().catch(() => {})
-		await page.before(SEED_SOURCE(mode, { ...config.storage, ...screen.storage }, run.modeKey))
-		try {
-			await page.load(/^[a-z]+:/i.test(screen.path) ? screen.path : `${base.replace(/\/$/, "")}/${screen.path.replace(/^\//, "")}`)
-		} catch (error) {
-			throw new StepError(`open ${screen.path}: ${error.message.split("\n")[0]}`)
-		}
-		await quiet(250, 8000)
-		let found = await page.evaluate(MODE_CHECK_SOURCE(mode))
-		for (const key of found.likely ?? []) {
-			const before = await page.evaluate(STORE_SOURCE(key, mode))
-			await page.raw.reload({ waitUntil: "load", timeout: 45000 })
-			await quiet(250, 8000)
-			if ((await page.evaluate(MODE_CHECK_SOURCE(mode))).ok) {
-				found = { ok: true, key }
-				break
-			}
-			await page.evaluate(STORE_SOURCE(key, before))
-		}
-		if (found.key) run.modeKey ??= found.key
-		if (!found.ok) {
-			await page.evaluate(MODE_SOURCE(mode))
-			say(`no stored colour preference turned this page ${mode}, so the class was set on <html>. If the app stores it under a key of its own, add "storage": { "<key>": "{mode}" }`)
-		}
-		await page.evaluate(SETTLE_SOURCE)
+	return { page, quiet, notes, say, strained: () => strained }
+}
 
-		for (const [i, step] of (screen.steps ?? []).entries()) {
-			if (step.on && step.on !== size.name) continue
-			try {
-				await runStep(page, step, shot, config.timeout ?? 5000)
-				await quiet(80, 5000)
-				await page.evaluate(SETTLE_SOURCE)
-			} catch (error) {
-				const picture = await page.frame().catch(() => null)
-				throw Object.assign(new StepError(`step ${i + 1}, ${describeStep(step)}: ${error.message.split("\n")[0]}`), { picture })
-			}
+/** Open the screen in the mode asked for, and run its steps. */
+async function reach(run, shot, { page, quiet, say }, { at = {}, reloaded = () => {}, onStep = () => {} } = {}) {
+	const { config, base } = run
+	const { screen, size, mode } = shot
+	let whole = true
+	const rest = async () => {
+		if ((await quiet(250, whole ? 8000 : 1500)) || !whole) return
+		const waiting = quiet.waiting()
+		if (waiting.length) say(`still waiting for ${waiting.slice(0, 2).join(" and ")}${waiting.length > 2 ? ` and ${waiting.length - 2} more` : ""} after 8s, and taken without it`)
+	}
+	at.doing = `opening ${screen.path}`
+	await page.focus().catch(() => {})
+	await page.before(SEED_SOURCE(mode, { ...config.storage, ...screen.storage }, run.modeKey))
+	try {
+		await page.load(/^[a-z]+:/i.test(screen.path) ? screen.path : `${base.replace(/\/$/, "")}/${screen.path.replace(/^\//, "")}`, LOAD_LIMIT)
+	} catch (error) {
+		// Drawn, with one file that never arrives, is still a page to look at. Nothing drawn is not.
+		const drawn = /timeout/i.test(`${error.name} ${error.message}`) && (await Promise.race([page.evaluate("document.readyState !== 'loading' && document.body?.childElementCount > 0"), pause(3000)]).catch(() => false))
+		const waiting = quiet.waiting()
+		const missing = waiting.length ? `, still waiting for ${waiting.slice(0, 2).join(" and ")}` : ""
+		if (!drawn) throw new StepError(`open ${screen.path}: ${/timeout/i.test(error.message) ? `nothing had loaded after ${LOAD_LIMIT / 1000}s${missing}` : error.message.split("\n")[0]}`)
+		whole = false
+		say(`the page never finished loading (${LOAD_LIMIT / 1000}s${missing}), and was taken as it stood`)
+	}
+	await rest()
+	at.doing = "checking its colour mode"
+	let found = await page.evaluate(MODE_CHECK_SOURCE(mode))
+	for (const key of found.likely ?? []) {
+		const before = await page.evaluate(STORE_SOURCE(key, mode))
+		reloaded()
+		await page.raw.reload({ waitUntil: "load", timeout: 45000 })
+		await quiet(250, 8000)
+		if ((await page.evaluate(MODE_CHECK_SOURCE(mode))).ok) {
+			found = { ok: true, key }
+			break
 		}
+		await page.evaluate(STORE_SOURCE(key, before))
+	}
+	if (found.key) run.modeKey ??= found.key
+	if (!found.ok) {
+		await page.evaluate(MODE_SOURCE(mode))
+		say(`no stored colour preference turned this page ${mode}, so the class was set on <html>. If the app stores it under a key of its own, add "storage": { "<key>": "{mode}" }`)
+	}
+	await page.evaluate(SETTLE_SOURCE)
+
+	for (const [i, step] of (screen.steps ?? []).entries()) {
+		if (step.on && step.on !== size.name) continue
+		at.doing = `on step ${i + 1}, ${describeStep(step)}`
+		onStep(`step ${i + 1}, ${describeStep(step)}`)
+		try {
+			await runStep(page, step, shot, config.timeout ?? 5000)
+			await quiet(80, 5000)
+			await page.evaluate(SETTLE_SOURCE)
+		} catch (error) {
+			const picture = await page.frame().catch(() => null)
+			throw Object.assign(new StepError(`step ${i + 1}, ${describeStep(step)}: ${error.message.split("\n")[0]}`), { picture })
+		}
+	}
+	at.doing = "taking the picture"
+	return found
+}
+
+async function photograph(run, shot, opened, at) {
+	const { config } = run
+	const { screen, size, mode } = shot
+	const motion = run.motion || (screen.motion ?? config.motion ?? false)
+	const open = await openPage(run, shot, motion)
+	const { page, quiet, notes, say } = open
+	opened(page)
+	try {
+		const found = await reach(run, shot, open, { at })
 
 		// A dialog or menu sits in the window, so it is taken in the window it opened in.
 		const overlay = await page.evaluate(`${OVERLAY}.length > 0`)
@@ -675,9 +741,9 @@ async function photograph(run, shot, opened) {
 		}
 		if (!result.steady && !motion) say("still changing when it was taken")
 		if (result.sideways > 0) say(`the page scrolls sideways by ${result.sideways}px`)
-		return { ...result, notes, full }
+		return { ...result, notes, full, strained: open.strained() }
 	} catch (error) {
-		return { failed: error instanceof StepError ? error.message : `the browser said: ${error.message.split("\n")[0]}`, picture: error.picture ?? null, notes }
+		return { failed: error instanceof StepError ? error.message : `the browser said: ${error.message.split("\n")[0]}`, picture: error.picture ?? null, notes, strained: open.strained() }
 	}
 }
 
@@ -713,15 +779,28 @@ async function writeSheets(run, dir, entries, failed) {
 
 /* ── The run. ────────────────────────────────────────────────────────────── */
 
+/** The folder to serve, or the address of the running app. */
+function whereIs(config, options) {
+	const folder = options.base ? null : (options.serve ?? config.serve)
+	const address = options.base ?? (options.serve ? null : config.base)
+	if (!folder && !address) throw configError("Nothing to open: the file names no base.", ["sable capture --base http://localhost:5173", "sable capture --serve dist"])
+	if (!folder && !/^(https?|file):/i.test(address)) throw configError(`The base "${address}" is not an address. Start it with http://.`)
+	return { folder, address }
+}
+
+async function answers(address) {
+	if (!/^https?:/i.test(address ?? "")) return
+	await fetch(address, { signal: AbortSignal.timeout(20_000) }).catch(() => {
+		throw Object.assign(new Error(`Nothing is answering at ${address}.`), { code: "ERR_CAPTURE_BASE", suggestions: ["Start the app, or pass --base with its address", "Or build it and run sable capture --serve dist"] })
+	})
+}
+
 export async function capture(root, config, options = {}) {
 	const started = Date.now()
 	const declared = config?.widths === undefined ? readSizes(root) : null
 	const plan = planCaptures(config, { ...options, declared: declared?.widths.map((width, i) => ({ width, ...(declared.heights[i] ? { height: declared.heights[i] } : {}) })) })
 	const everything = options.only?.length || options.widths || options.mode ? planCaptures(config, { declared: declared?.widths }).shots : plan.shots
-	const folder = options.base ? null : (options.serve ?? config.serve)
-	const address = options.base ?? (options.serve ? null : config.base)
-	if (!folder && !address) throw configError("Nothing to open: the file names no base.", ["sable capture --base http://localhost:5173", "sable capture --serve dist"])
-	if (!folder && !/^(https?|file):/i.test(address)) throw configError(`The base "${address}" is not an address. Start it with http://.`)
+	const { folder, address } = whereIs(config, options)
 	const out = options.out ?? config.out ?? DEFAULT_OUT
 	const dir = resolve(root, out)
 	const shown = (file) => join(out, file).split("\\").join("/")
@@ -729,21 +808,41 @@ export async function capture(root, config, options = {}) {
 	let browser
 	try {
 		// One clear answer, rather than the same refusal once for every screen.
-		if (/^https?:/i.test(address ?? "")) await fetch(address, { signal: AbortSignal.timeout(20_000) }).catch(() => { throw Object.assign(new Error(`Nothing is answering at ${address}.`), { code: "ERR_CAPTURE_BASE", suggestions: ["Start the app, or pass --base with its address", "Or build it and run sable capture --serve dist"] }) })
+		await answers(address)
 		browser = await openBrowser(root)
 		mkdirSync(join(dir, "thumbs"), { recursive: true })
 		const run = { config, browser, base: site?.base ?? address, motion: options.motion, modeKey: null, sizes: plan.sizes, lab: await browser.page({ width: 200, height: 200 }), sheet: await browser.page({ width: 1440, height: 900 }) }
 		const results = new Map()
+		// A folder served from here keeps up with four pages. Somebody's dev server may not, so it is asked for two.
+		const jobs = options.jobs ?? Math.min(site ? 4 : 2, Math.max(1, availableParallelism() >> 1))
+		let lanes = jobs
 		const queue = [...plan.shots]
-		const worker = async () => {
-			for (let shot = queue.shift(); shot; shot = queue.shift()) {
+		const later = []
+		const doubtful = (result) => result.suspect?.length || result.strained || /^(the browser said|open )/.test(result.failed ?? "")
+		const worker = async (lane) => {
+			while (lane < lanes && queue.length) {
+				const shot = queue.shift()
 				let result = await takeOne(run, shot)
+				if (result.strained && jobs > 1) {
+					// The server dropped requests: go on with one page, and take this one again when the others are done.
+					lanes = 1
+					later.push(shot)
+					results.set(shot.id, result)
+					continue
+				}
 				// Once more from a fresh page: most blank charts and dropped connections do not happen twice.
-				if (result.suspect?.length || /^(the browser said|open )/.test(result.failed ?? "")) result = await takeOne(run, shot)
+				if (doubtful(result)) {
+					if (result.strained) await pause(1000)
+					result = await takeOne(run, shot)
+				}
 				results.set(shot.id, result)
 			}
 		}
-		await Promise.all(Array.from({ length: Math.min(options.jobs ?? Math.min(4, Math.max(1, availableParallelism() >> 1)), queue.length) }, worker))
+		await Promise.all(Array.from({ length: Math.min(jobs, queue.length) }, (_, lane) => worker(lane)))
+		for (const shot of later) {
+			await pause(500)
+			results.set(shot.id, await takeOne(run, shot))
+		}
 
 		let previous = []
 		try {
@@ -786,7 +885,7 @@ export async function capture(root, config, options = {}) {
 		const stale = previous.filter((entry) => !order.includes(entry.file) && existsSync(join(dir, entry.file))).map((entry) => shown(entry.file))
 		const sheets = await writeSheets(run, dir, captures, failed)
 		writeFileSync(join(dir, "captures.json"), `${JSON.stringify({ captures, ...(failed.length ? { failed } : {}) }, null, "\t")}\n`)
-		return { out: out.split("\\").join("/"), seconds: Math.round((Date.now() - started) / 100) / 10, captures: taken.map((entry) => ({ ...entry, file: shown(entry.file) })), failed, stale, index: shown("index.html"), sheets: sheets.map(shown), browser: browser.note }
+		return { out: out.split("\\").join("/"), seconds: Math.round((Date.now() - started) / 100) / 10, captures: taken.map((entry) => ({ ...entry, file: shown(entry.file) })), failed, stale, index: shown("index.html"), sheets: sheets.map(shown), browser: browser.note, jobs, ...(later.length ? { slowed: { retaken: later.map((shot) => shot.id) } } : {}) }
 	} finally {
 		await browser?.close()
 		site?.close()
@@ -800,6 +899,7 @@ export function renderRun(result) {
 	const lines = [`sable capture: ${result.captures.length} captured, ${suspect.length} suspect, ${result.failed.length} failed, in ${result.seconds}s.`]
 	if (result.failed.length) lines.push("", "Failed. No picture was kept:", ...result.failed.flatMap((entry) => [`  ${entry.file.replace(/\.png$/, "")}: ${entry.reason}`, ...(entry.stoppedAt ? [`    where it stopped: ${entry.stoppedAt}`] : [])]))
 	if (suspect.length) lines.push("", "Suspect. Saved after a second try, so look before anyone reviews them:", ...suspect.map((entry) => `  ${entry.file}: ${entry.suspect.join("; ")}`))
+	if (result.slowed) lines.push("", `The server dropped requests with ${result.jobs} pages open, so the rest were taken one at a time and ${result.slowed.retaken.length} again. Next time: --jobs 1.`)
 	const notes = new Map()
 	for (const entry of [...result.captures, ...result.failed]) for (const note of entry.notes ?? []) notes.set(note, [...(notes.get(note) ?? []), `${entry.screen} ${entry.size} ${entry.mode}`])
 	if (notes.size) lines.push("", "Noticed on the way:", ...[...notes].slice(0, 12).map(([note, where]) => `  ${note} (${where.slice(0, 3).join(", ")}${where.length > 3 ? ` and ${where.length - 3} more` : ""})`), ...(notes.size > 12 ? [`  and ${notes.size - 12} more, in captures.json`] : []))
@@ -811,8 +911,206 @@ export function renderRun(result) {
 	return lines.join("\n")
 }
 
+/* ── A recording: what a still cannot show. ──────────────────────────────── */
+
+/** Before the app runs: when each frame began, to find the ones that took long. */
+const FRAMES_SOURCE = `(() => {
+	const gaps = []
+	let last
+	const tick = (now) => { if (last !== undefined && now - last > 34 && !document.hidden) gaps.push([Math.round(performance.timeOrigin + last), Math.round(now - last)]); last = now; requestAnimationFrame(tick) }
+	requestAnimationFrame(tick)
+	Object.defineProperty(window, Symbol.for("sable.capture.gaps"), { value: gaps })
+})()`
+
+/** In a blank page: keep a small copy of the frame, and say how much of it differs from the one before. */
+const TAKE_FRAME_SOURCE = (data) => `(async () => {
+	const kept = (window.kept ??= [])
+	const image = new Image()
+	image.src = "data:image/jpeg;base64,${data}"
+	await image.decode()
+	const canvas = document.createElement("canvas")
+	canvas.width = 320; canvas.height = Math.max(1, Math.round((image.height / image.width) * 320))
+	const ctx = canvas.getContext("2d", { willReadFrequently: true })
+	ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
+	const now = ctx.getImageData(0, 0, canvas.width, canvas.height).data
+	const before = kept.at(-1)
+	kept.push(now)
+	if (!before || before.length !== now.length) return 0
+	let changed = 0
+	for (let i = 0; i < now.length; i += 4) if (Math.max(Math.abs(now[i] - before[i]), Math.abs(now[i + 1] - before[i + 1]), Math.abs(now[i + 2] - before[i + 2])) > 20) changed++
+	return changed / (now.length / 4)
+})()`
+
+/**
+ * A flicker is a change that is taken back: a pixel that leaves its colour and
+ * returns to it within a fifth of a second. A fade and content
+ * arriving go somewhere, so they do not count. Something large that sweeps
+ * across does, so this is a place to look and not a verdict.
+ */
+const FLICKER_SOURCE = (times) => `(() => {
+	const kept = window.kept ?? []
+	const times = ${JSON.stringify(times)}
+	const far = (a, b, i) => Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2]))
+	const found = []
+	for (let i = 1; i < kept.length - 1; i++) {
+		let best = null
+		for (let j = i + 1; j < kept.length && times[j] - times[i] <= 200; j++) {
+			const [a, b, c] = [kept[i - 1], kept[i], kept[j]]
+			if (a.length !== b.length || b.length !== c.length) break
+			let share = 0
+			for (let k = 0; k < b.length; k += 4) if (far(a, b, k) > 20 && far(b, c, k) > 20 && far(a, c, k) < 10) share++
+			share /= b.length / 4
+			if (share > (best?.share ?? 0)) best = { frame: i, back: j, share }
+		}
+		if (best && best.share >= 0.005) found.push(best)
+	}
+	window.kept = []
+	return found
+})()`
+
+const MAX_FRAMES = 600
+
+/** Film one screen as it loads and runs its steps, and measure what a still misses. */
+export async function record(root, config, name, options = {}) {
+	// Git Bash turns a leading / into its own folder before the command sees it.
+	name = name.replace(/^[A-Z]:\/(?:Program Files\/)?Git(?=\/)/i, "")
+	// A path on its own needs no captures file: sable capture --record / --base http://localhost:5173
+	const adHoc = /^(\/|https?:)/i.test(name)
+	const file = adHoc ? { ...config, screens: [{ name: (name.replace(/^https?:\/\/[^/]+/i, "").replace(/[^\w]+/g, "-").replace(/^-+|-+$/g, "") || "page").slice(0, 60), path: name }] } : config
+	const declared = file?.widths === undefined ? readSizes(root) : null
+	const plan = planCaptures(file, { only: adHoc ? undefined : [name], widths: options.widths, mode: options.mode, declared: declared?.widths.map((width, i) => ({ width, ...(declared.heights[i] ? { height: declared.heights[i] } : {}) })) })
+	// One film unless sizes were asked for: it is watched, and more of them are not watched better.
+	const shots = options.widths ? plan.shots.filter((shot) => shot.mode === plan.shots[0].mode) : plan.shots.slice(0, 1)
+	const place = /^https?:/i.test(name) ? { folder: null, address: name } : whereIs(file, options)
+	const out = options.out ?? file.out ?? DEFAULT_OUT
+	const site = place.folder ? await serveFolder(resolve(root, place.folder)) : null
+	let browser
+	try {
+		await answers(place.address)
+		browser = await openBrowser(root)
+		const run = { config: file, browser, base: site?.base ?? place.address, modeKey: null }
+		const recordings = []
+		for (const shot of shots) recordings.push(await film(run, shot, root, join(out, "recordings", shot.id)))
+		return { recordings, browser: browser.note }
+	} finally {
+		await browser?.close()
+		site?.close()
+	}
+}
+
+async function film(run, shot, root, folder) {
+	const dir = resolve(root, folder)
+	const shown = (file) => join(folder, file).split("\\").join("/")
+	const open = await openPage(run, shot, true)
+	const { page, notes } = open
+	const frames = []
+	const marks = []
+	let dropped = 0
+	await page.front?.()
+	const session = await page.cdp()
+	session.on("Page.screencastFrame", ({ data, metadata, sessionId }) => {
+		if (frames.length < MAX_FRAMES) frames.push({ data, time: (metadata.timestamp ?? Date.now() / 1000) * 1000 })
+		else dropped++
+		session.send("Page.screencastFrameAck", { sessionId }).catch(() => {})
+	})
+	await page.before(FRAMES_SOURCE)
+	await session.send("Page.startScreencast", { format: "jpeg", quality: 85, maxWidth: 1600, maxHeight: 1600, everyNthFrame: 1 })
+	const began = Date.now()
+	let failed = null
+	try {
+		// Opened a second time to find its colour mode, the page starts again, and so does the film.
+		await reach(run, shot, open, { reloaded: () => frames.splice(0), onStep: (text) => marks.push({ time: Date.now(), text }) })
+	} catch (error) {
+		failed = error.message.split("\n")[0]
+	}
+	// What the last step set going: a hand-over from a picture to the live thing comes after the page looks ready.
+	await pause(1500)
+	const gaps = await page.evaluate(`window[Symbol.for("sable.capture.gaps")] ?? []`).catch(() => [])
+	await session.send("Page.stopScreencast").catch(() => {})
+	await page.close()
+	const start = frames[0]?.time ?? began
+	if (!frames.length) return { id: shot.id, failed: failed ?? "the browser sent no frames", frames: 0, notes }
+
+	rmSync(dir, { recursive: true, force: true })
+	mkdirSync(dir, { recursive: true })
+	const lab = await run.browser.page({ width: 200, height: 200 })
+	const list = []
+	for (const [i, frame] of frames.entries()) {
+		const at = Math.round(frame.time - start)
+		const file = `${String(i + 1).padStart(4, "0")}-${at}ms.jpg`
+		writeFileSync(join(dir, file), Buffer.from(frame.data, "base64"))
+		list.push({ file, at, changed: Math.round((await lab.evaluate(TAKE_FRAME_SOURCE(frame.data))) * 10000) / 10000 })
+	}
+	const raw = await lab.evaluate(FLICKER_SOURCE(list.map((frame) => frame.at)))
+	await lab.close()
+	// Neighbouring frames of one flicker are one flicker, kept at its worst.
+	const flickers = []
+	for (const hit of raw) {
+		const last = flickers.at(-1)
+		const next = { at: list[hit.frame].at, ms: list[hit.back].at - list[hit.frame].at, share: Math.round(hit.share * 1000) / 1000, frame: list[hit.frame].file }
+		if (last && next.at - last.at < 200) {
+			if (next.share > last.share) flickers[flickers.length - 1] = next
+		} else flickers.push(next)
+	}
+	const jump = list.slice(1).reduce((most, frame) => (frame.changed > (most?.changed ?? 0) ? frame : most), null)
+	const longest = gaps.map(([time, ms]) => ({ at: Math.max(0, Math.round(time - start)), ms })).reduce((most, gap) => (gap.ms > (most?.ms ?? 0) ? gap : most), null)
+
+	// The strip shows the worst flicker frame by frame, or else the whole film in even steps.
+	const worst = flickers.reduce((most, flicker) => (flicker.share > (most?.share ?? 0) ? flicker : most), null)
+	const centre = worst ? list.findIndex((frame) => frame.file === worst.frame) : -1
+	const picks = worst ? list.slice(Math.max(0, centre - 4), centre + 8) : list.filter((_, i) => list.length <= 12 || i % Math.ceil(list.length / 12) === 0 || i === list.length - 1)
+	const sheet = await run.browser.page({ width: 1440, height: 900 })
+	const figures = picks.map((frame) => `<figure><figcaption>${frame.at}ms, ${Math.round(frame.changed * 1000) / 10}% changed</figcaption><img alt="" style="display:block;width:100%" src="data:image/jpeg;base64,${readFileSync(join(dir, frame.file)).toString("base64")}"></figure>`)
+	await sheet.raw.setContent(`<!doctype html><style>${PAGE_CSS}</style><div class="g" style="grid-template-columns:repeat(4,1fr)">${figures.join("")}</div>`)
+	await sheet.evaluate(`Promise.all([...document.images].map((image) => image.decode().catch(() => {}))).then(() => true)`)
+	await sheet.screenshot(join(dir, "strip.png"))
+	await sheet.close()
+
+	const result = {
+		id: shot.id,
+		width: shot.size.width,
+		mode: shot.mode,
+		dir: folder.split("\\").join("/"),
+		strip: shown("strip.png"),
+		frames: list.length,
+		ms: list.at(-1).at,
+		flickers,
+		largestChange: jump && { at: jump.at, share: jump.changed, frame: jump.file },
+		longestFrame: longest,
+		steps: marks.map(({ time, text }) => ({ at: Math.max(0, Math.round(time - start)), text })),
+		...(dropped ? { dropped } : {}),
+		...(failed ? { failed } : {}),
+		notes,
+	}
+	writeFileSync(join(dir, "recording.json"), `${JSON.stringify({ ...result, timeline: list }, null, "\t")}\n`)
+	return result
+}
+
+export function renderRecordings({ recordings, browser }) {
+	const lines = []
+	const percent = (share) => `${Math.round(share * 1000) / 10}%`
+	for (const film of recordings) {
+		lines.push(`sable capture --record: ${film.id}, ${film.frames} frames${film.ms !== undefined ? ` over ${(film.ms / 1000).toFixed(1)}s` : ""}.`)
+		if (film.failed) lines.push(`  Stopped: ${film.failed}`)
+		if (!film.frames) continue
+		for (const step of film.steps) lines.push(`  ${step.at}ms  ${step.text}`)
+		lines.push(
+			film.flickers.length ? `  Possible flicker: ${film.flickers.length}. ${film.flickers.slice(0, 5).map((f) => `at ${f.at}ms ${percent(f.share)} of the picture changed and changed back within ${f.ms}ms (${f.frame})`).join("; ")}. Something large passing across reads the same, so look at the strip.` : "  Flicker: none measured (nothing changed and changed back within 200ms).",
+			`  Largest change between two frames: ${film.largestChange ? `${percent(film.largestChange.share)} at ${film.largestChange.at}ms (${film.largestChange.frame})` : "none large enough to see as a step"}.`,
+			`  Longest frame: ${film.longestFrame ? `${film.longestFrame.ms}ms, at ${film.longestFrame.at}ms. Recording slows a page a little, so compare two recordings rather than trust one` : "none over 34ms"}.`,
+			`  Look at: ${film.strip}, and every frame in ${film.dir}.`,
+			...(film.dropped ? [`  Only the first ${film.frames} frames were kept; ${film.dropped} came after.`] : []),
+			...film.notes.slice(0, 6).map((note) => `  Noticed: ${note}`),
+			"",
+		)
+	}
+	if (browser) lines.push(browser)
+	lines.push("A frame is recorded when the picture changes, so a pause between two frames is stillness, not a stall.")
+	return lines.join("\n")
+}
+
 /* ── CLI ─────────────────────────────────────────────────────────────────── */
-const VALUE_FLAGS = new Set(["--base", "--serve", "--out", "--only", "--mode", "--widths", "--jobs", "--detail"])
+const VALUE_FLAGS = new Set(["--base", "--serve", "--out", "--only", "--mode", "--widths", "--jobs", "--record", "--detail"])
 const BOOLEAN_FLAGS = new Set(["--template", "--motion", "--strict", "--json", "--dense", "--help"])
 
 export function parseArgs(argv) {
@@ -838,7 +1136,7 @@ export function parseArgs(argv) {
 	const jobs = flags.has("--jobs") ? Number(flags.get("--jobs")) : undefined
 	if (jobs !== undefined && !(Number.isInteger(jobs) && jobs >= 1 && jobs <= 16)) throw bad("--jobs is a whole number from 1 to 16.")
 	if (flags.has("--base") && flags.has("--serve")) throw bad("Pass --base or --serve, not both.")
-	return { flags, file: positional[0], options: { base: flags.get("--base"), serve: flags.get("--serve"), out: flags.get("--out"), only, mode: mode === "both" ? undefined : mode, widths, jobs, motion: flags.has("--motion") } }
+	return { flags, file: positional[0], options: { base: flags.get("--base"), serve: flags.get("--serve"), out: flags.get("--out"), only, mode: mode === "both" ? undefined : mode, widths, jobs, motion: flags.has("--motion"), record: flags.get("--record") } }
 }
 
 async function main() {
@@ -847,6 +1145,18 @@ async function main() {
 	const json = flags.has("--json")
 	const emit = (type, data, text) => process.stdout.write(json ? `${JSON.stringify({ type, data }, null, flags.has("--dense") ? 0 : 1)}\n` : `${text}\n`)
 	if (flags.has("--template")) return emit("capture.template", TEMPLATE, JSON.stringify(TEMPLATE, null, "\t"))
+	if (options.record) {
+		const loose = /^(\/|https?:|[A-Z]:\/)/i.test(options.record)
+		// A path needs no captures file, and uses the one that is there for its base and storage.
+		const config = await readFile(root, file).catch((error) => {
+			if (loose && !file && /^No captures file/.test(error.message)) return {}
+			throw error
+		})
+		const result = await record(root, config, options.record, options)
+		emit("capture.recording", result, renderRecordings(result))
+		if (result.recordings.some((film) => film.failed)) process.exitCode = 1
+		return
+	}
 	const result = await capture(root, await readFile(root, file), options)
 	emit("capture", result, renderRun(result))
 	if (result.failed.length || (flags.has("--strict") && result.captures.some((entry) => entry.suspect))) process.exitCode = 1

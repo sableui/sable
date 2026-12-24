@@ -90,6 +90,7 @@ const label: Spec[] = [
 ]
 const overline: Spec[] = [{ name: "Overline", cls: "text-overline", sample: "New in 0.25", note: "caps, tracked" }]
 const number: Spec[] = [
+	{ name: "Number Display", cls: "text-num-display", sample: "318 km/h", note: "tabular, display face" },
 	{ name: "Number 2XL", cls: "text-num-2xl", sample: "$48,210.64", note: "tabular" },
 	{ name: "Number XL", cls: "text-num-xl", sample: "1,204 orders", note: "tabular" },
 	{ name: "Number LG", cls: "text-num-lg", sample: "98.6%", note: "tabular" },

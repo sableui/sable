@@ -19,10 +19,14 @@ still taken with full motion shows the ones below the fold empty. Scroll the rou
 through first and let the motion finish, or take that capture with
 `prefers-reduced-motion: reduce` emulated (everything then starts drawn). Don't
 report an undrawn chart as a defect without checking which happened.
-Also capture a route that sets a width cap, or goes fluid, at 1920px: a cap applies
-only once the viewport minus app chrome exceeds it, so at 1024–1440px `wide`,
-`full` and fluid usually look the same and the width decision never shows. Add
-2560px for a fluid route.
+Capture every main route at 1920px as well, and at 2560px when it is fluid or fits one
+scene to the window. Many people work at that size, and faults there (small type in a
+wide field, stranded content) do not show at 1440. A width cap also applies only once
+the viewport minus app chrome exceeds it, so at 1024–1440px `wide`, `full` and fluid
+usually look the same.
+Capture the interactive states too: hover and focus, an open menu and dialog, a
+selection, loading, empty and error. Stills of the resting screen miss most of what a
+person does with it.
 Use a recording or an observed interaction report for behavior that a still cannot
 show. Include reduced motion and every color mode the surface promises to support.
 
