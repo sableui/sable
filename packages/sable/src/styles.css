@@ -535,11 +535,13 @@
    :root. A custom property resolves where it is declared and inherits as a
    finished color, so on :root alone a nested `.dark` island (an inspector, a
    dark sidebar) or a preset-scoped preview kept the PAGE's canvas and panel:
-   white fields inside a dark panel. */
+   white fields inside a dark panel. A compiled preset sets the light colours on a
+   nested `.light` too, so that is one of them. */
 :root,
 [data-sable-theme],
 [data-color-scope],
-.dark {
+.dark,
+.light {
 	/* The work surface. NOT `background`: the artboard is the subject, not the
 	   page behind the UI. Pulled a touch away from the page so docked panels can
 	   sit above it without a border. */
@@ -682,8 +684,13 @@
 .dark {
 	--round-inset: var(--theme-round-inset, 0.325);
 	--round-inset-type: var(--theme-round-inset-type, 0.75em);
-	--field-radius: var(--theme-radius-sm, 8px);
 }
+
+/* The corner as the padding sums read it. A theme may write a bare `0`, which is
+   a radius but not a length `min()` accepts, and an invalid sum is no padding at
+   all; registered, `0` is 0px and anything unreadable is the default corner. */
+@property --field-radius { syntax: "<length-percentage>"; inherits: false; initial-value: 8px; }
+@property --button-corner { syntax: "<length-percentage>"; inherits: false; initial-value: 9999px; }
 
 /* ==========================================================================
    Floating controls — what a control over a picture, a video or a scene is made
@@ -710,7 +717,8 @@
    It is one ink: `text-muted-foreground` is not measured on glass.
 
    Declared on every element that can re-declare the base colours, like the
-   workspace surfaces above, so a `.dark` island tints from its own popover.
+   workspace surfaces above, so a `.dark` or `.light` island tints from its own
+   popover.
    ========================================================================== */
 [data-floating][data-floating="glass"] {
 	--theme-floating-glass: 1;
@@ -722,7 +730,8 @@
 [data-sable-theme],
 [data-color-scope],
 [data-floating],
-.dark {
+.dark,
+.light {
 	--floating-glass: var(--theme-floating-glass, 0);
 	--floating-strength: max(70%, var(--theme-floating-strength, 70%));
 
@@ -766,7 +775,8 @@
 	[data-sable-theme],
 	[data-color-scope],
 	[data-floating],
-	.dark {
+	.dark,
+	.light {
 		--floating-strength: 88%;
 	}
 }
@@ -775,7 +785,8 @@
 	[data-sable-theme],
 	[data-color-scope],
 	[data-floating],
-	.dark {
+	.dark,
+	.light {
 		--floating-strength: 100%;
 	}
 }
@@ -1835,7 +1846,7 @@
    window so a short page does not show the tint under the scrim. In the base
    layer: an app that paints its own body keeps it.
 
-   Dialog and Sheet mark <html> while they are mounted (lib/root-mark) rather
+   Dialog and Sheet mark <html> while they are open (lib/root-mark) rather
    than the rules asking with html:has(…): a rule whose subject is the root
    re-resolved every inherited token on each element added or removed anywhere,
    about 14ms a time on a page of 840 elements. */

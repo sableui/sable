@@ -46,7 +46,7 @@ export const filterBarMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description:
-					"Give a filter that is not a list of options its own control: render draws it (a DatePicker range, two NumberFields) and summarise says the value in a few words. Values stay a list of strings, so a range is its two ends and it survives a URL. Use options whenever the answers can be listed; they are quicker to pick from.",
+					"Give a filter that is not a list of options its own control: render draws it (a DatePicker range, two NumberFields) and summarize says the value in a few words. Values stay a list of strings, so a range is its two ends and it survives a URL. Use options whenever the answers can be listed; they are quicker to pick from.",
 			},
 			{
 				guidance: "dont",
@@ -106,9 +106,9 @@ export const filterBarMeta: ComponentMeta = {
 		},
 		{
 			name: "filters",
-			type: "readonly ({ id: string; label: string; options: { value: string; label: string }[]; multiple?: boolean; anyLabel?: string } | { id: string; label: string; render: (props: { value: readonly string[]; onValueChange: (value: string[]) => void }) => ReactNode; summarise: (value: readonly string[]) => string })[]",
+			type: "readonly ({ id: string; label: string; options: { value: string; label: string }[]; multiple?: boolean; anyLabel?: string } | { id: string; label: string; render: (props: { value: readonly string[]; onValueChange: (value: string[]) => void }) => ReactNode; summarize: (value: readonly string[]) => string })[]",
 			description:
-				"The filters, in reading order. multiple lets several options be chosen at once; anyLabel names the option that unsets a single-choice filter (\"Any\"). For anything else, render supplies the control, shown in a popover under the trigger and in the filter sheet when narrow, and summarise says the set value for the trigger and the chip; report an empty list to unset it.",
+				"The filters, in reading order. multiple lets several options be chosen at once; anyLabel names the option that unsets a single-choice filter (\"Any\"). For anything else, render supplies the control, shown in a popover under the trigger and in the filter sheet when narrow, and summarize says the set value for the trigger and the chip; report an empty list to unset it.",
 		},
 		{
 			name: "values",
@@ -256,7 +256,7 @@ const filters = [
 	{
 		id: "arriving",
 		label: "Arriving",
-		summarise: ([from, to]) => (from === to ? inWords(from) : inWords(from) + " to " + inWords(to)),
+		summarize: ([from, to]) => (from === to ? inWords(from) : inWords(from) + " to " + inWords(to)),
 		render: ({ value, onValueChange }) => (
 			<DatePicker
 				mode="range"

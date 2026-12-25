@@ -9,8 +9,8 @@ from "it looks generic".
 `sable check` reads source. `sable inspect` measures craft that holds in any
 style (line length, alignment, contrast) and makes a few composition
 observations. Neither can tell a considered screen from a tidy, forgettable
-one. A passing check is a statement about the contract (tokens, components, wiring), not
-about the design, whatever number it shows. That call is this pass.
+one: a passing check is a statement about the contract (tokens, components, wiring).
+That call is this pass.
 
 Craft rules are checked in `sable docs craft-review`. This guide is about
 judgment, so it is written as questions. Devices such as an eyebrow, a second
@@ -19,18 +19,17 @@ whether it serves this screen.
 
 ## Who judges
 
-The builder sees what was intended. When you can start a second agent, give
-it only the capture files, the direction's seven lines, the brief's "References"
-and "What it must not look like", the list of decisions already made, `sable docs
-deciding-the-details` and this guide: not your reasoning, not the code. Ask for the
-verdict and the findings below. Without a second agent, do the pass yourself after
-looking at something else first, and say so when you deliver.
+The builder sees what was intended. When you can start a second agent, give it only the
+capture files, the direction's seven lines, the brief's "References" and "What it must
+not look like", the list of decisions already made, this guide, `sable docs
+deciding-the-details` and `sable docs craft-review`: not your reasoning, not the code.
+Ask for the verdict and the findings below. Without a second agent, do the pass yourself
+after looking at something else first, and say so when you deliver.
 
 ### What the review has to see
 
-Stills of the resting screen at one default size are not enough to judge from. In one
-project they hid a layout that came apart on a large monitor, a drag that selected the
-title, and a flicker on load. So the set has:
+Stills of the resting screen at one size hide a layout that comes apart on a large
+monitor, a drag that selects the title, and a flicker on load. So the set has:
 
 - **A large window and a phone:** 1920 (2560 when the page is fluid or fits a scene to the
   window) and 390, beside the default. A desktop app uses its largest and smallest.
@@ -192,10 +191,9 @@ reviewer who has not seen the earlier round. Repeat until the verdict is
 "holds up" or the chosen number of rounds runs out. Report what was judged,
 by whom, each round's verdict, what changed and what was left.
 
-**"Holds up, if these are fixed" is not a pass while any of them is blocking.**
-Two builds were given that verdict at round two. One stopped with eight fixes
-nobody else had looked at. The other went on, and the next reviewer found four more
-blocking faults. So fix them, then run a **fix check**: a fresh reviewer gets
+**"Holds up, if these are fixed" is not a pass while any of them is blocking,**
+because fixes nobody else has looked at bring faults of their own. Fix them, then run a
+**fix check**: a fresh reviewer gets
 the blocking findings and new captures of only the screens the fixes touched,
 and answers two questions. Is each one fixed? Did the fix break anything beside
 it? A clean fix check turns that verdict into "holds up". It takes a few minutes,
@@ -207,9 +205,8 @@ ask, or with nobody to ask deliver it as not passed and name what is open.
 ### Live data and failure get their own look
 
 On a screen that shows live readings (a console, a dashboard, a player, a
-balance), a reviewer also sees the state where the source has gone away.
-In a review of a real operator console the normal state held up and every
-serious finding was here.
+balance), a reviewer also sees the state where the source has gone away. The
+normal state often holds up while the serious findings are here.
 
 - **Does stale data look live?** When the connection drops, old values lose
   their colour or carry the time of the last reading. A green figure that is
@@ -235,25 +232,19 @@ project's instructions.
 | **Standard** | up to 3 | Most product screens. The default when nobody chose | About 25 to 30 minutes |
 | **Thorough** | up to 7 | A marketing page, a launch, a signature surface, anything to be shown as finished | About 40 to 60 minutes |
 
-Say these as estimates. Standard was measured at 26 to 28 minutes from the
-first review to the finish, under load: four builds shared one machine, so one
-alone may be quicker. A reviewer takes about two minutes; the rest is fixing
-and recapturing.
-
-Recommend by what the work is, and say why in a sentence. In test builds one
-round was rarely enough, three reached "holds up" in many and not all, and more
-polish after that raised blind scores on some and not on others. Say that when
-the user asks whether more is worth it.
+Say these as estimates: a reviewer takes about two minutes, and the rest is fixing and
+recapturing. Recommend by what the work is, and say why in a sentence. If the user asks
+whether more is worth it: in test builds one round was rarely enough, three reached
+"holds up" in many and not all, and more polish after that helped some and not others.
 
 What changes with depth:
 
 - **Quick** stops after one round, its fixes and their fix check, and says
   plainly that it is a draft: which findings were fixed, which were left.
 - **Standard** stops at the first "holds up" with nothing blocking.
-- **After every round of fixes, recheck what leads.** In one polish the
-  only late blocker was caused by an earlier fix that shrank the screen's
-  lead. Before the next reviewer sees it, look at each changed screen's
-  first glance yourself.
+- **After every round of fixes, recheck what leads,** at any depth. A fix can shrink the
+  screen's lead: look at each changed screen's first glance before the next reviewer
+  does.
 - **Thorough** does not stop at the first "holds up". It needs two fresh
   reviewers in a row to say so about the same state, the second judging it
   beside the named references. Fixes made after a pass reset the count:

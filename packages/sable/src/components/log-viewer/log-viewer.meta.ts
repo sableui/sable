@@ -76,7 +76,7 @@ export const logViewerMeta: ComponentMeta = {
 			name: "lines",
 			type: 'readonly { text: string; level?: "info" | "warning" | "error"; time?: string; tag?: string; number?: number; id?: string | number }[]',
 			description:
-				"The log, oldest line first. time is already formatted. tag is one short fact beside it, such as a status code. number defaults to the line's place. Text is plain: strip terminal colour codes first. Past 500 lines only those near the viewport are in the DOM.",
+				"The log, oldest line first. time is already formatted. tag is one short fact beside it, such as a status code. number defaults to the line's place and may repeat. id is a stable identity, needed only when old lines are dropped from the front and their numbers are missing or repeat. Text is plain: strip terminal colour codes first. Past 500 lines only those near the viewport are in the DOM.",
 		},
 		{ name: "lineNumbers", type: "boolean", default: "true", description: "Show line numbers. They are left out of selected and copied text." },
 		{ name: "wrap", type: "boolean", default: "true", description: "Wrap long messages under themselves. false keeps each on one line and scrolls the log sideways." },

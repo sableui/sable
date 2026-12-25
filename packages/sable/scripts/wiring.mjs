@@ -16,7 +16,7 @@ import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
-import { appStylesheets, SKIP_DIRS } from "./app-files.mjs"
+import { appStylesheets, inRepository, isIgnored, SKIP_DIRS } from "./app-files.mjs"
 import { SOURCES_MARKER, sourcesCss } from "./sources.mjs"
 
 const read = (file) => (existsSync(file) ? readFileSync(file, "utf8") : null)
@@ -668,6 +668,24 @@ function stylesheets(root) {
 	}
 	walk(root)
 	return appStylesheets(root, files).map((file) => posix(relative(root, file.path)))
+}
+
+/** What the tools write on every run. The rest of `.sable` (presets, gaps, inspect.json) is the project's to commit. */
+const RUN_FILES = [".sable/inspect-last.json", ".sable/captures/"]
+
+/**
+ * Add the run files to the project's .gitignore, for init. Null when there is
+ * nothing to do: already covered, or no .gitignore and no repository.
+ */
+export function ignoreRunFiles({ root, dryRun = false }) {
+	const text = read(join(root, ".gitignore"))
+	if (text === null && !inRepository(root)) return null
+	const missing = RUN_FILES.filter((path) => !isIgnored(root, path))
+	if (!missing.length) return null
+	const eol = text?.includes("\r\n") ? "\r\n" : "\n"
+	const before = text ? `${text}${/\n$/.test(text) ? "" : eol}${eol}` : ""
+	if (!dryRun) writeFileSync(join(root, ".gitignore"), `${before}${["# Sable: rewritten on every run", ...missing].join(eol)}${eol}`)
+	return { check: "gitignore", status: dryRun ? "would-apply" : "applied", file: ".gitignore", detail: `${missing.join(" and ")} ignored: sable inspect and sable capture rewrite them on every run.` }
 }
 
 /**

@@ -88,12 +88,34 @@ describe("VolumeControl", () => {
 		expect(onValueChange).not.toHaveBeenCalled()
 	})
 
-	it("unmutes when the slider is raised", () => {
+	it.each([
+		["ArrowUp", "61%"],
+		["PageUp", "70%"],
+		["End", "100%"],
+	])("unmutes on %s and steps from the kept volume", (key, volume) => {
+		const onValueChange = vi.fn()
 		const onMutedChange = vi.fn()
-		renderWithProviders(<VolumeControl defaultValue={0.6} defaultMuted onMutedChange={onMutedChange} />)
-		fireEvent.keyDown(slider(), { key: "PageUp" })
-		expect(onMutedChange).toHaveBeenCalledWith(false)
-		expect(slider()).toHaveAttribute("aria-valuetext", "10%")
+		renderWithProviders(<VolumeControl defaultValue={0.6} defaultMuted onValueChange={onValueChange} onMutedChange={onMutedChange} />)
+		fireEvent.keyDown(slider(), { key })
+		expect(onMutedChange).toHaveBeenCalledExactlyOnceWith(false)
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith(Number.parseInt(volume) / 100)
+		expect(slider()).toHaveAttribute("aria-valuetext", volume)
+	})
+
+	it.each(["ArrowDown", "PageDown", "Home"])("stays muted on %s, and keeps the volume", async (key) => {
+		const onValueChange = vi.fn()
+		renderWithProviders(<VolumeControl defaultValue={0.6} defaultMuted onValueChange={onValueChange} />)
+		fireEvent.keyDown(slider(), { key })
+		expect(slider()).toHaveAttribute("aria-valuetext", "Muted")
+		expect(onValueChange).not.toHaveBeenCalled()
+		await userEvent.click(screen.getByRole("button", { name: "Unmute" }))
+		expect(slider()).toHaveAttribute("aria-valuetext", "60%")
+	})
+
+	it("unmutes at a value that was picked, not stepped to", () => {
+		renderWithProviders(<VolumeControl defaultValue={0.6} defaultMuted />)
+		fireEvent.change(slider(), { target: { value: "25" } })
+		expect(slider()).toHaveAttribute("aria-valuetext", "25%")
 	})
 
 	it("goes back to the last volume heard from zero", async () => {

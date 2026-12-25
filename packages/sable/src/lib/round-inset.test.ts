@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
-import { FIELD_PX } from "./field-shell"
+import { buttonVariants } from "../components/button/button.variants"
+import { FIELD_BOX, FIELD_PX, FIELD_SHELL } from "./field-shell"
 
 const css = readFileSync(join(__dirname, "../styles.css"), "utf8")
 const RATIO = Number(css.match(/--round-inset: var\(--theme-round-inset, ([\d.]+)\);/)?.[1])
@@ -16,8 +17,16 @@ const button = (height: number, step: number, radius: number, type: number, spac
 describe("padding that follows the corner", () => {
 	it("is the formula the fields carry", () => {
 		expect(FIELD_PX.md).toBe(
-			"[--field-px:max(--spacing(3),min((var(--field-radius)-var(--control-md)*0.4)*4,max(var(--control-md)*var(--round-inset)+--spacing(0.5),var(--round-inset-type))))]",
+			"[--field-radius:var(--theme-radius-sm,8px)] [--field-px:max(--spacing(3),min((var(--field-radius)-var(--control-md)*0.4)*4,max(var(--control-md)*var(--round-inset)+--spacing(0.5),var(--round-inset-type))))]",
 		)
+	})
+
+	it("reads the corner as a registered length, so a theme's bare 0 cannot void the padding", () => {
+		const css = readFileSync(join(__dirname, "../styles.css"), "utf8")
+		for (const [name, initial] of [["--field-radius", "8px"], ["--button-corner", "9999px"]]) {
+			expect(css).toContain(`@property ${name} { syntax: "<length-percentage>"; inherits: false; initial-value: ${initial}; }`)
+		}
+		expect(buttonVariants()).toContain("[--button-corner:var(--button-radius,9999px)]")
 	})
 
 	it("leaves every bundled corner on its own step: fields to 10px, buttons to a full pill", () => {
@@ -31,5 +40,12 @@ describe("padding that follows the corner", () => {
 		expect(field(40, 3, 9999, 15)).toBeCloseTo(14.75)
 		expect(button(72, 5, 9999, 40)).toBeCloseTo(30)
 		expect(button(72, 5, 0, 40)).toBe(17.5)
+	})
+})
+
+describe("the field's hover", () => {
+	it("re-points the fill's variable, so a caller's own background holds under the pointer", () => {
+		expect(FIELD_BOX).toContain("hover:[--field:var(--field-hover)]")
+		expect(FIELD_SHELL).not.toContain("hover:bg-")
 	})
 })

@@ -15,6 +15,7 @@ import { Icon } from "../../icon/Icon"
 import { cn } from "../../lib/cn"
 import { hitTargetTouch } from "../../lib/hit-target"
 import { FocusReturnProvider, useFocusReturn, useFocusReturnDefault } from "../../lib/focus-return"
+import { isDevelopment } from "../../lib/is-development"
 import { withPortalThemeScope } from "../../lib/portal-theme-scope"
 import { PresentationProvider, StackedActionsContext, usePresentation } from "../../lib/presentation"
 import { mergeRefs } from "../../lib/refs"
@@ -22,8 +23,6 @@ import { useRootMark } from "../../lib/root-mark"
 import { useIsomorphicLayoutEffect } from "../../lib/use-isomorphic-layout-effect"
 import { Button } from "../button/button"
 import { sheetVariants } from "./sheet.variants"
-
-declare const process: { env: { NODE_ENV?: string } }
 
 /**
  * Sheet — an edge-anchored drawer built on Base UI's Drawer (focus trap, scroll
@@ -125,18 +124,6 @@ export function Sheet<Payload = unknown>({
 Sheet.displayName = "Sheet"
 
 /**
- * Inside try, not behind `typeof process`, for the reason Icon gives: bundlers
- * replace the literal text, and a build that defines nothing reads as production.
- */
-function isDevelopment() {
-	try {
-		return process.env.NODE_ENV !== "production"
-	} catch {
-		return false
-	}
-}
-
-/**
  * The height the on-screen keyboard takes from the bottom of the layout
  * viewport, from `visualViewport`. Neither Base UI's Drawer nor `dvh` accounts
  * for it: on iOS, and on Android's default `resizes-visual`, the keyboard
@@ -201,6 +188,8 @@ type ContentProps = Omit<ComponentProps<typeof Base.Popup>, "className" | "initi
 		closeLabel?: string
 	}
 
+let warnedSnapSide = false
+
 /**
  * Backdrop + edge-anchored popup surface. Renders through a portal. Pick the
  * entry edge with `side` ("right" | "left" | "top" | "bottom", default "right").
@@ -209,8 +198,6 @@ type ContentProps = Omit<ComponentProps<typeof Base.Popup>, "className" | "initi
  * stay flex items of the popup column): a mouse drag that starts on content
  * selects text instead of dragging the sheet. Touch swipes work anywhere.
  */
-let warnedSnapSide = false
-
 export function SheetContent({
 	className,
 	children,

@@ -63,17 +63,16 @@ can inline the same script as a string: `sableThemeScript()`.
 Tokens carry small things across modes. A field of colour, a band or a large
 card needs a decision for each mode, made while looking at both.
 
-- **A large colour field is not the brightest thing on a dark page.** One
-  build's band got brighter in dark mode and became a lamp. Give it a darker,
+- **A large colour field is not the brightest thing on a dark page,** where it becomes a
+  lamp, unless it is what leads. Give it a darker,
   less saturated value, or shrink it to an edge. Squint at the dark capture: the
   lead should still be the first thing seen.
 - **A contrasting band needs its own dark value.** A dark band is structure on a
-  light page and disappears on a dark one: a landing page's closing band
-  measured 1.05:1 against the page and was gone. Raise it to a lighter
+  light page and disappears on a dark one, at about 1.05:1 against the page. Raise it to a lighter
   surface, give it the brand colour, or mark it with a rule. Put it in an
   `--app-*` token with a value per mode.
 - **One kind of object follows one mode everywhere.** White cards forced to
-  `light` inside a dark section glared. If a thing keeps its colour in both modes
+  `light` inside a dark section glare. If a thing keeps its colour in both modes
   (a sheet of paper, a printed ticket), it does so on every screen, a shade
   lower in dark.
 

@@ -44,10 +44,10 @@ export function BuildWithSablePage() {
 		<Section id={SECTIONS.start.id} title={SECTIONS.start.title} description="A portfolio, store, booking service or app can start from a brief. Your idea decides the content and behaviour; Sable supplies the components, tokens and guidance.">
 			<CodeBlock wrap highlight={false} code="/sable build a portfolio for a furniture designer, with projects, process notes, and a contact form" />
 			<p className="text-body-md text-muted-foreground max-w-(--measure-prose)">After sable init, plain requests work too: “add a pricing page” goes through Sable without naming it. /sable (Claude Code, Cursor) or $sable (Codex) just makes it explicit.</p>
-				<p className="text-body-md text-muted-foreground max-w-(--measure-prose)">For a new product, your agent offers to show three directions first: your main screen, built three different ways, for you to choose or mix. Your pick is recorded in a <a className="underline" href={hrefFor("writing-a-creative-brief")}>creative brief</a> that every later screen follows. Already know the look? Write the brief yourself and the build follows that instead.</p>
+			<p className="text-body-md text-muted-foreground max-w-(--measure-prose)">For a new product, your agent offers to show three directions first: your main screen, built three different ways, for you to choose or mix. Your pick is recorded in a <a className="underline" href={hrefFor("writing-a-creative-brief")}>creative brief</a> that every later screen follows. Already know the look? Write the brief yourself and the build follows that instead.</p>
 		</Section>
 
-		<Section id={SECTIONS.modes.id} title={SECTIONS.modes.title} description="Five modes cover a product's life. A plain request routes itself: a new brief is build, a follow-up is polish, one named defect is fix.">
+		<Section id={SECTIONS.modes.id} title={SECTIONS.modes.title} description="Six modes cover a product's life. A plain request routes itself: a new brief is build, a follow-up is polish, one named defect is fix, “what next?” is explore.">
 			<Grid minItemWidth="20rem" track="fit" gap={2}>
 				{MODES.map((mode) => (
 					<Card key={mode.name}>

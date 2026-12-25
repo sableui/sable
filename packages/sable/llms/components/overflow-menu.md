@@ -25,7 +25,7 @@ Use OverflowMenu for compact overflow actions when the primary action is already
 | children | ReactNode | — | The menu rows — MenuItem / MenuSeparator / MenuGroup, etc. Rendered inside MenuContent. |
 | align | 'start' \| 'center' \| 'end' | end | Alignment of the popup along its side. Overflow menus typically right-align under the trigger; 'start' anchors the popup's left edge to the trigger instead. |
 | label | string | More actions | Accessible label (aria-label) for the icon-only trigger button. |
-| icon | string | ellipsis | Semantic icon name rendered in the trigger, always at the solid weight. |
+| icon | string | ellipsis | Semantic icon name rendered in the trigger. Dots are drawn solid; any other icon keeps the IconProvider's weight. |
 | size | 'icon' \| 'icon-sm' \| 'icon-xs' | icon | The trigger's rung on the icon-button ladder. 'icon' for a card or page header; 'icon-sm' or 'icon-xs' in a list row or dense toolbar, so the trigger does not set the row height. |
 
 ## Variants

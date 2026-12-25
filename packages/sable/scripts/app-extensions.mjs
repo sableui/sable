@@ -37,9 +37,9 @@
  * Lexical, like lint-rules, which imports this file. The two import each other;
  * neither calls the other while loading.
  */
-import { existsSync, readFileSync, statSync } from "node:fs"
-import { dirname, join, relative } from "node:path"
-import { appFiles } from "./app-files.mjs"
+import { readFileSync } from "node:fs"
+import { relative } from "node:path"
+import { appFiles, projectRoots } from "./app-files.mjs"
 import { attrSource, attrSpan, maskMarkupTemplates, openingTags, skipBraces, splitSelectors, stripComments, tagEnd } from "./lint-rules.mjs"
 
 const lineOf = (text, index) => text.slice(0, index).split("\n").length
@@ -514,13 +514,7 @@ const ART_MIN_LINES = 10
 
 /** The whole project's sources, for a share that does not depend on which path was linted. */
 export function projectSources(targets, cwd, match) {
-	const roots = new Set()
-	for (const target of targets) {
-		let at = statSync(target).isFile() ? dirname(target) : target
-		while (!existsSync(join(at, "package.json")) && dirname(at) !== at) at = dirname(at)
-		if (existsSync(join(at, "package.json"))) roots.add(at)
-	}
-	return [...roots].flatMap((root) => appFiles(root, (name) => match.test(name) && !/\.(?:test|spec)\./.test(name)).map((file) => ({ rel: relative(cwd, file).replaceAll("\\", "/"), text: readFileSync(file, "utf8") })))
+	return projectRoots(targets).flatMap((root) => appFiles(root, (name) => match.test(name) && !/\.(?:test|spec)\./.test(name)).map((file) => ({ rel: relative(cwd, file).replaceAll("\\", "/"), text: readFileSync(file, "utf8") })))
 }
 
 /**

@@ -197,12 +197,9 @@ itself a violation.
 
 ## 2. Motion — the part the linter can only half-see
 
-`static-interactive` (new in 0.55.0) is the first **prescriptive** rule in the
-system. Every other motion rule fires on motion that is present and wrong;
-none of them could ever fire on motion that is *absent*, so an app that simply
-snaps between every state passed the entire contract. Most apps converted before
-0.55.0 will have findings here, and they are real: they are the places the
-interface has no reaction.
+`static-interactive` is the one motion rule that fires on motion that is *absent*;
+the others fire on motion that is present and wrong. Its findings are real: they are
+the places the interface has no reaction.
 
 The linter catches static interactive **elements**. It cannot see the three
 motion slots that are about a component's behaviour over time, so check those by
@@ -241,9 +238,7 @@ catalog:
 grep -rEl "role=\"(dialog|listbox|tablist|menu)\"|aria-expanded" src/ | head -40
 ```
 
-Every conversion so far has deleted more than it added at this step. One tool's
-layers panel lost 174 lines by adopting `Tree`; its whole local
-`components/workspace/` directory went away.
+A conversion usually deletes more than it adds at this step.
 
 ## 4. Review the rendered product
 
@@ -272,8 +267,7 @@ An audit you have to remember to run is an audit that happens once. Two lines:
 With that in place the loop closes itself: the dependency bot opens the Sable
 upgrade PR, the new rules ship inside it, CI fails on that PR rather than three
 weeks later, and the diff that introduced the requirement is the diff that has to
-satisfy it. That is the only arrangement where "we should audit the apps" stops
-being a thing anyone has to say.
+satisfy it.
 
 ## Read next
 

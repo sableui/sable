@@ -18,7 +18,7 @@ export const STEPPER_STACKED = {
 	body: "@max-md/stepper:w-full @max-md/stepper:flex-col @max-md/stepper:items-center @max-md/stepper:gap-2",
 	text: "@max-md/stepper:min-h-0 @max-md/stepper:items-center @max-md/stepper:text-center @max-md/stepper:text-balance",
 	connector:
-		"@max-md/stepper:absolute @max-md/stepper:inset-s-[calc(50%+var(--step-mark)/2+--spacing(1.5))] @max-md/stepper:inset-e-[calc(-50%-0.75rem+var(--step-mark)/2+--spacing(1.5))] @max-md/stepper:min-w-0",
+		"@max-md/stepper:absolute @max-md/stepper:start-[calc(50%+var(--step-mark)/2+--spacing(1.5))] @max-md/stepper:end-[calc(-50%-0.75rem+var(--step-mark)/2+--spacing(1.5))] @max-md/stepper:min-w-0",
 } as const
 
 /**

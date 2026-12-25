@@ -2,11 +2,14 @@ import { spawnSync } from "node:child_process"
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 // @ts-expect-error Plain JS tool, contributor-only.
 import { surfaceBreaks, surfaceOf } from "../../scripts/api-surface.mjs"
 // @ts-expect-error Plain JS tool shipped with the CLI.
 import { MIGRATIONS, planMigrations, runMigrations, stepCovers, uncovered } from "../../scripts/migrations.mjs"
+
+// Cases start the real command, which is slow when every suite runs at once.
+vi.setConfig({ testTimeout: 60_000 })
 
 const PKG_ROOT = resolve(__dirname, "..", "..")
 const BIN = join(PKG_ROOT, "bin", "sable.mjs")

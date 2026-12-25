@@ -33,7 +33,7 @@ Use PlayerBar when playback carries on while a person does something else: music
 | Name | Type | Description |
 | --- | --- | --- |
 | PlayerTransport | { playing: boolean; onPlayingChange?: (playing: boolean) => void; onPrevious?: () => void; onNext?: () => void; previousDisabled?: boolean; nextDisabled?: boolean; loading?: boolean; disabled?: boolean; shuffle?: boolean; onShuffleChange?: (shuffle: boolean) => void; repeat?: "off" \| "all" \| "one"; onRepeatChange?: (repeat) => void; label?, playLabel?, pauseLabel?, previousLabel?, nextLabel?, shuffleLabel?: string; repeatLabel?: (repeat) => string } + <div> props | The playback buttons. Previous, next, shuffle and repeat show when their handlers are given. Repeat goes off, all, one. In a compact PlayerBar shuffle and repeat go, then previous. Works outside a PlayerBar with everything shown. |
-| VolumeControl | { value?: number; defaultValue?: number; onValueChange?: (value: number) => void; muted?: boolean; defaultMuted?: boolean; onMutedChange?: (muted: boolean) => void; disabled?: boolean; label?, muteLabel?, unmuteLabel?, mutedLabel?: string } + <div> props | A mute button and a slider, from 0 to 1 as an audio element has it. Muting keeps the volume, raising the slider unmutes. In a compact PlayerBar only the button stays, and under 28rem neither does. The bar's media keys are a hook, useMediaKeys({ track, playing, onPlay, onPause, onPrevious, onNext, onSeek, onSeekBy }). |
+| VolumeControl | { value?: number; defaultValue?: number; onValueChange?: (value: number) => void; muted?: boolean; defaultMuted?: boolean; onMutedChange?: (muted: boolean) => void; disabled?: boolean; label?, muteLabel?, unmuteLabel?, mutedLabel?: string } + <div> props | A mute button and a slider, from 0 to 1 as an audio element has it. Muting keeps the volume and unmuting goes back to it, or from zero to the last volume heard. While muted the slider reads zero: a key that raises it unmutes and steps from the kept volume, a drag or a press on the track unmutes at the value it picks, and a key that lowers it does nothing. In a compact PlayerBar only the button stays, and under 28rem neither does. The bar's media keys are a hook, useMediaKeys({ track, playing, onPlay, onPause, onPrevious, onNext, onSeek, onSeekBy }). |
 
 ## Props
 
@@ -65,6 +65,7 @@ Use PlayerBar when playback carries on while a person does something else: music
 
 - A region landmark named "Player", reached from any page by landmark navigation. In AppShell's dock it follows main.
 - Transport and volume are named groups. Every control is a named button; play and mute change their name with their state, shuffle and repeat use aria-pressed.
+- While muted the volume slider is announced as "Muted" (mutedLabel), not as 0%.
 - A control the compact form drops is gone for everyone, not only out of sight, so keep it in the expanded view.
 - The bar does not announce a new track. The current row's aria-current and the page title are where to say it.
 

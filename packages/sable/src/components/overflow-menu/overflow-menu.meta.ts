@@ -71,7 +71,7 @@ export const overflowMenuMeta: ComponentMeta = {
 			name: "icon",
 			type: "string",
 			default: "ellipsis",
-			description: "Semantic icon name rendered in the trigger, always at the solid weight.",
+			description: "Semantic icon name rendered in the trigger. Dots are drawn solid; any other icon keeps the IconProvider's weight.",
 		},
 		{
 			name: "size",

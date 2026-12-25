@@ -15,20 +15,12 @@ least 1024px and a mobile width of at most 480px. Record the actual viewport,
 route/state, supported color mode, and motion setting with each artifact. Inspect
 the whole route as well as its first viewport. Ensure fonts and media have loaded.
 Charts and other arrival motion draw when they scroll into view, so a full-page
-still taken with full motion shows the ones below the fold empty. Scroll the route
-through first and let the motion finish, or take that capture with
-`prefers-reduced-motion: reduce` emulated (everything then starts drawn). Don't
-report an undrawn chart as a defect without checking which happened.
-Capture every main route at 1920px as well, and at 2560px when it is fluid or fits one
-scene to the window. Many people work at that size, and faults there (small type in a
-wide field, stranded content) do not show at 1440. A width cap also applies only once
-the viewport minus app chrome exceeds it, so at 1024–1440px `wide`, `full` and fluid
-usually look the same.
-Capture the interactive states too: hover and focus, an open menu and dialog, a
-selection, loading, empty and error. Stills of the resting screen miss most of what a
-person does with it.
-Use a recording or an observed interaction report for behavior that a still cannot
-show. Include reduced motion and every color mode the surface promises to support.
+still taken with full motion shows the ones below the fold empty. `sable capture` and
+`sable inspect --captures` handle that; by hand, scroll the route through first, or
+emulate `prefers-reduced-motion: reduce`, before reporting an undrawn chart as a defect.
+The rest of the set (large windows, interactive states, a recording of what moves) is
+listed in [design-critique.md](./design-critique.md), "What the review has to see".
+Include reduced motion and every color mode the surface promises to support.
 
 For connected routes, extend this review with
 [reviewing-a-journey.md](./reviewing-a-journey.md), following the complete task and

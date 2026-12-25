@@ -601,6 +601,26 @@ export function compositionNotes(text, parts) {
 	const date = /<(?:input|Input)\b[^>]*\btype=["']date["']/.exec(src)
 	if (date && parts.has("DatePicker"))
 		out.push({ index: date.index, what: "a native date input", consider: "DatePicker (size=\"xs\" in a property row, formatOptions for the trigger text)" })
+	// A menu whose only entry is written out: a press to find the one thing it
+	// does. Anything that could grow (a list drawn from data, a condition, a
+	// component of the app's) is left alone, and so is a context menu, which has
+	// no trigger to put a button in place of. A row menu kept to match its
+	// siblings is a fair reason, so this is a note and never a lint failure.
+	const markup = maskMarkupTemplates(src)
+	for (const menu of parts.has("Button") ? openingTags(markup, /^(?:MenuContent|OverflowMenu)$/) : []) {
+		if (/\{\s*\.\.\./.test(menu.attrs)) continue
+		// A title in a menu bar (File, Edit, Help) opens a menu whatever is in it.
+		if (/<MenubarTrigger\b/.test(markup.slice(Math.max(0, markup.lastIndexOf("<Menu>", menu.index)), menu.index))) continue
+		const { tags, exprs } = elementContent(markup, menu)
+		if (exprs.some((expr) => expr.replace(/\/\*[\s\S]*?\*\//g, "").trim())) continue
+		const items = tags.filter((name) => /^Menu(?:Link)?Item$/.test(name))
+		if (items.length !== 1 || tags.some((name) => !/^Menu(?:(?:Link)?Item|Separator)$/.test(name))) continue
+		out.push({
+			index: menu.index,
+			what: `<${menu.tag}> with one ${items[0]}`,
+			consider: "a Button for that action, or an icon Button with a tooltip where room is short: a menu with one item hides a single action behind a press. Keep the menu when more items appear by role or state, or when sibling rows have several",
+		})
+	}
 	return out
 }
 
@@ -1920,35 +1940,6 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 			},
 		},
 		{
-			id: "single-item-menu",
-			/* A menu whose only entry is written out. It costs a press to find the
-			 * one thing it does. Anything that could grow (a list drawn from data, a
-			 * condition, a component of the app's) is left alone, and so is a context
-			 * menu, which has no trigger to put a button in place of. */
-			scope: "consumer",
-			since: "0.34.0",
-			file: true,
-			code: true,
-			why:
-				"A menu with one item hides a single action behind a press. Show the action: a `Button`, or an icon `Button` with a `tooltip` where room is short. Keep a menu for two or more choices.",
-			scan(text) {
-				const src = maskMarkupTemplates(text)
-				const out = []
-				for (const menu of openingTags(src, /^(?:MenuContent|OverflowMenu)$/)) {
-					if (/\{\s*\.\.\./.test(menu.attrs)) continue
-					// A title in a menu bar (File, Edit, Help) opens a menu whatever is in it.
-					if (/<MenubarTrigger\b/.test(src.slice(Math.max(0, src.lastIndexOf("<Menu>", menu.index)), menu.index))) continue
-					const { tags, exprs } = elementContent(src, menu)
-					if (exprs.some((expr) => expr.replace(/\/\*[\s\S]*?\*\//g, "").trim())) continue
-					const names = tags
-					const items = names.filter((name) => /^Menu(?:Link)?Item$/.test(name))
-					if (items.length !== 1 || names.some((name) => !/^Menu(?:(?:Link)?Item|Separator)$/.test(name))) continue
-					out.push({ index: menu.index, match: `<${menu.tag}> with one ${items[0]} → a Button for that action` })
-				}
-				return out
-			},
-		},
-		{
 			id: "popup-separator-bleed",
 			/* A separator bled to a popup's edges by a fixed amount. The popup's
 			 * padding is `popup-inset`, which grows with the radius and the density;
@@ -2455,7 +2446,7 @@ const ICON_CONCEPTS = [
 ].map(([words, icons]) => [new Set(words.split(" ")), icons])
 
 /** Edits between two words, for telling a typo from another word. */
-function edits(a, b) {
+export function edits(a, b) {
 	const row = Array.from({ length: b.length + 1 }, (_, i) => i)
 	for (let i = 1; i <= a.length; i++) {
 		let prev = row[0]

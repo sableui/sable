@@ -261,7 +261,7 @@ describe("FilterBar custom filters", () => {
 					{
 						id: "rate",
 						label: "Rate",
-						summarise: ([max]) => `Under $${max}`,
+						summarize: ([max]) => `Under $${max}`,
 						render: ({ value, onValueChange }) => (
 							<input
 								aria-label="Highest rate"

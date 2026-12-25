@@ -12,7 +12,7 @@ import {
 import { Icon } from "../../icon"
 import { anchoredListScroll } from "../../lib/anchored-scroll"
 import { cn } from "../../lib/cn"
-import { FIELD_INVALID, FIELD_PX, FIELD_SHELL_XS, MOBILE_FIELD_TIER } from "../../lib/field-shell"
+import { FIELD_BOX, FIELD_INVALID, FIELD_PX, FIELD_SHELL_XS, MOBILE_FIELD_TIER } from "../../lib/field-shell"
 import { withPortalThemeScope } from "../../lib/portal-theme-scope"
 import { useAnchoredDensity, useDensity, useTypeTier } from "../../lib/density"
 import { HighlightGlide } from "../../lib/highlight-glide"
@@ -207,8 +207,8 @@ export function SelectTrigger({
 				`flex w-full min-w-0 items-center justify-between ${tier.body} text-foreground motion-interactive`,
 				mobileTier,
 				size === "xs" && cn("h-(--control-xs) gap-1 px-1.5", FIELD_SHELL_XS),
-				size === "sm" && cn("h-(--control-sm) gap-1.5 rounded-sm border border-field-border bg-field enabled:hover:bg-field-hover px-(--field-px)", FIELD_PX.sm),
-				size === "md" && cn("h-(--control-md) gap-2 rounded-sm border border-field-border bg-field enabled:hover:bg-field-hover px-(--field-px)", FIELD_PX.md),
+				size === "sm" && cn("h-(--control-sm) gap-1.5 px-(--field-px)", FIELD_BOX, FIELD_PX.sm),
+				size === "md" && cn("h-(--control-md) gap-2 px-(--field-px)", FIELD_BOX, FIELD_PX.md),
 				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
 				"data-[popup-open]:ring-2 data-[popup-open]:ring-ring field-focus",
 				// Invalid like every other field: Base UI marks the trigger

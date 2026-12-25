@@ -195,8 +195,7 @@ density automatically — including **across the portal**. Their popups mount at
 the document root, so CSS could never reach them; they re-apply `data-density`
 from React context instead.
 
-**Do not size them per call site.** That was necessary before v0.41 — Glitch
-carried 14 such overrides and had them inconsistent — and it is now drift.
+**Do not size them per call site.** An override here is drift.
 
 A **modal** is deliberately different: `Dialog`, `Sheet` and
 `DestructiveActionModal` stay page-register even when a tool opens them, because

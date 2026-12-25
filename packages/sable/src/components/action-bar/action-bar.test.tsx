@@ -83,6 +83,34 @@ describe("ActionBar", () => {
 		expect(document.documentElement.style.scrollPaddingBottom).toBe("10px")
 	})
 
+	it("keeps the padding for the bar that stays when two overlap", async () => {
+		const Two = ({ first, second }: { first: boolean; second: boolean }) => (
+			<main>
+				<div>Evidence</div>
+				{first ? <ActionBar key="a" label="First" actions={<Button>Continue</Button>} /> : null}
+				{second ? <ActionBar key="b" label="Second" actions={<Button>Continue</Button>} /> : null}
+			</main>
+		)
+		const padding = () => document.documentElement.style.scrollPaddingBottom
+		const set = (name: string, height: number) => {
+			const bar = screen.getByRole("group", { name })
+			bar.getBoundingClientRect = () => rect(600 - height, 600)
+			bar.style.position = "sticky"
+		}
+		// A route change mounts the next page's bar before the last one leaves.
+		const { rerender } = renderWithProviders(<Two first second={false} />)
+		set("First", 64)
+		await scroll()
+		rerender(<Two first second />)
+		set("Second", 100)
+		await scroll()
+		expect(padding()).toBe("100px")
+		rerender(<Two first={false} second />)
+		expect(padding()).toBe("100px")
+		rerender(<Two first={false} second={false} />)
+		expect(padding()).toBe("")
+	})
+
 	describe("clearing bottom toasts", () => {
 		const clear = () => document.documentElement.style.getPropertyValue("--sable-toast-clear")
 
@@ -166,6 +194,13 @@ describe("ActionBar", () => {
 			await scroll()
 			expect(warn).not.toHaveBeenCalled()
 		})
+	})
+
+	it("stands on nothing outside the dialog or alert dialog it is in", () => {
+		renderWithProviders(<Page />)
+		const scoped = screen.getByRole("group").className.split(" ").filter((c) => c.includes("role=dialog"))
+		expect(scoped).toHaveLength(4)
+		for (const name of scoped) expect(name).toContain("[role=alertdialog]_*")
 	})
 
 	it("stands above a BottomNav", () => {

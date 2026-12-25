@@ -18,8 +18,9 @@ import { createHash } from "node:crypto"
 import { createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { createServer } from "node:http"
 import { availableParallelism } from "node:os"
-import { dirname, extname, join, relative, resolve, sep } from "node:path"
+import { extname, join, relative, resolve, sep } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
+import { parseArgs } from "./cli-args.mjs"
 import { MODE_SOURCE, SETTLE_SOURCE, WALK_SOURCE, heightFor, isSize, openBrowser, readSizes } from "./design-inspect.mjs"
 
 const DEFAULT_OUT = join(".sable", "captures")
@@ -191,7 +192,8 @@ export async function serveFolder(folder) {
 		const { size } = statSync(file)
 		const type = TYPES[extname(file).toLowerCase()] ?? "application/octet-stream"
 		response.writeHead(200, { "content-type": /^text|javascript|json/.test(type) ? `${type}; charset=utf-8` : type, "content-length": size })
-		createReadStream(file).pipe(response)
+		// A build that is running can take the file away between the two.
+		createReadStream(file).on("error", () => response.destroy()).pipe(response)
 	})
 	await new Promise((done, fail) => server.once("error", fail).listen(0, "127.0.0.1", done))
 	return {
@@ -795,11 +797,17 @@ async function answers(address) {
 	})
 }
 
+/** The product's own sizes from .sable/inspect.json, for a file that names none. */
+function declaredSizes(root, config) {
+	const declared = config?.widths === undefined ? readSizes(root) : null
+	return declared?.widths.map((width, i) => ({ width, ...(declared.heights[i] ? { height: declared.heights[i] } : {}) }))
+}
+
 export async function capture(root, config, options = {}) {
 	const started = Date.now()
-	const declared = config?.widths === undefined ? readSizes(root) : null
-	const plan = planCaptures(config, { ...options, declared: declared?.widths.map((width, i) => ({ width, ...(declared.heights[i] ? { height: declared.heights[i] } : {}) })) })
-	const everything = options.only?.length || options.widths || options.mode ? planCaptures(config, { declared: declared?.widths }).shots : plan.shots
+	const declared = declaredSizes(root, config)
+	const plan = planCaptures(config, { ...options, declared })
+	const everything = options.only?.length || options.widths || options.mode ? planCaptures(config, { declared }).shots : plan.shots
 	const { folder, address } = whereIs(config, options)
 	const out = options.out ?? config.out ?? DEFAULT_OUT
 	const dir = resolve(root, out)
@@ -853,7 +861,9 @@ export async function capture(root, config, options = {}) {
 		const hashes = new Map()
 		const taken = []
 		const failed = []
-		rmSync(join(dir, "failed"), { recursive: true, force: true })
+		// Only pictures: --out may be a folder that already had a "failed" of its own.
+		const refused = join(dir, "failed")
+		if (existsSync(refused)) for (const file of readdirSync(refused)) if (file.endsWith(".png")) rmSync(join(refused, file), { force: true })
 		for (const { id, screen, size, mode } of plan.shots) {
 			const file = `${id}.png`
 			const { failed: reason, picture, read, suspect, notes, full } = results.get(id)
@@ -977,8 +987,7 @@ export async function record(root, config, name, options = {}) {
 	// A path on its own needs no captures file: sable capture --record / --base http://localhost:5173
 	const adHoc = /^(\/|https?:)/i.test(name)
 	const file = adHoc ? { ...config, screens: [{ name: (name.replace(/^https?:\/\/[^/]+/i, "").replace(/[^\w]+/g, "-").replace(/^-+|-+$/g, "") || "page").slice(0, 60), path: name }] } : config
-	const declared = file?.widths === undefined ? readSizes(root) : null
-	const plan = planCaptures(file, { only: adHoc ? undefined : [name], widths: options.widths, mode: options.mode, declared: declared?.widths.map((width, i) => ({ width, ...(declared.heights[i] ? { height: declared.heights[i] } : {}) })) })
+	const plan = planCaptures(file, { only: adHoc ? undefined : [name], widths: options.widths, mode: options.mode, declared: declaredSizes(root, file) })
 	// One film unless sizes were asked for: it is watched, and more of them are not watched better.
 	const shots = options.widths ? plan.shots.filter((shot) => shot.mode === plan.shots[0].mode) : plan.shots.slice(0, 1)
 	const place = /^https?:/i.test(name) ? { folder: null, address: name } : whereIs(file, options)
@@ -1110,25 +1119,17 @@ export function renderRecordings({ recordings, browser }) {
 }
 
 /* ── CLI ─────────────────────────────────────────────────────────────────── */
-const VALUE_FLAGS = new Set(["--base", "--serve", "--out", "--only", "--mode", "--widths", "--jobs", "--record", "--detail"])
-const BOOLEAN_FLAGS = new Set(["--template", "--motion", "--strict", "--json", "--dense", "--help"])
+const FLAGS = {
+	values: ["--base", "--serve", "--out", "--only", "--mode", "--widths", "--jobs", "--record"],
+	switches: ["--template", "--motion", "--strict", "--json"],
+	repeat: ["--only"],
+	suggestions: ["sable capture --help"],
+}
 
-export function parseArgs(argv) {
-	const flags = new Map()
-	const only = []
-	const positional = []
-	const bad = (message) => Object.assign(new Error(message), { code: "ERR_BAD_FLAG", suggestions: ["sable capture --help"] })
-	for (let i = 0; i < argv.length; i++) {
-		const arg = argv[i]
-		if (VALUE_FLAGS.has(arg)) {
-			const value = argv[++i]
-			if (value === undefined || value.startsWith("--")) throw bad(`${arg} needs a value.`)
-			if (arg === "--only") only.push(...value.split(",").map((name) => name.trim()).filter(Boolean))
-			else flags.set(arg, value)
-		} else if (BOOLEAN_FLAGS.has(arg)) flags.set(arg, true)
-		else if (arg.startsWith("--")) throw bad(`Unknown flag: ${arg}`)
-		else positional.push(arg)
-	}
+export function parseOptions(argv) {
+	const { flags, positional } = parseArgs(argv, FLAGS)
+	const only = (flags.get("--only") ?? []).flatMap((value) => value.split(",").map((name) => name.trim()).filter(Boolean))
+	const bad = (message) => Object.assign(new Error(message), { code: "ERR_BAD_FLAG", suggestions: FLAGS.suggestions })
 	const widths = flags.get("--widths")?.split(",").map((value) => Number(value.trim()))
 	if (widths && !widths.every(isSize)) throw bad("--widths takes viewport widths in px, e.g. 1440,390.")
 	const mode = flags.get("--mode")
@@ -1141,9 +1142,9 @@ export function parseArgs(argv) {
 
 async function main() {
 	const root = process.cwd()
-	const { flags, file, options } = parseArgs(process.argv.slice(2))
+	const { flags, file, options } = parseOptions(process.argv.slice(2))
 	const json = flags.has("--json")
-	const emit = (type, data, text) => process.stdout.write(json ? `${JSON.stringify({ type, data }, null, flags.has("--dense") ? 0 : 1)}\n` : `${text}\n`)
+	const emit = (type, data, text) => process.stdout.write(json ? `${JSON.stringify({ type, data }, null, 1)}\n` : `${text}\n`)
 	if (flags.has("--template")) return emit("capture.template", TEMPLATE, JSON.stringify(TEMPLATE, null, "\t"))
 	if (options.record) {
 		const loose = /^(\/|https?:|[A-Z]:\/)/i.test(options.record)

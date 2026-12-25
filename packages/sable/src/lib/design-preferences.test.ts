@@ -3,7 +3,7 @@ import { createHash } from "node:crypto"
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 const SCRIPT = resolve(__dirname, "../../scripts/design-preferences.mjs")
 const roots: string[] = []
@@ -27,6 +27,9 @@ function fixture(root: string, id = "editorial-authority") {
 		source: { kind: "manual", reference: "Explicit comparison of the two architecture studies." },
 	}
 }
+
+// This file spawns the CLI; under a loaded machine one run passes the 5s default.
+vi.setConfig({ testTimeout: 60_000 })
 
 describe("contextual preference memory", () => {
 	it("provides a structured template without implying an author or choice", () => {

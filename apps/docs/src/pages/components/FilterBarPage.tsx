@@ -183,7 +183,7 @@ const BOOKINGS = [
 const ARRIVING: FilterBarCustomFilter = {
 	id: "arriving",
 	label: "Arriving",
-	summarise: ([from, to]) => (from === to ? inWords(from) : `${inWords(from)} to ${inWords(to)}`),
+	summarize: ([from, to]) => (from === to ? inWords(from) : `${inWords(from)} to ${inWords(to)}`),
 	render: ({ value, onValueChange }) => (
 		<DatePicker
 			mode="range"
@@ -327,7 +327,7 @@ const shown = stays.filter(
 
 			<Section
 				title="A filter with its own control"
-				description="A date or a price range is not a list of options. Give the filter render, which draws the control, and summarise, which says its value for the trigger and the chip. The values are still strings, so a range is its two ends."
+				description="A date or a price range is not a list of options. Give the filter render, which draws the control, and summarize, which says its value for the trigger and the chip. The values are still strings, so a range is its two ends."
 			>
 				<Example
 					code={`/* Values are strings, so they survive a URL. A range is two ISO days. */
@@ -340,7 +340,7 @@ const filters = [
 	{
 		id: "arriving",
 		label: "Arriving",
-		summarise: ([from, to]) => (from === to ? inWords(from) : inWords(from) + " to " + inWords(to)),
+		summarize: ([from, to]) => (from === to ? inWords(from) : inWords(from) + " to " + inWords(to)),
 		render: ({ value, onValueChange }) => (
 			<DatePicker
 				mode="range"

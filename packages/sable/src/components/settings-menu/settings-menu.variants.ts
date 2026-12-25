@@ -28,6 +28,17 @@ export const SETTINGS_TRIGGER_SIZE = {
 } as const satisfies Record<"xs" | "sm", NonNullable<ButtonProps["size"]>>
 
 /**
+ * Button's `xs` keeps a fixed step, sized for its own small label. The summary
+ * is body type, larger than that label, so it follows the corner the way
+ * Button's larger sizes do (styles.css → "Padding that follows the corner").
+ * A square corner keeps the step.
+ */
+export const SETTINGS_TRIGGER_PX = {
+	xs: "[--button-px:max(--spacing(2),min(var(--button-corner),max(var(--control-xs)*var(--round-inset),var(--round-inset-type))))]",
+	sm: "",
+} as const satisfies Record<"xs" | "sm", string>
+
+/**
  * What the trigger adds on top of Button: it may shrink and truncate its
  * summary, stays lit while its menu is open, and keeps its chevron at the
  * small (0.75rem) size rather than Button's icon step — the chevron is a hint,

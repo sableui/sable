@@ -2,10 +2,10 @@
 
 import { type ComponentPropsWithRef, type ReactNode, useRef } from "react"
 import { cn } from "../../lib/cn"
+import { PlayPauseGlyph } from "../../lib/glyphs"
 import { formatMediaTime } from "../../lib/media-time"
 import { Button } from "../button"
 import { LikeButton } from "../like-button"
-import { PlayPauseGlyph } from "../player-bar/player-transport"
 import { PlayingIndicator } from "../playing-indicator"
 import { onControl, useTrackList } from "./track-list"
 
@@ -142,15 +142,12 @@ export function TrackRow({
 			onKeyDown={(event) => {
 				onKeyDown?.(event)
 				if (event.defaultPrevented || !list) return
-				if (event.target === event.currentTarget && !event.repeat) {
-					if (event.key === "Enter" || (event.key === " " && !list.selectable)) {
-						event.preventDefault()
-						return onPlay?.()
-					}
-					if (event.key === " ") {
-						event.preventDefault()
-						return list.select(id, { toggle: true })
-					}
+				if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
+					// Held down, it acts once, and Space still must not scroll the page.
+					event.preventDefault()
+					if (event.repeat) return
+					if (event.key === " " && list.selectable) return list.select(id, { toggle: true })
+					return onPlay?.()
 				}
 				list.keyDown(event, id)
 			}}

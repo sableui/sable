@@ -42,7 +42,7 @@ import { createRequire } from "node:module"
 import { dirname, isAbsolute, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { skeletonize } from "../scripts/skeleton.mjs"
-import { iconSuggestions } from "../scripts/lint-rules.mjs"
+import { edits, iconSuggestions } from "../scripts/lint-rules.mjs"
 import { claudeStopHook, installAgentSkill, installClaudeStopHook } from "../scripts/agent-setup.mjs"
 import { adoptionReport, swapLines } from "../scripts/adoption.mjs"
 import { patchChecks } from "../scripts/patches.mjs"
@@ -54,7 +54,7 @@ import { presetDriftChecks } from "../scripts/preset-drift.mjs"
 import { breakingNotes, changelogBreaking, updateCheck, updateSummary } from "../scripts/update-check.mjs"
 import { sourcesCheck } from "../scripts/sources.mjs"
 import { migrationChecks, runMigrations } from "../scripts/migrations.mjs"
-import { detectFramework, detectPackageManager, fixWiring, fontsCheck, installCommand, providerSnippet, starterCssChecks, tailwindBuildCheck, viewportCheck } from "../scripts/wiring.mjs"
+import { detectFramework, detectPackageManager, fixWiring, fontsCheck, ignoreRunFiles, installCommand, providerSnippet, starterCssChecks, tailwindBuildCheck, viewportCheck } from "../scripts/wiring.mjs"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const PKG_ROOT = join(HERE, "..")
@@ -305,7 +305,7 @@ const COMMANDS = [
 	},
 	{
 		name: "init",
-		summary: "Wire Sable into this app in one step: install what is missing, fix what doctor flags, remove the Vite starter's own page styles, install the agent skill, print the provider snippet for your root, then run doctor. Vite and Next.js get every step; other setups get the packages and stylesheet, and the rest printed.",
+		summary: "Wire Sable into this app in one step: install what is missing, fix what doctor flags, remove the Vite starter's own page styles, git-ignore what sable inspect and capture rewrite, install the agent skill, print the provider snippet for your root, then run doctor. Vite and Next.js get every step; other setups get the packages and stylesheet, and the rest printed.",
 		arg: null,
 		flags: [
 			{ name: "--dry-run", value: null, describe: "Report every change without writing or installing anything." },
@@ -376,7 +376,7 @@ const COMMANDS = [
 		notes: [
 			'Sizes: a desktop app, TV or kiosk declares its own once in .sable/inspect.json, e.g. { "widths": [1440, 1024], "heights": [900, 700] }. heights is optional and pairs with widths by position. --widths overrides both.',
 			'Fits the window: put data-sable-fits on an element of a screen that must not scroll (data-sable-fits="1024" when it fits from 1024px wide and scrolls below), and every run checks it at every size.',
-			"In a project that uses Sable, each run is noted in .sable/inspect-last.json, so sable check can say what was measured and when.",
+			"In a project that uses Sable, each run is noted in .sable/inspect-last.json, so sable check can say what was measured and when. It changes on every run: keep it in .gitignore (sable init adds it), and commit .sable/inspect.json.",
 			"Browser: Puppeteer or Playwright (or their -core packages) from the app, else from beside Sable. PUPPETEER_EXECUTABLE_PATH is the full path of the Chrome or Edge to drive; puppeteer-core still has to be installed to drive it.",
 		],
 		returns: ["inspect", "inspect.checks", "inspect.probe", "inspect.accepted"],
@@ -490,11 +490,21 @@ const ERROR_CODES = [
 	{ code: "ERR_TARGET_MISSING", when: "The installed package is missing its optional target mapping artifact." },
 	{ code: "ERR_PRESET_INVALID", when: "A preset is missing required metadata, semantic values, or uses unsupported tokens or CSS." },
 	{ code: "ERR_PRESET_CONTRAST", when: "A label on a brand or status fill (primary, sidebar-primary, highlight, destructive, success, tone-warning, tone-info) misses 4.5:1 or APCA Lc 60. Apply the suggested pair, or record an `exceptions` entry with a reason." },
+	{ code: "ERR_PRESET_PRIMARY_MARK", when: "The brand colour as a line, dot or ring (primary-mark) misses 3:1 on background, card or muted. The message names the token and value to set." },
+	{ code: "ERR_PRESET_PRIMARY_TEXT", when: "The brand colour as text (primary-text) misses 4.5:1 on background, card or muted. The message names the token and value to set." },
 	{ code: "ERR_AGENT_SETUP", when: "The packaged skill is missing, the destination is linked, or existing local edits would be overwritten." },
 	{ code: "ERR_INIT", when: "sable init ran outside an app root (no package.json)." },
 	{ code: "ERR_UPGRADE", when: "sable upgrade ran where @sableui/react is not a dependency, the package manager's update failed, or --check could not reach the npm registry." },
 	{ code: "ERR_GAPS_INVALID", when: ".sable/gaps.json is not valid JSON or has no gaps array." },
 	{ code: "ERR_NO_GAP", when: "sable gap --close or --keep named a gap that is not recorded." },
+	{ code: "ERR_GAP", when: "sable gap stopped for a reason with no code of its own." },
+	{ code: "ERR_PATCHES_INVALID", when: "The patch record in .sable has no patches array." },
+	{ code: "ERR_NO_PATCH", when: "sable patch --keep or --drop named a component with no recorded patch." },
+	{ code: "ERR_PATCH_EXISTS", when: "The component already has a patch record." },
+	{ code: "ERR_UNKNOWN_FILE", when: "sable patch --file names a file the package does not publish." },
+	{ code: "ERR_PATCH", when: "sable patch stopped for a reason with no code of its own." },
+	{ code: "ERR_SOURCES", when: "sable sources stopped for a reason with no code of its own." },
+	{ code: "ERR_USAGE", when: "sable migrate or upgrade got a version or path it cannot use, or ran where there is no package.json." },
 	{ code: "ERR_UNKNOWN_COMMAND", when: "The first argument is not a command." },
 	{ code: "ERR_MISSING_ARGUMENT", when: "A command that requires an argument got none." },
 	{ code: "ERR_UNKNOWN_COMPONENT", when: "No component by that name. `suggestions` carries near matches." },
@@ -513,6 +523,14 @@ const ERROR_CODES = [
 	{ code: "ERR_NO_RESULTS", when: "A search matched nothing." },
 	{ code: "ERR_REGISTRY_MISSING", when: "The installed package has no registry.json." },
 	{ code: "ERR_GRADE_INPUT", when: "The grade input path, flag, or review JSON cannot be read." },
+	{ code: "ERR_INSPECT", when: "sable inspect could not open or measure the page, or --accept named an unknown check or gave no reason." },
+	{ code: "ERR_INSPECT_NO_BROWSER", when: "No Puppeteer or Playwright in the project or beside Sable. `suggestions` carries the install command." },
+	{ code: "ERR_INSPECT_BROWSER_MISSING", when: "The browser library is installed and no browser it can drive is." },
+	{ code: "ERR_INSPECT_CONFIG", when: ".sable/inspect.json has widths or heights that cannot be used." },
+	{ code: "ERR_INSPECT_REPORT", when: "The file given to --report is not what the probe returned." },
+	{ code: "ERR_CAPTURE", when: "sable capture stopped for a reason with no code of its own." },
+	{ code: "ERR_CAPTURE_CONFIG", when: "The captures file is missing, or names a screen, step or size that cannot be used." },
+	{ code: "ERR_CAPTURE_BASE", when: "Nothing is answering at the address to photograph." },
 	{ code: "ERR_LESSON_INVALID", when: "A design lesson is missing required observations or evidence." },
 	{ code: "ERR_LESSON_EXISTS", when: "Recording a design lesson would overwrite an existing lesson." },
 	{ code: "ERR_UNKNOWN_LESSON", when: "No packaged or local design lesson has the requested id." },
@@ -572,7 +590,11 @@ for (let i = 0; i < argv.length; i++) {
 	// Repeatable flags (`--ignore`) keep every value; everything else keeps the last.
 	if (flags.has(name) && spec?.repeatable) flags.set(name, [flags.get(name)].flat().concat(value))
 	else flags.set(name, spec?.repeatable ? [value] : value)
-	if (!SABLE_ONLY_FLAGS.has(name)) forwarded.push(...(eq !== -1 || value === true ? [a] : [a, value]))
+	if (!SABLE_ONLY_FLAGS.has(name)) {
+		// The scripts read a flag and its value as two words, so --widths=1280 is split for them.
+		if (eq === -1) forwarded.push(...(value === true ? [a] : [a, value]))
+		else forwarded.push(...(spec?.value && value ? [`--${name}`, value] : [a]))
+	}
 }
 
 const JSON_OUT = flags.has("json")
@@ -654,22 +676,8 @@ function fail(code, message, suggestions = []) {
  */
 function nearest(name, candidates, max = 3) {
 	const q = name.toLowerCase()
-	const dist = (a, b) => {
-		const rows = [Array.from({ length: b.length + 1 }, (_, i) => i)]
-		for (let i = 1; i <= a.length; i++) {
-			rows[i] = [i]
-			for (let j = 1; j <= b.length; j++) {
-				rows[i][j] = Math.min(
-					rows[i - 1][j] + 1,
-					rows[i][j - 1] + 1,
-					rows[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
-				)
-			}
-		}
-		return rows[a.length][b.length]
-	}
 	return candidates
-		.map((c) => ({ c, d: c.toLowerCase().includes(q) || q.includes(c.toLowerCase()) ? 0 : dist(q, c.toLowerCase()) }))
+		.map((c) => ({ c, d: c.toLowerCase().includes(q) || q.includes(c.toLowerCase()) ? 0 : edits(q, c.toLowerCase()) }))
 		.filter((x) => x.d <= Math.max(3, Math.floor(q.length / 2)))
 		.sort((a, b) => a.d - b.d)
 		.slice(0, max)
@@ -2198,6 +2206,8 @@ async function cmdInit() {
 	const packageManager = detectPackageManager(CWD)
 	const before = doctorReport()
 	const fixes = fixWiring({ root: CWD, pkgRoot: PKG_ROOT, report: before, framework, dryRun, install: !flags.has("no-install"), quiet: JSON_OUT, fresh: true })
+	const ignore = ignoreRunFiles({ root: CWD, dryRun })
+	if (ignore) fixes.push(ignore)
 
 	let agent
 	if (flags.has("no-agent")) agent = { status: "skipped" }
@@ -2241,7 +2251,6 @@ async function cmdInit() {
 	const lowAdoption = after.checks.some((c) => c.name === "adoption" && c.status === "warn")
 	/* sable inspect drives a browser library the app has to have. Installing one is
 	 * a choice about the app's dependencies, so init names the command. */
-	const { browserCommand, resolveLibrary } = await import("../scripts/design-inspect.mjs")
 	const inspect = resolveLibrary(CWD) ? { ready: true } : { ready: false, fix: browserCommand(CWD) }
 	const data = { framework: { id: framework.id, label: framework.label }, packageManager, dryRun, fixes, agent, inspect, stopHook: hook, providers, doctor: after, next: lowAdoption ? EXISTING_APP_NEXT : (agent.next ?? null) }
 

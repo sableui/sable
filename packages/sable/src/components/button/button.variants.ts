@@ -31,7 +31,7 @@ const ON_COLOR_FOCUS =
  * in, a 32px compact button carried 15px page-register text.
  */
 export const buttonVariants = cva(
-	"inline-flex items-center justify-center gap-(--control-gap) whitespace-nowrap rounded-s-[var(--button-radius-s,var(--button-radius,9999px))] rounded-e-[var(--button-radius-e,var(--button-radius,9999px))] motion-interactive motion-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:shrink-0 [&_svg]:size-(--button-icon)",
+	"inline-flex items-center justify-center gap-(--control-gap) whitespace-nowrap [--button-corner:var(--button-radius,9999px)] rounded-s-[var(--button-radius-s,var(--button-radius,9999px))] rounded-e-[var(--button-radius-e,var(--button-radius,9999px))] motion-interactive motion-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:shrink-0 [&_svg]:size-(--button-icon)",
 	{
 		variants: {
 			variant: {
@@ -157,13 +157,15 @@ export const buttonVariants = cva(
 				 * From `sm` up it grows with a round corner when the control or its
 				 * type is set larger than the rung (styles.css → "Padding that
 				 * follows the corner"); at the rung's own sizes it is the step.
+				 * `--button-corner` is the radius registered as one length, so a
+				 * bare `0` or a radius per corner cannot void the padding.
 				 * Icon-only sizes have no padding — the glyph is centred in a
 				 * square — so theirs is the inset from the box edge to the glyph's.
 				 */
 				xs: "h-(--control-xs) px-(--button-px) [--button-px:--spacing(2)] [--button-icon:0.875rem]",
-				sm: "h-(--control-sm) px-(--button-px) [--button-px:max(--spacing(3),min(var(--button-radius,9999px),max(var(--control-sm)*var(--round-inset),var(--round-inset-type))))] [--button-icon:1rem]",
-				md: "h-(--control-md) px-(--button-px) [--button-px:max(--spacing(4),min(var(--button-radius,9999px),max(var(--control-md)*var(--round-inset),var(--round-inset-type))))] [--button-icon:1.125rem]",
-				cta: "h-(--control-cta) px-(--button-px) [--button-px:max(--spacing(5),min(var(--button-radius,9999px),max(var(--control-cta)*var(--round-inset),var(--round-inset-type))))] [--button-icon:1.25rem]",
+				sm: "h-(--control-sm) px-(--button-px) [--button-px:max(--spacing(3),min(var(--button-corner),max(var(--control-sm)*var(--round-inset),var(--round-inset-type))))] [--button-icon:1rem]",
+				md: "h-(--control-md) px-(--button-px) [--button-px:max(--spacing(4),min(var(--button-corner),max(var(--control-md)*var(--round-inset),var(--round-inset-type))))] [--button-icon:1.125rem]",
+				cta: "h-(--control-cta) px-(--button-px) [--button-px:max(--spacing(5),min(var(--button-corner),max(var(--control-cta)*var(--round-inset),var(--round-inset-type))))] [--button-icon:1.25rem]",
 				icon: "h-(--control-md) w-(--control-md) [--button-icon:1.25rem] [--button-px:calc((var(--control-md)-var(--button-icon))/2)]",
 				"icon-sm":
 					"h-(--control-sm) w-(--control-sm) [--button-icon:1.125rem] [--button-px:calc((var(--control-sm)-var(--button-icon))/2)]",

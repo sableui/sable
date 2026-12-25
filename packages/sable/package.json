@@ -147,6 +147,7 @@
 		"scripts/app-css.mjs",
 		"scripts/app-extensions.mjs",
 		"scripts/app-files.mjs",
+		"scripts/cli-args.mjs",
 		"scripts/agent-setup.mjs",
 		"scripts/design-presets.mjs",
 		"scripts/patches.mjs",

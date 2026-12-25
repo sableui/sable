@@ -717,9 +717,10 @@ function CommandMenuBody({
 					{children ??
 						grouped.map(({ group, groupItems }) => (
 							<CommandMenuGroup key={group} label={group}>
-								{groupItems.map((item) => (
+								{groupItems.map((item, index) => (
 									<CommandMenuItem
-										key={item.id ?? `${group}:${item.label}`}
+										// Two results can share a label; without an id the second takes its count too.
+										key={item.id ?? `${group}:${item.label}:${groupItems.slice(0, index).filter((other) => other.label === item.label).length}`}
 										// Namespaced to this listbox: a caller's id is unique
 										// among its own items, not in the whole document.
 										id={item.id ? `${listboxId}-${item.id}` : undefined}
@@ -826,7 +827,7 @@ export function CommandMenu({
 					filter={filter}
 					highlightMatches={highlightMatches}
 					listClassName={listClassName}
-				searchRowClassName={searchRowClassName}
+					searchRowClassName={searchRowClassName}
 					placeholder={placeholder}
 					emptyMessage={emptyMessage}
 					title={title}

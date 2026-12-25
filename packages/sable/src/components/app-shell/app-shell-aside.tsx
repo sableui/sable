@@ -1,6 +1,6 @@
 "use client"
 
-import { type ComponentPropsWithRef, type ReactNode, useId, useState } from "react"
+import { type ComponentPropsWithRef, type ReactNode, type Ref, useId, useState } from "react"
 import { Icon } from "../../icon"
 import { cn } from "../../lib/cn"
 import { useIsomorphicLayoutEffect } from "../../lib/use-isomorphic-layout-effect"
@@ -33,6 +33,11 @@ export interface AppShellAsideProps extends Omit<ComponentPropsWithRef<"aside">,
  * must not turn into a modal nobody opened. The two forms mount their own
  * children: keep anything worth keeping above it.
  * `--app-shell-aside-width` sets the docked width (20rem).
+ *
+ * `className`, `style`, `ref` and the other attributes go to whichever panel is
+ * mounted: the <aside>, or the Sheet's popup. Only `role` stays with the
+ * <aside>, since the Sheet has to remain a dialog. A width in `className` sizes
+ * both; use the variable for the docked one alone.
  */
 export function AppShellAside({
 	open,
@@ -42,6 +47,8 @@ export function AppShellAside({
 	closeLabel = "Close",
 	className,
 	children,
+	role,
+	ref,
 	...props
 }: AppShellAsideProps) {
 	const narrow = useBelowBreakpoint(dockFrom)
@@ -57,7 +64,15 @@ export function AppShellAside({
 	if (narrow) {
 		return (
 			<Sheet open={open && !docked} onOpenChange={onOpenChange}>
-				<SheetContent side="right" initialFocus="panel" closeLabel={closeLabel}>
+				<SheetContent
+					side="right"
+					initialFocus="panel"
+					closeLabel={closeLabel}
+					data-slot="app-shell-aside"
+					ref={ref as Ref<HTMLDivElement>}
+					className={className}
+					{...props}
+				>
 					<SheetHeader>
 						<SheetTitle>{title}</SheetTitle>
 					</SheetHeader>
@@ -69,6 +84,8 @@ export function AppShellAside({
 	if (!open) return null
 	return (
 		<aside
+			ref={ref}
+			role={role}
 			aria-labelledby={headingId}
 			data-slot="app-shell-aside"
 			className={cn(

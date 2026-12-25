@@ -11,9 +11,9 @@ import { cva } from "class-variance-authority"
  */
 const STANDS_ON = [
 	"bottom-[calc(var(--action-bar-nav,0px)+var(--action-bar-dock,0px))]",
-	"[&:not([role=dialog]_*)]:[--action-bar-dock:var(--dock-height,0px)]",
+	"[&:not([role=dialog]_*,[role=alertdialog]_*)]:[--action-bar-dock:var(--dock-height,0px)]",
 	"lg:[&:is([data-frame=inset]_*)]:[--action-bar-dock:0px]",
-	"max-lg:[:root:has([data-sable-bottom-nav])_&:not([role=dialog]_*,[data-workspace-body]_*)]:[--action-bar-nav:calc(var(--nav-height,56px)+env(safe-area-inset-bottom,0px))]",
+	"max-lg:[:root:has([data-sable-bottom-nav])_&:not([role=dialog]_*,[role=alertdialog]_*,[data-workspace-body]_*)]:[--action-bar-nav:calc(var(--nav-height,56px)+env(safe-area-inset-bottom,0px))]",
 ].join(" ")
 
 /*
@@ -22,8 +22,8 @@ const STANDS_ON = [
  */
 const SAFE_AREA = [
 	"pb-(--action-bar-safe) [--action-bar-safe:env(safe-area-inset-bottom,0px)]",
-	"max-lg:[:root:has([data-sable-bottom-nav])_&:not([role=dialog]_*)]:[--action-bar-safe:0px]",
-	"[:root:has([data-app-shell-dock])_&:not([role=dialog]_*)]:[--action-bar-safe:0px]",
+	"max-lg:[:root:has([data-sable-bottom-nav])_&:not([role=dialog]_*,[role=alertdialog]_*)]:[--action-bar-safe:0px]",
+	"[:root:has([data-app-shell-dock])_&:not([role=dialog]_*,[role=alertdialog]_*)]:[--action-bar-safe:0px]",
 	// A sheet keeps its whole panel off the inset (sheet.variants).
 	"[[data-sable-sheet]_&]:[--action-bar-safe:0px]",
 ].join(" ")

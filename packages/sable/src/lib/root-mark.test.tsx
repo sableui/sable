@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
+import { waitFor } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import { Dialog, DialogContent, DialogTitle, Sheet, SheetContent, SheetTitle } from "../index"
 import { renderWithProviders } from "../test/render"
@@ -25,6 +26,19 @@ describe("root marks", () => {
 		rerender(<Both dialog={false} sheet={false} />)
 		expect(root).not.toHaveAttribute("data-sable-scrim-open")
 		expect(root).not.toHaveAttribute("data-sable-sheet-open-left")
+	})
+
+	it("leave <html> alone while a kept-mounted dialog is closed", async () => {
+		const Kept = ({ open }: { open: boolean }) => (
+			<Dialog open={open}><DialogContent keepMounted><DialogTitle>Rename</DialogTitle></DialogContent></Dialog>
+		)
+		const { rerender } = renderWithProviders(<Kept open={false} />)
+		expect(document.querySelector("[data-sable-scrim]")).not.toBeNull()
+		expect(root).not.toHaveAttribute("data-sable-scrim-open")
+		rerender(<Kept open />)
+		await waitFor(() => expect(root).toHaveAttribute("data-sable-scrim-open"))
+		rerender(<Kept open={false} />)
+		await waitFor(() => expect(root).not.toHaveAttribute("data-sable-scrim-open"))
 	})
 
 	it("are why no rule in the stylesheet styles the root by what is inside it", () => {

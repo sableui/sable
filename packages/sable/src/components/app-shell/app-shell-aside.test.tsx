@@ -1,6 +1,7 @@
 import userEvent from "@testing-library/user-event"
+import { createRef } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { act, renderWithProviders, screen } from "../../test/render"
+import { act, fireEvent, renderWithProviders, screen } from "../../test/render"
 import { AppShell } from "./app-shell"
 import { AppShellAside } from "./app-shell-aside"
 
@@ -68,5 +69,25 @@ describe("AppShellAside", () => {
 		renderWithProviders(<Shell />)
 		expect(await screen.findByRole("dialog", { name: "Queue" })).toHaveTextContent("next up")
 		expect(screen.queryByRole("complementary")).toBeNull()
+	})
+
+	it.each([
+		["docked", false, "region"],
+		["a sheet", true, "dialog"],
+	])("passes its attributes to the panel when %s", async (_, narrow, role) => {
+		viewport(narrow)
+		const ref = createRef<HTMLElement>()
+		const onKeyDown = vi.fn()
+		renderWithProviders(
+			<AppShellAside open onOpenChange={() => {}} title="Queue" ref={ref} id="queue" role="region" className="bg-muted" style={{ zIndex: 7 }} onKeyDown={onKeyDown} />,
+		)
+		const panel = await screen.findByRole(role, { name: "Queue" })
+		expect(ref.current).toBe(panel)
+		expect(panel).toHaveAttribute("id", "queue")
+		expect(panel).toHaveAttribute("data-slot", "app-shell-aside")
+		expect(panel).toHaveClass("bg-muted")
+		expect(panel).toHaveStyle({ zIndex: 7 })
+		fireEvent.keyDown(panel, { key: "j" })
+		expect(onKeyDown).toHaveBeenCalledOnce()
 	})
 })

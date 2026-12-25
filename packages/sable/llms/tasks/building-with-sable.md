@@ -14,8 +14,8 @@ later section matters; `--section "<heading>"` prints that section.
 
 - **Behaviour and recognizable parts come from Sable; layout is yours.** Search before
   writing one (`sable search "<need>"`), then read its props.
-- **Set a direction before composing,** by showing three and letting the person pick when
-  the look is open. The default theme is wiring, not a design.
+- **Set a direction before composing.** When the look is open, show three and let the
+  person pick. The default theme is wiring, not a design.
 - **Style in order:** variant, documented utility, semantic token, then app CSS.
 - **Passing checks is not approval.** Look at the result and have it judged.
 
@@ -24,9 +24,8 @@ later section matters; `--section "<heading>"` prints that section.
 - **One workflow**: choosing a route in, with or without a preset.
 - **Required library use**: before the first component, or when nothing fits.
 - **Finish the working product**: how the user's direction and Sable's rules settle.
-- **When nobody types /sable**: how a plain request reaches the skill.
 - **Move an existing app onto Sable**: low adoption.
-- **Commands, the Stop hook and MCP**: setup, upgrades, and work without the CLI.
+- **Commands and MCP**: finding a command, and work without the CLI.
 
 ## One workflow
 
@@ -37,8 +36,9 @@ later section matters; `--section "<heading>"` prints that section.
    product asks for it.
 2. Choose a bundled preset, customize one in Canvas, or use `inspire` to develop
    an original preset from references. See [creating-a-preset.md](./creating-a-preset.md).
-   Starting directly from an idea is equally valid: you are shown three directions and
-   pick. To steer the look yourself, fill in the creative brief first (`sable brief
+   Starting from an idea alone is the usual way: you are shown three directions and
+   pick ([setting-a-direction.md](./setting-a-direction.md), "Show three directions").
+   To steer the look yourself, fill in the creative brief first (`sable brief
    --template`, saved as `design/brief.md`). Either way that file records the result:
    [writing-a-creative-brief.md](./writing-a-creative-brief.md).
 3. Put a downloaded preset in `.sable/presets/<id>.json` in the target project.
@@ -65,14 +65,10 @@ validates records. Other agents can read the package's `skills/sable/SKILL.md`.
 `inspire` produces a preset and component preview. `audit` evaluates an existing
 interface and reports by default. `fix` repairs one scoped defect: it reads only the
 contracts the change touches and finishes with `sable check` on the changed files
-and a look at the affected state, escalating to `polish` when the change grows. A reference URL does not request a cloned site.
-An explicit reconstruction request does fix fidelity to the reference: keep that
-scope and note each departure you had to make. The user's current instructions
-override an older preset or recorded preference.
-For a new product whose look is open, showing three rendered directions and letting the
-person pick is the recommended step ([setting-a-direction.md](./setting-a-direction.md),
-"Show three directions"). It is skipped when a brief, a design or a preset settles the
-look, for a scoped task, or when they ask for no choice.
+and a look at the affected state, escalating to `polish` when the change grows. A
+reference URL does not request a cloned site. An explicit reconstruction request does fix
+fidelity to the reference: keep that scope and note each departure you had to make. The
+user's current instructions override an older preset or recorded preference.
 
 ## Required library use
 
@@ -144,14 +140,6 @@ implementation. Explain an uncovered capability with the catalog search and the
 smallest addition it needs, and keep the inventory with the build's evidence so
 someone else can check it.
 
-## When nobody types /sable
-
-A skill loads only when a request names it or the agent decides it fits. Setup
-therefore writes a short managed block into `AGENTS.md` (Codex, Cursor) and
-`CLAUDE.md` (Claude Code), the files an agent reads on every task, so a plain
-"add a pricing page" still goes through the skill. Only the text between its
-`<!-- sable:begin -->` and `<!-- sable:end -->` markers is Sable's.
-
 ## Move an existing app onto Sable
 
 `sable check` reports adoption: how many UI files compose Sable, and which
@@ -161,24 +149,14 @@ ask once, then move them a screen at a time with `polish`. "Move this app onto
 Sable" is never a `build`. [auditing-an-app.md](./auditing-an-app.md) has the
 full guide.
 
-## Commands, the Stop hook and MCP
+## Commands and MCP
 
-- The CLI that ships with the package answers every lookup offline at the
-  installed version: `pnpm exec sable manifest` lists the commands; `init`,
-  `upgrade`, `doctor`, `check`, `lint`, `grade`, `search`, `component`, `docs`,
-  `sources`, `patch`, `preset` and `setup` are the ones a project meets first.
-- `sable manifest --json` is the whole command surface. `sable provider --list`
-  covers the providers (IconProvider, SableThemeProvider, MotionProvider,
-  ToastProvider); `sable provider IconProvider` has its props and examples.
-- [upgrading-sable.md](./upgrading-sable.md) covers upgrades, the skill entries and
-  the hook in full.
-- In Claude Code, `pnpm exec sable setup --agent --hook` adds a Stop hook that
-  runs `sable check` before a task can end; `sable init` offers it in a terminal.
-- `pnpm exec sable upgrade` updates the package and refreshes the skill entries
-  and the instructions block together. It then prints the changelog's breaking
-  and migration entries between the two versions (`sable upgrade --since
-  <version>` prints them on demand) and runs `sable migrate`, which rewrites the
-  app code they affect and lists the uses that need a decision.
+- The CLI that ships with the package answers every lookup offline at the installed
+  version: `pnpm exec sable manifest` lists the commands (`--json` for the whole
+  surface).
+- [upgrading-sable.md](./upgrading-sable.md) covers upgrades, the skill entries, the
+  block setup writes into `AGENTS.md` and `CLAUDE.md` so a plain "add a pricing page"
+  still goes through the skill, and the Claude Code Stop hook.
 - Before the package is installed, the hosted MCP server at
   `https://www.sableui.com/api/mcp` answers the same lookups through `search`,
   `get` and `docs`. Once Sable is installed, use the CLI.

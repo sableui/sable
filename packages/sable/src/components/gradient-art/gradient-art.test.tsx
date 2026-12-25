@@ -33,6 +33,13 @@ describe("GradientArt", () => {
 		expect(paint("Mara Okafor")).not.toBe(paint("Sam Rivera"))
 	})
 
+	it("keeps the composition each seed has always had", () => {
+		const lead = (seed: string) => root(renderWithProviders(<GradientArt seed={seed} />).container).style.background.split(", transparent")[0]
+		expect(lead("N")).toBe("radial-gradient(in oklab at 60% 13%, oklch(from var(--art-5) clamp(0, calc(l + 0.029), 1) c calc(h + 11.9))")
+		expect(lead("Northwind")).toBe("radial-gradient(in oklab at 28% 81%, oklch(from var(--art-4) clamp(0, calc(l + 0.024), 1) c calc(h + 2.5))")
+		expect(lead("Blue Bottle")).toBe("radial-gradient(in oklab at 88% 49%, oklch(from var(--art-3) clamp(0, calc(l + 0.013), 1) c calc(h + -8.4))")
+	})
+
 	it("paints only the tones it is given", () => {
 		const { container } = renderWithProviders(<GradientArt tones={["1"]} />)
 		const background = root(container).style.background

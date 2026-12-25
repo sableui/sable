@@ -96,7 +96,7 @@ const rules = makeRules({ semanticTokens: new Set([...SEMANTIC_TOKENS, ...META_T
  * its baseline re-baselines automatically on the next `--update-baseline` run, and
  * the run prints the surplus so the ratchet gets tightened rather than forgotten.
  *
- *   pnpm design-lint --update-baseline    re-record (only ever to a LOWER number)
+ *   pnpm --filter @sableui/react design-lint --update-baseline    re-record (only ever to a LOWER number)
  *
  * A rule opts in with `ratchet: true` in the rule table. When a rule's baseline
  * reaches zero everywhere, delete its section here and it becomes a plain gate. */
@@ -335,7 +335,7 @@ if (ratchetSurplus.length) {
 			ratchetSurplus
 				.map((s) => `      ${s.file}  ${s.allowed} → ${s.count}  (${s.ruleId})`)
 				.join("\n") +
-			"\n      Run `pnpm design-lint --update-baseline` to lock the progress in.\n",
+			"\n      Run `pnpm --filter @sableui/react design-lint --update-baseline` to lock the progress in.\n",
 	)
 }
 

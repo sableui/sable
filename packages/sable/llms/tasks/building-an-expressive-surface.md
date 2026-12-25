@@ -239,9 +239,9 @@ The motion rules still hold; expressive raises how much, not how.
 
 ## A bold surface still has to be used
 
-Three bold directions for a music player each failed the same way: striking
-on the signature screen, and unproven everywhere a person does ordinary
-things. Before an expressive design is called done:
+A bold direction usually fails the same way: striking on the signature screen, and
+unproven everywhere a person does ordinary things. Before an expressive design is called
+done:
 
 - **A novel control is never the only way to do a basic thing.** A tonearm
   that seeks, a title that is the progress bar, a word that is a button:
@@ -252,8 +252,7 @@ things. Before an expressive design is called done:
   spoken value, keys and pointer (`sable docs extending-a-component`).
 - **The direction reaches the ordinary screens.** Search, settings, lists
   and queues take the direction's type, colour, shape and density. Left at
-  their defaults they read as another app, and they were every reviewer's
-  first complaint.
+  their defaults they read as another app.
 - **Operate the ten most common tasks,** by pointer and by keyboard, at the
   smallest window, and write down the steps and where you hesitated
   (`sable docs reviewing-a-journey`). Then give a fresh reviewer the

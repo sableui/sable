@@ -6,7 +6,7 @@ import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { describe, expect, it } from "vitest"
 // @ts-expect-error -- plain JS build script, no types.
-import { TEMPLATE, capture, record, renderRecordings, describeStep, nameSizes, parseArgs, planCaptures, renderRun, serveFolder } from "../../scripts/design-capture.mjs"
+import { TEMPLATE, capture, record, renderRecordings, describeStep, nameSizes, parseOptions, planCaptures, renderRun, serveFolder } from "../../scripts/design-capture.mjs"
 // @ts-expect-error -- plain JS build script, no types.
 import { openBrowser } from "../../scripts/design-inspect.mjs"
 
@@ -45,9 +45,9 @@ describe("sable capture: the list", () => {
 		for (const flag of ["--template", "--base", "--serve", "--only", "--strict"]) expect(help).toContain(flag)
 	}, 30_000)
 	it("rejects flags it cannot use, and names steps the way a report reads", () => {
-		expect(() => parseArgs(["--only", "--json"])).toThrow("--only needs a value")
-		expect(() => parseArgs(["--base", "http://x", "--serve", "dist"])).toThrow("not both")
-		expect(parseArgs(["design/a.json", "--only", "a,b", "--only", "c"])).toMatchObject({ file: "design/a.json", options: { only: ["a", "b", "c"] } })
+		expect(() => parseOptions(["--only", "--json"])).toThrow("--only needs a value")
+		expect(() => parseOptions(["--base", "http://x", "--serve", "dist"])).toThrow("not both")
+		expect(parseOptions(["design/a.json", "--only", "a,b", "--only", "c"])).toMatchObject({ file: "design/a.json", options: { only: ["a", "b", "c"] } })
 		expect(describeStep({ click: { role: "button", name: "Save", nth: 2 } })).toBe('click button "Save" (number 2)')
 		expect(describeStep({ type: "Oru", into: { selector: "#q" } })).toBe('type "Oru" into #q')
 	})
@@ -127,6 +127,16 @@ describe.skipIf(!hasBrowser)("sable capture: in a browser", () => {
 			expect(file("home-mobile-dark.png").equals(file("home-mobile-light.png"))).toBe(false)
 			expect(readdirSync(join(root, "shots"))).toEqual(expect.arrayContaining(["index.html", "contact-sheet-mobile.png", "captures.json"]))
 			expect(existsSync(join(root, "shots", "stuck-mobile-light.png"))).toBe(false)
+
+			// Two sizes of one width, from .sable/inspect.json: retaking one screen keeps both of the others' pictures.
+			mkdirSync(join(root, ".sable"))
+			writeFileSync(join(root, ".sable", "inspect.json"), JSON.stringify({ widths: [800, 800], heights: [600, 900] }))
+			const sized = { serve: "dist", out: "sized", modes: ["light"], screens: [{ name: "home", path: "/" }, { name: "own-key", path: "/own-key" }] }
+			const both = (await capture(root, sized)).captures.map((entry: { file: string }) => entry.file)
+			expect(new Set(both).size).toBe(4)
+			const partial = await capture(root, sized, { only: ["home"] })
+			expect(partial.stale).toEqual([])
+			expect(JSON.parse(readFileSync(join(root, "sized", "captures.json"), "utf8")).captures).toHaveLength(4)
 
 			const again = await capture(root, config, { only: ["home"], mode: "dark" })
 			expect(again.captures.map((entry: { file: string; changed: boolean }) => [entry.file, entry.changed])).toEqual([["shots/home-mobile-dark.png", false]])

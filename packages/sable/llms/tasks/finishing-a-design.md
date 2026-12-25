@@ -5,23 +5,17 @@ work of someone with ten years behind them and not two. It is a separate pass,
 done on the rendered screen after the design holds together and before the
 [design critique](./design-critique.md).
 
-The difference is rarely the big structure. In builds measured against Linear,
-Vercel, Stripe, Mercury, Attio and Notion, the ideas were sound and the screens
-still read as junior because **small decisions did not agree with each other**:
-one kind of gap in five sizes, two labels side by side 14px apart in height.
+The difference is rarely the big structure. A sound idea still reads as junior when
+**small decisions do not agree with each other**: one kind of gap in five sizes, two
+labels side by side 14px apart in height. So finishing is mostly making things agree.
 
-So finishing is mostly making things agree. Work from captures and measured
-values, at desktop and at 390px, in this order. The earlier items show on every
-screen at a glance; the later ones show when the eye travels along an edge.
-
-Every range below was measured on those products, with the case where strong work
-breaks it. A break is fine when you can name why. A near miss never is.
+Every range below was measured on Linear, Vercel, Stripe, Mercury, Attio and Notion,
+with the case where strong work breaks it. A break is fine when you can name why. A near miss never is.
 
 ## First: is it useful?
 
-Measurements do not catch this. Four builds passed all of theirs, and between them
-still shipped a failed-build log cut off at the error, a sign-up page half
-blank, and a record panel that hid the board it came from. On each main screen, at phone
+Measurements do not catch this: a failed-build log cut off at the error, or a panel that
+hides the board it came from, passes every one. On each main screen, at phone
 width first, finish the sentence "I came here to..." and look:
 
 - **Can I see it?** The thing the person came for is in the first screen, whole.
@@ -38,12 +32,10 @@ job is wasted.
 
 ## The pass
 
-Run it on the real render, at 1440 and 390, then look once at 1920 or wider for what
-stopped holding together. It comes after `sable inspect`, which
-measures several of these and reports them as observations. A clean inspect is
-not a finished design: where it raised nothing, a reviewer found 13 to 18
-faults. Each check gives a number or a yes or no. A failure means explain it or
-fix it.
+Run it on the real render, at your default window and at 390, then look once at 1920 or
+wider for what stopped holding together. It comes after `sable inspect`, which measures
+several of these and reports them as observations; a clean inspect is not a finished
+design. Each check gives a number or a yes or no. A failure means explain it or fix it.
 
 1. **Gap per relationship.** The gap under every heading of one level: one
    value, or two with a stated reason.
@@ -275,21 +267,18 @@ tokens give you; one grey blur looks like a default.
 stops: the same ring on each, including the logo link and anything you built
 yourself.
 
-**The phone is a design, not a consequence.** Critics marked it the weak part of
-every measured build. At 390px, check that what leads still leads, that the
+**The phone is a design, not a consequence,** and usually the weak part. At 390px, check that what leads still leads, that the
 device is still there, that nothing is truncated to nothing, and run sections 1
 and 2 again.
 
-What the phone layouts that passed review had in common: the reading size
-stayed at 14 to 16px (a compact desktop density carried over shrinks it to
-12 or 13); the lead sat in the first screen, with the bar and filters reduced
-to make room (filters behind one button, a page's action in the top bar); the
-one action of a flow was pinned to the foot; controls in a row shared one
-height, 40 to 44px; and long names wrapped to a second line instead of
-cutting. Rows that lost a column moved its value under the name, so no row
-was left with a hole.
+What strong phone layouts have in common: a reading size of 14 to 16px (a compact
+desktop density carried over shrinks it to 12 or 13); the lead in the first screen,
+with the bar and filters reduced to make room (filters behind one button, a page's
+action in the top bar); the one action of a flow pinned to the foot; controls in a
+row at one height, 40 to 44px; and long names wrapped to a second line instead of cut.
+A row that loses a column moves its value under the name.
 
 **Look at the widths between, too.** 768 and 1024 are where a two-column
 layout is at its narrowest: names crushed to one letter and columns that
-should have stacked passed every overflow check. Capture them
+should have stacked pass every overflow check. Capture them
 (`sable capture --widths 768,1024`) and look.

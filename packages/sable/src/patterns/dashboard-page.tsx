@@ -1,6 +1,6 @@
 "use client"
 
-import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from "react"
+import { type CSSProperties, type PointerEvent, useEffect, useId, useRef, useState } from "react"
 import { AppHeader } from "../components/app-header"
 import { AppShell } from "../components/app-shell"
 import { Avatar } from "../components/avatar"
@@ -197,8 +197,9 @@ export function DashboardPage() {
 						</span>
 					</p>
 				</Row>
-				<div className="-mx-(--page-inset) [--table-edge-px:var(--page-inset)] [--table-cell-py:--spacing(3)] [&_tbody_td]:align-top [&_tbody_td]:leading-tight [&_tbody_tr]:border-0 [&_tbody_tr:has([data-now])]:border-b [&_tbody_tr:has([data-now])]:border-foreground [&_tr[data-selected]_td]:bg-muted/60 [&_tr[data-selected]_td]:shadow-none [&_thead_tr]:border-0">
+				<div className="[--table-edge-px:var(--page-inset)] [--table-cell-py:--spacing(3)] [&_tbody_td]:align-top [&_tbody_td]:leading-tight [&_tbody_tr:has([data-now])]:border-b [&_tbody_tr:has([data-now])]:border-foreground [&_tr[data-selected]_td]:bg-muted/60 [&_tr[data-selected]_td]:shadow-none [&_td]:after:hidden [&_th]:after:hidden">
 					<DataTable
+						bleed
 						data={vessels}
 						rowKey={(v) => v.id}
 						onRowClick={(v) => setSelectedId(v.id)}
@@ -354,6 +355,7 @@ const DEPTH_LABEL: Record<number, string> = { 4: "lg:max-xl:hidden", 8: "max-lg:
 type BarSectionProps = { vessels: Vessel[]; selected: Vessel; opens: number; onSelect: (id: string) => void }
 
 function BarSection({ vessels, selected, opens, onSelect }: BarSectionProps) {
+	const waterId = useId()
 	const scroller = useRef<HTMLDivElement>(null)
 	const [reading, setReading] = useState<number | null>(null)
 
@@ -397,10 +399,10 @@ function BarSection({ vessels, selected, opens, onSelect }: BarSectionProps) {
 						{open.always ? null : <path d={water(from, to).body} className="fill-palette-dot opacity-80" />}
 						{missed ? <path d={water(missed.from, missed.to).body} vectorEffect="non-scaling-stroke" strokeDasharray="4 4" className="fill-palette-dot/25 stroke-palette-dot max-sm:hidden" /> : null}
 						{/* Every two metres, as a chart draws its contours. */}
-						<clipPath id="water">
+						<clipPath id={waterId}>
 							<path d={water(START, END).body} />
 						</clipPath>
-						<g clipPath="url(#water)" className="stroke-palette-edge">
+						<g clipPath={`url(#${waterId})`} className="stroke-palette-edge">
 							{CONTOURS.map((m) => (
 								<line key={m} x1={0} x2={END - START} y1={HEIGHT - up(m)} y2={HEIGHT - up(m)} vectorEffect="non-scaling-stroke" strokeWidth={0.5} />
 							))}
@@ -457,7 +459,8 @@ function BarSection({ vessels, selected, opens, onSelect }: BarSectionProps) {
 							lifted={short && v.id !== selected.id && Math.abs(v.at - opens) < 110 ? [44, 34] : undefined}
 							// A phone shows the refused crossing and the next tide, not what comes before.
 							className={short && v.at < selected.at ? "max-sm:hidden" : undefined}
-						 onSelect={() => onSelect(v.id)} />
+							onSelect={() => onSelect(v.id)}
+						/>
 					))}
 				</div>
 			</div>
@@ -691,7 +694,7 @@ function QuayPlan({ vessels, selected }: { vessels: Vessel[]; selected: Vessel }
 									<div className={cn("relative box-content pt-2", picked && !expected && "[--deck-line:2px]")} style={{ aspectRatio: `${v.length} / ${WIDEST}` }}>
 										<Deck vessel={v} expected={expected} />
 									</div>
-									<p className={cn("mt-3 whitespace-nowrap", "text-body-sm", picked && "font-medium")}>{v.name}</p>
+									<p className={cn("mt-3 text-body-sm whitespace-nowrap", picked && "font-medium")}>{v.name}</p>
 									<p className="text-body-sm whitespace-nowrap text-muted-foreground">
 										{state} {expected || berth === "1" ? clock(v.at) : null}
 										{late ? <span className="block text-destructive">No water at {clock(v.at)}</span> : null}
@@ -759,9 +762,7 @@ function Deck({ vessel: { length: l, beam: b, kind, bound, full = 0 }, expected 
 									<path d={i < full ? `M${x0 + w / 2} ${b * 0.2}V${b * 0.8}` : `M${x0 + w * 0.1} ${b * 0.2}V${b * 0.8}M${x0 + w * 0.2} ${b * 0.2}V${b * 0.8}`} fill="none" className={i < full ? "stroke-background" : undefined} {...line} />
 									{/* The crane between holds, jib swung forward. */}
 									{kind === "bulk" && i % 2 ? (
-										<>
-											<path d={`M${x0 - pitch * 0.12} ${mid}L${x0 + pitch * 0.62} ${b * 0.36}`} fill="none" strokeWidth={1.5} {...line} />
-										</>
+										<path d={`M${x0 - pitch * 0.12} ${mid}L${x0 + pitch * 0.62} ${b * 0.36}`} fill="none" strokeWidth={1.5} {...line} />
 									) : null}
 								</g>
 							)

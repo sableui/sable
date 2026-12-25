@@ -17,7 +17,7 @@ import {
 import { Icon } from "../../icon"
 import { anchoredListScroll } from "../../lib/anchored-scroll"
 import { cn } from "../../lib/cn"
-import { FIELD_PX, FIELD_RADIUS_MULTILINE, FIELD_SHELL_XS, MOBILE_FIELD_TIER } from "../../lib/field-shell"
+import { FIELD_BOX, FIELD_PX, FIELD_RADIUS_MULTILINE, FIELD_SHELL_XS, MOBILE_FIELD_TIER } from "../../lib/field-shell"
 import { withPortalThemeScope } from "../../lib/portal-theme-scope"
 import { useAnchoredDensity, useDensity, useTypeTier } from "../../lib/density"
 import { useResizeObserver } from "../../lib/use-resize-observer"
@@ -253,8 +253,8 @@ type ComboboxFieldSize = "md" | "sm" | "xs"
  */
 const FIELD_SHELL = {
 	xs: cn(FIELD_SHELL_XS, "pe-7 text-ui-md"),
-	sm: cn("rounded-sm border border-field-border bg-field [&:not(:disabled,[data-disabled])]:hover:bg-field-hover pe-8", FIELD_PX.sm),
-	md: cn("rounded-sm border border-field-border bg-field [&:not(:disabled,[data-disabled])]:hover:bg-field-hover pe-9", FIELD_PX.md),
+	sm: cn(FIELD_BOX, "pe-8", FIELD_PX.sm),
+	md: cn(FIELD_BOX, "pe-9", FIELD_PX.md),
 }
 
 /**

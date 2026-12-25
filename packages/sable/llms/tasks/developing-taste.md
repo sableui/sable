@@ -2,8 +2,13 @@
 
 Taste is contextual judgment: deciding what deserves emphasis, which relationships
 make a composition coherent, and whether the result serves its audience. The
-accessibility, semantic-token, and behavior contracts are the floor. A consumer's
-type character, density, imagery, spatial rhythm, shape, and motion can vary.
+accessibility, semantic-token, and behavior contracts are the floor; everything above it
+can vary.
+
+The look of a new product is set in [setting-a-direction.md](./setting-a-direction.md):
+three directions, one pick, recorded in the brief. This guide is for the evidence around
+that: reading references, recording a comparison, keeping preferences, and testing
+whether the workflow gets better.
 
 ## Read a small, contrasting reference set
 
@@ -50,8 +55,8 @@ When the direction depends on assets, continue with
 the subject, treatment, crop, font source, and delivery constraints. Carry the
 chosen direction across a full task with
 [reviewing-a-journey.md](./reviewing-a-journey.md), and assess temporal quality
-using [reviewing-motion.md](./reviewing-motion.md). Read these when relevant;
-three first-view studies alone do not establish full-product consistency.
+using [reviewing-motion.md](./reviewing-motion.md). Read these when relevant: a chosen
+main screen alone does not establish full-product consistency.
 
 ## Compare rendered alternatives
 
@@ -67,16 +72,13 @@ receiving the same headline treatment, section order and card geometry, revisit
 one direction's information structure. Do not introduce novelty that makes the
 task harder merely to increase difference. Record that tradeoff explicitly.
 
-When requested alternatives or a consequential design choice needs comparison,
-build bounded studies: the first
-viewport and one representative interaction, including a mobile adaptation.
-Use the same content and function. Change composition or information rhythm as
-well as another meaningful axis. Palette swaps alone do not explore a direction.
-For a small refinement or a user-pinned identity, keep the existing direction and
-compare only the decision in question. For a new product whose look is open, use
-[setting-a-direction.md](./setting-a-direction.md), "Show three directions": the real main
-screen, three ways, for the person to pick. The `explore` tool requires three to six evidence-bound
-directions; smaller comparisons can be delivered directly.
+How to build the alternatives for a new product is in
+[setting-a-direction.md](./setting-a-direction.md), "Show three directions". Inside a
+product that has a direction, compare only the decision in question: the same content
+and function, the first viewport and one interaction, with a mobile adaptation. Change
+composition or information rhythm as well as another axis; palette swaps alone do not
+explore a direction. To keep the comparison as evidence, `sable explore` records three
+to six directions; smaller comparisons can be delivered directly.
 
 ```bash
 pnpm exec sable explore --template > design/exploration.json
@@ -91,9 +93,9 @@ whether different prose describes visually identical layouts; inspect the images
 An interaction screenshot proves a state, not easing, duration, or interruption.
 Observe behavior or retain a recording when temporal quality is being assessed.
 
-When the user asked to see alternatives and keeps the choice, stop at the
-comparison. Otherwise choose one, label it as the agent's selection, and continue
-the authorized build.
+When someone is there to choose, stop at the comparison and wait. With nobody to
+answer, choose one, label it as the agent's selection, and continue the authorized
+build.
 
 Open the generated comparison HTML. It initially hides direction names and
 rationales so the brief and rendered work lead the judgment. Inspect the captures

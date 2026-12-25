@@ -36,8 +36,8 @@ On Vite it also adds the Tailwind plugin and React dedupe to the Vite config,
 adds the font links to `index.html`, and wraps a starter's `<App />` in
 `IconProvider`. On Next.js it writes a `postcss.config.mjs` and prints a
 `"use client"` providers file and the font tags for you to paste
-([Next.js guide](llms/tasks/nextjs.md)). It does not add antialiasing, alternate
-theme CSS, or the optional providers. Anything it cannot change safely it prints
+([Next.js guide](llms/tasks/nextjs.md)). It does not add alternate theme CSS or the
+optional providers. Anything it cannot change safely it prints
 as the exact snippet and the file it belongs in. `--no-agent` skips the skill.
 Already set up? `sable doctor --fix` applies the same fixes to whatever doctor
 flags.
@@ -80,7 +80,7 @@ That `@source` generates the classes of every Sable component: about 49 KB of CS
 
 Alternate presets are separate stylesheets: `@import "@sableui/react/theme/prism.css";` for one, or `@import "@sableui/react/themes.css";` for all of them, after Sable's. Without it, a selected theme silently renders as the Sable theme.
 
-**4. Fonts** — the default theme expects **Figtree** (sans) + **DM Mono** (mono). Each alternate preset declares its own families in its manifest (`registry.json → themes.available[].fonts`). Load whichever stacks you plan to use via `<link>` or `@font-face`; the theme manifests declare the stacks but ship no font files. Each theme CSS also declares a `"<Family> Fallback"` face, a local system font scaled to the web font's metrics and named second in the stack, so text that paints before the file arrives holds its line breaks and heights when it swaps. A stack you write yourself can name the same face (`"Figtree", "Figtree Fallback", sans-serif`). Apply Tailwind's `antialiased` once on the app root.
+**4. Fonts** — the default theme expects **Figtree** (sans) + **DM Mono** (mono). Each alternate preset declares its own families in its manifest (`registry.json → themes.available[].fonts`). Load whichever stacks you plan to use via `<link>` or `@font-face`; the theme manifests declare the stacks but ship no font files. Each theme CSS also declares a `"<Family> Fallback"` face, a local system font scaled to the web font's metrics and named second in the stack, so text that paints before the file arrives holds its line breaks and heights when it swaps. A stack you write yourself can name the same face (`"Figtree", "Figtree Fallback", sans-serif`). `styles.css` sets font smoothing on `<html>`.
 
 **5. Providers** — mount them once, at the root:
 
@@ -108,7 +108,7 @@ createRoot(document.getElementById("root")!).render(
 
 Icons are opt-in: mount `<IconProvider set={reiconIconSet}>` once at the app root, with `reiconIconSet` from `@sableui/react/icons/reicon` (its only import path). Without a provider every `<Icon>` renders nothing, and a development build warns once. An app that passes its own set ships none of Reicon's artwork. To add domain icons, use `composeIconSets(appExtras, reiconIconSet)`; `composeIconSets` and the `IconSet` type are exported from the root. A set returns `null` for names it does not handle. List the names your extras add in `.sable/icons.json` (`{ "names": [...] }`) so `sable grade` counts them as icons the app supplies, not off-contract ones. `fallbackIconSet` remains a deprecated alias of Reicon, exported from `@sableui/react/icons/reicon`. The set draws the outline weight, and solid only for the few glyphs Sable's components fill (a pressed like, the media controls); for `variant="solid"` on any other icon, compose `reiconSolidIconSet` from `@sableui/react/icons/reicon-solid` in front: `composeIconSets(reiconSolidIconSet, reiconIconSet)`.
 
-`SableThemeProvider` stores the user's color preference (`light` / `dark` / `system`, default `system`), toggles the **`.dark` class** on `<html>`, stores the active design theme, and writes **`data-sable-theme`** for non-default themes. Read and set them with `useSableTheme()`, and offer them with `ThemeSwitcher` (`value={preference} onValueChange={setPreference}`) and `ThemeSelector`. The theme is designed dark-first but renders light until `.dark` is set: pass `defaultPreference="dark"`, or put `class="dark"` on `<html>`, for a dark default. If your app already owns this state, use `applySableColorMode()` / `applySableTheme()` or the exported `SABLE_THEME_ATTRIBUTE` constant directly. You do **not** need a Tailwind `@custom-variant dark` for Sable itself — add one (`@custom-variant dark (&:where(.dark, .dark *));`) only if **your own** app code uses `dark:` utilities (Sable ships none). The [colour mode guide](llms/tasks/color-mode.md) has the details.
+`SableThemeProvider` stores the user's color preference (`light` / `dark` / `system`, default `system`), toggles the **`.dark` class** on `<html>`, stores the active design theme, and writes **`data-sable-theme`** for non-default themes. Read and set them with `useSableTheme()`, and offer them with `ThemeSwitcher` (`value={preference} onValueChange={setPreference}`) and `ThemeSelector`. The theme is designed dark-first but renders light until `.dark` is set: pass `defaultPreference="dark"`, or put `class="dark"` on `<html>`, for a dark default. If your app already owns this state, use `applySableColorMode()` / `applySableTheme()` or the exported `SABLE_THEME_ATTRIBUTE` constant directly. Sable's stylesheet makes `dark:` in your own classes follow that same class, so do not declare a `@custom-variant dark`. The [colour mode guide](llms/tasks/color-mode.md) has the details.
 
 ```tsx
 import { ThemeSelector, ThemeSwitcher, useSableTheme } from "@sableui/react"
@@ -166,12 +166,11 @@ pnpm exec sable lint                               # run the design contract ove
 
 `registry.json` and `llms-full.txt` each run to well over a megabyte — complete, and larger than any working context. `sable` serves the same generated content a piece at a time: `--detail brief|compact|full` picks a size, `--dense` drops prose, and `--json` wraps everything in a `{ type, data }` envelope with a stable discriminator. Errors carry a stable `code` plus concrete `suggestions`, so a misspelled name costs one call instead of a guess. `pnpm exec sable manifest --json` describes the whole surface, generated from the same table that drives `--help`.
 
-Design quality needs a rendered review. Start from the surface brief, reuse a
-canonical composition when it fits, or build an original one from layout
-primitives. Inspect desktop/mobile, the primary flow, keyboard behavior, and
-reduced motion; `sable docs reviewing-a-design` explains the evidence format.
-`sable grade src --review design/review.json --strict` validates conformance and
-recorded review completeness. It does not independently judge the images.
+Design quality needs a rendered review: `sable inspect <url> --captures .sable/review`
+measures each route and saves its captures at 1280, 390, 1920 and 2560px, and
+`sable docs design-critique` is how to judge them. `sable grade src --review
+design/review.json --strict` validates a written review record
+(`sable docs reviewing-a-design`). No command judges the images.
 
 `sable learn` reads packaged precedents and project-owned `.sable/lessons/` without
 a plugin or network. Each lesson states when to apply it, when to avoid it, and
@@ -222,26 +221,22 @@ families are switched off. See DESIGN.md → Generated palette.
 
 ### Taste, style, and variety
 
-A project can keep its own visual atlas at `.sable/atlas/atlas.json`: annotated
-desktop, mobile and interaction captures with conditional transfer principles and
-cautions. `sable atlas --search` retrieves contextual examples from it and `--show`
-returns verified local image paths, which an agent must actually view. The package
-ships no atlas; without one, work from the brief and the user's references.
+A new build whose look is open starts with three directions, each built as the real
+main screen. The person picks or mixes, the pick is recorded in `design/brief.md`, and
+the rest is built from it (`sable docs setting-a-direction`). Someone who already knows
+what they want fills in the brief instead (`sable docs writing-a-creative-brief`).
 
-When alternatives materially affect the brief, keep content and behavior fixed while
-rendering bounded directions with meaningful differences in composition, typography,
-density, imagery, story, or purposeful motion. `sable explore --check design/directions.json`
-checks the specification and capture hashes; `--compare` creates an offline
-comparison with anonymous labels and an explicit choice or tie. It exports a
-review record for `sable prefer --record`. Preferences live in the consuming
-project's `.sable/preferences/`, are scoped to a project, brand, person, or task,
-and distinguish an actual human judgment from an agent observation. Human-only
-retrieval is the default. These tools do not update model weights. See
-`sable docs developing-taste` for the complete workflow.
+Two optional records carry judgment between builds; `sable docs developing-taste` has
+the workflow for both, and neither updates model weights:
 
-A new build with no direction supplied starts by showing three directions as the real
-main screen; the person picks or mixes, and the pick is recorded in `design/brief.md`
-(`sable docs setting-a-direction`, `sable docs deciding-the-details`).
+- **A visual atlas** at `.sable/atlas/atlas.json`: annotated captures with what may
+  transfer and what to be careful of. `sable atlas --search` finds examples and `--show`
+  returns verified local image paths, which an agent must actually view. The package
+  ships no atlas.
+- **Preferences** in `.sable/preferences/`, scoped to a project, brand, person or task,
+  which keep a person's judgment apart from an agent's observation. `sable explore`
+  checks a set of alternatives and builds an anonymous comparison page, whose result
+  `sable prefer --record` can store.
 
 ### iOS prototypes
 

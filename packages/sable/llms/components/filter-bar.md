@@ -16,7 +16,7 @@ Use FilterBar directly above a DataTable or a list of Entity rows when a reader 
 - Do: Label a filter with the property alone, "Type". The trigger writes the value after it, "Type: Hotel", so "Any type" or "Filter by type" would read twice.
 - Do: Pass results in words with the noun of the list ("12 stays"), counted after the view, the search and the filters. It is announced as it changes, which is how a screen-reader user learns that a filter worked.
 - Do: Keep actions to one or two size="sm" buttons, with one filled. On a phone they share the views' line when both fit and drop under it when they do not, so put the rest in an OverflowMenu.
-- Do: Give a filter that is not a list of options its own control: render draws it (a DatePicker range, two NumberFields) and summarise says the value in a few words. Values stay a list of strings, so a range is its two ends and it survives a URL. Use options whenever the answers can be listed; they are quicker to pick from.
+- Do: Give a filter that is not a list of options its own control: render draws it (a DatePicker range, two NumberFields) and summarize says the value in a few words. Values stay a list of strings, so a range is its two ends and it survives a URL. Use options whenever the answers can be listed; they are quicker to pick from.
 - Don't: Use it for a list that only needs finding by name. One field is quicker to read than a bar with one field in it. → use **SearchInput**
 - Don't: Use views to switch between different content, such as Overview, Activity and Files on a record. Views are one list asked different questions; separate panels are tabs. → use **Tabs**
 - Don't: Show an empty table when nothing matches. Pass an EmptyState (DataTable takes it as empty) that offers to clear the filters, using the same onValuesChange({}) and onQueryChange(""). → use **EmptyState**
@@ -42,7 +42,7 @@ Use FilterBar directly above a DataTable or a list of Entity rows when a reader 
 | query | string | "" | The search text. |
 | onQueryChange | (query: string) => void | — | Called on every keystroke, and with "" when the field is cleared. The search field renders when this is passed. |
 | searchPlaceholder | string | "Search" | The search field's placeholder and accessible name: "Search stays". |
-| filters | readonly ({ id: string; label: string; options: { value: string; label: string }[]; multiple?: boolean; anyLabel?: string } \| { id: string; label: string; render: (props: { value: readonly string[]; onValueChange: (value: string[]) => void }) => ReactNode; summarise: (value: readonly string[]) => string })[] | — | The filters, in reading order. multiple lets several options be chosen at once; anyLabel names the option that unsets a single-choice filter ("Any"). For anything else, render supplies the control, shown in a popover under the trigger and in the filter sheet when narrow, and summarise says the set value for the trigger and the chip; report an empty list to unset it. |
+| filters | readonly ({ id: string; label: string; options: { value: string; label: string }[]; multiple?: boolean; anyLabel?: string } \| { id: string; label: string; render: (props: { value: readonly string[]; onValueChange: (value: string[]) => void }) => ReactNode; summarize: (value: readonly string[]) => string })[] | — | The filters, in reading order. multiple lets several options be chosen at once; anyLabel names the option that unsets a single-choice filter ("Any"). For anything else, render supplies the control, shown in a popover under the trigger and in the filter sheet when narrow, and summarize says the set value for the trigger and the chip; report an empty list to unset it. |
 | values | { [filterId: string]: string[] \| undefined } | {} | The chosen option values by filter id, always a list, so one test covers both kinds: !values.type \|\| values.type.includes(row.type). |
 | onValuesChange | (values: FilterBarValues) => void | — | Called with the whole next set of values. An emptied filter's key is removed, so clearing gives {}. |
 | results | ReactNode | — | What is showing, in words: "12 stays". Announced politely when it changes. |
@@ -168,7 +168,7 @@ const filters = [
 	{
 		id: "arriving",
 		label: "Arriving",
-		summarise: ([from, to]) => (from === to ? inWords(from) : inWords(from) + " to " + inWords(to)),
+		summarize: ([from, to]) => (from === to ? inWords(from) : inWords(from) + " to " + inWords(to)),
 		render: ({ value, onValueChange }) => (
 			<DatePicker
 				mode="range"

@@ -135,20 +135,20 @@ export function Toggle({ className, size: ownSize, variant: ownVariant, leading,
 						? TILE
 						: list
 							? cn(ROW, ROW_SIZE[size])
-						: cn(
-							"inline-flex h-(--control-sm) min-w-(--control-sm) cursor-pointer items-center justify-center rounded-sm px-(--field-px) text-label-md text-muted-foreground motion-interactive motion-press",
-							// Hover is the surface's quiet step, NOT the pressed fill: with
-							// both on bg-accent an unpressed toggle looked pressed under the
-							// pointer, which is the one state a toggle must never fake.
-							"sable-surface-interactive",
-							"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-							size === "sm" && FIELD_PX.sm,
-							size === "md" && cn("h-(--control-md) min-w-(--control-md)", FIELD_PX.md),
-							floating && FLOATING_SURFACE,
-						),
+							: cn(
+								"inline-flex h-(--control-sm) min-w-(--control-sm) cursor-pointer items-center justify-center rounded-sm px-(--field-px) text-label-md text-muted-foreground motion-interactive motion-press",
+								// Hover is the surface's quiet step, NOT the pressed fill: with
+								// both on bg-accent an unpressed toggle looked pressed under the
+								// pointer, which is the one state a toggle must never fake.
+								"sable-surface-interactive",
+								"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+								size === "sm" && FIELD_PX.sm,
+								size === "md" && cn("h-(--control-md) min-w-(--control-md)", FIELD_PX.md),
+								floating && FLOATING_SURFACE,
+							),
 				"data-[pressed]:bg-accent data-[pressed]:text-accent-foreground",
 				floating && cn(FLOATING_HOVER, FLOATING_OPTION),
-				(floating || list) && FORCED_PRESSED,
+				FORCED_PRESSED,
 				"disabled:pointer-events-none disabled:opacity-50",
 				// An icon beside a label is spaced like Button's; without it they touched.
 				!list && "gap-(--control-gap)",
@@ -382,7 +382,7 @@ export function ToggleGroup({
 					<HighlightGlide
 						follow="data-pressed"
 						timing="selection"
-						className={cn(list ? "rounded-md" : SEGMENTED_INNER_RADIUS, floating ? "bg-floating-selected" : "bg-accent", (floating || list) && "forced-colors:forced-color-adjust-none forced-colors:bg-[SelectedItem]", "motion-glide")}
+						className={cn(list ? "rounded-md" : SEGMENTED_INNER_RADIUS, floating ? "bg-floating-selected" : "bg-accent", "forced-colors:forced-color-adjust-none forced-colors:bg-[SelectedItem] motion-glide")}
 					/>
 				)}
 				{children}

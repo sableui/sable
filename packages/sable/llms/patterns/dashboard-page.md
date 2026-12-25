@@ -12,9 +12,9 @@ App home that leads with an answer and the drawing it is read from: a sentence t
 - Colour has three jobs and no others: blue is water, sand is ground, red is a keel that would touch. The strong blue is kept for the water the picked ship can use, in the drawing and in its row; every other water is a tint of it. The action is the theme's `primary`. They come from `data-palette` scopes (`bg-palette-wash`, `stroke-palette-dot`), so every theme and mode supplies its own. Say what each colour means before using one; a colour with two meanings has none.
 - Everything is to scale: time across, depth down, hull width by length, the quay by the metre. Hull heights are drawn half as tall again and the smallest hulls have a least width, so they still read. One `depthAt` function feeds the drawing, the windows, the sentence and the list, so no two numbers can disagree. Scale is what makes a drawing worth more than an icon, and it is what lets the reader check the answer by eye.
 - The drawing is this product's own, so it is hand-built. A measure over time with no such picture is an AreaChart or a LineChart; do not draw one of those by hand.
-- The list is a second drawing. The wide column holds each ship's line on one shared depth scale: a thin line to the keel, a bar for the water under it, and a tick at the least the port allows, with a key beside the heading. The figures stay in their own column on the right edge. It sits flat, with no card and no row rules; the one ink rule is the drawing's Now line, between the ships that have crossed and those still to come. The selected fill runs to the window's edge while the text stays on the page inset (`--table-edge-px`).
+- The list is a second drawing. The wide column holds each ship's line on one shared depth scale: a thin line to the keel, a bar for the water under it, and a tick at the least the port allows, with a key beside the heading. The figures stay in their own column on the right edge. It sits flat, with no card and no row rules; the one ink rule is the drawing's Now line, between the ships that have crossed and those still to come. The selected fill runs to the window's edge while the text stays on the page inset: DataTable's `bleed`, with `--table-edge-px` set to the inset.
 - One selection runs the page. Picking a ship in the drawing or the list rewrites the sentence, moves the open window and changes the one filled button: `Give clearance` when there is water, `Move to 03:10` when there is not. The ship in trouble is red in the drawing, the quay and the list from the start, so the default view does not hide the problem, and its mark in the drawing is the way to it.
-- On a phone the sentence still leads and the drawing keeps its scale: the day scrolls sideways inside its own frame, opened just before now. Picking a ship with no water tightens the scale until the refused crossing and the next window fit one screen. The list keeps the lead line under each name.
+- On a phone the sentence still leads and the drawing keeps its scale: the day scrolls sideways inside its own frame, opened just before now. Picking a ship with no water tightens the scale until the refused crossing and the next window fit one screen. The list keeps its columns and puts the lead line under each name. It does not `stack`: three narrow columns fit, every line is still measured from one edge, and the time stays first in a list read by time.
 - The sample has a ship that cannot sail, ships exempt from a pilot, a ferry that never waits for the tide and a day that runs past midnight. Every ship, port and person in it is fictional.
 
 ## Accessibility
@@ -32,7 +32,7 @@ App home that leads with an answer and the drawing it is read from: a sentence t
 ```tsx
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useId } from "react"
 import { AppHeader, AppShell, Avatar, BottomNav, BottomNavItem, Button, cn, DataTable, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, Region, Row, TopBar, TopBarBrand, TopBarLink, TopBarNav } from "@sableui/react"
 
 // The direction, in short. Leadline runs a small harbour whose entrance is
@@ -219,8 +219,9 @@ export function DashboardPage() {
 						</span>
 					</p>
 				</Row>
-				<div className="-mx-(--page-inset) [--table-edge-px:var(--page-inset)] [--table-cell-py:--spacing(3)] [&_tbody_td]:align-top [&_tbody_td]:leading-tight [&_tbody_tr]:border-0 [&_tbody_tr:has([data-now])]:border-b [&_tbody_tr:has([data-now])]:border-foreground [&_tr[data-selected]_td]:bg-muted/60 [&_tr[data-selected]_td]:shadow-none [&_thead_tr]:border-0">
+				<div className="[--table-edge-px:var(--page-inset)] [--table-cell-py:--spacing(3)] [&_tbody_td]:align-top [&_tbody_td]:leading-tight [&_tbody_tr:has([data-now])]:border-b [&_tbody_tr:has([data-now])]:border-foreground [&_tr[data-selected]_td]:bg-muted/60 [&_tr[data-selected]_td]:shadow-none [&_td]:after:hidden [&_th]:after:hidden">
 					<DataTable
+						bleed
 						data={vessels}
 						rowKey={(v) => v.id}
 						onRowClick={(v) => setSelectedId(v.id)}
@@ -376,6 +377,7 @@ const DEPTH_LABEL: Record<number, string> = { 4: "lg:max-xl:hidden", 8: "max-lg:
 type BarSectionProps = { vessels: Vessel[]; selected: Vessel; opens: number; onSelect: (id: string) => void }
 
 function BarSection({ vessels, selected, opens, onSelect }: BarSectionProps) {
+	const waterId = useId()
 	const scroller = useRef<HTMLDivElement>(null)
 	const [reading, setReading] = useState<number | null>(null)
 
@@ -419,10 +421,10 @@ function BarSection({ vessels, selected, opens, onSelect }: BarSectionProps) {
 						{open.always ? null : <path d={water(from, to).body} className="fill-palette-dot opacity-80" />}
 						{missed ? <path d={water(missed.from, missed.to).body} vectorEffect="non-scaling-stroke" strokeDasharray="4 4" className="fill-palette-dot/25 stroke-palette-dot max-sm:hidden" /> : null}
 						{/* Every two metres, as a chart draws its contours. */}
-						<clipPath id="water">
+						<clipPath id={waterId}>
 							<path d={water(START, END).body} />
 						</clipPath>
-						<g clipPath="url(#water)" className="stroke-palette-edge">
+						<g clipPath={`url(#${waterId})`} className="stroke-palette-edge">
 							{CONTOURS.map((m) => (
 								<line key={m} x1={0} x2={END - START} y1={HEIGHT - up(m)} y2={HEIGHT - up(m)} vectorEffect="non-scaling-stroke" strokeWidth={0.5} />
 							))}
@@ -479,7 +481,8 @@ function BarSection({ vessels, selected, opens, onSelect }: BarSectionProps) {
 							lifted={short && v.id !== selected.id && Math.abs(v.at - opens) < 110 ? [44, 34] : undefined}
 							// A phone shows the refused crossing and the next tide, not what comes before.
 							className={short && v.at < selected.at ? "max-sm:hidden" : undefined}
-						 onSelect={() => onSelect(v.id)} />
+							onSelect={() => onSelect(v.id)}
+						/>
 					))}
 				</div>
 			</div>
@@ -713,7 +716,7 @@ function QuayPlan({ vessels, selected }: { vessels: Vessel[]; selected: Vessel }
 									<div className={cn("relative box-content pt-2", picked && !expected && "[--deck-line:2px]")} style={{ aspectRatio: `${v.length} / ${WIDEST}` }}>
 										<Deck vessel={v} expected={expected} />
 									</div>
-									<p className={cn("mt-3 whitespace-nowrap", "text-body-sm", picked && "font-medium")}>{v.name}</p>
+									<p className={cn("mt-3 text-body-sm whitespace-nowrap", picked && "font-medium")}>{v.name}</p>
 									<p className="text-body-sm whitespace-nowrap text-muted-foreground">
 										{state} {expected || berth === "1" ? clock(v.at) : null}
 										{late ? <span className="block text-destructive">No water at {clock(v.at)}</span> : null}
@@ -781,9 +784,7 @@ function Deck({ vessel: { length: l, beam: b, kind, bound, full = 0 }, expected 
 									<path d={i < full ? `M${x0 + w / 2} ${b * 0.2}V${b * 0.8}` : `M${x0 + w * 0.1} ${b * 0.2}V${b * 0.8}M${x0 + w * 0.2} ${b * 0.2}V${b * 0.8}`} fill="none" className={i < full ? "stroke-background" : undefined} {...line} />
 									{/* The crane between holds, jib swung forward. */}
 									{kind === "bulk" && i % 2 ? (
-										<>
-											<path d={`M${x0 - pitch * 0.12} ${mid}L${x0 + pitch * 0.62} ${b * 0.36}`} fill="none" strokeWidth={1.5} {...line} />
-										</>
+										<path d={`M${x0 - pitch * 0.12} ${mid}L${x0 + pitch * 0.62} ${b * 0.36}`} fill="none" strokeWidth={1.5} {...line} />
 									) : null}
 								</g>
 							)

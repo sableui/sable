@@ -1,58 +1,51 @@
 # Task: design an app's screens
 
-For product UI: the home screen, lists and tables, a record, a focused flow,
-settings. It assumes a direction is written
-([setting-a-direction.md](./setting-a-direction.md)); this is how it becomes
-screens. Read the core before the first screen, and each section when you build
-that kind of screen.
+For product UI: the home screen, lists and tables, a record, a focused flow, settings.
+It turns a written direction ([setting-a-direction.md](./setting-a-direction.md)) into
+screens.
 
 ## The core
 
-Seven judgments decide most of it. The numbers were measured on Linear, Vercel,
-Figma, Mercury, Stripe, Attio, Notion and Revolut. They are ranges to start from;
-the direction or the user wins.
+Seven judgments decide most of it. The numbers were measured on Linear, Vercel, Figma,
+Mercury, Stripe, Attio, Notion and Revolut: ranges to start from, which the direction or
+the user overrides.
 
-1. **Something leads.** Finish "the person opens this screen to...". The answer
-   is the most prominent thing there, by size, position, ink or the space around
-   it. Three things of equal weight are no answer. A page title only says where
-   the person is, which they know.
-2. **Rank with ink before size.** The thing's name is `text-foreground`, and what
-   is said about it is `text-muted-foreground` at the same size, so the eye runs
-   down a clean column of names. Weight comes second and size last; a working
-   screen rarely needs more than four sizes.
+1. **Something leads.** Finish "the person opens this screen to...". The answer is the
+   most prominent thing there, by size, position, ink or the space around it. A page
+   title only says where the person is, which they know.
+2. **Rank with ink before size.** The thing's name is `text-foreground`, what is said
+   about it is `text-muted-foreground` at the same size, so the eye runs down a clean
+   column of names. Weight comes second and size last; a working screen rarely needs
+   more than four sizes.
 3. **Surface for the things, lines for the series.** Lists, tables, metadata and
-   sections of a record sit flat, grouped by a title, space and at most a
-   hairline. The objects the product is about get a form that could not belong
-   to another product. Name those objects before laying out.
-4. **Decide what colour is for.** Quiet neutrals where colour marks state and the
-   one action, a brand colour carried in one loud place, or a real palette for
-   colourful content. No colour means two things. One filled button per view.
-5. **Density follows the data.** Per table: 28 to 32px for machine data and
-   navigation, 36 to 44 for a one-line record, 48 to 56 with a logo or avatar, 64
-   to 72 for two true lines. One height everywhere is cramped here, empty there.
-6. **Real marks and real data carry the interest.** Faces, thumbnails, status
-   glyphs, charts of real shape. A logo is the record's own file or `Avatar`
-   initials coloured by name, never one you drew
-   ([using-media.md](./using-media.md)). Write sample data like a real customer:
-   uneven amounts, long and short names, one failure, a zero, a missing value.
-7. **It is a product, not a concept, and still calm.** Search, filters that match
-   the data, the secondary places, settings and the dull states are real. Weight
-   goes to what needs a decision, depth goes into destinations before the landing
-   screen, and each fact is said once, names included.
+   sections of a record sit flat, grouped by a title, space and at most a hairline. The
+   objects the product is about get a form that could not belong to another product.
+4. **Decide what colour is for.** Quiet neutrals where colour marks state and the one
+   action, a brand colour carried in one loud place, or a real palette for colourful
+   content. No colour means two things. Usually one filled button per view.
+5. **Density follows the data.** Per table: 28 to 32px for machine data and navigation,
+   36 to 44 for a one-line record, 48 to 56 with a logo or avatar, 64 to 72 for two
+   true lines.
+6. **Real marks and real data carry the interest.** Faces, thumbnails, status glyphs,
+   charts of real shape. A logo is the record's own file or `Avatar` initials coloured
+   by name, never one you drew. Write data like a real customer's: uneven amounts, long
+   and short names, one failure, a zero, a missing value.
+7. **It is a product, and still calm.** Search, filters that match the data, settings
+   and the dull states are real. Weight goes to what needs a decision, depth goes into
+   destinations before the landing screen, and each fact is said once.
 
-Build from the brief's "Screens" table, not from memory of the home screen: it
-says what the idea does on every screen and on a phone. Choose the frame (rail,
-labelled sidebar, top tabs, switchers) for this product, not from habit.
+Build from the brief's "Screens" table, not from memory of the home screen. Choose the
+frame (rail, labelled sidebar, top tabs, switchers) for this product, not from habit.
 
 ## When to read the rest
 
-- **The seven judgments, with the evidence**: when a judgment is in doubt, when
-  screens come out as flat lists, or when an overview gets loud.
-- **Home and overview**: building the home screen or a dashboard.
+- **The seven judgments, with the evidence**: a judgment is in doubt, screens come out
+  as flat lists, or an overview gets loud.
+- **Home and overview**: the home screen or a dashboard.
 - **Lists and tables**: any list, table, log or gallery.
 - **A record**: a detail page, or anywhere someone approves or declines.
-- **A work queue**: tasks, follow-ups, reviews, an inbox of things owed.
-- **A focused flow**: anything done in ordered steps: pay, import, create, sign up.
+- **A work queue**: tasks, follow-ups, reviews, things owed.
+- **A focused flow**: ordered steps: pay, import, create, sign up.
 - **Chrome and the small things**: the shell, navigation, empty states, copy.
 - **Before calling a screen done**: each screen, once it renders.
 
@@ -64,8 +57,8 @@ The product's objects are the other half: an account with its masked number, a
 payment card with its network and last four, a deployment with a preview of the
 site it produced, a document with its page. A screen where everything is a row
 takes its whole identity from its nouns: swap "merchant" for "company" and a bank
-has become a CRM. Test builds that followed only the first half all came out as
-the same flat list.
+has become a CRM. Follow only the first half and every product comes out as the
+same flat list.
 
 **What colour is for.** Mercury's home is 0.3% saturated pixels and Revolut's is
 about half the screen; Vercel keeps colour for state and Supabase makes one green
@@ -84,9 +77,8 @@ is how to find what is missing). Give the ordinary parts the same care: a table,
 a control row and a phone tab bar left at their defaults are where four different
 products end up looking alike.
 
-**Depth without losing the calm.** One deploy dashboard had fourteen real screens
-and an overview where eight vivid site previews and an activity rail outshouted
-the one failed build. Four checks keep both:
+**Depth without losing the calm.** Eight vivid site previews and an activity rail can
+outshout the one failed build. Four checks keep both:
 
 - **Weight goes to what needs a decision.** Healthy is the usual state, so a
   large or saturated mark for "live" drowns the exception. Squint at the
@@ -99,8 +91,7 @@ the one failed build. Four checks keep both:
   makes the person check whether they agree. Pick the form that answers fastest
   and let the others go, or have them add something. On an overview, count the
   facts on one card and the rows of controls above the content; start from two
-  to four facts and one row. A CRM pipeline with seven facts on every card under
-  two rows of controls was judged too far. The rest belongs on the record.
+  to four facts and one row. The rest belongs on the record.
 - **A signature earns its size by the question it answers.** A bar that
   compresses stage, duration and outcome works at row scale; drawn large to say
   "nothing is wrong" it is decoration. Around content that is already colourful
@@ -163,8 +154,8 @@ What they do instead:
 
 - **An object gets its large form once:** on its own page, or in a list of one
   or two. In a collection it is a thumbnail in a row with its figures beside it,
-  so the objects can be compared. A bank's cards page showed six near-identical
-  cards at full size and ran seven phone screens tall. A gallery is the exception,
+  so the objects can be compared. Six near-identical bank cards at full size run
+  seven phone screens tall. A gallery is the exception,
   when the pictures themselves are what people choose between.
 - **The page name can be small.** On a list the name of the page sits in the
   bar or breadcrumb at UI size; the list is the content. `PageHeader`'s title
@@ -234,9 +225,9 @@ Identity, then story, then facts.
 ### Where a decision goes
 
 When a record asks for a yes or a no (approve a payment, accept a quote, merge
-a change), its buttons must never cover what the answer is based on. A test
-bank pinned Approve over the chart of what the payment would do to the balance,
-so the one thing worth checking was the thing it hid.
+a change), its buttons must never cover what the answer is based on: Approve pinned
+over the chart of what the payment does to the balance hides the one thing worth
+checking.
 
 - **On a desktop, beside the evidence:** in the record's header when the facts
   fit on one screen, or at the top of the side column when they do not, with
@@ -289,9 +280,8 @@ gives a small act a ceremony.
   consequential step needs no position, and still needs the bar and the foot.
 - **One question a step, in a column of about 480 to 580px.** The heading is
   the question ("Which file?"), not the step's name a second time.
-- **The rest of the screen has a job.** A lone narrow column on a 1440px
-  screen reads as unfinished, and every test build that shipped one was
-  marked down for it. Beside the step, show what has been decided so far and
+- **The rest of the screen has a job.** A lone narrow column on a desktop screen reads
+  as unfinished. Beside the step, show what has been decided so far and
   what it will cause: the file and its rows, the recipient and the arrival
   date, the repository and the address it will get. Values, not instructions.
   It stacks under the step on a phone.
@@ -331,8 +321,9 @@ gives a small act a ceremony.
 - **Shadow means "above the page".** Resting surfaces take a border or
   nothing; menus, dialogs and toasts take the shadow.
 - **Empty states state a fact and offer the matching action,** in place, with
-  the section's frame kept: "No customers yet." and "Add customer". No large
-  illustration, no "Get started".
+  the section's frame kept: "No customers yet." and "Add customer". A drawn or
+  photographed moment belongs to the first run or a success, once, not to every empty
+  section.
 - **Write like the product knows its subject.** Buttons are a verb and a noun.
   A description adds a fact or a consequence, or it is deleted. An unknown
   value is a dash.

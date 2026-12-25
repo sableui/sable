@@ -24,6 +24,12 @@ export interface OverflowMenuProps {
 }
 
 /**
+ * Dots draw solid, not in the provider's default: three outlined rings read as
+ * hollow "ooo" at icon size. Any other glyph keeps the app's own weight.
+ */
+const DOTS = /ellipsis|dots|^more\b/
+
+/**
  * OverflowMenu — the "more actions" icon button that opens a Menu. A thin composition
  * over our own Menu + Button + Icon: pass MenuItems as children and it wires the
  * ghost icon trigger, accessible label, and portal-rendered content for you.
@@ -50,9 +56,7 @@ export function OverflowMenu({
 			<MenuTrigger
 				render={
 					<Button variant="ghost" size={size} aria-label={label}>
-						{/* Solid, not the provider default: three outlined rings read as
-						    hollow "ooo" at icon size; filled dots are the overflow glyph. */}
-						<Icon name={icon} variant="solid" />
+						<Icon name={icon} variant={DOTS.test(icon) ? "solid" : undefined} />
 					</Button>
 				}
 			/>

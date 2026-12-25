@@ -8,32 +8,26 @@ are in [building-a-page.md](./building-a-page.md).
 ## The core
 
 This is the one place Sable's calm product defaults work against you. Followed
-unchanged they give evenly spaced bands with a heading on the left and small grey
-text on the right: nothing wrong, nothing remembered. The page needs a visual idea, a
-hero that is an event, and sections that change shape as the argument changes. Motion
-and display type are welcome; the pricing table and the sign-up form stay calm.
+unchanged they give evenly spaced bands with a heading on the left and small grey text
+on the right: nothing wrong, nothing remembered. Motion and display type are welcome;
+the pricing table and the sign-up form stay calm.
 
 Before any section, answer three questions in the brief.
 
-1. **What is the one visual idea of the first viewport?** One thing, done
-   with conviction: the product itself, large and cropped; a single piece of
-   brand imagery; a wall of customers' work; type alone at real scale. Several
-   small effects cancel each other.
-2. **What is the art made of?** For a product, the product is the art. Not a
-   full screenshot shrunk until it is unreadable: one moment of the UI,
-   enlarged, cropped, an edge faded or run off the frame, a second object
-   overlapping it. Build it from the same Sable components the app uses, at a
-   size where the words in it can be read, filled with one coherent fictional
-   customer. If the product is not visual, the art is photography,
-   illustration or the type. [using-media.md](./using-media.md) decides what
-   imagery, video and motion are for and how a set holds together;
-   `sable docs creating-design-assets` is how each asset is made. A page with
-   no art at all is a decision to make on purpose, not a default.
-3. **What is the argument, in order?** Each section answers the question the
-   previous one raised. Write the list of questions; that is the page.
+1. **What is the one visual idea of the first viewport?** One thing, done with
+   conviction: the product itself, large and cropped; a single piece of brand imagery; a
+   wall of customers' work; type alone at real scale. Several small effects cancel out.
+2. **What is the art made of?** For a product, the product is the art: not a full
+   screenshot shrunk until it is unreadable, but one moment of the UI, enlarged and
+   cropped, built from the same Sable components the app uses and filled with one
+   coherent fictional customer. If the product is not visual, the art is photography,
+   illustration or the type ([using-media.md](./using-media.md)). No art at all is a
+   decision to make on purpose.
+3. **What is the argument, in order?** Each section answers the question the previous
+   one raised. Write the list of questions; that is the page.
 
-Then hold these while composing. The numbers in this guide were measured on live
-pages and are starting ranges, to be bent by the direction.
+Then hold these while composing. The numbers in this guide were measured on live pages:
+starting ranges, to be bent by the direction.
 
 - **Write the type system down first:** each style, its size and its one job. Two or
   three text sizes close together, a jump of 1.8 to 3 times to two or three display
@@ -60,11 +54,10 @@ pages and are starting ranges, to be bent by the direction.
 
 A marketing site is visual design, and most of its quality is typographic. The
 safe and the strong version are the same thing here: a small system, held
-exactly, with one deliberate move on top. Measured against Linear, Stripe,
-Vercel, Notion, Ableton and PlanetScale, a test build its owner called
-"struggling typographically" did not have more styles. It assigned them badly:
-two faces shared three sizes and five section headings used four. The
-discipline is in the assignment.
+exactly, with one deliberate move on top. The numbers come from Linear, Stripe,
+Vercel, Notion, Ableton and PlanetScale. A page that struggles rarely has more
+styles than they do; it assigns them badly, with two faces sharing a size or five
+section headings in four. The discipline is in the assignment.
 
 Write the type system down before composing: each style, its size, and the
 one job it does. Then build from that list only.
@@ -79,9 +72,7 @@ one job it does. Then build from that list only.
    references use one, with traces of mono. A second family gets one job a
    reader could name (the customer's spoken words; the display line) and never
    appears at the same size as the first, so the reader always knows which
-   voice is speaking. On the test build serif and sans both appeared at 22,
-   30 and 76px, and the idea (serif is speech) dissolved. *Break it* for a
-   single quotation.
+   voice is speaking. *Break it* for a single quotation.
 3. **Peers get one style.** Every section heading is the same size, weight
    and face: Vercel sets 56px five times, Linear 32px five times. A change of
    size claims a change of rank. One exception is allowed, at the page's
@@ -133,8 +124,7 @@ and size. Merge every difference you cannot explain.
   measured heroes run 48 to 120px and about 1.5 to 3 times the section
   headings below them. Use a display tier (`text-display-lg` to `-3xl`) and
   set its weight and tracking in the preset for this face; many strong heroes
-  sit at weight 400 to 600 with tight tracking, where a default 700 to 800
-  reads as crude. Check the rendered line breaks at desktop and phone.
+  sit at weight 400 to 600 with tight tracking, where 700 to 800 reads as crude. Check the rendered line breaks at desktop and phone.
 - **A lede of at most two lines** at desktop, in `text-body-lg`.
 - **Two actions at most,** one filled, labelled with the act ("Start free",
   "Open an account"). The same filled action closes the page, so the visitor
@@ -163,8 +153,8 @@ and size. Merge every difference you cannot explain.
   A gap is the whole distance between two neighbours: from the last line of one
   to the first line of the next. About 160 to 256px where the argument moves
   on, about 96 around a band that already separates itself with colour. Padding
-  on both sections adds up: one build put 160px on each and its sections stood
-  320px apart. Measure it on the render, bottom of one to top of the next. A
+  on both sections adds up, 160px on each being 320px apart, so measure it on the
+  render, bottom of one to top of the next. A
   hairline between every pair is usually redundant.
 - **A reserved column is used or given back.** A margin or side column kept
   empty for notes, numbers or art earns its width when most sections put
@@ -218,7 +208,7 @@ and size. Merge every difference you cannot explain.
   needed").
 - **The other half earns its place or goes.** It shows the product at real size:
   a piece of it large enough to read, filled to the height of the screen. A
-  colour with one line in it is a half-blank page, and one build shipped that.
+  colour with one line in it is a half-blank page.
   With nothing to show, use one centred column.
 
 ## Footer and navigation

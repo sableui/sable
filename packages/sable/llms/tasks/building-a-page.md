@@ -1,33 +1,27 @@
 # Task: building a page (page register)
 
-Marketing, docs, settings, a feed, a dashboard: anything whose primary interaction
-is reading and navigating. This is the default register, and this guide is its
-mechanics. What strong screens do is in
-[designing-an-app.md](./designing-an-app.md) and
-[building-a-marketing-site.md](./building-a-marketing-site.md). An editor, a canvas
-app, or a records workspace where people work through items with the selected one
-open beside the list is [building-a-tool.md](./building-a-tool.md).
+Marketing, docs, settings, a feed, a dashboard: anything whose primary interaction is
+reading and navigating. This is the default register, and this guide is its mechanics.
+An editor, a canvas app, or a workspace where people work through records with the
+selected one open beside the list is [building-a-tool.md](./building-a-tool.md).
 
 ## The core
 
-- **Compose from the brief.** `sable pattern --list` offers complete compositions
-  with imports. A pattern is a worked example of one direction: take its anatomy
-  where the information architecture fits, and let your direction decide what
-  leads, the device and the material. Otherwise compose layout primitives and
-  semantic HTML, and record why.
+- **Compose from the brief.** `sable pattern --list` offers complete compositions. A
+  pattern is a worked example of one direction: take its anatomy where the information
+  architecture fits, or compose layout primitives and semantic HTML, and record why.
 - **Width by what the person does, per route.** `<Region max>`: `form` to fill in,
-  `feed` for one stream, `content` for a record or settings, `wide` to compare
-  rows and charts, fluid for panes and boards. Text is capped by line length
-  inside it. Never one global `max-width`.
-- **Type by role, always the paired utility:** `text-display-*` a hero,
-  `text-heading-*` the document outline, `text-title-*` a card or panel's title,
-  `text-body-*` sentences, `text-label-*` controls and headers, `text-num-*`
-  figures people read, `text-mono-*` machine identifiers.
-- **Space in steps.** `gap` on Stack, Row and Grid counts 8px steps. One step from a
-  title to its description, one or two lines between groups, three or more between
-  sections.
-- **Colour by role,** ink always paired with its surface (`bg-card
-  text-card-foreground`), and never the only signal.
+  `feed` for one stream, `content` for a record or settings, `wide` to compare rows and
+  charts, fluid for panes and boards. Cap text by line length inside it, and avoid one
+  global `max-width`.
+- **Type by role, in the paired utility:** `text-display-*` a hero, `text-heading-*` the
+  document outline, `text-title-*` a card or panel's title, `text-body-*` sentences,
+  `text-label-*` controls and headers, `text-num-*` figures people read, `text-mono-*`
+  machine identifiers.
+- **Space in steps.** `gap` on Stack, Row and Grid counts 8px steps: one from a title to
+  its description, one or two lines between groups, three or more between sections.
+- **Colour by role,** ink paired with its surface (`bg-card text-card-foreground`), and
+  never the only signal.
 - **One `h1` a route,** and a real phone layout. A kiosk, a TV or a slide is the same
   design at another scale: `data-screen` on `<html>`.
 

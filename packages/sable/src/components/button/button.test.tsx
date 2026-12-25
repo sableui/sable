@@ -384,9 +384,9 @@ describe("Button field variant", () => {
 		// exactly the padding — at every size, in any density scope.
 		it.each([
 			["xs", "[--button-px:--spacing(2)]"],
-			["sm", "[--button-px:max(--spacing(3),min(var(--button-radius,9999px),max(var(--control-sm)*var(--round-inset),var(--round-inset-type))))]"],
-			["md", "[--button-px:max(--spacing(4),min(var(--button-radius,9999px),max(var(--control-md)*var(--round-inset),var(--round-inset-type))))]"],
-			["cta", "[--button-px:max(--spacing(5),min(var(--button-radius,9999px),max(var(--control-cta)*var(--round-inset),var(--round-inset-type))))]"],
+			["sm", "[--button-px:max(--spacing(3),min(var(--button-corner),max(var(--control-sm)*var(--round-inset),var(--round-inset-type))))]"],
+			["md", "[--button-px:max(--spacing(4),min(var(--button-corner),max(var(--control-md)*var(--round-inset),var(--round-inset-type))))]"],
+			["cta", "[--button-px:max(--spacing(5),min(var(--button-corner),max(var(--control-cta)*var(--round-inset),var(--round-inset-type))))]"],
 		] as const)("names the %s padding as --button-px and pads with it", (size, px) => {
 			renderWithProviders(<Button size={size}>Go</Button>)
 			expect(screen.getByRole("button")).toHaveClass(px, "px-(--button-px)")

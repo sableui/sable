@@ -20,7 +20,7 @@ const DECIDE_PX = 3
  * middle, where there is no angle to follow, is a straight drag too. Shift is
  * fine control.
  */
-export function knobDrag(): RangeMap {
+function knobDrag(): RangeMap {
 	let mode: "up" | "across" | "around" | null = null
 	let start = { clientX: 0, clientY: 0 }
 	let from = start

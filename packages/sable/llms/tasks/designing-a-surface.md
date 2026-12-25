@@ -49,10 +49,10 @@ differs. Between them they settle:
 | Mode | Persuade, operate, read, or experience. This describes the job, not density. |
 | Register | Page or workspace, with a reason based on scrolling and task behavior. |
 | Content truth | Real or clearly labeled fictional data; required copy; available assets; unverified claims excluded. |
-| Direction | The seven commitments from [setting-a-direction.md](./setting-a-direction.md), each a visible choice someone could disagree with: what leads, the company it keeps, type character, colour posture, density and shape, the device, the material. |
-| Signature surfaces | The one to three places the product's identity lives (a shop's product card and search, a music app's player and album tile). Design these first, from the direction. Forms, settings, menus and tables take Sable's defaults. |
+| Direction | The seven commitments from [setting-a-direction.md](./setting-a-direction.md). |
+| Signature surfaces | The one to three places the product's identity lives: a shop's product card and search, a music app's player and album tile. Design these first; forms, settings, menus and tables take Sable's defaults. |
 | Screens | One row for each screen in the "Screens" table: what leads, what the signature idea does there and on a phone, or that it is left out on purpose. |
-| Width and columns | Each route's Region `max`, or fluid, and why; which content spans which of the 12 columns at which breakpoint, or "one measure, no columns" ([building-a-page.md](./building-a-page.md)). A grid is a choice per route; stating it is not optional. |
+| Width and columns | Each route's Region `max`, or fluid, and why; which content spans which of the 12 columns at which breakpoint, or "one measure, no columns" ([building-a-page.md](./building-a-page.md)). |
 | Story | For each section: the user's question, the evidence or task it supplies, and what follows. |
 | Hierarchy and rhythm | Focal element, type contrast, prose measure, alignment anchors, and section spacing relationships. |
 | Color and material | Surface/ink pairs, where accent carries meaning, imagery treatment, supported color modes. |
@@ -61,11 +61,8 @@ differs. Between them they settle:
 | Adaptation | What stacks, moves, hides with an equivalent route, or becomes scrollable on narrow screens. |
 | Review | Target routes, states, widths, and the uncertainty the proof build must resolve. |
 
-For small changes, record only decisions that change. When the user requests
-alternatives, or the look of a new product is open, show directions as
-[setting-a-direction.md](./setting-a-direction.md) describes.
-Keep a user-pinned identity fixed. Do not create decorative variation just to
-satisfy a checklist.
+For small changes, record only decisions that change. Keep a user-pinned identity
+fixed.
 
 ## 2. Retrieve applicable lessons and contracts
 
@@ -107,7 +104,6 @@ multiple real consumers need the same capability.
 
 Use uniform rows for equivalent records, readable measure for prose, larger space
 for the primary artifact, and deliberate density changes where the story changes.
-A palette swap on a canonical landing page does not test a new composition.
 
 Choose type size, weight, line-height, container width, and copy together. Select
 HTML heading levels by document structure and visual tiers by hierarchy. A large
@@ -122,9 +118,8 @@ a finished asset; keep unresolved placeholders explicit in the review record.
 ## 4. Make the intended behavior real
 
 Use Sable for behavior that it already owns. Custom interactive elements need
-clear feedback, accessible names, focus visibility, and a complete action. A
-successful demo must show a real result, such as changed data or a confirmation
-with context. Do not leave visible primary actions inert.
+clear feedback, accessible names, focus visibility, and a complete action. No visible
+primary action is inert: it shows a real result, such as changed data.
 
 Use motion to explain change or establish a deliberate reading cadence. Keep
 frequent actions quick. Initial content may remain static. Avoid adding a reveal
@@ -152,7 +147,7 @@ complete or the remaining limitation is explicitly recorded.
 
 Distill a useful discovery through
 [learning-from-builds.md](./learning-from-builds.md). Good builds may teach no new
-rule. Do not claim timelessness or premium quality from a passing lexical score.
+rule.
 
 ## When one part reads flat
 

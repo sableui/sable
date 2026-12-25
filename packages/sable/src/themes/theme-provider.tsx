@@ -22,6 +22,7 @@ import {
 	featuredThemeManifests,
 	type ThemeId,
 } from "./registry"
+import { isDevelopment } from "../lib/is-development"
 import type { ThemeManifest } from "./_contract"
 
 /**
@@ -326,17 +327,6 @@ export function applySableTheme(
 		}
 		target.setAttribute(SABLE_THEME_ATTRIBUTE, next)
 	})
-}
-
-// The bundler's build-mode flag, as Base UI and React read it.
-declare const process: { env: { NODE_ENV?: string } }
-
-function isDevelopment() {
-	try {
-		return process.env.NODE_ENV !== "production"
-	} catch {
-		return false
-	}
 }
 
 const missingThemeWarned = new Set<string>()

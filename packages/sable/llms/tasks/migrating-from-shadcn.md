@@ -185,7 +185,7 @@ Sable's components. Names are semantic:
 | `Mail` | `mail` | `Menu` | `bars` |
 | `ExternalLink` | `external` | `LogOut` | `logout` |
 
-The full contract is 84 names (`iconContract.names` in `registry.json`). An app
+`sable icon` lists the full contract (`iconContract.names` in `registry.json`). An app
 icon outside it goes in a set of your own composed over Reicon
 (`composeIconSets(appIcons, reiconIconSet)`) and is listed in
 `.sable/icons.json`. Keeping lucide as that set is allowed; use `<Icon>` at the
@@ -314,8 +314,7 @@ library-agnostic and does that wiring itself:
 
 ## 6. What Sable doesn't have yet
 
-Every shadcn component in the map above now has a Sable counterpart. For
-anything else shadcn's ecosystem offers, compose it from Sable's parts rather
+For anything the map above marks `—`, or that shadcn's ecosystem adds, compose it from Sable's parts rather
 than porting the shadcn file back in. If a missing piece blocks the app, say so
 upstream. A local workaround is a
 `sable patch`, not a copy.

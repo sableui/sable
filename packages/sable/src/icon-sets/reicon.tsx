@@ -1,7 +1,6 @@
 import type { IconRenderProps, IconSet } from "../icon/registry"
+import { isDevelopment } from "../lib/is-development"
 import { REICON_OUTLINE, REICON_SOLID_CORE } from "./reicon.generated"
-
-declare const process: { env: { NODE_ENV?: string } }
 
 /**
  * Sable's Reicon set. Components use semantic names through <Icon>; this maps
@@ -68,15 +67,6 @@ const outlineForSolidWarned = new Set<string>()
 export function outlineForSolidMessage(name: string): string {
 	// design-lint-disable-next-line self-import -- the warning text names the consumer's import, not an import
 	return `Sable: <Icon name="${name}" variant="solid"> drew the outline. reiconIconSet carries the solid weight for ${Object.keys(REICON_SOLID_CORE).join(", ")} only. For the rest, compose the solid set first: composeIconSets(reiconSolidIconSet, reiconIconSet), with reiconSolidIconSet from "@sableui/react/icons/reicon-solid".`
-}
-
-/** Inside try: bundlers replace the literal, and a build that defines nothing reads as production. */
-function isDevelopment() {
-	try {
-		return process.env.NODE_ENV !== "production"
-	} catch {
-		return false
-	}
 }
 
 export const reiconIconSet: IconSet = ({ name, variant, ...props }: IconRenderProps) => {

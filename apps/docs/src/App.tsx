@@ -96,7 +96,7 @@ const areas: NavArea[] = [
 					{
 						slug: "build-with-sable",
 						label: "Build with Sable",
-						keywords: ["agent", "build", "inspire", "audit", "polish", "fix", "preset", "workflow", "skill", "cli", "commands", "llms.txt", "mcp"],
+						keywords: ["agent", "build", "inspire", "audit", "polish", "fix", "explore", "preset", "workflow", "skill", "cli", "commands", "llms.txt", "mcp"],
 						anchors: BUILD_WITH_SABLE_ANCHORS,
 					},
 					{

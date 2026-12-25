@@ -36,24 +36,6 @@ export type DataTableStackRole = "primary" | "secondary" | "trailing" | "meta" |
 /** The table width a stacked layout starts below: 28rem, 32rem or 42rem. */
 export type DataTableStackWidth = "md" | "lg" | "2xl"
 
-/** The words of the stacked layout's Sort control. */
-export interface DataTableSortLabels {
-	/** The control while nothing is sorted, and the name of its list of columns. @default "Sort by" */
-	sortBy?: string
-	/** Before the sorted column's name: "Sorted by Started". @default "Sorted by", or `sortBy` when only that is set */
-	sortedBy?: string
-	/** The unsorted choice. @default "Default order" */
-	none?: string
-	/** The choice that sorts ascending. @default "Sort ascending" */
-	ascending?: string
-	/** The choice that sorts descending. @default "Sort descending" */
-	descending?: string
-	/** The current direction, said after the column: "Sorted by Started, ascending". @default "ascending", or `ascending` when only that is set */
-	isAscending?: string
-	/** The same for a descending sort. @default "descending", or `descending` when only that is set */
-	isDescending?: string
-}
-
 export interface DataTableColumn<Row> {
 	/** Stable column id. */
 	key: string
@@ -209,8 +191,22 @@ export interface DataTableProps<Row> extends Omit<ComponentPropsWithRef<"table">
 	 * stacks too. `true` is `"md"`. @default false
 	 */
 	stack?: boolean | DataTableStackWidth
-	/** The words of the stacked layout's Sort control. */
-	sortLabels?: DataTableSortLabels
+	/** The stacked layout's Sort control while nothing is sorted, and the name of its list of columns. @default "Sort by" */
+	sortByLabel?: string
+	/** Before the sorted column's name on that control: "Sorted by Started". @default "Sorted by" */
+	sortedByLabel?: string
+	/** The control's unsorted choice. @default "Default order" */
+	unsortedLabel?: string
+	/** The choice that sorts ascending. @default "Sort ascending" */
+	sortAscendingLabel?: string
+	/** The choice that sorts descending. @default "Sort descending" */
+	sortDescendingLabel?: string
+	/** The name of the list with those two choices. @default "Sort direction" */
+	sortDirectionLabel?: string
+	/** The current direction, said after the column: "Sorted by Started, ascending". @default "ascending" */
+	ascendingLabel?: string
+	/** The same for a descending sort. @default "descending" */
+	descendingLabel?: string
 	/**
 	 * How the cells of a row line up. `baseline` puts every cell's first line on
 	 * one baseline: use it when some cells hold two lines (a name over a detail)
@@ -274,28 +270,8 @@ const STACK_ROLE: Record<DataTableStackRole, string> = {
 	hidden: "table-stacked:hidden",
 }
 
-const SORT_LABELS: Required<DataTableSortLabels> = {
-	sortBy: "Sort by",
-	sortedBy: "Sorted by",
-	none: "Default order",
-	ascending: "Sort ascending",
-	descending: "Sort descending",
-	isAscending: "ascending",
-	isDescending: "descending",
-}
 /** The Sort control's value for no sort; a column key cannot be empty. */
 const UNSORTED = ""
-
-/** The control's words. One set before a newer word existed stands in for it, so a translated table never shows English. */
-function sortWords(labels: DataTableSortLabels = {}): Required<DataTableSortLabels> {
-	return {
-		...SORT_LABELS,
-		...labels,
-		sortedBy: labels.sortedBy ?? labels.sortBy ?? SORT_LABELS.sortedBy,
-		isAscending: labels.isAscending ?? labels.ascending ?? SORT_LABELS.isAscending,
-		isDescending: labels.isDescending ?? labels.descending ?? SORT_LABELS.isDescending,
-	}
-}
 
 /** What React renders as nothing, so the cell holds no value. Zero is a value. */
 const isEmpty = (node: ReactNode) => node == null || typeof node === "boolean" || node === ""
@@ -347,7 +323,9 @@ function isOwnClick(event: MouseEvent<HTMLElement>): boolean {
 	const { target, currentTarget } = event
 	if (event.defaultPrevented) return false
 	if (!(target instanceof Element) || !currentTarget.contains(target)) return false
-	return target.closest(INTERACTIVE) === null
+	// A control around the whole table is not one in the row.
+	const control = target.closest(INTERACTIVE)
+	return control === null || !currentTarget.contains(control)
 }
 
 /**
@@ -398,7 +376,14 @@ export function DataTable<Row>({
 	groupSummaryColumn,
 	groupCount = true,
 	stack = false,
-	sortLabels,
+	sortByLabel = "Sort by",
+	sortedByLabel = "Sorted by",
+	unsortedLabel = "Default order",
+	sortAscendingLabel = "Sort ascending",
+	sortDescendingLabel = "Sort descending",
+	sortDirectionLabel = "Sort direction",
+	ascendingLabel = "ascending",
+	descendingLabel = "descending",
 	rowAlign = "middle",
 	bleed = false,
 	className,
@@ -509,7 +494,6 @@ export function DataTable<Row>({
 	}
 
 	const span = columns.length + (selectable ? 1 : 0)
-	const words = sortWords(sortLabels)
 	const summaryAt = columns.findIndex((col) => col.key === groupSummaryColumn)
 	const summaryColumn = summaryAt < 0 ? undefined : summaryAt + (selectable ? 1 : 0)
 	const stackWidth = stack === true ? "md" : stack
@@ -683,21 +667,21 @@ export function DataTable<Row>({
 			</TableHeader>
 			{rows.length === 0 ? (
 				<TableBody role={role("rowgroup")} className={stackWidth ? "table-stacked:block" : undefined}>
-						<TableRow role={role("row")} className={stackWidth ? "table-stacked:flex" : undefined}>
-							<TableCell
-								role={role("cell")}
-								colSpan={span}
-								// Plain text gets the breathing room; a composed node (an
-								// EmptyState) brings its own, and the cell's would double it.
-								className={cn(
-									"text-center text-muted-foreground",
-									typeof empty === "string" && "py-8",
-									stackWidth && "table-stacked:w-full",
-								)}
-							>
-								{empty}
-							</TableCell>
-						</TableRow>
+					<TableRow role={role("row")} className={stackWidth ? "table-stacked:flex" : undefined}>
+						<TableCell
+							role={role("cell")}
+							colSpan={span}
+							// Plain text gets the breathing room; a composed node (an
+							// EmptyState) brings its own, and the cell's would double it.
+							className={cn(
+								"text-center text-muted-foreground",
+								typeof empty === "string" && "py-8",
+								stackWidth && "table-stacked:w-full",
+							)}
+						>
+							{empty}
+						</TableCell>
+					</TableRow>
 				</TableBody>
 			) : sections ? (
 				sections.map(({ key, group, items }, n) => {
@@ -802,8 +786,8 @@ export function DataTable<Row>({
 								{sort && sortedBy ? (
 									<>
 										<span className="min-w-0 truncate">
-											{words.sortedBy} <span className="text-foreground">{sortedBy.header}</span>
-											<span className="sr-only">, {sort.direction === "asc" ? words.isAscending : words.isDescending}</span>
+											{sortedByLabel} <span className="text-foreground">{sortedBy.header}</span>
+											<span className="sr-only">, {sort.direction === "asc" ? ascendingLabel : descendingLabel}</span>
 										</span>
 										{/* One arrow that turns, as the header's arrow does. */}
 										<Icon
@@ -813,20 +797,20 @@ export function DataTable<Row>({
 									</>
 								) : (
 									<>
-										{words.sortBy}
+										{sortByLabel}
 										<Icon name="sort" />
 									</>
 								)}
 							</MenuTrigger>
 							<MenuContent align="end">
 								<MenuRadioGroup
-									aria-label={words.sortBy}
+									aria-label={sortByLabel}
 									value={sortedBy?.key ?? UNSORTED}
 									onValueChange={(key) =>
 										applySort(key === UNSORTED ? null : { key, direction: sort?.direction ?? "asc" })
 									}
 								>
-									<MenuRadioItem closeOnClick value={UNSORTED}>{words.none}</MenuRadioItem>
+									<MenuRadioItem closeOnClick value={UNSORTED}>{unsortedLabel}</MenuRadioItem>
 									{sortable.map((col) => (
 										<MenuRadioItem closeOnClick key={col.key} value={col.key}>
 											{col.header}
@@ -837,11 +821,12 @@ export function DataTable<Row>({
 									<>
 										<MenuSeparator />
 										<MenuRadioGroup
+											aria-label={sortDirectionLabel}
 											value={sort.direction}
 											onValueChange={(direction) => applySort({ key: sort.key, direction })}
 										>
-											<MenuRadioItem closeOnClick value="asc">{words.ascending}</MenuRadioItem>
-											<MenuRadioItem closeOnClick value="desc">{words.descending}</MenuRadioItem>
+											<MenuRadioItem closeOnClick value="asc">{sortAscendingLabel}</MenuRadioItem>
+											<MenuRadioItem closeOnClick value="desc">{sortDescendingLabel}</MenuRadioItem>
 										</MenuRadioGroup>
 									</>
 								) : null}

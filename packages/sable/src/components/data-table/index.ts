@@ -5,7 +5,6 @@ export {
 	type DataTableProps,
 	type DataTableRowKey,
 	type DataTableSort,
-	type DataTableSortLabels,
 	type DataTableStackRole,
 	type DataTableStackWidth,
 } from "./data-table"

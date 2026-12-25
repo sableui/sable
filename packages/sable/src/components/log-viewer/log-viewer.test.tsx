@@ -122,6 +122,35 @@ describe("LogViewer", () => {
 		expect(screen.getByText("it broke")).toBeInTheDocument()
 	})
 
+	it("draws every line once when numbers and ids repeat, and keeps it as lines arrive", () => {
+		const error = vi.spyOn(console, "error").mockImplementation(() => {})
+		// Two steps that each count from 1, a line with no number, and an id that reads as one.
+		const lines: LogLine[] = [
+			{ text: "install", number: 1 },
+			{ text: "resolve", number: 2 },
+			{ text: "build", number: 1 },
+			{ text: "note" },
+			{ text: "bundle", number: 4 },
+			{ text: "upload", id: "2" },
+		]
+		const { container, rerender } = renderWithProviders(<LogViewer label="Log" lines={lines} />)
+		const before = rows(container)
+		expect(new Set(before.map((row) => row.dataset.line)).size).toBe(lines.length)
+		rerender(<LogViewer label="Log" lines={[...lines, { text: "done", number: 1 }]} />)
+		const after = rows(container)
+		expect(after).toHaveLength(7)
+		expect(after.slice(0, 6)).toEqual(before)
+		expect(error).not.toHaveBeenCalled()
+	})
+
+	it("keeps a line's row when older numbered lines are dropped", () => {
+		const numbered = many(5).map((line, i) => ({ ...line, number: i + 1 }))
+		const { container, rerender } = renderWithProviders(<LogViewer label="Log" lines={numbered} />)
+		const third = rows(container)[2]
+		rerender(<LogViewer label="Log" lines={numbered.slice(2)} />)
+		expect(rows(container)[0]).toBe(third)
+	})
+
 	it("copies the log as text, or only the lines a filter left", async () => {
 		const writeText = mockClipboard()
 		renderWithProviders(<LogViewer label="Log" lines={BUILD} searchable />)

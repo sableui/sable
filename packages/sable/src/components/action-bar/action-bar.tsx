@@ -4,6 +4,7 @@ import { type ComponentPropsWithRef, type ReactNode, useMemo, useRef, useState }
 import { Region, type RegionMax } from "../../layout/Region"
 import { BLEED_FIRST_START } from "../../lib/bleed"
 import { cn } from "../../lib/cn"
+import { isDevelopment } from "../../lib/is-development"
 import { mergeRefs } from "../../lib/refs"
 import { setToastClearance, toastClearanceIn } from "../../lib/toast-clearance"
 import { useIsomorphicLayoutEffect } from "../../lib/use-isomorphic-layout-effect"
@@ -49,22 +50,37 @@ function scrollerOf(bar: HTMLElement): HTMLElement {
 	return document.documentElement
 }
 
+/** What each pinned bar covers, by the scroller it pins to. */
+const covered = new WeakMap<HTMLElement, Map<HTMLElement, number>>()
+
+/**
+ * Keeps `scroller`'s bottom scroll padding at the tallest bar pinned to it, so
+ * focus moved by Tab stops above the bar and not behind it. Counted per bar:
+ * during a route change two can be mounted, and the one that leaves must not
+ * take the padding from the one that stays. `null` releases this bar's claim.
+ */
+function setScrollPadding(scroller: HTMLElement, bar: HTMLElement, px: number | null) {
+	let claims = covered.get(scroller)
+	if (px === null) {
+		if (!claims?.delete(bar)) return
+	} else {
+		if (!claims) {
+			// The page's own scroll padding wins over ours.
+			if (scroller.style.scrollPaddingBottom !== "") return
+			claims = new Map()
+			covered.set(scroller, claims)
+		}
+		claims.set(bar, px)
+	}
+	if (!claims.size) covered.delete(scroller)
+	scroller.style.scrollPaddingBottom = claims.size ? `${Math.max(...claims.values())}px` : ""
+}
+
 /** The box laid out just before the bar, which is the first to pass beneath it. */
 function boxBefore(bar: HTMLElement): Element | null {
 	let node = bar.previousElementSibling
 	while (node && node.getBoundingClientRect().height === 0) node = node.previousElementSibling
 	return node
-}
-
-declare const process: { env: { NODE_ENV?: string } }
-
-/** Inside try, not behind `typeof process`: bundlers replace the literal text, and a build that defines nothing reads as production. */
-function isDevelopment() {
-	try {
-		return process.env.NODE_ENV !== "production"
-	} catch {
-		return false
-	}
 }
 
 /**
@@ -127,8 +143,6 @@ export function ActionBar({
 		const bar = barRef.current
 		if (!bar) return
 		const scroller = scrollerOf(bar)
-		// The page's own scroll padding wins over ours.
-		const pads = scroller.style.scrollPaddingBottom === ""
 		const measure = () => {
 			const { position, bottom } = getComputedStyle(bar)
 			const pinned = position === "sticky"
@@ -137,8 +151,7 @@ export function ActionBar({
 			// More than a pixel, or a fractional layout draws the edge at rest.
 			setOverlapping(before !== null && before.getBoundingClientRect().bottom > box.top + 1)
 			const reach = Math.ceil(box.height + (Number.parseFloat(bottom) || 0))
-			// Focus moved by Tab stops above the bar, not behind it.
-			if (pads) scroller.style.scrollPaddingBottom = pinned ? `${reach}px` : ""
+			setScrollPadding(scroller, bar, pinned ? reach : null)
 			// A bottom toast sits above it too. A hidden bar has no height and claims nothing.
 			setToastClearance(bar, pinned && box.height > 0 ? toastClearanceIn(scroller, reach) : null)
 			if (!warned.current && pinned && isDevelopment() && isStranded(bar, box, scroller)) {
@@ -167,7 +180,7 @@ export function ActionBar({
 			window.removeEventListener("scroll", schedule, { capture: true })
 			window.removeEventListener("resize", schedule)
 			observer?.disconnect()
-			if (pads) scroller.style.scrollPaddingBottom = ""
+			setScrollPadding(scroller, bar, null)
 			setToastClearance(bar, null)
 			measureRef.current = null
 		}

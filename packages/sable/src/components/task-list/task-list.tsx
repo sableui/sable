@@ -452,7 +452,7 @@ export function TaskAdd({
 				// checkbox column and the words under the titles.
 				className={
 					variant === "quiet"
-						? "-mx-[calc(--spacing(3)+1px)] w-[calc(100%+--spacing(6)+2px)] not-focus-within:border-transparent not-focus-within:bg-transparent"
+						? "-mx-[calc(var(--field-px)+1px)] w-[calc(100%+var(--field-px)*2+2px)] not-focus-within:border-transparent not-focus-within:bg-transparent"
 						: undefined
 				}
 				leading={

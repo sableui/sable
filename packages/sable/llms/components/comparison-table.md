@@ -30,7 +30,7 @@ Use ComparisonTable when someone is choosing between two things, or reading how 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | subjects | readonly [ReactNode, ReactNode] | — | Required. The two things compared: a name, or a picture and a name. |
-| rows | readonly ComparisonRow[] | — | Required. { label, values: [a, b], better?: "higher" \| "lower", format?: (value: number) => string, max?: number, key? }. Two numbers can be ranked and drawn; any other value is shown as it is. `better` names the winning direction; without it neither side wins. `format` writes the values and the difference. `max` is what a full bar stands for, the larger value by default. |
+| rows | readonly ComparisonRow[] | — | Required. { label, values: [a, b], better?: "higher" \| "lower", format?: (value: number) => string, max?: number, key? }. Two numbers can be ranked and drawn; any other value is shown as it is. `better` names the winning direction; without it neither side wins. `format` writes the values and the difference, and a difference it writes as zero is a tie: no winner and no difference shown. `max` is what a full bar stands for, the larger value by default. |
 | caption | ReactNode | — | Required. Names the table for a screen reader; `showCaption` shows it as a title too. |
 | showCaption | boolean | false | Show the caption above the table. |
 | bars | boolean | false | Bars growing outward from the middle, on one scale per row. |

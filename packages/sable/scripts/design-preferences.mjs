@@ -2,7 +2,7 @@
 /** Contextual judgments, deliberately separate from causal design lessons. */
 import { createHash } from "node:crypto"
 import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from "node:fs"
-import { dirname, isAbsolute, join, relative, resolve, sep, win32 } from "node:path"
+import { dirname, isAbsolute, relative, resolve, sep, win32 } from "node:path"
 import { fileURLToPath } from "node:url"
 
 export const hasText = (value) => typeof value === "string" && value.trim().length > 0

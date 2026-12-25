@@ -316,6 +316,19 @@ describe("ToggleGroup list", () => {
 	})
 })
 
+describe("forced colors", () => {
+	it("show the pressed option in every appearance", () => {
+		renderWithProviders(
+			<>
+				<Toggle>Lone</Toggle>
+				<ToggleGroup appearance="segmented" aria-label="View"><Toggle value="a">A</Toggle></ToggleGroup>
+				<ToggleGroup appearance="tiles" aria-label="Kind"><Toggle value="b">B</Toggle></ToggleGroup>
+			</>,
+		)
+		for (const name of ["Lone", "A", "B"]) expect(screen.getByRole("button", { name })).toHaveClass("forced-colors:data-[pressed]:bg-[SelectedItem]")
+	})
+})
+
 describe("floating toggles", () => {
 	it("put the material on the track, or on each loose toggle", () => {
 		renderWithProviders(

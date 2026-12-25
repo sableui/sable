@@ -30,8 +30,11 @@ export interface VolumeControlProps
 }
 
 /**
- * A mute button and a volume slider. Muting keeps the volume; raising the
- * slider unmutes; unmuting from zero goes back to the last volume heard.
+ * A mute button and a volume slider. Muting keeps the volume, and unmuting
+ * goes back to it, or from zero to the last volume heard. While muted the
+ * slider reads zero: a key that raises it unmutes and steps from the kept
+ * volume, a drag or a press on the track unmutes at the value it picks, and a
+ * key that lowers it does nothing, since asking for quieter must not make sound.
  * In a compact PlayerBar only the mute button stays, and on a phone's width
  * neither does, since a phone has buttons for it.
  */
@@ -100,8 +103,10 @@ export function VolumeControl({
 				step={1}
 				disabled={disabled}
 				getAriaValueText={(_, at) => (muted ? mutedLabel : `${at}%`)}
-				onValueChange={(next) => {
-					changeValue(next / 100)
+				onValueChange={(next, { reason }) => {
+					// Muted, the slider sits at zero, so a key's step arrives counted from there.
+					const kept = muted && reason === "keyboard" ? Math.round(value * 100) : 0
+					changeValue(Math.min(100, kept + next) / 100)
 					if (muted && next > 0) changeMuted(false)
 				}}
 				className="w-24 shrink-0 @max-3xl/player:hidden"

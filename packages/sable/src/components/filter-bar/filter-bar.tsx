@@ -72,7 +72,7 @@ export interface FilterBarCustomFilter {
 	/** The control. In a popover under the trigger, and in the filter sheet when the bar is narrow. */
 	render: (props: FilterBarControlProps) => ReactNode
 	/** A set value in a few words, for the trigger and the chip: "Oct 3 to Oct 7". */
-	summarise: (value: readonly string[]) => string
+	summarize: (value: readonly string[]) => string
 }
 
 /** The chosen option values by filter id. A filter that is not set has no key. */
@@ -134,7 +134,7 @@ const isCustom = (filter: AnyFilter): filter is FilterBarCustomFilter => "render
 
 /** A set filter's value in a few words. */
 function valueText(filter: AnyFilter, chosen: readonly string[]) {
-	return isCustom(filter) ? filter.summarise(chosen) : summarize(chosenLabels(filter, chosen))
+	return isCustom(filter) ? filter.summarize(chosen) : summarize(chosenLabels(filter, chosen))
 }
 
 interface CustomFilterProps {
@@ -164,7 +164,7 @@ function CustomFilterTrigger({ filter, chosen, onChosenChange }: CustomFilterPro
 					{set ? (
 						<>
 							<span className="text-muted-foreground">{filter.label}: </span>
-							{filter.summarise(chosen)}
+							{filter.summarize(chosen)}
 						</>
 					) : (
 						filter.label
@@ -288,7 +288,7 @@ function FilterSelect({ id, filter, chosen, onChosenChange, layout }: FilterSele
  * under them.
  *
  * A filter that is not a list of options gives its own control (`render`) and
- * says its value in words (`summarise`): a date range, a price range.
+ * says its value in words (`summarize`): a date range, a price range.
  */
 export function FilterBar<View extends string = string>({
 	views,
@@ -388,11 +388,8 @@ export function FilterBar<View extends string = string>({
 							}}
 						>
 							{views.map((item) => (
-								<Toggle key={item.value} value={item.value} className="shrink-0 whitespace-nowrap">
+								<Toggle key={item.value} value={item.value} trailing={item.count} className="shrink-0 whitespace-nowrap">
 									{item.label}
-									{item.count === undefined ? null : (
-										<span className="text-muted-foreground tabular-nums">{item.count}</span>
-									)}
 								</Toggle>
 							))}
 						</ToggleGroup>

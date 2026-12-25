@@ -2,7 +2,10 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+
+// Cases start the real command, which is slow when every suite runs at once.
+vi.setConfig({ testTimeout: 60_000 })
 
 const cli = resolve(__dirname, '../../bin/sable.mjs')
 function inspect(css: string, source = '<SableThemeProvider defaultThemeId="personal" />', extra: Record<string, string> = {}) {
@@ -410,6 +413,29 @@ describe('sable init', () => {
       expect(icons?.snippet).toMatch(/^"use client"/)
       expect(data.doctor.failed).toBe(1)
     } finally { rmSync(root, { recursive: true, force: true }) }
+  })
+  it('git-ignores what inspect and capture rewrite, once, and leaves a project without git alone', () => {
+    const init = ['init', '--no-install', '--no-agent']
+    const root = viteApp({ '.gitignore': 'node_modules\r\ndist' })
+    const plain = viteApp()
+    const covered = viteApp({ '.gitignore': '.sable/\n' })
+    const repo = viteApp({ '.git/HEAD': '' })
+    try {
+      expect(fix(sable(root, [...init, '--dry-run']).data, 'gitignore')?.status).toBe('would-apply')
+      expect(read(root, '.gitignore')).toBe('node_modules\r\ndist')
+      expect(fix(sable(root, init).data, 'gitignore')?.status).toBe('applied')
+      const after = 'node_modules\r\ndist\r\n\r\n# Sable: rewritten on every run\r\n.sable/inspect-last.json\r\n.sable/captures/\r\n'
+      expect(read(root, '.gitignore')).toBe(after)
+      expect(fix(sable(root, init).data, 'gitignore')).toBeUndefined()
+      expect(read(root, '.gitignore')).toBe(after)
+      const none = sable(plain, init).data
+      expect(fix(none, 'gitignore')).toBeUndefined()
+      expect(none.doctor.failed).toBe(0)
+      expect(existsSync(join(plain, '.gitignore'))).toBe(false)
+      expect(fix(sable(covered, init).data, 'gitignore')).toBeUndefined()
+      sable(repo, init)
+      expect(read(repo, '.gitignore')).toBe('# Sable: rewritten on every run\n.sable/inspect-last.json\n.sable/captures/\n')
+    } finally { for (const dir of [root, plain, covered, repo]) rmSync(dir, { recursive: true, force: true }) }
   })
   it('refuses to run outside an app root', () => {
     const root = mkdtempSync(join(tmpdir(), 'sable-init-'))

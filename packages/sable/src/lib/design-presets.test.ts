@@ -2,7 +2,10 @@ import { execFileSync, spawnSync } from "node:child_process"
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
+
+// Cases start the real command, which is slow when every suite runs at once.
+vi.setConfig({ testTimeout: 60_000 })
 
 const cli = resolve(import.meta.dirname, "../../bin/sable.mjs")
 const template = () => JSON.parse(execFileSync(process.execPath, [cli, "preset", "--template", "--json"], { encoding: "utf8" })).data
@@ -36,6 +39,13 @@ describe("preset CLI", () => {
 			expect(css).toContain("--primary:")
 			expect(css).not.toMatch(/var\(--(?:zinc|white|torch-red)/)
 		} finally { rmSync(root, { recursive: true, force: true }) }
+	})
+	it("names the path when the file is not there", () => {
+		for (const flag of ["--check", "--css"]) {
+			const r = spawnSync(process.execPath, [cli, "preset", flag, "presets/none.json"], { encoding: "utf8" })
+			expect(r.status).toBe(1)
+			expect(JSON.parse(r.stderr)).toMatchObject({ code: "ERR_PRESET_INVALID", message: "No preset file at presets/none.json." })
+		}
 	})
 	it("takes a change of typeface in one place, and says which token is stale when a file has two", () => {
 		const root = mkdtempSync(join(tmpdir(), "sable-preset-cli-"))

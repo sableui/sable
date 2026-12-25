@@ -461,7 +461,8 @@ describe("DataTable stack", () => {
 		expect(merchants()).toEqual(["Northline Rail", "Paper & Co", "Alder Cafe"])
 
 		await user.click(picker)
-		await user.click(await screen.findByRole("menuitemradio", { name: "Sort ascending" }))
+		expect(await screen.findByRole("group", { name: "Sort direction" })).toBeInTheDocument()
+		await user.click(screen.getByRole("menuitemradio", { name: "Sort ascending" }))
 		expect(merchants()).toEqual(["Alder Cafe", "Paper & Co", "Northline Rail"])
 		expect(picker).toHaveAccessibleName("Sorted by Amount, ascending")
 
@@ -535,11 +536,45 @@ describe("DataTable stack", () => {
 })
 
 describe("DataTable sort words", () => {
-	it("uses the older words a translated table set, before falling back to English", () => {
+	it("takes the caller's words", async () => {
 		renderWithProviders(
-			<DataTable data={data} columns={columns} stack defaultSort={{ key: "age", direction: "asc" }} sortLabels={{ sortBy: "Sortieren nach", ascending: "Aufsteigend" }} />,
+			<DataTable
+				data={data}
+				columns={columns}
+				stack
+				defaultSort={{ key: "age", direction: "desc" }}
+				sortByLabel="Sortieren nach"
+				sortedByLabel="Sortiert nach"
+				unsortedLabel="Standard"
+				sortAscendingLabel="Aufsteigend sortieren"
+				sortDescendingLabel="Absteigend sortieren"
+				sortDirectionLabel="Richtung"
+				ascendingLabel="aufsteigend"
+				descendingLabel="absteigend"
+			/>,
 		)
-		expect(screen.getByRole("button", { name: "Sortieren nach Age, Aufsteigend" })).toBeInTheDocument()
+		const picker = screen.getByRole("button", { name: "Sortiert nach Age, absteigend" })
+		await userEvent.click(picker)
+		expect(await screen.findByRole("group", { name: "Sortieren nach" })).toBeInTheDocument()
+		expect(screen.getByRole("group", { name: "Richtung" })).toBeInTheDocument()
+		await userEvent.click(screen.getByRole("menuitemradio", { name: "Aufsteigend sortieren" }))
+		expect(picker).toHaveAccessibleName("Sortiert nach Age, aufsteigend")
+		await userEvent.click(picker)
+		await userEvent.click(await screen.findByRole("menuitemradio", { name: "Standard" }))
+		expect(picker).toHaveAccessibleName("Sortieren nach")
+	})
+})
+
+describe("DataTable row click", () => {
+	it("still answers when the whole table sits in something interactive", async () => {
+		const onRowClick = vi.fn()
+		renderWithProviders(
+			<div role="tab" tabIndex={0}>
+				<DataTable data={data} columns={columns} onRowClick={onRowClick} />
+			</div>,
+		)
+		await userEvent.click(screen.getByText("Bob"))
+		expect(onRowClick).toHaveBeenCalledOnce()
 	})
 })
 

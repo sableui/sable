@@ -40,7 +40,8 @@ export interface LogLine {
 	number?: number
 	/**
 	 * A stable identity. Needed only when old lines are dropped from the front of
-	 * `lines`, so a reader scrolled up keeps their place.
+	 * `lines` and have no `number`, or numbers that repeat, so a reader scrolled up
+	 * keeps their place.
 	 */
 	id?: string | number
 }
@@ -124,7 +125,20 @@ const defaultMatchCount = (matches: number, lines: number, current: number) =>
 	current ? `${current.toLocaleString("en-US")} of ${count(matches, "match", "matches")}` : `${matches.toLocaleString("en-US")} of ${count(lines, "line")}`
 
 const numberOf = (line: LogLine, index: number) => line.number ?? index + 1
-const keyOf = (line: LogLine, index: number) => String(line.id ?? numberOf(line, index))
+/**
+ * A unique key per line: its id or number, and which occurrence of it this is.
+ * Numbers repeat in real logs (each step counting from 1, a restart), and a line
+ * with no number can land on another's. Appending never changes an earlier key.
+ */
+function keysOf(lines: readonly LogLine[]) {
+	const seen = new Map<string, number>()
+	return lines.map((line, index) => {
+		const name = String(line.id ?? numberOf(line, index))
+		const nth = (seen.get(name) ?? 0) + 1
+		seen.set(name, nth)
+		return `${nth}:${name}`
+	})
+}
 
 /** Everything the columns need, read once over the whole log. */
 function measureLog(lines: readonly LogLine[], wordLength: number) {
@@ -199,6 +213,7 @@ export function LogViewer({
 	const wordFor = (level?: LogLevel) => (level === "error" ? errorLabel : level === "warning" ? warningLabel : undefined)
 	const wordLength = Math.max(warningLabel.length, errorLabel.length)
 	const columns = useMemo(() => measureLog(lines, wordLength), [lines, wordLength])
+	const keys = useMemo(() => keysOf(lines), [lines])
 	/** Places in `lines` that match, or null without a search. */
 	const matches = useMemo(() => {
 		if (!needle) return null
@@ -365,7 +380,7 @@ export function LogViewer({
 		if (!needle) {
 			if (following || !anchor.current) return
 			const key = anchor.current.key
-			const index = lines.findIndex((line, i) => keyOf(line, i) === key)
+			const index = keys.indexOf(key)
 			if (index >= 0) goTo(index, "context")
 		} else if (stepping && matches?.length) goTo(matches[0], "context")
 		else if (filtering && !following && total) goTo(0, "start")
@@ -625,7 +640,7 @@ export function LogViewer({
 									const position = block * BLOCK + i
 									const index = indexAt(position)
 									const line = lines[index]
-									const key = keyOf(line, index)
+									const key = keys[index]
 									return (
 										<Line
 											key={key}

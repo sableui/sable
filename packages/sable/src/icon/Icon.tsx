@@ -1,12 +1,9 @@
 "use client"
 
+import { isDevelopment } from "../lib/is-development"
 import { useIconSet } from "./IconProvider"
 import { nearestIconNames, resolveIconAlias } from "./names"
 import type { IconVariant } from "./registry"
-
-// The bundler's build-mode flag, as Base UI and React read it. Declared here
-// rather than pulling Node's types into a browser package.
-declare const process: { env: { NODE_ENV?: string } }
 
 export interface IconProps {
 	/** Semantic icon name (e.g. "heart", "gear", "chevron-down"). */
@@ -32,20 +29,6 @@ const missingWarned = new Set<string>()
 /** The development warning for a name the active set does not draw. */
 export function missingIconMessage(name: string): string {
 	return `Sable: <Icon name="${name}"> resolved to nothing in the active icon set, so it renders nothing. Nearest contract names: ${nearestIconNames(name).join(", ")}. The full list is registry.json → iconContract.names; an app's own names go in a set composed with composeIconSets.`
-}
-
-/**
- * Inside try, not behind `typeof process`: bundlers replace the literal
- * `process.env.NODE_ENV` text, and a typeof guard would read "undefined" in a
- * Vite dev build and silence the warning there. A build that defines nothing
- * throws, which reads as production — never a crash on the render path.
- */
-function isDevelopment() {
-	try {
-		return process.env.NODE_ENV !== "production"
-	} catch {
-		return false
-	}
 }
 
 /**

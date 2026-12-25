@@ -95,7 +95,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 				<link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
 				<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Figtree:wght@300..900&display=swap" rel="stylesheet" />
 			</head>
-			<body className="antialiased">
+			<body>
 				<Providers>{children}</Providers>
 			</body>
 		</html>

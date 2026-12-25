@@ -1,8 +1,11 @@
 import { execFileSync } from "node:child_process"
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
-import { afterAll, describe, expect, it } from "vitest"
+import { afterAll, describe, expect, it, vi } from "vitest"
+
+// Cases start the real command, which is slow when every suite runs at once.
+vi.setConfig({ testTimeout: 60_000 })
 
 const PKG_ROOT = resolve(__dirname, "..", "..")
 const BIN = join(PKG_ROOT, "bin", "sable-lint.mjs")
@@ -96,6 +99,17 @@ describe("sable-lint bin", () => {
 		expect(out).not.toContain("ENOTDIR")
 		expect(code).toBe(1)
 		expect(out).toContain("palette-ref")
+		rmSync(own, { recursive: true, force: true })
+	})
+
+	it("leaves Sable's own records out of a lint of the whole project", () => {
+		// `sable capture` writes an index page with literal colours to .sable/captures.
+		const own = mkdtempSync(join(tmpdir(), "sable-lint-records-"))
+		mkdirSync(join(own, ".sable", "captures"), { recursive: true })
+		writeFileSync(join(own, ".sable", "captures", "index.html"), `<style>body{color:#123456}</style><p class="bg-zinc-900">x</p>`)
+		writeFileSync(join(own, "a.ts"), "export const a = 1\n")
+		const { data } = JSON.parse(execFileSync(process.execPath, [BIN, own, "--json"], { encoding: "utf8" }))
+		expect(data).toMatchObject({ filesScanned: 1, violations: [] })
 		rmSync(own, { recursive: true, force: true })
 	})
 
@@ -639,27 +653,6 @@ export const A = () => <Tabs><TabsList><TabsTrigger value="a">A</TabsTrigger></T
 			["a sheet with no SheetClose", `<SheetContent><SheetHeader><SheetTitle>Queue</SheetTitle></SheetHeader></SheetContent>`],
 		])("leaves %s alone", (_, jsx) => {
 			expect(lint(`export const A = () => ${jsx}`).out).not.toContain("sheet-double-close")
-		})
-	})
-
-	describe("single-item-menu", () => {
-		it.each([
-			["a menu", `<Menu><MenuTrigger>More</MenuTrigger><MenuContent><MenuItem>Remove</MenuItem></MenuContent></Menu>`],
-			["an overflow menu", `<OverflowMenu label="Row actions">{/* one for now */}<MenuItem onClick={() => go()}><Icon name="trash" /> Remove</MenuItem></OverflowMenu>`],
-		])("catches %s with one item", (_, jsx) => {
-			expect(lint(`export const A = () => ${jsx}`).out).toContain("single-item-menu")
-		})
-
-		it.each([
-			["two items", `<MenuContent><MenuItem>Edit</MenuItem><MenuItem>Remove</MenuItem></MenuContent>`],
-			["a list from data", `<MenuContent>{items.map((i) => <MenuItem key={i}>{i}</MenuItem>)}</MenuContent>`],
-			["one item and a condition", `<MenuContent><MenuItem>Edit</MenuItem>{admin && <MenuItem>Remove</MenuItem>}</MenuContent>`],
-			["one item and a component of the app's", `<MenuContent><MenuItem>Edit</MenuItem><MoreItems /></MenuContent>`],
-			["one item and a submenu", `<MenuContent><MenuItem>Edit</MenuItem><MenuSubmenu><MenuSubmenuTrigger>Move</MenuSubmenuTrigger></MenuSubmenu></MenuContent>`],
-			["a menu bar's title", `<Menubar><Menu><MenubarTrigger>Help</MenubarTrigger><MenuContent><MenuItem>Documentation</MenuItem></MenuContent></Menu></Menubar>`],
-			["a context menu", `<ContextMenuContent><ContextMenuItem>Remove</ContextMenuItem></ContextMenuContent>`],
-		])("leaves %s alone", (_, jsx) => {
-			expect(lint(`export const A = () => ${jsx}`).out).not.toContain("single-item-menu")
 		})
 	})
 

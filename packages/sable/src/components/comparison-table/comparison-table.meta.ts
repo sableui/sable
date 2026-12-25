@@ -53,7 +53,7 @@ export const comparisonTableMeta: ComponentMeta = {
 			name: "rows",
 			type: "readonly ComparisonRow[]",
 			description:
-				"Required. { label, values: [a, b], better?: \"higher\" | \"lower\", format?: (value: number) => string, max?: number, key? }. Two numbers can be ranked and drawn; any other value is shown as it is. `better` names the winning direction; without it neither side wins. `format` writes the values and the difference. `max` is what a full bar stands for, the larger value by default.",
+				"Required. { label, values: [a, b], better?: \"higher\" | \"lower\", format?: (value: number) => string, max?: number, key? }. Two numbers can be ranked and drawn; any other value is shown as it is. `better` names the winning direction; without it neither side wins. `format` writes the values and the difference, and a difference it writes as zero is a tie: no winner and no difference shown. `max` is what a full bar stands for, the larger value by default.",
 		},
 		{ name: "caption", type: "ReactNode", description: "Required. Names the table for a screen reader; `showCaption` shows it as a title too." },
 		{ name: "showCaption", type: "boolean", default: "false", description: "Show the caption above the table." },

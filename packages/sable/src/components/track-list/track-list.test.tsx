@@ -101,6 +101,15 @@ describe("TrackList", () => {
 		expect(onPlay).toHaveBeenCalledTimes(3)
 	})
 
+	it("acts once while Space is held, and never scrolls the page", () => {
+		const onPlay = vi.fn()
+		renderWithProviders(<Album onPlay={onPlay} />)
+		// fireEvent answers false when the default was prevented.
+		expect(fireEvent.keyDown(row("Undertow"), { key: " " })).toBe(false)
+		expect(fireEvent.keyDown(row("Undertow"), { key: " ", repeat: true })).toBe(false)
+		expect(onPlay).toHaveBeenCalledOnce()
+	})
+
 	it("plays on a tap", () => {
 		const onPlay = vi.fn()
 		renderWithProviders(<Album onPlay={onPlay} />)

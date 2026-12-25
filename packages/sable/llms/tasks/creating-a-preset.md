@@ -24,8 +24,8 @@ for headlines. Add `fonts.display` only when it contrasts clearly with the sans
 (a serif over a sans, a wide grotesque over a neutral one); a near-twin looks
 like a mismatch. Where a family ships Text and Display cuts or an optical-size
 axis, put the Text cut in `fonts.sans` and the Display cut in `fonts.display`.
-Load only the weights the tiers use: 400, 500 (labels: buttons, tabs, nav) and 600, plus 700 to 800 if display
-tiers appear. Page widths
+Load only the weights the tiers use: 400, 500 (labels: buttons, tabs, nav) and 600, plus
+whatever weight the preset gives its display tiers. Page widths
 are optional: set `page-inset` and the `region-*` caps (`form`, `feed`, `content`,
 `wide`, `full`) in `tokens.shared` only when the direction calls for a different
 page proportion, and keep each cap's role.

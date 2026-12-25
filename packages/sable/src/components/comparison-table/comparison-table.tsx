@@ -10,7 +10,7 @@ export interface ComparisonRow {
 	label: ReactNode
 	/** The two values, in the order of `subjects`. Two numbers can be ranked and drawn as bars; anything else is shown as it is. */
 	values: readonly [ReactNode, ReactNode]
-	/** Which number wins. Left out, neither side does: some measures have no better. */
+	/** Which number wins. Left out, neither side does: some measures have no better. Nor does either when the difference reads as zero in `format`. */
 	better?: "higher" | "lower"
 	/** How a number and the difference read: `(n) => `${n} km``. @default the number in the reader's locale */
 	format?: (value: number) => string
@@ -42,8 +42,12 @@ const isNumber = (value: ReactNode): value is number => typeof value === "number
 
 /** 2.4 - 2.1 is 0.2999…: a difference has no more decimals than the values it is between. */
 function difference(a: number, b: number) {
-	const decimals = (n: number) => (String(n).split(".")[1] ?? "").length
-	return Number(Math.abs(a - b).toFixed(Math.min(20, Math.max(decimals(a), decimals(b)))))
+	// A small number prints as "1.5e-7": its exponent holds decimals too.
+	const decimals = (n: number) => {
+		const [digits, exponent = "0"] = String(n).split("e")
+		return Math.max(0, (digits.split(".")[1] ?? "").length - Number(exponent))
+	}
+	return Number(Math.abs(a - b).toFixed(Math.min(100, Math.max(decimals(a), decimals(b)))))
 }
 
 /**
@@ -88,8 +92,11 @@ export function ComparisonTable({
 				{rows.map((row, index) => {
 					const [a, b] = row.values
 					const numbers = isNumber(a) && isNumber(b) ? ([a, b] as const) : null
-					const winner = !numbers || !row.better || a === b ? null : (numbers[0] > numbers[1]) === (row.better === "higher") ? 0 : 1
-					const read = (value: ReactNode) => (isNumber(value) ? (row.format ?? ((n: number) => n.toLocaleString()))(value) : value)
+					const format = row.format ?? ((n: number) => n.toLocaleString())
+					const read = (value: ReactNode) => (isNumber(value) ? format(value) : value)
+					const margin = numbers ? format(difference(numbers[0], numbers[1])) : null
+					// A difference that reads as zero is a tie: "better by +0" names a winner by nothing.
+					const winner = !numbers || !row.better || margin === format(0) ? null : (numbers[0] > numbers[1]) === (row.better === "higher") ? 0 : 1
 					const scale = numbers ? Math.max(row.max ?? 0, Math.abs(numbers[0]), Math.abs(numbers[1])) : 0
 					const cell = (side: 0 | 1) => (
 						// The measure stands after the first value in the row, and a row
@@ -108,7 +115,7 @@ export function ComparisonTable({
 										<span className="sr-only">, {betterLabel} </span>
 										{/* The sign is the value's own direction: the lighter one is −1.5 kg, not +1.5. */}
 										<span aria-hidden="true">{row.better === "higher" ? "+" : "−"}</span>
-										{read(difference(numbers[0], numbers[1]))}
+										{margin}
 									</span>
 								) : null}
 							</div>

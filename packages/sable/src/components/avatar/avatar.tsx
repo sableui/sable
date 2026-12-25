@@ -15,6 +15,7 @@ import {
 } from "react"
 import { cn } from "../../lib/cn"
 import { GradientArt } from "../gradient-art"
+import { fnv1a } from "../../lib/hash"
 import { isPaletteColor, PALETTE_COLORS, type PaletteColor } from "../../lib/palette"
 import { mergeRefs } from "../../lib/refs"
 import { useResizeObserver } from "../../lib/use-resize-observer"
@@ -48,14 +49,13 @@ type RootProps = Omit<ComponentProps<typeof Base.Root>, "className"> &
 	}
 
 /**
- * The family `tone="auto"` picks for a seed (FNV-1a, so near-identical names
- * land apart). Red is left out: in a list of merchants or companies one red
- * tile reads as the one with a problem.
+ * The family `tone="auto"` picks for a seed; near-identical names land apart.
+ * Red is left out: in a list of merchants or companies one red tile reads as
+ * the one with a problem.
  */
 const AUTO_TONES = PALETTE_COLORS.filter((color) => color !== "red")
 function toneFor(seed: string): PaletteColor {
-	let hash = 0x811c9dc5
-	for (let i = 0; i < seed.length; i++) hash = Math.imul(hash ^ seed.charCodeAt(i), 0x01000193)
+	const hash = fnv1a(seed)
 	return AUTO_TONES[((hash ^ (hash >>> 15)) >>> 0) % AUTO_TONES.length]
 }
 

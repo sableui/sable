@@ -3,9 +3,9 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
-import { describe, expect, it } from "vitest"
+import { afterAll, describe, expect, it } from "vitest"
 // @ts-expect-error — a plain .mjs script, shipped as-is.
-import { DEFAULT_WIDTHS, FINISH_LIMITS, INSPECT_BREAKAGE, INSPECT_CHECKS, INSPECT_FINISH, INSPECT_IDS, INSPECT_OBSERVATIONS, PROBE_SOURCE, accept, browserCommand, heightFor, inspectUrl, installedBrowsers, launchWithFallback, measureFinish, measureFocus, readAccepted, readSizes, render, renderCaptures, resolveLibrary, summarize } from "../../scripts/design-inspect.mjs"
+import { DEFAULT_WIDTHS, FINISH_LIMITS, INSPECT_BREAKAGE, INSPECT_CHECKS, INSPECT_FINISH, INSPECT_IDS, INSPECT_OBSERVATIONS, PROBE_SOURCE, accept, browserCommand, heightFor, inspectUrl, installedBrowsers, launchWithFallback, measureFinish, measureFocus, openBrowser, readAccepted, readSizes, render, renderCaptures, resolveLibrary, summarize } from "../../scripts/design-inspect.mjs"
 import { FOUNDATIONS } from "../foundations"
 
 const PKG_ROOT = resolve(__dirname, "..", "..")
@@ -189,6 +189,12 @@ describe("sable inspect: finding a browser library", () => {
 		expect(found[0].path).toBe("/mine/chrome")
 		expect(found.length).toBeGreaterThan(1)
 	})
+	it("takes a flag as --name=value, and says what is wrong with an address or a flag left empty", () => {
+		const said = (...args: string[]) => JSON.parse(spawnSync(process.execPath, [join(PKG_ROOT, "bin", "sable.mjs"), "inspect", ...args], { encoding: "utf8", cwd: tmpdir() }).stderr)
+		expect(said("localhost:5173", "--widths=1280").message).toBe('"localhost:5173" is not an address. Start it with http://.')
+		expect(said("http://localhost:5173", "--widths=12").message).toContain("--widths takes viewport widths")
+		expect(said("http://localhost:5173", "--captures")).toMatchObject({ code: "ERR_BAD_FLAG", message: "--captures needs a value." })
+	}, 30_000)
 	it("documents the variable and the size file in --help", () => {
 		const help = spawnSync(process.execPath, [join(PKG_ROOT, "bin", "sable.mjs"), "inspect", "--help"], { encoding: "utf8" }).stdout
 		expect(help).toContain("PUPPETEER_EXECUTABLE_PATH")
@@ -249,23 +255,36 @@ describe("sable inspect: colour modes and sizes", () => {
 	})
 })
 
-/** The probe reads layout, so these need a real browser. The repo has Puppeteer; without a Chrome they skip. */
+/**
+ * The probe reads layout, so these need a real browser. The repo has Puppeteer;
+ * without a Chrome they skip. One browser serves every case: a launch each took
+ * most of the time, and timed out when the machine was busy.
+ */
 const REPO_ROOT = resolve(PKG_ROOT, "..", "..")
+const opened = await openBrowser(REPO_ROOT).catch(() => null)
+// The pages are one file with nothing to fetch, so load is enough: waiting for a quiet network was over half of each case.
+const browser = opened && {
+	...opened,
+	page: async (size: object) => {
+		const page = await opened.page(size)
+		return { ...page, goto: page.load }
+	},
+}
+afterAll(() => opened?.close())
 const probe = async (body: string, widths = [1280]) => {
 	const dir = mkdtempSync(join(tmpdir(), "sable-probe-"))
 	const file = join(dir, "page.html")
 	writeFileSync(file, `<!doctype html><meta name="viewport" content="width=device-width"><style>:root{--primary:rgb(20,70,200)}*{box-sizing:border-box}body{margin:0;font:14px/20px sans-serif;color:#111;background:#fff}h1,h2,p{margin:0}h1{font-size:28px;line-height:36px}.card{border:1px solid #ccc;border-radius:12px;padding:16px;background:#fff}.row{display:flex;gap:16px}.big{font-size:28px;line-height:36px}.primary{background:var(--primary);color:#fff;height:36px;padding:0 16px;border:0}</style><main>${body}</main>`)
 	try {
-		const results = await inspectUrl(REPO_ROOT, pathToFileURL(file).href, { widths })
+		const results = await inspectUrl(REPO_ROOT, pathToFileURL(file).href, { widths, browser })
 		const summary = summarize(results)
 		return { summary, ids: [...summary.broken, ...summary.suggestions, ...summary.observations, ...summary.finish].map((item: { id: string }) => item.id) }
 	} finally {
 		rmSync(dir, { recursive: true, force: true })
 	}
 }
-const hasBrowser = await probe("<p>Ready</p>").then(() => true, () => false)
 
-describe.skipIf(!hasBrowser)("sable inspect: on a rendered page", { timeout: 30_000 }, () => {
+describe.skipIf(!browser)("sable inspect: on a rendered page", { timeout: 60_000 }, () => {
 	const metric = (label: string, value: string) => `<div class="card" style="flex:1"><p>${label}</p><p class="big">${value}</p></div>`
 
 	it("finds a page wider than its viewport, and not a table that scrolls inside its own box", async () => {
@@ -310,6 +329,13 @@ describe.skipIf(!hasBrowser)("sable inspect: on a rendered page", { timeout: 30_
 		expect(await found("border:1px solid #ccc;border-right:4px solid red;border-radius:12px")).toBe(true)
 		expect(await found("border-left:2px solid red")).toBe(false)
 		expect(await found("border:2px solid red;border-radius:12px")).toBe(false)
+	})
+
+	it("measures a page whose picture never comes, and says less rather than failing", async () => {
+		const stalled = { ...browser, page: async (size: object) => ({ ...(await browser?.page(size)), frame: () => new Promise(() => {}) }) }
+		const [result] = await inspectUrl(REPO_ROOT, "data:text/html,<h1>Orders</h1><p>Twelve waiting</p>", { widths: [1280], browser: stalled })
+		expect(result.stats.typeSizes.length).toBeGreaterThan(0)
+		expect(result.stats).not.toHaveProperty("accentShare")
 	})
 
 	it("says so when nothing was drawn", async () => {
@@ -511,7 +537,7 @@ describe("sable inspect: finish, from measurements", () => {
 	})
 })
 
-describe.skipIf(!hasBrowser)("sable inspect: finish, on a rendered page", { timeout: 30_000 }, () => {
+describe.skipIf(!browser)("sable inspect: finish, on a rendered page", { timeout: 60_000 }, () => {
 	const detail = (result: Awaited<ReturnType<typeof probe>>, id: string) => [...result.summary.finish, ...result.summary.broken].find((item: { id: string }) => item.id === id)?.items[0].detail as string | undefined
 
 	it("compares the first line of neighbours", async () => {
@@ -584,7 +610,7 @@ describe.skipIf(!hasBrowser)("sable inspect: finish, on a rendered page", { time
 		expect((await probe(word(`${painted};padding-block:.4em;margin-block:-.4em`))).ids).not.toContain("clipped-type")
 		expect((await probe(word("line-height:.7"))).ids).not.toContain("clipped-type")
 		expect((await probe(word("overflow:hidden"))).ids).not.toContain("clipped-type")
-	}, 180_000)
+	})
 
 	it("finds text pushed into a round end, and not a pill with room, an icon there, or a square", async () => {
 		const button = (style: string, inner = "Compare") => `<h1>Page</h1><button style="height:40px;border:0;background:#14c;color:#fff;font:16px sans-serif;border-radius:20px;${style}">${inner}</button>`
@@ -594,21 +620,21 @@ describe.skipIf(!hasBrowser)("sable inspect: finish, on a rendered page", { time
 		expect((await probe(button("padding:0 16px 0 8px", '<svg width="24" height="24"></svg> Compare'))).ids).not.toContain("round-end-padding")
 		// A label that waits its turn, as ConfirmButton's does, is not on the screen.
 		expect((await probe(button("padding:0 16px;display:inline-grid;width:110px", '<span style="grid-area:1/1">Clear</span><span style="grid-area:1/1;opacity:0;margin:0 -14px">Clear history?</span>'))).ids).not.toContain("round-end-padding")
-	}, 180_000)
+	})
 
 	it("finds the name said again under itself, and not a different heading or a card's link", async () => {
 		const page = (second: string) => `<h1 style="font-size:96px;line-height:1.1">Hermes</h1><section>${second}<p>Muscle car, first of eight.</p></section>`
 		expect(detail(await probe(page('<h2 style="font-size:20px">Hermes</h2>')), "repeated-name")).toContain('"Hermes" is a 20px heading on a screen that already says it at 96px')
 		expect((await probe(page('<h2 style="font-size:20px">Performance</h2>'))).ids).not.toContain("repeated-name")
 		expect((await probe(page('<h2 style="font-size:20px"><a href="#x">Vigero</a></h2>'))).ids).not.toContain("repeated-name")
-	}, 180_000)
+	})
 
 	it("finds one label in two lines beside its number, and not a list where all of them wrap", async () => {
 		const rows = (labels: string[], width: number) => `<h1>Ratings</h1><div style="width:300px">${labels.map((label) => `<div style="display:flex;gap:16px"><span style="width:${width}px">${label}</span><span>7.5</span></div>`).join("")}</div>`
 		expect(detail(await probe(rows(["Speed", "Off-road handling", "Braking"], 70)), "wrapped-row-label")).toContain('"Off-road handling" takes 2 lines beside "7.5"')
 		expect((await probe(rows(["Speed", "Off-road handling", "Braking"], 200))).ids).not.toContain("wrapped-row-label")
 		expect((await probe(rows(["Off-road handling", "Asphalt road handling", "Off-road braking"], 70))).ids).not.toContain("wrapped-row-label")
-	}, 180_000)
+	})
 
 	it("holds a screen to the window only when it says it fits", async () => {
 		const screen = (attr: string, height: string) => `<div ${attr} style="height:${height};overflow:hidden"><h1>Stage</h1><p style="margin-top:95vh;height:60px">Compare</p></div>`
@@ -617,7 +643,7 @@ describe.skipIf(!hasBrowser)("sable inspect: finish, on a rendered page", { time
 		expect(detail(await probe(screen("data-sable-fits", "100vh")), "fit-overflow")).toMatch(/is cut by/)
 		expect((await probe(screen('data-sable-fits="1600"', "200vh"))).ids).not.toContain("fit-overflow")
 		expect((await probe('<div data-sable-fits style="height:100vh"><h1>Stage</h1></div>')).ids).not.toContain("fit-overflow")
-	}, 180_000)
+	})
 
 	it("measures the large windows by default, and names one finding once however many sizes it has", () => {
 		expect(DEFAULT_WIDTHS).toEqual([1280, 390, 1920, 2560])

@@ -67,6 +67,12 @@ export const MODES: Mode[] = [
 		prompt: "/sable fix the date picker that closes when you tab out",
 		returns: "The smallest change that fixes it, checked. It escalates to polish when it turns out bigger.",
 	},
+	{
+		name: "explore",
+		when: "You want to know what the product could do next, or what it is missing.",
+		prompt: "/sable explore our booking app",
+		returns: "Three short lists: missing basics, what the best in the category do, and ideas of its own. It builds only what you pick.",
+	},
 ]
 
 export interface Command {
@@ -125,13 +131,20 @@ export const COMMANDS: Command[] = [
 		name: "brief",
 		run: "pnpm exec sable brief --template",
 		does: "Prints the blank creative brief: twelve questions about who it is for, the brand, the look and what it must not look like.",
-		when: "Before a build you have a direction for. Save it as design/brief.md and the build follows it.",
+		when: "When you already know the look. Save it as design/brief.md and the build follows it.",
 		keywords: ["creative brief", "direction", "art direction", "template", "questions"],
+	},
+	{
+		name: "inspect",
+		run: "pnpm exec sable inspect http://localhost:5173",
+		does: "Measures the rendered page at 1280, 390, 1920 and 2560px: overflow, contrast, touch targets, focus, and small decisions that disagree. --captures saves the pictures a review needs.",
+		when: "After a build, on every route.",
+		keywords: ["measure", "overflow", "contrast", "responsive", "screenshot", "review"],
 	},
 	{
 		name: "capture",
 		run: "pnpm exec sable capture --serve dist",
-		does: "Photographs every screen and state listed in design/captures.json, at desktop and phone width in light and dark, with contact sheets. Names any picture that may be wrong.",
+		does: "Photographs every screen and state listed in design/captures.json, at laptop, phone and large sizes in light and dark, with contact sheets. Names any picture that may be wrong.",
 		when: "Before each review round. --template prints a starter list; --only retakes one screen.",
 		keywords: ["screenshot", "review", "contact sheet", "states", "dark mode"],
 	},

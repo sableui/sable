@@ -114,6 +114,10 @@ describe("SettingsMenu", () => {
 		// `subtle` renders through Button `secondary`.
 		expect(el.className).toContain("bg-secondary")
 		expect(el.className).toContain("h-(--control-xs)")
+		// Body type is larger than Button's xs label, so the padding follows the
+		// round end; Button's fixed xs step must not survive beside it.
+		expect(el.className).toContain("var(--control-xs)*var(--round-inset)")
+		expect(el.className).not.toContain("[--button-px:--spacing(2)]")
 	})
 
 	it("can be disabled", () => {

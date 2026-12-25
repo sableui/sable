@@ -22,6 +22,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { changelogMentions } from "./patches.mjs"
+import { parseArgs } from "./cli-args.mjs"
 
 export const GAPS_FILE = join(".sable", "gaps.json")
 
@@ -213,22 +214,6 @@ export function gapReport(gaps, { version, issues }) {
 
 /* ── CLI ────────────────────────────────────────────────────────────────────── */
 
-/** Like the shared flag parser, but a value flag may repeat (`--stand-in a --stand-in b`). */
-function parseArgs(args, values, switches) {
-	const flags = new Map()
-	const positional = []
-	for (let i = 0; i < args.length; i++) {
-		const arg = args[i]
-		if (values.includes(arg)) {
-			if (!args[i + 1] || args[i + 1].startsWith("--")) throw Object.assign(new Error(`${arg} needs a value.`), { code: "ERR_BAD_ARGUMENT" })
-			flags.set(arg, [...(flags.get(arg) ?? []), args[++i]])
-		} else if (switches.includes(arg)) flags.set(arg, true)
-		else if (arg.startsWith("--")) throw Object.assign(new Error(`Unknown flag: ${arg}`), { code: "ERR_BAD_ARGUMENT" })
-		else positional.push(arg)
-	}
-	return { flags, positional }
-}
-
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 if (isMain) {
 	const args = process.argv.slice(2)
@@ -239,8 +224,12 @@ if (isMain) {
 		const root = process.cwd()
 		const pkg = JSON.parse(readFileSync(join(pkgRoot, "package.json"), "utf8"))
 		const installed = pkg.version
-		const { flags, positional } = parseArgs(args, ["--search", "--missing", "--stand-in", "--near", "--issue", "--with"], ["--list", "--report", "--close", "--keep", "--json"])
-		const one = (name) => flags.get(name)?.at(-1)
+		const { flags, positional } = parseArgs(args, {
+			values: ["--search", "--missing", "--stand-in", "--near", "--issue", "--with"],
+			switches: ["--list", "--report", "--close", "--keep", "--json"],
+			repeat: ["--stand-in"],
+			code: "ERR_BAD_ARGUMENT",
+		})
 		const subject = positional.join(" ").trim()
 		const gaps = readGaps(root)
 		const byId = () => {
@@ -255,7 +244,7 @@ if (isMain) {
 		} else if (flags.has("--close")) {
 			const g = byId()
 			writeGaps(root, gaps.filter((x) => x !== g))
-			const by = one("--with")
+			const by = flags.get("--with")
 			emit("gap.closed", { id: g.id, with: by ?? null, standIn: g.standIn }, `Closed "${g.need}"${by ? `: ${by} does the job` : ""}. ${by ? `Use it in ${g.standIn.join(", ")} and remove the stand-in.` : "The record is gone; the stand-in files are yours to keep or remove."}`)
 		} else if (flags.has("--keep")) {
 			const g = byId()
@@ -266,8 +255,8 @@ if (isMain) {
 			const checks = gapChecks(pkgRoot, root, installed)
 			emit("gap.list", { gaps, checks }, checks.length ? checks.map((c) => `${c.status === "warn" ? "!" : c.status === "fail" ? "✗" : "·"} ${c.name} ${c.detail}${c.fix ? `\n    → ${c.fix}` : ""}`).join("\n") : "No Sable gaps recorded.")
 		} else {
-			const search = one("--search")
-			const missing = one("--missing")
+			const search = flags.get("--search")
+			const missing = flags.get("--missing")
 			const standIn = (flags.get("--stand-in") ?? []).flatMap((f) => f.split(",")).map((f) => posix(relative(root, resolve(root, f.trim())))).filter(Boolean)
 			const id = gapId(subject)
 			const existing = gaps.find((x) => x.id === id)
@@ -278,13 +267,13 @@ if (isMain) {
 				/* The same need again: add where it turned up. A need recorded from
 				 * several places is the one worth a component. */
 				existing.standIn = [...new Set([...(existing.standIn ?? []), ...standIn])]
-				if (one("--issue")) existing.issue = one("--issue")
+				if (flags.get("--issue")) existing.issue = flags.get("--issue")
 				writeGaps(root, gaps)
 				emit("gap.recorded", { ...existing, repeated: true }, `"${existing.need}" is already recorded; it now has ${existing.standIn.length} stand-in file(s). A need that keeps coming back is worth reporting: sable gap --report.`)
 			} else {
 				if (!search || !missing)
 					throw Object.assign(new Error('A gap records the search that came back short and what is missing: pass --search "<the sable search query>" and --missing "<the smallest part, variant, slot or prop that would cover it>".'), { code: "ERR_BAD_ARGUMENT" })
-				const record = { id, need: subject, search, found: catalogSearch(pkgRoot, search), missing, standIn, ...(one("--near") ? { near: one("--near") } : {}), version: installed, ...(one("--issue") ? { issue: one("--issue") } : {}), recorded: new Date().toISOString().slice(0, 10) }
+				const record = { id, need: subject, search, found: catalogSearch(pkgRoot, search), missing, standIn, ...(flags.get("--near") ? { near: flags.get("--near") } : {}), version: installed, ...(flags.get("--issue") ? { issue: flags.get("--issue") } : {}), recorded: new Date().toISOString().slice(0, 10) }
 				const matches = nearMatches(JSON.parse(readFileSync(join(pkgRoot, "registry.json"), "utf8")), record)
 				writeGaps(root, [...gaps, record])
 				emit(

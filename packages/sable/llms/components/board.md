@@ -49,7 +49,7 @@ Use Board when records move through stages and moving them is the work: deals, i
 | liftedLabel | (at: { card: string; column: string; position: number; count: number }) => string | "Picked up {card}. {column}, position {position} of {count}." | Announced when a card is picked up from the keyboard. |
 | overLabel | (at: { card: string; column: string; position: number; count: number }) => string | "{column}, position {position} of {count}." | Announced as a picked-up card passes over a position. |
 | movedLabel | (at: { card: string; column: string; position: number; count: number }) => string | "Moved {card} to {column}, position {position} of {count}." | Announced once a move shows on the board. |
-| cancelledLabel | (card: string) => string | "Move cancelled. {card} is back where it was." | Announced when a move is cancelled. |
+| canceledLabel | (card: string) => string | "Move canceled. {card} is back where it was." | Announced when a move is cancelled. |
 | ...div props | ComponentPropsWithRef<"div"> | — | Remaining <div> attributes pass to the root. className sizes the board. |
 
 ## Variants

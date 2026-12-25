@@ -273,6 +273,11 @@ describe("Avatar tone auto", () => {
 		expect(Array.from({ length: 200 }, (_, i) => family({ seed: `company ${i}` }))).not.toContain("red")
 	})
 
+	it("keeps the family each name has always had", () => {
+		const names = { N: "purple", Northwind: "orange", "Blue Bottle": "green", Harbor: "teal", Figma: "blue", Delta: "yellow", "東京": "pink" }
+		for (const [seed, tone] of Object.entries(names)) expect(family({ seed })).toBe(tone)
+	})
+
 	it("reads the fallback text when no seed is given, and stays neutral with nothing to go on", () => {
 		expect(family({ fallback: "NW" })).toBe(family({ seed: "NW" }))
 		expect(family({ fallback: undefined })).toBeUndefined()

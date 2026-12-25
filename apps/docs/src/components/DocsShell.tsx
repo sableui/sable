@@ -20,7 +20,7 @@ import {
 	SideNavGroup,
 	SideNavItem,
 } from "@sableui/react"
-import { type ReactNode, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { type ReactNode, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { CATALOG_BY_SLUG, SEARCH_DOCS } from "../lib/catalog"
 import { SableLogo } from "./SableLogo"
 import { GitHubLink } from "./GitHubLink"
@@ -336,6 +336,13 @@ export function DocsShell({
 		})
 	}, [setCustomizeOpen])
 	const [searchOpen, setSearchOpen] = useState(false)
+	// app.css keeps the page's scrollbar gutter under this shell. On <html> itself
+	// and before paint: a :has() there is re-matched on every DOM change.
+	useLayoutEffect(() => {
+		const root = document.documentElement
+		root.toggleAttribute("data-docs-shell", true)
+		return () => root.removeAttribute("data-docs-shell")
+	}, [])
 	const routeContent = useRef<HTMLDivElement>(null)
 	const previousRoute = useRef(current)
 	useEffect(() => {
@@ -456,8 +463,6 @@ export function DocsShell({
 
 	return (
 		<AppShell
-			// Read by app.css, which keeps the page's scrollbar gutter under this shell.
-			data-docs-shell=""
 			header={
 				<>
 					<TopBar

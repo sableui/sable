@@ -41,19 +41,19 @@ ones that move the result most.
 ## Record the pick
 
 For the builder. Write the brief as soon as a direction is chosen, before the second
-screen, while the reasons are fresh:
+screen:
 
 1. **Under "The pick":** the direction's name and sentence, who chose it and when, why in
-   their words, anything mixed in from another, and what the others were and why they
-   lost. The losing reasons stop a later session from proposing them again.
+   their words, anything mixed in, and why the others lost, so a later session does not
+   propose them again.
 2. **Fill sections 3 to 10 from the screen they chose,** each marked "Picked: ...". Write
    what is on the screen ("one boat fills the window, its name across it"), not the mood.
-3. **Keep their own words** in quotation marks wherever they gave them, there and later.
-4. **Mark by how firm it is.** Their own answers and "Picked" are fixed until they change
+3. **Keep their own words** in quotation marks wherever they gave them.
+4. **Mark by how firm it is.** Their answers and "Picked" are fixed until they change
    them. "Proposed" is the builder's and may move.
 
-A later screen is checked against this file, not against memory of the first one. When
-the person corrects the design, the correction goes in here too.
+Check later screens against this file, not against memory of the first one, and write
+the person's corrections into it.
 
 ## Strong and weak answers
 

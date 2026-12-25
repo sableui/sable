@@ -1,12 +1,9 @@
 # Task: decide the details nobody asked about
 
-A direction says what the product should feel like. Between it and a finished
-screen are dozens of small decisions that an experienced designer makes without
-being asked. When a build skips them, the person has to state them one by one: in
-one two-day project they had to give about a dozen.
-
-Each entry is a judgment with its reason. When the reason does not hold on your
-screen, choose the opposite and say why.
+Between a direction and a finished screen are dozens of small decisions an experienced
+designer makes without being asked. When a build skips them, the person has to state
+them one by one. Each entry is a judgment with its reason: when the reason does not hold
+on your screen, choose the opposite and say why.
 
 ## The core
 
@@ -16,11 +13,9 @@ Decide these before the first screen, and go through them again on the render.
    group is anchored to, and emphasis steps down away from it.
 2. **One action is shown as itself.** A menu earns its extra click by holding two or
    more.
-3. **The main surface does not explain itself.** Captions, legends, key hints and
-   "all good" messages usually mean a label or control needs work. Give them another
-   home.
-4. **Say it once at display size.** After the name leads, everything near it adds
-   facts.
+3. **The main surface does not explain itself.** Captions, legends, key hints and "all
+   good" messages have another home.
+4. **Say it once at display size.** What is near the name adds facts.
 5. **Labels and numerals are set, not left to fall.** Full names on one line, tabular
    figures, columns sized from the longest label.
 6. **A document scrolls; a stage fits.** Decide which this screen is, then which
@@ -36,7 +31,7 @@ Decide these before the first screen, and go through them again on the render.
 
 ## When to read the rest
 
-- **Actions**: 1 and 2, before placing the first group of buttons.
+- **Actions**: 1 and 2, before the first group of buttons.
 - **Words and numbers**: 3 to 5, before writing labels and columns.
 - **Fit and scale**: 6, 8 and 13, before setting the layout.
 - **Scenes and imagery**: 7 and 9, when a picture, a map or an object fills the view.
@@ -130,7 +125,7 @@ Sable's buttons, fields and toggles already pad themselves for a round end and f
 large type, so do not add padding to a pill by hand; for a roomier pill everywhere,
 raise `theme-round-inset` or `theme-round-inset-type` in the preset.
 
-**Look at it large.** At 1920 and 2560 a layout tuned at 1440 shows small type in a
+**Look at it large.** At 1920 and 2560 a layout tuned on a laptop shows small type in a
 wide field, a cap that strands the content, and gaps that no longer group. Decide what
 the extra room is for: a larger object, another column, or margin on purpose. *Margin
 is a good answer* for reading, where the measure matters more than the window.
@@ -140,8 +135,8 @@ is a good answer* for reading, where the measure matters more than the window.
 **Controls over a picture are made of something.** An outline has to fight every edge
 in the picture. Give the control a body: a tint of the picture's own darks, a blur
 that calms what is behind, a soft light on its top edge. Blur alone adds little
-contrast. In one build white text on blurred glass over a white car measured 2.1:1;
-darkening what was behind took it to 5.5:1. Sable ships this material: use
+contrast: white text on blurred glass over a white car measures about 2:1, and darkening
+what is behind it takes it past 5:1. Sable ships this material: use
 `variant="floating"` on Button, Toggle and ToggleGroup and `sable-floating` on a
 label, and put `data-floating="glass"` on the region or `theme-floating-glass: 1` in
 the preset. Its contrast comes from the tint, so adjust `theme-floating-strength` and

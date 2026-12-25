@@ -3,8 +3,11 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from "node:os"
 import { join, relative, resolve } from "node:path"
 import { promisify } from "node:util"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { skeletonize } from "../../scripts/skeleton.mjs"
+
+// Cases start the real command, which is slow when every suite runs at once.
+vi.setConfig({ testTimeout: 60_000 })
 
 const PKG_ROOT = resolve(__dirname, "..", "..")
 const BIN = join(PKG_ROOT, "bin", "sable.mjs")
@@ -27,6 +30,9 @@ function run(args: string[]): { out: string; code: number } {
 		return { out: `${err.stdout ?? ""}${err.stderr ?? ""}`, code: err.status ?? 1 }
 	}
 }
+
+/** The scripts the package ships, from its `files`. */
+const shippedScripts = () => (JSON.parse(readFileSync(join(PKG_ROOT, "package.json"), "utf8")).files as string[]).filter((file) => /^scripts\/.*\.mjs$/.test(file)).map((file) => join(PKG_ROOT, file))
 
 const json = (args: string[]) => JSON.parse(run([...args, "--json"]).out)
 
@@ -57,7 +63,10 @@ describe("sable manifest", () => {
 		const { data } = json(["manifest"])
 		for (const c of data.commands) expect(c.returns.length).toBeGreaterThan(0)
 		const codes = data.errorCodes.map((e: { code: string }) => e.code)
-		expect(codes).toContain("ERR_UNKNOWN_COMPONENT")
+		// Every code written in the CLI or a script it ships.
+		const files = [BIN, ...shippedScripts()]
+		const thrown = new Set(files.flatMap((file) => [...readFileSync(file, "utf8").matchAll(/"(ERR_[A-Z_]+)"/g)].map((m) => m[1])))
+		expect([...thrown].filter((code) => !codes.includes(code))).toEqual([])
 		expect(new Set(codes).size).toBe(codes.length)
 	})
 

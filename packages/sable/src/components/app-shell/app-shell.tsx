@@ -78,8 +78,8 @@ export interface AppShellProps extends Omit<ComponentProps<"div">, "title"> {
 
 /**
  * AppShell — the application frame. Lays out optional status banners, a mobile
- * header or a desktop top bar, a desktop sidebar, the main content region, a mobile bottom nav, and
- * a persistent dock, and floating overlays, with a built-in skip link and the `#main-content` target.
+ * header or a desktop top bar, a desktop sidebar, the main content region, a mobile bottom nav,
+ * a persistent dock and floating overlays, with a built-in skip link and the `#main-content` target.
  *
  * It is layout-agnostic about the breakpoint switch: each slot component owns
  * its own `hidden`/`lg:*` visibility (Sidebar is `hidden lg:flex`, AppHeader and

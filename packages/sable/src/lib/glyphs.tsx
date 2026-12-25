@@ -1,10 +1,18 @@
 import { Icon } from "../icon"
 
 /**
- * The carousel and marquee transport toggle. It used to be a hand-drawn SVG
- * because the icon contract had no media names; `play`/`pause` are contract
- * names now, so the glyph follows the app's icon set like every other one.
+ * The play and pause of a transport button, stacked so one turns into the other
+ * in place; with motion off the change is instant. Button sizes it.
  */
 export function PlayPauseGlyph({ playing }: { playing: boolean }) {
-	return <Icon name={playing ? "pause" : "play"} variant="solid" className="text-base" />
+	return (
+		<span className="motion-icon-swap">
+			<span aria-hidden={playing} className="inline-flex">
+				<Icon name="play" variant="solid" />
+			</span>
+			<span aria-hidden={!playing} className="inline-flex">
+				<Icon name="pause" variant="solid" />
+			</span>
+		</span>
+	)
 }

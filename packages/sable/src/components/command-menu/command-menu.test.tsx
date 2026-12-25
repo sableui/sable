@@ -834,6 +834,8 @@ describe("CommandMenuPanel — the palette in place", () => {
 
 describe("CommandMenu — stacked rows", () => {
 	it("puts a stacked item's detail on its own line under the label", () => {
+		// The two share a label and have no id: React must still tell them apart.
+		const errors = vi.spyOn(console, "error").mockImplementation(() => {})
 		renderWithProviders(
 			<CommandMenu
 				open
@@ -844,6 +846,8 @@ describe("CommandMenu — stacked rows", () => {
 				]}
 			/>,
 		)
+		expect(errors).not.toHaveBeenCalled()
+		errors.mockRestore()
 		const [stacked, inline] = screen.getAllByRole("option")
 		const detail = within(stacked).getByText("#4120 · Ada Lovelace")
 		expect(detail.parentElement).toHaveClass("flex-col")

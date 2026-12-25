@@ -1,52 +1,47 @@
 # Task: using imagery, video, 3D and motion as material
 
-A build with no pictures in it is a choice, and often the wrong one. A marketing page
-with no imagery asks type to do everything. A game, a store, a media library or a
-catalogue of things people care about (cars, records, homes, food) is *about* its
-pictures; set as a neat list of names it has lost its subject.
+A build with no pictures in it is a choice, and often the wrong one. A game, a store, a
+media library or a catalogue of things people care about is *about* its pictures; set as
+a neat list of names it has lost its subject.
 
-This guide decides whether media belongs, what kind, how much, and how a set looks
-like one hand made it. [creating-design-assets.md](./creating-design-assets.md) is how
-to plan, source and deliver each asset.
+This guide decides whether media belongs, what kind, how much, and how a set looks like
+one hand made it. [creating-design-assets.md](./creating-design-assets.md) is how to
+plan, source and deliver each asset.
 
 ## The core
 
-Ask of every image, clip and moving thing: what does a person know or feel
-with it that they would not without it? There are five honest answers.
+Ask of every image, clip and moving thing: what does a person know or feel with it that
+they would not without it? There are five honest answers.
 
 | Job | What it looks like | Where it belongs |
 | --- | --- | --- |
 | **It is the subject** | The car, the dish, the listing, the album, the player's character | Catalogues, stores, games, media, portfolios. The picture leads and the interface serves it. |
 | **It is evidence** | The product's real UI, a customer's real work, a real place | Marketing pages, case studies, onboarding. It answers "what is it, really?" |
-| **It identifies** | A logo, a face, a thumbnail, a cover | Product UI: rows, records, pickers. Small, consistent, and faster to scan than a name. |
+| **It identifies** | A logo, a face, a thumbnail, a cover | Product UI: rows, records, pickers. Faster to scan than a name. |
 | **It explains** | A diagram, a short clip of the interaction, a before and after | Where a sentence would take three and still be unclear. |
-| **It sets a world** | A backdrop, a texture, an atmosphere, a title sequence | Entertainment, brand, launch pages. It tells the person what kind of place this is. |
+| **It sets a world** | A backdrop, a texture, an atmosphere, a title sequence | Entertainment, brand, launch pages. |
 
-"It fills the space" and "the section looked empty" are not on the list. An
-image with no job is decoration, and decoration is where generated-looking
-pages come from.
+"The section looked empty" is not on the list: an image with no job is decoration, and
+decoration is where generated-looking pages come from.
 
 When the person supplied pictures, study what they make possible in layout before
 placing any ([setting-a-direction.md](./setting-a-direction.md), "Study what was
-supplied").
+supplied"). Then decide the **posture** for the whole product:
 
-Then decide the **posture** for the whole product, as the direction decides
-colour's share (`sable docs setting-a-direction`, commitment 7):
+- **Media leads.** Pictures take most of the first screen. Type gets smaller and
+  quieter, chrome recedes, colour comes from the imagery and little else.
+- **Media supports.** One or two strong moments (a hero, a signature object) and small
+  identifying marks elsewhere.
+- **Type and data alone.** A real choice for a dense tool or a typographic brand. Say
+  why in the brief, so it is a decision and not an omission.
 
-- **Media leads.** Pictures take most of the first screen. Type gets smaller
-  and quieter, chrome recedes, colour comes from the imagery and little else.
-- **Media supports.** One or two strong moments (a hero, a signature object)
-  and small identifying marks elsewhere.
-- **Type and data alone.** A real choice for a dense tool or a typographic
-  brand. Say why in the brief, so it is a decision and not an omission.
+**A logo or a face is data, never something you draw.** Show the record's own file, or
+`Avatar` initials coloured by name.
 
-**A logo or a face is data, never something you draw.** Show the record's own file,
-or `Avatar` initials coloured by name.
-
-Take media in this order, and say which in the brief: the user's own, the product's
-real screens, made for it to one written art direction, licensed, or an honest
-placeholder labelled as one. The same light, angle, ground, subject scale and few
-aspect ratios hold a set together.
+Take media in this order, and say which in the brief: the user's own, the product's real
+screens, made for it to one written art direction, licensed, or an honest placeholder
+labelled as one. The same light, angle, ground, subject scale and few aspect ratios hold
+a set together.
 
 ## When to read the rest
 
@@ -68,25 +63,20 @@ It is not illustration-led, and it is rarely pictureless.
 
 - Give every object its mark: the company's logo, the person's face, the
   file's thumbnail, the site's preview.
-- **A logo or a face is data, never something you draw.** In the real
-  product it is uploaded by the customer or comes in with the record. So the
-  build shows what the product will show: the file when the record has one
-  (`<Avatar src={company.logo} fit="contain" shape="square" />`), and initials
-  when it does not. Do not draw a logo, trace a real brand's mark, or write
-  SVG shapes to stand in for one. Twenty invented logos look like a demo, and
-  they hide how the screen behaves on the day most records have no logo.
+- A logo or a face comes in with the record, so show what the product will show:
+  the file when there is one (`<Avatar src={company.logo} fit="contain"
+  shape="square" />`), initials when there is not. Drawn or traced logos look like a
+  demo, and hide how the screen behaves on the day most records have none.
 - Initials do not have to be grey. `tone="auto"` gives each name a steady
   colour of its own, and `variant="art"` sets the initials on a gradient,
   both picked from `seed` (pass the full name or an id). Use a square for a
-  company, project or team and a circle for a person. A list of pale grey
-  tiles is what reviewers marked down, and colour by name is the fix for it.
-  A drawn logo is not.
+  company, project or team and a circle for a person.
 - What you may make is the thing the product itself produces: the preview of
   a deployed site, the face of a card, a chart. That is product, not a mark.
 - The detail view of a visual thing shows the thing large. A deployment has a
   preview; a card has its face; a product has its photo.
-- Empty, first-run and success states can carry one drawn or photographed
-  moment. One. An illustration in every empty state is a template's habit.
+- A first run or a success can carry one drawn or photographed moment. An
+  illustration in every empty state is a template's habit.
 - Motion explains change (where the row went, what the button did) and is
   otherwise still.
 
@@ -180,7 +170,7 @@ these for the whole product and write them in the brief.
 
 ## Where the media comes from
 
-In this order, and say which in the brief and the delivery:
+In this order:
 
 1. **The user's own** assets, read before anything is designed.
 2. **The product itself:** its real screens, rendered from the build.

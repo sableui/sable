@@ -140,7 +140,7 @@ export interface BoardProps extends Omit<ComponentPropsWithRef<"div">, "aria-lab
 	/** Announced once a move has landed. */
 	movedLabel?: (at: BoardPosition) => string
 	/** Announced when a move is cancelled. */
-	cancelledLabel?: (card: string) => string
+	canceledLabel?: (card: string) => string
 }
 
 /**
@@ -173,7 +173,7 @@ export function Board({
 	liftedLabel = (at) => `Picked up ${at.card}. ${at.column}, position ${at.position} of ${at.count}.`,
 	overLabel = (at) => `${at.column}, position ${at.position} of ${at.count}.`,
 	movedLabel = (at) => `Moved ${at.card} to ${at.column}, position ${at.position} of ${at.count}.`,
-	cancelledLabel = (card) => `Move cancelled. ${card} is back where it was.`,
+	canceledLabel = (card) => `Move canceled. ${card} is back where it was.`,
 	className,
 	children,
 	ref,
@@ -188,9 +188,9 @@ export function Board({
 	const [message, setMessage] = useState("")
 
 	// Read by listeners that outlive a render.
-	const latest = useRef({ onMove, motion, liftedLabel, overLabel, movedLabel, cancelledLabel })
+	const latest = useRef({ onMove, motion, liftedLabel, overLabel, movedLabel, canceledLabel })
 	useIsomorphicLayoutEffect(() => {
-		latest.current = { onMove, motion, liftedLabel, overLabel, movedLabel, cancelledLabel }
+		latest.current = { onMove, motion, liftedLabel, overLabel, movedLabel, canceledLabel }
 	})
 
 	// Made once: a gesture spans many renders, so its state cannot belong to one.
@@ -326,7 +326,7 @@ export function Board({
 				const card = findCard(root, lifted.id)?.element
 				if (card?.contains(document.activeElement)) card.scrollIntoView?.({ block: "nearest", inline: "nearest" })
 			}
-			announce(latest.current.cancelledLabel(lifted.card))
+			announce(latest.current.canceledLabel(lifted.card))
 		}
 
 		const drop = () => {

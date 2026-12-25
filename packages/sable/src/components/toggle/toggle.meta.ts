@@ -167,7 +167,7 @@ export const toggleMeta: ComponentMeta = {
 		variant: ["default", "floating"],
 		size: ["sm", "md"],
 	},
-	tokensUsed: ["muted-foreground", "foreground", "accent", "accent-foreground", "card", "border", "ring", "floating", "floating-foreground", "floating-hover", "floating-press", "floating-selected", "floating-selected-foreground", "floating-focus", "floating-disabled-foreground"],
+	tokensUsed: ["muted-foreground", "foreground", "accent", "accent-foreground", "card", "border", "ring", "floating", "floating-foreground", "floating-hover", "floating-edge", "floating-selected", "floating-selected-foreground"],
 	motion: [
 		{
 			slot: "arrival",
@@ -203,7 +203,7 @@ export const toggleMeta: ComponentMeta = {
 	a11y: [
 		"Base UI sets aria-pressed on each Toggle and manages the pressed/disabled states.",
 		"ToggleGroup provides arrow-key roving focus across its items; loopFocus wraps at the ends. A list moves with Up and Down.",
-		"In forced colors the pressed option of a list or a floating group takes the system's selected colours.",
+		"In forced colors the pressed option takes the system's selected colours.",
 		"onHighlightChange is visual preview only: focus moves, the pressed state does not, so a screen reader hears each option and its state as it always did. Announce nothing for a preview; the choice is announced when it is made. Escape ends a preview without closing the dialog around it.",
 		"Pressed styling reads from the data-[pressed] attribute; disabled items are dimmed and non-interactive.",
 		"Always supply an aria-label (or visible text) when a Toggle holds only an icon.",

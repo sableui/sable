@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import { renderWithProviders, screen, within } from "../test/render"
 import { BrandLandingPage } from "./brand-landing-page"
 import { DashboardPage } from "./dashboard-page"
+import { FlowPage } from "./flow-page"
 import { LandingPage } from "./landing-page"
 
 describe("DashboardPage", () => {
@@ -32,6 +33,23 @@ describe("DashboardPage", () => {
 		expect(screen.getByRole("status")).toHaveTextContent("Calder Venture moved to 03:10")
 		expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Calder Venture has water from 03:07 until 07:03.")
 		expect(screen.queryByText(/No water at/)).not.toBeInTheDocument()
+	})
+})
+
+describe("FlowPage", () => {
+	it("moves focus to each step's question, and leaves it alone on first load", async () => {
+		renderWithProviders(<FlowPage />)
+		const heading = (name: string) => screen.getByRole("heading", { level: 1, name })
+		expect(heading("Which file?")).not.toHaveFocus()
+		await userEvent.click(screen.getByRole("button", { name: "Try a sample of 53" }))
+		await userEvent.click(screen.getByRole("button", { name: "Continue" }))
+		expect(heading("Which column is which?")).toHaveFocus()
+		await userEvent.click(screen.getByRole("button", { name: "Back" }))
+		expect(heading("Which file?")).toHaveFocus()
+		await userEvent.click(screen.getByRole("button", { name: "Continue" }))
+		await userEvent.click(screen.getByRole("button", { name: "Continue" }))
+		await userEvent.click(screen.getByRole("button", { name: "Import 48 companies" }))
+		expect(heading("48 companies imported")).toHaveFocus()
 	})
 })
 

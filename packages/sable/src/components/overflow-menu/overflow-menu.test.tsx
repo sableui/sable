@@ -31,6 +31,18 @@ describe("OverflowMenu", () => {
 		expect(container.querySelector('[data-icon="ellipsis"]')?.getAttribute("data-weight")).toBe("solid")
 	})
 
+	it("leaves any other glyph at the app's own weight", () => {
+		const set = ({ name, variant }: { name: string; variant: string }) => <span data-icon={name} data-weight={variant} />
+		const { container } = renderWithProviders(
+			<IconProvider set={set}>
+				<OverflowMenu icon="calendar"><MenuItem>Tomorrow</MenuItem></OverflowMenu>
+				<OverflowMenu icon="more-horizontal"><MenuItem>Edit</MenuItem></OverflowMenu>
+			</IconProvider>,
+		)
+		expect(container.querySelector('[data-icon="calendar"]')?.getAttribute("data-weight")).toBe("regular")
+		expect(container.querySelector('[data-icon="more-horizontal"]')?.getAttribute("data-weight")).toBe("solid")
+	})
+
 	it("defaults the trigger to the icon rung", () => {
 		renderWithProviders(
 			<OverflowMenu>

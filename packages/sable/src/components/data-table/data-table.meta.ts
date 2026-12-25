@@ -306,12 +306,14 @@ export const dataTableMeta: ComponentMeta = {
 			description:
 				"The phone layout: when the table itself is narrower than 28rem (md, the same as true), 32rem (lg) or 42rem (2xl), each row becomes a list item placed by the columns' stackAs. Group headers stick (set --table-sticky-top to clear a fixed bar; an ancestor with overflow: hidden stops them, so clip a rounded frame with overflow-clip), and a Sort control and the select-all box replace the header row. Selection, row click and row menus are unchanged.",
 		},
-		{
-			name: "sortLabels",
-			type: "{ sortBy?: string; sortedBy?: string; none?: string; ascending?: string; descending?: string; isAscending?: string; isDescending?: string }",
-			default: '"Sort by", "Sorted by", "Default order", "Sort ascending", "Sort descending", "ascending", "descending"',
-			description: "The words of the stacked layout's Sort control, for translation. It reads \"Sorted by Started\" with an arrow, and \"Sorted by Started, descending\" to a screen reader (sortedBy, the column's header, isDescending). When sortedBy, isAscending or isDescending is not set, sortBy, ascending or descending stands in if you set it.",
-		},
+		{ name: "sortByLabel", type: "string", default: '"Sort by"', description: "The stacked layout's Sort control while nothing is sorted, and the name of its list of columns." },
+		{ name: "sortedByLabel", type: "string", default: '"Sorted by"', description: "Before the sorted column's header on that control: \"Sorted by Started\"." },
+		{ name: "unsortedLabel", type: "string", default: '"Default order"', description: "The control's unsorted choice." },
+		{ name: "sortAscendingLabel", type: "string", default: '"Sort ascending"', description: "The choice that sorts ascending." },
+		{ name: "sortDescendingLabel", type: "string", default: '"Sort descending"', description: "The choice that sorts descending." },
+		{ name: "sortDirectionLabel", type: "string", default: '"Sort direction"', description: "The name of the list with those two choices, for a screen reader." },
+		{ name: "ascendingLabel", type: "string", default: '"ascending"', description: "The current direction, said after the column to a screen reader: \"Sorted by Started, ascending\"." },
+		{ name: "descendingLabel", type: "string", default: '"descending"', description: "The same for a descending sort." },
 		{
 			name: "rowAlign",
 			type: '"middle" | "baseline"',

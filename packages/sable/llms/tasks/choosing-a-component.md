@@ -51,6 +51,8 @@ The question to ask is always **what the user is doing**, not what it looks like
 | Scrubbing a number by dragging, in tool chrome | `ScrubField` | `Slider` (page register) |
 | A bounded number in a panel or toolbar, dragged or typed | `SliderField` | a `Slider` with a `ScrubField` beside it |
 | Choosing a value along a range | `Slider` | `NumberField` when the exact value matters more than position |
+| Setting a level by feel (volume, gain, pan) where a dial suits the product | `Knob` | a hand-drawn dial with its own drag handler |
+| Choosing one of several rows that carry a count, a price or a swatch | `ToggleGroup appearance="list"` | a stack of ghost `Button`s |
 | Adding files | `FileDropzone`, with accepted files listed as `Attachment` rows | a bare `<input type="file">` |
 
 ## Showing more or less
@@ -90,14 +92,23 @@ The question to ask is always **what the user is doing**, not what it looks like
 | Static rows you lay out by hand | `Table` | `DataTable` |
 | Rows from an array that need sorting or selection | `DataTable` | `Table` plus hand-written sort state |
 | Files, folders, layers or an outline | `Tree` (`TreeRow icon`) | a nested list built by hand |
+| Two subjects compared measure by measure | `ComparisonTable` | a `Table` with a hand-computed difference column |
+| Facts about one record, for reading | `FactList` | `PropertyRow` (controls in an inspector), a two-column `Table` |
+| What happened to a record, in order | `Timeline` | `TaskList` (things still to do) |
+| Things someone has to do, grouped by when | `TaskList` | a column of `Checkbox`es |
+| Records moving through stages | `Board` | columns of `Card`s with your own drag |
+| The output of a build, a deploy or a request stream | `LogViewer` | `CodeBlock`; `DataTable` when people sort and compare single requests |
+
+The search, saved views and filters above any of these are a `FilterBar`.
 
 ## Navigation
 
 | The user is… | Use | Not |
 |---|---|---|
-| Moving between the app's top-level areas on desktop | `Sidebar` inside `AppShell` | `SideNav` |
+| Moving between the app's top-level areas on desktop | `Sidebar` inside `AppShell`; `TopBar` when they run across the top | `SideNav`; `AppHeader`, which is the mobile bar |
 | Moving between sub-pages of a section (settings, docs) | `SideNav` | `Sidebar` (that is app chrome) |
 | Moving between top-level areas on mobile | `BottomNav` | a hamburger-only `Sheet` |
+| Finishing a page or a step (Back, Continue, Approve) | `ActionBar` | a hand-pinned footer that ignores the tab bar and home indicator |
 | Paging through results with known counts | `Pagination` | `Button variant="secondary" loading` |
 | Continuing a feed | `<Button variant="secondary" loading loadingLabel="Loading…">` | `Pagination` |
 

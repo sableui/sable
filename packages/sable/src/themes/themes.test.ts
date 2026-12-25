@@ -416,6 +416,14 @@ describe("workspace register foundation", () => {
 		}
 	})
 
+	it("derives surfaces and floating controls again inside a nested .light, which a preset recolours", () => {
+		for (const token of ["field-hover", "floating"]) {
+			const scopes = [...stylesCss.matchAll(new RegExp(`([^{}]+)\\{[^{}]*\\n\\s*--${token}: `, "g"))].map((match) => match[1])
+			expect(scopes.length, token).toBeGreaterThan(0)
+			for (const scope of scopes) expect(scope, token).toMatch(/\.dark,\s*\.light\s*$/)
+		}
+	})
+
 	it("derives the brand's mark from primary, so an app that sets only primary keeps its colour", () => {
 		expect(stylesCss).toContain("--color-primary-mark: var(--primary-mark)")
 		expect(stylesCss).toContain("--primary-mark: var(--theme-primary-mark, oklch(from var(--primary) max(l, var(--primary-mark-floor)) c h));")

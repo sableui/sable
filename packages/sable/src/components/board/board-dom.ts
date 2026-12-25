@@ -90,7 +90,7 @@ const EDGE_PX = 56
 const SPEED_PX_PER_MS = 0.9
 
 /** -1 to 1: how hard a point presses into either end of a span. */
-export function edgePressure(at: number, start: number, end: number): number {
+function edgePressure(at: number, start: number, end: number): number {
 	const zone = Math.min(EDGE_PX, (end - start) / 4)
 	if (zone <= 0) return 0
 	if (at < start + zone) return -Math.min(1, (start + zone - at) / zone)

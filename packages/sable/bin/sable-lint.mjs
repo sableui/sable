@@ -27,6 +27,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { dirname, join, relative, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url"
 import { appTokenFacts, artProject, artReport, mentionsArt, projectSources } from "../scripts/app-extensions.mjs"
+import { projectRoots, SKIP_DIRS as SHARED_SKIP_DIRS } from "../scripts/app-files.mjs"
 import { appColorFacts, iconSetFacts, ignoreGlob, lintText, makeRules, report, typeUtilityNames } from "../scripts/lint-rules.mjs"
 import { labelContrastScanner, statusTextDrift } from "../scripts/label-contrast.mjs"
 
@@ -156,18 +157,7 @@ if (missing.length) {
 }
 
 /* ── Walk. Skips the usual build/vendor noise and non-source files. ────────── */
-const SKIP_DIRS = new Set([
-	"node_modules",
-	".next",
-	".nuxt",
-	"dist",
-	"build",
-	"out",
-	"coverage",
-	".git",
-	".turbo",
-	".svelte-kit",
-])
+const SKIP_DIRS = new Set([...SHARED_SKIP_DIRS, ".svelte-kit"])
 function* walk(dir) {
 	for (const name of readdirSync(dir)) {
 		if (SKIP_DIRS.has(name)) continue
@@ -220,13 +210,7 @@ let found = lintAll({ ...iconSetFacts(texts), ...appColorFacts(texts), ...appTok
 // A name the app defines is only known from its stylesheets, and `sable lint
 // src/app.tsx` reads none. Before calling a utility unknown, read the app's own.
 if (found.some((v) => v.ruleId === "unknown-color-utility" || v.ruleId === "unknown-type-utility" || (v.ruleId === "palette-ref" && v.match.startsWith("--app-")))) {
-	const roots = new Set()
-	for (const target of dirs) {
-		let at = statSync(target).isFile() ? dirname(target) : target
-		while (!existsSync(join(at, "package.json")) && dirname(at) !== at) at = dirname(at)
-		if (existsSync(join(at, "package.json"))) roots.add(at)
-	}
-	const css = [...roots].flatMap((root) => [...walk(root)].filter((f) => /\.(css|scss)$/.test(f)).map((f) => readFileSync(f, "utf8")))
+	const css = projectRoots(dirs).flatMap((root) => [...walk(root)].filter((f) => /\.(css|scss)$/.test(f)).map((f) => readFileSync(f, "utf8")))
 	if (css.length) found = lintAll({ ...iconSetFacts(texts), ...appColorFacts([...texts, ...css]), ...appTokenFacts([...texts, ...css]) })
 }
 violations.push(...found)

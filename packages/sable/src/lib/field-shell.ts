@@ -1,4 +1,15 @@
 /**
+ * The box of a text field: corner, outline and fill. FIELD_SHELL builds on it;
+ * Select, Combobox and InputGroup wear it with focus and disabled states of
+ * their own.
+ *
+ * The hover step re-points `--field` on the element instead of adding a second
+ * background, so a `bg-*` a caller or a variant sets still holds under the pointer.
+ */
+export const FIELD_BOX =
+	"rounded-sm border border-field-border bg-field [&:not(:disabled,[data-disabled],:has(input:disabled))]:hover:[--field:var(--field-hover)]"
+
+/**
  * The field shell — what makes a box read as "a text field you type into".
  *
  * Input, SearchInput and CommandMenuTrigger all wear it. The trigger is a
@@ -20,13 +31,13 @@
  *
  * The fill and outline are the theme's `field` / `field-border` pair: outlined
  * on the card by default, a borderless well in a theme that fills its fields.
- * Select, Combobox, InputGroup and ChatComposer paint the same pair on their
- * own shells, so a theme's choice reaches every field at once.
+ * Select, Combobox and InputGroup take the pair from FIELD_BOX and ChatComposer
+ * paints it on its own shell, so a theme's choice reaches every field at once.
  *
  * Kept as literal strings so Tailwind's source scan generates every class.
  */
 export const FIELD_SHELL =
-	"rounded-sm border border-field-border bg-field [&:not(:disabled,[data-disabled])]:hover:bg-field-hover motion-interactive placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring field-focus disabled:cursor-not-allowed disabled:opacity-50"
+	`${FIELD_BOX} motion-interactive placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring field-focus disabled:cursor-not-allowed disabled:opacity-50`
 
 /**
  * The 16px iOS floor for a text-entry field in the page register: Safari zooms
@@ -45,16 +56,18 @@ export const MOBILE_FIELD_TIER = "max-sm:pointer-coarse:text-body-lg"
  * keeps its text off the curve and a square one is unchanged (styles.css →
  * "Padding that follows the corner"). The type term covers a field an app sets
  * larger: display type in a pill needs more room than body text does.
+ * `--field-radius` is registered as a length in styles.css, so a theme's bare `0` counts.
  */
 export const FIELD_PX = {
-	sm: "[--field-px:max(--spacing(2.5),min((var(--field-radius)-var(--control-sm)*0.4)*4,max(var(--control-sm)*var(--round-inset)+--spacing(0.5),var(--round-inset-type))))]",
-	md: "[--field-px:max(--spacing(3),min((var(--field-radius)-var(--control-md)*0.4)*4,max(var(--control-md)*var(--round-inset)+--spacing(0.5),var(--round-inset-type))))]",
+	sm: "[--field-radius:var(--theme-radius-sm,8px)] [--field-px:max(--spacing(2.5),min((var(--field-radius)-var(--control-sm)*0.4)*4,max(var(--control-sm)*var(--round-inset)+--spacing(0.5),var(--round-inset-type))))]",
+	md: "[--field-radius:var(--theme-radius-sm,8px)] [--field-px:max(--spacing(3),min((var(--field-radius)-var(--control-md)*0.4)*4,max(var(--control-md)*var(--round-inset)+--spacing(0.5),var(--round-inset-type))))]",
 }
 
 /**
  * The corner of a field that can grow past one line (Textarea, ComboboxChips):
  * the field's, but never more than a one-line pill's, or a tall box under a
- * fully rounded preset turns into a stadium with its text in the curve.
+ * fully rounded preset turns into a stadium with its text in the curve. Worn
+ * with FIELD_PX, which sets the radius it reads.
  */
 export const FIELD_RADIUS_MULTILINE = "rounded-[min(var(--field-radius),calc(var(--control-md)/2))]"
 
@@ -76,4 +89,4 @@ export const FIELD_INVALID =
  * `sable-frame-tool` the corner is the frame's `--panel-field-radius`, concentric
  * with its curve; elsewhere `radius-xs`.
  */
-export const FIELD_SHELL_XS = "rounded-[var(--panel-field-radius,var(--radius-xs))] border-transparent bg-panel-field hover:bg-panel-field-hover [--field-hover:var(--panel-field-hover)]"
+export const FIELD_SHELL_XS = "rounded-[var(--panel-field-radius,var(--radius-xs))] border-transparent bg-panel-field hover:bg-panel-field-hover"

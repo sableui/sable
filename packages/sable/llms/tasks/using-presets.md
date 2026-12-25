@@ -1,8 +1,7 @@
 # Task: use a portable preset
 
-Bundled presets are maintained with Sable. Personal presets are app-owned JSON
-files that use the same component and token contract. Canvas and the skill read
-the same portable format; no separate review app is required.
+Bundled presets ship with Sable. Personal presets are app-owned JSON files on the same
+component and token contract; Canvas and the skill read the same format.
 
 ## The core
 
@@ -11,10 +10,8 @@ the same portable format; no separate review app is required.
   not a direction.
 - Start from `sable preset --template`, save it as `.sable/presets/<id>.json`, run
   `sable preset --check`, compile it with `sable preset --css`, and import that after
-  Sable's stylesheet.
-- Load the fonts it names. A preset only names them, and a missing family falls back
-  to a system face without an error.
-- Register it on `SableThemeProvider` and mount a `ThemeSwitcher`.
+  Sable's stylesheet. Register it on `SableThemeProvider` and mount a `ThemeSwitcher`.
+- Load the fonts it names; a missing family falls back to a system face without an error.
 - A supplied preset is fixed input. Report a finding on its colours; do not change them.
 
 ## When to read the rest
@@ -109,11 +106,9 @@ Record any intentional adaptation and run the validation and rendered review in
 
 ## Without a supplied preset
 
-The direction becomes the app's own preset: its fonts, display weight, neutrals,
-primary, radius ladder and `direction` text.
-[setting-a-direction.md](./setting-a-direction.md) maps each commitment to its
-tokens. A preset that only changes a hue is not a direction. `sable preset --list`
-shows the bundled themes as starting points.
+[setting-a-direction.md](./setting-a-direction.md), "Put it where the build can read it",
+maps each commitment to its tokens. `sable preset --list` shows the bundled themes as
+starting points.
 
 Ship both colour modes unless the brief rules one out. App colours go in the preset
 with light and dark values, never as light-only overrides on `:root`: those leave

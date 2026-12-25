@@ -182,7 +182,7 @@ export function FlowPage() {
 									<Outcome figure="2" label="left out, no name" />
 								</dl>
 								<Field label="Update the 3 that are already here" description="Their owner and city take the file's values. Notes and deals are untouched." orientation="horizontal">
-									<Checkbox checked={update} onCheckedChange={(value: boolean) => setUpdate(value)} />
+									<Checkbox checked={update} onCheckedChange={setUpdate} />
 								</Field>
 							</Stack>
 						) : null}

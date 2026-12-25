@@ -112,9 +112,9 @@ export const boardMeta: ComponentMeta = {
 			description: "Announced once a move shows on the board.",
 		},
 		{
-			name: "cancelledLabel",
+			name: "canceledLabel",
 			type: "(card: string) => string",
-			default: '"Move cancelled. {card} is back where it was."',
+			default: '"Move canceled. {card} is back where it was."',
 			description: "Announced when a move is cancelled.",
 		},
 		{

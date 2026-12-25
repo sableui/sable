@@ -32,15 +32,16 @@ pnpm exec sable init
 It reads your package manager from the lockfile and your framework from the
 project. It installs what is missing (React, Tailwind and its build plugin),
 writes the stylesheet imports in order, installs the agent skill with a short
-block in `AGENTS.md` and `CLAUDE.md` that sends every UI request through it, and
+block in `AGENTS.md` and `CLAUDE.md` that sends every UI request through it,
+adds the files `sable inspect` and `sable capture` rewrite to `.gitignore`, and
 finishes with `sable doctor`.
 
 In a Vite app it also adds the Tailwind plugin and React dedupe to the Vite
 config, adds the Figtree and DM Mono links to `index.html`, and wraps the
 starter's `<App />` in `IconProvider`. In a Next.js app it writes a PostCSS
 config and prints the providers file and font tags for you to paste;
-[nextjs.md](./nextjs.md) has the whole layout. It does not add antialiasing,
-alternate theme CSS or the optional providers.
+[nextjs.md](./nextjs.md) has the whole layout. It does not add alternate
+theme CSS or the optional providers.
 
 Anything it cannot change safely, such as an unfamiliar config, is printed as a
 snippet with the file it belongs in. In an app that is already set up,

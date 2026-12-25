@@ -3,7 +3,12 @@ import { createHash } from "node:crypto"
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, relative, resolve, sep } from "node:path"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
+// @ts-expect-error Plain JS rule table shipped with the CLI.
+import { compositionNotes } from "../../scripts/lint-rules.mjs"
+
+// Cases start the real command, which is slow when every suite runs at once.
+vi.setConfig({ testTimeout: 60_000 })
 
 const ROOT = resolve(__dirname, "..", "..")
 const CLI = join(ROOT, "bin", "sable.mjs")
@@ -512,7 +517,7 @@ export function TopBar() {
 }`
 		const ROWS = `import { Button, Icon, Menu, MenuContent, MenuItem, MenuTrigger } from "@sableui/react"
 function RowMenu({ id }) {
-	return <Menu><MenuTrigger render={<Button size="icon-xs" variant="ghost" aria-label="Row actions"><Icon name="more" /></Button>} /><MenuContent><MenuItem>Delete</MenuItem></MenuContent></Menu>
+	return <Menu><MenuTrigger render={<Button size="icon-xs" variant="ghost" aria-label="Row actions"><Icon name="more" /></Button>} /><MenuContent><MenuItem>Rename</MenuItem><MenuItem>Delete</MenuItem></MenuContent></Menu>
 }
 export function Rows({ ids }) {
 	return <ul><li><RowMenu id="a" /></li><li><RowMenu id="b" /></li><li><RowMenu id="c" /></li></ul>
@@ -523,6 +528,32 @@ export function Rows({ ids }) {
 		const items = (run(dir, ["TopBar.tsx", "Rows.tsx"]).data.rebuiltParts.items as { file: string; kind: string; what: string; consider: string }[]).filter((i) => i.kind === "composition")
 		expect(items.map((i) => [i.file.split("/").at(-1), i.what])).toEqual([["TopBar.tsx", "2 menus side by side, each its own"]])
 		expect(items[0]?.consider).toMatch(/^Menubar/)
+	})
+
+	const PARTS = new Set(["Button", "Menubar"])
+	it.each([
+		["a menu", `<Menu><MenuTrigger>More</MenuTrigger><MenuContent><MenuItem>Remove</MenuItem></MenuContent></Menu>`],
+		["an overflow menu", `<OverflowMenu label="Row actions">{/* one for now */}<MenuItem onClick={() => go()}><Icon name="trash" /> Remove</MenuItem></OverflowMenu>`],
+	])("notes %s with one item, and lint passes it", (_, jsx) => {
+		const text = `export const A = () => ${jsx}`
+		expect(compositionNotes(text, PARTS)).toEqual([expect.objectContaining({ what: expect.stringContaining("with one MenuItem"), consider: expect.stringMatching(/^a Button for that action/) })])
+		const dir = makeFixture()
+		const file = join(dir, "One.tsx")
+		writeFileSync(file, text)
+		const lint = spawnSync(process.execPath, [join(ROOT, "bin", "sable-lint.mjs"), file], { encoding: "utf8" })
+		expect(lint.status, lint.stdout + lint.stderr).toBe(0)
+	})
+
+	it.each([
+		["two items", `<MenuContent><MenuItem>Edit</MenuItem><MenuItem>Remove</MenuItem></MenuContent>`],
+		["a list from data", `<MenuContent>{items.map((i) => <MenuItem key={i}>{i}</MenuItem>)}</MenuContent>`],
+		["one item and a condition", `<MenuContent><MenuItem>Edit</MenuItem>{admin && <MenuItem>Remove</MenuItem>}</MenuContent>`],
+		["one item and a component of the app's", `<MenuContent><MenuItem>Edit</MenuItem><MoreItems /></MenuContent>`],
+		["one item and a submenu", `<MenuContent><MenuItem>Edit</MenuItem><MenuSubmenu><MenuSubmenuTrigger>Move</MenuSubmenuTrigger></MenuSubmenu></MenuContent>`],
+		["a menu bar's title", `<Menubar><Menu><MenubarTrigger>Help</MenubarTrigger><MenuContent><MenuItem>Documentation</MenuItem></MenuContent></Menu></Menubar>`],
+		["a context menu", `<ContextMenuContent><ContextMenuItem>Remove</ContextMenuItem></ContextMenuContent>`],
+		])("does not note a menu with %s", (_, jsx) => {
+		expect(compositionNotes(`export const A = () => ${jsx}`, PARTS)).toEqual([])
 	})
 
 	it("says nothing when the rail, the tabs and the table use their own parts", () => {

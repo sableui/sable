@@ -27,6 +27,7 @@ import { homedir } from "node:os"
 import { delimiter, dirname, join, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { detectPackageManager, installCommand } from "./wiring.mjs"
+import { parseArgs } from "./cli-args.mjs"
 
 /** The checks. `foundation` is the `sable docs <slug>` that holds the rule. */
 export const INSPECT_CHECKS = [
@@ -2222,13 +2223,32 @@ export const SETTLE_SOURCE = `(async () => {
 	return true
 })()`
 
+const PICTURE_LIMIT = 8000
+
+/**
+ * The window as it looks now, or null when the browser does not hand it over.
+ * Now and then Chrome never answers a capture of a page that keeps moving, and
+ * the driver then waits three minutes and fails the run. After one refusal the
+ * page is not asked again.
+ */
+async function picture(page) {
+	if (page.stuck) return null
+	let timer
+	const late = new Promise((done) => {
+		timer = setTimeout(done, PICTURE_LIMIT, null)
+	})
+	const shot = await Promise.race([page.frame(), late]).finally(() => clearTimeout(timer))
+	if (!shot) page.stuck = true
+	return shot && Buffer.from(shot)
+}
+
 /** Then two identical frames in a row, for charts and counters drawn from JavaScript. Gives up after about 2s. */
 async function settle(page) {
 	await page.evaluate(SETTLE_SOURCE)
 	let last = null
 	for (let i = 0; i < 12; i++) {
-		const next = Buffer.from(await page.frame())
-		if (last?.equals(next)) return
+		const next = await picture(page)
+		if (!next || last?.equals(next)) return
 		last = next
 		await new Promise((done) => setTimeout(done, 80))
 	}
@@ -2301,7 +2321,8 @@ const RING_SOURCE = `(() => {
 async function accentShare(browser, page) {
 	let blank
 	try {
-		const shot = Buffer.from(await page.frame()).toString("base64")
+		const shot = (await picture(page))?.toString("base64")
+		if (!shot) return null
 		blank = await browser.page({ width: 200, height: 200 })
 		return await blank.evaluate(`(async () => {
 			const image = new Image()
@@ -2342,9 +2363,10 @@ async function accentShare(browser, page) {
  * Probe a page at each width and mode. With `captures`, also save the set a
  * visual review needs: every width and mode full page, the first width in
  * greyscale, and the first width after three presses of Tab (the focus ring).
+ * A `browser` from openBrowser is used and left open, for a caller with many pages.
  */
-export async function inspectUrl(root, url, { widths = DEFAULT_WIDTHS, heights = [], mode, grayscale, captures, fits = false } = {}) {
-	const browser = await openBrowser(root)
+export async function inspectUrl(root, url, { widths = DEFAULT_WIDTHS, heights = [], mode, grayscale, captures, fits = false, browser: open } = {}) {
+	let browser = open ?? (await openBrowser(root))
 	const results = []
 	const saved = []
 	const modes = mode === "both" ? ["light", "dark"] : [mode]
@@ -2406,11 +2428,15 @@ export async function inspectUrl(root, url, { widths = DEFAULT_WIDTHS, heights =
 					result.findings.push(finding)
 					result.counts[finding.check] = 1
 				}
-				await page.close()
+				if (page.stuck && !open) {
+					// The driver holds the next page back until the capture it is still waiting for is over.
+					await browser.close()
+					browser = await openBrowser(root)
+				} else await page.close()
 			}
 		}
 	} finally {
-		await browser.close()
+		if (!open) await browser.close()
 	}
 	if (dir) writeFileSync(join(dir, "captures.json"), `${JSON.stringify({ url, captures: saved }, null, "\t")}\n`)
 	return Object.assign(results, { captures: saved, browser: browser.note })
@@ -2462,27 +2488,17 @@ function recordRun(root, url, summary) {
 }
 
 /* ── CLI ─────────────────────────────────────────────────────────────────── */
-const VALUE_FLAGS = new Set(["--report", "--widths", "--mode", "--grayscale", "--captures", "--accept", "--reason", "--detail"])
-const BOOLEAN_FLAGS = new Set(["--probe", "--fits", "--list", "--json", "--dense", "--help"])
-
-function parse(argv) {
-	const flags = new Map()
-	const positional = []
-	for (let i = 0; i < argv.length; i++) {
-		const arg = argv[i]
-		if (VALUE_FLAGS.has(arg)) flags.set(arg, argv[++i])
-		else if (BOOLEAN_FLAGS.has(arg)) flags.set(arg, true)
-		else if (arg.startsWith("--")) throw Object.assign(new Error(`Unknown flag: ${arg}`), { code: "ERR_BAD_FLAG" })
-		else positional.push(arg)
-	}
-	return { flags, positional }
+const FLAGS = {
+	values: ["--report", "--widths", "--mode", "--grayscale", "--captures", "--accept", "--reason"],
+	switches: ["--probe", "--fits", "--list", "--json"],
+	suggestions: ["sable inspect --help"],
 }
 
 async function main() {
 	const root = process.cwd()
-	const { flags, positional } = parse(process.argv.slice(2))
+	const { flags, positional } = parseArgs(process.argv.slice(2), FLAGS)
 	const json = flags.has("--json")
-	const emit = (type, data, text) => process.stdout.write(json ? `${JSON.stringify({ type, data }, null, flags.has("--dense") ? 0 : 1)}\n` : `${text}\n`)
+	const emit = (type, data, text) => process.stdout.write(json ? `${JSON.stringify({ type, data }, null, 1)}\n` : `${text}\n`)
 
 	if (flags.has("--probe")) {
 		if (json) return emit("inspect.probe", { source: PROBE_SOURCE }, "")
@@ -2535,9 +2551,13 @@ async function main() {
 		const declared = flags.has("--widths") ? null : readSizes(root)
 		const widths = declared?.widths ?? (flags.get("--widths") ?? DEFAULT_WIDTHS.join(",")).split(",").map((value) => Number(value.trim()))
 		if (!widths.every(isSize)) throw Object.assign(new Error("--widths takes viewport widths in px, e.g. 1280,390."), { code: "ERR_BAD_FLAG" })
+		if (!/^(?:https?|file|data|about):/i.test(url)) throw Object.assign(new Error(`"${url}" is not an address. Start it with http://.`), { suggestions: ["sable inspect http://localhost:5173"] })
 		const mode = flags.get("--mode")
 		if (mode !== undefined && mode !== "light" && mode !== "dark" && mode !== "both") throw Object.assign(new Error("--mode is light, dark or both."), { code: "ERR_BAD_FLAG" })
-		results = await inspectUrl(root, url, { widths, heights: declared?.heights, mode, grayscale: flags.get("--grayscale"), captures: flags.get("--captures"), fits: flags.has("--fits") })
+		results = await inspectUrl(root, url, { widths, heights: declared?.heights, mode, grayscale: flags.get("--grayscale"), captures: flags.get("--captures"), fits: flags.has("--fits") }).catch((error) => {
+			if (!/ERR_CONNECTION_REFUSED/.test(error.message)) throw error
+			throw Object.assign(new Error(`Nothing is answering at ${url}.`), { suggestions: ["Start the app, or pass the address it is running at"] })
+		})
 		if (declared) sizes = `Sizes: ${widths.map((width, i) => `${width}x${declared.heights[i] ?? heightFor(width)}`).join(", ")}, from .sable/inspect.json.`
 		else if (!flags.has("--widths")) sizes = `Sizes: the default ${DEFAULT_WIDTHS.map((width) => `${width}x${heightFor(width)}`).join(", ")}. If this product does not run at those (a desktop app, TV or kiosk), declare its own once in .sable/inspect.json: { "widths": [1440, 1024] }.`
 	}

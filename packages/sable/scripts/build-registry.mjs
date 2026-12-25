@@ -81,11 +81,7 @@ const COMPONENT_TAXONOMY = TAXONOMY_MOD.COMPONENT_TAXONOMY
 // Token intent — why each token exists and what it is confused with. The names
 // and values were already contracts; this is the part an agent needs and the one
 // that was missing for all 116 of them.
-const TOKEN_DOCS_MOD = await import(
-	pathToFileURL(join(PKG_ROOT, "src", "themes", "token-docs.ts")).href
-)
-const TOKEN_DOCS = TOKEN_DOCS_MOD.TOKEN_DOCS
-const tokenDoc = TOKEN_DOCS_MOD.tokenDoc
+const { tokenDoc } = await import(pathToFileURL(join(PKG_ROOT, "src", "themes", "token-docs.ts")).href)
 
 const check = process.argv.includes("--check")
 

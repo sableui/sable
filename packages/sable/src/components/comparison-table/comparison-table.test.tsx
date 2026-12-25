@@ -46,6 +46,26 @@ describe("ComparisonTable", () => {
 		for (const row of ["Gears", "Wheel", "Frame"]) for (const cell of cells(row)) expect(cell).not.toHaveAttribute("data-winner")
 	})
 
+	it("calls a difference that reads as zero a tie", () => {
+		setup({
+			rows: [
+				{ label: "Drag", values: [0.3000001, 0.3], better: "lower" },
+				{ label: "Reach", values: [410.4, 410.2], better: "higher", format: (n: number) => `${Math.round(n)} km` },
+			],
+		})
+		for (const row of ["Drag", "Reach"]) {
+			for (const cell of cells(row)) {
+				expect(cell).not.toHaveAttribute("data-winner")
+				expect(cell).not.toHaveTextContent("better by")
+			}
+		}
+	})
+
+	it("still ranks a very small difference its format can show", () => {
+		setup({ rows: [{ label: "Leak", values: [3e-7, 1e-7], better: "lower", format: (n: number) => n.toExponential() }] })
+		expect(cells("Leak")[1]).toHaveTextContent("1e-7, better by −2e-7")
+	})
+
 	it("draws both bars of a row on one scale, and none for text", () => {
 		const { container } = setup({ bars: true })
 		const widths = [...container.querySelectorAll<HTMLElement>("[data-slot=comparison-bar]")].map((bar) => bar.style.width)

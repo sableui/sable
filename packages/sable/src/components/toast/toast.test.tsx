@@ -32,6 +32,16 @@ describe("ToastViewport placement", () => {
 	})
 })
 
+describe("a caller's own offset", () => {
+	it("replaces the default at every width, BottomNav or not", async () => {
+		renderWithProviders(<ToastProvider timeout={0} position="bottom-right" viewportClassName="bottom-24" />)
+		toast("Saved")
+		const viewport = (await screen.findByText("Saved")).closest("[data-sable-toast-viewport]") as HTMLElement
+		// Only one class may set `bottom`: a second behind a media query would win over the caller's.
+		expect(viewport.className.split(" ").filter((c) => /(^|:)bottom-/.test(c))).toEqual(["bottom-24"])
+	})
+})
+
 describe("stacked", () => {
 	it("pins the toasts to the anchored edge as a deck, and fades the cards behind", async () => {
 		renderWithProviders(<ToastProvider timeout={0} stacked position="bottom-right" />)
@@ -42,7 +52,7 @@ describe("stacked", () => {
 		expect(front.closest("[data-sable-toast-viewport]")?.className).toContain("[data-sable-bottom-nav]")
 		// So does a pinned ActionBar, with a BottomNav below it or without.
 		const clearing = front.closest("[data-sable-toast-viewport]")?.className.split(" ").filter((c) => c.includes("--sable-toast-clear"))
-		expect(clearing).toHaveLength(2)
+		expect(clearing).toHaveLength(1)
 		// Grows up from a bottom anchor; jsdom has no layout, so the classes are the contract.
 		expect(front.className).toContain("bottom-0")
 		expect(front.className).toContain("[--toast-dir:-1]")

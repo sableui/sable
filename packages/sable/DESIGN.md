@@ -17,8 +17,9 @@ For building with Sable see `AGENTS.md`; for changing the package see `CONTRIBUT
 
 An inspected visual atlas supplies contextual examples; it does not prescribe a
 house style. `sable atlas` retrieves attributed captures and transfer principles.
-For substantial new work, `sable explore` makes three rendered directions
-reviewable with their factual brief and primary flow held constant. `sable prefer`
+A new product whose look is open starts from three rendered directions, one of which a
+person picks (`sable docs setting-a-direction`); `sable explore` can keep that
+comparison as evidence, with the brief and primary flow held constant. `sable prefer`
 stores an explicit human or agent judgment in an applicable scope; it never
 silently promotes one preference into a universal rule. A validator checks the
 evidence contract. A reviewer still has to see and operate the result. Read

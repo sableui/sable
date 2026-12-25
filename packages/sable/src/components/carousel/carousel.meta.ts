@@ -115,6 +115,12 @@ export const carouselMeta: ComponentMeta = {
 			why: "The active dot stretches to a bar while the one it left shrinks, on one timeline, so the row keeps its length and the mark reads as travelling with the slide. It used to change width unanimated and jumped while the slides beside it glided. Expressive: motion=\"subtle\" snaps it.",
 		},
 		{
+			slot: "transition",
+			recipe: "motion-icon-swap",
+			part: "Autoplay toggle",
+			why: "Pause turns into play in place, so it reads as the same button in its other state.",
+		},
+		{
 			slot: "activity",
 			recipe: "none",
 			part: "Root",

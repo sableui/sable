@@ -5,10 +5,10 @@ import type { SliderRoot as BaseSliderRoot } from "@base-ui/react/slider"
 import { type ComponentProps, type ReactNode, useRef } from "react"
 import { cn } from "../../lib/cn"
 
-/**
+/*
  * Slider — themed wrapper over Base UI's Slider (pointer + keyboard control,
  * ARIA slider wiring, range support via multiple thumbs all come from Base UI).
- * The default export composes Root + Control + Track + Indicator + Thumb so a
+ * `Slider` composes Root + Control + Track + Indicator + Thumb so a
  * single value slider is one element:
  *
  *   <Slider defaultValue={50} />

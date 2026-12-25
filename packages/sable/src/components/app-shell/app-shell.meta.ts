@@ -195,7 +195,7 @@ export const appShellMeta: ComponentMeta = {
 			name: "AppShellAside",
 			type: '{ open: boolean; onOpenChange: (open: boolean) => void; title: ReactNode; dockFrom?: "sm" | "md" | "lg" | "xl" | "2xl"; closeLabel?: string; children?: ReactNode } + <aside> props',
 			description:
-				"The panel for the `aside` slot, with its heading and close button. Docked from `dockFrom` (xl by default) it narrows the page and leaves focus where it was; below, the same content is a Sheet. Narrowing the window past the breakpoint closes it, since a docked panel must not become a modal nobody opened; start it closed on a small screen for the same reason. Each form mounts its own children, so keep state worth keeping above it. --app-shell-aside-width sets the docked width (20rem). Put aria-expanded on the button that toggles it.",
+				"The panel for the `aside` slot, with its heading and close button. Docked from `dockFrom` (xl by default) it narrows the page and leaves focus where it was; below, the same content is a Sheet. Narrowing the window past the breakpoint closes it, since a docked panel must not become a modal nobody opened; start it closed on a small screen for the same reason. Each form mounts its own children, so keep state worth keeping above it. --app-shell-aside-width sets the docked width (20rem). className, style, ref and the other attributes go to whichever panel is mounted, the <aside> or the Sheet; only role stays with the <aside>, since the Sheet has to remain a dialog. Put aria-expanded on the button that toggles it.",
 		},
 		{
 			name: "SkipLink",

@@ -3,6 +3,7 @@
 import { type ComponentProps, useEffect, useRef } from "react"
 import { useRender } from "@base-ui/react/use-render"
 import { cn } from "../../lib/cn"
+import { fnv1a } from "../../lib/hash"
 // Types only: the renderer (WebGL plus Paper's shaders) loads on first paint, so
 // an app that never shows art, or shows only the CSS stand-in, never ships it.
 import type { ArtVariant, Rgba } from "./renderer"
@@ -35,16 +36,11 @@ const lifted = (tone: ArtTone) => `oklch(from var(--tone-${tone}) clamp(0.5, cal
 // design-lint-disable-next-line inline-color -- relative colour derived from the theme's own tokens, so it follows every look
 const ground = (tone: ArtTone) => `color-mix(in oklab, var(--primary) 55%, oklch(from var(--tone-${tone}) 0.3 c h))`
 
-/** A seed as 0–1: a number is taken mod 1 after scaling; a string is hashed (FNV-1a). */
+/** A seed as 0–1: a number is taken mod 1 after scaling; a string is hashed. */
 function seedValue(seed: string | number | undefined): number {
 	if (seed == null) return 0.37
 	if (typeof seed === "number") return Math.abs(seed * 0.618034) % 1
-	let hash = 2166136261
-	for (let i = 0; i < seed.length; i++) {
-		hash ^= seed.charCodeAt(i)
-		hash = Math.imul(hash, 16777619)
-	}
-	return (hash >>> 0) / 4294967296
+	return fnv1a(seed) / 2 ** 32
 }
 
 /**

@@ -3,6 +3,7 @@
 import type { ComponentPropsWithRef } from "react"
 import { Icon } from "../../icon"
 import { cn } from "../../lib/cn"
+import { PlayPauseGlyph } from "../../lib/glyphs"
 import { Button } from "../button"
 
 /** What happens at the end: stop, start the list again, or play this one again. */
@@ -44,21 +45,6 @@ export interface PlayerTransportProps extends Omit<ComponentPropsWithRef<"div">,
 	/** @default "Repeat", or "Repeat one" */
 	repeatLabel?: (repeat: PlayerRepeat) => string
 }
-
-/** The two weights stacked, so play turns into pause in place. */
-export function PlayPauseGlyph({ playing }: { playing: boolean }) {
-	return (
-		<span className="motion-icon-swap">
-			<span aria-hidden={playing} className="inline-flex">
-				<Icon name="play" variant="solid" />
-			</span>
-			<span aria-hidden={!playing} className="inline-flex">
-				<Icon name="pause" variant="solid" />
-			</span>
-		</span>
-	)
-}
-PlayPauseGlyph.displayName = "PlayPauseGlyph"
 
 /** Previous, play or pause, next, with shuffle and repeat when their handlers are given. */
 export function PlayerTransport({

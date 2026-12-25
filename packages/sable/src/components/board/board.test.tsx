@@ -122,7 +122,7 @@ describe("Board from the keyboard", () => {
 		await user.keyboard("{Enter}{ArrowRight}{Escape}")
 		expect(onMove).not.toHaveBeenCalled()
 		expect(outside).not.toHaveBeenCalled()
-		expect(status()).toBe("Move cancelled. Acme is back where it was.")
+		expect(status()).toBe("Move canceled. Acme is back where it was.")
 		expect(card("Acme")).toHaveFocus()
 	})
 
@@ -191,7 +191,7 @@ describe("what is announced", () => {
 
 	it("announces a late move when it shows, and recovers the focus it lost", async () => {
 		const user = userEvent.setup()
-		renderWithProviders(<Pipeline delay={30} />)
+		renderWithProviders(<Pipeline delay={200} />)
 		card("Acme").focus()
 		await user.keyboard("{Enter}{ArrowRight}{Enter}")
 		expect(status()).not.toMatch(/^Moved/)

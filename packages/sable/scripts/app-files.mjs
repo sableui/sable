@@ -91,6 +91,21 @@ function rulesAbove(root) {
 	return ignored(rules, resolve(root), true) ? [] : rules
 }
 
+/** Does a .gitignore in the project, or above it in its repository, already cover `rel`? A trailing slash marks a folder. */
+export function isIgnored(root, rel) {
+	const rules = [...rulesAbove(root), ...ignoreRules(resolve(root))]
+	const parts = rel.replace(/\/$/, "").split("/")
+	return parts.some((_, i) => ignored(rules, resolve(root, parts.slice(0, i + 1).join("/")), i < parts.length - 1 || rel.endsWith("/")))
+}
+
+/** Is this folder inside a git repository? */
+export function inRepository(root) {
+	for (let dir = resolve(root); ; dir = dirname(dir)) {
+		if (existsSync(join(dir, ".git"))) return true
+		if (dirname(dir) === dir) return false
+	}
+}
+
 /**
  * The app's own files whose name passes `match`: no dependencies, build output,
  * dot folders, nested packages, not-source folders or git-ignored files. With
@@ -122,6 +137,17 @@ export function appFiles(root, match, paths = []) {
 		walk(start, [...above, ...(start === resolve(root) ? [] : between.flatMap(ignoreRules))])
 	}
 	return [...out]
+}
+
+/** The nearest package.json folder at or above each target (a file or a folder), each once. */
+export function projectRoots(targets) {
+	const roots = new Set()
+	for (const target of targets) {
+		let at = statSync(target).isFile() ? dirname(target) : target
+		while (!existsSync(join(at, "package.json")) && dirname(at) !== at) at = dirname(at)
+		if (existsSync(join(at, "package.json"))) roots.add(at)
+	}
+	return [...roots]
 }
 
 /* ── The app's stylesheets. ─────────────────────────────────────────────────── */

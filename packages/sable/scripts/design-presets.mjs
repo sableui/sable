@@ -170,7 +170,14 @@ function fontDrift(input) {
 
 /** Everything wrong with the file. When fonts are all that is wrong, the answer that fixes it. */
 function readPreset(file) {
-	const input = JSON.parse(readFileSync(resolve(file), "utf8"))
+	let text
+	try {
+		text = readFileSync(resolve(file), "utf8")
+	} catch (error) {
+		const why = error.code === "ENOENT" ? `No preset file at ${file}.` : error.code === "EISDIR" ? `${file} is a folder, not a preset file.` : null
+		throw why ? Object.assign(new Error(why), { code: "ERR_PRESET_INVALID", suggestions: ["Check the path; it is read from the folder you run the command in.", "sable preset --template > my-preset.json"] }) : error
+	}
+	const input = JSON.parse(text)
 	try {
 		return parsePreset(input)
 	} catch (error) {
@@ -195,6 +202,17 @@ async function highlightWarnings(preset) {
 		modes,
 		suggestion: `Set highlight and highlight-foreground to your own accent, or to "${TEMPLATE_HIGHLIGHT.highlight}" and "${TEMPLATE_HIGHLIGHT["highlight-foreground"]}" to follow primary.`,
 	}]
+}
+
+/** Stop on a brand colour too faint for one of its jobs. Each has a token of its own, so the brand fill stays. */
+function requireBrand({ findings }, token, role, ratio) {
+	if (!findings.length) return
+	const lines = findings.map((f) => `  ${f.mode} ${f.source === "primary" ? `${token} (derived from primary)` : f.source} is ${f.surfaces.map((s) => `${s.ratio.toFixed(2)}:1 on ${s.surface}`).join(", ")} → set tokens.${f.mode}["${f.source === token ? token : `theme-${token}`}"]: "${f.suggestion}"`)
+	throw Object.assign(new Error(`${token}, ${role} must clear ${ratio} on background, card and muted:\n${lines.join("\n")}\nprimary itself can stay as it is: it is the fill behind a label.`), {
+		code: `ERR_PRESET_${token.toUpperCase().replace("-", "_")}`,
+		data: { findings },
+		suggestions: [`Set the suggested theme-${token} in the mode that fails`, "sable docs creating-a-preset"],
+	})
 }
 
 try {
@@ -235,30 +253,10 @@ try {
 			// The brand as a line or dot: a selected radio's ring is the only sign of the
 			// choice, so this fails too. It is fixed without touching the brand fill.
 			const marks = presetPrimaryMark(preset)
-			if (marks.findings.length) {
-				const err = new Error(
-					"primary-mark, the brand colour as a line, dot, ring or bar, must clear 3:1 on background, card and muted:\n" +
-					marks.findings.map(f => `  ${f.mode} ${f.source === "primary" ? "primary-mark (derived from primary)" : f.source} is ${f.surfaces.map(s => `${s.ratio.toFixed(2)}:1 on ${s.surface}`).join(", ")} → set tokens.${f.mode}["${f.source === "primary-mark" ? f.source : "theme-primary-mark"}"]: "${f.suggestion}"`).join("\n") +
-					"\nprimary itself can stay as it is: it is the fill behind a label.",
-				)
-				err.code = "ERR_PRESET_PRIMARY_MARK"
-				err.data = { findings: marks.findings }
-				err.suggestions = ["Set the suggested theme-primary-mark in the mode that fails", "sable docs creating-a-preset"]
-				throw err
-			}
+			requireBrand(marks, "primary-mark", "the brand colour as a line, dot, ring or bar,", "3:1")
 			// The brand as text: a link or a current title in `text-primary`. Same shape, at a text ratio.
 			const brandText = presetPrimaryText(preset)
-			if (brandText.findings.length) {
-				const err = new Error(
-					"primary-text, the brand colour as text (text-primary), must clear 4.5:1 on background, card and muted:\n" +
-					brandText.findings.map(f => `  ${f.mode} ${f.source === "primary" ? "primary-text (derived from primary)" : f.source} is ${f.surfaces.map(s => `${s.ratio.toFixed(2)}:1 on ${s.surface}`).join(", ")} → set tokens.${f.mode}["${f.source === "primary-text" ? f.source : "theme-primary-text"}"]: "${f.suggestion}"`).join("\n") +
-					"\nprimary itself can stay as it is: it is the fill behind a label.",
-				)
-				err.code = "ERR_PRESET_PRIMARY_TEXT"
-				err.data = { findings: brandText.findings }
-				err.suggestions = ["Set the suggested theme-primary-text in the mode that fails", "sable docs creating-a-preset"]
-				throw err
-			}
+			requireBrand(brandText, "primary-text", "the brand colour as text (text-primary),", "4.5:1")
 			const brandTextNote = brandText.unmeasured.length ? ` primary-text not measured (${brandText.unmeasured.join(", ")}).` : " primary-text clears 4.5:1."
 			const markText = marks.unmeasured.length ? ` primary-mark not measured (${marks.unmeasured.join(", ")}).` : " primary-mark clears 3:1."
 			const accepted = labels.accepted.map(f => `\n  accepted: ${pair(f)} — ${f.reason}`).join("")

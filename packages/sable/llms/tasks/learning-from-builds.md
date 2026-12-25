@@ -83,9 +83,9 @@ For each one that a fresh agent would repeat on a *different* component:
    too narrow to help. "Never use borders" breaks fields and tables. "Raised
    surfaces (cards, popovers, menus) separate with elevation, not an edge" is
    the rule. The same correction on two components is evidence for the class.
-2. **Write it strictly**, with this project's token and component names and
-   "always" or "never". Use softer words only when the user framed it as a
-   preference.
+2. **Write it plainly**, with this project's token and component names, so a fresh agent
+   can follow it. "Always" and "never" are for what the user said outright; otherwise
+   say what decides it and where it stops.
 3. **Never invent the reason.** Use the user's own words when they gave one.
    Otherwise write your best candidate, mark it *inferred*, and get it
    confirmed. A wrong reason is worse than none: the next agent extends it to
