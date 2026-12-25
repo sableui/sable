@@ -11,9 +11,9 @@ const surfaces: Foundation = {
 			title: "The surface ladder",
 			terms: [
 				{ name: "bg-background", value: "the page", use: "The document body; the furthest-back surface." },
-				{ name: "bg-card", value: "+1 step", use: "Resting containers: cards, panels, dialogs." },
+				{ name: "bg-card", value: "+1 step", use: "Cards and other bounded sections in the page flow." },
 				{ name: "bg-muted", value: "+1 step, quieter", use: "Wells, code blocks, inactive fills inside a card." },
-				{ name: "bg-popover", value: "+2 steps", use: "Anything that floats: menus, popovers, selects, tooltips. Always distinct from card, so a menu in a dialog never melts into it." },
+				{ name: "bg-popover", value: "+2 steps", use: "Floating surfaces, including dialogs, sheets, menus, popovers, selects and tooltips." },
 				{ name: "bg-overlay", value: "scrim", use: "Behind modals, and pills over imagery." },
 			],
 		},
@@ -51,7 +51,7 @@ const surfaces: Foundation = {
 		},
 		{
 			rule: "Floating surfaces use bg-popover, resting ones bg-card. Anything with shadow-md or above floats: menus, popovers, selects, tooltips, dialogs, sheets, toasts, a floating panel.",
-			why: "In dark mode popover is guaranteed lighter than card, so a menu opened inside a dialog always reads as on top of it. In light mode several presets make background, card and popover the same colour, so the fill alone never carries elevation.",
+			why: "Dark presets use a lighter fill for a menu over a resting card. A menu over a dialog shares its fill in both modes, so its floating edge and shadow define its boundary.",
 			enforcedBy: "themes.test.ts + sable-lint: floating-surface",
 		},
 		{
@@ -101,9 +101,17 @@ const surfaces: Foundation = {
 	details: [
 		{
 			title: "A menu inside a dialog",
-			before: "Dialog bg-card · Menu bg-card — identical in dark mode",
-			after: "Dialog bg-card · Menu bg-popover — one step lighter, plus edge light",
-			why: "The menu reads as above the dialog without any prop.",
+			before: '<DialogContent className="bg-card">…</DialogContent>',
+			after: `<DialogContent>
+  <DialogTitle>Project settings</DialogTitle>
+  <Menu>
+    <MenuTrigger render={<Button variant="secondary">Actions</Button>} />
+    <MenuContent>
+      <MenuItem onClick={renameProject}>Rename project</MenuItem>
+    </MenuContent>
+  </Menu>
+</DialogContent>`,
+			why: "DialogContent and MenuContent both supply bg-popover and border-border-floating. The dialog uses shadow-lg over its scrim. The menu uses shadow-md around its own edge. Check that edge where the two fills meet in light and dark mode.",
 		},
 	],
 	related: ["shape", "sable docs token-intent"],

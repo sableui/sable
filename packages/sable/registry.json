@@ -33948,7 +33948,7 @@
             {
               "name": "bg-card",
               "value": "+1 step",
-              "use": "Resting containers: cards, panels, dialogs."
+              "use": "Cards and other bounded sections in the page flow."
             },
             {
               "name": "bg-muted",
@@ -33958,7 +33958,7 @@
             {
               "name": "bg-popover",
               "value": "+2 steps",
-              "use": "Anything that floats: menus, popovers, selects, tooltips. Always distinct from card, so a menu in a dialog never melts into it."
+              "use": "Floating surfaces, including dialogs, sheets, menus, popovers, selects and tooltips."
             },
             {
               "name": "bg-overlay",
@@ -34041,7 +34041,7 @@
         },
         {
           "rule": "Floating surfaces use bg-popover, resting ones bg-card. Anything with shadow-md or above floats: menus, popovers, selects, tooltips, dialogs, sheets, toasts, a floating panel.",
-          "why": "In dark mode popover is guaranteed lighter than card, so a menu opened inside a dialog always reads as on top of it. In light mode several presets make background, card and popover the same colour, so the fill alone never carries elevation.",
+          "why": "Dark presets use a lighter fill for a menu over a resting card. A menu over a dialog shares its fill in both modes, so its floating edge and shadow define its boundary.",
           "enforcedBy": "themes.test.ts + sable-lint: floating-surface"
         },
         {

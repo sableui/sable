@@ -7,6 +7,7 @@ import { useCustomizer } from "./CustomizerProvider"
 import { BrandColorInput, HueStrip, LookSlider, Segmented } from "./controls"
 import { DEFAULT_LOOK, type Look, type ThemeBase, brandFor, toCss } from "./look"
 import { NEUTRALS, NEUTRALS_TINTED, PALETTES, SECTION_FIELDS } from "./options"
+import { ContrastPreview } from "./ContrastPreview"
 import { SectionReset } from "./Readouts"
 
 /*
@@ -212,6 +213,7 @@ export function ColorSection() {
 					<OptionList label="Neutrals" value={look.neutrals} options={neutralChoices} onChange={(next) => setLook({ neutrals: next })} />
 				</PropertyGroup>
 			</div>
+			<ContrastPreview />
 		</PanelSection>
 	)
 }

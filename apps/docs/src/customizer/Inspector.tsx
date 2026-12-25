@@ -1,6 +1,7 @@
 import { Button, Density, Icon, PanelSection, PropertyPair, PropertyRow, cn, useCopy } from "@sableui/react"
 import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react"
 import { useTheme } from "../theme"
+import { ContrastPreview } from "./ContrastPreview"
 import { ColorSection } from "./ColorSection"
 import { useCustomizer, useCustomizerActions } from "./CustomizerProvider"
 import {
@@ -327,6 +328,7 @@ export function Inspector({
 				<PropertyRow label="Neutrals">
 					<ChromeSelect label="Neutrals" value={look.neutrals} onChange={(next) => setLook({ neutrals: next })} options={neutrals} className="w-36" />
 				</PropertyRow>
+				<ContrastPreview />
 			</Section>
 			<Section title="Typography" fields={SECTION_FIELDS.advancedTypography}>
 				{fonts("xs")}

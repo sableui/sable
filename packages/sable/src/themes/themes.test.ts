@@ -840,16 +840,11 @@ describe("theme contrast", () => {
 	)
 
 	it.each(themeIds)(
-		"%s lifts popover above card in dark mode, so a menu in a dialog never melts into it",
+		"%s gives a floating menu a lighter fill than a resting card in dark mode",
 		(themeId) => {
 			/*
-			 * Dark mode carries elevation with tone, not shadow (DESIGN.md →
-			 * Elevation): a shadow on a near-black canvas barely registers. So a
-			 * floating surface (`bg-popover` — Menu, Select, Popover) opened over a
-			 * resting one (`bg-card` — Dialog, Sheet, Card) is visible ONLY if the
-			 * two differ. Most themes shipped them equal or inverted, so a menu
-			 * inside a dialog was the same colour as the dialog. The floor is a luminance
-			 * step a reader can see, not merely a different value.
+			 * This measures the fill difference between a floating surface and a
+			 * resting card. A menu inside a dialog shares the dialog's fill.
 			 */
 			const vars = resolveVars(cssFor(themeId), "dark")
 			const card = resolve("--card", vars)

@@ -80,6 +80,10 @@ json("catalog-summary.json", {
 	})),
 })
 json("catalog-patterns.json", registry.patterns.items)
+const colorTokens = [...registry.tokens.semantic, ...registry.tokens.derived]
+json("text-contrast-pairs.json", colorTokens
+	.filter(({ name }) => name === "foreground" || name.endsWith("-foreground") || name.endsWith("-text"))
+	.flatMap(({ name, pairsWith }) => (pairsWith ?? []).map(surface => ({ foreground: name, surface }))))
 // The Blocks page renders every block but shows its source only on the Code
 // tab, so the source (about 145 kB of the 200 kB) is its own file, fetched
 // when a Code tab opens or Copy is pressed, not with the page.

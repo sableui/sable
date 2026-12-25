@@ -15,6 +15,15 @@ context of every test build. `sable docs <name> --detail brief` prints a guide's
 **core** and when to read each later section; `--section "<heading>"` prints that
 section. A guide named here means its core; a name in quotes is a section.
 
+## UI copy
+
+- **Cut redundant text first.** Omit copy that repeats a heading, field label,
+  or button. Keep details people need to choose, understand a consequence, or
+  recover from an error.
+- **Use plain language.** Use words familiar to the people doing the task.
+  Name the action on a button. When something goes wrong, say what happened
+  and what the person can do next.
+
 ## Route the request
 
 These are agent modes, not shell commands. Route plain requests yourself; the user
