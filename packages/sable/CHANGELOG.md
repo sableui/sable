@@ -1,6 +1,6 @@
 # What's new
 
-## Unreleased
+## 0.34.0
 
 A direction before every build, a review of what rendered, and the parts apps kept
 building by hand. Some defaults changed: read the first section before upgrading.
@@ -114,6 +114,10 @@ building by hand. Some defaults changed: read the first section before upgrading
   docs <guide> --detail brief`, then `--section "<heading>"`. The skill names the part
   each step needs, and is a little over half its former length. `polish` and `fix` have
   short paths of their own.
+- **Interface defaults and a typesetting guide.** The skill opens with defaults for
+  copy, layout, type, behavior and consistency in product UI. `sable docs
+  typesetting-a-screen` checks hierarchy, reading width, line breaks, font choice and
+  font loading on the rendered screen.
 - **Bold designs get a usability gate.** A novel control is never the only way to do a
   basic thing, and the direction has to reach search, settings and lists.
 - **Desktop apps, kiosks and live data are reviewed as what they are:** at their own

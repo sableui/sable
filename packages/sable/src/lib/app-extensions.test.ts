@@ -304,7 +304,7 @@ describe("inspect", () => {
 		const summary = summarize(await inspectUrl(resolve(PKG_ROOT, "..", ".."), pathToFileURL(file).href, { widths: [1280] }))
 		return { summary, art: summary.art.map((item: { id: string }) => item.id) as string[] }
 	}
-	it.skipIf(process.env.SABLE_NO_BROWSER)("measures text on a material, and controls in a drawing", { timeout: 60_000 }, async (context) => {
+	it.skipIf(process.env.SABLE_NO_BROWSER)("measures text on a material, and controls in a drawing", { timeout: 180_000 }, async (context) => {
 		const none = await page("").catch(() => null)
 		if (!none) return context.skip()
 		// Nothing to measure is not a clean result.

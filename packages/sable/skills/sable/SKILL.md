@@ -17,7 +17,9 @@ means its core; a name in quotes is a section.
 
 ## Interface defaults
 
-Apply these when writing or reviewing UI across a product.
+Apply these when writing or reviewing UI across a product. They are what to do
+when nobody has said otherwise: a direction the person picked, their brief, or
+an example they supplied leads where it differs.
 
 ### UI copy
 
@@ -30,7 +32,9 @@ Apply these when writing or reviewing UI across a product.
   Explain a validation failure when it occurs and say how to fix it. Put
   optional explanations in tooltips people can open by keyboard or touch.
 - Label buttons with the exact action, such as “Create project.” Use sentence
-  case. Omit eyebrow labels, zero-padded numbering, and all-caps styling.
+  case. Omit zero-padded numbering and all-caps styling. In product UI, omit
+  eyebrow labels. On a marketing page an eyebrow is an accent to use
+  sparingly: at most one per view.
   Separate adjacent facts with spacing or columns. Omit separator characters
   such as dots and pipes between labels.
 
@@ -41,9 +45,11 @@ Apply these when writing or reviewing UI across a product.
 - Use as few borders as possible. Group content with spacing. Never nest
   borders or use a colored left border as an accent.
 - Reserve badges for exceptions people need to notice. Show routine metadata
-  as plain text. Use color only to convey meaning. Omit glows, gradients,
-  pulsing dots, and decorative icons. Choose icons by meaning. Never use
-  `IconSparkles`.
+  as plain text. Use color only to convey meaning. Omit pulsing dots and
+  decorative icons. Choose icons by meaning. Skip the sparkle icon, whatever
+  the icon set calls it, as decoration or as shorthand for AI.
+- Leave gradients and glows off unless the person asks for them, or their
+  direction, brief or examples show them. Then use them as directed.
 - Hide sections that do not apply. Show an empty state with an action only
   when the person can add the missing data.
 
@@ -88,8 +94,11 @@ Apply these when writing or reviewing UI across a product.
   possible. Give each logo an accessible name.
 - Reserve monospace for literal machine text such as code, commands, and IDs,
   and for existing button and badge themes. Use body type for menu and dropdown options.
-- Draw charts with straight segments and square marks. Always render isolated
-  data points, including a series with a single observation.
+- Match a chart's line to the accuracy the data needs. Default to straight
+  segments with visible points, so each value reads exactly. A smooth curve
+  suits an average or a general trend. Follow the person's direction when
+  they give one. Always render isolated data points, including a series with
+  a single observation.
 
 ## Route the request
 

@@ -7287,9 +7287,10 @@ Use the actual title, controls, values and paragraphs from the screen. A type sp
 
 ## When to read the rest
 
-- **Reading width and line breaks** for articles, translations and multiline headings.
-- **Choosing a typeface** when evaluating a preset or combining text and code.
-- **Figures and font loading** when values or controls move.
+- **Reading width and line breaks**: for articles, translations and multiline headings.
+- **Choosing a typeface**: when evaluating a preset or combining text and code.
+- **Figures and font loading**: when values or controls move.
+- **Further reading**: the sources behind these checks.
 
 ## Reading width and line breaks
 

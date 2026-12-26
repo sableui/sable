@@ -152,6 +152,8 @@ for (const slug of ["customize", "guidelines"]) routes.set(slug, { ...extra[slug
  */
 const COMPONENT_PREVIEWS = {
 	"app-shell-inset": { title: "App shell inset frame preview", component: "app-shell" },
+	"media-app": { title: "Music app preview", component: "player-bar" },
+	"top-bar-app": { title: "Top bar app preview", component: "top-bar" },
 }
 for (const slug of previewSlugs) {
 	const own = COMPONENT_PREVIEWS[slug]
