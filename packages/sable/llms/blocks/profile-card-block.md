@@ -8,7 +8,7 @@ A profile card: a cover banner, an avatar rising into it, Share and Follow, the 
 
 ## Notes
 
-- The avatar overlaps the banner by half its height with a ring in the card colour, so it reads as sitting on the card, not pasted over the art.
+- The avatar overlaps the banner by half its height with a ring in the card color, so it reads as sitting on the card, not pasted over the art.
 - Follow is the one primary action and flips to a secondary Following once pressed; Share is an icon-only ghost Button beside it.
 - Counts pair a label-tier number with muted body text, so the numbers scan as a row.
 
@@ -28,7 +28,8 @@ import { Avatar, Button, Card, CardContent, CardDescription, CardTitle, cn, Grad
 const profile = {
 	name: "Juno Avery",
 	initials: "JA",
-	handle: "@juno · Sound and light",
+	handle: "@juno",
+	field: "Sound and light",
 	bio: "Field recordings, slowed down. New track every full moon.",
 	stats: [
 		{ value: "128", label: "posts" },
@@ -75,7 +76,9 @@ export function ProfileCardBlock({ className, framed = true, onFollowChange, onS
 				</div>
 				<div className="flex flex-col">
 					<CardTitle render={<h2 />}>{profile.name}</CardTitle>
-					<CardDescription>{profile.handle}</CardDescription>
+					<CardDescription className="flex flex-wrap gap-x-3">
+						<span>{profile.handle}</span> <span>{profile.field}</span>
+					</CardDescription>
 				</div>
 				<p className="wrap-anywhere text-body-sm">{profile.bio}</p>
 				<div className="flex flex-wrap gap-x-4 gap-y-1 text-body-sm">

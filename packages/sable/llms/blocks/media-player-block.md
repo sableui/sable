@@ -8,7 +8,7 @@ A now-playing card: cover, title and artist as an Entity with a Like action, a p
 
 ## Notes
 
-- Play/pause is the one filled control, centred between two ghost skips.
+- Play/pause is the one filled control, centered between two ghost skips.
 - Times are `text-caption tabular-nums`, so the digits do not shift as they count.
 - The cover is painted from the palette as a placeholder; swap it for the real artwork.
 

@@ -11,7 +11,7 @@ import {
 export function KbdPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Kbd" lede={ledeFor(kbdMeta)} />
+			<PageHeader title="Kbd" lede={ledeFor(kbdMeta)} />
 
 			<ComponentPlayground meta={kbdMeta} />
 

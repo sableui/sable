@@ -24,7 +24,7 @@ import {
 export function MenuPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Menu" lede={ledeFor(menuMeta)} />
+			<PageHeader title="Menu" lede={ledeFor(menuMeta)} />
 
 			<Section title="Basic">
 				<Example>

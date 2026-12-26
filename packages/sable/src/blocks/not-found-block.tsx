@@ -7,7 +7,7 @@ import { Region, Row, Stack } from "../layout"
 const notFound = {
 	code: "404",
 	title: "This page isn't here",
-	body: "It may have moved, or the link may be mistyped. Check the address, or head back to somewhere you know.",
+	body: "It may have moved, or the link may be mistyped. Check the address, or go to the home page.",
 	home: { label: "Go home", href: "/" },
 	help: { label: "Search the docs", href: "/docs" },
 }

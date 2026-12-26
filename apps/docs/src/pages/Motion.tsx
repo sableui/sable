@@ -35,6 +35,7 @@ import {
 } from "@sableui/react"
 import { type CSSProperties, useEffect, useState } from "react"
 import { Example, PageHeader, Section } from "../components/docs-ui"
+import { Prose } from "../components/Markdown"
 import { useCustomizer } from "../customizer/CustomizerProvider"
 import { useMeasured } from "../customizer/Readouts"
 import type { Motion } from "../customizer/look"
@@ -337,10 +338,7 @@ export function MotionPage() {
 						</div>
 					))}
 				</Grid>
-				<p className="text-body-md text-muted-foreground">
-					Set a level for the whole app, or lower it in one region. A region can never raise it past what the reader
-					asked for.
-				</p>
+				<Prose>{"Set a level for the whole app, or lower it in one region. A region can never raise it past what the reader asked for."}</Prose>
 				<CodeBlock code={LEVEL_CODE} />
 			</Section>
 

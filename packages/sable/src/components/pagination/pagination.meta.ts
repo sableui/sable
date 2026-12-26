@@ -34,7 +34,7 @@ export const paginationMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description:
-					"Pass pageLink when the page lives in the URL (search results, a blog, a catalogue): each page becomes a link a crawler can follow and a reader can open in a new tab. Use a router's Link there so navigation stays in the app.",
+					"Pass pageLink when the page lives in the URL (search results, a blog, a catalog): each page becomes a link a crawler can follow and a reader can open in a new tab. Use a router's Link there so navigation stays in the app.",
 			},
 			{
 				guidance: "do",
@@ -57,7 +57,7 @@ export const paginationMeta: ComponentMeta = {
 				name: "Nav",
 				required: true,
 				description:
-					"The labelled pagination landmark.",
+					"The labeled pagination landmark.",
 			},
 			{
 				name: "Previous/next",

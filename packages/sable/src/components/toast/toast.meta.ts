@@ -197,7 +197,7 @@ export const toastMeta: ComponentMeta = {
 			name: "ToastClose",
 			type: "Base UI Toast.Close props + className",
 			description:
-				"Dismiss button. Base UI handles the close and leave animation; labelled \"Dismiss\" by default (dismissLabel). Its 24px glyph box keeps a 44px target under a coarse pointer.",
+				"Dismiss button. Base UI handles the close and leave animation; labeled \"Dismiss\" by default (dismissLabel). Its 24px glyph box keeps a 44px target under a coarse pointer.",
 		},
 		{
 			name: "ToastAction",
@@ -262,7 +262,7 @@ export const toastMeta: ComponentMeta = {
 	a11y: [
 		"Base UI announces toasts through an ARIA live region — `low` priority is polite, `high` is assertive.",
 		"Auto-dismiss timers pause on hover/focus and while the window is hidden.",
-		"ToastClose is keyboard-focusable and labelled; Esc dismisses the focused toast.",
+		"ToastClose is keyboard-focusable and labeled; Esc dismisses the focused toast.",
 		"ToastClose draws a 24px box (21px against the desktop root) and carries a 24x24+ POINTER TARGET behind it, per WCAG 2.5.8 — the glyph stays quiet because a dismiss control should not be the loudest thing in a toast. Base UI keeps the button out of the accessibility tree until the toast is focused; the toast itself is the announced element.",
 		"An action does NOT dismiss its toast — Base UI leaves that to the handler, so an action that opens a confirmation keeps the toast it is confirming. Call `toast.dismiss(id)` yourself when the action should close it.",
 		"Animate enter/leave via data-[starting-style]/data-[ending-style] rather than mount/unmount flips.",

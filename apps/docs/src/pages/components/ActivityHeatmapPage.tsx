@@ -47,7 +47,7 @@ export function ActivityHeatmapPage() {
 	const [day, setDay] = useState<string | null>(null)
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Activity Heatmap" lede={ledeFor(activityHeatmapMeta)} />
+			<PageHeader title="Activity Heatmap" lede={ledeFor(activityHeatmapMeta)} />
 
 			<ComponentPlayground meta={activityHeatmapMeta} />
 

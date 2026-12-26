@@ -12,7 +12,7 @@ Use SliderField for a bounded number in a panel, an inspector or a toolbar: opac
 
 ### Best practices
 
-- Do: Give it real bounds. The fill is the value's share of min to max, so the range has to be one a reader would recognise: 0 to 100%, 0 to 20px.
+- Do: Give it real bounds. The fill is the value's share of min to max, so the range has to be one a reader would recognize: 0 to 100%, 0 to 20px.
 - Do: Pass the unit as `suffix`. It renders after the number, and a string suffix is spoken with the value ("60%").
 - Do: Match the rung of the row: `xs` in a property grid beside ScrubField and an xs SelectTrigger, `sm` in a toolbar, `md` in a form.
 - Do: Give every field in a property grid the same width (w-36 in a 260px panel), so the fills share one scale and their ends line up down the column.

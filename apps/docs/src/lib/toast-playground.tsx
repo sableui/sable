@@ -89,7 +89,7 @@ export function ToastStage({ values }: { values: Record<string, PlaygroundValue>
 	const position = values.position as ToastPosition
 	const stacked = values.stacked === true
 	useEffect(() => setProvider({ position, stacked }), [position, stacked, setProvider])
-	return <Button onClick={() => show(values)}>Show toast</Button>
+	return <Button onClick={() => show(values)}>Publish report</Button>
 }
 
 /** Text as a JS string literal, quotes escaped. */

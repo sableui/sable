@@ -126,6 +126,23 @@ describe("AvatarGroup", () => {
 	})
 })
 
+describe("AvatarGroup initials", () => {
+	it("names the covered width on every avatar but the last, and centers initials on the rest", () => {
+		render(
+			<AvatarGroup aria-label="Team" size="xs">
+				<Avatar fallback="MO" />
+				<Avatar fallback="AC" variant="art" />
+			</AvatarGroup>,
+		)
+		expect(screen.getByRole("group")).toHaveClass("*:not-last:[--avatar-covered:calc(--spacing(1)+2px)]")
+		expect(screen.getByText("MO")).toHaveClass("pe-(--avatar-covered,0px)")
+		// The art fills the circle; only the letters on it move.
+		const art = screen.getByText("AC")
+		expect(art).toHaveClass("pe-(--avatar-covered,0px)", "size-full")
+		expect(art.parentElement).toHaveClass("pe-0")
+	})
+})
+
 describe("Avatar cutout", () => {
 	it("rings the avatar in the surface it sits on, thicker at portrait sizes", () => {
 		render(<Avatar fallback="AL" alt="Ada" size="lg" cutout />)

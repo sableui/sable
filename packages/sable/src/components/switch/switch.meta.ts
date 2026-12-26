@@ -99,13 +99,13 @@ export const switchMeta: ComponentMeta = {
 			slot: "response",
 			recipe: "motion-interactive",
 			part: "Root",
-			why: "The track is small and its hover change is subtle; without the ease the colour shift reads as a rendering glitch rather than a reaction.",
+			why: "The track is small and its hover change is subtle; without the ease the color shift reads as a rendering glitch rather than a reaction.",
 		},
 		{
 			slot: "transition",
 			recipe: "motion-interactive",
 			part: "Thumb",
-			why: "The thumb sliding IS the affordance — it shows the control has two ends and which one you are now at. Teleporting the thumb makes on and off two unrelated pictures, and users re-read the label to work out which they are looking at. motion-interactive is the right recipe because it declares `translate`, so the thumb transform and the track colour ease on one timeline instead of two.",
+			why: "The thumb sliding IS the affordance — it shows the control has two ends and which one you are now at. Teleporting the thumb makes on and off two unrelated pictures, and users re-read the label to work out which they are looking at. motion-interactive is the right recipe because it declares `translate`, so the thumb transform and the track color ease on one timeline instead of two.",
 		},
 		{
 			slot: "activity",

@@ -77,7 +77,12 @@ export const avatarVariants = cva(
  * eighth to a sixth of its footprint and wears a 2px ring in the colour of the
  * surface the group sits on, so the overlap reads as a cut-out rather than a
  * collision. The overlap is kept that small on purpose: at a quarter it cut
- * into faces and clipped centred two-letter initials.
+ * into faces.
+ *
+ * Even so the next avatar and its ring cover enough of a small circle to touch
+ * the second of two wide letters. Each size names that width (the overlap plus
+ * the 2px ring) as `--avatar-covered` on every avatar but the last, and the
+ * fallback pads its end by it, so initials centre on the part that shows.
  *
  * The ring colour is the inherited `--avatar-group-ring` custom property,
  * falling back to `--background` (the page). Set it once on a card, sheet, or
@@ -89,11 +94,11 @@ export const avatarGroupVariants = cva(
 	{
 		variants: {
 			size: {
-				"2xs": "*:not-first:-ms-1",
-				xs: "*:not-first:-ms-1",
-				sm: "*:not-first:-ms-1",
-				md: "*:not-first:-ms-1.5",
-				lg: "*:not-first:-ms-2",
+				"2xs": "*:not-first:-ms-1 *:not-last:[--avatar-covered:calc(--spacing(1)+2px)]",
+				xs: "*:not-first:-ms-1 *:not-last:[--avatar-covered:calc(--spacing(1)+2px)]",
+				sm: "*:not-first:-ms-1 *:not-last:[--avatar-covered:calc(--spacing(1)+2px)]",
+				md: "*:not-first:-ms-1.5 *:not-last:[--avatar-covered:calc(--spacing(1.5)+2px)]",
+				lg: "*:not-first:-ms-2 *:not-last:[--avatar-covered:calc(--spacing(2)+2px)]",
 			},
 			surface: {
 				background: "[--avatar-group-ring:var(--background)]",

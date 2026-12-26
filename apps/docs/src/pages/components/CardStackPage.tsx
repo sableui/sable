@@ -31,7 +31,7 @@ function Documents({ motion }: { motion?: "off" }) {
 export function CardStackPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Card Stack" lede={ledeFor(cardStackMeta)} />
+			<PageHeader title="Card Stack" lede={ledeFor(cardStackMeta)} />
 
 			<Section
 				title="The front card opens it"

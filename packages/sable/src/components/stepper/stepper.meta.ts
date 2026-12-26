@@ -62,7 +62,7 @@ export const stepperMeta: ComponentMeta = {
 				name: "StepperItem",
 				required: true,
 				description:
-					"One step: a numbered disc (a check when complete, a warning mark on error) — or, with `indicator=\"dot\"`, a dot centred on the title's first line — a title, and an optional description.",
+					"One step: a numbered disc (a check when complete, a warning mark on error) — or, with `indicator=\"dot\"`, a dot centered on the title's first line — a title, and an optional description.",
 			},
 			{
 				name: "Connector",
@@ -95,7 +95,7 @@ export const stepperMeta: ComponentMeta = {
 			type: '"number" | "dot"',
 			default: '"number"',
 			description:
-				"`number` for a flow the user moves through; `dot` for a timeline of events (delivery tracking, a document's history) where the position number adds nothing. The dot centres on the title's first line and scales with its type at every density.",
+				"`number` for a flow the user moves through; `dot` for a timeline of events (delivery tracking, a document's history) where the position number adds nothing. The dot centers on the title's first line and scales with its type at every density.",
 		},
 		{
 			name: "statusLabels",
@@ -153,7 +153,7 @@ export const stepperMeta: ComponentMeta = {
 			slot: "transition",
 			recipe: "motion-interactive",
 			part: "Indicator",
-			why: "When the user continues, the disc they leave fills and its connector darkens. Easing the colour makes that read as one step completing rather than the whole bar re-rendering.",
+			why: "When the user continues, the disc they leave fills and its connector darkens. Easing the color makes that read as one step completing rather than the whole bar re-rendering.",
 		},
 		{
 			slot: "activity",
@@ -164,7 +164,7 @@ export const stepperMeta: ComponentMeta = {
 	],
 	a11y: [
 		"Renders an ordered list, so assistive tech announces the step count and each step's position.",
-		"The current step carries aria-current=\"step\"; every title also gets a visually hidden status word (Completed, Not started, Needs attention), so state never depends on colour or the disc glyph.",
+		"The current step carries aria-current=\"step\"; every title also gets a visually hidden status word (Completed, Not started, Needs attention), so state never depends on color or the disc glyph.",
 		"Discs and connectors are aria-hidden — the number is already the list position.",
 		"Steps with onSelect render as native buttons with a visible focus ring; steps without it are not focusable.",
 	],

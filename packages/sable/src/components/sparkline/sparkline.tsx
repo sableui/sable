@@ -1,7 +1,7 @@
 "use client"
 
 import type { ComponentPropsWithRef, CSSProperties } from "react"
-import { areaPath, linePath, type Point } from "../../lib/chart/geometry"
+import { areaPath, type ChartCurve, linePath, type Point } from "../../lib/chart/geometry"
 import { drawTransition, riseTransition, stagger } from "../../lib/chart/motion"
 import { type ChartTone, toneColor } from "../../lib/chart/types"
 import { cn } from "../../lib/cn"
@@ -16,6 +16,12 @@ export interface SparklineProps extends Omit<ComponentPropsWithRef<"svg">, "chil
 	label: string
 	/** A line, a line over a soft fill, or columns. @default "line" */
 	variant?: "line" | "area" | "bar"
+	/**
+	 * How a line or an area runs between values, as on LineChart. `linear` goes
+	 * straight from value to value; `smooth` suits an average or a general trend.
+	 * @default "linear"
+	 */
+	curve?: ChartCurve
 	/** Colour by role. @default "primary" */
 	tone?: ChartTone
 	/**
@@ -45,7 +51,7 @@ const H = 32
  * stretched to fit, so it follows its container. For values a reader needs
  * to look up, use AreaChart or LineChart.
  */
-export function Sparkline({ data: series, label, variant = "line", tone = "primary", motion, animate, locale, className, ...props }: SparklineProps) {
+export function Sparkline({ data: series, label, variant = "line", curve = "linear", tone = "primary", motion, animate, locale, className, ...props }: SparklineProps) {
 	// A gap in the series (NaN from a missing reading) would put NaN in the
 	// path and draw nothing at all; the line skips it instead.
 	const data = series.every(Number.isFinite) ? series : series.filter(Number.isFinite)
@@ -94,13 +100,13 @@ export function Sparkline({ data: series, label, variant = "line", tone = "prima
 			<>
 				{variant === "area" ? (
 					<path
-						d={areaPath(pts, pts.map(([x]) => [x, H] as Point))}
+						d={areaPath(pts, pts.map(([x]) => [x, H] as Point), curve)}
 						className="[[data-reveal=out]_&]:opacity-0"
 						style={{ fill: color, fillOpacity: 0.16, transition: riseTransition("var(--motion-duration-slow)") } as CSSProperties}
 					/>
 				) : null}
 				<path
-					d={linePath(pts)}
+					d={linePath(pts, curve)}
 					pathLength={1}
 					fill="none"
 					strokeWidth={1.5}

@@ -19,7 +19,7 @@ export const flowPageMeta: PatternMeta = {
 		"The finished state replaces the whole flow: what happened in one heading, the one next place to go, and a way to get at anything that was left out.",
 	],
 	a11y: [
-		"One <main> with one h1 per step; the bar is a <header>, the foot a group named \"Import\", and the summary an <aside> labelled \"This import so far\".",
+		"One <main> with one h1 per step; the bar is a <header>, the foot a group named \"Import\", and the summary an <aside> labeled \"This import so far\".",
 		"The Stepper is an ordered list with aria-current=\"step\" and a hidden status word on every step; the phone's \"Step 1 of 3\" says the same in text.",
 		"The close button's accessible name says that closing discards the import.",
 		"Each column's Select is named for the column it maps, so the list reads without the visual arrow.",

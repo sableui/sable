@@ -50,14 +50,14 @@ Use LikeButton for a personal, reversible endorsement that other people can see 
 
 - **arrival** · Root · _no motion_ — It arrives with the post or row it belongs to. A page that loads with likes already given must be still: nothing blooms on mount.
 - **response** · Glyph · `motion-bloom` — Pressing it on is the moment. The glyph is 16px, so it needs real amplitude to read as an event: it grows from nothing past its size and settles, after a 90ms beat in which the ring leads. Inherits Button's motion-press for the press itself. Pressing off has no bloom — taking a like back is not a celebration.
-- **transition** · Burst · _custom (outside the recipe layer)_ — The follow-through: <Burst> draws a disc that hollows into a ring and shifts colour, then dots thrown outward in the theme's palette families. Expressive only — under `subtle` or reduced motion it renders nothing and the fill alone answers the press. The count rolls with NumberTicker.
+- **transition** · Burst · _custom (outside the recipe layer)_ — The follow-through: <Burst> draws a disc that hollows into a ring and shifts color, then dots thrown outward in the theme's palette families. Expressive only — under `subtle` or reduced motion it renders nothing and the fill alone answers the press. The count rolls with NumberTicker.
 - **activity** · Root · _no motion_ — There is no in-between state to show: the like is shown at once, before it is saved.
 
 ## Accessibility
 
 - A native <button> through Button, with `aria-pressed`. Enter and Space press it.
 - The accessible name is the label then the count ("Like 1,301"); the burst is aria-hidden and the rolling digits are hidden behind the count's real text.
-- The pressed state is carried by the filled glyph and `aria-pressed`, never by colour alone.
+- The pressed state is carried by the filled glyph and `aria-pressed`, never by color alone.
 - Under reduced motion the glyph fills and the count changes at once; the bloom and the burst are dropped.
 
 ## Related

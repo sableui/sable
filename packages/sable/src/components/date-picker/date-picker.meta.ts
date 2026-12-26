@@ -162,7 +162,7 @@ export const datePickerMeta: ComponentMeta = {
 			type: '"md" | "sm" | "xs"',
 			default: '"md"',
 			description:
-				"The trigger's rung. md is the form field beside Input and Select. sm is md one rung down, the same raised field: a date filter in a toolbar beside an sm SelectTrigger and sm buttons. xs is the property-grid rung (24px in a workspace): an inset panel-field well with no border, the same shape as SelectTrigger size=\"xs\" and ScrubField on the neighbouring rows of an inspector — use it for a due date in a PropertyRow instead of a native date input.",
+				"The trigger's rung. md is the form field beside Input and Select. sm is md one rung down, the same raised field: a date filter in a toolbar beside an sm SelectTrigger and sm buttons. xs is the property-grid rung (24px in a workspace): an inset panel-field well with no border, the same shape as SelectTrigger size=\"xs\" and ScrubField on the neighboring rows of an inspector — use it for a due date in a PropertyRow instead of a native date input.",
 		},
 		{
 			name: "locale",
@@ -203,7 +203,7 @@ export const datePickerMeta: ComponentMeta = {
 			name: "ref / id / aria-* / …",
 			type: "button attributes",
 			description:
-				"ref and every other button attribute are forwarded to the trigger, so a wrapping Field ties its label to the picker and announces its description and error, and a ref can focus it. Pass the aria attributes yourself only when labelling the picker without a Field.",
+				"ref and every other button attribute are forwarded to the trigger, so a wrapping Field ties its label to the picker and announces its description and error, and a ref can focus it. Pass the aria attributes yourself only when labeling the picker without a Field.",
 		},
 	],
 	tokensUsed: [
@@ -226,7 +226,7 @@ export const datePickerMeta: ComponentMeta = {
 		"Navigation chevrons render through the Icon adapter and inherit the calendar's button labels.",
 		"Esc and outside press dismiss the popover.",
 		"In a form the value rides a visually hidden, aria-hidden input with tabIndex -1 (not type=hidden, which constraint validation skips). When a required, empty picker blocks a submit the browser focuses that input, which hands focus straight to the trigger.",
-		"With granularity=\"minute\" the hour and minute Selects are full Base UI listboxes (typeahead, ARIA) labelled \"Hour\" and \"Minute\" (hourLabel / minuteLabel) inside a group named \"Time\" (timeLabel); selecting a day keeps the chosen time-of-day, so day and time can be set in any order.",
+		"With granularity=\"minute\" the hour and minute Selects are full Base UI listboxes (typeahead, ARIA) labeled \"Hour\" and \"Minute\" (hourLabel / minuteLabel) inside a group named \"Time\" (timeLabel); selecting a day keeps the chosen time-of-day, so day and time can be set in any order.",
 	],
 	examples: [
 		{
@@ -266,7 +266,7 @@ export const datePickerMeta: ComponentMeta = {
 </Form>`,
 		},
 		{
-			label: "Localised (de from date-fns/locale)",
+			label: "Localized (de from date-fns/locale)",
 			code: '<DatePicker locale={de} value={date} onValueChange={setDate} placeholder="Datum wählen" />',
 		},
 		{

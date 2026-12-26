@@ -89,11 +89,11 @@ export function ProfileFormBlock({ className, framed = true, onSave }: ProfileFo
 								<Input defaultValue={profile.handle} autoComplete="username" spellCheck={false} />
 							</Field>
 						</Grid>
-						<Field label="Bio" name="bio" description="Shown on your profile and in comments.">
+						<Field label="Bio" name="bio">
 							<Textarea rows={3} defaultValue={profile.bio} />
 						</Field>
 						<Grid cols={{ base: 1, sm: 2 }} gap={3}>
-							<Field label="Timezone" name="timezone" description="Release times use this zone.">
+							<Field label="Timezone" name="timezone">
 								<Select defaultValue={profile.timezone} items={timezones}>
 									<SelectTrigger />
 									<SelectContent>

@@ -8,7 +8,7 @@ const CHURN = [9, 8, 9, 7, 8, 6, 7, 5, 6, 4, 5, 4]
 export function SparklinePage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Sparkline" lede={ledeFor(sparklineMeta)} />
+			<PageHeader title="Sparkline" lede={ledeFor(sparklineMeta)} />
 			<ComponentPlayground meta={sparklineMeta} />
 
 			<Section title="Variants" description="A line, a line over a soft fill, or columns.">

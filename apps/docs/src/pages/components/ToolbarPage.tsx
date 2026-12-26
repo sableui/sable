@@ -27,7 +27,7 @@ import {
 export function ToolbarPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Toolbar" lede={ledeFor(toolbarMeta)} />
+			<PageHeader title="Toolbar" lede={ledeFor(toolbarMeta)} />
 
 			<ComponentPlayground meta={toolbarMeta} />
 

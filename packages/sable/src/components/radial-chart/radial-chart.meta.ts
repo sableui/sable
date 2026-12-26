@@ -79,7 +79,7 @@ export const radialChartMeta: ComponentMeta = {
 		{
 			name: "max",
 			type: "number",
-			default: "the largest value (stacked: the total; labelled: the largest value ÷ 0.75, leaving room for the labels)",
+			default: "the largest value (stacked: the total; labeled: the largest value ÷ 0.75, leaving room for the labels)",
 			description: "The value a full ring stands for."
 		},
 		{
@@ -109,12 +109,12 @@ export const radialChartMeta: ComponentMeta = {
 		{
 			name: "centerLabel",
 			type: "{ value: string | number; label?: string }",
-			description: "A value and caption in the middle. On a full ring the value holds the centre and the caption hangs below it. A number is formatted for you: in full up to 9,999, compact from 10,000 (10.2K); pass a string for units (\"7.2 GB\", \"72%\")."
+			description: "A value and caption in the middle. On a full ring the value holds the center and the caption hangs below it. A number is formatted for you: in full up to 9,999, compact from 10,000 (10.2K); pass a string for units (\"7.2 GB\", \"72%\")."
 		},
 		{
 			name: "legend",
 			type: "boolean",
-			default: "true unless rings are labelled",
+			default: "true unless rings are labeled",
 			description: "Show the legend."
 		},
 		{
@@ -138,7 +138,7 @@ export const radialChartMeta: ComponentMeta = {
 			name: "motion",
 			type: "\"full\" | \"subtle\" | \"off\"",
 			default: "\"full\"",
-			description: "How much motion this component uses: `full` (default) inherits the app's policy, `subtle` keeps feedback and drops the flourish, `off` stills it. It can only turn motion down — it never overrides a reader's reduce-motion setting. The draw-on, the ring morph and the rolling centre number are the flourish; the hover dim is the feedback `subtle` keeps."
+			description: "How much motion this component uses: `full` (default) inherits the app's policy, `subtle` keeps feedback and drops the flourish, `off` stills it. It can only turn motion down — it never overrides a reader's reduce-motion setting. The draw-on, the ring morph and the rolling center number are the flourish; the hover dim is the feedback `subtle` keeps."
 		},
 		{
 			name: "animate",
@@ -198,8 +198,8 @@ export const radialChartMeta: ComponentMeta = {
 		{
 			slot: "transition",
 			recipe: "custom",
-			part: "Centre value",
-			why: "A numeric centre value rolls to its new total digit by digit (NumberTicker) when the data changes, so the headline is seen moving with the rings instead of being found different afterwards. Expressive: under `subtle` it updates in place."
+			part: "Center value",
+			why: "A numeric center value rolls to its new total digit by digit (NumberTicker) when the data changes, so the headline is seen moving with the rings instead of being found different afterwards. Expressive: under `subtle` it updates in place."
 		},
 		{
 			slot: "transition",
@@ -217,7 +217,7 @@ export const radialChartMeta: ComponentMeta = {
 	a11y: [
 		"The drawing is aria-hidden; the same numbers are in a visually hidden data table (captioned by `label`) that the chart is aria-describedby, so assistive tech reads values, not shapes.",
 		"With a tooltip, the chart is one tab stop (role=group, aria-roledescription=\"chart\"): arrow keys, Home and End step through the data, Escape clears, and each step is announced in a polite live region.",
-		"Colour is never the only key: series are named in the legend, tooltip and table."
+		"Color is never the only key: series are named in the legend, tooltip and table."
 	],
 	examples: [
 		{

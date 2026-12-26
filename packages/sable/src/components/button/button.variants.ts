@@ -21,9 +21,13 @@ import { FLOATING_STATES, FLOATING_SURFACE } from "../../lib/floating"
  * so a ButtonGroup can square the inner corners of a joined pair by setting a
  * var on its children, never by fighting the radius class with an override.
  */
-/** Focus for the on-colour tiers: an ink ring past a transparent gap (see below). */
+/**
+ * Focus for the on-color tiers: a 2px ink line past a gap that shows the fill
+ * (see below). An outline, because a ring is a shadow: one offset by a
+ * transparent gap paints through the gap, and drew a solid 4px band.
+ */
 const ON_COLOR_FOCUS =
-	"focus-visible:ring-current focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+	"focus-visible:ring-0 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
 
 /*
  * No type utility here — `button.tsx` appends `useTypeTier().action`, so a

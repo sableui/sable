@@ -11,8 +11,7 @@ import {
 export function EmptyStatePage() {
 	return (
 		<>
-			<PageHeader
-				eyebrow="Components"
+			<PageHeader
 				title="Empty State"
 				lede={ledeFor(emptyStateMeta)}
 			/>

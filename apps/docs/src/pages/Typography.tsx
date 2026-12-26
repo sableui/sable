@@ -1,6 +1,7 @@
 import { CodeBlock, useSableTheme } from "@sableui/react"
 import { useLayoutEffect, useRef, useState } from "react"
-import { Example, InlineCode, PageHeader, Section } from "../components/docs-ui"
+import { Example, PageHeader, Section } from "../components/docs-ui"
+import { Prose } from "../components/Markdown"
 import { useCustomizer } from "../customizer/CustomizerProvider"
 
 interface Spec {
@@ -134,11 +135,7 @@ export function TypographyPage() {
 				description="One number scales every size on the page. This site uses 14 on wide screens; the default is 16."
 			>
 				<CodeBlock code={`:root {\n  --type-base: 14;\n}`} />
-				<p className="text-body-md text-muted-foreground">
-					Set it on <InlineCode>:root</InlineCode>, a theme scope or a preset. Leave the root{" "}
-					<InlineCode>font-size</InlineCode> alone: changing it also resizes every rem and overrides the reader's
-					browser text size.
-				</p>
+				<Prose>{"Set it on `:root`, a theme scope or a preset. Leave the root `font-size` alone: changing it also resizes every rem and overrides the reader's browser text size."}</Prose>
 			</Section>
 
 			<Section title="Display" description="For a landing page hero. One per view, and never inside a product screen.">

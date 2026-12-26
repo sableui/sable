@@ -89,7 +89,7 @@ export const badgeMeta: ComponentMeta = {
 			name: "tone",
 			type: '"neutral" | "1" | "2" | "3" | "info" | "success" | "warning" | "destructive" | "red" | "orange" | "yellow" | "green" | "teal" | "blue" | "purple" | "pink"',
 			default: '"neutral"',
-			description: "What it means. Every appearance takes every tone. The palette families (red … pink) are categories with no meaning attached — tags, labels, project colours — painted from the theme's generated palette, so they lean toward the brand and read in both modes.",
+			description: "What it means. Every appearance takes every tone. The palette families (red … pink) are categories with no meaning attached — tags, labels, project colors — painted from the theme's generated palette, so they lean toward the brand and read in both modes.",
 		},
 		{
 			name: "size",
@@ -171,7 +171,7 @@ export const badgeMeta: ComponentMeta = {
 			code: '<Row gap={1}><Badge tone="1">Business</Badge><Badge tone="2">Studio</Badge><Badge tone="3">Starter</Badge></Row>',
 		},
 		{
-			label: "Palette colours (categories)",
+			label: "Palette colors (categories)",
 			code: '<Row gap={1}><Badge tone="blue">Design</Badge><Badge tone="teal">Research</Badge><Badge tone="orange">Marketing</Badge><Badge tone="pink" appearance="outline">Ops</Badge><Badge tone="purple" appearance="solid">Launch</Badge></Row>',
 		},
 		{

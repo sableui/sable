@@ -11,8 +11,8 @@ const accessibility: Foundation = {
 			title: "Floors",
 			terms: [
 				{ name: "Contrast", value: "4.5:1 text · 3:1 UI and large text", use: "Every semantic text/surface pair is checked per theme by contrast.test.ts." },
-				{ name: "Hit area", value: "44×44px on touch · 24×24px floor", use: "A control that stands alone (a dialog's close, a banner's dismiss, a code block's copy, a carousel's arrows) grows its target to 44px under a coarse pointer without moving layout (hit-target, or lib/hit-target's hitTargetTouch inside components). Controls packed in a row (pagination numbers, calendar days, chips, tree disclosures) keep the WCAG 2.5.8 24px floor: their pitch sets their target, and a 44px slop would steal taps from the neighbour." },
-				{ name: "Focus", value: "ring-2 ring-ring, full opacity", use: "Sable already draws it on every component and every plain element; an app adds nothing. A text field focused by a click or tap colours its own edge instead of drawing the ring, unless it is invalid or the reader asked for more contrast. Under forced colors, where every box-shadow ring is dropped, styles.css puts a 2px Highlight outline on :focus-visible instead." },
+				{ name: "Hit area", value: "44×44px on touch · 24×24px floor", use: "A control that stands alone (a dialog's close, a banner's dismiss, a code block's copy, a carousel's arrows) grows its target to 44px under a coarse pointer without moving layout (hit-target, or lib/hit-target's hitTargetTouch inside components). Controls packed in a row (pagination numbers, calendar days, chips, tree disclosures) keep the WCAG 2.5.8 24px floor: their pitch sets their target, and a 44px slop would steal taps from the neighbor." },
+				{ name: "Focus", value: "ring-2 ring-ring, full opacity", use: "Sable already draws it on every component and every plain element; an app adds nothing. A text field focused by a click or tap colors its own edge instead of drawing the ring, unless it is invalid or the reader asked for more contrast. Under forced colors, where every box-shadow ring is dropped, styles.css puts a 2px Highlight outline on :focus-visible instead." },
 				{ name: "Mobile input text", value: "≥ 16px", use: "iOS Safari zooms the page on focus below it." },
 				{ name: "Reduced motion", value: "--motion-scale: 0", use: "Transitions resolve instantly; loaders hold their first frame." },
 			],
@@ -61,7 +61,7 @@ const accessibility: Foundation = {
 		},
 		{
 			never: "A global `:focus-visible` rule in app CSS (`:focus-visible { outline: … }`, `*:focus { outline: none }`).",
-			instead: "Nothing. Sable draws focus on components and plain elements. To change the colour, set `--ring`; for one custom control, style that control.",
+			instead: "Nothing. Sable draws focus on components and plain elements. To change the color, set `--ring`; for one custom control, style that control.",
 			why: "Unlayered app CSS beats Sable's layered utilities, so every component draws the app's outline and its own ring. Removing outlines globally leaves plain elements with no focus at all.",
 			enforcedBy: "sable-lint: global-focus-style",
 		},
@@ -73,13 +73,13 @@ const accessibility: Foundation = {
 		},
 		{
 			never: "A brand or status fill retuned under its old label — dark ink on a bright red that passes 4.5:1 at APCA Lc 42.",
-			instead: "A label that clears 4.5:1 and APCA Lc 60 in both modes. Move the fill's lightness, not its hue, keeping the ink its colour takes. A status colour on a surface is its own token (`--destructive-text`), so the fill can move freely.",
+			instead: "A label that clears 4.5:1 and APCA Lc 60 in both modes. Move the fill's lightness, not its hue, keeping the ink its color takes. A status color on a surface is its own token (`--destructive-text`), so the fill can move freely.",
 			why: "The ratio alone passes labels that read muddy. A deliberate brand pair is allowed with a recorded reason (lint disable or preset exceptions).",
 			enforcedBy: "sable-lint: label-contrast",
 		},
 		{
 			never: "A label fill painted on a mark that carries no text — a meter, a segmented bar, a status dot, a chart series, a soft tint.",
-			instead: "The colour's `-mark` token (`bg-success-mark`, `bg-tone-warning-mark/15`): the same hue lifted and saturated, held to 2:1 on the page. Text contrast is for text; a graphic owes visibility, and 3:1 (WCAG 1.4.11) only when it is the sole carrier of its meaning.",
+			instead: "The color's `-mark` token (`bg-success-mark`, `bg-tone-warning-mark/15`): the same hue lifted and saturated, held to 2:1 on the page. Text contrast is for text; a graphic owes visibility, and 3:1 (WCAG 1.4.11) only when it is the sole carrier of its meaning.",
 			why: "A fill is pinned dark enough for a white label. On a bar or dot with nothing to label, that darkness only reads as mud: a brown warning, a forest-green success.",
 		},
 		{

@@ -5,15 +5,15 @@ export const orderTrackingBlockMeta: BlockMeta = {
 	family: "Commerce",
 	kind: "card",
 	width: { min: "18rem", max: "20rem" },
-	summary: "An order status card: order number, item and a status Badge in the header over a vertical dot Stepper of delivery milestones.",
+	summary: "An order status card: order number and item in the header over a vertical dot Stepper of delivery milestones.",
 	intent:
 		"Reach for this for anything that moves through known stages — a delivery, an application, a review, a deployment. For an open-ended activity log, use a list of Entity rows with timestamps instead.",
 	notes: [
 		"The Stepper's `current` is the step under way; finished steps show their timestamp and future steps show none.",
-		"The status Badge restates the current stage in one word so the card scans without reading the steps.",
+		"The Stepper is the one place the status is said. Add a Badge to the header only for an exception, such as a delayed or failed delivery.",
 	],
 	a11y: [
-		"The Stepper is labelled \"Delivery status\" and marks the current step for assistive tech.",
-		"The Badge's tone is backed by its text; colour alone never carries the status.",
+		"The Stepper is labeled \"Delivery status\" and marks the current step for assistive tech.",
+		"Each step's state is in its text and its mark, never in color alone.",
 	],
 }

@@ -68,6 +68,36 @@ function segments(pts: Point[], curve: ChartCurve): string {
 	return out
 }
 
+/**
+ * The line as straight pieces, one run per unbroken stretch, for asking what it
+ * passes through. A smooth line is cut fine enough to stand in for its curve.
+ */
+export function lineRuns(pts: (Point | null)[], curve: ChartCurve): Point[][] {
+	return presentRuns(pts).map((run) => {
+		const p = run.map((i) => pts[i] as Point)
+		if (p.length < 2 || curve === "linear") return p
+		const m = curve === "smooth" ? monotoneTangents(p) : []
+		const out = [p[0]]
+		for (let i = 1; i < p.length; i++) {
+			const [x0, y0] = p[i - 1]
+			const [x1, y1] = p[i]
+			if (curve === "step") {
+				const mid = (x0 + x1) / 2
+				out.push([mid, y0], [mid, y1], [x1, y1])
+				continue
+			}
+			for (let s = 1; s <= 8; s++) {
+				const t = s / 8
+				const h = 1 - t
+				const dx = (x1 - x0) / 3
+				const y = h ** 3 * y0 + 3 * h * h * t * (y0 + dx * m[i - 1]) + 3 * h * t * t * (y1 - dx * m[i]) + t ** 3 * y1
+				out.push([x0 + (x1 - x0) * t, y])
+			}
+		}
+		return out
+	})
+}
+
 export function linePath(pts: Point[], curve: ChartCurve = "smooth"): string {
 	if (!pts.length) return ""
 	return `M${f(pts[0][0])},${f(pts[0][1])}${segments(pts, curve)}`

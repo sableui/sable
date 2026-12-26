@@ -5,7 +5,7 @@ export default {
 	do: [
 		"Name each step with a word or two.",
 		"Go vertical when steps need a description or there are more than five.",
-		"Use the dot style for a timeline of events, each with a title and time.",
+		"Use the dot style for events still under way, like a delivery. For past events, use a timeline.",
 		"Let people go back to finished steps only if editing them works.",
 	],
 	dont: [

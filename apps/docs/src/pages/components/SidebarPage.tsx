@@ -78,8 +78,7 @@ function CollapsibleDemo() {
 export function SidebarPage() {
 	return (
 		<>
-			<PageHeader
-				eyebrow="Components"
+			<PageHeader
 				title="Sidebar"
 				lede={ledeFor(sidebarMeta)}
 			/>

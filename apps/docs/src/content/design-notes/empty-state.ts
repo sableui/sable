@@ -12,6 +12,5 @@ export default {
 		"Write \"No data\". It helps no one.",
 		"Put anything people need later here. It vanishes once content exists.",
 		"Use it for an error inside a working page. Use a banner or an inline message.",
-		"Show a raw error message or stack trace.",
 	],
 } satisfies DesignNotes

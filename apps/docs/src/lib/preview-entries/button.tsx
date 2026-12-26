@@ -4,7 +4,7 @@ import { as, type PreviewEntry } from "../preview-kit"
 
 const entry: PreviewEntry = {
 	meta: buttonMeta,
-	text: "Publish",
+	text: "New project",
 	only: ["variant", "size", "loading"],
 	slots: [
 		{ prop: "iconStart", label: "Leading icon", element: <Icon name="plus" />, source: '<Icon name="plus" />' },

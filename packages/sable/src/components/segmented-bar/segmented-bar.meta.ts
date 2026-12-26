@@ -3,7 +3,7 @@ import type { ComponentMeta } from "../../lib/meta"
 export const segmentedBarMeta: ComponentMeta = {
 	name: "SegmentedBar",
 	summary:
-		"One bar split into the parts of a whole — revenue by type, storage by kind, results by outcome. Segments size by their share of the total; the bar is one labelled image to assistive tech.",
+		"One bar split into the parts of a whole — revenue by type, storage by kind, results by outcome. Segments size by their share of the total; the bar is one labeled image to assistive tech.",
 	keywords: ["breakdown", "stacked", "segmented", "proportion", "split", "distribution", "category", "bar", "share"],
 	usage: {
 		description:
@@ -17,7 +17,7 @@ export const segmentedBarMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description:
-					"Show the legend's shares in text (\"42%\") — colour identifies a segment, but the number is what a reader compares.",
+					"Show the legend's shares in text (\"42%\") — color identifies a segment, but the number is what a reader compares.",
 			},
 			{
 				guidance: "dont",
@@ -98,13 +98,13 @@ export const segmentedBarMeta: ComponentMeta = {
 			slot: "transition",
 			recipe: "custom",
 			part: "Segment",
-			why: "Each segment's share and colour ease on the motion tokens when the data changes (no recipe animates flex-grow), so the reader sees which part grew.",
+			why: "Each segment's share and color ease on the motion tokens when the data changes (no recipe animates flex-grow), so the reader sees which part grew.",
 		},
 		{ slot: "activity", recipe: "none", part: "SegmentedBar", why: "No indeterminate state — an unknown breakdown is not drawn." },
 	],
 	a11y: [
 		"Rendered role=img with an aria-label built from `label` and each segment's share (\"Revenue by channel: Direct 42%, Partners 27%\"), so the whole breakdown is read in one stop.",
-		"Colour alone does not identify a segment: always show a legend with each segment's label beside the bar.",
+		"Color alone does not identify a segment: always show a legend with each segment's label beside the bar.",
 	],
 	examples: [
 		{

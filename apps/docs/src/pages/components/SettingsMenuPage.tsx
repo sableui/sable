@@ -151,7 +151,6 @@ export function SettingsMenuPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Settings Menu"
 				lede={ledeFor(settingsMenuMeta)}
 			/>

@@ -2,9 +2,8 @@
 
 import { useRef, useState } from "react"
 import { Button } from "../components/button"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardList, CardTitle } from "../components/card"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../components/card"
 import { EmptyState } from "../components/empty-state"
-import { Entity } from "../components/entity"
 import { MediaImage } from "../components/media-image"
 import { NumberField } from "../components/number-field"
 import { NumberTicker } from "../components/number-ticker"
@@ -14,7 +13,7 @@ import { cn } from "../lib/cn"
 // ---block-code---
 // `image` is the product photo URL; left empty, it paints art seeded by the title.
 const lines = [
-	{ id: "throw", title: "Linen throw blanket", detail: "Oat · 130 × 170 cm", price: 64, quantity: 1, image: "" },
+	{ id: "throw", title: "Linen throw blanket", detail: "Oat, 130 × 170 cm", price: 64, quantity: 1, image: "" },
 	{ id: "mug", title: "Stoneware mug", detail: "Speckled white", price: 18, quantity: 2, image: "" },
 	{ id: "candle", title: "Cedar candle", detail: "220 g", price: 24, quantity: 1, image: "" },
 ]
@@ -70,34 +69,39 @@ export function CartBlock({ className, framed = true, onQuantityChange, onRemove
 				<CardDescription>{count === 1 ? "1 item" : `${count.toLocaleString("en-US")} items`}</CardDescription>
 			</CardHeader>
 			{cart.length ? (
-				<CardList divided={false}>
-					{cart.map((line) => (
-						<Entity
-							key={line.id}
-							leading={<MediaImage src={line.image} seed={line.title} className="size-14 shrink-0 rounded-md" />}
-							title={line.title}
-							// A line with no detail shows its price alone, not a leading dot.
-							subtitle={[line.detail, money.format(line.price)].filter(Boolean).join(" · ")}
-							subtitleWrap
-							action={
-								<div className="flex items-center gap-1">
-									<NumberField
-										size="sm"
-										min={1}
-										max={maxQuantity}
-										value={line.quantity}
-										onValueChange={(next: number | null) => setQuantity(line.id, next ?? 1)}
-										aria-label={`Quantity of ${line.title}`}
-										className="w-24"
-									/>
-									<Button variant="ghost" size="icon-sm" bleed="end" aria-label={`Remove ${line.title}`} onClick={() => remove(line)}>
-										<Icon name="trash" />
-									</Button>
+				<CardContent>
+					<ul className="flex flex-col gap-5">
+						{cart.map((line) => (
+							<li key={line.id} className="flex gap-3">
+								<MediaImage src={line.image} seed={line.title} className="size-16 shrink-0 rounded-md" />
+								{/* The name and its price share the first line and the controls
+								    sit under them, so a long name wraps instead of being cut and
+								    the prices line up with the sums below. */}
+								<div className="flex min-w-0 flex-1 flex-col gap-2">
+									<div className="flex items-baseline justify-between gap-3">
+										<span className="min-w-0 wrap-anywhere text-title-sm">{line.title}</span>
+										<span className="shrink-0 text-num-sm">{money.format(line.price * line.quantity)}</span>
+									</div>
+									{line.detail ? <span className="-mt-2 text-body-sm text-muted-foreground">{line.detail}</span> : null}
+									<div className="flex items-center justify-between gap-3">
+										<NumberField
+											size="sm"
+											min={1}
+											max={maxQuantity}
+											value={line.quantity}
+											onValueChange={(next: number | null) => setQuantity(line.id, next ?? 1)}
+											aria-label={`Quantity of ${line.title}`}
+											className="w-24"
+										/>
+										<Button variant="ghost" size="icon-sm" bleed="end" aria-label={`Remove ${line.title}`} onClick={() => remove(line)}>
+											<Icon name="trash" />
+										</Button>
+									</div>
 								</div>
-							}
-						/>
-					))}
-				</CardList>
+							</li>
+						))}
+					</ul>
+				</CardContent>
 			) : (
 				<CardContent>
 					<EmptyState icon={<Icon name="inbox" />} title="Your cart is empty" description="Items you add show up here." />

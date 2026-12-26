@@ -71,7 +71,6 @@ export function AgentAvatarPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Agent Avatar"
 				lede={ledeFor(agentAvatarMeta)}
 			/>

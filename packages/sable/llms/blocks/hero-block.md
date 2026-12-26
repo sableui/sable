@@ -1,6 +1,6 @@
 # HeroBlock
 
-A centred hero: an outline Badge eyebrow, the page's h1 at display size, a lede, a primary and an outline call to action, and an install command in a CodeBlock.
+A centered hero: one short eyebrow, the page's h1 at display size, a lede, a primary and an outline call to action, and an install command in a CodeBlock.
 
 **Intent:** Reach for this to open a product or developer-tool landing page. A brand page that leads with a product scene beside the headline is the BrandLandingPage page shell's hero.
 
@@ -16,15 +16,15 @@ A centred hero: an outline Badge eyebrow, the page's h1 at display size, a lede,
 ## Accessibility
 
 - Calls to action are links styled as Buttons (render={<a />}), because they navigate.
-- The CodeBlock's copy button is labelled and announces when it has copied.
+- The CodeBlock's copy button is labeled and announces when it has copied.
 
 ## Source
 
 ```tsx
-import { Badge, Button, cn, CodeBlock, Icon, Region, Row, Stack } from "@sableui/react"
+import { Button, cn, CodeBlock, Region, Row, Stack } from "@sableui/react"
 
 const hero = {
-	eyebrow: "Open source · MIT licensed",
+	eyebrow: "Open source, MIT licensed",
 	title: "Product UI your agents can't get wrong",
 	lede: "Sable is a themeable React component library with enforced tokens, typography, and motion, documented for coding agents as carefully as for people.",
 	primary: { label: "Get started", href: "/docs/getting-started" },
@@ -43,9 +43,7 @@ export function HeroBlock({ className }: HeroBlockProps) {
 				{/* w-full: centred in its parent this column would otherwise be as wide as
 				    its widest child, so a long eyebrow would widen the headline with it. */}
 				<Stack gap={4} align="center" className="w-full text-center">
-					<Badge appearance="outline" size="sm" icon={<Icon name="sparkles" />}>
-						{hero.eyebrow}
-					</Badge>
+					<p className="text-overline text-muted-foreground">{hero.eyebrow}</p>
 					<h1 className="max-w-4xl text-balance text-display-lg wrap-anywhere sm:text-display-2xl">{hero.title}</h1>
 					<p className="max-w-(--measure-prose) text-pretty text-body-lg text-muted-foreground wrap-anywhere">{hero.lede}</p>
 					<Row gap={2} justify="center" wrap className="pt-2">

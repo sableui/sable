@@ -37,7 +37,7 @@ Use Toast for transient feedback caused by a user action: saved, failed, copied,
 | ToastContent | Base UI Toast.Content props + className | The toast's contents as one row. In a stacked viewport it fades on the cards behind the front one and returns when the stack fans out. Wrap a hand-composed toast's parts in it so a stacked viewport can hide them. |
 | ToastTitle | Base UI Toast.Title props + className | The toast headline (text-title-sm). Auto-associated as the toast's accessible name. |
 | ToastDescription | Base UI Toast.Description props + className | Supporting body copy beneath the title (text-body-sm, muted). Auto-associated as the toast's accessible description. |
-| ToastClose | Base UI Toast.Close props + className | Dismiss button. Base UI handles the close and leave animation; labelled "Dismiss" by default (dismissLabel). Its 24px glyph box keeps a 44px target under a coarse pointer. |
+| ToastClose | Base UI Toast.Close props + className | Dismiss button. Base UI handles the close and leave animation; labeled "Dismiss" by default (dismissLabel). Its 24px glyph box keeps a 44px target under a coarse pointer. |
 | ToastAction | Base UI Toast.Action props + className | Inline action button (e.g. Undo). The imperative path renders one on every toast and Base UI sources its label and handler from that toast's `actionProps`, rendering nothing when there are none — so `toast(msg, { actionProps })` is all an action needs. Reach for the component directly only when composing a toast by hand; compose with render={<Button … />}. |
 
 ## Props
@@ -73,7 +73,7 @@ Use Toast for transient feedback caused by a user action: saved, failed, copied,
 
 - Base UI announces toasts through an ARIA live region — `low` priority is polite, `high` is assertive.
 - Auto-dismiss timers pause on hover/focus and while the window is hidden.
-- ToastClose is keyboard-focusable and labelled; Esc dismisses the focused toast.
+- ToastClose is keyboard-focusable and labeled; Esc dismisses the focused toast.
 - ToastClose draws a 24px box (21px against the desktop root) and carries a 24x24+ POINTER TARGET behind it, per WCAG 2.5.8 — the glyph stays quiet because a dismiss control should not be the loudest thing in a toast. Base UI keeps the button out of the accessibility tree until the toast is focused; the toast itself is the announced element.
 - An action does NOT dismiss its toast — Base UI leaves that to the handler, so an action that opens a confirmation keeps the toast it is confirming. Call `toast.dismiss(id)` yourself when the action should close it.
 - Animate enter/leave via data-[starting-style]/data-[ending-style] rather than mount/unmount flips.

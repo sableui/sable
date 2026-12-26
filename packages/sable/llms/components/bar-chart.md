@@ -2,7 +2,7 @@
 
 **Status:** beta
 
-Bars comparing amounts across categories: grouped, stacked or stacked to 100%, vertical columns or horizontal bars, with value labels, per-category colours and a separate tone for negative values. Bars rise from the baseline in sequence as the chart scrolls into view.
+Bars comparing amounts across categories: grouped, stacked or stacked to 100%, vertical columns or horizontal bars, with value labels, per-category colors and a separate tone for negative values. Bars rise from the baseline in sequence as the chart scrolls into view.
 
 **Keywords:** chart, bar, column, histogram, compare, stacked, grouped, horizontal, analytics, dashboard
 
@@ -23,7 +23,7 @@ Use BarChart to compare amounts across categories — the default chart for "how
 | --- | --- | --- | --- |
 | data | Record<string, unknown>[] | — | The rows, in order along the category axis. |
 | index | string | — | The datum field naming each row's category (a month, a day, a channel). |
-| series | { key: string; label: string; tone?: ChartTone; color?: string; icon?: string }[] | — | The measures to plot: the datum field, its name in the legend/tooltip/table, and its colour (a tone by role, or any CSS colour). Omitted, series take the chart palette in order: --chart-1 … --chart-8, validated for colour-blind separation in light and dark; a theme may override the set. |
+| series | { key: string; label: string; tone?: ChartTone; color?: string; icon?: string }[] | — | The measures to plot: the datum field, its name in the legend/tooltip/table, and its color (a tone by role, or any CSS color). Omitted, series take the chart palette in order: --chart-1 … --chart-8, validated for color-blind separation in light and dark; a theme may override the set. |
 | label | string | — | What the chart shows. Its accessible name and the caption of the data table assistive tech reads. |
 | className | string | "h-60" | Sizes the chart (plot + legend). Set a height: `h-72`, `aspect-video h-auto`. |
 | valueFormatter | (value: number) => string | — | Format values everywhere (axis, labels, tooltip, table) — units like "$12,480". Default: compact on the axis, full elsewhere. |
@@ -48,8 +48,8 @@ Use BarChart to compare amounts across categories — the default chart for "how
 | orientation | "vertical" \| "horizontal" | "vertical" | `vertical` columns rise from the bottom; `horizontal` bars run from the left, for long category names. |
 | stacked | boolean \| "expand" | false | Stack the series in one bar, or `"expand"` to show each category as 100%. Unstacked series sit side by side. |
 | labels | boolean \| "inside" | false | Print each bar's value at its end, or (`"inside"`, horizontal) the category name inside the bar as well. |
-| colorBy | "series" \| "index" | "series" | Colour by series, or give each category its own tone (one series). |
-| negativeTone | "1" \| "2" \| "3" \| "info" \| "warning" \| "primary" \| "neutral" \| "success" \| "destructive" | — | Colour negative values with this tone. |
+| colorBy | "series" \| "index" | "series" | Color by series, or give each category its own tone (one series). |
+| negativeTone | "1" \| "2" \| "3" \| "info" \| "warning" \| "primary" \| "neutral" \| "success" \| "destructive" | — | Color negative values with this tone. |
 | radius | number | 4 | Corner radius of each bar's far end, in px. Stacks round only the outer segment. |
 | barWidth | number | 24 | Maximum thickness of a bar, in px: the band's leftover is air, not a fatter bar. Raise it for a bolder presentation look. |
 
@@ -68,7 +68,7 @@ Use BarChart to compare amounts across categories — the default chart for "how
 
 - The drawing is aria-hidden; the same numbers are in a visually hidden data table (captioned by `label`) that the chart is aria-describedby, so assistive tech reads values, not shapes.
 - With a tooltip, the chart is one tab stop (role=group, aria-roledescription="chart"): arrow keys, Home and End step through the data, Escape clears, and each step is announced in a polite live region.
-- Colour is never the only key: series are named in the legend, tooltip and table.
+- Color is never the only key: series are named in the legend, tooltip and table.
 
 ## Related
 
@@ -93,7 +93,7 @@ import { BarChart } from "@sableui/react"
 />
 ```
 
-### Horizontal, labelled inside
+### Horizontal, labeled inside
 
 ```tsx
 import { BarChart } from "@sableui/react"

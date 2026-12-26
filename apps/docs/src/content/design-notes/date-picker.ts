@@ -1,7 +1,7 @@
 import type { DesignNotes } from "."
 
 export default {
-	intro: "Picks a date, or a date and a time, from a compact button that opens a calendar. Use it where typing a date is error-prone.",
+	intro: "Picks a date, a time or a date range from a compact button. Use it where typing a date is error-prone.",
 	do: [
 		"Show which days can't be picked when date rules apply.",
 		"Let the button show the full, written-out date once chosen.",

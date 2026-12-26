@@ -2,7 +2,7 @@
 
 **Status:** stable
 
-A non-message row in a conversation: streaming status, system note, bordered notice, or a labelled rule for date breaks. Quieter than the message tier by design.
+A non-message row in a conversation: streaming status, system note, bordered notice, or a labeled rule for date breaks. Quieter than the message tier by design.
 
 **Keywords:** chat status, typing indicator, thinking, streaming, tool call, system message, date separator, date break, conversation divider
 
@@ -25,7 +25,7 @@ Everything in a conversation that is not a message. Date breaks, "Carla joined",
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| variant | "status" \| "note" \| "bordered" \| "separator" | "status" | `status` for live activity, `note` for a system event, `bordered` for a note that needs containing, `separator` for a labelled rule. |
+| variant | "status" \| "note" \| "bordered" \| "separator" | "status" | `status` for live activity, `note` for a system event, `bordered` for a note that needs containing, `separator` for a labeled rule. |
 | icon | string | — | Semantic icon name shown before the label, resolved through IconProvider. |
 | spin | boolean | false | Spin the icon — pair with `icon="spinner"` for work in flight. |
 | shimmer | boolean | false | Sweep the label while something is streaming, via the scale-aware `motion-text-shimmer` recipe (freezes under reduced motion). |
@@ -92,7 +92,7 @@ import { Bubble, Marker, Message, MessageScroller } from "@sableui/react"
 
 <MessageScroller className="h-96">
 	<Marker variant="separator">Today</Marker>
-	<Message messageId="m1"><Bubble>Can you summarise the release?</Bubble></Message>
+	<Message messageId="m1"><Bubble>Can you summarize the release?</Bubble></Message>
 	<Marker variant="note" icon="sparkles">Ran changelog — 12 entries</Marker>
 	<Marker icon="spinner" spin shimmer>Writing the answer</Marker>
 </MessageScroller>

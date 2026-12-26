@@ -145,7 +145,7 @@ export const calendarMeta: ComponentMeta = {
 			slot: "response",
 			recipe: "motion-interactive",
 			part: "Day",
-			why: "Days ease their hover wash, and the month arrows are ghost Buttons on Button's own recipe. Across a seven-column grid the pointer crosses many cells at once, and an eased wash reads as a cursor travelling rather than a grid flashing.",
+			why: "Days ease their hover wash, and the month arrows are ghost Buttons on Button's own recipe. Across a seven-column grid the pointer crosses many cells at once, and an eased wash reads as a cursor traveling rather than a grid flashing.",
 		},
 		{
 			slot: "transition",

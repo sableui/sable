@@ -60,7 +60,7 @@ export const buttonGroupMeta: ComponentMeta = {
 	tokensUsed: [],
 	a11y: [
 		"Renders role=\"group\", so assistive tech announces the buttons as one set; name it with aria-label.",
-		"Each child keeps its own focus stop and label; a focused child is raised above its neighbour so its ring is drawn whole.",
+		"Each child keeps its own focus stop and label; a focused child is raised above its neighbor so its ring is drawn whole.",
 		"An icon-only chevron that opens a menu needs its own aria-label, such as \"More page actions\".",
 	],
 	examples: [

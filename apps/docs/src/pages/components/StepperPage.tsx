@@ -47,8 +47,7 @@ function FlowDemo() {
 export function StepperPage() {
 	return (
 		<>
-			<PageHeader
-				eyebrow="Components"
+			<PageHeader
 				title="Stepper"
 				lede={ledeFor(stepperMeta)}
 			/>

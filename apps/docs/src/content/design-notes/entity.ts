@@ -9,6 +9,6 @@ export default {
 	],
 	dont: [
 		"Use it for long descriptions, editable fields or full card content.",
-		"Make the whole row a link when it also has an action.",
+		"Wrap the row in your own link when it has an action. Make the row itself the link, and the action stays separate.",
 	],
 } satisfies DesignNotes

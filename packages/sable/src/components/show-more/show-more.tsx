@@ -4,6 +4,7 @@ import type { ComponentPropsWithRef } from "react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Icon } from "../../icon"
 import { cn } from "../../lib/cn"
+import { useIsomorphicLayoutEffect } from "../../lib/use-isomorphic-layout-effect"
 import { useResizeObserver } from "../../lib/use-resize-observer"
 import { Button } from "../button/button"
 
@@ -28,6 +29,10 @@ export interface ShowMoreProps extends ComponentPropsWithRef<"div"> {
 	lessLabel?: string
 }
 
+/** What Tab can land on. */
+const FOCUSABLE =
+	'a[href], area[href], button, input, select, textarea, summary, iframe, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"]), [tabindex]'
+
 /** The first text-bearing element's line height, in px. */
 function lineHeightOf(el: HTMLElement): number {
 	const target = (el.firstElementChild as HTMLElement | null) ?? el
@@ -51,7 +56,8 @@ function lineHeightOf(el: HTMLElement): number {
  *   </ShowMore>
  *
  * The toggle button swaps label ("Show more" / "Show less") and chevron
- * direction with the expanded state, and exposes aria-expanded for AT.
+ * direction with the expanded state, and exposes aria-expanded for AT. While
+ * collapsed, links and controls that are cut off are out of the Tab order.
  */
 export function ShowMore({
 	children,
@@ -94,6 +100,33 @@ export function ShowMore({
 	// short content shows in full with no (no-op) control.
 	const overflowing = contentHeight > collapsed
 	const maxHeight = expanded ? contentHeight : collapsed
+
+	// Tab must not reach what is cut off: focus went to a link nobody could see,
+	// or scrolled the clipped box to show it. `tabindex` rather than `inert`, so
+	// a screen reader still reads the link's words inside its sentence. After
+	// every render, since the content may have changed under it.
+	const cut = overflowing && !expanded
+	useIsomorphicLayoutEffect(() => {
+		const el = contentRef.current
+		if (!cut || !el) return
+		const box = el.getBoundingClientRect()
+		// Rects carry any transform around the region; the clip height does not.
+		const scale = box.height && el.offsetHeight ? box.height / el.offsetHeight : 1
+		const held: [Element, string | null][] = []
+		for (const node of el.querySelectorAll(FOCUSABLE)) {
+			if ((node.getBoundingClientRect().bottom - box.top) / scale <= collapsed + 1) continue
+			held.push([node, node.getAttribute("tabindex")])
+			node.setAttribute("tabindex", "-1")
+		}
+		return () => {
+			for (const [node, before] of held) {
+				// Changed since by its own component: that value stands.
+				if (node.getAttribute("tabindex") !== "-1") continue
+				if (before === null) node.removeAttribute("tabindex")
+				else node.setAttribute("tabindex", before)
+			}
+		}
+	})
 
 	return (
 		<div className={cn("flex flex-col gap-2", className)} {...props}>

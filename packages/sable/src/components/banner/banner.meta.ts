@@ -116,7 +116,7 @@ export const bannerMeta: ComponentMeta = {
 			type: '"off" | "polite" | "assertive"',
 			default: '"off"',
 			description:
-				'ARIA live-region politeness for banners shown/updated at runtime (offline, RPC-down, "N new posts"). "polite" → role=status; "assertive" → role=alert. "off" keeps a static labelled region.',
+				'ARIA live-region politeness for banners shown/updated at runtime (offline, RPC-down, "N new posts"). "polite" → role=status; "assertive" → role=alert. "off" keeps a static labeled region.',
 		},
 		{
 			name: "dismissible",
@@ -163,7 +163,7 @@ export const bannerMeta: ComponentMeta = {
 		"tone-1-mark",
 	],
 	a11y: [
-		"Static banners render as a labelled region (role=region); set `live` to announce dynamic status bars (role=status / role=alert) when they appear or change.",
+		"Static banners render as a labeled region (role=region); set `live` to announce dynamic status bars (role=status / role=alert) when they appear or change.",
 		"The dismiss control is Button (on-color-ghost, icon-xs) named by dismissLabel, with a 44px touch target under a coarse pointer; it takes the bar's own ink, so its glyph and focus ring stay legible on soft and solid fills alike.",
 		"Solid fills pair each tone with its theme-adaptive ink token, so text stays legible in light and dark.",
 	],

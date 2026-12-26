@@ -28,7 +28,7 @@ const entry: PreviewEntry = {
 		return `<Message${attrs(messageMeta, values, ["align", "avatarSize", "grouped"])}
 	messageId={id}
 	avatar={<Avatar${size} fallback="CA" />}
-	header={<strong>Carla</strong>}
+	header={<strong className="text-foreground">Carla</strong>}
 >
 	<Bubble${bubble}>Did the deploy finish?</Bubble>
 </Message>`

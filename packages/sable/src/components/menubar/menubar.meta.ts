@@ -3,7 +3,7 @@ import type { ComponentMeta } from "../../lib/meta"
 export const menubarMeta: ComponentMeta = {
 	name: "Menubar",
 	summary:
-		"An application's row of menus — File, Edit, View — over Base UI's Menubar. Each menu is an ordinary Sable Menu with a MenubarTrigger as its title; the bar joins them into one tab stop with ←/→ between titles, and once one menu is open, pointing at a neighbour opens it.",
+		"An application's row of menus — File, Edit, View — over Base UI's Menubar. Each menu is an ordinary Sable Menu with a MenubarTrigger as its title; the bar joins them into one tab stop with ←/→ between titles, and once one menu is open, pointing at a neighbor opens it.",
 	status: "stable",
 	keywords: ["menubar", "menu bar", "app menu", "file menu", "edit menu", "application menu", "desktop menu"],
 	usage: {

@@ -40,7 +40,7 @@ const STACKED = `<FactList orientation="vertical" aria-label="Company">
 export function FactListPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Fact List" lede={ledeFor(factListMeta)} />
+			<PageHeader title="Fact List" lede={ledeFor(factListMeta)} />
 
 			<Section
 				title="A side rail"

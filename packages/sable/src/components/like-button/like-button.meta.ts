@@ -117,7 +117,7 @@ export const likeButtonMeta: ComponentMeta = {
 			slot: "transition",
 			recipe: "custom",
 			part: "Burst",
-			why: "The follow-through: <Burst> draws a disc that hollows into a ring and shifts colour, then dots thrown outward in the theme's palette families. Expressive only — under `subtle` or reduced motion it renders nothing and the fill alone answers the press. The count rolls with NumberTicker.",
+			why: "The follow-through: <Burst> draws a disc that hollows into a ring and shifts color, then dots thrown outward in the theme's palette families. Expressive only — under `subtle` or reduced motion it renders nothing and the fill alone answers the press. The count rolls with NumberTicker.",
 		},
 		{
 			slot: "activity",
@@ -129,7 +129,7 @@ export const likeButtonMeta: ComponentMeta = {
 	a11y: [
 		"A native <button> through Button, with `aria-pressed`. Enter and Space press it.",
 		"The accessible name is the label then the count (\"Like 1,301\"); the burst is aria-hidden and the rolling digits are hidden behind the count's real text.",
-		"The pressed state is carried by the filled glyph and `aria-pressed`, never by colour alone.",
+		"The pressed state is carried by the filled glyph and `aria-pressed`, never by color alone.",
 		"Under reduced motion the glyph fills and the count changes at once; the bloom and the burst are dropped.",
 	],
 	examples: [

@@ -18,7 +18,6 @@ export function CollapsiblePage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Collapsible"
 				lede={ledeFor(collapsibleMeta)}
 			/>

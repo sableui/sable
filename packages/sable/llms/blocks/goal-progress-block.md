@@ -15,7 +15,7 @@ A goals card: a ring per goal in a RadialChart against its track (a full ring is
 ## Accessibility
 
 - The rings' data table lists each goal and its percent.
-- Arrowing through the rings announces each goal; the legend names every ring's colour.
+- Arrowing through the rings announces each goal; the legend names every ring's color.
 
 ## Source
 

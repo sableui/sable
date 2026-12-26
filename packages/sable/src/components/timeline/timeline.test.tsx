@@ -17,7 +17,9 @@ describe("Timeline", () => {
 		const list = screen.getByRole("list", { name: "Activity" })
 		expect(list.tagName).toBe("OL")
 		const [move, call] = within(list).getAllByRole("listitem")
-		expect(move).toHaveTextContent("Mara Kim moved the deal to Proposal · 3d")
+		expect(move).toHaveTextContent("Mara Kim moved the deal to Proposal 3d")
+		// Space sets the time apart, not a separator character.
+		expect(within(move).getByText("moved the deal to Proposal", { exact: false, selector: "span" })).toHaveClass("me-2")
 		expect(within(call).getByText("Wants the annual price.")).toBeInTheDocument()
 		expect((await axe(container)).violations).toEqual([])
 	})

@@ -10,7 +10,7 @@ import {
 export function SwitchPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Switch" lede={ledeFor(switchMeta)} />
+			<PageHeader title="Switch" lede={ledeFor(switchMeta)} />
 
 			<Section title="Basic" description="Every switch needs a label that names what it turns on.">
 				<Example

@@ -59,7 +59,6 @@ export function OtpFieldPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="OTP Field"
 				lede={ledeFor(otpFieldMeta)}
 			/>

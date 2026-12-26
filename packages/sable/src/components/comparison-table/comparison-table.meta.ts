@@ -18,7 +18,7 @@ export const comparisonTableMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description:
-					"Leave `better` out when neither is better: a height, a colour, a price where cheaper is not the point. A winner on every row turns a comparison into a sales pitch.",
+					"Leave `better` out when neither is better: a height, a color, a price where cheaper is not the point. A winner on every row turns a comparison into a sales pitch.",
 			},
 			{
 				guidance: "do",
@@ -72,7 +72,7 @@ export const comparisonTableMeta: ComponentMeta = {
 	],
 	a11y: [
 		"A table with a caption, a column heading per subject and a row heading per measure. The measure sits between the two values, so each value names its headings with `headers`: a screen reader says the subject and the measure on both sides.",
-		"The winner is marked by the written difference, not by colour: it is read as \"410 km, better by 45 km\".",
+		"The winner is marked by the written difference, not by color: it is read as \"410 km, better by 45 km\".",
 		"The bars are hidden from assistive technology; they repeat the numbers.",
 	],
 	examples: [
@@ -84,7 +84,7 @@ export const comparisonTableMeta: ComponentMeta = {
 	rows={[
 		{ label: "Range", values: [120, 95], better: "higher", format: (n) => \`\${n} km\` },
 		{ label: "Weight", values: [18.4, 16.9], better: "lower", format: (n) => \`\${n} kg\` },
-		{ label: "Frame", values: ["Steel", "Aluminium"] },
+		{ label: "Frame", values: ["Steel", "Aluminum"] },
 	]}
 />`,
 		},

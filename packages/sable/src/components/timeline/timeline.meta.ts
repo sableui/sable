@@ -55,7 +55,7 @@ export const timelineMeta: ComponentMeta = {
 			{
 				guidance: "dont",
 				description:
-					"Give every event a tone. Colour marks the outcome worth finding, one failed deploy in twenty; the rest stay neutral.",
+					"Give every event a tone. Color marks the outcome worth finding, one failed deploy in twenty; the rest stay neutral.",
 			},
 		],
 		anatomy: [
@@ -116,7 +116,7 @@ export const timelineMeta: ComponentMeta = {
 	],
 	a11y: [
 		"Renders an ordered list, so a screen reader announces how many events there are and each one's position. Name it with aria-label or aria-labelledby.",
-		"The rail, the dot and the icon disc are aria-hidden: the line states the event in words, so an outcome never depends on the icon's colour. Say \"deploy failed\", not only tone=\"destructive\".",
+		"The rail, the dot and the icon disc are aria-hidden: the line states the event in words, so an outcome never depends on the icon's color. Say \"deploy failed\", not only tone=\"destructive\".",
 		"Controls in actions stay in the tab order while hidden, and appear when anything in the item has focus. Name each for its event: label=\"Actions for the call on 12 October\".",
 		"An Avatar in leading repeats the author beside it, so give it an empty alt.",
 	],

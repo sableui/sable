@@ -60,20 +60,20 @@ export const PROVIDER_METAS: ProviderMeta[] = [
 	{
 		name: "SableThemeProvider",
 		summary:
-			"Applies and persists Sable's two theme axes on <html>: the colour preference (light, dark or system, written as the `.dark` class) and the design theme (written as `data-sable-theme`). Read and change both anywhere below it with useSableTheme().",
+			"Applies and persists Sable's two theme axes on <html>: the color preference (light, dark or system, written as the `.dark` class) and the design theme (written as `data-sable-theme`). Read and change both anywhere below it with useSableTheme().",
 		required:
-			"Optional. Without it the app renders the default Sable theme in whatever mode the `dark` class on <html> says. Mount it when users can switch colour mode or theme, or to register an app-owned preset theme.",
+			"Optional. Without it the app renders the default Sable theme in whatever mode the `dark` class on <html> says. Mount it when users can switch color mode or theme, or to register an app-owned preset theme.",
 		placement:
 			"Once, at the app root, above everything that renders Sable components or calls useSableTheme(). It writes to <html> by default so portaled overlays (dialogs, menus, toasts) share the same tokens.",
 		source: "themes/theme-provider.tsx",
 		props: [
-			{ name: "defaultPreference", type: '"light" | "dark" | "system"', default: '"system"', description: "Colour preference on a first visit, before anything is stored. Pass \"dark\" (or a preset's `defaultMode`) to open in dark." },
-			{ name: "preference", type: '"light" | "dark" | "system"', description: "Controlled colour preference. Pair with onPreferenceChange." },
-			{ name: "onPreferenceChange", type: "(preference) => void", description: "Called whenever the colour preference is set." },
+			{ name: "defaultPreference", type: '"light" | "dark" | "system"', default: '"system"', description: "Color preference on a first visit, before anything is stored. Pass \"dark\" (or a preset's `defaultMode`) to open in dark." },
+			{ name: "preference", type: '"light" | "dark" | "system"', description: "Controlled color preference. Pair with onPreferenceChange." },
+			{ name: "onPreferenceChange", type: "(preference) => void", description: "Called whenever the color preference is set." },
 			{ name: "defaultThemeId", type: "ThemeId | string", default: '"sable"', description: "Design theme on a first visit, before anything is stored." },
 			{ name: "themeId", type: "ThemeId | string", description: "Controlled design theme id. Pair with onThemeIdChange." },
 			{ name: "onThemeIdChange", type: "(themeId) => void", description: "Called whenever the design theme is set." },
-			{ name: "colorStorageKey", type: "string | null", default: "SABLE_COLOR_STORAGE_KEY", description: "localStorage key for the colour preference. null disables persistence. An app that sets `defaultThemeId` stores under `sable-color-preference:<id>`, so another Sable app on the origin can't change its mode. `themeId` alone doesn't: give that app its own key, or set `defaultThemeId` instead." },
+			{ name: "colorStorageKey", type: "string | null", default: "SABLE_COLOR_STORAGE_KEY", description: "localStorage key for the color preference. null disables persistence. An app that sets `defaultThemeId` stores under `sable-color-preference:<id>`, so another Sable app on the origin can't change its mode. `themeId` alone doesn't: give that app its own key, or set `defaultThemeId` instead." },
 			{ name: "themeStorageKey", type: "string | null", default: "SABLE_THEME_STORAGE_KEY", description: "localStorage key for the design theme. null disables persistence. An app that sets `defaultThemeId` stores under `sable-theme-id:<id>`, so another Sable app on the origin can't replace its theme. Apps on the default theme share `sable-theme-id`, so one that lets users switch themes passes its own key. Pass a key too if `defaultThemeId` may change, or saved settings stay behind with the old id." },
 			{ name: "target", type: '"root" | (() => HTMLElement | null)', default: '"root"', description: "Where to write `.dark` and `data-sable-theme`. A getter scopes theming to a subtree; an inline arrow is fine (it is read when the mode or theme changes, not on every render)." },
 			{ name: "customThemes", type: "ThemeManifest[]", description: "Extra theme manifests, for example `presetManifest(preset)` for an app-owned preset. Their ids become valid themeId values. Sable does not load their CSS: import it yourself." },
@@ -123,7 +123,7 @@ export function Root({ children }: { children: ReactNode }) {
 		],
 		notes: [
 			"Only the alternate design themes need theme CSS: import `@sableui/react/themes.css`, one `@sableui/react/theme/<id>.css`, or the scoped CSS from `sable preset --css`. Light/dark of the default theme needs nothing extra.",
-			"A colour-mode toggle is the ThemeSwitcher component; it reads this provider.",
+			"A color-mode toggle is the ThemeSwitcher component; it reads this provider.",
 			"Server rendering: the provider never reads storage during render, so the server and the hydrating client agree, and the stored choice arrives in the re-render after hydration. The provider writes the DOM only after hydration. To have the FIRST paint right, inline the boot script in <head> — `<SableThemeScript …/>` in a server layout, or `<script>${sableThemeScript(options)}</script>` in a static index.html — with the same options as the provider, and put `suppressHydrationWarning` on <html>. Without it a light-preference visitor briefly sees the default mode.",
 		],
 		related: ["ThemeSwitcher", "ThemeSelector"],
@@ -226,7 +226,7 @@ export function Root({ children }: { children: ReactNode }) {
 		],
 		notes: [
 			"JavaScript motion must read useMotion().enabled and do nothing when it is false; JavaScript flourishes read useMotion().expressive, which is also false under \"subtle\". CSS recipes follow on their own.",
-			"Mapping the app's \"full\" choice back to \"system\" keeps honouring the OS reduce-motion preference; \"full\" itself forces motion on.",
+			"Mapping the app's \"full\" choice back to \"system\" keeps honoring the OS reduce-motion preference; \"full\" itself forces motion on.",
 		],
 		related: ["Switch", "ToggleGroup"],
 	},

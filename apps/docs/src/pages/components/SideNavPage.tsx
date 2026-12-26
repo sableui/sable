@@ -20,7 +20,7 @@ const ROW = "rounded-concentric-lg/2"
 export function SideNavPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Side Nav" lede={ledeFor(sideNavMeta)} />
+			<PageHeader title="Side Nav" lede={ledeFor(sideNavMeta)} />
 
 			<Section title="Basic" description="A light vertical nav that lives inside the page.">
 				<Example

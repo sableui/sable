@@ -149,7 +149,8 @@ export function AvatarFallback({ className, ...props }: FallbackProps) {
 			// family ink replaces the muted one.
 			// No taller than the size allows, on a line of its own height, so a
 			// theme with larger labels still gets centred initials that fit.
-			className={cn("text-[length:min(1em,var(--avatar-initials-max,1em))] leading-none text-muted-foreground [[data-palette]>&]:text-palette-text", className)}
+			// In a stack the end padding is what the next avatar covers.
+			className={cn("pe-(--avatar-covered,0px) text-[length:min(1em,var(--avatar-initials-max,1em))] leading-none text-muted-foreground [[data-palette]>&]:text-palette-text", className)}
 			{...props}
 		/>
 	)
@@ -243,9 +244,9 @@ export function Avatar({
 		>
 			{src ? <AvatarImage src={src} alt={alt ?? ""} fit={fit} className={size ? IMAGE_FADE[size] : undefined} /> : null}
 			{variant === "art" ? (
-				<AvatarFallback delay={fallbackDelay} aria-hidden={named ? true : undefined} className="size-full">
+				<AvatarFallback delay={fallbackDelay} aria-hidden={named ? true : undefined} className="size-full pe-0">
 					{/* A span like the rest of the avatar, which is written inside sentences. */}
-					<GradientArt render={<span />} variant="linear" seed={colorSeed} className="flex size-full items-center justify-center text-overlay-foreground">
+					<GradientArt render={<span />} variant="linear" seed={colorSeed} className="flex size-full items-center justify-center pe-(--avatar-covered,0px) text-overlay-foreground">
 						{fallback}
 					</GradientArt>
 				</AvatarFallback>

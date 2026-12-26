@@ -28,7 +28,7 @@ export const phoneMeta: ComponentMeta = {
 			},
 			{
 				guidance: "dont",
-				description: "Do not use it to test responsive behaviour. The frame is a fixed aspect box, not a viewport, so media queries inside key off the real window.",
+				description: "Do not use it to test responsive behavior. The frame is a fixed aspect box, not a viewport, so media queries inside key off the real window.",
 			},
 		],
 	},

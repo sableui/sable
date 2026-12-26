@@ -2,7 +2,8 @@ import { Grid, ToastProvider, cn } from "@sableui/react"
 import * as blocks from "@sableui/react/blocks"
 import type { ComponentType } from "react"
 import catalogBlocks from "../generated/catalog-blocks.json"
-import { Example, InlineCode, PageHeader, Section } from "../components/docs-ui"
+import { Example, PageHeader, Section } from "../components/docs-ui"
+import { Prose } from "../components/Markdown"
 import { MountWhenVisible } from "../components/MountWhenVisible"
 import { holdSampleLinks } from "./previews/inert-links"
 
@@ -96,12 +97,9 @@ export function BlocksPage() {
 				lede="Ready-made pieces of a page, built from Sable components. Copy one and change it to fit your product."
 			/>
 
-			<p className="-mt-6 mb-12 max-w-(--measure-prose) text-body-md text-muted-foreground text-pretty">
-				Each block fills its container up to a maximum width. Change it with <InlineCode>className</InlineCode>. Inside a
-				sheet or dialog, set{" "}
-				<span className="whitespace-nowrap"><InlineCode>framed={"{false}"}</InlineCode></span> to drop a block's card. Agents can get any block's source with{" "}
-				<span className="whitespace-nowrap"><InlineCode>sable block &lt;Name&gt; --code</InlineCode></span>.
-			</p>
+			<div className="-mt-6 mb-12">
+				<Prose>{"Each block fills its container up to a maximum width. Change it with `className`. Inside a sheet or dialog, set `framed={false}` to drop a block's card. Agents can get any block's source with `sable block <Name> --code`."}</Prose>
+			</div>
 
 			{families.map(({ family, blocks: list }) => (
 				<Section key={family} title={family}>

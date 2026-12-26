@@ -15,6 +15,6 @@ export const revenueBreakdownBlockMeta: BlockMeta = {
 	],
 	a11y: [
 		"The SegmentedBar is one image whose name reads every share; the legend repeats it visually and is aria-hidden so it is not announced twice.",
-		"The trend Badge states the change as text (+8.2%), not by colour.",
+		"The trend Badge states the change as text (+8.2%), not by color.",
 	],
 }

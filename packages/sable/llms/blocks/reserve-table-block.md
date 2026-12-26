@@ -18,7 +18,7 @@ A booking card: a bare Calendar for the day, a NumberField for the party size, a
 ## Accessibility
 
 - Focus moves to the confirmation's header when the picker leaves, and back to Reserve after a cancel. The header is a role=status region, so "Table booked" is announced.
-- The party size is a labelled NumberField clamped to the venue's range by typing, arrows and steppers alike.
+- The party size is a labeled NumberField clamped to the venue's range by typing, arrows and steppers alike.
 - ConfirmButton announces that it is armed and what a second press does.
 
 ## Source
@@ -87,8 +87,8 @@ export function ReserveTableBlock({ className, framed = true, onReserve, onCance
 								<DateTile date={date} />
 								<div className="flex min-w-0 flex-col">
 									<span className="text-title-lg">Table for {guests}</span>
-									<span className="text-body-sm text-muted-foreground">
-										{weekday.format(date)} · {venue.service}
+									<span className="flex flex-wrap gap-x-3 text-body-sm text-muted-foreground">
+										<span>{weekday.format(date)}</span> <span>{venue.service}</span>
 									</span>
 								</div>
 							</CardContent>

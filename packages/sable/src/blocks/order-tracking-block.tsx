@@ -1,11 +1,10 @@
-import { Badge } from "../components/badge"
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "../components/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/card"
 import { Stepper, StepperItem } from "../components/stepper"
 import { cn } from "../lib/cn"
 
 // ---block-code---
 // design-lint-disable-next-line inline-color -- an order number, not a colour
-const order = { number: "Order #2048", item: "Giclée print, 18 × 24 in", status: "In transit", current: 2 }
+const order = { number: "Order #2048", item: "Giclée print, 18 × 24 in", current: 2 }
 
 const steps = [
 	{ title: "Order placed", detail: "Oct 9, 10:14 AM" },
@@ -26,11 +25,6 @@ export function OrderTrackingBlock({ className, framed = true }: OrderTrackingBl
 			<CardHeader>
 				<CardTitle render={<h2 />}>{order.number}</CardTitle>
 				<CardDescription>{order.item}</CardDescription>
-				<CardAction>
-					<Badge tone="warning" size="sm">
-						{order.status}
-					</Badge>
-				</CardAction>
 			</CardHeader>
 			<CardContent>
 				<Stepper orientation="vertical" indicator="dot" current={order.current} aria-label="Delivery status">

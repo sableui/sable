@@ -14,7 +14,7 @@ A newsletter sign-up card: the list's name, what it sends and how often, and an 
 
 ## Accessibility
 
-- The input has a real (visually hidden) <label>, not just a placeholder.
+- The input has a visible Field label, not just a placeholder.
 - The CardTitle renders an h2, so the sign-up is reachable by heading in a footer.
 
 ## Source
@@ -22,8 +22,7 @@ A newsletter sign-up card: the list's name, what it sends and how often, and an 
 ```tsx
 "use client"
 
-import { useId } from "react"
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, cn, Input } from "@sableui/react"
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, cn, Field, Input } from "@sableui/react"
 
 const newsletter = { title: "The Cove digest", body: "One note a month on trusted workflows and product releases." }
 
@@ -36,7 +35,6 @@ export interface NewsletterBlockProps {
 }
 
 export function NewsletterBlock({ className, framed = true, onSubscribe }: NewsletterBlockProps) {
-	const emailId = useId()
 	return (
 		<Card variant={framed ? "default" : "flat"} className={cn("w-full max-w-sm", className)}>
 			<CardHeader>
@@ -45,16 +43,15 @@ export function NewsletterBlock({ className, framed = true, onSubscribe }: Newsl
 			</CardHeader>
 			<CardContent>
 				<form
-					className="grid gap-2 sm:grid-cols-[1fr_auto]"
+					className="grid gap-2 sm:grid-cols-[1fr_auto] sm:items-end"
 					onSubmit={(event) => {
 						event.preventDefault()
 						onSubscribe?.(String(new FormData(event.currentTarget).get("email") ?? ""))
 					}}
 				>
-					<label htmlFor={emailId} className="sr-only">
-						Work email
-					</label>
-					<Input id={emailId} name="email" type="email" autoComplete="email" placeholder="you@company.com" required />
+					<Field label="Work email" name="email">
+						<Input type="email" autoComplete="email" placeholder="you@company.com" required />
+					</Field>
 					<Button type="submit" className="w-full sm:w-auto">
 						Subscribe
 					</Button>

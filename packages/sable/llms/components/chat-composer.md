@@ -48,7 +48,7 @@ Pairs with MessageScroller to make a working chat. A single surface rather than 
 | busy | boolean | false | A reply is streaming. Disables send, and swaps it for a stop control when `onStop` is supplied. |
 | onStop | () => void | — | Interrupt the in-flight reply. Supplying it turns send into stop while busy. |
 | disabled | boolean | false | Block sending entirely — over a limit, disconnected, read-only thread. Distinct from `busy`, which is temporary and offers a way out (stop). |
-| invalid | boolean | false | Mark the current text invalid. Colours the surface border and sets `aria-invalid` on the field. |
+| invalid | boolean | false | Mark the current text invalid. Colors the surface border and sets `aria-invalid` on the field. |
 | attachments | ReactNode | — | Attachment chips, shown above the field. |
 | leading | ReactNode | — | Controls on the left of the footer row — model picker, tool toggles. |
 | actions | ReactNode | — | Extra controls left of the send button. |
@@ -83,9 +83,9 @@ Pairs with MessageScroller to make a working chat. A single surface rather than 
 - A real `<form>`, so the send button is a submit button and the whole thing behaves as one control to assistive tech and to password managers alike.
 - Enter never submits while an IME composition is open (`isComposing`), so a CJK reader confirming a candidate word does not mail a fragment of their first sentence.
 - The focus ring is drawn on the surface via `focus-within`, not on the textarea, so the visible focus indicator matches the box a sighted user perceives as the input.
-- Send is disabled — not merely styled down — until there is non-whitespace to send (or `allowEmpty` says an attachment is enough), so the affordance and the behaviour agree for keyboard users.
+- Send is disabled — not merely styled down — until there is non-whitespace to send (or `allowEmpty` says an attachment is enough), so the affordance and the behavior agree for keyboard users.
 - On a touch device Return breaks the line and the send button sends; `aria-keyshortcuts` reports the shortcut actually in effect (⌘/Ctrl+Enter there, Enter on desktop).
-- Icon-only attach, send and stop buttons all carry accessible labels, each overridable for localisation.
+- Icon-only attach, send and stop buttons all carry accessible labels, each overridable for localization.
 
 ## Related
 

@@ -2,33 +2,33 @@
 
 **Status:** beta
 
-Re-colours everything inside it from one colour that arrives with the content, such as an album cover, and keeps every text and control pair at WCAG AA whatever that colour is. Popups opened inside carry the colours too, and follow a seed that arrives or changes while they are open.
+Re-colors everything inside it from one color that arrives with the content, such as an album cover, and keeps every text and control pair at WCAG AA whatever that color is. Popups opened inside carry the colors too, and follow a seed that arrives or changes while they are open.
 
-**Keywords:** ambient, ambient color, artwork color, album, album art, cover, dynamic color, dynamic colour, tint, flood, now playing, color extraction, adaptive color, theme from image
+**Keywords:** ambient, ambient color, artwork color, album, album art, cover, dynamic color, dynamic color, tint, flood, now playing, color extraction, adaptive color, theme from image
 
 ## Usage
 
-Use it when the colour belongs to the item on screen and not to the product: an album page that leans toward its cover, a now-playing view flooded with it, a card per category. It derives Sable's semantic tokens from the `seed` and paints its own ground, so ordinary components inside follow with no colour classes. Three strengths: `ambient` is a neutral that leans toward the seed, `tinted` is a clear tint, `flood` uses the seed as the ground. A grey, white or black seed stays grey, white or black, and a neon or mid-tone one is moved until text reads on it. For a product's own colours, author a preset.
+Use it when the color belongs to the item on screen and not to the product: an album page that leans toward its cover, a now-playing view flooded with it, a card per category. It derives Sable's semantic tokens from the `seed` and paints its own ground, so ordinary components inside follow with no color classes. Three strengths: `ambient` is a neutral that leans toward the seed, `tinted` is a clear tint, `flood` uses the seed as the ground. A gray, white or black seed stays gray, white or black, and a neon or mid-tone one is moved until text reads on it. For a product's own colors, author a preset.
 
 ### Best practices
 
-- Do: Pass the colour the API already sends with the image (Apple Music's `artwork.bgColor`, hex with or without `#`). It is there on the first render, on the server too. Fall back to `colorFromArtwork(url)`, which needs CORS and resolves to null without it.
+- Do: Pass the color the API already sends with the image (Apple Music's `artwork.bgColor`, hex with or without `#`). It is there on the first render, on the server too. Fall back to `colorFromArtwork(url)`, which needs CORS and resolves to null without it.
 - Do: Pass `mode` when the scope sits in a page: `auto` follows the seed, so a white cover opens a light area in a dark app. That suits a whole-window player and rarely suits a card or a page section.
-- Do: Put it around the whole region that shares the colour, controls and menus included, so buttons, focus rings and popups are re-inked together.
-- Don't: Do not use it to give a product its brand colour or a section some variety. A preset is authored for both modes and holds everywhere; a scope is for colour that changes with the content.
+- Do: Put it around the whole region that shares the color, controls and menus included, so buttons, focus rings and popups are re-inked together.
+- Don't: Do not use it to give a product its brand color or a section some variety. A preset is authored for both modes and holds everywhere; a scope is for color that changes with the content.
 - Don't: Do not override its ground with a `bg-*` class or a photo and keep the text: contrast is guaranteed against the scope's own surfaces. Over an image, give the text a Card or a scrim.
 - Don't: Do not flood a list or a grid of small tiles. Many strong grounds side by side compete with the covers they came from; use `ambient` or `tinted` there, or leave the tiles neutral. → use **MediaTile**
-- Don't: Do not wrap every tile of a long grid in one. Each writes about eighty properties, and 500 of them take seconds to lay out. Put `sable-surface sable-surface-ambient` on the tile with `style={{ "--ambient": color }}`: the card leans toward the colour, the theme's text stays readable on it, and it costs what a plain card does.
+- Don't: Do not wrap every tile of a long grid in one. Each writes about eighty properties, and 500 of them take seconds to lay out. Put `sable-surface sable-surface-ambient` on the tile with `style={{ "--ambient": color }}`: the card leans toward the color, the theme's text stays readable on it, and it costs what a plain card does.
 
 ## Props
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| seed | string \| { l, c, h } \| null | — | The colour to build from: hex (`#` optional), `rgb()`, `hsl()`, `oklch()`, `oklab()`, `color(srgb …)`, or OKLCH channels. Null, or a value it cannot read such as `var()`, leaves the theme's colours in place. |
+| seed | string \| { l, c, h } \| null | — | The color to build from: hex (`#` optional), `rgb()`, `hsl()`, `oklch()`, `oklab()`, `color(srgb …)`, or OKLCH channels. Null, or a value it cannot read such as `var()`, leaves the theme's colors in place. |
 | strength | "ambient" \| "tinted" \| "flood" | "ambient" | How much of the seed reaches the ground: a neutral that leans toward it, a clear tint, or the seed itself. |
 | mode | "auto" \| "light" \| "dark" | "auto" | Light or dark surfaces. `auto` follows the seed's own lightness. |
-| accent | string \| { l, c, h } \| null | — | A second colour from the same source, for `primary` and `ring`. Defaults to the seed. |
-| hues | Partial<Record<"neutral" \| "destructive" \| "success" \| "tone-warning" \| "tone-info" \| "tone-1" \| "tone-2" \| "tone-3", string \| { l, c, h }>> | — | Hues to keep from a preset: `neutral` is what a grey seed falls back to, the rest are status and category colours. Defaults to the Sable theme's. |
+| accent | string \| { l, c, h } \| null | — | A second color from the same source, for `primary` and `ring`. Defaults to the seed. |
+| hues | Partial<Record<"neutral" \| "destructive" \| "success" \| "tone-warning" \| "tone-info" \| "tone-1" \| "tone-2" \| "tone-3", string \| { l, c, h }>> | — | Hues to keep from a preset: `neutral` is what a gray seed falls back to, the rest are status and category colors. Defaults to the Sable theme's. |
 | render | ReactElement \| function | — | Put the scope on your own element instead of a `<div>`: `render={<main />}`. |
 
 ## Variants
@@ -42,17 +42,17 @@ Use it when the colour belongs to the item on screen and not to the product: an 
 
 ## Motion
 
-- **arrival** · Root · _no motion_ — The colours are in the first paint, from the server too. A colour that loads later eases in from the theme's, through the transition below.
+- **arrival** · Root · _no motion_ — The colors are in the first paint, from the server too. A color that loads later eases in from the theme's, through the transition below.
 - **response** · Root · _no motion_ — A ground, not a control; the components on it keep their own responses.
 - **transition** · Root · _custom (outside the recipe layer)_ — A new seed eases the ground, ink and controls together over --motion-duration-slower, so the next track reads as the same player in a new light instead of a new screen. It runs on registered custom properties, which no recipe covers, and is immediate under reduced motion.
 - **activity** · Root · _no motion_ — It never shows work in progress; without a seed it simply keeps the theme.
 
 ## Accessibility
 
-- Keeps `primary` visibly apart from `foreground`, in lightness or chroma, so a text action does not read as plain text. On a deep or grey flood the difference is small and can match muted text: use a filled or outlined Button there, not a bare coloured word.
+- Keeps `primary` visibly apart from `foreground`, in lightness or chroma, so a text action does not read as plain text. On a deep or gray flood the difference is small and can match muted text: use a filled or outlined Button there, not a bare colored word.
 - Holds 4.5:1 for foreground, muted-foreground, primary and status text on background, card, popover and muted, and for every label on its fill; 3:1 for the focus ring and control edges on the same surfaces. Tested over a grid of seeds in every strength and mode.
 - `border` and `input` stay quiet dividers, as in every Sable theme. An edge that is the only sign of a control uses `control-border`, which holds 3:1.
-- Colour is the only thing it changes. Name the item in text; the colour of its cover says nothing to someone who cannot see it.
+- Color is the only thing it changes. Name the item in text; the color of its cover says nothing to someone who cannot see it.
 
 ## Related
 

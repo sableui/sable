@@ -9,9 +9,9 @@ import { cn } from "../lib/cn"
 
 // ---block-code---
 const invoices = [
-	{ id: "INV-0042", date: "Oct 1, 2026", plan: "Studio · yearly", amount: "$192.00", status: "Paid" },
-	{ id: "INV-0031", date: "Sep 1, 2026", plan: "Studio · monthly", amount: "$20.00", status: "Paid" },
-	{ id: "INV-0027", date: "Aug 1, 2026", plan: "Studio · monthly", amount: "$20.00", status: "Refunded" },
+	{ id: "INV-0042", date: "Oct 1, 2026", plan: "Studio yearly", amount: "$192.00", status: "Paid" },
+	{ id: "INV-0031", date: "Sep 1, 2026", plan: "Studio monthly", amount: "$20.00", status: "Paid" },
+	{ id: "INV-0027", date: "Aug 1, 2026", plan: "Studio monthly", amount: "$20.00", status: "Refunded" },
 	{ id: "INV-0019", date: "Jul 1, 2026", plan: "Starter", amount: "$0.00", status: "Paid" },
 ]
 

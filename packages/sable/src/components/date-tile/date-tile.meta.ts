@@ -26,11 +26,11 @@ export const dateTileMeta: ComponentMeta = {
 			{
 				guidance: "dont",
 				description:
-					"Stretch it to its neighbour's height or restyle the band per row; the tile is a fixed shape so a column of them reads as one calendar.",
+					"Stretch it to its neighbor's height or restyle the band per row; the tile is a fixed shape so a column of them reads as one calendar.",
 			},
 		],
 		anatomy: [
-			{ name: "Band", required: true, description: "The short month name on the primary colour." },
+			{ name: "Band", required: true, description: "The short month name on the primary color." },
 			{ name: "Day", required: true, description: "The day of the month, on the muted surface." },
 		],
 	},

@@ -18,7 +18,7 @@ Use Timeline for the events behind one thing: the calls and stage changes on a d
 - Do: Put an event's menu in `actions`, not inside `event`. The slot keeps every menu in one column at the end edge and quiet until the row is hovered or focused; inside the sentence it lands wherever the words stop, and twenty of them are twenty ellipses.
 - Don't: Use it for a flow the reader is moving through, or one with steps still to come (checkout, setup, a delivery on its way). → use **Stepper**
 - Don't: Use it for records a reader opens, sorts or filters. A long deploy list with a status, a branch and a duration per row is a table. → use **DataTable**, **Entity**
-- Don't: Give every event a tone. Colour marks the outcome worth finding, one failed deploy in twenty; the rest stay neutral.
+- Don't: Give every event a tone. Color marks the outcome worth finding, one failed deploy in twenty; the rest stay neutral.
 
 ### Anatomy
 
@@ -54,7 +54,7 @@ Use Timeline for the events behind one thing: the calls and stage changes on a d
 ## Accessibility
 
 - Renders an ordered list, so a screen reader announces how many events there are and each one's position. Name it with aria-label or aria-labelledby.
-- The rail, the dot and the icon disc are aria-hidden: the line states the event in words, so an outcome never depends on the icon's colour. Say "deploy failed", not only tone="destructive".
+- The rail, the dot and the icon disc are aria-hidden: the line states the event in words, so an outcome never depends on the icon's color. Say "deploy failed", not only tone="destructive".
 - Controls in actions stay in the tab order while hidden, and appear when anything in the item has focus. Name each for its event: label="Actions for the call on 12 October".
 - An Avatar in leading repeats the author beside it, so give it an empty alt.
 

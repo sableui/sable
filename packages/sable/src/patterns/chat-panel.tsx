@@ -85,7 +85,7 @@ export function ChatPanel() {
 				<CardHeader divided>
 					{/* CardTitle carries the type; the h1 inside it is the page heading. */}
 					<CardTitle>
-						<h1 id="chat-title">Scroll behaviour</h1>
+						<h1 id="chat-title">Scroll behavior</h1>
 					</CardTitle>
 					<CardDescription>Assistant · answers from your team's docs</CardDescription>
 					<CardAction>

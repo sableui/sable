@@ -79,7 +79,7 @@ function ReactionsDemo() {
 export function BubblePage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Bubble" lede={ledeFor(bubbleMeta)} />
+			<PageHeader title="Bubble" lede={ledeFor(bubbleMeta)} />
 
 			<ComponentPlayground meta={bubbleMeta} />
 

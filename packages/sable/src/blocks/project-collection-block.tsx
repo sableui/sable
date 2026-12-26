@@ -2,7 +2,6 @@
 
 import { useState } from "react"
 import { Avatar, AvatarGroup } from "../components/avatar"
-import { Badge } from "../components/badge"
 import { Card, CardAction, CardDescription, CardFooter, CardHeader, CardTitle } from "../components/card"
 import { CardStack } from "../components/card-stack"
 import { Tilt } from "../components/tilt"
@@ -46,7 +45,7 @@ export function ProjectCollectionBlock({ className, framed = true }: ProjectColl
 							<CardTitle render={<h2 />}>{project.title}</CardTitle>
 							<CardDescription>{project.description}</CardDescription>
 							<CardAction>
-								<Badge size="sm">{project.count}</Badge>
+								<span className="text-caption text-muted-foreground tabular-nums">{project.count}</span>
 							</CardAction>
 						</CardHeader>
 						<CardFooter className="justify-between gap-3">

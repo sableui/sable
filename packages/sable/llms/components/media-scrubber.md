@@ -13,7 +13,7 @@ Use MediaScrubber wherever a person moves through audio or video with controls y
 ### Best practices
 
 - Do: Seek in `onSeek`, which is called once on release. Use `onScrub` only for something cheap that should follow the drag, such as a transcript line or a video still.
-- Do: Pass the length you already have from the catalogue while the media loads its own, so the times do not appear late. An unknown length shows --:-- and disables seeking.
+- Do: Pass the length you already have from the catalog while the media loads its own, so the times do not appear late. An unknown length shows --:-- and disables seeking.
 - Do: When the seek control is a drawing (an arm, a ring, a title that fills), pass `render` and spread its `props` on the one element that is the control, with `map` for anything that is not a straight line. The drawing is yours; the role, spoken time, keys, pointer and focus stay here. Keep an ordinary MediaScrubber or the times within reach for whoever does not discover it.
 - Don't: Use it for an ordinary value such as volume, price or brightness. Its labels and steps are times. → use **Slider**, **SliderField**, **VolumeControl**
 - Don't: Use it for work that is under way and cannot be moved, such as an upload or an export. → use **Progress**

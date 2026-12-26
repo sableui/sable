@@ -18,7 +18,7 @@ const SALES = [
 export function SegmentedBarPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Segmented Bar" lede={ledeFor(segmentedBarMeta)} />
+			<PageHeader title="Segmented Bar" lede={ledeFor(segmentedBarMeta)} />
 
 			<ComponentPlayground meta={segmentedBarMeta} />
 

@@ -54,7 +54,7 @@ function StatusDemo() {
 export function MarkerPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Marker" lede={ledeFor(markerMeta)} />
+			<PageHeader title="Marker" lede={ledeFor(markerMeta)} />
 
 			<ComponentPlayground meta={markerMeta} />
 

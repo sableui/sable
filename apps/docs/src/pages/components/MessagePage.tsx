@@ -33,7 +33,7 @@ function Frame({ children }: { children: React.ReactNode }) {
 export function MessagePage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Message" lede={ledeFor(messageMeta)} />
+			<PageHeader title="Message" lede={ledeFor(messageMeta)} />
 
 			<ComponentPlayground meta={messageMeta} />
 

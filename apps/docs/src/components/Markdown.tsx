@@ -1,18 +1,13 @@
 import {
 	Code,
 	CodeBlock,
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
 	cn,
 	componentLabel,
 } from "@sableui/react"
-import { type ReactNode, useMemo } from "react"
+import { Children, type ReactNode, useMemo } from "react"
 import { CATALOG_BY_SLUG } from "../lib/catalog"
 import { routeForDoc } from "../lib/markdown-twins"
+import { ReadingTable } from "./ReadingTable"
 
 /**
  * A small Markdown renderer for the guides.
@@ -39,9 +34,27 @@ import { routeForDoc } from "../lib/markdown-twins"
 
 /* ── Inline ──────────────────────────────────────────────────────────────── */
 
+/** Up to here a code span fits a phone's column with room to spare. */
+const SHORT_CODE = 24
+
+/**
+ * How a piece of code wraps. A name, a flag or a short command stays on one
+ * line: broken at its hyphen, `--code` reads as two things. Anything longer
+ * wraps, inside a word if it must, so it never widens the page.
+ */
+export function codeWrap(children: ReactNode): string {
+	return Children.toArray(children).join("").length <= SHORT_CODE ? "whitespace-nowrap" : "wrap-break-word"
+}
+
+/** Every inline code span on the site. */
+export function InlineCode({ children }: { children: ReactNode }) {
+	return <Code className={codeWrap(children)}>{children}</Code>
+}
+
 /** `**bold**`, `` `code` ``, `[text](href)`, `*em*` — in one pass, in order. An
- * asterisk inside a code span (`@radix-ui/*`) does not close the bold around it. */
-const INLINE = /(`[^`]+`)|(\*\*(?:`[^`]*`|[^*`])+\*\*)|(\[[^\]]+\]\([^)]+\))|(\*(?![\s*])(?:`[^`]*`|[^*`])+\*)/g
+ * asterisk inside a code span (`@radix-ui/*`) does not close the bold around it,
+ * and a double-backtick span can hold backticks of its own. */
+const INLINE = /(``.+?``(?!`)|`[^`]+`)|(\*\*(?:`[^`]*`|[^*`])+\*\*)|(\[[^\]]+\]\([^)]+\))|(\*(?![\s*])(?:`[^`]*`|[^*`])+\*)/g
 
 /** A plain text link: the font's own underline, and Sable's focus ring. */
 export const TEXT_LINK = "link-underline motion-interactive text-foreground hover:text-muted-foreground"
@@ -95,7 +108,7 @@ function renderInline(text: string, keyPrefix: string, base?: string): ReactNode
 
 		if (token.startsWith("`")) {
 			out.push(
-				<Code key={key}>{token.slice(1, -1)}</Code>,
+				<InlineCode key={key}>{token.startsWith("``") ? token.slice(2, -2).trim() : token.slice(1, -1)}</InlineCode>,
 			)
 		} else if (token.startsWith("**")) {
 			// Recurse: the sources routinely bold a sentence that contains inline
@@ -141,7 +154,7 @@ export function codeSpans(text: string): ReactNode {
 	return text
 		.split(/`([^`]+)`/)
 		// biome-ignore lint/suspicious/noArrayIndexKey: static content
-		.map((part, index) => (index % 2 ? <Code key={index}>{part}</Code> : part))
+		.map((part, index) => (index % 2 ? <InlineCode key={index}>{part}</InlineCode> : part))
 }
 
 /** One paragraph of a page's running text, in the guides' inline markdown. */
@@ -333,7 +346,7 @@ function Block({ block, index, base }: { block: Block; index: number; base?: str
 			return (
 				<Tag
 					className={cn(
-						"mt-4 max-w-(--measure-prose) first:mt-0",
+						"mt-4 max-w-(--measure-prose) text-pretty first:mt-0",
 						block.ordered ? "sable-list-numbered" : "sable-list",
 					)}
 				>
@@ -370,29 +383,12 @@ function Block({ block, index, base }: { block: Block; index: number; base?: str
 			return (
 				// On the page, not in a card: text and rules keep the column's edge.
 				<div className="mt-4 first:mt-0">
-					<Table bleed>
-						<TableHeader>
-							<TableRow>
-								{block.head.map((cell, cellIndex) => (
-									// biome-ignore lint/suspicious/noArrayIndexKey: static parsed content
-									<TableHead key={cellIndex}>{renderInline(cell, `th${index}`, base)}</TableHead>
-								))}
-							</TableRow>
-						</TableHeader>
-						<TableBody>
-							{block.rows.map((row, rowIndex) => (
-								// biome-ignore lint/suspicious/noArrayIndexKey: static parsed content
-								<TableRow key={rowIndex}>
-									{row.map((cell, cellIndex) => (
-										// biome-ignore lint/suspicious/noArrayIndexKey: static parsed content
-										<TableCell key={cellIndex} className="align-top">
-											{renderInline(cell, `td${index}-${rowIndex}-${cellIndex}`, base)}
-										</TableCell>
-									))}
-								</TableRow>
-							))}
-						</TableBody>
-					</Table>
+					<ReadingTable
+						head={block.head.map((cell) => renderInline(cell, `th${index}`, base))}
+						rows={block.rows.map((row, rowIndex) =>
+							row.map((cell, cellIndex) => renderInline(cell, `td${index}-${rowIndex}-${cellIndex}`, base)),
+						)}
+					/>
 				</div>
 			)
 	}

@@ -23,7 +23,7 @@ export const reactionPickerMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description:
-					"Keep the quick set short — six to eight. It is the reactions people actually use; a full emoji catalogue belongs behind a trailing \"more\" control passed as children.",
+					"Keep the quick set short — six to eight. It is the reactions people actually use; a full emoji catalog belongs behind a trailing \"more\" control passed as children.",
 			},
 			{
 				guidance: "do",

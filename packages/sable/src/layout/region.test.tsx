@@ -10,8 +10,13 @@ function el(node: ReturnType<typeof render>) {
 describe("Region.max (L1)", () => {
 	it("resolves a named max to its CSS var and centers", () => {
 		const node = render(<Region max="prose">x</Region>)
-		expect(el(node).style.getPropertyValue("--sable-region-max")).toBe("var(--measure-prose)")
+		expect(el(node).style.getPropertyValue("--sable-region-max")).toBe("calc(var(--measure-prose) + 2 * var(--page-inset))")
 		expect(el(node)).toHaveClass("mx-auto", "max-w-(--sable-region-max)")
+	})
+
+	it("holds the text at the measure, with or without the inset", () => {
+		const node = render(<Region max="prose" inset={false}>x</Region>)
+		expect(el(node).style.getPropertyValue("--sable-region-max")).toBe("var(--measure-prose)")
 	})
 
 	it("accepts an arbitrary CSS length for max", () => {

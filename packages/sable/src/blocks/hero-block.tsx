@@ -1,13 +1,11 @@
-import { Badge } from "../components/badge"
 import { Button } from "../components/button"
 import { CodeBlock } from "../components/code-block"
-import { Icon } from "../icon"
 import { cn } from "../lib/cn"
 import { Region, Row, Stack } from "../layout"
 
 // ---block-code---
 const hero = {
-	eyebrow: "Open source · MIT licensed",
+	eyebrow: "Open source, MIT licensed",
 	title: "Product UI your agents can't get wrong",
 	lede: "Sable is a themeable React component library with enforced tokens, typography, and motion, documented for coding agents as carefully as for people.",
 	primary: { label: "Get started", href: "/docs/getting-started" },
@@ -26,9 +24,7 @@ export function HeroBlock({ className }: HeroBlockProps) {
 				{/* w-full: centred in its parent this column would otherwise be as wide as
 				    its widest child, so a long eyebrow would widen the headline with it. */}
 				<Stack gap={4} align="center" className="w-full text-center">
-					<Badge appearance="outline" size="sm" icon={<Icon name="sparkles" />}>
-						{hero.eyebrow}
-					</Badge>
+					<p className="text-overline text-muted-foreground">{hero.eyebrow}</p>
 					<h1 className="max-w-4xl text-balance text-display-lg wrap-anywhere sm:text-display-2xl">{hero.title}</h1>
 					<p className="max-w-(--measure-prose) text-pretty text-body-lg text-muted-foreground wrap-anywhere">{hero.lede}</p>
 					<Row gap={2} justify="center" wrap className="pt-2">

@@ -11,7 +11,6 @@ export function SkeletonPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Skeleton"
 				lede={ledeFor(skeletonMeta)}
 			/>

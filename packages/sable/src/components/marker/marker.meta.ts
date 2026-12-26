@@ -3,7 +3,7 @@ import type { ComponentMeta } from "../../lib/meta"
 export const markerMeta: ComponentMeta = {
 	name: "Marker",
 	summary:
-		"A non-message row in a conversation: streaming status, system note, bordered notice, or a labelled rule for date breaks. Quieter than the message tier by design.",
+		"A non-message row in a conversation: streaming status, system note, bordered notice, or a labeled rule for date breaks. Quieter than the message tier by design.",
 	status: "stable",
 	keywords: [
 		"chat status",
@@ -77,7 +77,7 @@ export const markerMeta: ComponentMeta = {
 			type: '"status" | "note" | "bordered" | "separator"',
 			default: '"status"',
 			description:
-				"`status` for live activity, `note` for a system event, `bordered` for a note that needs containing, `separator` for a labelled rule.",
+				"`status` for live activity, `note` for a system event, `bordered` for a note that needs containing, `separator` for a labeled rule.",
 		},
 		{
 			name: "icon",
@@ -138,7 +138,7 @@ export const markerMeta: ComponentMeta = {
 		},
 		{
 			label: "In a transcript",
-			code: '<MessageScroller className="h-96">\n\t<Marker variant="separator">Today</Marker>\n\t<Message messageId="m1"><Bubble>Can you summarise the release?</Bubble></Message>\n\t<Marker variant="note" icon="sparkles">Ran changelog — 12 entries</Marker>\n\t<Marker icon="spinner" spin shimmer>Writing the answer</Marker>\n</MessageScroller>',
+			code: '<MessageScroller className="h-96">\n\t<Marker variant="separator">Today</Marker>\n\t<Message messageId="m1"><Bubble>Can you summarize the release?</Bubble></Message>\n\t<Marker variant="note" icon="sparkles">Ran changelog — 12 entries</Marker>\n\t<Marker icon="spinner" spin shimmer>Writing the answer</Marker>\n</MessageScroller>',
 		},
 	],
 }

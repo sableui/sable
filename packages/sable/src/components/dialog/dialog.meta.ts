@@ -57,7 +57,7 @@ export const dialogMeta: ComponentMeta = {
 			{
 				guidance: "dont",
 				description:
-					"Use size=\"fullscreen\" for forms, confirmations, or anything that isn't media. A dialog that happens to need room is a Sheet or a page; the fullscreen affordances (dark scrim, corner close, centred content) all assume something to look at.",
+					"Use size=\"fullscreen\" for forms, confirmations, or anything that isn't media. A dialog that happens to need room is a Sheet or a page; the fullscreen affordances (dark scrim, corner close, centered content) all assume something to look at.",
 				instead: ["Sheet"],
 			},
 			{
@@ -109,7 +109,7 @@ export const dialogMeta: ComponentMeta = {
 				name: "Content",
 				required: true,
 				description:
-					"The modal surface that receives focus trap, labelled-by, and described-by wiring.",
+					"The modal surface that receives focus trap, labeled-by, and described-by wiring.",
 			},
 			{
 				name: "Header",
@@ -148,7 +148,7 @@ export const dialogMeta: ComponentMeta = {
 			name: "DialogContent",
 			type: 'Base UI Popup props (initialFocus, finalFocus) + size?: "default" | "fullscreen" + showCloseButton?: boolean + closeLabel?: string + scroll?: boolean + keepMounted?: boolean + className',
 			description:
-				"Backdrop + popup; portals to <body>. Composes DialogOverlay by default. size=\"fullscreen\" is the media viewer: a near-opaque scrim (bg-overlay/95), an edge-to-edge popup that centres its children with no card chrome, motion-fade instead of motion-pop, and a safe-area-aware floating close button (Button variant=\"floating\"); at that size showCloseButton defaults to true and scroll to false, and the media fits itself with max-h-full max-w-full object-contain. At the default size, showCloseButton (defaults to false) renders a built-in close (X) button in the top-end corner, and the header leaves room for it (Icon name=\"xmark\"). closeLabel (default \"Close\") is that button's accessible name at either size; its hit area grows to 44px under a coarse pointer without moving it. The popup caps at the viewport height less a 1rem margin and wraps its children in a scrolling region, so a tall dialog scrolls instead of overflowing a viewport whose own scroll is locked; pass scroll={false} when the dialog owns its internal layout (a pinned header over a scrolling body) and supplies its own min-h-0 scroll region. keepMounted (default false) keeps the content mounted and hidden while closed, so a draft survives close and reopen. finalFocus defaults to the element focused when the dialog opened, trigger or not; an explicit finalFocus (a ref, a function, or false) wins.",
+				"Backdrop + popup; portals to <body>. Composes DialogOverlay by default. size=\"fullscreen\" is the media viewer: a near-opaque scrim (bg-overlay/95), an edge-to-edge popup that centers its children with no card chrome, motion-fade instead of motion-pop, and a safe-area-aware floating close button (Button variant=\"floating\"); at that size showCloseButton defaults to true and scroll to false, and the media fits itself with max-h-full max-w-full object-contain. At the default size, showCloseButton (defaults to false) renders a built-in close (X) button in the top-end corner, and the header leaves room for it (Icon name=\"xmark\"). closeLabel (default \"Close\") is that button's accessible name at either size; its hit area grows to 44px under a coarse pointer without moving it. The popup caps at the viewport height less a 1rem margin and wraps its children in a scrolling region, so a tall dialog scrolls instead of overflowing a viewport whose own scroll is locked; pass scroll={false} when the dialog owns its internal layout (a pinned header over a scrolling body) and supplies its own min-h-0 scroll region. keepMounted (default false) keeps the content mounted and hidden while closed, so a draft survives close and reopen. finalFocus defaults to the element focused when the dialog opened, trigger or not; an explicit finalFocus (a ref, a function, or false) wins.",
 		},
 		{
 			name: "DialogOverlay",
@@ -249,7 +249,7 @@ export const dialogMeta: ComponentMeta = {
 		},
 	],
 	a11y: [
-		"Base UI provides focus trapping, scroll lock, aria-modal, and labelled-by wiring (DialogTitle).",
+		"Base UI provides focus trapping, scroll lock, aria-modal, and labeled-by wiring (DialogTitle).",
 		"Content taller than the viewport scrolls inside the dialog (thin scrollbar, contained overscroll) rather than overflowing off screen — the page behind is scroll-locked, so anything past the edge would be unreachable.",
 		"On close, focus returns to the element that held it when the dialog opened, whether a DialogTrigger opened it or your own button set a controlled open. It is captured before the content mounts, so an autoFocus field inside cannot displace it. If that element has left the page, Base UI's default (the trigger, if any) applies; an explicit finalFocus on the content always wins. AlertDialog and Sheet behave the same.",
 		"keepMounted hides closed content with the hidden attribute, so a kept draft is out of the accessibility tree and the tab order until the dialog reopens.",

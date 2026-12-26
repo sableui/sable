@@ -15,7 +15,7 @@ A customer story: one large blockquote with the person's avatar, name and role, 
 ## Accessibility
 
 - <figure> + <blockquote> + <figcaption> tie the quote to the person who said it.
-- The section is labelled "Customer story" so it is reachable as a landmark.
+- The section is labeled "Customer story" so it is reachable as a landmark.
 
 ## Source
 
@@ -45,10 +45,7 @@ export function TestimonialBlock({ className }: TestimonialBlockProps) {
 			<Card render={<figure />}>
 				<div className="grid lg:grid-cols-[1.5fr_1fr]">
 					<CardContent className="flex min-w-0 flex-col justify-between gap-10 sm:p-10">
-						<Stack gap={3}>
-							<p className="text-overline text-muted-foreground">Customer story</p>
-							<blockquote className="sable-quote text-balance wrap-anywhere text-heading-3 sm:text-heading-2">{story.quote}</blockquote>
-						</Stack>
+						<blockquote className="sable-quote text-balance wrap-anywhere text-heading-3 sm:text-heading-2">{story.quote}</blockquote>
 						<figcaption className="flex items-center gap-3">
 							<Avatar variant="art" size="lg" fallback={story.initials} alt={story.name} />
 							<div className="min-w-0 wrap-anywhere">

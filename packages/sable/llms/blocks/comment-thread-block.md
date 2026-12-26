@@ -9,7 +9,7 @@ A comment thread on a document or post: comments with an Avatar, RelativeTime, a
 ## Notes
 
 - Replies sit one level in, on a rule. A reply to a reply joins the same level: past one indent a narrow card runs out of width and the thread stops reading as a conversation.
-- Reply moves focus to the composer and labels it "Reply to Ana Chen"; a cancel button above it drops back to a new comment.
+- Reply moves focus to the composer and changes its visible label to "Reply to Ana Chen"; a cancel button beside the label drops back to a new comment.
 - The composer is a Textarea that grows with its text (autoResize). Comment is disabled while it is empty, and Cmd or Ctrl + Enter sends.
 - `onComment` receives `{ text, replyTo? }`; likes report through `onLikeChange(commentId, liked)`.
 - Times are RelativeTime, timed from the page load in the sample.
@@ -25,8 +25,8 @@ A comment thread on a document or post: comments with an Avatar, RelativeTime, a
 ```tsx
 "use client"
 
-import { useState, useRef } from "react"
-import { Avatar, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, cn, Icon, LikeButton, RelativeTime, Textarea } from "@sableui/react"
+import { useState, useRef, useId } from "react"
+import { Avatar, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, cn, Icon, Label, LikeButton, RelativeTime, Textarea } from "@sableui/react"
 
 // Times are relative to the page load — replace with each comment's own timestamp.
 const MINUTE = 60_000
@@ -77,6 +77,7 @@ export function CommentThreadBlock({ className, framed = true, onComment, onLike
 	// The comment being replied to, if any, and the top-level comment its reply joins.
 	const [replyTo, setReplyTo] = useState<{ id: string; name: string; threadId: string } | null>(null)
 	const field = useRef<HTMLTextAreaElement>(null)
+	const fieldId = useId()
 
 	const send = () => {
 		const text = draft.trim()
@@ -148,15 +149,18 @@ export function CommentThreadBlock({ className, framed = true, onComment, onLike
 				</ol>
 			</CardContent>
 			<CardFooter className="flex-col items-stretch gap-2">
-				{replyTo ? (
-					<div className="flex items-center justify-between gap-2 text-body-sm text-muted-foreground">
-						<span>Replying to {replyTo.name}</span>
+				{/* One label, which says whom a reply goes to. The row keeps its height
+				    when Cancel joins it, so the field does not move. */}
+				<div className="flex min-h-(--control-sm) items-end justify-between gap-2">
+					<Label htmlFor={fieldId}>{replyTo ? `Reply to ${replyTo.name}` : "Add a comment"}</Label>
+					{replyTo ? (
 						<Button variant="ghost" size="icon-sm" bleed="end" aria-label="Cancel reply" onClick={() => setReplyTo(null)}>
 							<Icon name="xmark" />
 						</Button>
-					</div>
-				) : null}
+					) : null}
+				</div>
 				<Textarea
+					id={fieldId}
 					ref={field}
 					autoResize
 					rows={2}
@@ -165,8 +169,6 @@ export function CommentThreadBlock({ className, framed = true, onComment, onLike
 					onKeyDown={(event) => {
 						if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) send()
 					}}
-					placeholder={replyTo ? `Reply to ${replyTo.name}…` : "Add a comment…"}
-					aria-label={replyTo ? `Reply to ${replyTo.name}` : "Add a comment"}
 				/>
 				<Button className="self-end" disabled={!draft.trim()} onClick={send}>
 					{replyTo ? "Reply" : "Comment"}

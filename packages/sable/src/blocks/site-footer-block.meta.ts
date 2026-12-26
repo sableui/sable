@@ -4,7 +4,7 @@ export const siteFooterBlockMeta: BlockMeta = {
 	name: "SiteFooterBlock",
 	family: "Marketing",
 	kind: "section",
-	summary: "A site footer: the brand and a one-line tagline beside link groups in a labelled Footer nav, over a copyright line.",
+	summary: "A site footer: the brand and a one-line tagline beside link groups in a labeled Footer nav, over a copyright line.",
 	intent:
 		"Reach for this at the foot of a marketing or docs site. App screens inside an AppShell take no footer; their navigation lives in the sidebar.",
 	notes: [

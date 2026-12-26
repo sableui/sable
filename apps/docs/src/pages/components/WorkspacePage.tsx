@@ -313,7 +313,7 @@ function WorkspaceDemo() {
 export function WorkspacePage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Workspace" lede={ledeFor(workspaceMeta)} />
+			<PageHeader title="Workspace" lede={ledeFor(workspaceMeta)} />
 
 			<Section
 				title="Basic"

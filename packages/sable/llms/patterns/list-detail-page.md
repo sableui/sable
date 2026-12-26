@@ -18,7 +18,7 @@ Searchable list beside the selected record's detail: interactive Entity rows in 
 ## Accessibility
 
 - Each row is a real button (Entity `interactive` + `onSelect`): Tab moves through rows, Enter/Space selects. The selected row is Entity `selected`, which paints the selected fill and sets aria-current; list avatars are aria-hidden so initials are not read before the name.
-- The detail pane is a labelled region (`Member details`) whose title is a level-2 heading.
+- The detail pane is a labeled region (`Member details`) whose title is a level-2 heading.
 - On a phone, drilling in moves focus to the back button; going back returns focus to the row that was open. After a remove, focus lands on the newly selected row; after Clear search, on the search field.
 
 ## Source

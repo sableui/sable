@@ -39,7 +39,7 @@ export const pillMeta: ComponentMeta = {
 			},
 			{
 				guidance: "dont",
-				description: "Do not restyle a Pill with border or background classes to get a quieter chip. That is appearance=\"outline\", or \"ghost\" for no chip at all (and size=\"sm\" for a small one); an override is a look that exists nowhere else in the system. Likewise never set h-* on a Pill to match a neighbour: pick the size that shares its rung.",
+				description: "Do not restyle a Pill with border or background classes to get a quieter chip. That is appearance=\"outline\", or \"ghost\" for no chip at all (and size=\"sm\" for a small one); an override is a look that exists nowhere else in the system. Likewise never set h-* on a Pill to match a neighbor: pick the size that shares its rung.",
 				enforcedBy: ["component-restyle"],
 			},
 		],
@@ -77,7 +77,7 @@ export const pillMeta: ComponentMeta = {
 			type: '"neutral" | "red" | "orange" | "yellow" | "green" | "teal" | "blue" | "purple" | "pink"',
 			default: '"neutral"',
 			description:
-				"neutral is the chip as described. A palette family colours it as a category, like the choices in a tag picker: a wash at rest, the solid family colour when selected. Painted from the theme's generated palette.",
+				"neutral is the chip as described. A palette family colors it as a category, like the choices in a tag picker: a wash at rest, the solid family color when selected. Painted from the theme's generated palette.",
 		},
 		{
 			name: "icon",

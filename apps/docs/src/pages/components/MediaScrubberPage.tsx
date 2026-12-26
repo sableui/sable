@@ -75,7 +75,7 @@ function Ring() {
 export function MediaScrubberPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Media Scrubber" lede={ledeFor(mediaScrubberMeta)} />
+			<PageHeader title="Media Scrubber" lede={ledeFor(mediaScrubberMeta)} />
 
 			<Section
 				title="Basic"

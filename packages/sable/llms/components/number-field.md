@@ -34,7 +34,7 @@ Use NumberField for numeric values that benefit from validation, min/max bounds,
 | leading | ReactNode | — | With variant="display": what sits before the value, a step smaller and muted. A currency symbol, or a small currency picker. |
 | trailing | ReactNode | — | With variant="display": what sits after the value, a step smaller and muted. A unit or a currency code. |
 | affixAlign | "baseline" \| "raised" | "baseline" | With variant="display": stand leading and trailing on the value's baseline, or raise them so their tops meet the top of the digits, as a price tag does. |
-| align | "start" \| "center" | "start" | With variant="display": the value at the start of the field, or centred in it. The field fills its container; className="w-fit" hugs the value. |
+| align | "start" \| "center" | "start" | With variant="display": the value at the start of the field, or centered in it. The field fills its container; className="w-fit" hugs the value. |
 | placeholder | string | — | Shown while the field is empty. "0" by default with variant="display". |
 | inputMode | "numeric" \| "decimal" \| "text" \| … | — | The phone keyboard. Chosen from min and format; set it only to override that. |
 | size | "md" \| "sm" \| "xs" | "md" | The field ladder shared with Input, SelectTrigger, ComboboxInput, SearchInput and DatePicker: md is the form field, sm the toolbar field one rung down (--control-sm) beside sm buttons and an sm Select, xs the inset tool-panel field. The steppers step down with it. With variant="display" it picks the type, smaller on a phone: md 60px (48), sm 48px (40), xs 40px. |
@@ -55,7 +55,7 @@ Use NumberField for numeric values that benefit from validation, min/max bounds,
 ## Accessibility
 
 - variant="display" has no box to ring: focus doubles its hairline in --ring, beside the caret, and forced colors draw an outline.
-- Decrement / Increment are labelled buttons (`decrementLabel` / `incrementLabel`, default Decrease / Increase); the input is a spinbutton with aria-valuenow/min/max from Base UI.
+- Decrement / Increment are labeled buttons (`decrementLabel` / `incrementLabel`, default Decrease / Increase); the input is a spinbutton with aria-valuenow/min/max from Base UI.
 - Routes aria-describedby / aria-invalid onto the input, so a Field's helper + error are announced for it.
 
 ## Related
@@ -98,7 +98,7 @@ import { Field, NumberField } from "@sableui/react"
 </Field>
 ```
 
-### Large amount, centred with a raised symbol
+### Large amount, centered with a raised symbol
 
 ```tsx
 import { NumberField } from "@sableui/react"

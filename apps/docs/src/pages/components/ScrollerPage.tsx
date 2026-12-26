@@ -42,7 +42,6 @@ export function ScrollerPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Scroller"
 				lede={ledeFor(scrollerMeta)}
 			/>

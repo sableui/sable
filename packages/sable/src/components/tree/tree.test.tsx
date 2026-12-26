@@ -169,9 +169,13 @@ describe("TreeAddRow", () => {
 })
 
 describe("TreeEmpty", () => {
-	it("keeps the message on the rail and on the row rhythm", () => {
+	it("keeps the message on the names' edge and on the row rhythm", () => {
 		render(<TreeEmpty message="No images yet" />)
-		const p = screen.getByText("No images yet")
+		const p = screen.getByText("No images yet").parentElement as HTMLElement
+		// The disclosure and type columns, reserved and empty, as on a leaf row.
+		const columns = [...p.children].slice(0, 2) as HTMLElement[]
+		expect(columns.map((c) => c.style.width)).toEqual(["var(--tree-column)", "var(--tree-column)"])
+		expect(p).toHaveClass("gap-1.5")
 		expect(p).toHaveStyle({ paddingInlineStart: treeIndent(0) })
 		// h-(--control-xs) — an empty state that sets its own vertical padding
 		// breaks the rhythm the rest of the panel keeps.
@@ -180,7 +184,7 @@ describe("TreeEmpty", () => {
 
 	it("starts a nested empty branch on its rows' edge via depth", () => {
 		render(<TreeEmpty depth={1} message="No effects yet" />)
-		expect(screen.getByText("No effects yet")).toHaveStyle({ paddingInlineStart: treeIndent(1) })
+		expect(screen.getByText("No effects yet").parentElement).toHaveStyle({ paddingInlineStart: treeIndent(1) })
 	})
 
 	it("inherits the depth inside a subtree", () => {
@@ -189,7 +193,7 @@ describe("TreeEmpty", () => {
 				Backdrop
 			</TreeRow>,
 		)
-		expect(screen.getByText("No effects yet")).toHaveStyle({ paddingInlineStart: treeIndent(1) })
+		expect(screen.getByText("No effects yet").parentElement).toHaveStyle({ paddingInlineStart: treeIndent(1) })
 	})
 
 	it("slots the action rather than leaving it a sibling", () => {

@@ -26,7 +26,7 @@ import { useId } from "react"
 import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger, cn, Region, Stack } from "@sableui/react"
 
 const intro = {
-	title: "Questions, answered",
+	title: "Frequently asked questions",
 	lede: "Can't find what you need?",
 	contact: { label: "Write to us", href: "/contact" },
 }

@@ -1,7 +1,6 @@
 "use client"
 
 import { useId, useState } from "react"
-import { Badge } from "../components/badge"
 import { Button } from "../components/button"
 import { Card, CardAction, CardContent, CardFooter, CardHeader, CardTitle } from "../components/card"
 import { Checkbox } from "../components/checkbox"
@@ -11,10 +10,10 @@ import { cn } from "../lib/cn"
 
 // ---block-code---
 const tasks = [
-	{ title: "Pick the cover type", tag: "Design", tone: "2", done: true },
-	{ title: "Wire up checkout", tag: "Engineering", tone: "info", done: false },
-	{ title: "Draft launch post", tag: "Launch", tone: "1", done: false },
-] as const
+	{ title: "Pick the cover type", tag: "Design", done: true },
+	{ title: "Wire up checkout", tag: "Engineering", done: false },
+	{ title: "Draft launch post", tag: "Launch", done: false },
+]
 
 export interface TaskListBlockProps {
 	className?: string
@@ -53,9 +52,7 @@ export function TaskListBlock({ className, framed = true, onAddTask }: TaskListB
 							</Label>
 							{/* An untagged task shows no tag, not an empty one. */}
 							{task.tag ? (
-								<Badge tone={task.tone} size="sm">
-									{task.tag}
-								</Badge>
+								<span className="shrink-0 text-caption text-muted-foreground">{task.tag}</span>
 							) : null}
 						</li>
 					))}

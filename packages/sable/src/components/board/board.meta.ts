@@ -115,7 +115,7 @@ export const boardMeta: ComponentMeta = {
 			name: "canceledLabel",
 			type: "(card: string) => string",
 			default: '"Move canceled. {card} is back where it was."',
-			description: "Announced when a move is cancelled.",
+			description: "Announced when a move is canceled.",
 		},
 		{
 			name: "...div props",
@@ -174,7 +174,7 @@ export const boardMeta: ComponentMeta = {
 		{
 			slot: "transition",
 			recipe: "custom",
-			part: "Moved card and its neighbours",
+			part: "Moved card and its neighbors",
 			why: "The card glides from the pointer (or from its old place, for a keyboard or menu move) to where it landed, and the cards it displaced slide apart. Without it a move across the board is a card vanishing in one column and appearing in another. Distances are measured per move, so it runs in WAAPI on --motion-duration-base and --motion-ease-standard, and not at all under reduced motion or with motion off.",
 		},
 		{

@@ -124,17 +124,18 @@ export function TimelineItem({
 						compact ? "text-ui-body" : "text-body-sm",
 					)}
 				>
-					{author != null ? (
-						<span className={cn("text-foreground", compact ? "text-ui-md" : "text-title-sm")}>{author}</span>
+					{/* The gap before the time trails the words, so a time that wraps starts flush. */}
+					{author != null || event != null ? (
+						<span className={time != null ? "me-2" : undefined}>
+							{author != null ? (
+								<span className={cn("text-foreground", compact ? "text-ui-md" : "text-title-sm")}>{author}</span>
+							) : null}
+							{author != null && event != null ? " " : null}
+							{event}
+						</span>
 					) : null}
-					{author != null && event != null ? " " : null}
-					{event}
-					{time != null ? (
-						<>
-							{author != null || event != null ? <span aria-hidden="true"> · </span> : null}
-							{time}
-						</>
-					) : null}
+					{time != null ? " " : null}
+					{time}
 				</p>
 				{hasBody ? (
 					<div className={cn("max-w-(--measure-prose) text-foreground wrap-anywhere", compact ? "text-ui-body" : "text-body-md")}>

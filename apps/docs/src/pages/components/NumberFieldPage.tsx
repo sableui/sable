@@ -10,8 +10,7 @@ import {
 export function NumberFieldPage() {
 	return (
 		<>
-			<PageHeader
-				eyebrow="Components"
+			<PageHeader
 				title="Number Field"
 				lede={ledeFor(numberFieldMeta)}
 			/>

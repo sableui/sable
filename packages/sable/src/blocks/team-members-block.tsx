@@ -46,11 +46,17 @@ export function TeamMembersBlock({ className, framed = true, onInvite, onMemberA
 						leading={<Avatar variant="art" size="sm" fallback={m.initials} alt={m.name} />}
 						title={m.name}
 						subtitle={m.email}
+						subtitleWrap
 						action={
 							<div className="flex items-center gap-2">
-								<Badge appearance={m.role === "Pending" ? "outline" : "plain"} tone={m.role === "Owner" ? "1" : "neutral"} size="sm">
-									{m.role}
-								</Badge>
+								{/* A role is routine, so it is text. A pending invite is the exception, so it is a badge. */}
+								{m.role === "Pending" ? (
+									<Badge appearance="outline" size="sm">
+										{m.role}
+									</Badge>
+								) : (
+									<span className="text-body-sm text-muted-foreground">{m.role}</span>
+								)}
 								{/* The owner is not managed from here; a placeholder keeps the column aligned. */}
 								{m.role === "Owner" ? (
 									<span aria-hidden className="size-(--control-sm)" />

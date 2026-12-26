@@ -32,7 +32,7 @@ Use IconTile wherever an icon needs a shape of its own: a feature card's mark, t
 | icon | string | — | The semantic icon name, as `<Icon name>` takes it. |
 | size | "sm" \| "md" \| "lg" | "md" | 32 / 40 / 48px, with the square Avatar's corner at each size. The icon scales with it. |
 | appearance | "well" \| "muted" | "well" | well: the relative recess of the surface it sits on (sable-well), so it reads on a card, a section or a popover. muted: the flat muted surface with muted ink, quieter, for a row. |
-| tone | "neutral" \| "red" \| "orange" \| "yellow" \| "green" \| "teal" \| "blue" \| "purple" \| "pink" | "neutral" | A palette family's wash and deep ink in place of the appearance's fill — for a category colour, never a status. |
+| tone | "neutral" \| "red" \| "orange" \| "yellow" \| "green" \| "teal" \| "blue" \| "purple" \| "pink" | "neutral" | A palette family's wash and deep ink in place of the appearance's fill — for a category color, never a status. |
 | label | string | — | The accessible name, when nothing beside the tile says what it is. Omitted, the tile is aria-hidden. |
 
 ## Variants

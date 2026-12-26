@@ -68,7 +68,9 @@ export function SecurityBlock({ className, framed = true, onTwoFactorChange, onM
 				<Entity
 					leading={<IconTile icon="lock" size="sm" appearance="muted" />}
 					title="Two-factor authentication"
-					subtitle={twoFactor ? "On · codes from an authenticator app" : "Off"}
+					titleWrap
+					subtitleWrap
+					subtitle={twoFactor ? "Codes from an authenticator app" : "Off"}
 					action={
 						<Switch
 							checked={twoFactor}
@@ -97,17 +99,13 @@ export function SecurityBlock({ className, framed = true, onTwoFactorChange, onM
 					<Entity
 						key={session.id}
 						leading={<IconTile icon="desktop" size="sm" appearance="muted" />}
-						// A session with no client or no place drops that part, separator included.
-						title={[session.device, session.client].filter(Boolean).join(" · ")}
+						title={session.device}
+						// Facts set apart by space. A session with no client or no place drops that part.
 						subtitle={
-							session.current ? (
-								session.place
-							) : (
-								<>
-									{session.place ? `${session.place} · ` : null}
-									<RelativeTime date={session.seen} />
-								</>
-							)
+							<span className="flex flex-wrap gap-x-3">
+								{session.client ? <span>{session.client}</span> : null} {session.place ? <span>{session.place}</span> : null}{" "}
+								{session.current ? null : <RelativeTime date={session.seen} />}
+							</span>
 						}
 						action={
 							session.current ? (

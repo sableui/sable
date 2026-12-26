@@ -9,7 +9,7 @@ export const profileCardBlockMeta: BlockMeta = {
 	intent:
 		"Reach for this for a person or creator summary — a suggested-follow card, a hover target's full view, the top of a profile sidebar. For a small inline preview on hover, use ContextCard; for a row in a list of people, use Entity.",
 	notes: [
-		"The avatar overlaps the banner by half its height with a ring in the card colour, so it reads as sitting on the card, not pasted over the art.",
+		"The avatar overlaps the banner by half its height with a ring in the card color, so it reads as sitting on the card, not pasted over the art.",
 		"Follow is the one primary action and flips to a secondary Following once pressed; Share is an icon-only ghost Button beside it.",
 		"Counts pair a label-tier number with muted body text, so the numbers scan as a row.",
 	],

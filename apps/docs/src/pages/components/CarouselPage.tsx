@@ -34,7 +34,6 @@ export function CarouselPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Carousel"
 				lede={ledeFor(carouselMeta)}
 			/>

@@ -67,7 +67,7 @@ Use it for each tool call in an assistant's turn, so the person can see what the
 
 - With details, the header is a button with aria-expanded (Base UI Collapsible); its name is the title, the tool name and the status word, so it reads as one sentence.
 - A status change after mount is announced once through a polite role=status region ("Searched the docs: Done"). The status a call mounts with is not announced, so a thread restored from history stays quiet.
-- The glyph is aria-hidden: the status word beside it carries the meaning, so colour and shape are never the only signal.
+- The glyph is aria-hidden: the status word beside it carries the meaning, so color and shape are never the only signal.
 
 ## Related
 

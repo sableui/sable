@@ -100,7 +100,7 @@ export const bubbleMeta: ComponentMeta = {
 			type: '"muted" | "primary" | "tint" | "outline" | "plain"',
 			default: '"muted"',
 			description:
-				"Surface treatment. The usual pair: `tint` for the reader's own messages (a wash of the brand colour over the thread's surface) and `outline` for the other person. `plain` for long-form assistant output that should not sit in a box (also drops the measure cap and padding). `muted` (other party) and `primary` (own) are the heavier pair, for a busy or dark surface.",
+				"Surface treatment. The usual pair: `tint` for the reader's own messages (a wash of the brand color over the thread's surface) and `outline` for the other person. `plain` for long-form assistant output that should not sit in a box (also drops the measure cap and padding). `muted` (other party) and `primary` (own) are the heavier pair, for a busy or dark surface.",
 		},
 		{
 			name: "align",
@@ -188,7 +188,7 @@ export const bubbleMeta: ComponentMeta = {
 	],
 	a11y: [
 		"The surface is a plain container with no imposed role — a bubble is presentation, and announcing one as a region would put a landmark around every line of a conversation.",
-		"Reaction pills are real buttons reporting `aria-pressed`, so the reader's own reaction is state rather than colour alone. Give each a `label`: it is named \"Party, 3\", with the emoji and its burst hidden from AT. The add-reaction pill is named \"Add reaction\" and opens a toolbar picker.",
+		"Reaction pills are real buttons reporting `aria-pressed`, so the reader's own reaction is state rather than color alone. Give each a `label`: it is named \"Party, 3\", with the emoji and its burst hidden from AT. The add-reaction pill is named \"Add reaction\" and opens a toolbar picker.",
 		"`whitespace-pre-wrap` and `break-words` keep pasted logs, long URLs, and hard-wrapped text inside the surface instead of overflowing the conversation.",
 		"Every variant meets AA against its own surface, including `primary`, which pairs the primary fill with its paired foreground token rather than a hardcoded white.",
 	],

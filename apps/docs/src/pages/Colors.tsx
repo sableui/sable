@@ -15,6 +15,7 @@ import {
 } from "@sableui/react"
 import { tokenDoc } from "@sableui/react/themes"
 import { InlineCode, PageHeader, Section } from "../components/docs-ui"
+import { codeSpans, Prose } from "../components/Markdown"
 import { Specimen } from "./foundation-specimen"
 
 /** Neutral and the hue families: everything generated that is not a tone's own scale. */
@@ -174,15 +175,6 @@ function Swatch({ name, pairsWith }: { name: string; pairsWith?: string[] }) {
 	)
 }
 
-/** Token-doc prose marks names with backticks; render those as code. */
-function Prose({ text }: { text: string }) {
-	return (
-		<>
-			{text.split("`").map((part, i) => (i % 2 ? <InlineCode key={i}>{part}</InlineCode> : part))}
-		</>
-	)
-}
-
 function RoleRow({ name }: { name: string }) {
 	const doc = tokenDoc(name)
 	const ink = inkOf(name)
@@ -195,7 +187,7 @@ function RoleRow({ name }: { name: string }) {
 				<h4 className="text-title-sm">{name}</h4>
 				{doc ? (
 					<p className="text-body-sm text-muted-foreground">
-						<Prose text={doc.intent} />
+						{codeSpans(doc.intent)}
 					</p>
 				) : null}
 				{ink ? (
@@ -222,16 +214,13 @@ export function ColorsPage() {
 				description="Each role is a variable, such as `--card`, and a set of utilities, such as `bg-card`."
 			>
 				<Stack gap={6}>
-					<p className="max-w-(--measure-prose) text-body-md text-muted-foreground">
-						Pick an ink by the surface under it, as in <InlineCode>bg-card text-card-foreground</InlineCode>, and never
-						fade it with opacity. Every pair is checked at 4.5:1 in each bundled preset, in light and dark.
-					</p>
+					<Prose>{"Pick an ink by the surface under it, as in `bg-card text-card-foreground`, and never fade it with opacity. Every pair is checked at 4.5:1 in each bundled preset, in light and dark."}</Prose>
 					{grouped.map((group) => (
 						<Stack key={group.title} gap={3}>
 							<div className="grid max-w-(--measure-prose) gap-1">
 								<h3 className="text-title-lg">{group.title}</h3>
 								<p className="text-body-md text-muted-foreground">
-									<Prose text={group.description} />
+									{codeSpans(group.description)}
 								</p>
 							</div>
 							<Grid cols={{ base: 1, md: 2 }} gap={3}>
@@ -280,11 +269,7 @@ export function ColorsPage() {
 						</Specimen>
 					))}
 				</Grid>
-				<p className="text-body-md text-muted-foreground">
-					Neighbors are checked to stay apart with common color blindness. Read a slot with{" "}
-					<InlineCode>chartColor(i)</InlineCode>, <InlineCode>var(--chart-3)</InlineCode> or{" "}
-					<InlineCode>bg-chart-3</InlineCode>.
-				</p>
+				<Prose>{"Neighbors are checked to stay apart with common color blindness. Read a slot with `chartColor(i)`, `var(--chart-3)` or `bg-chart-3`."}</Prose>
 			</Section>
 
 			<Section
@@ -308,11 +293,7 @@ export function ColorsPage() {
 						</div>
 					))}
 				</div>
-				<p className="text-body-md text-muted-foreground">
-					Use a step as a utility, such as <InlineCode>bg-blue-100</InlineCode> with{" "}
-					<InlineCode>text-blue-800</InlineCode>, or as a variable, such as <InlineCode>var(--teal-500)</InlineCode>. A
-					preset sets how far the colors lean with <InlineCode>--theme-palette-harmony</InlineCode>, from 0 to 1.
-				</p>
+				<Prose>{"Use a step as a utility, such as `bg-blue-100` with `text-blue-800`, or as a variable, such as `var(--teal-500)`. A preset sets how far the colors lean with `--theme-palette-harmony`, from 0 to 1."}</Prose>
 			</Section>
 		</>
 	)

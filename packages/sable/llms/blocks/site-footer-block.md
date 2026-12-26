@@ -1,6 +1,6 @@
 # SiteFooterBlock
 
-A site footer: the brand and a one-line tagline beside link groups in a labelled Footer nav, over a copyright line.
+A site footer: the brand and a one-line tagline beside link groups in a labeled Footer nav, over a copyright line.
 
 **Intent:** Reach for this at the foot of a marketing or docs site. App screens inside an AppShell take no footer; their navigation lives in the sidebar.
 

@@ -30,7 +30,6 @@ export function GlidingHighlightPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Gliding Highlight"
 				lede={ledeFor(glidingHighlightMeta)}
 			/>

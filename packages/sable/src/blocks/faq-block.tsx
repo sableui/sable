@@ -7,7 +7,7 @@ import { Region, Stack } from "../layout"
 
 // ---block-code---
 const intro = {
-	title: "Questions, answered",
+	title: "Frequently asked questions",
 	lede: "Can't find what you need?",
 	contact: { label: "Write to us", href: "/contact" },
 }

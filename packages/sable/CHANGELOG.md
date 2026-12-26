@@ -1,5 +1,54 @@
 # What's new
 
+## Unreleased
+
+### Breaking, or visible after upgrading
+
+- **Chart lines are straight by default.** `LineChart`, `AreaChart` and `Sparkline` draw
+  a straight line from value to value (`curve="linear"`), so each value reads exactly.
+  For an average or a general trend, add `curve="smooth"`, which is the old look.
+  `sable migrate --from 0.34.0` lists the charts to check.
+- **The reading measure is narrower: `--measure-prose` is `30em`, from `41.5em`.** It was
+  documented as about 66 characters a line and measured about 94 in Figtree; it now gives
+  about 67 there and 60 to 68 in the other presets. `<Region max="prose">` and `Page` hold
+  their text at that width and add the page inset outside it. To keep the old width, set
+  `--measure-prose: 41.5em` in your preset or app CSS.
+
+### Additions to existing parts
+
+- `Sparkline` takes `curve`: `"linear"` (the default), `"smooth"` or `"step"`, as on `LineChart`.
+- `PageHeader` `titleAs` accepts `"h3"`, for a header inside a section with its own h2.
+
+### Fixes
+
+- `Fieldset` `disabled` sets the native attribute, so a plain `Button` inside turns off too.
+- `text-display-4xl` is never smaller than `text-display-3xl`. On narrow screens it was.
+- `BarChart` value labels on negative bars no longer print over the axis labels, in columns
+  or horizontal bars.
+- `LineChart` value labels move below or beside a point when the line would run through
+  them, and the first and last stay inside the chart.
+- `AvatarGroup` centers initials on the part of each avatar that shows, so the next one no
+  longer cuts the second letter.
+- On-color buttons, such as play on a track's cover, show a 2px focus line with a gap. It
+  was a solid 4px ring.
+- `ToolbarButton` with `aria-pressed` shows its pressed state in the ghost and outline
+  variants.
+- `ShowMore` keeps links and controls that are cut off out of the Tab order until it expands.
+- `sable-list-dl` sets its values in tabular figures.
+- `Timeline` separates the time with space instead of a middot.
+- `TreeEmpty` starts its line where the names of the rows around it start.
+- The blocks follow the skill's interface defaults: a visible label on every field, no middots
+  joining facts, no decorative icons, badges only for exceptions. `SignInBlock`,
+  `CartBlock`, `WalletBlock`, `StreakBlock`, `TrafficTrendBlock` and about 30 others changed
+  in copy or layout. Copies already in your app are untouched.
+- `TrafficTrendBlock` draws straight lines, and its caption is worked out from the days shown.
+- `CartBlock` shows the full product name and the line total.
+- Default labels, component summaries, guidance and token descriptions use American
+  spelling. `ColorField` is labeled "Color" by default, and its eyedropper "Pick color from
+  screen"; a test that looks for "Colour" needs the new name.
+- Token descriptions say what each token is for, and the status and tone marks no longer
+  share one sentence.
+
 ## 0.34.0
 
 A direction before every build, a review of what rendered, and the parts apps kept

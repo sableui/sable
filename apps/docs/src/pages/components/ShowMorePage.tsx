@@ -10,8 +10,7 @@ import {
 export function ShowMorePage() {
 	return (
 		<>
-			<PageHeader
-				eyebrow="Components"
+			<PageHeader
 				title="Show More"
 				lede={ledeFor(showMoreMeta)}
 			/>

@@ -8,7 +8,7 @@ Three small bars that mark what has sound coming out of it. They move while it p
 
 ## Usage
 
-Use PlayingIndicator to mark the one item that is playing among others: a row, a cover, a room, a tab. TrackRow and Queue already draw it. It takes its size from the text around it and its colour from `text-primary`.
+Use PlayingIndicator to mark the one item that is playing among others: a row, a cover, a room, a tab. TrackRow and Queue already draw it. It takes its size from the text around it and its color from `text-primary`.
 
 ### Best practices
 

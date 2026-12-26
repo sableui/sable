@@ -15,7 +15,7 @@ Use GlidingHighlight for a set of items where one is active at a time and the po
 - Do: Pass `hovered ?? selected`. The fallback is what makes the pointer leaving a menu return the highlight to the current choice instead of dropping it, so the reader's place is never lost.
 - Do: Reach for it wherever a list is keyboard-navigable. The gain is largest for arrow keys: a background that teleports between rows makes the eye re-find the highlight at every step, where one that moves can be tracked while it travels — which is what keeps a long list readable in motion rather than only at rest.
 - Do: Keep selection semantics on the items — `aria-selected`, `aria-current`, `data-selected`. The highlight is `aria-hidden` decoration over whatever the children already announce.
-- Don't: Do not use it for items that are not mutually exclusive. A travelling highlight says 'one of these, and it is this one'; over a multi-select list it contradicts the checkboxes beside it, and only one of the two can be right.
+- Don't: Do not use it for items that are not mutually exclusive. A traveling highlight says 'one of these, and it is this one'; over a multi-select list it contradicts the checkboxes beside it, and only one of the two can be right.
 - Don't: Do not put non-item chrome among the direct children — a group heading, a separator, a footer hint. Every direct child is a measurable row, so `active` counts them, and the highlight lands one row off from the index the caller is reasoning about. Wrap the items in their own GlidingHighlight, or move the chrome outside.
 - Don't: Do not drive it from a scroll position or a timer. It is an affordance for a set with a discrete active member; a highlight that moves without an item becoming active reads as the interface selecting things on its own.
 
@@ -24,7 +24,7 @@ Use GlidingHighlight for a set of items where one is active at a time and the po
 | Part | Required | Description |
 | --- | --- | --- |
 | Container | yes | Positioning context for the highlight. Each direct child is measured as one item. |
-| Highlight | yes | The travelling element. `aria-hidden`, absolutely positioned, invisible until something is active. |
+| Highlight | yes | The traveling element. `aria-hidden`, absolutely positioned, invisible until something is active. |
 
 ## Props
 
@@ -33,7 +33,7 @@ Use GlidingHighlight for a set of items where one is active at a time and the po
 | active | number \| null | — | Index of the item the highlight sits behind, or `null` for none. Pass `hovered ?? selected`. |
 | orientation | "vertical" \| "horizontal" | — | Deprecated and ignored: the highlight measures both axes, so a horizontal row needs no flag. |
 | onPointerLeave | PointerEventHandler (and every other div prop) | — | The container is a plain div, so its props pass through. For a hover-following list, reset the hovered index here so the highlight returns to the selected row when the pointer leaves. |
-| highlightClassName | string | — | Class for the travelling highlight itself, for changing its fill or radius. The radius defaults to `sable-frame-inner`, so inside a `sable-frame` container it nests concentrically; in any other rounded, inset container pass `rounded-concentric-<outer>/<inset>` here and on the rows. The container's own `className` styles the list. |
+| highlightClassName | string | — | Class for the traveling highlight itself, for changing its fill or radius. The radius defaults to `sable-frame-inner`, so inside a `sable-frame` container it nests concentrically; in any other rounded, inset container pass `rounded-concentric-<outer>/<inset>` here and on the rows. The container's own `className` styles the list. |
 
 ## Tokens used
 

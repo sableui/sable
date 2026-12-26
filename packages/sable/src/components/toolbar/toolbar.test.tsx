@@ -41,6 +41,17 @@ describe("Toolbar", () => {
 		expect((await axe(container)).violations).toEqual([])
 	})
 
+	it("shows a pressed ToolbarButton with the accent fill, on the variants with no fill of their own", () => {
+		renderWithProviders(
+			<Toolbar aria-label="Formatting">
+				<ToolbarButton aria-pressed>Bold</ToolbarButton>
+				<ToolbarButton aria-pressed variant="primary">Run</ToolbarButton>
+			</Toolbar>,
+		)
+		expect(screen.getByRole("button", { name: "Bold", pressed: true })).toHaveClass("aria-pressed:bg-accent", "aria-pressed:text-accent-foreground")
+		expect(screen.getByRole("button", { name: "Run" })).not.toHaveClass("aria-pressed:bg-accent")
+	})
+
 	it("takes one tab stop and moves between items with the arrow keys", async () => {
 		const user = userEvent.setup()
 		renderWithProviders(

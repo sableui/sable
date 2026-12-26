@@ -101,6 +101,11 @@ export const MIGRATIONS = [
 			{ op: "compatible", covers: ["default:DatePicker.placeholder"], reason: "The documented default was reworded." },
 		],
 	},
+	{
+		version: "0.35.0",
+		summary: "Chart lines are straight by default.",
+		steps: ["LineChart", "AreaChart", "Sparkline"].map((component) => ({ op: "change-default", component, prop: "curve", instead: 'The line runs straight between values now. Add curve="smooth" to keep the old look, for an average or a general trend.' })),
+	},
 ]
 
 /* ── What a step covers, for the gate. ─────────────────────────────────────── */

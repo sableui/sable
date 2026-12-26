@@ -10,7 +10,7 @@ import {
 export function CodePage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Code" lede={ledeFor(codeMeta)} />
+			<PageHeader title="Code" lede={ledeFor(codeMeta)} />
 
 			<Section
 				title="Inline"

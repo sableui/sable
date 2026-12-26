@@ -21,8 +21,7 @@ const TAGS = [
 export function MarqueePage() {
 	return (
 		<>
-			<PageHeader
-				eyebrow="Components"
+			<PageHeader
 				title="Marquee"
 				lede={ledeFor(marqueeMeta)}
 			/>

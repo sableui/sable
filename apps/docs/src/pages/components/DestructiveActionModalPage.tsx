@@ -60,7 +60,6 @@ export function DestructiveActionModalPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Destructive Action Modal"
 				lede={ledeFor(destructiveActionModalMeta)}
 			/>

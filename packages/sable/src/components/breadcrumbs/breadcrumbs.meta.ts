@@ -3,7 +3,7 @@ import type { ComponentMeta } from "../../lib/meta"
 export const breadcrumbsMeta: ComponentMeta = {
 	name: "Breadcrumbs",
 	summary:
-		"Navigation trail showing the path to the current page. A labelled <nav> wraps an inline <ol> of crumbs — interactive ancestor links, separators, and a non-interactive current page. No Base UI.",
+		"Navigation trail showing the path to the current page. A labeled <nav> wraps an inline <ol> of crumbs — interactive ancestor links, separators, and a non-interactive current page. No Base UI.",
 	status: "stable",
 	keywords: [
 		"breadcrumbs",

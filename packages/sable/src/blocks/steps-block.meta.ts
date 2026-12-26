@@ -9,7 +9,7 @@ export const stepsBlockMeta: BlockMeta = {
 		"Reach for this when the pitch is a sequence — onboarding, a workflow, a setup. Parallel benefits with no order are FeatureGridBlock; progress through a live process is a Stepper.",
 	notes: [
 		"Copied from the BrandLandingPage page shell's how-it-works section.",
-		"The steps are an <ol>, so the order is semantic and the 01 / 02 / 03 numbers are its visual echo, set in the mono tier.",
+		"The steps are an <ol>, so the order is semantic and the numbers 1, 2 and 3 are its visual echo.",
 		"Three steps fit the 1 : 2 split on desktop; on a phone everything stacks with the intro first.",
 	],
 	a11y: [

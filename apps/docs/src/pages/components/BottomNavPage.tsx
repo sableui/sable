@@ -20,8 +20,7 @@ const DEMO_OVERRIDES = "!static lg:!block"
 export function BottomNavPage() {
 	return (
 		<>
-			<PageHeader
-				eyebrow="Components"
+			<PageHeader
 				title="Bottom Nav"
 				lede={ledeFor(bottomNavMeta)}
 			/>

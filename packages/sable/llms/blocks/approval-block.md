@@ -16,7 +16,7 @@ An agent asking permission for one tool call: the question, what is at stake, th
 ## Accessibility
 
 - Focus moves to the outcome line when the buttons leave, instead of dropping to the page; the line is a role=status region, so the decision is announced.
-- The ToolCall announces its own status change, and its input is a labelled code view.
+- The ToolCall announces its own status change, and its input is a labeled code view.
 
 ## Source
 

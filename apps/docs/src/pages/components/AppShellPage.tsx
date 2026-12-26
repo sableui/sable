@@ -2,18 +2,17 @@ import { appShellMeta, Button, Grid } from "@sableui/react"
 import { PreviewCard } from "../../components/PreviewCard"
 import {
 	Example,
-	InlineCode,
 	MetaFooter,
 	PageHeader,
 	Section,
 	ledeFor,
 } from "../../components/docs-ui"
+import { Prose } from "../../components/Markdown"
 
 export function AppShellPage() {
 	return (
 		<>
-			<PageHeader
-				eyebrow="Components"
+			<PageHeader
 				title="App Shell"
 				lede={ledeFor(appShellMeta)}
 			/>
@@ -48,11 +47,7 @@ export function AppShellPage() {
 						caption="The rail is the ground; main is a raised panel with its own scroll"
 					/>
 				</Grid>
-				<p className="max-w-(--measure-prose) text-body-md text-muted-foreground">
-					Inset moves the desktop page scroll from the window to{" "}
-					<InlineCode>{'<main id="main-content">'}</InlineCode>, so point
-					scroll listeners and scroll restoration there. Keep the Sidebar on <InlineCode>surface="rail"</InlineCode>, where it drops its border.
-				</p>
+				<Prose>{'Inset moves the desktop page scroll from the window to `<main id="main-content">`, so point scroll listeners and scroll restoration there. Keep the Sidebar on `surface="rail"`, where it drops its border.'}</Prose>
 			</Section>
 
 			<Section
@@ -72,11 +67,7 @@ export function AppShellPage() {
 				title="SkipLink without AppShell"
 				description="AppShell renders a skip link to #main-content. In a layout of your own, add SkipLink yourself."
 			>
-				<p className="max-w-(--measure-prose) text-body-md text-muted-foreground">
-					Put <InlineCode>{"<SkipLink />"}</InlineCode> first in the body and give your{" "}
-					<InlineCode>{"<main>"}</InlineCode> <InlineCode>id="main-content"</InlineCode> and{" "}
-					<InlineCode>{"tabIndex={-1}"}</InlineCode>. It stays hidden until it is focused.
-				</p>
+				<Prose>{'Put `<SkipLink />` first in the body and give your `<main>` `id="main-content"` and `tabIndex={-1}`. It stays hidden until it is focused.'}</Prose>
 			</Section>
 
 			<MetaFooter meta={appShellMeta} />

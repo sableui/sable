@@ -25,7 +25,7 @@ Use SideNav for vertical navigation inside a settings page, documentation area, 
 | Part | Required | Description |
 | --- | --- | --- |
 | Nav | yes | The landmark container for the vertical navigation list. |
-| Group | no | Optional labelled cluster of related navigation items. |
+| Group | no | Optional labeled cluster of related navigation items. |
 | Item | yes | Interactive row with label, optional icon, optional badge, and active state. |
 | Badge | no | Trailing count or state indicator aligned to the row end. |
 
@@ -34,7 +34,7 @@ Use SideNav for vertical navigation inside a settings page, documentation area, 
 | Name | Type | Description |
 | --- | --- | --- |
 | SideNavItem | { label: ReactNode; icon?: ReactNode; active?: boolean; badge?: ReactNode; size?: "md" \| "lg"; activeVariant?: "content" \| "sidebar"; render?: useRender.RenderProp } + button props | A single row. label is the row text; icon is an optional leading icon; active marks the current sub-section (active fill + aria-current="page"); badge is a trailing node (e.g. a count) pushed to the row end; size and activeVariant override the enclosing SideNav per item; render composes another element, e.g. render={<Link to="/x" />}. |
-| SideNavGroup | { label?: ReactNode; collapsible?: boolean; defaultOpen?: boolean; open?: boolean; onOpenChange?: (open: boolean) => void } + div props | A labelled section within a SideNav - groups settings into areas. label renders an optional sentence-case caption heading above the group's items. collapsible makes that label a disclosure button that folds the items away (defaultOpen, or open with onOpenChange to control it), for a rail too long to scan. |
+| SideNavGroup | { label?: ReactNode; collapsible?: boolean; defaultOpen?: boolean; open?: boolean; onOpenChange?: (open: boolean) => void } + div props | A labeled section within a SideNav - groups settings into areas. label renders an optional sentence-case caption heading above the group's items. collapsible makes that label a disclosure button that folds the items away (defaultOpen, or open with onOpenChange to control it), for a rail too long to scan. |
 
 ## Props
 
@@ -51,7 +51,7 @@ Use SideNav for vertical navigation inside a settings page, documentation area, 
 ## Motion
 
 - **arrival** · Root · _no motion_ — In-page navigation arrives with the page it navigates.
-- **response** · SideNavItem · `motion-interactive` — Rows ease their hover fill and focus ring, so moving down a long nav reads as one pointer travelling rather than rows flashing in turn.
+- **response** · SideNavItem · `motion-interactive` — Rows ease their hover fill and focus ring, so moving down a long nav reads as one pointer traveling rather than rows flashing in turn.
 - **transition** · SideNav · `motion-glide` — The current-item fill is one element that travels to the new row when the section changes inside a persistent layout, so the marker reads as moving rather than one row dimming while another lights. It lands in place on first paint, each row keeps its own fill as the server-render fallback, and the active row's heavier weight lands at once — font weight does not ease. Expressive: `subtle` moves it at once.
 - **activity** · Root · _no motion_ — Navigation chrome has no working state; a loading section shows it in the content.
 
@@ -59,7 +59,7 @@ Use SideNav for vertical navigation inside a settings page, documentation area, 
 
 - SideNav renders a <nav> landmark; pair multiple navs with aria-label to distinguish them.
 - The active item carries aria-current="page".
-- Items expose a focus-visible ring; the active state is reinforced by weight + fill, not colour alone.
+- Items expose a focus-visible ring; the active state is reinforced by weight + fill, not color alone.
 - Use activeVariant="content" for local in-page rails and activeVariant="sidebar" when a SideNav is placed on Sidebar chrome.
 
 ## Related

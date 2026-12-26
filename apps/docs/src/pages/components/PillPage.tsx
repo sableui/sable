@@ -40,7 +40,7 @@ export function PillPage() {
 
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Pill" lede={ledeFor(pillMeta)} />
+			<PageHeader title="Pill" lede={ledeFor(pillMeta)} />
 
 			<ComponentPlayground meta={pillMeta} />
 

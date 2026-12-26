@@ -14,14 +14,14 @@ An invite card: who is already on the team as an AvatarGroup, and an email field
 ## Accessibility
 
 - The AvatarGroup carries an aria-label with the count, so the stack reads as one item, not four initials.
-- The email Input carries aria-label; there is no visible label in this compact layout.
+- The email Input has a visible Field label, so what the box is for does not vanish with the placeholder.
 
 ## Source
 
 ```tsx
 "use client"
 
-import { Avatar, AvatarGroup, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, cn, Input } from "@sableui/react"
+import { Avatar, AvatarGroup, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, cn, Field, Input } from "@sableui/react"
 
 const collaborators = ["MO", "SR", "JL", "AK"]
 
@@ -54,13 +54,15 @@ export function InviteTeamBlock({ className, framed = true, onSend }: InviteTeam
 					))}
 				</AvatarGroup>
 				<form
-					className="flex gap-2"
+					className="flex items-end gap-2"
 					onSubmit={(event) => {
 						event.preventDefault()
 						onSend?.(String(new FormData(event.currentTarget).get("email") ?? ""))
 					}}
 				>
-					<Input name="email" type="email" placeholder="name@company.com" aria-label="Email address" />
+					<Field label="Email address" name="email" className="min-w-0 flex-1">
+						<Input type="email" autoComplete="off" placeholder="name@company.com" />
+					</Field>
 					<Button type="submit">Send</Button>
 				</form>
 			</CardContent>

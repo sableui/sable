@@ -5,7 +5,7 @@ import { type Edge, safeAreaInsets } from "./_safeArea"
 /**
  * Purpose-named content widths (resolve to theme tokens). Pick by ROLE, not size.
  * Cap text measure (`prose`) separately from layout width.
- * - `prose`   65ch  — long-form reading text (post body, descriptions, articles)
+ * - `prose`   30em  — long-form reading text, about 66 characters a line (post body, descriptions, articles)
  * - `form`    480px — narrow single-column forms, auth, dialogs
  * - `feed`    640px — single-column timeline / reading feed
  * - `content` 896px — general content + settings/admin panes (some 2-up fields)
@@ -79,7 +79,10 @@ export function Region({
 	...rest
 }: RegionProps) {
 	const Comp = (as ?? "div") as ElementType
-	const maxWidth = max ? (NAMED_MAX[max as RegionMax] ?? max) : undefined
+	// A measure is the width of the text, so the inset goes around it. Taken from
+	// it, a preset with a wide page inset set reading copy at 43 characters a line.
+	const measured = max === "prose" && inset && !bleed
+	const maxWidth = measured ? "calc(var(--measure-prose) + 2 * var(--page-inset))" : max ? (NAMED_MAX[max as RegionMax] ?? max) : undefined
 	const safeEdges: Edge[] =
 		safeArea === true
 			? ["top", "bottom"]

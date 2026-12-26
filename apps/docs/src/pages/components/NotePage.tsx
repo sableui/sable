@@ -11,7 +11,7 @@ import {
 export function NotePage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Note" lede={ledeFor(noteMeta)} />
+			<PageHeader title="Note" lede={ledeFor(noteMeta)} />
 
 			<ComponentPlayground meta={noteMeta} />
 

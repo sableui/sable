@@ -74,7 +74,7 @@ export function TablePage() {
 	const now = Date.now()
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Table" lede={ledeFor(tableMeta)} />
+			<PageHeader title="Table" lede={ledeFor(tableMeta)} />
 
 			<Section
 				title="Basic"

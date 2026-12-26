@@ -121,7 +121,7 @@ export const numberFieldMeta: ComponentMeta = {
 			name: "align",
 			type: '"start" | "center"',
 			default: '"start"',
-			description: "With variant=\"display\": the value at the start of the field, or centred in it. The field fills its container; className=\"w-fit\" hugs the value.",
+			description: "With variant=\"display\": the value at the start of the field, or centered in it. The field fills its container; className=\"w-fit\" hugs the value.",
 		},
 		{
 			name: "placeholder",
@@ -173,7 +173,7 @@ export const numberFieldMeta: ComponentMeta = {
 	],
 	a11y: [
 		"variant=\"display\" has no box to ring: focus doubles its hairline in --ring, beside the caret, and forced colors draw an outline.",
-		"Decrement / Increment are labelled buttons (`decrementLabel` / `incrementLabel`, default Decrease / Increase); the input is a spinbutton with aria-valuenow/min/max from Base UI.",
+		"Decrement / Increment are labeled buttons (`decrementLabel` / `incrementLabel`, default Decrease / Increase); the input is a spinbutton with aria-valuenow/min/max from Base UI.",
 		"Routes aria-describedby / aria-invalid onto the input, so a Field's helper + error are announced for it.",
 	],
 	variants: {
@@ -196,7 +196,7 @@ export const numberFieldMeta: ComponentMeta = {
 			code: '<Field label="Amount in US dollars" description="$12,480.20 available">\n\t<NumberField variant="display" leading="$" min={0} format={{ maximumFractionDigits: 2 }} />\n</Field>',
 		},
 		{
-			label: "Large amount, centred with a raised symbol",
+			label: "Large amount, centered with a raised symbol",
 			code: '<NumberField variant="display" align="center" affixAlign="raised" leading="€" min={0} defaultValue={250} aria-label="Amount in euros" />',
 		},
 	],

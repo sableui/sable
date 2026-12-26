@@ -84,7 +84,7 @@ export const bottomNavMeta: ComponentMeta = {
 			slot: "transition",
 			recipe: "motion-interactive",
 			part: "BottomNavItem",
-			why: "Changing tab eases the active ink out of one item and into the next. It is a cross-fade, not a travelling indicator: each item owns its colour, so there is no single mark to glide.",
+			why: "Changing tab eases the active ink out of one item and into the next. It is a cross-fade, not a traveling indicator: each item owns its color, so there is no single mark to glide.",
 		},
 		{
 			slot: "activity",

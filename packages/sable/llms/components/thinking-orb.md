@@ -24,7 +24,7 @@ Use ThinkingOrb while an AI agent is working and there is nothing specific to re
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| mode | "orbit" \| "globe" \| "mesh" | "orbit" | Which cloud to draw. orbit = generic working, globe = searching/retrieving (a scan band sweeps pole to pole), mesh = relating things (nodes wire to near neighbours and signals run the edges). |
+| mode | "orbit" \| "globe" \| "mesh" | "orbit" | Which cloud to draw. orbit = generic working, globe = searching/retrieving (a scan band sweeps pole to pole), mesh = relating things (nodes wire to near neighbors and signals run the edges). |
 | size | "sm" \| "md" \| "lg" | "md" | Rendered box on the spacing scale: sm 5 units (20px at the default spacing; inline in a composer or message row), md 8 (32px; beside a status line), lg 16 (64px; standalone). The box moves with density like the text beside it, and the canvas re-measures it. Each step has its own dot density, dot size and speed. |
 | speed | number | 1 | Multiplier on top of the per-size tuned speed. Below ~0.5 the orb reads as stalled. |
 | paused | boolean | false | Freeze on a representative still frame without unmounting. |
@@ -40,14 +40,14 @@ Use ThinkingOrb while an AI agent is working and there is nothing specific to re
 - **arrival** · Root · _no motion_ — The orb appears when work starts, and the point cloud is already in motion on its first painted frame. There is nothing to stage.
 - **response** · Root · _no motion_ — It reports state; it is not a control. A hover reaction would suggest the wait is something you can click your way out of.
 - **transition** · Root · _no motion_ — Changing `mode` swaps the renderer on the next frame: the cloud is redrawn as the new shape, not morphed into it. The phase change is carried by the status text beside the orb, which is what a reader actually reads; a per-particle morph would be decoration on top of it.
-- **activity** · Root · _custom (outside the recipe layer)_ — The cloud is drawn per frame on a canvas by one requestAnimationFrame loop shared by every orb on the page — no CSS animation exists to name here. The loop reads the motion policy itself, which is the part worth checking when auditing: `custom` means the kill-switch is honoured in JS rather than by --motion-scale.
+- **activity** · Root · _custom (outside the recipe layer)_ — The cloud is drawn per frame on a canvas by one requestAnimationFrame loop shared by every orb on the page — no CSS animation exists to name here. The loop reads the motion policy itself, which is the part worth checking when auditing: `custom` means the kill-switch is honored in JS rather than by --motion-scale.
 
 ## Accessibility
 
 - Wrapped in role=status, a polite live region, with an aria-label (default 'Thinking'); the canvas itself is aria-hidden.
 - Because that label is the live region's accessible name, it must not change while the orb is mounted — a name that churns re-announces on every change, so a phase recomputed per streamed delta becomes an interruption per delta. Keep the label constant and let the phase live in adjacent text; announce an outcome once when the work settles, from a separate region.
 - Ink is the element's computed color, so contrast is the consumer's token choice — pair with foreground or muted-foreground rather than a decorative tint.
-- Honours the motion policy: under prefers-reduced-motion or <MotionProvider> off, it paints one still frame and never starts an animation loop.
+- Honors the motion policy: under prefers-reduced-motion or <MotionProvider> off, it paints one still frame and never starts an animation loop.
 - The loop also stops when the orb scrolls out of view or the tab is backgrounded, so a forgotten orb cannot burn a CPU core.
 
 ## Related

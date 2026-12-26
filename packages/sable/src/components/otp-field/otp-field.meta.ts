@@ -155,7 +155,7 @@ export const otpFieldMeta: ComponentMeta = {
 			type: '"full" | "subtle" | "off"',
 			default: '"full"',
 			description:
-				"How much motion this component uses: `full` (default) inherits the app's policy, `subtle` keeps feedback and drops the flourish, `off` stills it. It can only turn motion down — it never overrides a reader's reduce-motion setting. The shake is the flourish; the destructive colour stays at every level.",
+				"How much motion this component uses: `full` (default) inherits the app's policy, `subtle` keeps feedback and drops the flourish, `off` stills it. It can only turn motion down — it never overrides a reader's reduce-motion setting. The shake is the flourish; the destructive color stays at every level.",
 		},
 		{
 			name: "disabled / readOnly / required / name / id / form",
@@ -197,7 +197,7 @@ export const otpFieldMeta: ComponentMeta = {
 			slot: "transition",
 			recipe: "motion-shake",
 			part: "Root",
-			why: "A refused code shakes the field once as it turns invalid — the short horizontal no that makes a second wrong code feel noticed rather than ignored. It never carries the refusal alone: the digits and borders turn destructive and the Field says why. It plays on the change to invalid, not on mount, and is expressive, so `subtle` keeps only the colour.",
+			why: "A refused code shakes the field once as it turns invalid — the short horizontal no that makes a second wrong code feel noticed rather than ignored. It never carries the refusal alone: the digits and borders turn destructive and the Field says why. It plays on the change to invalid, not on mount, and is expressive, so `subtle` keeps only the color.",
 		},
 		{
 			slot: "activity",
@@ -211,7 +211,7 @@ export const otpFieldMeta: ComponentMeta = {
 		"Only one slot is in the tab order. Arrow keys, Home/End and Backspace move between slots; Tab leaves the whole field.",
 		"The first slot carries autocomplete=\"one-time-code\" and the numeric virtual keyboard, so iOS and Android offer the SMS code above the keyboard.",
 		"Slots render at 20px (`text-mono-lg`), above the 16px floor that stops iOS Safari zooming on focus.",
-		"An invalid code is never signalled by motion alone: every slot carries aria-invalid, the digits and borders turn destructive, and the Field's error message is wired through aria-describedby. The shake resolves instantly under reduced motion and `subtle`.",
+		"An invalid code is never signaled by motion alone: every slot carries aria-invalid, the digits and borders turn destructive, and the Field's error message is wired through aria-describedby. The shake resolves instantly under reduced motion and `subtle`.",
 	],
 	examples: [
 		{

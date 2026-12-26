@@ -2,7 +2,7 @@
 
 An assistant's answer with its sources: the question as the title, the answer with numbered citations where each claim is made (a ContextCard previews the passage), and the sources as a list below.
 
-**Intent:** Reach for this when an answer is grounded in documents: help-centre search, a research assistant, an internal knowledge tool. An agent turn with tool calls and a composer is AgentRunBlock; a full conversation is the ChatPanel page shell.
+**Intent:** Reach for this when an answer is grounded in documents: help-center search, a research assistant, an internal knowledge tool. An agent turn with tool calls and a composer is AgentRunBlock; a full conversation is the ChatPanel page shell.
 
 **Block:** AI & agents · card · designed for 20rem–28rem wide (fills its container up to the max)
 

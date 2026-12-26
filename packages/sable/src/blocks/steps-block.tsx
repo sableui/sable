@@ -9,7 +9,7 @@ import { Region, Stack } from "../layout"
 // ---block-code---
 const intro = {
 	eyebrow: "How it works",
-	title: "From request to sealed record.",
+	title: "From request to sealed record",
 	lede: "Teams are usually live within a week. Cove adapts to the routes you already run instead of asking you to start over.",
 	link: { label: "Read the rollout guide", href: "/guides/rollout" },
 }
@@ -44,7 +44,7 @@ export function StepsBlock({ className }: StepsBlockProps) {
 				<ol className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-10 sm:grid-cols-3 sm:gap-6">
 					{steps.map((step, index) => (
 						<li key={step.title} className="flex flex-col gap-2 border-t border-border-strong pt-6">
-							<span className="text-mono-sm text-muted-foreground">{String(index + 1).padStart(2, "0")}</span>
+							<span className="text-num-sm text-muted-foreground">{index + 1}</span>
 							<h3 className="mt-3 wrap-anywhere text-title-lg sm:mt-6">{step.title}</h3>
 							<p className="wrap-anywhere text-body-sm text-muted-foreground">{step.body}</p>
 						</li>

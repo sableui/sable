@@ -45,7 +45,7 @@ function PreviewDemo() {
 export function TogglePage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Toggle" lede={ledeFor(toggleMeta)} />
+			<PageHeader title="Toggle" lede={ledeFor(toggleMeta)} />
 
 			<ComponentPlayground meta={toggleMeta} />
 

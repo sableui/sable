@@ -1,7 +1,8 @@
 "use client"
 
 import { Button } from "../components/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/card"
+import { Card, CardContent, CardHeader, CardTitle } from "../components/card"
+import { Field } from "../components/form"
 import { Input } from "../components/input"
 import { Separator } from "../components/separator"
 import { Icon } from "../icon"
@@ -20,8 +21,7 @@ export function SignInBlock({ className, framed = true, onSignIn }: SignInBlockP
 	return (
 		<Card variant={framed ? "default" : "flat"} className={cn("w-full max-w-xs", className)}>
 			<CardHeader>
-				<CardTitle render={<h2 />}>Welcome back</CardTitle>
-				<CardDescription>Sign in to pick up where you left off.</CardDescription>
+				<CardTitle render={<h2 />}>Sign in</CardTitle>
 			</CardHeader>
 			<CardContent>
 				<form
@@ -31,15 +31,17 @@ export function SignInBlock({ className, framed = true, onSignIn }: SignInBlockP
 						onSignIn?.("password")
 					}}
 				>
-					<div className="flex flex-col gap-2">
-						<Input name="email" type="email" autoComplete="email" placeholder="you@studio.com" aria-label="Email" />
-						<Input name="password" type="password" autoComplete="current-password" placeholder="Password" aria-label="Password" />
-					</div>
+					<Field label="Email" name="email">
+						<Input type="email" autoComplete="email" />
+					</Field>
+					<Field label="Password" name="password">
+						<Input type="password" autoComplete="current-password" />
+					</Field>
 					<Button type="submit" className="w-full">
 						Sign in
 					</Button>
 					<Separator label="or" />
-					<Button variant="outline" className="w-full" iconStart={<Icon name="lock" />} onClick={() => onSignIn?.("passkey")}>
+					<Button variant="outline" className="w-full" iconStart={<Icon name="key" />} onClick={() => onSignIn?.("passkey")}>
 						Use a passkey
 					</Button>
 				</form>

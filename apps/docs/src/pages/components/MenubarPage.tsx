@@ -87,7 +87,7 @@ function EditorMenubar() {
 export function MenubarPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Menubar" lede={ledeFor(menubarMeta)} />
+			<PageHeader title="Menubar" lede={ledeFor(menubarMeta)} />
 
 			<Section
 				title="Editor menus"

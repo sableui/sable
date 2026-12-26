@@ -19,7 +19,6 @@ export function ContextCardPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Context Card"
 				lede={ledeFor(contextCardMeta)}
 			/>

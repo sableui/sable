@@ -1,13 +1,12 @@
 import type { DesignNotes } from "."
 
 export default {
-	intro: "A small round picture for a person, team or account. Initials stand in when there's no photo.",
+	intro: "A person's photo or a company's logo. Initials stand in when there's no picture.",
 	do: [
 		"Always give initials or a glyph, so a missing photo still says who.",
-		"Keep one size within a group.",
-		"Save the large size for profile headers.",
-		"Stack a few people with AvatarGroup and let it fold the rest into a +N count. Set it to fit, and it shows as many as the space allows.",
-		"Match the group's ring to its surface: set surface=\"card\" inside a card.",
+		"Use circles for people and squares for companies, teams and projects.",
+		"Keep one size within a group, and save the large sizes for profile headers.",
+		"Stack people with AvatarGroup, which folds the rest into a +N count and can show as many as fit.",
 	],
 	dont: [
 		"Use avatars as decoration with no name nearby.",

@@ -3,20 +3,19 @@
 import { Button } from "../components/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/card"
 import { Entity } from "../components/entity"
+import { IconTile } from "../components/icon-tile"
 import { Icon } from "../icon"
 import { cn } from "../lib/cn"
 
 // ---block-code---
 const balance = "$2,418.50"
 
+// `icon` says what kind of movement a row is: it repeats, it is for an order, it goes to a bank.
 const activity = [
-	{ title: "Subscription", detail: "Team plan · 2h ago", amount: "+49.00", tone: "1" },
-	{ title: "Refund", detail: "Order 1042 · Yesterday", amount: "-24.00", tone: "2" },
-	{ title: "Payout", detail: "To checking · Mon", amount: "-850.00", tone: "3" },
-] as const
-
-/** Each row's mark: its tone at graphic strength, which every theme tunes. */
-const TONE_MARK = { "1": "bg-tone-1-mark", "2": "bg-tone-2-mark", "3": "bg-tone-3-mark" } as const
+	{ title: "Subscription", detail: "Team plan", when: "2h ago", amount: "+$49.00", icon: "repeat" },
+	{ title: "Refund", detail: "Order 1042", when: "Yesterday", amount: "−$24.00", icon: "receipt" },
+	{ title: "Payout", detail: "To checking", when: "Mon", amount: "−$850.00", icon: "bank" },
+]
 
 export interface WalletBlockProps {
 	className?: string
@@ -48,14 +47,13 @@ export function WalletBlock({ className, framed = true, onSend, onReceive }: Wal
 							// Two rows can share a title (two refunds), so the position is the key.
 							key={index}
 							className="px-0"
-							leading={
-								<span
-									aria-hidden
-									className={cn("block size-8 rounded-full", TONE_MARK[item.tone])}
-								/>
-							}
+							leading={<IconTile icon={item.icon} size="sm" appearance="muted" />}
 							title={item.title}
-							subtitle={item.detail}
+							subtitle={
+								<span className="flex flex-wrap gap-x-3">
+									<span>{item.detail}</span> <span>{item.when}</span>
+								</span>
+							}
 							action={
 								<span className={cn("text-num-sm", item.amount.startsWith("+") ? "text-success" : "text-muted-foreground")}>
 									{item.amount}

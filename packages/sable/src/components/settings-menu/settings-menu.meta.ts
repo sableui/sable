@@ -17,7 +17,7 @@ export const settingsMenuMeta: ComponentMeta = {
 	],
 	usage: {
 		description:
-			"For a cluster of related settings that a reader checks often and changes occasionally — the model and effort on an AI composer, quality and format on an export control, density and sort on a table. It encodes one shape: summarise the state on the trigger, then open to a list of name → current value → submenu. It knows nothing about any particular domain; the AI-model case is one instance of it.",
+			"For a cluster of related settings that a reader checks often and changes occasionally — the model and effort on an AI composer, quality and format on an export control, density and sort on a table. It encodes one shape: summarize the state on the trigger, then open to a list of name → current value → submenu. It knows nothing about any particular domain; the AI-model case is one instance of it.",
 		bestPractices: [
 			{
 				guidance: "do",
@@ -42,7 +42,7 @@ export const settingsMenuMeta: ComponentMeta = {
 			{
 				guidance: "dont",
 				description:
-					"Do not use it for a single setting. One choice is a `Select`; the nesting only earns its cost when there are several related settings to summarise.",
+					"Do not use it for a single setting. One choice is a `Select`; the nesting only earns its cost when there are several related settings to summarize.",
 			},
 			{
 				guidance: "dont",

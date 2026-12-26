@@ -74,7 +74,7 @@ function DraftDialog() {
 export function DialogPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Dialog" lede={ledeFor(dialogMeta)} />
+			<PageHeader title="Dialog" lede={ledeFor(dialogMeta)} />
 
 			<ComponentPlayground meta={dialogMeta} />
 

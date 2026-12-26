@@ -9,11 +9,11 @@ export const subscriptionBlockMeta: BlockMeta = {
 	intent:
 		"Reach for this at the top of billing settings, above InvoiceHistoryBlock. Choosing a plan for the first time is PricingTableBlock or PricingCardBlock; deleting the whole account is DangerZoneBlock.",
 	notes: [
-		"The renewal date is in the description, and after a cancel it becomes the end date: a cancelled plan stays active until then, and the Badge says \"Cancelling\", not \"Cancelled\".",
-		"Cancel plan is a ConfirmButton (two presses) rather than a dialog, because nothing ends at once and Keep my plan undoes it until the period runs out. Use DestructiveActionModal when cancelling ends access immediately.",
+		"The renewal date is in the description, and after a cancel it becomes the end date: a canceled plan stays active until then, and the Badge says \"Canceling\", not \"Canceled\".",
+		"Cancel plan is a ConfirmButton (two presses) rather than a dialog, because nothing ends at once and Keep my plan undoes it until the period runs out. Use DestructiveActionModal when canceling ends access immediately.",
 		"Seats are a level against a limit, so they are a Meter, not a Progress bar.",
 		"The payment method is an Entity whose leading mark is an IconTile, the same row shape as a session or an integration.",
-		"Change plan is the outline action and the cancel is ghost: neither is the page's primary, and cancelling must not look like the suggested path.",
+		"Change plan is the outline action and the cancel is ghost: neither is the page's primary, and canceling must not look like the suggested path.",
 	],
 	a11y: [
 		"The plan's state is text in a Badge; the dot only reinforces it.",

@@ -15,6 +15,6 @@ export const uploadListBlockMeta: BlockMeta = {
 	],
 	a11y: [
 		"Attachment announces upload progress; the cancel Button carries aria-label.",
-		"The finished row's check carries aria-label=\"Uploaded\", so the state is spoken, not only coloured.",
+		"The finished row's check carries aria-label=\"Uploaded\", so the state is spoken, not only colored.",
 	],
 }

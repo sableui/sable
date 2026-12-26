@@ -14,7 +14,7 @@ export const apiKeysBlockMeta: BlockMeta = {
 		"Revoke is the destructive item, last and after a separator; confirm it in your handler with DestructiveActionModal.",
 	],
 	a11y: [
-		"Each OverflowMenu is labelled with the key's name, so the triggers are distinguishable.",
+		"Each OverflowMenu is labeled with the key's name, so the triggers are distinguishable.",
 		"The masked hint is a Code element inside the title, read after the key's name.",
 	],
 }

@@ -4,7 +4,7 @@ import { Example, MetaFooter, PageHeader, Section, ledeFor } from "../../compone
 export function IconTilePage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Icon Tile" lede={ledeFor(iconTileMeta)} />
+			<PageHeader title="Icon Tile" lede={ledeFor(iconTileMeta)} />
 
 			<Section title="Sizes" description="The Avatar ladder and its square corner: 32, 40 and 48px. The icon scales with the tile.">
 				<Example code={`<IconTile icon="layout" size="sm" />\n<IconTile icon="layout" />\n<IconTile icon="layout" size="lg" />`}>

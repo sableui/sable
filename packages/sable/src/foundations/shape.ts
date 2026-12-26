@@ -93,9 +93,9 @@ const shape: Foundation = {
 			enforcedBy: "sable-lint: component-restyle, popup-separator-bleed",
 		},
 		{
-			never: "A thick coloured stripe down one side of a rounded box (border-s-4 on a card, a callout or an alert).",
+			never: "A thick colored stripe down one side of a rounded box (border-s-4 on a card, a callout or an alert).",
 			instead: "Note or Banner for a message; a tonal fill, a leading icon or a Badge for anything else. A square-edged quotation may keep a rule at its side.",
-			why: "The stripe bends into the rounded corners and tapers off, so it reads as a rendering fault, and it says by colour alone what an icon or a word would say to everyone.",
+			why: "The stripe bends into the rounded corners and tapers off, so it reads as a rendering fault, and it says by color alone what an icon or a word would say to everyone.",
 			inspect: ["side-stripe"],
 		},
 		{

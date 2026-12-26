@@ -19,7 +19,7 @@ export const activityHeatmapMeta: ComponentMeta = {
 	],
 	usage: {
 		description:
-			"Use ActivityHeatmap to show how often something happened day by day over weeks or months: commits, habits kept, orders, uptime. Pass days as ISO dates with a value; levels, colours, labels, keyboard and tooltips work with no further props. Put it inside a Card and compose any totals beside it (NumberTicker, StatRowBlock). For a value over time that a reader needs to compare precisely, use AreaChart or BarChart; for a month calendar with marked days (a streak calendar), use Calendar.",
+			"Use ActivityHeatmap to show how often something happened day by day over weeks or months: commits, habits kept, orders, uptime. Pass days as ISO dates with a value; levels, colors, labels, keyboard and tooltips work with no further props. Put it inside a Card and compose any totals beside it (NumberTicker, StatRowBlock). For a value over time that a reader needs to compare precisely, use AreaChart or BarChart; for a month calendar with marked days (a streak calendar), use Calendar.",
 		bestPractices: [
 			{
 				guidance: "do",
@@ -87,8 +87,8 @@ export const activityHeatmapMeta: ComponentMeta = {
 				"How a value becomes a level. Quantile splits the positive values evenly, as GitHub does; an array gives each level's lower bound from 1 up; a function decides. A day's own `level` always wins.",
 		},
 		{ name: "tone", type: "ChartTone", default: '"1"', description: "The hue of the intensity ramp. Decorative tones lead, as on every chart; \"success\" gives the GitHub look." },
-		{ name: "categories", type: "ChartCategories", description: "Colour days by `day.category` (label, tone or colour per key). Pair with `levels={2}` for flat category colours." },
-		{ name: "unit", type: "string | { one: string; other: string }", description: "Names the value in the tooltip and each cell's accessible name, pluralised with Intl.PluralRules." },
+		{ name: "categories", type: "ChartCategories", description: "Color days by `day.category` (label, tone or color per key). Pair with `levels={2}` for flat category colors." },
+		{ name: "unit", type: "string | { one: string; other: string }", description: "Names the value in the tooltip and each cell's accessible name, pluralized with Intl.PluralRules." },
 		{ name: "formatValue", type: "(value: number) => string", default: "full to 9,999, compact past", description: "Formats a value wherever it is shown or read." },
 		{ name: "tooltip", type: "boolean | ((day: ActivityHeatmapDay) => ReactNode)", default: "true", description: "Show the tooltip on hover, focus and tap; a function replaces its content on the same card." },
 		{ name: "legend", type: "boolean", default: "true", description: "The Less–More ramp for intensity, swatches for categories." },
@@ -131,7 +131,7 @@ export const activityHeatmapMeta: ComponentMeta = {
 		"The grid is a role=grid table, as GitHub's is: weekday row headers and month column headers carry full names for screen readers, and the caption is `label`.",
 		"One tab stop. Arrows move a day or a week; Home / End go to the ends of the row, Page Up / Page Down to the ends of the column, Ctrl+Home / Ctrl+End to the first and last day. Enter or Space selects when onSelectDate is set; Escape hides the tooltip.",
 		"Each cell is named with its date and value (\"Tuesday, October 14, 2026: 12 contributions\") and described by its level's words, which the legend repeats visually.",
-		"Levels rise in lightness, so they read without colour; under forced colours each level draws as a larger inner square.",
+		"Levels rise in lightness, so they read without color; under forced colors each level draws as a larger inner square.",
 	],
 	examples: [
 		{

@@ -75,7 +75,7 @@ function ColorFieldDemo() {
 export function ColorFieldPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Color Field" lede={ledeFor(colorFieldMeta)} />
+			<PageHeader title="Color Field" lede={ledeFor(colorFieldMeta)} />
 
 			<Section
 				title="Basic"

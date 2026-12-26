@@ -32,7 +32,7 @@ function StatusBarDemo() {
 export function StatusBarPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Status Bar" lede={ledeFor(statusBarMeta)} />
+			<PageHeader title="Status Bar" lede={ledeFor(statusBarMeta)} />
 
 			<Section
 				title="Basic"

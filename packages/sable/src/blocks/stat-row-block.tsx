@@ -7,9 +7,9 @@ import { Grid, Row } from "../layout"
 // ---block-code---
 const stats = [
 	{ label: "Revenue", value: "$18,240", delta: "+8.2%", up: true, note: "vs. $16,857" },
-	{ label: "Orders", value: "1,284", delta: "+3.1%", up: true, note: "182 first-time" },
-	{ label: "New customers", value: "312", delta: "+12.4%", up: true, note: "Best month yet" },
-	{ label: "Conversion", value: "3.4%", delta: "−0.2%", up: false, note: "6 open trials" },
+	{ label: "Orders", value: "1,284", delta: "+3.1%", up: true, note: "vs. 1,245" },
+	{ label: "New customers", value: "312", delta: "+12.4%", up: true, note: "vs. 278" },
+	{ label: "Conversion", value: "3.4%", delta: "−0.2 pts", up: false, note: "vs. 3.6%" },
 ]
 
 export interface StatRowBlockProps {
@@ -18,7 +18,7 @@ export interface StatRowBlockProps {
 
 export function StatRowBlock({ className }: StatRowBlockProps) {
 	return (
-		<Grid cols={{ base: 2, xl: 4 }} gap={3} className={cn("w-full", className)}>
+		<Grid cols={{ base: 1, sm: 2, xl: 4 }} gap={3} className={cn("w-full", className)}>
 			{stats.map((stat) => (
 				<Card key={stat.label}>
 					<CardHeader>

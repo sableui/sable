@@ -18,7 +18,7 @@ const ago = (hours: number) => new Date(Date.now() - hours * HOUR)
 export function TimelinePage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Timeline" lede={ledeFor(timelineMeta)} />
+			<PageHeader title="Timeline" lede={ledeFor(timelineMeta)} />
 
 			<Section
 				title="Basic"

@@ -9,8 +9,7 @@ export default {
 		"Use the inset frame for dense, multi-pane product apps, with the sidebar on its rail surface.",
 	],
 	dont: [
-		"Put a shell inside a card or panel. It is page chrome.",
-		"Mix up the desktop sidebar and the mobile header or tab bar.",
+		"Put a shell inside a card or panel. It's the frame around every page.",
 		"Give a page its own scroll box inside the inset frame. The panel already scrolls.",
 		"Run a full-width header bar above the rail of an inset frame.",
 	],

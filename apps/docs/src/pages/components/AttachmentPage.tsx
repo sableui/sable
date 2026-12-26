@@ -35,8 +35,7 @@ function RemoveAction({ name }: { name: string }) {
 export function AttachmentPage() {
 	return (
 		<>
-			<PageHeader
-				eyebrow="Components"
+			<PageHeader
 				title="Attachment"
 				lede={ledeFor(attachmentMeta)}
 			/>

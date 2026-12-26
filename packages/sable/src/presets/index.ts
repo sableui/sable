@@ -125,7 +125,7 @@ function appTokenIssues(app: unknown, sable: Record<string, unknown>): string[] 
 		for (const [name, value] of Object.entries(values)) {
 			if (typeof value !== "string") continue
 			for (const [, ref] of value.matchAll(/var\(\s*--([\w-]+)/g))
-				if (!tokenNames.has(ref) && !DERIVED_REFERENCES.has(ref) && !(ref in values) && !(ref in sable)) issues.push(`appTokens ${mode}.${name} depends on an unknown variable: --${ref}. Refer to a Sable token or another app token in this preset. A value that differs per item (a cover's colour) is not read from here: give ${name} a plain default, and set --${name} itself on the item's element.`)
+				if (!tokenNames.has(ref) && !DERIVED_REFERENCES.has(ref) && !(ref in values) && !(ref in sable)) issues.push(`appTokens ${mode}.${name} depends on an unknown variable: --${ref}. Refer to a Sable token or another app token in this preset. A value that differs per item (a cover's color) is not read from here: give ${name} a plain default, and set --${name} itself on the item's element.`)
 		}
 	}
 	return issues

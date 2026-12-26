@@ -3,7 +3,7 @@ import type { ComponentMeta } from "../../lib/meta"
 export const radioCardMeta: ComponentMeta = {
 	name: "RadioCard",
 	summary:
-		"A selectable card option (radio-card) over Base UI RadioGroup + Radio. RadioGroup shares selection state; each RadioCard is a card with a radio indicator, title, and description. Add an icon to switch to the richer two-dimensional card, and a tone to give the selected state a semantic colour identity.",
+		"A selectable card option (radio-card) over Base UI RadioGroup + Radio. RadioGroup shares selection state; each RadioCard is a card with a radio indicator, title, and description. Add an icon to switch to the richer two-dimensional card, and a tone to give the selected state a semantic color identity.",
 	status: "stable",
 	keywords: [
 		"radio-card",
@@ -79,14 +79,14 @@ export const radioCardMeta: ComponentMeta = {
 			name: "icon",
 			type: "ReactNode",
 			description:
-				"Leading icon (e.g. a solid <Icon>). Its presence switches to the two-dimensional card — icon top-left, indicator top-right, copy below — and the glyph is rendered as a solid-fill icon in the tone colour.",
+				"Leading icon (e.g. a solid <Icon>). Its presence switches to the two-dimensional card — icon top-left, indicator top-right, copy below — and the glyph is rendered as a solid-fill icon in the tone color.",
 		},
 		{
 			name: "tone",
 			type: '"neutral" | "3" | "2" | "1" | "info" | "warning"',
 			default: '"neutral"',
 			description:
-				"Semantic colour the selected state carries across the border, radio, and icon glyph. Neutral uses the primary ring with a muted wash.",
+				"Semantic color the selected state carries across the border, radio, and icon glyph. Neutral uses the primary ring with a muted wash.",
 		},
 		{
 			name: "disabled",
@@ -144,7 +144,7 @@ export const radioCardMeta: ComponentMeta = {
 			slot: "response",
 			recipe: "motion-interactive",
 			part: "Root",
-			why: "The edge steps toward the ring colour on hover, eased. On a card-sized target a hard snap across the whole border reads as the layout flickering.",
+			why: "The edge steps toward the ring color on hover, eased. On a card-sized target a hard snap across the whole border reads as the layout flickering.",
 		},
 		{
 			slot: "response",
@@ -176,7 +176,7 @@ export const radioCardMeta: ComponentMeta = {
 		"Arrow keys move and select between cards; Space selects the focused card; Tab enters/leaves the group.",
 		"Checked state styling reads from the data-[checked] attribute; disabled cards from data-disabled.",
 		"focus-within draws a 2px ring on the focused card; the whole card is the hit target.",
-		"The icon is decorative — the title labels the card — so selection meaning never relies on colour alone (the border ring and the filled radio both shift; the neutral tone adds a muted fill).",
+		"The icon is decorative — the title labels the card — so selection meaning never relies on color alone (the border ring and the filled radio both shift; the neutral tone adds a muted fill).",
 	],
 	examples: [
 		{

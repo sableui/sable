@@ -126,7 +126,7 @@ export const checkboxMeta: ComponentMeta = {
 			slot: "response",
 			recipe: "motion-interactive",
 			part: "Box",
-			why: "The box fills with the primary colour as it is checked; easing the fill keeps the mark and the box changing as one event rather than two frames apart.",
+			why: "The box fills with the primary color as it is checked; easing the fill keeps the mark and the box changing as one event rather than two frames apart.",
 		},
 		{
 			slot: "transition",

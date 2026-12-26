@@ -1,4 +1,4 @@
-import { Icon, RadioCard, radioCardMeta, RadioGroup } from "@sableui/react"
+import { RadioCard, radioCardMeta, RadioGroup } from "@sableui/react"
 import { type ComponentProps } from "react"
 import { as, attrs, type PreviewEntry } from "../preview-kit"
 
@@ -8,17 +8,17 @@ const entry: PreviewEntry = {
 	render: (values) => {
 		const props = as<Omit<ComponentProps<typeof RadioCard>, "value">>(values)
 		return (
-			<RadioGroup defaultValue="featured" className="grid w-full max-w-md gap-3 sm:grid-cols-2">
-				<RadioCard {...props} value="post" icon={<Icon name="plus" />} title="Standard" description="Publish to the feed" />
-				<RadioCard {...props} value="featured" icon={<Icon name="gem" />} title="Featured" description="Pin for the campaign" />
+			<RadioGroup defaultValue="standard" className="grid w-full max-w-md gap-3 sm:grid-cols-2">
+				<RadioCard {...props} value="standard" title="Standard" description="Free, 3 to 5 days" />
+				<RadioCard {...props} value="express" title="Express" description="$12, next day" />
 			</RadioGroup>
 		)
 	},
 	snippet: (values) => {
 		const a = attrs(radioCardMeta, values, ["tone", "disabled"])
-		return `<RadioGroup defaultValue="featured">
-	<RadioCard${a} value="post" title="Standard" description="Publish to the feed" />
-	<RadioCard${a} value="featured" title="Featured" description="Pin for the campaign" />
+		return `<RadioGroup defaultValue="standard" className="grid gap-3 sm:grid-cols-2">
+	<RadioCard${a} value="standard" title="Standard" description="Free, 3 to 5 days" />
+	<RadioCard${a} value="express" title="Express" description="$12, next day" />
 </RadioGroup>`
 	},
 }

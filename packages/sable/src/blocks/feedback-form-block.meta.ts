@@ -15,6 +15,6 @@ export const feedbackFormBlockMeta: BlockMeta = {
 	],
 	a11y: [
 		"The ToggleGroup carries aria-label=\"Rating\"; each Toggle's number is its name.",
-		"The Textarea carries aria-label=\"Notes\"; its placeholder is a prompt, not the label.",
+		"The notes field has a visible Field label; its placeholder is only an example of what to write.",
 	],
 }

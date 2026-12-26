@@ -37,7 +37,7 @@ export const sectionHeaderMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description:
-					"Keep actions to one or two `size=\"sm\"` buttons — the title is centred on that height. A shelf's \"View all\" is a ghost Button rendered as a link (`render={<a href=… />}`), named for what it opens when the label alone is ambiguous (aria-label=\"View all new releases\").",
+					"Keep actions to one or two `size=\"sm\"` buttons — the title is centered on that height. A shelf's \"View all\" is a ghost Button rendered as a link (`render={<a href=… />}`), named for what it opens when the label alone is ambiguous (aria-label=\"View all new releases\").",
 			},
 			{
 				guidance: "do",
@@ -104,7 +104,7 @@ export const sectionHeaderMeta: ComponentMeta = {
 			name: "size",
 			type: '"lg" | "md" | "sm"',
 			default: '"md"',
-			description: "Visual weight, independent of the heading level: lg (text-heading-2 over a text-body-md description) for an editorial page's sections, under a PageHeader size=\"lg\"; md (text-heading-3) for a page's sections and shelves; sm (text-heading-4) for denser sets — settings groups, subsections. lg stops at heading-2: heading-1 is the page title's, one per route. The actions stay centred on the title's first line at every size.",
+			description: "Visual weight, independent of the heading level: lg (text-heading-2 over a text-body-md description) for an editorial page's sections, under a PageHeader size=\"lg\"; md (text-heading-3) for a page's sections and shelves; sm (text-heading-4) for denser sets — settings groups, subsections. lg stops at heading-2: heading-1 is the page title's, one per route. The actions stay centered on the title's first line at every size.",
 		},
 	],
 	variants: {
@@ -138,7 +138,7 @@ export const sectionHeaderMeta: ComponentMeta = {
 	/>
 	<Grid minItemWidth="10rem" gap={2}>
 		<Card><CardHeader><CardTitle>Night Swim</CardTitle><CardDescription>Lena Vale</CardDescription></CardHeader></Card>
-		<Card><CardHeader><CardTitle>Low Tide</CardTitle><CardDescription>Harbour Lights</CardDescription></CardHeader></Card>
+		<Card><CardHeader><CardTitle>Low Tide</CardTitle><CardDescription>Harbor Lights</CardDescription></CardHeader></Card>
 	</Grid>
 </section>`,
 		},

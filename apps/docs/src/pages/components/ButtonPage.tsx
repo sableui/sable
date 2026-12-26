@@ -115,7 +115,7 @@ function BleedDemo({ bleed }: { bleed: boolean }) {
 export function ButtonPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Button" lede={ledeFor(buttonMeta)} />
+			<PageHeader title="Button" lede={ledeFor(buttonMeta)} />
 
 			<ComponentPlayground meta={buttonMeta} />
 

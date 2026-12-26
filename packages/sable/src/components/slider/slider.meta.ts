@@ -30,12 +30,12 @@ export const sliderMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description:
-					"Recolour the rail and the fill with `--slider-track` and `--slider-fill`, on the theme or on one slider (`[--slider-fill:var(--foreground)]`). They default to `--secondary` and `--primary-mark`. Use them when the rail is too faint on a surface, or when a bright brand primary cannot mark a thin fill. Rebinding `--primary` or `--secondary` on the slider instead also repaints its focus ring.",
+					"Recolor the rail and the fill with `--slider-track` and `--slider-fill`, on the theme or on one slider (`[--slider-fill:var(--foreground)]`). They default to `--secondary` and `--primary-mark`. Use them when the rail is too faint on a surface, or when a bright brand primary cannot mark a thin fill. Rebinding `--primary` or `--secondary` on the slider instead also repaints its focus ring.",
 			},
 			{
 				guidance: "do",
 				description:
-					"When the control is not a bar (a needle, an arm, a title that fills), draw it and take the behaviour from `useRange`: `controlProps` carries role=slider, the spoken value, keys, pointer, touch and focus, `fraction` is what to draw from, and `map` is `linearRange()`, `angularRange({ from, to, pivot })` or your own `(event, element) => fraction`. Do not strip Slider's parts to get there. Keep a conventional control for the same value within reach.",
+					"When the control is not a bar (a needle, an arm, a title that fills), draw it and take the behavior from `useRange`: `controlProps` carries role=slider, the spoken value, keys, pointer, touch and focus, `fraction` is what to draw from, and `map` is `linearRange()`, `angularRange({ from, to, pivot })` or your own `(event, element) => fraction`. Do not strip Slider's parts to get there. Keep a conventional control for the same value within reach.",
 			},
 			{
 				guidance: "dont",

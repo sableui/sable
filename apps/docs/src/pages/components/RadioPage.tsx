@@ -18,7 +18,7 @@ import {
 export function RadioPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Radio" lede={ledeFor(radioMeta)} />
+			<PageHeader title="Radio" lede={ledeFor(radioMeta)} />
 
 			<Section
 				title="Basic"

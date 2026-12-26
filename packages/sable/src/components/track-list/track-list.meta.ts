@@ -106,7 +106,7 @@ export const trackListMeta: ComponentMeta = {
 	a11y: [
 		"A grid with one Tab stop: the current row, or the first. Up, Down, Home and End move between rows; Right and Left move through a row's controls, and Tab reaches them too.",
 		"Enter plays the row, as a double-click does. Space plays too, or toggles selection when rows are selectable; Shift with Up or Down extends it.",
-		"The loaded row has aria-current, and selected rows aria-selected. The bars and the colour repeat it for the eye.",
+		"The loaded row has aria-current, and selected rows aria-selected. The bars and the color repeat it for the eye.",
 		"On a touch screen a tap plays, and the save control and menu are always shown.",
 		"The play button is named for its track (\"Play Low tide\") and changes to Pause on the playing row.",
 	],

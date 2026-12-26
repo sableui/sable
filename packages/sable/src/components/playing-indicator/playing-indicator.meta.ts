@@ -7,7 +7,7 @@ export const playingIndicatorMeta: ComponentMeta = {
 	keywords: ["now playing", "equalizer", "playing", "sound bars", "audio", "music", "player", "track", "podcast", "visualizer", "speaking"],
 	usage: {
 		description:
-			"Use PlayingIndicator to mark the one item that is playing among others: a row, a cover, a room, a tab. TrackRow and Queue already draw it. It takes its size from the text around it and its colour from `text-primary`.",
+			"Use PlayingIndicator to mark the one item that is playing among others: a row, a cover, a room, a tab. TrackRow and Queue already draw it. It takes its size from the text around it and its color from `text-primary`.",
 		bestPractices: [
 			{ guidance: "do", description: "Keep it on the current item while paused, with `playing={false}`, so the person can see where they were." },
 			{ guidance: "do", description: "Give it a `label` when nothing else says the item is playing. In a row marked aria-current leave it silent." },

@@ -5,7 +5,6 @@ export default {
 	do: [
 		"Give every field a visible label that stays put.",
 		"Keep it short. Put help text underneath, or in a hint.",
-		"Use the smallest size as an eyebrow, not just smaller text.",
 	],
 	dont: [
 		"Rely on placeholder text as the only label.",

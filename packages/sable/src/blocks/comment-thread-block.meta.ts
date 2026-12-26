@@ -10,7 +10,7 @@ export const commentThreadBlockMeta: BlockMeta = {
 		"Reach for this under a post, beside a document or on a task: asynchronous discussion that keeps its shape. A real-time conversation between people is ChatThreadBlock; one post with its counts is PostBlock.",
 	notes: [
 		"Replies sit one level in, on a rule. A reply to a reply joins the same level: past one indent a narrow card runs out of width and the thread stops reading as a conversation.",
-		"Reply moves focus to the composer and labels it \"Reply to Ana Chen\"; a cancel button above it drops back to a new comment.",
+		"Reply moves focus to the composer and changes its visible label to \"Reply to Ana Chen\"; a cancel button beside the label drops back to a new comment.",
 		"The composer is a Textarea that grows with its text (autoResize). Comment is disabled while it is empty, and Cmd or Ctrl + Enter sends.",
 		"`onComment` receives `{ text, replyTo? }`; likes report through `onLikeChange(commentId, liked)`.",
 		"Times are RelativeTime, timed from the page load in the sample.",

@@ -68,7 +68,6 @@ export function CheckboxPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Checkbox"
 				lede={ledeFor(checkboxMeta)}
 			/>

@@ -15,12 +15,12 @@ import { useState } from "react"
 import { PreviewCard } from "../../components/PreviewCard"
 import {
 	Example,
-	InlineCode,
 	MetaFooter,
 	PageHeader,
 	Section,
 	ledeFor,
 } from "../../components/docs-ui"
+import { Prose } from "../../components/Markdown"
 
 const AREAS = ["Home", "Payments", "Cards"]
 const SURFACES: { surface: TopBarSurface; label: string }[] = [
@@ -75,7 +75,7 @@ function DemoBar({ surface, name, search = false }: { surface?: TopBarSurface; n
 export function TopBarPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Top Bar" lede={ledeFor(topBarMeta)} />
+			<PageHeader title="Top Bar" lede={ledeFor(topBarMeta)} />
 
 			<Section title="Basic" description="The current link's fill glides when the page changes.">
 				<Example className="!block">
@@ -108,12 +108,7 @@ export function TopBarPage() {
 			</Section>
 
 			<Section title="On a phone" description="BottomNav carries the destinations below lg.">
-				<p className="max-w-(--measure-prose) text-body-md text-muted-foreground">
-					The bar hides below lg, and <InlineCode>{"<AppHeader>"}</InlineCode> takes its place in the
-					same header slot. Set <InlineCode>visibility="always"</InlineCode> to keep one bar at every width: it
-					shows the brand and actions on a phone. Pair either with{" "}
-					<InlineCode>{"<BottomNav>"}</InlineCode>.
-				</p>
+				<Prose>{'The bar hides below lg, and `<AppHeader>` takes its place in the same header slot. Set `visibility="always"` to keep one bar at every width: it shows the brand and actions on a phone. Pair either with `<BottomNav>`.'}</Prose>
 			</Section>
 
 			<MetaFooter meta={topBarMeta} />

@@ -122,7 +122,6 @@ export function CommandMenuPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Command Menu"
 				lede={ledeFor(commandMenuMeta)}
 			/>

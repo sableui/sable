@@ -18,7 +18,6 @@ export function ProgressPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Progress"
 				lede={ledeFor(progressMeta)}
 			/>

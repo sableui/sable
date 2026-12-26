@@ -15,13 +15,13 @@ Use DateTile as the leading visual when the date is what a reader scans a list o
 - Do: Pair the tile with a title and the full time or range in text beside it; the tile only names the day.
 - Do: Keep every row of a list on DateTile so the dates line up as one column.
 - Don't: Use it for timestamps ("2 hours ago", "Oct 14, 10:02") — that is RelativeTime or plain metadata text.
-- Don't: Stretch it to its neighbour's height or restyle the band per row; the tile is a fixed shape so a column of them reads as one calendar.
+- Don't: Stretch it to its neighbor's height or restyle the band per row; the tile is a fixed shape so a column of them reads as one calendar.
 
 ### Anatomy
 
 | Part | Required | Description |
 | --- | --- | --- |
-| Band | yes | The short month name on the primary colour. |
+| Band | yes | The short month name on the primary color. |
 | Day | yes | The day of the month, on the muted surface. |
 
 ## Props

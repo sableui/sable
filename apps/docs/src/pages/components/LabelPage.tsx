@@ -11,7 +11,7 @@ import {
 export function LabelPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Label" lede={ledeFor(labelMeta)} />
+			<PageHeader title="Label" lede={ledeFor(labelMeta)} />
 
 			<ComponentPlayground meta={labelMeta} />
 

@@ -15,6 +15,6 @@ export const invoiceHistoryBlockMeta: BlockMeta = {
 	],
 	a11y: [
 		"The download column has a screen-reader-only header, and each button names its invoice (\"Download INV-0042\").",
-		"Status is text in a Badge; the dot's colour only reinforces it.",
+		"Status is text in a Badge; the dot's color only reinforces it.",
 	],
 }

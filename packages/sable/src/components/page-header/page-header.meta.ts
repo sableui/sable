@@ -79,17 +79,17 @@ export const pageHeaderMeta: ComponentMeta = {
 		},
 		{
 			name: "titleAs",
-			type: '"h1" | "h2"',
+			type: '"h1" | "h2" | "h3"',
 			default: '"h1"',
 			description:
-				"The title's heading element. Keep h1 — the route's one h1. Use h2 only when something above already owns the h1: a shell that renders the route title, or a page showing a PageHeader as an example.",
+				"The title's heading element. Keep h1 — the route's one h1. Use h2 only when something above already owns the h1: a shell that renders the route title, or a page showing a PageHeader as an example. h3 is for one inside a section that has its own h2.",
 		},
 		{
 			name: "size",
 			type: '"md" | "lg"',
 			default: '"md"',
 			description:
-				"The title's scale. md: text-heading-2 over a text-body-sm description, for product pages. lg: text-display-lg over a text-body-lg lede capped at the prose measure, with more space between and below, for an editorial page (personal site, marketing page, article index). Beside actions or a back control, a title line taller than the controls lifts by half the difference, so its first line stays centred on them.",
+				"The title's scale. md: text-heading-2 over a text-body-sm description, for product pages. lg: text-display-lg over a text-body-lg lede capped at the prose measure, with more space between and below, for an editorial page (personal site, marketing page, article index). Beside actions or a back control, a title line taller than the controls lifts by half the difference, so its first line stays centered on them.",
 		},
 	],
 	variants: {

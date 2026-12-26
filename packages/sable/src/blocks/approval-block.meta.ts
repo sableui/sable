@@ -16,6 +16,6 @@ export const approvalBlockMeta: BlockMeta = {
 	],
 	a11y: [
 		"Focus moves to the outcome line when the buttons leave, instead of dropping to the page; the line is a role=status region, so the decision is announced.",
-		"The ToolCall announces its own status change, and its input is a labelled code view.",
+		"The ToolCall announces its own status change, and its input is a labeled code view.",
 	],
 }

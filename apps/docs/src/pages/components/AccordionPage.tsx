@@ -17,7 +17,6 @@ export function AccordionPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Accordion"
 				lede={ledeFor(accordionMeta)}
 			/>

@@ -16,7 +16,7 @@ export const statusDotMeta: ComponentMeta = {
 	],
 	usage: {
 		description:
-			"Use StatusDot as a compact visual state cue next to text, avatars, rows, or labels. It is decorative by design, so pair it with visible text or use `<Badge appearance=\"plain\" dot>` when the label and dot should travel together — that is the labelled status line, not a hand-built row.",
+			"Use StatusDot as a compact visual state cue next to text, avatars, rows, or labels. It is decorative by design, so pair it with visible text or use `<Badge appearance=\"plain\" dot>` when the label and dot should travel together — that is the labeled status line, not a hand-built row.",
 		bestPractices: [
 			{
 				guidance: "do",
@@ -103,7 +103,7 @@ export const statusDotMeta: ComponentMeta = {
 	],
 	a11y: [
 		"Rendered aria-hidden — purely decorative. Convey status in adjacent text, not color alone.",
-		"A dot conveys state through colour alone, which fails for colour-blind users and announces as nothing. It must always sit beside text that states the same thing, or carry its own accessible name.",
+		"A dot conveys state through color alone, which fails for color-blind users and announces as nothing. It must always sit beside text that states the same thing, or carry its own accessible name.",
 	],
 	examples: [
 		{

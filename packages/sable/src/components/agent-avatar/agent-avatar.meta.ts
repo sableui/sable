@@ -132,8 +132,8 @@ export const agentAvatarMeta: ComponentMeta = {
 		"role=img with an aria-label (default \"Assistant\"); the SVG is aria-hidden.",
 		"State changes are not announced by the image. Provide a separate text status (role=status) for thinking, writing and completion. Keep announcements to phase changes rather than every streamed token.",
 		"Not focusable and not clickable: every reaction is ambient, so nothing is lost to a keyboard or switch user.",
-		"Honours the motion policy: reduce-motion or MotionProvider off draws a still pose per state and never starts the loop; `subtle` drops tracking, blinks and twitches.",
-		"Ink is the theme's foreground on the muted frame, held to contrast in every theme; the eyes are the background colour, so they read in light and dark alike.",
+		"Honors the motion policy: reduce-motion or MotionProvider off draws a still pose per state and never starts the loop; `subtle` drops tracking, blinks and twitches.",
+		"Ink is the theme's foreground on the muted frame, held to contrast in every theme; the eyes are the background color, so they read in light and dark alike.",
 	],
 	examples: [
 		{ label: "Default", code: "<AgentAvatar />" },

@@ -59,7 +59,7 @@ function SubtleDemo() {
 export function TextSwapPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Text Swap" lede={ledeFor(textSwapMeta)} />
+			<PageHeader title="Text Swap" lede={ledeFor(textSwapMeta)} />
 
 			<Section
 				title="Basic"

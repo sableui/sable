@@ -15,9 +15,10 @@ export interface PageHeaderProps
 	/**
 	 * The title's heading element. `h1` — the route's one h1 — unless something
 	 * above already owns it: a shell that renders the route title, or a page that
-	 * shows a PageHeader as an example. @default "h1"
+	 * shows a PageHeader as an example, where it may sit a level deeper still.
+	 * @default "h1"
 	 */
-	titleAs?: "h1" | "h2"
+	titleAs?: "h1" | "h2" | "h3"
 	/**
 	 * The title's scale. `md` (text-heading-2 over a text-body-sm description)
 	 * for product pages: settings, lists, dashboards. `lg` (text-display-lg over

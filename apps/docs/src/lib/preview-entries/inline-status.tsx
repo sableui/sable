@@ -4,7 +4,7 @@ import { as, type PreviewEntry } from "../preview-kit"
 
 const entry: PreviewEntry = {
 	meta: inlineStatusMeta,
-	text: "Top-up confirmed.",
+	text: "Domain verified",
 	only: ["tone", "size"],
 	render: (values, text) => (
 		<InlineStatus {...as<ComponentProps<typeof InlineStatus>>(values)}>

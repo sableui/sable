@@ -11,7 +11,7 @@ A feed post on a card: the author as an Entity with a RelativeTime, the text beh
 - The text collapses to three of its own lines (`collapsedLines`), so the preview stays three lines when the type scale or density changes. A short post shows in full with no control.
 - The time is a RelativeTime: "2 hours ago" to read, the exact date on hover and to a screen reader.
 - Without a photo URL the image is GradientArt seeded by the post id, so every post keeps its own stable art.
-- Like owns its count and rolls it on press. Save is the same control with a star and no count — one pressed-state behaviour for both.
+- Like owns its count and rolls it on press. Save is the same control with a star and no count — one pressed-state behavior for both.
 - The author row's menu (copy link, mute, report) is a real Menu reported through `onPostAction`, never an ellipsis that does nothing.
 - The actions sit in the content's own spacing, and the ghost buttons at each end bleed by their padding, so the heart and the star line up with the text edges above them.
 
@@ -34,7 +34,7 @@ const post = {
 	author: { name: "Mara Okafor", handle: "@mara", initials: "MO" },
 	// Two hours before the page loaded — replace with the post's own timestamp.
 	postedAt: Date.now() - 2 * 60 * 60 * 1000,
-	text: "First light over the ridge this morning. We left camp at four, climbed in the dark, and reached the saddle just as the valley filled with colour. Cold hands, hot coffee, and nobody said a word for ten minutes.",
+	text: "First light over the ridge this morning. We left camp at four, climbed in the dark, and reached the saddle just as the valley filled with color. Cold hands, hot coffee, and nobody said a word for ten minutes.",
 	image: "",
 	likes: 128,
 	comments: 24,
@@ -65,11 +65,9 @@ export function PostBlock({ className, framed = true, onLikeChange, onComment, o
 					leading={<Avatar variant="art" fallback={post.author.initials} alt={post.author.name} />}
 					title={post.author.name}
 					subtitle={
-						<>
-							{/* No handle, no separator: the time stands alone. */}
-							{post.author.handle ? `${post.author.handle} · ` : null}
-							<RelativeTime date={post.postedAt} />
-						</>
+						<span className="flex flex-wrap gap-x-3">
+							{post.author.handle ? <span>{post.author.handle}</span> : null} <RelativeTime date={post.postedAt} />
+						</span>
 					}
 					action={
 						<Menu>

@@ -18,7 +18,7 @@ One agent turn from question to answer: the person's Bubble, an AgentAvatar that
 
 - One role=status region is mounted from the start and only its text changes ("Thinking…", then "Stopped." if the turn is stopped); the visible lines are hidden from assistive technology so nothing is read twice. ToolCall announces its own status change.
 - StreamingText sets aria-busy while the answer arrives, so a screen reader reads the settled reply once.
-- The composer's send button becomes a labelled stop button while the turn runs.
+- The composer's send button becomes a labeled stop button while the turn runs.
 
 ## Source
 

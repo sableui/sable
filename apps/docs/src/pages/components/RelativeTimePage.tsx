@@ -21,8 +21,7 @@ const daysAgo = new Date(BASE - 6 * DAY)
 export function RelativeTimePage() {
 	return (
 		<>
-			<PageHeader
-				eyebrow="Components"
+			<PageHeader
 				title="Relative Time"
 				lede={ledeFor(relativeTimeMeta)}
 			/>

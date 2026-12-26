@@ -36,7 +36,7 @@ export const mediaScrubberMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description:
-					"Pass the length you already have from the catalogue while the media loads its own, so the times do not appear late. An unknown length shows --:-- and disables seeking.",
+					"Pass the length you already have from the catalog while the media loads its own, so the times do not appear late. An unknown length shows --:-- and disables seeking.",
 			},
 			{
 				guidance: "do",

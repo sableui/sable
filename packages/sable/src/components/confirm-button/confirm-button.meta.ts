@@ -30,7 +30,7 @@ export const confirmButtonMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description:
-					"Leave room for it to grow. The button eases wider to fit the question, so give it space at the end of a row or in a table's action column rather than wedging it between fixed-width neighbours.",
+					"Leave room for it to grow. The button eases wider to fit the question, so give it space at the end of a row or in a table's action column rather than wedging it between fixed-width neighbors.",
 			},
 			{
 				guidance: "do",
@@ -67,7 +67,7 @@ export const confirmButtonMeta: ComponentMeta = {
 			type: "ReactNode",
 			default: '"Confirm <label>?"',
 			description:
-				"The label while armed. Defaults to \"Confirm delete?\" for a text label \"Delete\" (first letter lowered) and \"Confirm?\" otherwise. Pass it to localise.",
+				"The label while armed. Defaults to \"Confirm delete?\" for a text label \"Delete\" (first letter lowered) and \"Confirm?\" otherwise. Pass it to localize.",
 		},
 		{
 			name: "onConfirm",
@@ -78,21 +78,21 @@ export const confirmButtonMeta: ComponentMeta = {
 		{ name: "timeout", type: "number", default: "3000", description: "How long it waits for the second press, in ms. A decision time, so it is not scaled by motion settings." },
 		{ name: "variant", type: "ButtonVariant", default: '"secondary"', description: "The idle look — any Button variant." },
 		{ name: "confirmVariant", type: "ButtonVariant", default: '"destructive"', description: "The armed look — any Button variant." },
-		{ name: "size", type: '"xs" | "sm" | "md" | "cta"', default: '"md"', description: "A labelled Button size. Icon-only sizes are excluded: the label is the interaction." },
+		{ name: "size", type: '"xs" | "sm" | "md" | "cta"', default: '"md"', description: "A labeled Button size. Icon-only sizes are excluded: the label is the interaction." },
 		{ name: "icon", type: "ReactNode", description: "A leading icon kept through both states, e.g. `<Icon name=\"trash\" />`." },
 		{ name: "disabled", type: "boolean", default: "false", description: "Disables it; disabling while armed also disarms." },
 		{
 			name: "confirmHint",
 			type: "string",
 			default: '"Press again to confirm."',
-			description: "Read to assistive tech after the armed label when it arms. Override to localise.",
+			description: "Read to assistive tech after the armed label when it arms. Override to localize.",
 		},
 		{
 			name: "motion",
 			type: '"full" | "subtle" | "off"',
 			default: '"full"',
 			description:
-				"How much motion this component uses: `full` (default) inherits the app's policy, `subtle` keeps feedback and drops the flourish, `off` stills it. It can only turn motion down — it never overrides a reader's reduce-motion setting. The width easing and the draining countdown are the flourish; the label cross-fade and colour change stay.",
+				"How much motion this component uses: `full` (default) inherits the app's policy, `subtle` keeps feedback and drops the flourish, `off` stills it. It can only turn motion down — it never overrides a reader's reduce-motion setting. The width easing and the draining countdown are the flourish; the label cross-fade and color change stay.",
 		},
 	],
 	variants: {
@@ -118,7 +118,7 @@ export const confirmButtonMeta: ComponentMeta = {
 			slot: "transition",
 			recipe: "motion-size",
 			part: "Root",
-			why: "Arming changes the label, so the button's width changes. Easing it makes the button visibly grow into the question and its neighbours travel, instead of the row jumping under the pointer that is about to press again. useAutoSize measures the content and writes a px width for motion-size to ease between (a content-sized box is width:auto before and after, which cannot transition). The labels cross-fade in one cell so there is never a frame with both or neither.",
+			why: "Arming changes the label, so the button's width changes. Easing it makes the button visibly grow into the question and its neighbors travel, instead of the row jumping under the pointer that is about to press again. useAutoSize measures the content and writes a px width for motion-size to ease between (a content-sized box is width:auto before and after, which cannot transition). The labels cross-fade in one cell so there is never a frame with both or neither.",
 		},
 		{
 			slot: "activity",
@@ -133,7 +133,7 @@ export const confirmButtonMeta: ComponentMeta = {
 		"Arming is also announced through a polite role=status region outside the button (\"Confirm delete? Press again to confirm.\"), because a focused button's name change is not read by every screen reader.",
 		"Escape disarms and is consumed, so it does not also close the dialog or popover around it. Focus leaving, a press elsewhere, or the timeout disarm it too.",
 		"A second press within 300ms of arming is ignored: a double-click is a habit, not a decision.",
-		"Under reduced motion the label still changes and the colour still turns; only the width easing and countdown are dropped.",
+		"Under reduced motion the label still changes and the color still turns; only the width easing and countdown are dropped.",
 	],
 	examples: [
 		{

@@ -21,7 +21,7 @@ import {
 export function ButtonGroupPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Button Group" lede={ledeFor(buttonGroupMeta)} />
+			<PageHeader title="Button Group" lede={ledeFor(buttonGroupMeta)} />
 
 			<ComponentPlayground meta={buttonGroupMeta} />
 

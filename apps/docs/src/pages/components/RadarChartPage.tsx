@@ -11,7 +11,7 @@ const BOTH = [
 export function RadarChartPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Radar Chart" lede={ledeFor(radarChartMeta)} />
+			<PageHeader title="Radar Chart" lede={ledeFor(radarChartMeta)} />
 			<ComponentPlayground meta={radarChartMeta} />
 
 			<Section

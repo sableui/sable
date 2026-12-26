@@ -103,7 +103,7 @@ export const tooltipMeta: ComponentMeta = {
 			name: "TooltipArrow",
 			type: "Base UI Arrow props + className",
 			description:
-				"Optional pointer connecting the popup to its trigger — a popover-coloured square turned 45° that carries the border on its outward edges. Place inside TooltipContent.",
+				"Optional pointer connecting the popup to its trigger — a popover-colored square turned 45° that carries the border on its outward edges. Place inside TooltipContent.",
 		},
 		{
 			name: "SimpleTooltip",
@@ -124,7 +124,7 @@ export const tooltipMeta: ComponentMeta = {
 			slot: "arrival",
 			recipe: "motion-pop",
 			part: "Content",
-			why: "The transform-origin follows the anchor, so the tooltip appears to grow out of the element it describes. That is what binds it to its trigger — a bubble that materialises at full size near two possible triggers belongs to neither.",
+			why: "The transform-origin follows the anchor, so the tooltip appears to grow out of the element it describes. That is what binds it to its trigger — a bubble that materializes at full size near two possible triggers belongs to neither.",
 		},
 		{
 			slot: "response",

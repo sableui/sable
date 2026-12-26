@@ -85,13 +85,13 @@ export const pieChartMeta: ComponentMeta = {
 		{
 			name: "centerLabel",
 			type: "{ value: string | number; label?: string }",
-			description: "A value and caption in the hole of a donut. The value holds the centre and the caption hangs below it. A number is formatted for you: in full up to 9,999, compact from 10,000 (10.2K, 102.1K, 1.2M); pass a string for units."
+			description: "A value and caption in the hole of a donut. The value holds the center and the caption hangs below it. A number is formatted for you: in full up to 9,999, compact from 10,000 (10.2K, 102.1K, 1.2M); pass a string for units."
 		},
 		{
 			name: "separator",
 			type: "boolean",
 			default: "true",
-			description: "A hairline in the surface colour between slices."
+			description: "A hairline in the surface color between slices."
 		},
 		{
 			name: "labels",
@@ -108,7 +108,7 @@ export const pieChartMeta: ComponentMeta = {
 		{
 			name: "legend",
 			type: "boolean",
-			default: "true unless slices are labelled",
+			default: "true unless slices are labeled",
 			description: "Show the legend."
 		},
 		{
@@ -132,7 +132,7 @@ export const pieChartMeta: ComponentMeta = {
 			name: "motion",
 			type: "\"full\" | \"subtle\" | \"off\"",
 			default: "\"full\"",
-			description: "How much motion this component uses: `full` (default) inherits the app's policy, `subtle` keeps feedback and drops the flourish, `off` stills it. It can only turn motion down — it never overrides a reader's reduce-motion setting. The sweep, the slice morph and the rolling centre number are the flourish; the hover pull-out and dim are the feedback `subtle` keeps."
+			description: "How much motion this component uses: `full` (default) inherits the app's policy, `subtle` keeps feedback and drops the flourish, `off` stills it. It can only turn motion down — it never overrides a reader's reduce-motion setting. The sweep, the slice morph and the rolling center number are the flourish; the hover pull-out and dim are the feedback `subtle` keeps."
 		},
 		{
 			name: "animate",
@@ -192,8 +192,8 @@ export const pieChartMeta: ComponentMeta = {
 		{
 			slot: "transition",
 			recipe: "custom",
-			part: "Centre value",
-			why: "A numeric centre value rolls to its new total digit by digit (NumberTicker) when the data changes, so the headline is seen moving with the slices instead of being found different afterwards. Expressive: under `subtle` it updates in place."
+			part: "Center value",
+			why: "A numeric center value rolls to its new total digit by digit (NumberTicker) when the data changes, so the headline is seen moving with the slices instead of being found different afterwards. Expressive: under `subtle` it updates in place."
 		},
 		{
 			slot: "transition",
@@ -211,7 +211,7 @@ export const pieChartMeta: ComponentMeta = {
 	a11y: [
 		"The drawing is aria-hidden; the same numbers are in a visually hidden data table (captioned by `label`) that the chart is aria-describedby, so assistive tech reads values, not shapes.",
 		"With a tooltip, the chart is one tab stop (role=group, aria-roledescription=\"chart\"): arrow keys, Home and End step through the data, Escape clears, and each step is announced in a polite live region.",
-		"Colour is never the only key: series are named in the legend, tooltip and table."
+		"Color is never the only key: series are named in the legend, tooltip and table."
 	],
 	examples: [
 		{
@@ -219,7 +219,7 @@ export const pieChartMeta: ComponentMeta = {
 			code: "const sources = [\n\t{ source: \"Search\", visitors: 275 },\n\t{ source: \"Direct\", visitors: 200 },\n\t{ source: \"Social\", visitors: 187 },\n\t{ source: \"Email\", visitors: 90 },\n]\n\n<PieChart\n\tlabel=\"Visitors by source\"\n\tdata={sources}\n\tindex=\"source\"\n\tvalueKey=\"visitors\"\n\tdonut\n\tcenterLabel={{ value: 752, label: \"Visitors\" }}\n/>"
 		},
 		{
-			label: "Labelled slices",
+			label: "Labeled slices",
 			code: "<PieChart\n\tlabel=\"Share of visitors by source\"\n\tdata={sources}\n\tindex=\"source\"\n\tvalueKey=\"visitors\"\n\tlabels=\"outside\"\n\tlabelContent=\"percent\"\n\tcategories={{ Search: { tone: \"primary\" }, Email: { tone: \"neutral\" } }}\n/>"
 		}
 	]

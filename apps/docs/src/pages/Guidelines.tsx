@@ -14,6 +14,7 @@ import {
 } from "@sableui/react"
 import { useEffect, useMemo, useState } from "react"
 import { PageHeader } from "../components/docs-ui"
+import { codeSpans } from "../components/Markdown"
 import { PRACTICES, type Practice } from "../lib/catalog-guidance"
 import { hrefFor } from "../lib/router"
 
@@ -79,7 +80,7 @@ function ComponentPractices({ practices }: { practices: Practice[] }) {
 						<span className={practice.guidance === "do" ? "text-label-lg text-success" : "text-label-lg text-destructive"}>
 							{practice.guidance === "do" ? "Do" : "Don't"}
 						</span>
-						<p className="text-body-md">{practice.description}</p>
+						<p className="text-body-md">{codeSpans(practice.description)}</p>
 					</li>
 				))}
 			</ul>
@@ -137,6 +138,7 @@ export function GuidelinesPage() {
 				</Select>
 				<ToggleGroup
 					appearance="segmented"
+					size="md"
 					aria-label="Kind"
 					className="justify-self-start md:col-span-3"
 					value={[kind]}

@@ -1,6 +1,6 @@
 # SignUpBlock
 
-A sign-up card: name, work email and password as labelled Fields, one full-width Create account, and a link to sign in instead.
+A sign-up card: name, work email and password as labeled Fields, one full-width Create account, and a link to sign in instead.
 
 **Intent:** Reach for this to create an account inside a surface you already have, or as the form of a sign-up route. For the whole route with brand art beside it, start from the AuthPage page shell and drop this card in.
 

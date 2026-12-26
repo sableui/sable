@@ -55,7 +55,6 @@ export function OverflowMenuPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Overflow Menu"
 				lede={ledeFor(overflowMenuMeta)}
 			/>

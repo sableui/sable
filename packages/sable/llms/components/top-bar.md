@@ -26,7 +26,7 @@ Use TopBar when a product's primary navigation runs across the top on desktop: a
 | --- | --- | --- |
 | TopBar | yes | The sticky <header>: brand, nav, search and actions slots on one row. |
 | TopBarBrand | no | The mark and product name, usually a link home. |
-| TopBarNav | no | The labelled <nav>. Scrolls sideways under an edge fade if the links outgrow the row. |
+| TopBarNav | no | The labeled <nav>. Scrolls sideways under an edge fade if the links outgrow the row. |
 | TopBarLink | no | One destination, with the current state. |
 
 ## Subcomponents
@@ -57,7 +57,7 @@ Use TopBar when a product's primary navigation runs across the top on desktop: a
 ## Motion
 
 - **arrival** · Root · _no motion_ — The bar is the app's frame, present from first paint. Animating it in on a route change would look like the app restarting.
-- **response** · TopBarLink · `motion-interactive` — The hover fill and ink ease, so crossing the row reads as the pointer travelling rather than links flashing.
+- **response** · TopBarLink · `motion-interactive` — The hover fill and ink ease, so crossing the row reads as the pointer traveling rather than links flashing.
 - **transition** · TopBarNav · `motion-glide` — The current-page fill is one element that travels to the new link, so a page change reads as the marker moving. It lands in place on first paint, and each link keeps its own fill as the server-render fallback. Expressive: subtle moves it at once.
 - **activity** · Root · _no motion_ — Navigation has no working state of its own. A slow route shows its pending state in the page that is loading.
 

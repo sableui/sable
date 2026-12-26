@@ -307,7 +307,7 @@
 	   size. Cap text MEASURE (prose) separately from layout WIDTH. A page's width
 	   is a Region; the 12-col grid is used WITHIN a region for multi-column content.
 	   See DESIGN.md → Grid & layout. */
-	--measure-prose: 41.5em; /* reading measure (~66 chars) — long-form text. In em, not ch: ch follows the "0" of whichever face is painting, so the column changed width when the web font arrived */
+	--measure-prose: 30em; /* reading measure — long-form text. Body copy wraps at about 67 characters a line in Figtree, and at 60 to 68 in the other presets' faces (measured). In em, not ch: ch follows the "0" of whichever face is painting, so the column changed width when the web font arrived */
 
 	/* px, NEVER rem — a region cap is a layout measurement, not type.
 	   These were declared in rem with the px values stated in these very

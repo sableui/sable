@@ -54,7 +54,7 @@ function PlayQueue() {
 export function QueuePage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Queue" lede={ledeFor(queueMeta)} />
+			<PageHeader title="Queue" lede={ledeFor(queueMeta)} />
 
 			<Section
 				title="Basic"

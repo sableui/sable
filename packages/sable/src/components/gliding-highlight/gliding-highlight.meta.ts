@@ -39,7 +39,7 @@ export const glidingHighlightMeta: ComponentMeta = {
 			{
 				guidance: "dont",
 				description:
-					"Do not use it for items that are not mutually exclusive. A travelling highlight says 'one of these, and it is this one'; over a multi-select list it contradicts the checkboxes beside it, and only one of the two can be right.",
+					"Do not use it for items that are not mutually exclusive. A traveling highlight says 'one of these, and it is this one'; over a multi-select list it contradicts the checkboxes beside it, and only one of the two can be right.",
 			},
 			{
 				guidance: "dont",
@@ -63,7 +63,7 @@ export const glidingHighlightMeta: ComponentMeta = {
 				name: "Highlight",
 				required: true,
 				description:
-					"The travelling element. `aria-hidden`, absolutely positioned, invisible until something is active.",
+					"The traveling element. `aria-hidden`, absolutely positioned, invisible until something is active.",
 			},
 		],
 	},
@@ -94,7 +94,7 @@ export const glidingHighlightMeta: ComponentMeta = {
 			name: "highlightClassName",
 			type: "string",
 			description:
-				"Class for the travelling highlight itself, for changing its fill or radius. The radius defaults to `sable-frame-inner`, so inside a `sable-frame` container it nests concentrically; in any other rounded, inset container pass `rounded-concentric-<outer>/<inset>` here and on the rows. The container's own `className` styles the list.",
+				"Class for the traveling highlight itself, for changing its fill or radius. The radius defaults to `sable-frame-inner`, so inside a `sable-frame` container it nests concentrically; in any other rounded, inset container pass `rounded-concentric-<outer>/<inset>` here and on the rows. The container's own `className` styles the list.",
 		},
 	],
 	tokensUsed: ["accent"],

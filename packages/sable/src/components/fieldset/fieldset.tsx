@@ -25,8 +25,8 @@ import { cn } from "../../lib/cn"
  * The legend names ONE question the controls answer together; it is not a
  * section heading. A panel of unrelated fields is a Card or a PanelSection.
  *
- * Disabling the whole group propagates through Base UI as data-[disabled] on
- * the root (native <fieldset disabled> also disables its controls).
+ * `disabled` is the native attribute, so every control inside turns off, a
+ * plain Button included. Base UI only marks its own parts, so it is set here.
  *
  * `variant="plain"` drops the surface: a bare group whose legend reads as a
  * field label, for the question a RadioGroup or a run of checkboxes answers
@@ -54,11 +54,14 @@ type RootProps = Omit<ComponentPropsWithRef<typeof Base.Root>, "className"> & {
 }
 
 /** The container. Wraps Base.Root (a native <fieldset>): a raised card surface, or a bare group. */
-export function Fieldset({ className, variant = "card", ...props }: RootProps) {
+export function Fieldset({ className, variant = "card", disabled, render, ...props }: RootProps) {
 	return (
 		<VariantContext.Provider value={variant}>
 			<Base.Root
 				data-variant={variant}
+				disabled={disabled}
+				// Base UI keeps `disabled` as state and never writes the attribute.
+				render={render ?? <fieldset disabled={disabled} />}
 				className={cn(
 					// min-w-0: a native <fieldset> defaults to min-inline-size: min-content
 					// and would refuse to shrink below its widest control.

@@ -24,7 +24,7 @@ describe("ColorField trigger", () => {
 
 	it("says transparent rather than showing an empty swatch", () => {
 		render(<ColorField value="transparent" onValueChange={vi.fn()} />)
-		expect(screen.getByRole("button", { name: "Colour: Transparent" })).toBeInTheDocument()
+		expect(screen.getByRole("button", { name: "Color: Transparent" })).toBeInTheDocument()
 	})
 
 	it("sits on the control ladder so it lines up in a property grid", () => {
@@ -40,7 +40,7 @@ describe("ColorField hex entry", () => {
 	it("commits a parseable value and normalises the form", async () => {
 		render(<Host initial="#000000" />)
 		await userEvent.click(screen.getByRole("button"))
-		const hex = await screen.findByLabelText("Colour hex")
+		const hex = await screen.findByLabelText("Color hex")
 
 		await userEvent.clear(hex)
 		await userEvent.paste("#FFF")
@@ -51,7 +51,7 @@ describe("ColorField hex entry", () => {
 	it("stays editable mid-typing instead of fighting every keystroke", async () => {
 		render(<Host initial="#000000" />)
 		await userEvent.click(screen.getByRole("button"))
-		const hex = await screen.findByLabelText("Colour hex")
+		const hex = await screen.findByLabelText("Color hex")
 
 		await userEvent.clear(hex)
 		await userEvent.type(hex, "#3b8")
@@ -66,7 +66,7 @@ describe("ColorField hex entry", () => {
 		const onValueChange = vi.fn()
 		render(<ColorField value="#000000" onValueChange={onValueChange} />)
 		await userEvent.click(screen.getByRole("button"))
-		const hex = await screen.findByLabelText("Colour hex")
+		const hex = await screen.findByLabelText("Color hex")
 
 		await userEvent.clear(hex)
 		await userEvent.type(hex, "nope")
@@ -83,7 +83,7 @@ describe("ColorField transparent", () => {
 
 	it("is a pressed toggle inside the picker, not a switch beside the field", async () => {
 		render(<Host initial="transparent" allowTransparent />)
-		await userEvent.click(screen.getByRole("button", { name: "Colour: Transparent" }))
+		await userEvent.click(screen.getByRole("button", { name: "Color: Transparent" }))
 		const toggle = await screen.findByRole("button", { name: "Transparent" })
 		expect(toggle).toHaveAttribute("aria-pressed", "true")
 	})
@@ -93,7 +93,7 @@ describe("ColorField transparent", () => {
 		// you to black, because it had nowhere to hold the previous colour that did
 		// not require a ref read during render or a setState inside an effect.
 		render(<Host initial="#3b82f6" allowTransparent />)
-		await userEvent.click(screen.getByRole("button", { name: "Colour: #3b82f6" }))
+		await userEvent.click(screen.getByRole("button", { name: "Color: #3b82f6" }))
 		const toggle = await screen.findByRole("button", { name: "Transparent" })
 
 		await userEvent.click(toggle)
@@ -107,7 +107,7 @@ describe("ColorField transparent", () => {
 describe("ColorField swatches", () => {
 	it("commits a preset by its own name", async () => {
 		render(<Host initial="#000000" swatches={["#f43f5e", "#22c55e"]} />)
-		await userEvent.click(screen.getByRole("button", { name: "Colour: #000000" }))
+		await userEvent.click(screen.getByRole("button", { name: "Color: #000000" }))
 		await userEvent.click(await screen.findByRole("button", { name: "#22c55e" }))
 		expect(screen.getByTestId("value")).toHaveTextContent("#22c55e")
 	})
@@ -118,14 +118,14 @@ describe("ColorField alpha", () => {
 		// allowAlpha widens the persisted value format, so it must be opt-in.
 		render(<Host initial="#3b82f680" />)
 		await userEvent.click(screen.getByRole("button"))
-		const hex = await screen.findByLabelText("Colour hex")
+		const hex = await screen.findByLabelText("Color hex")
 		expect(hex).toHaveValue("#3b82f6")
 	})
 
 	it("keeps 8-digit output when allowAlpha", async () => {
 		render(<Host initial="#3b82f680" allowAlpha />)
 		await userEvent.click(screen.getByRole("button"))
-		expect(await screen.findByLabelText("Colour hex")).toHaveValue("#3b82f680")
+		expect(await screen.findByLabelText("Color hex")).toHaveValue("#3b82f680")
 	})
 })
 
@@ -134,17 +134,17 @@ describe("ColorField external changes", () => {
 		// A preset load must move the picker; our own emissions must not reset it.
 		const { rerender } = render(<ColorField value="#3b82f6" onValueChange={vi.fn()} />)
 		await userEvent.click(screen.getByRole("button"))
-		expect(await screen.findByLabelText("Colour hex")).toHaveValue("#3b82f6")
+		expect(await screen.findByLabelText("Color hex")).toHaveValue("#3b82f6")
 
 		rerender(<ColorField value="#22c55e" onValueChange={vi.fn()} />)
-		expect(await screen.findByLabelText("Colour hex")).toHaveValue("#22c55e")
+		expect(await screen.findByLabelText("Color hex")).toHaveValue("#22c55e")
 	})
 })
 
 describe("ColorField presets you can see the keyboard on", () => {
 	it("names a preset by its label when it has one, by its hex when not", async () => {
 		render(<Host initial="#000000" swatches={[{ value: "#e11d48", label: "Brand red" }, "#22c55e"]} />)
-		await userEvent.click(screen.getByRole("button", { name: "Colour: #000000" }))
+		await userEvent.click(screen.getByRole("button", { name: "Color: #000000" }))
 		const named = await screen.findByRole("button", { name: "Brand red" })
 		expect(screen.getByRole("button", { name: "#22c55e" })).toBeInTheDocument()
 		// Focus is visible: an outline past the hairline ring, like the trigger.
@@ -175,7 +175,7 @@ describe("ColorField in a form", () => {
 				<ColorField name="tint" value="#3b82f6" onValueChange={vi.fn()} readOnly />
 			</form>,
 		)
-		const trigger = screen.getByRole("button", { name: "Colour: #3b82f6" })
+		const trigger = screen.getByRole("button", { name: "Color: #3b82f6" })
 		expect(trigger).toHaveAttribute("aria-readonly", "true")
 		await userEvent.click(trigger)
 		expect(screen.queryByRole("textbox")).toBeNull()

@@ -12,7 +12,7 @@ Use ReactionPicker wherever a reader chooses a reaction for something: in a Popo
 
 ### Best practices
 
-- Do: Keep the quick set short — six to eight. It is the reactions people actually use; a full emoji catalogue belongs behind a trailing "more" control passed as children.
+- Do: Keep the quick set short — six to eight. It is the reactions people actually use; a full emoji catalog belongs behind a trailing "more" control passed as children.
 - Do: Give every reaction a `label`. It is the accessible name and the menu's typeahead, and an emoji's own spoken name differs between platforms.
 - Do: Pass `selected` so the reader's own reactions show pressed, and toggle in `onSelect`: choosing a reaction you already gave takes it back.
 - Do: Offer the right-click menu and a visible add-reaction control together. A context menu is invisible until you know it is there; the pill is how a first-time reader finds reactions.

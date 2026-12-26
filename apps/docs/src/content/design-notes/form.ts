@@ -5,7 +5,7 @@ export default {
 	do: [
 		"Give every field a visible label.",
 		"Show errors under the field they belong to.",
-		"Let the form check required and formatted fields when someone presses submit, so the message lands under the field and the cursor goes back to it.",
+		"Let the form check fields on submit. It shows the message under the field and moves the cursor there.",
 		"Put the control before the label only for a single checkbox, switch or radio.",
 	],
 	dont: [

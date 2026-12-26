@@ -69,8 +69,9 @@ export function ScheduleBlock({ className, framed = true }: ScheduleBlockProps) 
 				<CardTitle render={<h2 />}>
 					<TextSwap text={selected.title} />
 				</CardTitle>
-				<CardDescription>
-					{selected.date} · {selected.events.length === 1 ? "1 event" : `${selected.events.length} events`}
+				<CardDescription className="flex flex-wrap gap-x-3">
+					<span>{selected.date}</span>{" "}
+					<span>{selected.events.length === 1 ? "1 event" : `${selected.events.length} events`}</span>
 				</CardDescription>
 			</CardHeader>
 			<CardContent>

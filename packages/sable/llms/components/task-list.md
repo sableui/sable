@@ -57,7 +57,7 @@ Use TaskList for the screen a person opens to see what they owe and work through
 
 - **arrival** · TaskRow · _no motion_ — The list is opened to be read and worked through. Rows that arrived in turn would hold up the first tick.
 - **response** · TaskRow actions · _custom (outside the recipe layer)_ — A row's actions fade in under the pointer or on focus, so thirty rows do not show thirty sets of controls.
-- **transition** · TaskRow · _custom (outside the recipe layer)_ — A finished row holds while the tick lands, then closes its own height and fades, on the slow and base duration tokens, so the rows below travel up instead of jumping. It animates height in script because the row must finish leaving before the task is handed back. With motion off or reduced it waits the same moment, then goes without travelling.
+- **transition** · TaskRow · _custom (outside the recipe layer)_ — A finished row holds while the tick lands, then closes its own height and fades, on the slow and base duration tokens, so the rows below travel up instead of jumping. It animates height in script because the row must finish leaving before the task is handed back. With motion off or reduced it waits the same moment, then goes without traveling.
 - **activity** · Root · _no motion_ — A tick is taken at its word and shown at once. Show a failed save in a Toast and put the task back.
 
 ## Accessibility

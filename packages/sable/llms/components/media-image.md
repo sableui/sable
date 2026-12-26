@@ -51,7 +51,7 @@ Use MediaImage wherever content imagery may be missing or broken: a cover in a g
 
 ## Accessibility
 
-- `alt` defaults to empty (decorative), because the usual neighbour is a visible title that already names the item; describe the image when it stands alone.
+- `alt` defaults to empty (decorative), because the usual neighbor is a visible title that already names the item; describe the image when it stands alone.
 - When no image is on screen and `alt` is set, the frame takes `role="img"` with that label, so a broken URL does not erase the description. The fallback art itself is always aria-hidden.
 - The `<img>` mounts only once it has loaded, so assistive technology never meets a broken-image icon.
 

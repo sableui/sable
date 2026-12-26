@@ -29,8 +29,7 @@ const ARTISTS = [
 export function SectionHeaderPage() {
 	return (
 		<>
-			<PageHeader
-				eyebrow="Components"
+			<PageHeader
 				title="Section Header"
 				lede={ledeFor(sectionHeaderMeta)}
 			/>

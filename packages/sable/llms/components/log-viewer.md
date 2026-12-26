@@ -19,14 +19,14 @@ Use LogViewer for lines a machine wrote, in order: a build's output, a deploy, a
 - Do: Give each line an `id` when you drop old lines to cap a stream, so someone reading further up is not moved.
 - Don't: Do not use it for source code or a command to copy. → use **CodeBlock**
 - Don't: Do not use it for what people did to a record, or for requests that each open, sort and compare by column. → use **Timeline**, **DataTable**
-- Don't: Do not mark routine lines as warnings to add colour. When half the log is inked, the one line that matters is hidden again.
+- Don't: Do not mark routine lines as warnings to add color. When half the log is inked, the one line that matters is hidden again.
 
 ## Props
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | label | string | — | Names the scrolling region: "Build log". Required. |
-| lines | readonly { text: string; level?: "info" \| "warning" \| "error"; time?: string; tag?: string; number?: number; id?: string \| number }[] | — | The log, oldest line first. time is already formatted. tag is one short fact beside it, such as a status code. number defaults to the line's place and may repeat. id is a stable identity, needed only when old lines are dropped from the front and their numbers are missing or repeat. Text is plain: strip terminal colour codes first. Past 500 lines only those near the viewport are in the DOM. |
+| lines | readonly { text: string; level?: "info" \| "warning" \| "error"; time?: string; tag?: string; number?: number; id?: string \| number }[] | — | The log, oldest line first. time is already formatted. tag is one short fact beside it, such as a status code. number defaults to the line's place and may repeat. id is a stable identity, needed only when old lines are dropped from the front and their numbers are missing or repeat. Text is plain: strip terminal color codes first. Past 500 lines only those near the viewport are in the DOM. |
 | lineNumbers | boolean | true | Show line numbers. They are left out of selected and copied text. |
 | wrap | boolean | true | Wrap long messages under themselves. false keeps each on one line and scrolls the log sideways. |
 | follow | boolean | false | Keep the newest line in view as lines arrive. Lets go when the reader scrolls up, shows Jump to latest, and resumes at the end. |
@@ -66,7 +66,7 @@ Use LogViewer for lines a machine wrote, in order: a build's output, a deploy, a
 
 ## Accessibility
 
-- The lines sit in a focusable, labelled region with role="log" and aria-live="off": it is announced as a log and scrolls with the arrow and page keys, but a running stream is not read out line by line.
+- The lines sit in a focusable, labeled region with role="log" and aria-live="off": it is announced as a log and scrolls with the arrow and page keys, but a running stream is not read out line by line.
 - Warnings and errors carry the word as well as the ink, in every layout.
 - Line copy is one tab stop, not one per line: Tab from the log reaches the button on the first line in view and Up and Down move it.
 - Following stops as soon as the reader scrolls up and never pulls them back; Jump to latest is an ordinary button after the log in tab order, and focus returns to the log when it is used.

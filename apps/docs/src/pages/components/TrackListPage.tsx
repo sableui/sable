@@ -61,7 +61,7 @@ function Playlist() {
 export function TrackListPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Track List" lede={ledeFor(trackListMeta)} />
+			<PageHeader title="Track List" lede={ledeFor(trackListMeta)} />
 
 			<Section
 				title="Basic"

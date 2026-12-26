@@ -35,7 +35,6 @@ export function StreamingTextPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Streaming Text"
 				lede={ledeFor(streamingTextMeta)}
 			/>

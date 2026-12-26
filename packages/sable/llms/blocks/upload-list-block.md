@@ -15,7 +15,7 @@ An upload queue: full-width Attachment rows — one uploading with progress and 
 ## Accessibility
 
 - Attachment announces upload progress; the cancel Button carries aria-label.
-- The finished row's check carries aria-label="Uploaded", so the state is spoken, not only coloured.
+- The finished row's check carries aria-label="Uploaded", so the state is spoken, not only colored.
 
 ## Source
 
@@ -25,7 +25,7 @@ An upload queue: full-width Attachment rows — one uploading with progress and 
 import { Attachment, Button, cn, Icon } from "@sableui/react"
 
 const uploading = { name: "brand-guidelines.pdf", meta: "4.2 MB of 6.8 MB", progress: 62 }
-const uploaded = { name: "cover-final.png", meta: "Uploaded · 2.1 MB" }
+const uploaded = { name: "cover-final.png", meta: "2.1 MB" }
 
 export interface UploadListBlockProps {
 	className?: string

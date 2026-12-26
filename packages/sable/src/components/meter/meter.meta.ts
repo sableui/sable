@@ -71,7 +71,7 @@ export const meterMeta: ComponentMeta = {
 			{
 				name: "MeterIndicator",
 				required: true,
-				description: "The fill, sized from value and coloured by tone. Not used with `segments`: the track draws its ticks instead.",
+				description: "The fill, sized from value and colored by tone. Not used with `segments`: the track draws its ticks instead.",
 			},
 			{
 				name: "MeterLabel",
@@ -110,7 +110,7 @@ export const meterMeta: ComponentMeta = {
 			name: "tone",
 			type: '"primary" | "3" | "success" | "warning" | "destructive"',
 			default: '"primary"',
-			description: "Fill colour, mapped to a semantic token. Choose it from your own thresholds.",
+			description: "Fill color, mapped to a semantic token. Choose it from your own thresholds.",
 		},
 		{
 			name: "shape",
@@ -122,18 +122,18 @@ export const meterMeta: ComponentMeta = {
 			name: "size",
 			type: '"sm" | "md" | "lg"',
 			default: '"md"',
-			description: "Ring diameter (40 / 64 / 96px at the default spacing; the centre value steps with it), or bar thickness on the same sm / md / lg rails as Progress.",
+			description: "Ring diameter (40 / 64 / 96px at the default spacing; the center value steps with it), or bar thickness on the same sm / md / lg rails as Progress.",
 		},
 		{
 			name: "showValue",
 			type: "boolean",
-			description: "Print the value in the ring's centre (formatted like MeterValue).",
+			description: "Print the value in the ring's center (formatted like MeterValue).",
 		},
 		{
 			name: "segments",
 			type: "number",
 			description:
-				"Draw the bar as this many separate ticks instead of a continuous fill (a quota, score or spend limit). Filled ticks = round(share × N), at least one for any reading above min, none at min. Ticks take the tone; empty ones sit on the rail colour. The segmented track has its own, taller sm / md / lg ladder. Bar only: ignored for shape=\"ring\".",
+				"Draw the bar as this many separate ticks instead of a continuous fill (a quota, score or spend limit). Filled ticks = round(share × N), at least one for any reading above min, none at min. Ticks take the tone; empty ones sit on the rail color. The segmented track has its own, taller sm / md / lg ladder. Bar only: ignored for shape=\"ring\".",
 		},
 		{
 			name: "strokeWidth",
@@ -215,13 +215,13 @@ export const meterMeta: ComponentMeta = {
 			slot: "transition",
 			recipe: "custom",
 			part: "MeterIndicator",
-			why: "Width and colour ease on the motion tokens (no recipe animates width) when the reading changes — freeing space after a delete visibly shrinks the bar, so the user sees the cause and effect rather than a different bar.",
+			why: "Width and color ease on the motion tokens (no recipe animates width) when the reading changes — freeing space after a delete visibly shrinks the bar, so the user sees the cause and effect rather than a different bar.",
 		},
 		{
 			slot: "transition",
 			recipe: "custom",
 			part: "MeterTrack (segments)",
-			why: "With segments, the fill runs through the ticks from the edge it is leaving — left to right as it grows, right to left as it shrinks — each tick easing its colour on the fast token after a stagger that is a share of the slow token (a full sweep is one slow duration) × --motion-expressive. Every tick switching at once would read as a different bar, not the same budget moving; `subtle` lands them together and off is instant.",
+			why: "With segments, the fill runs through the ticks from the edge it is leaving — left to right as it grows, right to left as it shrinks — each tick easing its color on the fast token after a stagger that is a share of the slow token (a full sweep is one slow duration) × --motion-expressive. Every tick switching at once would read as a different bar, not the same budget moving; `subtle` lands them together and off is instant.",
 		},
 		{
 			slot: "activity",
@@ -233,7 +233,7 @@ export const meterMeta: ComponentMeta = {
 	a11y: [
 		"Base UI renders role=meter with aria-valuenow, aria-valuemin, aria-valuemax and aria-valuetext — distinct from Progress's role=progressbar.",
 		"Name it with MeterLabel or aria-label; an unnamed meter is announced as a bare number.",
-		"Tone is colour only. Say the state in text too (\"Almost full\") when it matters, and use getAriaValueText to give units.",
+		"Tone is color only. Say the state in text too (\"Almost full\") when it matters, and use getAriaValueText to give units.",
 	],
 	examples: [
 		{

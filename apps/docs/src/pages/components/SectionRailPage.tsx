@@ -73,7 +73,7 @@ function ScrollingDemo({ side = "left" }: { side?: "left" | "right" }) {
 export function SectionRailPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Section Rail" lede={ledeFor(sectionRailMeta)} />
+			<PageHeader title="Section Rail" lede={ledeFor(sectionRailMeta)} />
 
 			<Section
 				title="Basic"

@@ -55,7 +55,7 @@ Use Input for short freeform text, search, email, password, file, and native inp
 - Renders a native <input> — labels, keyboard, and form semantics come for free.
 - Renders through Base UI's Input (Field.Control): inside a Field it picks up the label, description, error and validity wiring from context, even when nested in a wrapper.
 - Always associate a <label htmlFor> (or wrap) — placeholder text is not a label.
-- Keyboard focus draws a 2px ring in --ring at full strength. Focus from a click or tap colours the field's own edge instead; an invalid field, a request for more contrast, and forced colors always get the full indicator.
+- Keyboard focus draws a 2px ring in --ring at full strength. Focus from a click or tap colors the field's own edge instead; an invalid field, a request for more contrast, and forced colors always get the full indicator.
 - Set aria-invalid='true' on error so the destructive treatment is conveyed, not color-only.
 
 ## Related

@@ -185,7 +185,7 @@ export const chatComposerMeta: ComponentMeta = {
 			type: "boolean",
 			default: "false",
 			description:
-				"Mark the current text invalid. Colours the surface border and sets `aria-invalid` on the field.",
+				"Mark the current text invalid. Colors the surface border and sets `aria-invalid` on the field.",
 		},
 		{
 			name: "attachments",
@@ -309,9 +309,9 @@ export const chatComposerMeta: ComponentMeta = {
 		"A real `<form>`, so the send button is a submit button and the whole thing behaves as one control to assistive tech and to password managers alike.",
 		"Enter never submits while an IME composition is open (`isComposing`), so a CJK reader confirming a candidate word does not mail a fragment of their first sentence.",
 		"The focus ring is drawn on the surface via `focus-within`, not on the textarea, so the visible focus indicator matches the box a sighted user perceives as the input.",
-		"Send is disabled — not merely styled down — until there is non-whitespace to send (or `allowEmpty` says an attachment is enough), so the affordance and the behaviour agree for keyboard users.",
+		"Send is disabled — not merely styled down — until there is non-whitespace to send (or `allowEmpty` says an attachment is enough), so the affordance and the behavior agree for keyboard users.",
 		"On a touch device Return breaks the line and the send button sends; `aria-keyshortcuts` reports the shortcut actually in effect (⌘/Ctrl+Enter there, Enter on desktop).",
-		"Icon-only attach, send and stop buttons all carry accessible labels, each overridable for localisation.",
+		"Icon-only attach, send and stop buttons all carry accessible labels, each overridable for localization.",
 	],
 	examples: [
 		{

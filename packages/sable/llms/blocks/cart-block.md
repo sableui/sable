@@ -1,6 +1,6 @@
 # CartBlock
 
-A cart and its order summary: a CardList of lines, each a thumbnail, a NumberField for the quantity and a remove button, over a subtotal, shipping and a total that rolls, and Check out.
+A cart and its order summary: a list of lines, each a thumbnail, its name and price, a NumberField for the quantity and a remove button, over a subtotal, shipping and a total that rolls, and Check out.
 
 **Intent:** Reach for this as a cart drawer, the cart page's summary column, or the review step before payment. One product to buy is ProductCardBlock; choosing how it arrives is DeliveryOptionsBlock, the step after this one.
 
@@ -8,7 +8,7 @@ A cart and its order summary: a CardList of lines, each a thumbnail, a NumberFie
 
 ## Notes
 
-- Lines are Entity rows in a CardList, so they inset to the card's padding at any density and the thumbnails line up with the title above.
+- Each line sets the name and the line's price on one row and the controls under them, so a long name wraps instead of truncating and the prices line up with the sums below. The price is for the whole line: it follows the quantity.
 - Quantity is a NumberField with steppers, floored at 1: taking a line out is the remove button, a separate decision with its own name, not a quantity of zero.
 - The summary is a description list (Subtotal, Shipping, Total), and the total is a NumberTicker, so the cost of a change is seen changing.
 - Shipping says how far the cart is from free, in one templated sentence, until it is free.
@@ -27,11 +27,11 @@ A cart and its order summary: a CardList of lines, each a thumbnail, a NumberFie
 "use client"
 
 import { useState, useRef } from "react"
-import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardList, CardTitle, cn, EmptyState, Entity, Icon, MediaImage, NumberField, NumberTicker } from "@sableui/react"
+import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, cn, EmptyState, Icon, MediaImage, NumberField, NumberTicker } from "@sableui/react"
 
 // `image` is the product photo URL; left empty, it paints art seeded by the title.
 const lines = [
-	{ id: "throw", title: "Linen throw blanket", detail: "Oat · 130 × 170 cm", price: 64, quantity: 1, image: "" },
+	{ id: "throw", title: "Linen throw blanket", detail: "Oat, 130 × 170 cm", price: 64, quantity: 1, image: "" },
 	{ id: "mug", title: "Stoneware mug", detail: "Speckled white", price: 18, quantity: 2, image: "" },
 	{ id: "candle", title: "Cedar candle", detail: "220 g", price: 24, quantity: 1, image: "" },
 ]
@@ -87,34 +87,39 @@ export function CartBlock({ className, framed = true, onQuantityChange, onRemove
 				<CardDescription>{count === 1 ? "1 item" : `${count.toLocaleString("en-US")} items`}</CardDescription>
 			</CardHeader>
 			{cart.length ? (
-				<CardList divided={false}>
-					{cart.map((line) => (
-						<Entity
-							key={line.id}
-							leading={<MediaImage src={line.image} seed={line.title} className="size-14 shrink-0 rounded-md" />}
-							title={line.title}
-							// A line with no detail shows its price alone, not a leading dot.
-							subtitle={[line.detail, money.format(line.price)].filter(Boolean).join(" · ")}
-							subtitleWrap
-							action={
-								<div className="flex items-center gap-1">
-									<NumberField
-										size="sm"
-										min={1}
-										max={maxQuantity}
-										value={line.quantity}
-										onValueChange={(next: number | null) => setQuantity(line.id, next ?? 1)}
-										aria-label={`Quantity of ${line.title}`}
-										className="w-24"
-									/>
-									<Button variant="ghost" size="icon-sm" bleed="end" aria-label={`Remove ${line.title}`} onClick={() => remove(line)}>
-										<Icon name="trash" />
-									</Button>
+				<CardContent>
+					<ul className="flex flex-col gap-5">
+						{cart.map((line) => (
+							<li key={line.id} className="flex gap-3">
+								<MediaImage src={line.image} seed={line.title} className="size-16 shrink-0 rounded-md" />
+								{/* The name and its price share the first line and the controls
+								    sit under them, so a long name wraps instead of being cut and
+								    the prices line up with the sums below. */}
+								<div className="flex min-w-0 flex-1 flex-col gap-2">
+									<div className="flex items-baseline justify-between gap-3">
+										<span className="min-w-0 wrap-anywhere text-title-sm">{line.title}</span>
+										<span className="shrink-0 text-num-sm">{money.format(line.price * line.quantity)}</span>
+									</div>
+									{line.detail ? <span className="-mt-2 text-body-sm text-muted-foreground">{line.detail}</span> : null}
+									<div className="flex items-center justify-between gap-3">
+										<NumberField
+											size="sm"
+											min={1}
+											max={maxQuantity}
+											value={line.quantity}
+											onValueChange={(next: number | null) => setQuantity(line.id, next ?? 1)}
+											aria-label={`Quantity of ${line.title}`}
+											className="w-24"
+										/>
+										<Button variant="ghost" size="icon-sm" bleed="end" aria-label={`Remove ${line.title}`} onClick={() => remove(line)}>
+											<Icon name="trash" />
+										</Button>
+									</div>
 								</div>
-							}
-						/>
-					))}
-				</CardList>
+							</li>
+						))}
+					</ul>
+				</CardContent>
 			) : (
 				<CardContent>
 					<EmptyState icon={<Icon name="inbox" />} title="Your cart is empty" description="Items you add show up here." />

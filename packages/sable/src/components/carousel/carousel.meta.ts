@@ -112,7 +112,7 @@ export const carouselMeta: ComponentMeta = {
 			slot: "transition",
 			recipe: "motion-glide",
 			part: "Dot",
-			why: "The active dot stretches to a bar while the one it left shrinks, on one timeline, so the row keeps its length and the mark reads as travelling with the slide. It used to change width unanimated and jumped while the slides beside it glided. Expressive: motion=\"subtle\" snaps it.",
+			why: "The active dot stretches to a bar while the one it left shrinks, on one timeline, so the row keeps its length and the mark reads as traveling with the slide. It used to change width unanimated and jumped while the slides beside it glided. Expressive: motion=\"subtle\" snaps it.",
 		},
 		{
 			slot: "transition",

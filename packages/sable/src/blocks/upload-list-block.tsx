@@ -7,7 +7,7 @@ import { cn } from "../lib/cn"
 
 // ---block-code---
 const uploading = { name: "brand-guidelines.pdf", meta: "4.2 MB of 6.8 MB", progress: 62 }
-const uploaded = { name: "cover-final.png", meta: "Uploaded · 2.1 MB" }
+const uploaded = { name: "cover-final.png", meta: "2.1 MB" }
 
 export interface UploadListBlockProps {
 	className?: string

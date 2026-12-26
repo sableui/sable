@@ -8,6 +8,7 @@ import {
 	Section,
 	ledeFor,
 } from "../../components/docs-ui"
+import { Prose } from "../../components/Markdown"
 import {
 	TOAST_DEFAULT_PROVIDER,
 	ToastProviderControl,
@@ -136,7 +137,7 @@ export function ToastPage() {
 	return (
 		<ToastProvider limit={3} position={settings.position} stacked={settings.stacked}>
 			<ToastProviderControl.Provider value={setProvider}>
-				<PageHeader eyebrow="Components" title="Toast" lede={ledeFor(toastMeta)} />
+				<PageHeader title="Toast" lede={ledeFor(toastMeta)} />
 
 				<ComponentPlayground meta={toastMeta} />
 
@@ -177,10 +178,7 @@ export function ToastPage() {
 				</Section>
 
 				<Section title="Beside an open Sheet">
-					<p className="max-w-(--measure-prose) text-body-md text-muted-foreground">
-						Toasts on the same edge as an open Sheet move out of the way of its actions: beside the sheet where there is
-						room, or to the opposite edge on a narrow screen.
-					</p>
+					<Prose>{"Toasts on the same edge as an open Sheet move out of the way of its actions: beside the sheet where there is room, or to the opposite edge on a narrow screen."}</Prose>
 				</Section>
 
 				<MetaFooter meta={toastMeta} />

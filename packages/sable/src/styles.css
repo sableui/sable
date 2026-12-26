@@ -979,9 +979,11 @@
    still never gets chrome type larger than its page type.
    ========================================================================== */
 
+/* The one fluid tier. Its floor is the tier below, so on a narrow screen it
+   stops at display-3xl instead of shrinking past it. */
 @utility text-display-4xl {
 	font-family: var(--font-display, var(--font-sans));
-	font-size: calc(var(--type-display-4xl-size, clamp(4.5rem, 12vw, 12rem)) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
+	font-size: calc(var(--type-display-4xl-size, max(clamp(4.5rem, 12vw, 12rem), var(--type-display-3xl-size, 6rem))) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	font-weight: var(--type-display-4xl-weight, 600);
 	line-height: round(nearest, calc(var(--type-display-4xl-leading, 0.9) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-display-4xl-tracking, -0.04em);
@@ -1129,7 +1131,8 @@
    - sable-quote: a quotation with drawn marks, the opening one hung outside
      the text edge.
    - sable-list-dl: label/value pairs on a two-column grid — muted label tier
-     for the <dt>, body tier for the <dd>, aligned on the baseline. A long
+     for the <dt>, body tier with tabular figures for the <dd>, aligned on the
+     baseline. A long
      unbroken value (an address, a hash, a URL) wraps inside its column rather
      than widening the grid. Colour a status value with a text-* utility on the
      <dd> (text-success, text-destructive…).
@@ -1206,8 +1209,11 @@
 	font-size: calc(var(--type-body-md-size, 0.9375rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	line-height: round(nearest, calc(var(--type-body-md-leading, 1.55) * var(--leading-scale, 1) * 1em), var(--baseline-step, 0.25rem));
 	letter-spacing: var(--type-body-md-tracking, -0.005em);
+	/* Values are read down the column, so their digits line up. */
+	font-variant-numeric: tabular-nums;
 	color: var(--foreground);
 	& > :where(dt) {
+		font-variant-numeric: normal;
 		font-size: calc(var(--type-label-md-size, 0.75rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 		font-weight: var(--type-label-md-weight, 500);
 		line-height: round(nearest, calc(var(--type-label-md-leading, 1.2) * 1em), var(--baseline-step, 0.25rem));

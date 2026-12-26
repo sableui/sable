@@ -34,7 +34,6 @@ export function TooltipPage() {
 	return (
 		<TooltipProvider>
 			<PageHeader
-				eyebrow="Components"
 				title="Tooltip"
 				lede={ledeFor(tooltipMeta)}
 			/>

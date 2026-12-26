@@ -88,7 +88,7 @@ export const radioMeta: ComponentMeta = {
 			slot: "transition",
 			recipe: "motion-interactive",
 			part: "Indicator",
-			why: "The dot grows from the centre on a spring and shrinks out of the radio being left. A group's selection moves from one option to another, and the paired grow and shrink is what makes it read as moving rather than two dots blinking.",
+			why: "The dot grows from the center on a spring and shrinks out of the radio being left. A group's selection moves from one option to another, and the paired grow and shrink is what makes it read as moving rather than two dots blinking.",
 		},
 		{
 			slot: "activity",

@@ -10,7 +10,7 @@ A not-found page body: the status code in mono, a plain-language h1, what probab
 
 - The heading says what happened in words; the code is a small mono label for people who look for it.
 - Two ways on, one primary. Never a dead end with only the browser's back button.
-- Capped at the `form` region width, so the short message stays a tight, centred column.
+- Capped at the `form` region width, so the short message stays a tight, centered column.
 
 ## Accessibility
 
@@ -25,7 +25,7 @@ import { Button, cn, Icon, Region, Row, Stack } from "@sableui/react"
 const notFound = {
 	code: "404",
 	title: "This page isn't here",
-	body: "It may have moved, or the link may be mistyped. Check the address, or head back to somewhere you know.",
+	body: "It may have moved, or the link may be mistyped. Check the address, or go to the home page.",
 	home: { label: "Go home", href: "/" },
 	help: { label: "Search the docs", href: "/docs" },
 }

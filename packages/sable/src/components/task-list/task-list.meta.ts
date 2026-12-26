@@ -126,7 +126,7 @@ export const taskListMeta: ComponentMeta = {
 			slot: "transition",
 			recipe: "custom",
 			part: "TaskRow",
-			why: "A finished row holds while the tick lands, then closes its own height and fades, on the slow and base duration tokens, so the rows below travel up instead of jumping. It animates height in script because the row must finish leaving before the task is handed back. With motion off or reduced it waits the same moment, then goes without travelling.",
+			why: "A finished row holds while the tick lands, then closes its own height and fades, on the slow and base duration tokens, so the rows below travel up instead of jumping. It animates height in script because the row must finish leaving before the task is handed back. With motion off or reduced it waits the same moment, then goes without traveling.",
 		},
 		{
 			slot: "activity",

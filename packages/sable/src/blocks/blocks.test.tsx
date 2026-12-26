@@ -338,7 +338,7 @@ describe("blocks", () => {
 			act(() => void vi.advanceTimersByTime(400))
 			fireEvent.click(cancel)
 			expect(onCancel).toHaveBeenCalledOnce()
-			expect(screen.getByText("Cancelling")).toBeInTheDocument()
+			expect(screen.getByText("Canceling")).toBeInTheDocument()
 			fireEvent.click(screen.getByRole("button", { name: "Keep my plan" }))
 			expect(onResume).toHaveBeenCalledOnce()
 			expect(screen.getByText("Active")).toBeInTheDocument()

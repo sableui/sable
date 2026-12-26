@@ -40,7 +40,7 @@ Use Checkbox for independent boolean choices or for selecting multiple options i
 ## Motion
 
 - **arrival** · Root · _no motion_ — It arrives with the form it belongs to. Animating each box in turns a settings list into a title sequence.
-- **response** · Box · `motion-interactive` — The box fills with the primary colour as it is checked; easing the fill keeps the mark and the box changing as one event rather than two frames apart.
+- **response** · Box · `motion-interactive` — The box fills with the primary color as it is checked; easing the fill keeps the mark and the box changing as one event rather than two frames apart.
 - **transition** · Mark · `motion-tick` — The check draws itself in from its leading stroke, so checking reads as the box being ticked rather than a glyph appearing. The dash wipes the same way. Unchecking only fades, so clearing a list is quick; under `subtle` checking fades too.
 - **activity** · Root · _no motion_ — A checkbox commits instantly. A slow write belongs to the surrounding form's pending state, not the control.
 

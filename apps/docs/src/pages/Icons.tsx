@@ -3,7 +3,8 @@ import { brandIconNames, brandIconSet } from "@sableui/react/icons/brands"
 import { reiconIconNames } from "@sableui/react/icons/reicon"
 import { reiconSolidIconNames, reiconSolidIconSet } from "@sableui/react/icons/reicon-solid"
 import type { ReactNode } from "react"
-import { InlineCode, PageHeader, Section } from "../components/docs-ui"
+import { PageHeader, Section } from "../components/docs-ui"
+import { Prose } from "../components/Markdown"
 import { Specimen } from "./foundation-specimen"
 
 const SIZES = ["text-base", "text-lg", "text-2xl", "text-4xl"]
@@ -63,10 +64,7 @@ import { reiconSolidIconSet } from "@sableui/react/icons/reicon-solid"
 				description="Logos for social links, sign-in and integrations. They take the color of the text around them."
 			>
 				<IconGrid names={brandIconNames} render={(name) => brandIconSet({ name, variant: "brands", title: name })} />
-				<p className="mt-4 text-body-md text-muted-foreground">
-					LinkedIn, Slack, Microsoft and OpenAI marks are excluded pending artwork permission. The remaining marks
-					retain Reicon's MIT notice. Follow each brand's usage guidelines.
-				</p>
+				<Prose>{"LinkedIn, Slack, Microsoft and OpenAI marks are excluded pending artwork permission. The remaining marks retain Reicon's MIT notice. Follow each brand's usage guidelines."}</Prose>
 			</Section>
 
 			<Section title="Sizing" description="Icons scale with the text around them.">
@@ -91,11 +89,7 @@ import { myIconSet } from "./icons"
   <App />
 </IconProvider>`}
 				/>
-				<p className="text-body-md text-muted-foreground">
-					A full replacement maps every name under <InlineCode>iconContract</InlineCode> in{" "}
-					<InlineCode>registry.json</InlineCode>. To keep Reicon and add your own, use{" "}
-					<InlineCode>composeIconSets(myIconSet, reiconIconSet)</InlineCode>.
-				</p>
+				<Prose>{"A full replacement maps every name under `iconContract` in `registry.json`. To keep Reicon and add your own, use `composeIconSets(myIconSet, reiconIconSet)`."}</Prose>
 			</Section>
 		</>
 	)

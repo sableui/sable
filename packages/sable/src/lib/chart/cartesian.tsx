@@ -8,7 +8,8 @@ import { ChartLegend } from "./chart-legend"
 import { ChartTooltipContent } from "./chart-tooltip"
 import { approxTextWidth, categoryText, chartFormatters } from "./format"
 import { FILL_HOVER, dimmed } from "./dim"
-import { brokenAreaPath, brokenLinePath, type ChartCurve, type Point, rectPath } from "./geometry"
+import { brokenAreaPath, brokenLinePath, type ChartCurve, lineRuns, type Point, rectPath } from "./geometry"
+import { placePointLabels } from "./point-labels"
 import { GLIDE, barTransition, dashedTransition, denseChart, drawTransition, morphTransition, pathStyle, riseTransition, stagger } from "./motion"
 import { bandScale, extent, linearScale, niceTicks, pointScale, stack } from "./scale"
 import {
@@ -151,7 +152,7 @@ export function CartesianChart(props: CartesianChartProps) {
 		activeIndex,
 		defaultActiveIndex,
 		onActiveIndexChange,
-		curve = "smooth",
+		curve = "linear",
 		stacked = false,
 		gradient = false,
 		dots = false,
@@ -220,13 +221,19 @@ export function CartesianChart(props: CartesianChartProps) {
 		const categoryWidth = Math.max(0, ...categories.map((_, i) => approxTextWidth(tickText(i))))
 		const valueWidth = Math.max(0, ...valueTicks.map((t) => approxTextWidth(axisValue(t))))
 		const labelRoom = labels ? (horizontal ? Math.max(...values.flat().map((v) => approxTextWidth(fmt.full(v)))) + 8 : 20) : 0
+		// Room for the values printed on the far side of the marks: under a column
+		// below zero, before a bar that runs left of it, and under a point whose
+		// line leaves no space above. Without it they printed over the axis labels.
+		const negatives = values.flat().filter((v) => v < 0)
+		const under = labels && !horizontal && (kind !== "bar" || negatives.length > 0) ? labelRoom : 0
+		const before = labels && horizontal ? Math.max(0, ...negatives.map((v) => approxTextWidth(fmt.full(v)) + 8)) : 0
 		// Dots and line caps reach past their point; keep them inside the box.
 		const inset = kind === "bar" ? 0 : dots ? 6 : 2
 		const axisWidth = yAxisWidth ?? (horizontal ? categoryWidth : valueWidth)
-		const left = (yAxis && !valuesRight ? axisWidth + 10 : 0) + inset
+		const left = (yAxis && !valuesRight ? axisWidth + 10 : 0) + inset + before
 		const right = inset + (horizontal ? labelRoom : 0) + (valuesRight ? axisWidth + 10 : 0)
 		const top = (dots ? 6 : 4) + (horizontal ? 0 : labelRoom)
-		const bottom = xAxis ? 26 : dots ? 6 : 2
+		const bottom = (xAxis ? 26 : dots ? 6 : 2) + under
 		const x0 = left
 		const x1 = Math.max(x0 + 1, size.width - right)
 		const y0 = top
@@ -239,7 +246,7 @@ export function CartesianChart(props: CartesianChartProps) {
 		const band = kind === "bar" ? bandScale(n, catRange, series.length > 1 && !stacked ? 0.2 : 0.3, 0) : null
 		const point = kind === "bar" ? null : pointScale(n, catRange)
 		const center = (i: number) => (band ? band.at(i) + band.bandwidth / 2 : (point?.at(i) ?? 0))
-		return { x0, x1, y0, y1, value, base, valueTicks, band, point, center }
+		return { x0, x1, y0, y1, xAxisY: y1 + under + 18, yAxisX: x0 - before - 10, value, base, valueTicks, band, point, center }
 	}
 
 	const hitTest = (x: number, y: number, size: ChartSize) => {
@@ -344,13 +351,13 @@ export function CartesianChart(props: CartesianChartProps) {
 					const p = L.center(i)
 					if (horizontal) {
 						return (
-							<text key={`c${i}`} x={L.x0 - 10} y={p} dy="0.32em" textAnchor="end" className={AXIS_TEXT}>
+							<text key={`c${i}`} x={L.yAxisX} y={p} dy="0.32em" textAnchor="end" className={AXIS_TEXT}>
 								{tickText(i)}
 							</text>
 						)
 					}
 					return (
-						<text key={`c${i}`} x={categoryX(i)} y={L.y1 + 18} textAnchor="middle" className={AXIS_TEXT}>
+						<text key={`c${i}`} x={categoryX(i)} y={L.xAxisY} textAnchor="middle" className={AXIS_TEXT}>
 							{tickText(i)}
 						</text>
 					)
@@ -367,11 +374,11 @@ export function CartesianChart(props: CartesianChartProps) {
 				const valueAxis = L.valueTicks.map((t) => {
 					const p = L.value(t)
 					return horizontal ? (
-						<text key={`v${t}`} x={p} y={L.y1 + 18} textAnchor="middle" className={AXIS_TEXT}>
+						<text key={`v${t}`} x={p} y={L.xAxisY} textAnchor="middle" className={AXIS_TEXT}>
 							{axisValue(t)}
 						</text>
 					) : (
-						<text key={`v${t}`} x={valuesRight ? size.width : L.x0 - 10} y={p} dy="0.32em" textAnchor="end" className={AXIS_TEXT}>
+						<text key={`v${t}`} x={valuesRight ? size.width : L.yAxisX} y={p} dy="0.32em" textAnchor="end" className={AXIS_TEXT}>
 							{axisValue(t)}
 						</text>
 					)
@@ -518,6 +525,9 @@ export function CartesianChart(props: CartesianChartProps) {
 					// Areas paint back to front so the first series sits on top of an overlap.
 					const order = series.map((_, k) => k)
 					if (kind === "area" && !stacks) order.reverse()
+					// Every line is placed before any label, so a value keeps clear of the others too.
+					const lines = labels ? order.flatMap((k) => lineRuns(gapped(pts(k, 1), k), curve)) : []
+					const taken: Parameters<typeof placePointLabels>[0]["taken"] = []
 					for (const k of order) {
 						const s = series[k]
 						const top = gapped(pts(k, 1), k)
@@ -579,6 +589,9 @@ export function CartesianChart(props: CartesianChartProps) {
 								/>
 							),
 						)
+						const spots = labels
+							? placePointLabels({ points: top, texts: values[k].map((v) => fmt.full(v)), lines, taken, width: size.width })
+							: []
 						if (dots || labels) {
 							top.forEach((point, i) => {
 								if (!point) return
@@ -595,9 +608,10 @@ export function CartesianChart(props: CartesianChartProps) {
 											style={{ fill: colorBy === "index" ? colorAt(k, i) : s.colorValue, transition: morphTransition(), transitionDelay: `calc(${300 + i * 25}ms * var(--motion-scale, 1) * var(--motion-expressive, 1))` }}
 										/>,
 									)
-								if (labels)
+								const spot = spots[i]
+								if (spot)
 									marks.push(
-										<text key={`t${k}-${i}`} x={x} y={y - 12} textAnchor="middle" className="fill-foreground text-caption tabular-nums [[data-reveal=out]_&]:opacity-0" style={{ transition: morphTransition() }}>
+										<text key={`t${k}-${i}`} x={spot[0]} y={spot[1]} textAnchor="middle" className="fill-foreground text-caption tabular-nums [[data-reveal=out]_&]:opacity-0" style={{ transition: morphTransition() }}>
 											{fmt.full(values[k][i])}
 										</text>,
 									)

@@ -40,14 +40,14 @@ Use DatePicker when users need to choose one date — or, with granularity="minu
 | required | boolean | — | A value is needed before the form submits: the trigger is aria-required, and a native or Sable Form submit is blocked while empty, with focus moved to the trigger. A wrapping <Field required> sets it. |
 | minDate | Date | — | Earliest selectable day (inclusive). Earlier days are disabled and navigation is bounded. |
 | maxDate | Date | — | Latest selectable day (inclusive). Later days are disabled and navigation is bounded. |
-| size | "md" \| "sm" \| "xs" | "md" | The trigger's rung. md is the form field beside Input and Select. sm is md one rung down, the same raised field: a date filter in a toolbar beside an sm SelectTrigger and sm buttons. xs is the property-grid rung (24px in a workspace): an inset panel-field well with no border, the same shape as SelectTrigger size="xs" and ScrubField on the neighbouring rows of an inspector — use it for a due date in a PropertyRow instead of a native date input. |
+| size | "md" \| "sm" \| "xs" | "md" | The trigger's rung. md is the form field beside Input and Select. sm is md one rung down, the same raised field: a date filter in a toolbar beside an sm SelectTrigger and sm buttons. xs is the property-grid rung (24px in a workspace): an inset panel-field well with no border, the same shape as SelectTrigger size="xs" and ScrubField on the neighboring rows of an inspector — use it for a due date in a PropertyRow instead of a native date input. |
 | locale | Locale (date-fns) | — | The date-fns locale for the calendar (month and weekday names, first day of the week) and for the trigger's label, so both speak one language. Without it both are English (en-US), identical on the server and the client. import { de } from "date-fns/locale". |
 | formatOptions | Intl.DateTimeFormatOptions | — | How the trigger writes the chosen date, as Intl.DateTimeFormat options in locale (en-US without one) — { month: "short", day: "numeric" } for "Oct 23" where the rest of a list writes dates that way. Omitted: "Oct 23, 2026" (with "at 14:30" under granularity="minute"). |
 | timeLabel | string | "Time" | Accessible name of the time row's group. |
 | hourLabel | string | "Hour" | Accessible name of the hour Select. |
 | minuteLabel | string | "Minute" | Accessible name of the minute Select. |
 | className | string | — | Extra classes merged onto the trigger. |
-| ref / id / aria-* / … | button attributes | — | ref and every other button attribute are forwarded to the trigger, so a wrapping Field ties its label to the picker and announces its description and error, and a ref can focus it. Pass the aria attributes yourself only when labelling the picker without a Field. |
+| ref / id / aria-* / … | button attributes | — | ref and every other button attribute are forwarded to the trigger, so a wrapping Field ties its label to the picker and announces its description and error, and a ref can focus it. Pass the aria attributes yourself only when labeling the picker without a Field. |
 
 ## Tokens used
 
@@ -60,7 +60,7 @@ Use DatePicker when users need to choose one date — or, with granularity="minu
 - Navigation chevrons render through the Icon adapter and inherit the calendar's button labels.
 - Esc and outside press dismiss the popover.
 - In a form the value rides a visually hidden, aria-hidden input with tabIndex -1 (not type=hidden, which constraint validation skips). When a required, empty picker blocks a submit the browser focuses that input, which hands focus straight to the trigger.
-- With granularity="minute" the hour and minute Selects are full Base UI listboxes (typeahead, ARIA) labelled "Hour" and "Minute" (hourLabel / minuteLabel) inside a group named "Time" (timeLabel); selecting a day keeps the chosen time-of-day, so day and time can be set in any order.
+- With granularity="minute" the hour and minute Selects are full Base UI listboxes (typeahead, ARIA) labeled "Hour" and "Minute" (hourLabel / minuteLabel) inside a group named "Time" (timeLabel); selecting a day keeps the chosen time-of-day, so day and time can be set in any order.
 
 ## Related
 
@@ -131,7 +131,7 @@ import { Button, DatePicker, Field, Form } from "@sableui/react"
 </Form>
 ```
 
-### Localised (de from date-fns/locale)
+### Localized (de from date-fns/locale)
 
 ```tsx
 import { DatePicker } from "@sableui/react"

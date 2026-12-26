@@ -51,7 +51,7 @@ const passages: Vessel[] = [
 	{ id: "aldous", name: "Aldous Grey", kind: "coaster", length: 118, beam: 17, draught: 4.4, at: 780, bound: "in", berth: "4", work: "Fishmeal", full: 3, pilot: "R. Penhale" },
 	{ id: "maren", name: "Maren Skov", kind: "bulk", length: 182, beam: 28, draught: 7.2, at: 930, bound: "in", berth: "3", work: "Sawn softwood", pilot: "T. Okafor" },
 	{ id: "nordre", name: "Nordre Vik", kind: "tanker", length: 144, beam: 23, draught: 6.6, at: 1030, bound: "out", berth: "1", work: "Rapeseed oil", pilot: "R. Penhale" },
-	{ id: "pellan", name: "Pellan Trader", kind: "coaster", length: 96, beam: 15, draught: 5.1, at: 1120, bound: "in", berth: "1", work: "Granite kerb" },
+	{ id: "pellan", name: "Pellan Trader", kind: "coaster", length: 96, beam: 15, draught: 5.1, at: 1120, bound: "in", berth: "1", work: "Granite curb" },
 	{ id: "calder", name: "Calder Venture", kind: "bulk", length: 160, beam: 25, draught: 6.6, at: 1210, bound: "out", berth: "2", work: "Malting barley", full: 3, pilot: "T. Okafor" },
 	{ id: "isla", name: "Isla Corran", kind: "ferry", length: 64, beam: 15, draught: 2.4, at: 1390, bound: "in", berth: "the slip", work: "61 cars, 208 people" },
 	{ id: "harald", name: "Harald Bjørn", kind: "tanker", length: 134, beam: 21, draught: 6, at: 1720, bound: "in", berth: "2", work: "Bitumen", pilot: "J. Lindqvist" },
@@ -185,7 +185,7 @@ export function DashboardPage() {
 					<p data-palette="blue" className="flex gap-4 text-caption text-muted-foreground max-sm:hidden">
 						<span className="flex items-center gap-1.5">
 							<span aria-hidden className="h-px w-5 bg-foreground opacity-40" />
-							Draught
+							Draft
 						</span>
 						<span className="flex items-center gap-1.5">
 							<span aria-hidden className="h-[10px] w-5 bg-palette-dot opacity-55" />

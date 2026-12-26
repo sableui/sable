@@ -15,6 +15,7 @@ import {
 } from "@sableui/react"
 import type { ReactNode } from "react"
 import { InlineCode, PageHeader, Section } from "../components/docs-ui"
+import { Prose } from "../components/Markdown"
 import { useMeasured } from "../customizer/Readouts"
 import { useMediaQuery } from "../lib/use-media-query"
 import { Specimen } from "./foundation-specimen"
@@ -230,10 +231,7 @@ export function GridLayoutPage() {
 						<Box>Hidden below md</Box>
 					</Stack>
 				</Row>
-				<p className="text-body-md text-muted-foreground">
-					The row has <InlineCode>max-sm:flex-col</InlineCode>, and the last cell{" "}
-					<InlineCode>max-md:hidden</InlineCode>.
-				</p>
+				<Prose>{"The row has `max-sm:flex-col`, and the last cell `max-md:hidden`."}</Prose>
 			</Section>
 
 			<Section

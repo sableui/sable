@@ -60,7 +60,7 @@ export const iconTileMeta: ComponentMeta = {
 			name: "tone",
 			type: '"neutral" | "red" | "orange" | "yellow" | "green" | "teal" | "blue" | "purple" | "pink"',
 			default: '"neutral"',
-			description: "A palette family's wash and deep ink in place of the appearance's fill — for a category colour, never a status.",
+			description: "A palette family's wash and deep ink in place of the appearance's fill — for a category color, never a status.",
 		},
 		{
 			name: "label",

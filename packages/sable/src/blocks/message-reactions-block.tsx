@@ -1,9 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useId, useState } from "react"
 import { Avatar } from "../components/avatar"
 import { Bubble, BubbleReaction, BubbleReactions } from "../components/bubble"
-import { Card, CardContent, CardFooter } from "../components/card"
+import { Card, CardContent } from "../components/card"
 import {
 	ContextMenu,
 	ContextMenuContent,
@@ -23,7 +23,7 @@ const messages: { id: string; text: string; mine: boolean; reactions: Record<str
 	{ id: "m2", text: "Clicked through it twice. The progress bar is so smooth.", mine: true, reactions: { "🙏": ["Mara"] } },
 	{ id: "m3", text: "Ship it Friday?", mine: false, reactions: { "👍": ["Ana", "Kofi", "Mara", "Jun"] } },
 ]
-const hint = "Right-click or long-press a message to react."
+const hint = "Open the context menu to react, reply or copy."
 // Every emoji that can appear needs a name: it is the pill's accessible label.
 const labels: Record<string, string> = {
 	...Object.fromEntries(DEFAULT_REACTIONS.map((r) => [r.emoji, r.label])),
@@ -46,6 +46,7 @@ export interface MessageReactionsBlockProps {
 export function MessageReactionsBlock({ className, framed = true, onReactionChange }: MessageReactionsBlockProps) {
 	// The reader's own reactions, per message. Everyone else's are the counts above.
 	const [mine, setMine] = useState<Record<string, string[]>>({ m1: ["🎉"] })
+	const hintId = useId()
 	const toggle = (messageId: string, emoji: string) => {
 		const reacted = !(mine[messageId] ?? []).includes(emoji)
 		// Decided again from `prev`, so two toggles in one batch cannot add an emoji twice.
@@ -79,7 +80,7 @@ export function MessageReactionsBlock({ className, framed = true, onReactionChan
 									// A light thread: the other party on the card's own surface with
 									// an edge, the reader's on a wash of the brand colour. The one solid chip
 									// left is the reader's own reaction.
-									render={<Bubble tabIndex={0} variant={m.mine ? "tint" : "outline"} align={align} />}
+									render={<Bubble tabIndex={0} aria-describedby={hintId} variant={m.mine ? "tint" : "outline"} align={align} />}
 								>
 									{m.text}
 									{/* Inside the bubble, as part of the message. Rendered even while
@@ -112,7 +113,10 @@ export function MessageReactionsBlock({ className, framed = true, onReactionChan
 					)
 				})}
 			</CardContent>
-			<CardFooter className="text-caption text-muted-foreground">{hint}</CardFooter>
+			{/* How to react, for a screen reader on a message. It is not printed. */}
+			<p id={hintId} hidden>
+				{hint}
+			</p>
 		</Card>
 	)
 }

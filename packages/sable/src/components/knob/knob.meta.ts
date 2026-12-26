@@ -79,7 +79,7 @@ export const knobMeta: ComponentMeta = {
 		{ name: "largeStep", type: "number", default: "step * 10", description: "What Page Up, Page Down, or Shift with an arrow moves." },
 		{ name: "formatValue", type: "(value: number) => string", description: "The value as shown and spoken." },
 		{ name: "valueText", type: "(value: number) => string", default: "formatValue", description: "What is spoken, when that should differ from what is shown." },
-		{ name: "bipolar", type: "boolean", default: "false", description: "Fill from zero, or from the centre when zero is not inside the range, for pan, balance, or boost and cut." },
+		{ name: "bipolar", type: "boolean", default: "false", description: "Fill from zero, or from the center when zero is not inside the range, for pan, balance, or boost and cut." },
 		{ name: "ticks", type: "number", default: "0", description: "How many marks to draw around the dial, end to end." },
 		{ name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "The dial's diameter: 32, 48 or 72px at default spacing." },
 		{ name: "showLabel", type: "boolean", default: "true", description: "Show the name under the dial. Off only where something beside it already names it." },
@@ -125,8 +125,8 @@ export const knobMeta: ComponentMeta = {
 			code: '<Knob label="Volume" defaultValue={70} ticks={11} formatValue={(v) => `${v}%`} />',
 		},
 		{
-			label: "Pan, filled from the centre",
-			code: `const side = (v) => (v === 0 ? "Centre" : \`\${Math.abs(v)} percent \${v < 0 ? "left" : "right"}\`)
+			label: "Pan, filled from the center",
+			code: `const side = (v) => (v === 0 ? "Center" : \`\${Math.abs(v)} percent \${v < 0 ? "left" : "right"}\`)
 
 <Knob
 	label="Pan"

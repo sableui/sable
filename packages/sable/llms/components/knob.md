@@ -43,7 +43,7 @@ Use Knob where several continuous values sit close together and are set by ear o
 | largeStep | number | step * 10 | What Page Up, Page Down, or Shift with an arrow moves. |
 | formatValue | (value: number) => string | — | The value as shown and spoken. |
 | valueText | (value: number) => string | formatValue | What is spoken, when that should differ from what is shown. |
-| bipolar | boolean | false | Fill from zero, or from the centre when zero is not inside the range, for pan, balance, or boost and cut. |
+| bipolar | boolean | false | Fill from zero, or from the center when zero is not inside the range, for pan, balance, or boost and cut. |
 | ticks | number | 0 | How many marks to draw around the dial, end to end. |
 | size | "sm" \| "md" \| "lg" | "md" | The dial's diameter: 32, 48 or 72px at default spacing. |
 | showLabel | boolean | true | Show the name under the dial. Off only where something beside it already names it. |
@@ -90,12 +90,12 @@ import { Knob } from "@sableui/react"
 <Knob label="Volume" defaultValue={70} ticks={11} formatValue={(v) => `${v}%`} />
 ```
 
-### Pan, filled from the centre
+### Pan, filled from the center
 
 ```tsx
 import { Knob } from "@sableui/react"
 
-const side = (v) => (v === 0 ? "Centre" : `${Math.abs(v)} percent ${v < 0 ? "left" : "right"}`)
+const side = (v) => (v === 0 ? "Center" : `${Math.abs(v)} percent ${v < 0 ? "left" : "right"}`)
 
 <Knob
 	label="Pan"

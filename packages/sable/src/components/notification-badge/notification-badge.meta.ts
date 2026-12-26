@@ -36,7 +36,7 @@ export const notificationBadgeMeta: ComponentMeta = {
 			},
 			{
 				guidance: "do",
-				description: "Use tone=\"highlight\" where the theme's highlight colour already means one thing in the product, such as \"we owe a reply\". Prefer a count to a dot: a pale highlight carries its number well, but a bare dot of it can be faint on a light page.",
+				description: "Use tone=\"highlight\" where the theme's highlight color already means one thing in the product, such as \"we owe a reply\". Prefer a count to a dot: a pale highlight carries its number well, but a bare dot of it can be faint on a light page.",
 			},
 		],
 	},
@@ -134,7 +134,7 @@ export const notificationBadgeMeta: ComponentMeta = {
 	],
 	a11y: [
 		"The badge is aria-hidden: a count rendered on a control is not associated with it, so the host needs an accessible name that includes the count — \"Notifications, 3 unread\" — or a screen-reader user hears \"Notifications, button\" and never learns there is anything new. Pass aria-hidden={false} only for a standalone badge whose number is the information.",
-		"A dot carries no number and no words: on its own it tells a sighted user only that something changed, and tells everyone else nothing. Pair it with a label that says what is new, and never make its colour the only difference between two states.",
+		"A dot carries no number and no words: on its own it tells a sighted user only that something changed, and tells everyone else nothing. Pair it with a label that says what is new, and never make its color the only difference between two states.",
 	],
 	examples: [
 		{

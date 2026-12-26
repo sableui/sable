@@ -133,7 +133,7 @@ function PropertyGrid() {
 export function DisclosurePickerPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Disclosure Picker" lede={ledeFor(disclosurePickerMeta)} />
+			<PageHeader title="Disclosure Picker" lede={ledeFor(disclosurePickerMeta)} />
 
 			<Section
 				title="A short list"

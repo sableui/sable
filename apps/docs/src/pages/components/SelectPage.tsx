@@ -23,7 +23,7 @@ export function SelectPage() {
 
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Select" lede={ledeFor(selectMeta)} />
+			<PageHeader title="Select" lede={ledeFor(selectMeta)} />
 
 			<Section
 				title="Basic"

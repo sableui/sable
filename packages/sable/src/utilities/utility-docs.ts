@@ -127,7 +127,7 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 		kind: "utility",
 		family: "relative surface",
 		intent:
-			"Paints an element as a semantic surface (card by default) and DERIVES its hover and active fills from it — background, ink, edge and both state colours from one role.",
+			"Paints an element as a semantic surface (card by default) and DERIVES its hover and active fills from it — background, ink, edge and both state colors from one role.",
 		whenToUse:
 			"A bespoke container whose rows or buttons need hover/selected fills that sit the right step off the container in every theme. Pick the role with a modifier (`sable-surface-muted`, `-popover`, `-accent`); descendants using `sable-surface-interactive` or `sable-well` then compute against it.",
 		insteadOf:
@@ -138,7 +138,7 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 			"container background",
 			"card surface",
 			"derived states",
-			"relative colour",
+			"relative color",
 			"relative color",
 			"color-mix",
 			"surface context",
@@ -182,7 +182,7 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 		whenToUse:
 			"With `sable-surface`, for a container that is itself in a highlighted/current state and still hosts interactive rows whose hover must step off it.",
 		insteadOf:
-			"`bg-accent text-accent-foreground` on a container whose children then hover against the page colour. Accent is a STATE, not a decoration — don't use it to make a static section stand out.",
+			"`bg-accent text-accent-foreground` on a container whose children then hover against the page color. Accent is a STATE, not a decoration — don't use it to make a static section stand out.",
 		example: `<div className="sable-surface sable-surface-accent sable-frame sable-frame-r-md sable-frame-p-2">…</div>`,
 		keywords: ["accent surface", "highlighted container", "current section"],
 		pairsWith: ["sable-surface"],
@@ -192,11 +192,11 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 		kind: "utility",
 		family: "relative surface",
 		intent:
-			"Leans a `sable-surface` toward one colour from the content, given in `--ambient` (an album cover, a category). The card fill with a light, fixed share of the colour's hue; the theme's own inks and controls stay, and body and muted text keep 4.5:1 on it for any colour.",
+			"Leans a `sable-surface` toward one color from the content, given in `--ambient` (an album cover, a category). The card fill with a light, fixed share of the color's hue; the theme's own inks and controls stay, and body and muted text keep 4.5:1 on it for any color.",
 		whenToUse:
-			"With `sable-surface`, when many items each carry their own colour: a grid of albums, a long list, hundreds of tiles. It is one custom property per element and no JavaScript.",
+			"With `sable-surface`, when many items each carry their own color: a grid of albums, a long list, hundreds of tiles. It is one custom property per element and no JavaScript.",
 		insteadOf:
-			"a `ColorScope` per tile, which derives a full palette and writes about eighty properties on each. Use ColorScope for the one region whose buttons, focus rings and popups should take the colour too: a player, an album page.",
+			"a `ColorScope` per tile, which derives a full palette and writes about eighty properties on each. Use ColorScope for the one region whose buttons, focus rings and popups should take the color too: a player, an album page.",
 		example: `<div className="sable-surface sable-surface-ambient rounded-md p-3" style={{ "--ambient": album.color }}>…</div>`,
 		keywords: ["ambient", "album grid", "cover color", "artwork color", "tinted tile", "per-item color", "many tiles"],
 		pairsWith: ["sable-surface", "sable-surface-interactive"],
@@ -222,12 +222,12 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 		intent:
 			"Hover / highlighted and pressed / selected fills for a row or button, derived from the surface it sits on. Hover = the surface's hover step (8% ink); active, selected or checked = its active step (12% ink inside a `sable-surface`, `accent` outside one).",
 		whenToUse:
-			"A clickable row, list item or bespoke button inside a surface, where the hover colour must be one consistent step off THAT surface. Matches `:hover`, `[data-highlighted]` / `[data-active]` and `:active`, `[data-selected]` / `[data-checked]` / `aria-selected` / `aria-checked`, so Base UI items work without extra variants. Pair with `motion-interactive` for the transition.",
+			"A clickable row, list item or bespoke button inside a surface, where the hover color must be one consistent step off THAT surface. Matches `:hover`, `[data-highlighted]` / `[data-active]` and `:active`, `[data-selected]` / `[data-checked]` / `aria-selected` / `aria-checked`, so Base UI items work without extra variants. Pair with `motion-interactive` for the transition.",
 		insteadOf:
 			"`hover:bg-accent`, `hover:bg-muted` or a hand-written `color-mix(in oklab, var(--foreground) 8%, …)` hover. A fixed hover token is right on one surface and invisible or loud on the next; this one is computed from where the row actually is. Reach for `ListItem`, `Menu` or `Button variant=\"ghost\"` first when they fit.",
 		example: `<button className="sable-surface-interactive sable-frame-inner motion-interactive px-3 py-2 text-start text-body-sm">Rename</button>`,
 		keywords: [
-			"hover colour",
+			"hover color",
 			"hover color",
 			"hover background",
 			"selected background",
@@ -246,7 +246,7 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 		intent:
 			"A recessed area ON whatever surface it sits in: 7% ink mixed into the inherited surface (`--sable-surface-bg`, the page background by default), so it is the same visible step on the page, in a card or in a popover.",
 		whenToUse:
-			"A segmented-control track, a colour or XY pad, a preview well, a readout block inside a panel. Sable's Card (default), Popover, Dialog and Sheet declare their surface, so a well inside them derives from them automatically; on a hand-composed panel, put `sable-surface-popover` (or set `--sable-surface-bg`) on the panel yourself. Whatever sits ON the well takes the surface's own colour back (`bg-popover` inside a popover). A well takes no outline.",
+			"A segmented-control track, a color or XY pad, a preview well, a readout block inside a panel. Sable's Card (default), Popover, Dialog and Sheet declare their surface, so a well inside them derives from them automatically; on a hand-composed panel, put `sable-surface-popover` (or set `--sable-surface-bg`) on the panel yourself. Whatever sits ON the well takes the surface's own color back (`bg-popover` inside a popover). A well takes no outline.",
 		insteadOf:
 			"`bg-muted`, which is fixed: inside a popover it can sit within a step of the panel in some dark modes. And never a hand-mixed `color-mix(… var(--foreground) …)` or an outline on every well to compensate — that turns a panel into a stack of boxes. For a segmented control itself, use `ToggleGroup`; the well is for what no component draws.",
 		example: `<div className="sable-well rounded-md p-1">…</div>`,
@@ -552,7 +552,7 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 		whenToUse:
 			"A start-aligned quotation set as text: a testimonial, a pull quote, a quoted message. Put it on the element that holds the text (the `<blockquote>`, or the `<p>` inside it) and leave the quote marks out of the text.",
 		insteadOf:
-			"Quote marks typed into the text, which sit inside the column and dent its edge, and `hanging-punctuation`, which only Safari implements. Not for a centred quotation, where there is no edge to hang from.",
+			"Quote marks typed into the text, which sit inside the column and dent its edge, and `hanging-punctuation`, which only Safari implements. Not for a centered quotation, where there is no edge to hang from.",
 		example: `<blockquote className="sable-quote text-heading-3">We stopped chasing approvals across four tools.</blockquote>`,
 		keywords: ["quote", "blockquote", "pull quote", "testimonial", "hanging punctuation", "quotation marks"],
 		pairsWith: ["sable-list"],
@@ -562,7 +562,7 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 		kind: "utility",
 		family: "text",
 		intent:
-			"Label/value pairs on a native `<dl>`: muted label-tier `<dt>`s and body-tier `<dd>`s on a baseline-aligned two-column grid; long values wrap inside their column. Colour a status value with a `text-*` utility on its `<dd>`.",
+			"Label/value pairs on a native `<dl>`: muted label-tier `<dt>`s and body-tier `<dd>`s with tabular figures on a baseline-aligned two-column grid; long values wrap inside their column. Color a status value with a `text-*` utility on its `<dd>`.",
 		whenToUse: "Read-only details: an order summary, a record's metadata, a settings summary, profile stats.",
 		insteadOf: "A grid of `<div>`s (screen readers lose the term/value pairing), or Table for a single record. For editable values use Form and Field.",
 		example: `<dl className="sable-list-dl"><dt>Plan</dt><dd>Studio</dd><dt>Status</dt><dd className="text-success">Active</dd></dl>`,
@@ -587,7 +587,7 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 		family: "text",
 		intent:
 			"The eyebrow / overline / kicker tier: small, letter-spaced, uppercase by default (a theme may set sentence case via `--type-overline-transform`).",
-		whenToUse: "A section eyebrow above a heading, a stat's label, a badge-style category line. Sits ABOVE and categorises.",
+		whenToUse: "A section eyebrow above a heading, a stat's label, a badge-style category line. Sits ABOVE and categorizes.",
 		insteadOf:
 			"`text-label-xs uppercase tracking-wider` assembled by hand, or `text-caption`, which sits BELOW and explains. In tool chrome, panel headers use `text-ui-section` instead.",
 		example: `<p className="text-overline text-muted-foreground">Latest news</p>`,
@@ -709,11 +709,11 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 		kind: "utility",
 		family: "motion",
 		intent:
-			"The transition for interactive chrome: colour, background, border, shadow, opacity, fill, stroke, scale and translate at the fast duration and standard easing. Also removes the mobile tap delay and the platform's grey tap flash.",
+			"The transition for interactive chrome: color, background, border, shadow, opacity, fill, stroke, scale and translate at the fast duration and standard easing. Also removes the mobile tap delay and the platform's gray tap flash.",
 		whenToUse:
 			"On anything clickable that changes on hover, focus, press or selection: a custom row, a tile, a link, an app-owned button. It is the `response` slot, and the only transition declarer such an element needs.",
 		insteadOf:
-			"Tailwind's colour-only or all-property transition utilities with a hand-picked duration. Those ignore --motion-scale, skip the transform properties `motion-press` needs, and leave the 300ms tap delay on touch screens. sable-lint's `static-interactive` fires on a hover style with no recipe.",
+			"Tailwind's color-only or all-property transition utilities with a hand-picked duration. Those ignore --motion-scale, skip the transform properties `motion-press` needs, and leave the 300ms tap delay on touch screens. sable-lint's `static-interactive` fires on a hover style with no recipe.",
 		example: `<a href="/inbox" className="motion-interactive link-underline text-primary">Inbox</a>`,
 		keywords: ["transition", "hover transition", "hover animation", "focus transition", "interactive", "tap delay", "response"],
 		pairsWith: ["motion-press", "sable-surface-interactive"],
@@ -748,7 +748,7 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 		family: "motion",
 		intent:
 			"Enter with a slight scale from the anchor edge (spring easing) and exit faster without overshoot, keyed to `data-starting-style` / `data-ending-style`. Scales from Base UI's `--transform-origin`.",
-		whenToUse: "Anchored or centred floating surfaces: popovers, menus, selects, tooltips, dialogs, command menus. Sable's own overlays already carry it.",
+		whenToUse: "Anchored or centered floating surfaces: popovers, menus, selects, tooltips, dialogs, command menus. Sable's own overlays already carry it.",
 		insteadOf: "A custom zoom keyframe, or a spring on exit, which draws the eye to what the user just dismissed.",
 		example: `<div className="motion-pop sable-surface-popover bg-popover text-popover-foreground rounded-lg shadow-lg">…</div>`,
 		keywords: ["pop", "popover animation", "menu animation", "dialog animation", "scale in", "zoom", "arrival"],
@@ -841,9 +841,9 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 		kind: "utility",
 		family: "motion",
 		intent:
-			"A short decaying horizontal shake that plays while `data-shake` is set. `useShake()` sets and clears the attribute and restarts it on a repeat refusal. Expressive: under `subtle` only the error colour remains.",
+			"A short decaying horizontal shake that plays while `data-shake` is set. `useShake()` sets and clears the attribute and restarts it on a repeat refusal. Expressive: under `subtle` only the error color remains.",
 		whenToUse:
-			"An answer the system refused: a wrong one-time code, a submit with invalid fields, a rejected password. Always alongside the error colour and message, never instead of them. OtpField's `invalid` already shakes.",
+			"An answer the system refused: a wrong one-time code, a submit with invalid fields, a rejected password. Always alongside the error color and message, never instead of them. OtpField's `invalid` already shakes.",
 		insteadOf: "A keyframe shake with a literal duration, which keeps moving under reduced motion, or a shake with no error text.",
 		example: `const { shake, shakeProps } = useShake()
 <form className="motion-shake" {...shakeProps} onSubmit={(e) => { if (!valid) { e.preventDefault(); shake() } }}>…</form>`,
@@ -931,7 +931,7 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 		kind: "utility",
 		family: "motion",
 		intent:
-			"A slow continuous rotation (24s by default) for ambient line art. `--motion-orbit-duration` sets the speed and `--motion-orbit-direction` the direction; it rotates about the centre of any viewBox.",
+			"A slow continuous rotation (24s by default) for ambient line art. `--motion-orbit-duration` sets the speed and `--motion-orbit-direction` the direction; it rotates about the center of any viewBox.",
 		whenToUse: "The idle loop of an illustration or schematic after it draws on, usually with `motion-draw` on the same figure.",
 		insteadOf: "`motion-spin`, which is a loader's speed, or a hand-written keyframe that keeps turning under reduced motion.",
 		example: `<svg className="motion-orbit [--motion-orbit-duration:40s]" viewBox="0 0 200 200">…</svg>`,
@@ -968,7 +968,7 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 		intent:
 			"The sweep run through the glyphs instead of behind them, for a live status line. The gradient goes muted to foreground and back, so the text stays readable on every frame.",
 		whenToUse: "Status text while work is happening: \"Thinking…\", \"Searching\", \"Generating response\".",
-		insteadOf: "`motion-shimmer` on text, which paints a band behind real words and reads as a skeleton. Named `motion-*`, not `text-*`, so tailwind-merge does not drop the colour class beside it.",
+		insteadOf: "`motion-shimmer` on text, which paints a band behind real words and reads as a skeleton. Named `motion-*`, not `text-*`, so tailwind-merge does not drop the color class beside it.",
 		example: `<span className="motion-text-shimmer text-body-sm">Thinking…</span>`,
 		keywords: ["text shimmer", "thinking", "generating", "status text", "loading text", "ai status"],
 		pairsWith: ["motion-shimmer"],
@@ -987,7 +987,7 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 		name: "motion-equalizer",
 		kind: "utility",
 		family: "motion",
-		intent: "One bar rising and falling from its base, for a mark that says sound is playing. `--equalizer-pace` sets each bar's loop, so neighbours stay out of step.",
+		intent: "One bar rising and falling from its base, for a mark that says sound is playing. `--equalizer-pace` sets each bar's loop, so neighbors stay out of step.",
 		whenToUse: "The bars of a now-playing mark of your own. PlayingIndicator is the finished one.",
 		insteadOf: "A bounce or pulse, which reads as loading.",
 		example: `<span className="motion-equalizer h-4 w-1 origin-bottom rounded-full bg-primary" />`,
@@ -1135,7 +1135,7 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 		whenToUse:
 			"A bespoke field shell that takes typed text and already draws `focus-within:ring-2 focus-within:ring-ring` and a border. Sable's own fields wear it already.",
 		insteadOf:
-			"Dropping the ring, or `focus:` styles that cannot tell a click from Tab: browsers match `:focus-visible` on a text field either way. Needs a border to colour; not for buttons, which already show no ring on click.",
+			"Dropping the ring, or `focus:` styles that cannot tell a click from Tab: browsers match `:focus-visible` on a text field either way. Needs a border to color; not for buttons, which already show no ring on click.",
 		example: `<div className="rounded-sm border border-field-border bg-field motion-interactive focus-within:ring-2 focus-within:ring-ring field-focus">…</div>`,
 		keywords: ["focus", "focus ring", "input focus", "click focus", "focus-visible", "keyboard focus", "outline"],
 		pairsWith: ["motion-interactive"],
@@ -1146,7 +1146,7 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 		family: "helper",
 		intent:
 			"An underline drawn from the font's own metrics (position and thickness `from-font`) with ink skipping descenders, so it retunes when a theme swaps typeface. Also carries the link's focus-visible outline in `--ring`, so a plain `<a>` meets the focus floor without app CSS.",
-		whenToUse: "Every plain text link — inline in running text or standalone (\"Forgot password?\"). Pair with `motion-interactive` for a colour change on hover.",
+		whenToUse: "Every plain text link — inline in running text or standalone (\"Forgot password?\"). Pair with `motion-interactive` for a color change on hover.",
 		insteadOf:
 			"`underline underline-offset-4 decoration-2` — tuned to one face and wrong for the next theme's. Animating thickness or offset is not supported; a growing underline is a separate pseudo-element.",
 		example: `<a href="/terms" className="link-underline motion-interactive text-primary">terms</a>`,
@@ -1159,9 +1159,9 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 		intent:
 			"The transparency checkerboard, painted from `--panel` and a derived darker step so it reads in both modes. `--checkerboard-size` (default 16px) and `--checkerboard-alt` tune it.",
 		whenToUse:
-			"Behind anything that can be translucent: a colour swatch with alpha, an image or artboard preview, an alpha slider track.",
+			"Behind anything that can be translucent: a color swatch with alpha, an image or artboard preview, an alpha slider track.",
 		insteadOf:
-			"A hand-rolled `repeating-conic-gradient` with two hardcoded greys. Deliberately not named `bg-checkerboard`, so `cn()` never merges it away against a real `bg-*` colour — you can layer a colour over it.",
+			"A hand-rolled `repeating-conic-gradient` with two hardcoded grays. Deliberately not named `bg-checkerboard`, so `cn()` never merges it away against a real `bg-*` color — you can layer a color over it.",
 		example: `<div className="checkerboard [--checkerboard-size:8px] size-6 rounded-sm" />`,
 		keywords: ["transparency", "alpha background", "checker", "transparent pattern", "swatch background"],
 	},
@@ -1174,7 +1174,7 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 		whenToUse:
 			"Decoration at the top of a content area, a panel or a card, or behind an empty-state heading. Put it on its own `aria-hidden` element, `absolute -z-10` as the first child of a `relative isolate` parent, so the content after it paints on top with no z-index of its own. It sets `pointer-events: none` and no position, so it never takes layout or catches clicks.",
 		insteadOf:
-			"A hand-written `radial-gradient` dot grid (reads as graph paper, not dither), a PNG noise texture, a canvas, or hardcoded greys. Deliberately not named `bg-dither`, so `cn()` never merges it away against a real `bg-*` colour class.",
+			"A hand-written `radial-gradient` dot grid (reads as graph paper, not dither), a PNG noise texture, a canvas, or hardcoded grays. Deliberately not named `bg-dither`, so `cn()` never merges it away against a real `bg-*` color class.",
 		example: `<div className="relative isolate"><div aria-hidden className="texture-dither absolute inset-x-0 top-0 -z-10 h-40" /></div>`,
 		keywords: ["dither", "halftone", "pixel pattern", "dot pattern", "noise texture", "texture", "fade pattern", "empty state background", "decorative background"],
 		pairsWith: ["checkerboard"],

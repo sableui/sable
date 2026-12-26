@@ -26,7 +26,7 @@ function Membership({ maxAngle, motion }: { maxAngle?: number; motion?: "off" })
 export function TiltPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Tilt" lede={ledeFor(tiltMeta)} />
+			<PageHeader title="Tilt" lede={ledeFor(tiltMeta)} />
 
 			<Section
 				title="Basic"

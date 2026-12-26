@@ -32,7 +32,7 @@ export const areaChartMeta: ComponentMeta = {
 			},
 			{
 				guidance: "dont",
-				description: "Overlap more than two unstacked series — the translucent tints blend into a colour no series has."
+				description: "Overlap more than two unstacked series — the translucent tints blend into a color no series has."
 			},
 			{
 				guidance: "dont",
@@ -63,7 +63,7 @@ export const areaChartMeta: ComponentMeta = {
 		{
 			name: "series",
 			type: "{ key: string; label: string; tone?: ChartTone; color?: string; icon?: string }[]",
-			description: "The measures to plot: the datum field, its name in the legend/tooltip/table, and its colour (a tone by role, or any CSS colour). Omitted, series take the chart palette in order: --chart-1 … --chart-8, validated for colour-blind separation in light and dark; a theme may override the set."
+			description: "The measures to plot: the datum field, its name in the legend/tooltip/table, and its color (a tone by role, or any CSS color). Omitted, series take the chart palette in order: --chart-1 … --chart-8, validated for color-blind separation in light and dark; a theme may override the set."
 		},
 		{
 			name: "label",
@@ -162,7 +162,7 @@ export const areaChartMeta: ComponentMeta = {
 		{
 			name: "fillStrength",
 			type: "number",
-			description: "How strong the fill is, from 0 to 1: the tint's opacity, or the top of the gradient. Lower it when stacked bands read as one wall of colour. Defaults to 0.14, or 0.32 stacked; with gradient, 0.22, or 0.5 stacked."
+			description: "How strong the fill is, from 0 to 1: the tint's opacity, or the top of the gradient. Lower it when stacked bands read as one wall of color. Defaults to 0.14, or 0.32 stacked; with gradient, 0.22, or 0.5 stacked."
 		},
 		{
 			name: "motion",
@@ -195,8 +195,8 @@ export const areaChartMeta: ComponentMeta = {
 		{
 			name: "curve",
 			type: "\"smooth\" | \"linear\" | \"step\"",
-			default: "\"smooth\"",
-			description: "How the line runs between points. `smooth` is monotone: it never overshoots a value the data does not contain."
+			default: "\"linear\"",
+			description: "How the line runs between points. `linear` goes straight from value to value, so each one reads exactly. `smooth` suits an average or a general trend, where the shape matters more than each reading; it never overshoots a value the data does not contain. `step` holds each value until it changes."
 		},
 		{
 			name: "stacked",
@@ -208,7 +208,7 @@ export const areaChartMeta: ComponentMeta = {
 			name: "gradient",
 			type: "boolean",
 			default: "false",
-			description: "Fill each area with a fade from its colour to transparent instead of a flat tint."
+			description: "Fill each area with a fade from its color to transparent instead of a flat tint."
 		}
 	],
 	tokensUsed: [
@@ -259,7 +259,7 @@ export const areaChartMeta: ComponentMeta = {
 	a11y: [
 		"The drawing is aria-hidden; the same numbers are in a visually hidden data table (captioned by `label`) that the chart is aria-describedby, so assistive tech reads values, not shapes.",
 		"With a tooltip, the chart is one tab stop (role=group, aria-roledescription=\"chart\"): arrow keys, Home and End step through the data, Escape clears, and each step is announced in a polite live region.",
-		"Colour is never the only key: series are named in the legend, tooltip and table."
+		"Color is never the only key: series are named in the legend, tooltip and table."
 	],
 	examples: [
 		{

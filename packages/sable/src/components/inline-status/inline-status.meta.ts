@@ -29,7 +29,7 @@ export const inlineStatusMeta: ComponentMeta = {
 			},
 			{
 				guidance: "dont",
-				description: "Do not use tone as the only signal. Colour alone fails for colour-blind users — the leading icon is what carries the meaning, so never hide it.",
+				description: "Do not use tone as the only signal. Color alone fails for color-blind users — the leading icon is what carries the meaning, so never hide it.",
 			},
 		],
 	},

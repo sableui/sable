@@ -11,8 +11,7 @@ import {
 export function ThinkingOrbPage() {
 	return (
 		<>
-			<PageHeader
-				eyebrow="Components"
+			<PageHeader
 				title="Thinking Orb"
 				lede={ledeFor(thinkingOrbMeta)}
 			/>

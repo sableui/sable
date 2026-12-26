@@ -11,7 +11,7 @@ import {
 export function InputPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Input" lede={ledeFor(inputMeta)} />
+			<PageHeader title="Input" lede={ledeFor(inputMeta)} />
 
 			<ComponentPlayground meta={inputMeta} />
 

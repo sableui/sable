@@ -1,6 +1,6 @@
 # TeamMembersBlock
 
-A members card: Entity rows with avatar, name and email, a role Badge, and an OverflowMenu of role changes and removal; pending invites sit in the same list.
+A members card: Entity rows with avatar, name and email, their role, and an OverflowMenu of role changes and removal; pending invites sit in the same list.
 
 **Intent:** Reach for this to manage who is in a workspace, project or team. For inviting people when the list is empty or short, InviteTeamBlock is the lighter shape; for hundreds of members with filters, use a DataTable.
 
@@ -9,13 +9,13 @@ A members card: Entity rows with avatar, name and email, a role Badge, and an Ov
 ## Notes
 
 - Each row's menu offers only what applies to it: Make admin or Make member, Resend invite for pending rows, then the destructive action after a separator.
-- The owner has no menu — ownership is transferred elsewhere — and a control-sized spacer keeps the role badges aligned.
-- Pending invites are outline Badges in the same list, so the team's full size reads in one place.
+- The owner has no menu — ownership is transferred elsewhere — and a control-sized spacer keeps the roles aligned.
+- Pending invites are in the same list, marked by the only Badge, so the team's full size reads in one place.
 
 ## Accessibility
 
-- Each OverflowMenu is labelled with the member's name ("Manage Mara Okafor"), so the triggers are distinguishable in a list.
-- Roles are text in a Badge; tone only distinguishes the owner.
+- Each OverflowMenu is labeled with the member's name ("Manage Mara Okafor"), so the triggers are distinguishable in a list.
+- Roles are plain text, so nothing about them depends on color.
 
 ## Source
 
@@ -59,11 +59,17 @@ export function TeamMembersBlock({ className, framed = true, onInvite, onMemberA
 						leading={<Avatar variant="art" size="sm" fallback={m.initials} alt={m.name} />}
 						title={m.name}
 						subtitle={m.email}
+						subtitleWrap
 						action={
 							<div className="flex items-center gap-2">
-								<Badge appearance={m.role === "Pending" ? "outline" : "plain"} tone={m.role === "Owner" ? "1" : "neutral"} size="sm">
-									{m.role}
-								</Badge>
+								{/* A role is routine, so it is text. A pending invite is the exception, so it is a badge. */}
+								{m.role === "Pending" ? (
+									<Badge appearance="outline" size="sm">
+										{m.role}
+									</Badge>
+								) : (
+									<span className="text-body-sm text-muted-foreground">{m.role}</span>
+								)}
 								{/* The owner is not managed from here; a placeholder keeps the column aligned. */}
 								{m.role === "Owner" ? (
 									<span aria-hidden className="size-(--control-sm)" />

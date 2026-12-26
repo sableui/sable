@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { Button } from "../components/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../components/card"
+import { Field } from "../components/form"
 import { Textarea } from "../components/textarea"
 import { Toggle, ToggleGroup } from "../components/toggle"
 import { cn } from "../lib/cn"
@@ -27,7 +28,7 @@ export function FeedbackFormBlock({ className, framed = true, onSkip, onSend }: 
 		<Card variant={framed ? "default" : "flat"} className={cn("w-full max-w-xs", className)}>
 			<CardHeader>
 				<CardTitle render={<h2 />}>How was the session?</CardTitle>
-				<CardDescription>One tap is enough. Notes help us more.</CardDescription>
+				<CardDescription>1 is poor, 5 is excellent.</CardDescription>
 			</CardHeader>
 			<CardContent className="flex flex-col gap-4">
 				<ToggleGroup value={[score]} onValueChange={(v: unknown[]) => v[0] && setScore(String(v[0]))} aria-label="Rating" className="w-full">
@@ -37,7 +38,9 @@ export function FeedbackFormBlock({ className, framed = true, onSkip, onSend }: 
 						</Toggle>
 					))}
 				</ToggleGroup>
-				<Textarea placeholder="What worked, what didn’t…" aria-label="Notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
+				<Field label="Notes (optional)">
+					<Textarea placeholder="What worked, what didn’t…" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
+				</Field>
 			</CardContent>
 			<CardFooter actions className="justify-end">
 				<Button variant="ghost" size="sm" onClick={onSkip}>

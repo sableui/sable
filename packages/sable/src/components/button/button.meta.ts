@@ -88,12 +88,12 @@ export const buttonMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description:
-					"On a coloured fill — a solid Banner, a bg-tone-* or bg-primary band, an inverse (bg-foreground) section, a brand panel — use variant=\"on-color\" for the main action and on-color-outline / on-color-ghost for the rest. They paint with the band's inherited ink (currentColor), so the surface must set its paired ink (text-tone-info-foreground, text-primary-foreground, text-background…), which it already should. Name the fill once on the surface, e.g. [--on-color-fill:var(--tone-info)], and the solid button's label takes the fill colour; unnamed, it falls back to black or white against the ink. Both clear 4.5:1 in every shipped theme and mode.",
+					"On a colored fill — a solid Banner, a bg-tone-* or bg-primary band, an inverse (bg-foreground) section, a brand panel — use variant=\"on-color\" for the main action and on-color-outline / on-color-ghost for the rest. They paint with the band's inherited ink (currentColor), so the surface must set its paired ink (text-tone-info-foreground, text-primary-foreground, text-background…), which it already should. Name the fill once on the surface, e.g. [--on-color-fill:var(--tone-info)], and the solid button's label takes the fill color; unnamed, it falls back to black or white against the ink. Both clear 4.5:1 in every shipped theme and mode.",
 			},
 			{
 				guidance: "dont",
 				description:
-					"Use the on-color tiers on the page, a Card, a Note, or a soft tint — there the ink is the page foreground and the normal tiers already fit. And don't restyle a normal variant with bg-*/text-* classNames to make it read on a band; that hard-codes colours per theme and skips the contrast and focus handling on-color carries.",
+					"Use the on-color tiers on the page, a Card, a Note, or a soft tint — there the ink is the page foreground and the normal tiers already fit. And don't restyle a normal variant with bg-*/text-* classNames to make it read on a band; that hard-codes colors per theme and skips the contrast and focus handling on-color carries.",
 				enforcedBy: ["component-restyle"],
 			},
 		],
@@ -135,7 +135,7 @@ export const buttonMeta: ComponentMeta = {
 			type: '"primary" | "secondary" | "ghost" | "outline" | "destructive" | "link" | "floating" | "field" | "on-color" | "on-color-outline" | "on-color-ghost"',
 			default: '"primary"',
 			description:
-				"Visual emphasis tier. One primary per screen. The on-color tiers are for buttons ON a coloured fill: they paint with the inherited text colour (the fill's ink) — on-color is solid (ink background, fill-coloured label via the optional --on-color-fill var, else black/white), on-color-outline and on-color-ghost are transparent with an ink label. Never use them on page or card surfaces. floating is for a control that sits OVER content (carousel arrows, a marquee pause, a jump-to-latest over a conversation): its own edge, lift and translucent popover fill, so it reads on arbitrary content beneath. field is for a button docked in a workspace panel among xs fields: the inset panel-field fill and the field's corner, so a picker trigger or an add action reads as one of the row's controls; pair it with size xs or icon-xs.",
+				"Visual emphasis tier. One primary per screen. The on-color tiers are for buttons ON a colored fill: they paint with the inherited text color (the fill's ink) — on-color is solid (ink background, fill-colored label via the optional --on-color-fill var, else black/white), on-color-outline and on-color-ghost are transparent with an ink label. Never use them on page or card surfaces. floating is for a control that sits OVER content (carousel arrows, a marquee pause, a jump-to-latest over a conversation): its own edge, lift and translucent popover fill, so it reads on arbitrary content beneath. field is for a button docked in a workspace panel among xs fields: the inset panel-field fill and the field's corner, so a picker trigger or an add action reads as one of the row's controls; pair it with size xs or icon-xs.",
 		},
 		{
 			name: "size",
@@ -177,7 +177,7 @@ export const buttonMeta: ComponentMeta = {
 		{
 			name: "iconStart",
 			type: "ReactNode",
-			description: "Icon before the label. The button takes one 2px step off its start padding so icon + label read as centred. Replaced by the spinner while loading.",
+			description: "Icon before the label. The button takes one 2px step off its start padding so icon + label read as centered. Replaced by the spinner while loading.",
 		},
 		{
 			name: "iconEnd",
@@ -241,7 +241,7 @@ export const buttonMeta: ComponentMeta = {
 			slot: "response",
 			recipe: "motion-interactive",
 			part: "Root",
-			why: "Hover, focus ring and disabled fade all ease on one declaration. This is the reference case for the whole recipe: it lists scale and translate alongside the colours specifically so motion-press can add a transform without a second, conflicting transition-property.",
+			why: "Hover, focus ring and disabled fade all ease on one declaration. This is the reference case for the whole recipe: it lists scale and translate alongside the colors specifically so motion-press can add a transform without a second, conflicting transition-property.",
 		},
 		{
 			slot: "response",
@@ -337,7 +337,7 @@ export const buttonMeta: ComponentMeta = {
 			code: '<PanelSection title="Text">\n  <PropertyRow label="Font">\n    <Button variant="field" size="xs" className="w-full justify-between" iconEnd={<Icon name="chevron-down" />}>Figtree</Button>\n  </PropertyRow>\n</PanelSection>',
 		},
 		{
-			label: "On a coloured band",
+			label: "On a colored band",
 			code: '<div className="flex gap-3 bg-tone-info p-6 text-tone-info-foreground [--on-color-fill:var(--tone-info)]"><Button variant="on-color">Join the beta</Button><Button variant="on-color-outline">Read the notes</Button></div>',
 		},
 		{

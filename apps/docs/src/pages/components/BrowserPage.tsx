@@ -25,7 +25,6 @@ export function BrowserPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Browser"
 				lede={ledeFor(browserMeta)}
 			/>

@@ -6,29 +6,29 @@ const entry: PreviewEntry = {
 	only: ["size"],
 	render: (values) => (
 		<Dialog>
-			<DialogTrigger render={<Button>Open dialog</Button>} />
+			<DialogTrigger render={<Button variant="secondary">Duplicate project</Button>} />
 			<DialogContent size={values.size as "default" | "fullscreen"}>
 				<DialogHeader>
-					<DialogTitle>Plan details</DialogTitle>
-					<DialogDescription>Up to 10 seats, billed monthly per seat.</DialogDescription>
+					<DialogTitle>Duplicate Harbor rebrand?</DialogTitle>
+					<DialogDescription>The copy keeps the files and tasks. It starts with no members.</DialogDescription>
 				</DialogHeader>
 				<DialogFooter>
-					<DialogClose render={<Button variant="secondary">Close</Button>} />
-					<DialogClose render={<Button>Upgrade</Button>} />
+					<DialogClose render={<Button variant="secondary">Cancel</Button>} />
+					<DialogClose render={<Button>Duplicate</Button>} />
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>
 	),
 	snippet: (values) => `<Dialog>
-	<DialogTrigger render={<Button>Open dialog</Button>} />
+	<DialogTrigger render={<Button variant="secondary">Duplicate project</Button>} />
 	<DialogContent${attrs(dialogMeta, values, ["size"])}>
 		<DialogHeader>
-			<DialogTitle>Plan details</DialogTitle>
-			<DialogDescription>Up to 10 seats, billed monthly per seat.</DialogDescription>
+			<DialogTitle>Duplicate Harbor rebrand?</DialogTitle>
+			<DialogDescription>The copy keeps the files and tasks. It starts with no members.</DialogDescription>
 		</DialogHeader>
 		<DialogFooter>
-			<DialogClose render={<Button variant="secondary">Close</Button>} />
-			<DialogClose render={<Button>Upgrade</Button>} />
+			<DialogClose render={<Button variant="secondary">Cancel</Button>} />
+			<DialogClose render={<Button>Duplicate</Button>} />
 		</DialogFooter>
 	</DialogContent>
 </Dialog>`,

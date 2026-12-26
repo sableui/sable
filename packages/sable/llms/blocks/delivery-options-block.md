@@ -26,7 +26,7 @@ A checkout step for choosing delivery: a RadioGroup of RadioCards, each with its
 import { useState, useMemo } from "react"
 import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, cn, EmptyState, Icon, NumberTicker, RadioCard, RadioGroup, useToday } from "@sableui/react"
 
-const order = { summary: "Linen throw blanket · 1 item", subtotal: 64 }
+const order = { summary: "Linen throw blanket", subtotal: 64 }
 
 // Arrival days count from today, so the sample never promises a date that has passed.
 const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" })

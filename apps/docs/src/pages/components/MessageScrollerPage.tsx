@@ -178,8 +178,7 @@ function PrependDemo() {
 export function MessageScrollerPage() {
 	return (
 		<>
-			<PageHeader
-				eyebrow="Components"
+			<PageHeader
 				title="Message Scroller"
 				lede={ledeFor(messageScrollerMeta)}
 			/>

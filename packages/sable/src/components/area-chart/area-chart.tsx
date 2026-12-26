@@ -2,7 +2,11 @@ import { CartesianChart, type CartesianBaseProps } from "../../lib/chart/cartesi
 import type { ChartCurve } from "../../lib/chart/geometry"
 
 export interface AreaChartProps extends CartesianBaseProps {
-	/** How the line runs between points. `smooth` never overshoots the data. @default "smooth" */
+	/**
+	 * How the line runs between points. `linear` goes straight from value to
+	 * value. `smooth` suits an average or a general trend; it never overshoots the
+	 * data. `step` holds each value until it changes. @default "linear"
+	 */
 	curve?: ChartCurve
 	/** Stack the series on each other, or `"expand"` to show each category as 100%. @default false */
 	stacked?: boolean | "expand"

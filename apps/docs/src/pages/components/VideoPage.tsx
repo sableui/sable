@@ -17,7 +17,7 @@ export function VideoPage() {
 	const [src, setSrc] = useState<string>()
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Video" lede={ledeFor(videoMeta)} />
+			<PageHeader title="Video" lede={ledeFor(videoMeta)} />
 
 			<Section title="Basic" description="The poster shows until playback starts.">
 				<Example>

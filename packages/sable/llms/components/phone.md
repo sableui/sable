@@ -15,7 +15,7 @@ Use Phone to frame a mobile product preview when the device context is useful.
 - Do: Use it for mobile UI demos, screenshots, and responsive previews.
 - Do: Keep the framed content legible and avoid stuffing full desktop layouts into the phone frame.
 - Don't: Do not use Phone as a generic panel, card, or production app shell.
-- Don't: Do not use it to test responsive behaviour. The frame is a fixed aspect box, not a viewport, so media queries inside key off the real window.
+- Don't: Do not use it to test responsive behavior. The frame is a fixed aspect box, not a viewport, so media queries inside key off the real window.
 
 ## Props
 

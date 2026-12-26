@@ -41,7 +41,7 @@ export const layoutPrimitiveMetas: ComponentMeta[] = [
 				name: "max",
 				type: '"prose" | "form" | "feed" | "content" | "wide" | "full" | CSS length',
 				description:
-					"Opt-in centered max-width cap, purpose-named: prose 65ch (long-form reading) · form 480px (auth, narrow single-column forms) · feed 640px (single-column timeline) · content 896px (settings/admin panes) · wide 1280px (dashboards, tables, card grids) · full 1536px (the largest cap; keeps the inset, so not edge to edge — that is bleed). Omit for fluid: work views whose panes, board or canvas use the extra width. A cap is a ceiling: it applies only once the viewport minus app chrome exceeds it, so judge it at 1920px and up.",
+					"Opt-in centered max-width cap, purpose-named: prose 30em of text plus the inset (long-form reading, about 66 characters a line) · form 480px (auth, narrow single-column forms) · feed 640px (single-column timeline) · content 896px (settings/admin panes) · wide 1280px (dashboards, tables, card grids) · full 1536px (the largest cap; keeps the inset, so not edge to edge — that is bleed). Omit for fluid: work views whose panes, board or canvas use the extra width. A cap is a ceiling: it applies only once the viewport minus app chrome exceeds it, so judge it at 1920px and up.",
 			},
 			{
 				name: "bleed",

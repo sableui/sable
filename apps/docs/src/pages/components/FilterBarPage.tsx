@@ -246,7 +246,7 @@ function Conversations() {
 export function FilterBarPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Filter Bar" lede={ledeFor(filterBarMeta)} />
+			<PageHeader title="Filter Bar" lede={ledeFor(filterBarMeta)} />
 
 			<Section
 				title="Above a table"

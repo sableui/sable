@@ -33,12 +33,12 @@ export const avatarMeta: ComponentMeta = {
 	],
 	usage: {
 		description:
-			"Use Avatar to represent a person, team, or account with a compact visual identity. Wrap several in AvatarGroup for collaborators, assignees, or attendees — it overlaps them, rings each in the surface colour, and collapses the rest into a \"+N\" count; use the low-level parts only when you need custom image/fallback layout.",
+			"Use Avatar to represent a person, team, or account with a compact visual identity. Wrap several in AvatarGroup for collaborators, assignees, or attendees — it overlaps them, rings each in the surface color, and collapses the rest into a \"+N\" count; use the low-level parts only when you need custom image/fallback layout.",
 		bestPractices: [
 			{
 				guidance: "do",
 				description:
-					'Use `variant="art"` where people without photos sit side by side — a member list, an activity feed, a chat. Seeded by the person, each gets their own colour, so faces stay tellable apart at a glance; the neutral fallback makes everyone the same grey circle.',
+					'Use `variant="art"` where people without photos sit side by side — a member list, an activity feed, a chat. Seeded by the person, each gets their own color, so faces stay tellable apart at a glance; the neutral fallback makes everyone the same gray circle.',
 			},
 			{
 				guidance: "do",
@@ -70,17 +70,17 @@ export const avatarMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description:
-					'Use `shape="square"` for what is not a person (a workspace, a project, an org, a team), with `tone` set to a palette family so each one keeps its own colour: `<Avatar shape="square" tone="teal" fallback="N" alt="Northwind storefront" size="xs" />`. Circles mean people; keep that distinction across the app.',
+					'Use `shape="square"` for what is not a person (a workspace, a project, an org, a team), with `tone` set to a palette family so each one keeps its own color: `<Avatar shape="square" tone="teal" fallback="N" alt="Northwind storefront" size="xs" />`. Circles mean people; keep that distinction across the app.',
 			},
 			{
 				guidance: "do",
 				description:
-					'Mark a company or a merchant with one Avatar per row: `<Avatar shape="square" src={company.logo} fit="contain" tone="auto" seed={company.name} fallback="N" alt="" />`. The logo shows when there is one; without it, or if it fails to load, the initials sit on a colour picked from the name, the same one everywhere that company appears.',
+					'Mark a company or a merchant with one Avatar per row: `<Avatar shape="square" src={company.logo} fit="contain" tone="auto" seed={company.name} fallback="N" alt="" />`. The logo shows when there is one; without it, or if it fails to load, the initials sit on a color picked from the name, the same one everywhere that company appears.',
 			},
 			{
 				guidance: "do",
 				description:
-					'Draw a logo you have as an SVG through `fallback`, sized in em so it follows the avatar: `<Avatar shape="square" tone="blue" alt="Harbor" fallback={<HarborMark className="size-[1.75em]" />} />`. A mark drawn in `currentColor` takes the tone\'s ink on the tone\'s wash. Look for the real mark before settling for initials: a list of companies is recognised by its logos.',
+					'Draw a logo you have as an SVG through `fallback`, sized in em so it follows the avatar: `<Avatar shape="square" tone="blue" alt="Harbor" fallback={<HarborMark className="size-[1.75em]" />} />`. A mark drawn in `currentColor` takes the tone\'s ink on the tone\'s wash. Look for the real mark before settling for initials: a list of companies is recognized by its logos.',
 			},
 			{
 				guidance: "dont",
@@ -126,7 +126,7 @@ export const avatarMeta: ComponentMeta = {
 				name: "Group",
 				required: false,
 				description:
-					"AvatarGroup: the overlapping stack. Sets one size for every avatar and rings each in the surface colour.",
+					"AvatarGroup: the overlapping stack. Sets one size for every avatar and rings each in the surface color.",
 			},
 			{
 				name: "Count",
@@ -169,7 +169,7 @@ export const avatarMeta: ComponentMeta = {
 			name: "status",
 			type: "ReactNode",
 			description:
-				"A presence indicator pinned to the bottom-end edge, usually <StatusDot tone=\"success\" />. It sits outside the clipped circle and wears a ring in the surface colour (--avatar-group-ring, else the page background). Use this instead of absolutely positioning a dot over an Avatar.",
+				"A presence indicator pinned to the bottom-end edge, usually <StatusDot tone=\"success\" />. It sits outside the clipped circle and wears a ring in the surface color (--avatar-group-ring, else the page background). Use this instead of absolutely positioning a dot over an Avatar.",
 		},
 		{
 			name: "size",
@@ -181,7 +181,7 @@ export const avatarMeta: ComponentMeta = {
 			name: "cutout",
 			type: "boolean",
 			default: "false",
-			description: "Ring the avatar in the colour of the surface it sits on (--avatar-group-ring, else the card or section's surface, else the page), so where it overlaps a banner or cover it reads as cut out of it. The ring is 2px at row sizes and thickens with the portrait. Use it instead of ring-* classes on an Avatar.",
+			description: "Ring the avatar in the color of the surface it sits on (--avatar-group-ring, else the card or section's surface, else the page), so where it overlaps a banner or cover it reads as cut out of it. The ring is 2px at row sizes and thickens with the portrait. Use it instead of ring-* classes on an Avatar.",
 		},
 		{
 			name: "fit",
@@ -199,18 +199,18 @@ export const avatarMeta: ComponentMeta = {
 			name: "tone",
 			type: '"neutral" | "auto" | "red" | "orange" | "yellow" | "green" | "teal" | "blue" | "purple" | "pink"',
 			default: '"neutral"',
-			description: "The fallback's colour. neutral is the muted surface; a palette family paints its wash behind the initials and its deep ink on them (a soft Badge's pair, held to contrast in every theme), for a category colour such as one per project. auto picks the family from `seed` (else the fallback text, else `alt`), never red, and always the same one for that name: for a list of companies or merchants, where nobody assigns the colours. Ignored by variant=\"art\", which colours by seed.",
+			description: "The fallback's color. neutral is the muted surface; a palette family paints its wash behind the initials and its deep ink on them (a soft Badge's pair, held to contrast in every theme), for a category color such as one per project. auto picks the family from `seed` (else the fallback text, else `alt`), never red, and always the same one for that name: for a list of companies or merchants, where nobody assigns the colors. Ignored by variant=\"art\", which colors by seed.",
 		},
 		{
 			name: "variant",
 			type: '"neutral" | "art"',
 			default: '"neutral"',
-			description: "What the fallback looks like. neutral: initials on the muted surface. art: initials over a two-colour GradientArt (variant=\"linear\") seeded by the person, so each person without a photo gets their own stable colour from the theme.",
+			description: "What the fallback looks like. neutral: initials on the muted surface. art: initials over a two-color GradientArt (variant=\"linear\") seeded by the person, so each person without a photo gets their own stable color from the theme.",
 		},
 		{
 			name: "seed",
 			type: "string | number",
-			description: "What the art variant and tone=\"auto\" take their colour from. Defaults to the fallback text, then `alt`, so a person keeps one colour wherever they appear; pass a user id, or a company's full name, to tell apart two that share initials.",
+			description: "What the art variant and tone=\"auto\" take their color from. Defaults to the fallback text, then `alt`, so a person keeps one color wherever they appear; pass a user id, or a company's full name, to tell apart two that share initials.",
 		},
 	],
 	subcomponents: [

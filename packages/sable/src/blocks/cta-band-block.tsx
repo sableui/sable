@@ -8,8 +8,8 @@ import { Region, Row, Stack } from "../layout"
 
 // ---block-code---
 const cta = {
-	title: "Build the product, not another component library",
-	lede: "Install Sable, pick a preset, and ship the first screen today.",
+	title: "Build your product with Sable",
+	lede: "Install the package, pick a preset, and start on your first screen.",
 	primary: { label: "Get started", href: "/docs/getting-started" },
 	secondary: { label: "Star on GitHub", href: "/github" },
 }

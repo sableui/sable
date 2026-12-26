@@ -55,7 +55,7 @@ const typography: Foundation = {
 		},
 		{
 			rule: "Two text colors: foreground and muted-foreground.",
-			why: "Both are contrast-tested against every surface (page, card, muted, popover) in every theme. A coloured fill such as bg-primary is not one of them: text there takes the fill's own ink (sable docs color). A third grey, or an opacity step, is untested contrast.",
+			why: "Both are contrast-tested against every surface (page, card, muted, popover) in every theme. A colored fill such as bg-primary is not one of them: text there takes the fill's own ink (sable docs color). A third gray, or an opacity step, is untested contrast.",
 		},
 		{
 			rule: "One heading-1 per route; headings descend without skipping levels.",
@@ -80,14 +80,14 @@ const typography: Foundation = {
 			why: "At 28px a balance is the size of a section heading and smaller than the page title, so the eye reaches the title first. At 40px it wins. Two figures at that size compete, and neither leads.",
 		},
 		{
-			rule: "Paragraphs align to the start. Centre only a short heading and a lede of up to four lines.",
+			rule: "Paragraphs align to the start. Center only a short heading and a lede of up to four lines.",
 			inspect: ["centred-paragraph"],
-			why: "A centred paragraph has no fixed edge for the eye to return to, so every line starts somewhere new. text-start, not text-left, so it mirrors under RTL.",
+			why: "A centered paragraph has no fixed edge for the eye to return to, so every line starts somewhere new. text-start, not text-left, so it mirrors under RTL.",
 		},
 		{
 			rule: "Text of different sizes on one line shares a baseline: <Row align=\"baseline\">, or items-baseline.",
 			inspect: ["shared-baseline"],
-			why: "A 28px value beside a 13px unit, or a title beside its timestamp, looks misaligned when their boxes are centred or top-aligned, because the eye reads the line the letters sit on. Centre only when the neighbour is not text: an icon, an avatar, a control.",
+			why: "A 28px value beside a 13px unit, or a title beside its timestamp, looks misaligned when their boxes are centered or top-aligned, because the eye reads the line the letters sit on. Center only when the neighbor is not text: an icon, an avatar, a control.",
 		},
 		{
 			rule: "One family carries the product. A second face is a display face, and it contrasts clearly with the first.",
@@ -113,7 +113,7 @@ const typography: Foundation = {
 		},
 		{
 			rule: "A screen read from further away is the same scale, larger: data-screen on <html> (kiosk 1.25, tv 1.5, presentation 2), which multiplies the type, the spacing and the control ladder together. Never a per-element multiplier (calc(40px * var(--scale))), viewport-unit font sizes or browser zoom.",
-			why: "A kiosk, a TV and a slide are one design at different viewing distances. At three metres text needs about one and a half times its desk size, and so do the gaps and the controls; one multiplier moves all three, so the proportions that work at a desk still hold. Sizes multiplied one element at a time drift apart, and the screen then looks oversized on a laptop and uneven on the TV. sable docs building-a-page has the table and what does not follow the scale.",
+			why: "A kiosk, a TV and a slide are one design at different viewing distances. At three meters text needs about one and a half times its desk size, and so do the gaps and the controls; one multiplier moves all three, so the proportions that work at a desk still hold. Sizes multiplied one element at a time drift apart, and the screen then looks oversized on a laptop and uneven on the TV. sable docs building-a-page has the table and what does not follow the scale.",
 		},
 		{
 			rule: "Inside a Workspace, a panel's title is text-ui-title (14px · 600); compact text-title-lg resolves to it. Code follows too: text-mono-md and text-mono-caption compress to 12 / 11px at their own weight, so a CodeBlock matches the inputs beside it, and text-num-md and text-num-sm do the same beside body text. A reading view inside the tool (an overview, a document, a long form) is wrapped in <Density value=\"comfortable\"> and gets the page tiers back.",
@@ -121,7 +121,7 @@ const typography: Foundation = {
 		},
 		{
 			rule: "A mark attached to a line of type (a dot, a bullet, a timeline marker, a leading icon) sits in a box one line tall (h-[1lh] items-center) and is sized in em.",
-			why: "1lh is the line-height of the text beside it, so the mark centres on that line in every tier, density and theme. A px size with a mt-[3px] nudge is right for one font at one size and wrong everywhere else.",
+			why: "1lh is the line-height of the text beside it, so the mark centers on that line in every tier, density and theme. A px size with a mt-[3px] nudge is right for one font at one size and wrong everywhere else.",
 		},
 	],
 	noGos: [
@@ -155,7 +155,7 @@ const typography: Foundation = {
 			why: "Display is type as image. In chrome it competes with the content it is supposed to frame.",
 		},
 		{
-			never: "Justified text, a centred paragraph, or reading copy below body-sm.",
+			never: "Justified text, a centered paragraph, or reading copy below body-sm.",
 			inspect: ["justified-text", "small-reading-text"],
 			instead: "Start-aligned and ragged at body-md; body-xs only for dense data.",
 			why: "On narrow lines, justification can leave distracting gaps between words. Start alignment keeps word spacing even in either reading direction. The body tier gives paragraphs a readable size and line height.",
@@ -179,16 +179,16 @@ const typography: Foundation = {
 			why: "Number tiers set tabular figures at the body size, so a ticking value stops nudging its neighbors sideways and still reads as part of the line.",
 		},
 		{
-			title: "Optically centred labels",
+			title: "Optically centered labels",
 			before: "<button className=\"h-(--control-md) px-4 items-center\">Save</button>",
 			after: "<Button>Save</Button>  {/* label wrapped in .sable-label-trim */}",
-			why: "text-box: trim-both cap alphabetic centres the cap-height band the eye reads, not the line box. Measured: Helvetica otherwise sits a full 1px high on a 40px control.",
+			why: "text-box: trim-both cap alphabetic centers the cap-height band the eye reads, not the line box. Measured: Helvetica otherwise sits a full 1px high on a 40px control.",
 		},
 		{
-			title: "A marker centred on its line",
+			title: "A marker centered on its line",
 			before: '<span className="mt-[5px] size-2 rounded-full bg-primary" />',
 			after: '<span className="flex h-[1lh] items-center"><span className="size-[0.5em] rounded-full bg-primary" /></span>',
-			why: "The wrapper is exactly one line of the adjacent text tall, so the dot centres on the first line whatever the tier; em sizing keeps it in proportion when the type scales. Stepper indicator=\"dot\" is built this way.",
+			why: "The wrapper is exactly one line of the adjacent text tall, so the dot centers on the first line whatever the tier; em sizing keeps it in proportion when the type scales. Stepper indicator=\"dot\" is built this way.",
 		},
 		{
 			title: "Balanced headings",

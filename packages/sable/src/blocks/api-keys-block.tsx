@@ -11,9 +11,9 @@ import { cn } from "../lib/cn"
 
 // ---block-code---
 const keys = [
-	{ id: "k1", name: "Production", hint: "sk_live_••••4f2a", detail: "Created Mar 2 · used 4 minutes ago" },
-	{ id: "k2", name: "Staging", hint: "sk_test_••••91cd", detail: "Created Feb 11 · used yesterday" },
-	{ id: "k3", name: "CI deploys", hint: "sk_live_••••0b7e", detail: "Created Jan 5 · never used" },
+	{ id: "k1", name: "Production", hint: "sk_live_••••4f2a", created: "Created Mar 2", used: "Used 4 minutes ago" },
+	{ id: "k2", name: "Staging", hint: "sk_test_••••91cd", created: "Created Feb 11", used: "Used yesterday" },
+	{ id: "k3", name: "CI deploys", hint: "sk_live_••••0b7e", created: "Created Jan 5", used: "Never used" },
 ]
 
 export interface ApiKeysBlockProps {
@@ -54,7 +54,12 @@ export function ApiKeysBlock({ className, framed = true, onCreate, onKeyAction }
 								<Code>{k.hint}</Code>
 							</span>
 						}
-						subtitle={k.detail}
+						// Two facts, set apart by space. Narrow, the second takes its own line.
+						subtitle={
+							<span className="flex flex-wrap gap-x-3">
+								<span>{k.created}</span> <span>{k.used}</span>
+							</span>
+						}
 						action={
 							<OverflowMenu label={`Manage the ${k.name} key`} size="icon-sm">
 								<MenuItem onClick={() => onKeyAction?.(k.id, "rename")}>Rename</MenuItem>

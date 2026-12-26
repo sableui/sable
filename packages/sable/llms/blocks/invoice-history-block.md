@@ -15,7 +15,7 @@ A billing history card: a flush Table of date, plan, amount and status per invoi
 ## Accessibility
 
 - The download column has a screen-reader-only header, and each button names its invoice ("Download INV-0042").
-- Status is text in a Badge; the dot's colour only reinforces it.
+- Status is text in a Badge; the dot's color only reinforces it.
 
 ## Source
 
@@ -25,9 +25,9 @@ A billing history card: a flush Table of date, plan, amount and status per invoi
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, cn, Icon, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@sableui/react"
 
 const invoices = [
-	{ id: "INV-0042", date: "Oct 1, 2026", plan: "Studio · yearly", amount: "$192.00", status: "Paid" },
-	{ id: "INV-0031", date: "Sep 1, 2026", plan: "Studio · monthly", amount: "$20.00", status: "Paid" },
-	{ id: "INV-0027", date: "Aug 1, 2026", plan: "Studio · monthly", amount: "$20.00", status: "Refunded" },
+	{ id: "INV-0042", date: "Oct 1, 2026", plan: "Studio yearly", amount: "$192.00", status: "Paid" },
+	{ id: "INV-0031", date: "Sep 1, 2026", plan: "Studio monthly", amount: "$20.00", status: "Paid" },
+	{ id: "INV-0027", date: "Aug 1, 2026", plan: "Studio monthly", amount: "$20.00", status: "Refunded" },
 	{ id: "INV-0019", date: "Jul 1, 2026", plan: "Starter", amount: "$0.00", status: "Paid" },
 ]
 

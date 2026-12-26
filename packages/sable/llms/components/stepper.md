@@ -24,7 +24,7 @@ Use Stepper above or beside a flow that is split into a known, small number of n
 | Part | Required | Description |
 | --- | --- | --- |
 | Stepper | yes | The ordered list. Takes `current` and `orientation`, and an aria-label naming the flow. |
-| StepperItem | yes | One step: a numbered disc (a check when complete, a warning mark on error) — or, with `indicator="dot"`, a dot centred on the title's first line — a title, and an optional description. |
+| StepperItem | yes | One step: a numbered disc (a check when complete, a warning mark on error) — or, with `indicator="dot"`, a dot centered on the title's first line — a title, and an optional description. |
 | Connector | no | The line to the next step, filled once this step is complete. Drawn automatically between items. |
 
 ## Subcomponents
@@ -39,7 +39,7 @@ Use Stepper above or beside a flow that is split into a known, small number of n
 | --- | --- | --- | --- |
 | current | number | 0 | Zero-based index of the current step. Earlier steps derive complete, later ones upcoming. |
 | orientation | "horizontal" \| "vertical" | "horizontal" | Horizontal for a short flow across the top of a form; vertical for long flows, narrow columns or steps with descriptions. A horizontal stepper compacts itself on its own width: below 28rem (a form column, a phone) each title sits under its disc and may wrap; below 16rem for three steps, 20rem for four, 25rem for five, or below 28rem with six or more, every disc stays, only the current step's title shows, and the other titles stay for screen readers. No breakpoint code needed. |
-| indicator | "number" \| "dot" | "number" | `number` for a flow the user moves through; `dot` for a timeline of events (delivery tracking, a document's history) where the position number adds nothing. The dot centres on the title's first line and scales with its type at every density. |
+| indicator | "number" \| "dot" | "number" | `number` for a flow the user moves through; `dot` for a timeline of events (delivery tracking, a document's history) where the position number adds nothing. The dot centers on the title's first line and scales with its type at every density. |
 | statusLabels | Partial<Record<StepStatus, string>> | — | Screen-reader status words appended to each title (Completed, Current step, Not started, Needs attention). Override to localize. |
 | aria-label | string | — | Names the flow ("Checkout progress"). Every Stepper needs one. |
 
@@ -57,13 +57,13 @@ Use Stepper above or beside a flow that is split into a known, small number of n
 
 - **arrival** · Stepper · _no motion_ — The stepper frames the flow and is on screen before any step is. Animating it in would compete with the step content, which is what changed.
 - **response** · StepperItem · `motion-interactive` — Only steps with onSelect respond, and the eased underline is what tells a returning user that this completed step can be reopened while the upcoming ones cannot.
-- **transition** · Indicator · `motion-interactive` — When the user continues, the disc they leave fills and its connector darkens. Easing the colour makes that read as one step completing rather than the whole bar re-rendering.
+- **transition** · Indicator · `motion-interactive` — When the user continues, the disc they leave fills and its connector darkens. Easing the color makes that read as one step completing rather than the whole bar re-rendering.
 - **activity** · Stepper · _no motion_ — A step is a place, not a process. Saving or validating between steps belongs on the Continue button's loading state; a pulsing disc would suggest the step itself is busy.
 
 ## Accessibility
 
 - Renders an ordered list, so assistive tech announces the step count and each step's position.
-- The current step carries aria-current="step"; every title also gets a visually hidden status word (Completed, Not started, Needs attention), so state never depends on colour or the disc glyph.
+- The current step carries aria-current="step"; every title also gets a visually hidden status word (Completed, Not started, Needs attention), so state never depends on color or the disc glyph.
 - Discs and connectors are aria-hidden — the number is already the list position.
 - Steps with onSelect render as native buttons with a visible focus ring; steps without it are not focusable.
 

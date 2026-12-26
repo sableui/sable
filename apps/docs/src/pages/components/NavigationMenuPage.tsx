@@ -76,7 +76,7 @@ function SiteNav() {
 export function NavigationMenuPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Navigation Menu" lede={ledeFor(navigationMenuMeta)} />
+			<PageHeader title="Navigation Menu" lede={ledeFor(navigationMenuMeta)} />
 
 			<Section
 				title="Basic"

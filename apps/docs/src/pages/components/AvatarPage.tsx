@@ -39,7 +39,7 @@ const MERCHANTS: { name: string; category: string; logo?: string }[] = [
 export function AvatarPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Avatar" lede={ledeFor(avatarMeta)} />
+			<PageHeader title="Avatar" lede={ledeFor(avatarMeta)} />
 
 			<ComponentPlayground meta={avatarMeta} />
 

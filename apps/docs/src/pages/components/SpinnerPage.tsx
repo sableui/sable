@@ -11,8 +11,7 @@ import {
 export function SpinnerPage() {
 	return (
 		<>
-			<PageHeader
-				eyebrow="Components"
+			<PageHeader
 				title="Spinner"
 				lede={ledeFor(spinnerMeta)}
 			/>

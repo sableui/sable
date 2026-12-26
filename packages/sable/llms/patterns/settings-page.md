@@ -18,7 +18,7 @@ Account settings inside the app shell: a sticky SideNav section rail beside a co
 ## Accessibility
 
 - AppShell provides the skip link and <main id="main-content"> landmark; the active SidebarItem and BottomNavItem carry aria-current.
-- The section rail is a labelled <nav> ("Settings sections") distinct from the primary navigation; its active item carries aria-current.
+- The section rail is a labeled <nav> ("Settings sections") distinct from the primary navigation; its active item carries aria-current.
 - Every section has an h2, so screen-reader heading navigation mirrors the rail.
 - Each Switch takes its row title as aria-label, since the Entity title is not a <label>.
 - Field auto-wires htmlFor/id, aria-describedby (description + error), aria-invalid, and required.

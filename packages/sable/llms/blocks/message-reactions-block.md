@@ -1,6 +1,6 @@
 # MessageReactionsBlock
 
-A short thread you can react to: right-click or long-press a bubble for a menu with a row of quick reactions above Reply and Copy, or use the add-reaction pill under a message. A new reaction blooms in and sprays copies of its emoji.
+A short thread you can react to: right-click or long-press a bubble for a menu with a row of quick reactions above Reply and Copy, or press a pill to add yours to it. A new reaction blooms in and sprays copies of its emoji.
 
 **Intent:** Reach for this when a conversation excerpt should be reactable — a team thread, a comment card, a support transcript. A read-only excerpt is ChatThreadBlock; a working chat with a composer and history is the ChatPanel page shell.
 
@@ -8,14 +8,13 @@ A short thread you can react to: right-click or long-press a bubble for a menu w
 
 ## Notes
 
-- Two ways in, on purpose: the right-click / long-press menu is fast once you know it is there, and the add-reaction pill is how a first-time reader finds reactions at all.
-- The quick row in the menu is MenuReactions (checkbox menu items) and the one in the pill's popover is ReactionPicker (a toolbar), so each is reachable by the keyboard model of the surface it sits in.
+- The menu is the gesture messaging apps already use, so the card prints no instructions. If your readers may not know it, end each row with a BubbleReactionAdd: a smiley pill that opens the picker.
+- The quick row in the menu is MenuReactions, whose choices are checkbox menu items, so it follows the menu's own arrow keys.
 - Only the reader's own reaction celebrates. Counts from other people roll quietly, and the reactions a page loads with never play.
-- The add-reaction pill appears only on messages that already have reactions; a message with none is reacted to from its menu, which keeps quiet rows quiet.
 
 ## Accessibility
 
-- Each bubble is focusable, and its menu opens on right click, long press, Shift+F10 or the Menu key; its reactions are checkbox items reporting whether the reader has used each one.
+- Each bubble is focusable, and its menu opens on right click, long press, Shift+F10 or the Menu key, and its description says so; its reactions are checkbox items reporting whether the reader has used each one.
 - Each reaction pill is a toggle named by its meaning and count ("Party, 3") with `aria-pressed`; the emoji and the burst are hidden from assistive tech.
 - Under reduced motion the reaction appears and the count changes at once; nothing else is lost.
 
@@ -24,7 +23,8 @@ A short thread you can react to: right-click or long-press a bubble for a menu w
 ```tsx
 "use client"
 
-import { Avatar, Bubble, BubbleReaction, BubbleReactions, Card, CardContent, CardFooter, cn, ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger, DEFAULT_REACTIONS, MenuReactions, Message } from "@sableui/react"
+import { useId } from "react"
+import { Avatar, Bubble, BubbleReaction, BubbleReactions, Card, CardContent, cn, ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger, DEFAULT_REACTIONS, MenuReactions, Message } from "@sableui/react"
 
 // Each reaction lists who gave it. The reader's own are kept apart, in state.
 const me = "You"
@@ -33,7 +33,7 @@ const messages: { id: string; text: string; mine: boolean; reactions: Record<str
 	{ id: "m2", text: "Clicked through it twice. The progress bar is so smooth.", mine: true, reactions: { "🙏": ["Mara"] } },
 	{ id: "m3", text: "Ship it Friday?", mine: false, reactions: { "👍": ["Ana", "Kofi", "Mara", "Jun"] } },
 ]
-const hint = "Right-click or long-press a message to react."
+const hint = "Open the context menu to react, reply or copy."
 // Every emoji that can appear needs a name: it is the pill's accessible label.
 const labels: Record<string, string> = {
 	...Object.fromEntries(DEFAULT_REACTIONS.map((r) => [r.emoji, r.label])),
@@ -56,6 +56,7 @@ export interface MessageReactionsBlockProps {
 export function MessageReactionsBlock({ className, framed = true, onReactionChange }: MessageReactionsBlockProps) {
 	// The reader's own reactions, per message. Everyone else's are the counts above.
 	const [mine, setMine] = useState<Record<string, string[]>>({ m1: ["🎉"] })
+	const hintId = useId()
 	const toggle = (messageId: string, emoji: string) => {
 		const reacted = !(mine[messageId] ?? []).includes(emoji)
 		// Decided again from `prev`, so two toggles in one batch cannot add an emoji twice.
@@ -89,7 +90,7 @@ export function MessageReactionsBlock({ className, framed = true, onReactionChan
 									// A light thread: the other party on the card's own surface with
 									// an edge, the reader's on a wash of the brand colour. The one solid chip
 									// left is the reader's own reaction.
-									render={<Bubble tabIndex={0} variant={m.mine ? "tint" : "outline"} align={align} />}
+									render={<Bubble tabIndex={0} aria-describedby={hintId} variant={m.mine ? "tint" : "outline"} align={align} />}
 								>
 									{m.text}
 									{/* Inside the bubble, as part of the message. Rendered even while
@@ -122,7 +123,10 @@ export function MessageReactionsBlock({ className, framed = true, onReactionChan
 					)
 				})}
 			</CardContent>
-			<CardFooter className="text-caption text-muted-foreground">{hint}</CardFooter>
+			{/* How to react, for a screen reader on a message. It is not printed. */}
+			<p id={hintId} hidden>
+				{hint}
+			</p>
 		</Card>
 	)
 }

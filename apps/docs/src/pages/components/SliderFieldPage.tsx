@@ -107,7 +107,7 @@ function PairComparison() {
 export function SliderFieldPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Slider Field" lede={ledeFor(sliderFieldMeta)} />
+			<PageHeader title="Slider Field" lede={ledeFor(sliderFieldMeta)} />
 
 			<Section
 				title="In an inspector"

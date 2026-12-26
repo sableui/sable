@@ -8,7 +8,7 @@ A calendar heatmap: one value per day as a grid of weeks by weekdays — the Git
 
 ## Usage
 
-Use ActivityHeatmap to show how often something happened day by day over weeks or months: commits, habits kept, orders, uptime. Pass days as ISO dates with a value; levels, colours, labels, keyboard and tooltips work with no further props. Put it inside a Card and compose any totals beside it (NumberTicker, StatRowBlock). For a value over time that a reader needs to compare precisely, use AreaChart or BarChart; for a month calendar with marked days (a streak calendar), use Calendar.
+Use ActivityHeatmap to show how often something happened day by day over weeks or months: commits, habits kept, orders, uptime. Pass days as ISO dates with a value; levels, colors, labels, keyboard and tooltips work with no further props. Put it inside a Card and compose any totals beside it (NumberTicker, StatRowBlock). For a value over time that a reader needs to compare precisely, use AreaChart or BarChart; for a month calendar with marked days (a streak calendar), use Calendar.
 
 ### Best practices
 
@@ -42,8 +42,8 @@ Use ActivityHeatmap to show how often something happened day by day over weeks o
 | levels | number | 5 | How many levels, including the empty level 0. |
 | levelScale | "quantile" \| "linear" \| number[] \| ((value, stats) => number) | "quantile" | How a value becomes a level. Quantile splits the positive values evenly, as GitHub does; an array gives each level's lower bound from 1 up; a function decides. A day's own `level` always wins. |
 | tone | ChartTone | "1" | The hue of the intensity ramp. Decorative tones lead, as on every chart; "success" gives the GitHub look. |
-| categories | ChartCategories | — | Colour days by `day.category` (label, tone or colour per key). Pair with `levels={2}` for flat category colours. |
-| unit | string \| { one: string; other: string } | — | Names the value in the tooltip and each cell's accessible name, pluralised with Intl.PluralRules. |
+| categories | ChartCategories | — | Color days by `day.category` (label, tone or color per key). Pair with `levels={2}` for flat category colors. |
+| unit | string \| { one: string; other: string } | — | Names the value in the tooltip and each cell's accessible name, pluralized with Intl.PluralRules. |
 | formatValue | (value: number) => string | full to 9,999, compact past | Formats a value wherever it is shown or read. |
 | tooltip | boolean \| ((day: ActivityHeatmapDay) => ReactNode) | true | Show the tooltip on hover, focus and tap; a function replaces its content on the same card. |
 | legend | boolean | true | The Less–More ramp for intensity, swatches for categories. |
@@ -76,7 +76,7 @@ Use ActivityHeatmap to show how often something happened day by day over weeks o
 - The grid is a role=grid table, as GitHub's is: weekday row headers and month column headers carry full names for screen readers, and the caption is `label`.
 - One tab stop. Arrows move a day or a week; Home / End go to the ends of the row, Page Up / Page Down to the ends of the column, Ctrl+Home / Ctrl+End to the first and last day. Enter or Space selects when onSelectDate is set; Escape hides the tooltip.
 - Each cell is named with its date and value ("Tuesday, October 14, 2026: 12 contributions") and described by its level's words, which the legend repeats visually.
-- Levels rise in lightness, so they read without colour; under forced colours each level draws as a larger inner square.
+- Levels rise in lightness, so they read without color; under forced colors each level draws as a larger inner square.
 
 ## Related
 

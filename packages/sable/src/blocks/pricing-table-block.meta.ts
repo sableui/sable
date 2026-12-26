@@ -14,6 +14,6 @@ export const pricingTableBlockMeta: BlockMeta = {
 	],
 	a11y: [
 		"Each plan is an <article> with an h3 under the section's h2, so the tiers are navigable by heading.",
-		"The ToggleGroup is labelled \"Billing period\"; prices update in place and stay in the reading order of each card.",
+		"The ToggleGroup is labeled \"Billing period\"; prices update in place and stay in the reading order of each card.",
 	],
 }

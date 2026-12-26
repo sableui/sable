@@ -12,7 +12,7 @@ import { cn } from "../lib/cn"
 import { useToday } from "../lib/use-today"
 
 // ---block-code---
-const order = { summary: "Linen throw blanket · 1 item", subtotal: 64 }
+const order = { summary: "Linen throw blanket", subtotal: 64 }
 
 // Arrival days count from today, so the sample never promises a date that has passed.
 const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" })

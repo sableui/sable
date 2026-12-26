@@ -66,7 +66,7 @@ export const sideNavMeta: ComponentMeta = {
 				name: "Group",
 				required: false,
 				description:
-					"Optional labelled cluster of related navigation items.",
+					"Optional labeled cluster of related navigation items.",
 			},
 			{
 				name: "Item",
@@ -120,7 +120,7 @@ export const sideNavMeta: ComponentMeta = {
 			name: "SideNavGroup",
 			type: "{ label?: ReactNode; collapsible?: boolean; defaultOpen?: boolean; open?: boolean; onOpenChange?: (open: boolean) => void } + div props",
 			description:
-				"A labelled section within a SideNav - groups settings into areas. label renders an optional sentence-case caption heading above the group's items. collapsible makes that label a disclosure button that folds the items away (defaultOpen, or open with onOpenChange to control it), for a rail too long to scan.",
+				"A labeled section within a SideNav - groups settings into areas. label renders an optional sentence-case caption heading above the group's items. collapsible makes that label a disclosure button that folds the items away (defaultOpen, or open with onOpenChange to control it), for a rail too long to scan.",
 		},
 	],
 	motion: [
@@ -134,7 +134,7 @@ export const sideNavMeta: ComponentMeta = {
 			slot: "response",
 			recipe: "motion-interactive",
 			part: "SideNavItem",
-			why: "Rows ease their hover fill and focus ring, so moving down a long nav reads as one pointer travelling rather than rows flashing in turn.",
+			why: "Rows ease their hover fill and focus ring, so moving down a long nav reads as one pointer traveling rather than rows flashing in turn.",
 		},
 		{
 			slot: "transition",
@@ -152,7 +152,7 @@ export const sideNavMeta: ComponentMeta = {
 	a11y: [
 		"SideNav renders a <nav> landmark; pair multiple navs with aria-label to distinguish them.",
 		"The active item carries aria-current=\"page\".",
-		"Items expose a focus-visible ring; the active state is reinforced by weight + fill, not colour alone.",
+		"Items expose a focus-visible ring; the active state is reinforced by weight + fill, not color alone.",
 		'Use activeVariant="content" for local in-page rails and activeVariant="sidebar" when a SideNav is placed on Sidebar chrome.',
 	],
 	tokensUsed: [

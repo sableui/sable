@@ -78,7 +78,7 @@ function CustomDemo() {
 export function ReactionPickerPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Reaction Picker" lede={ledeFor(reactionPickerMeta)} />
+			<PageHeader title="Reaction Picker" lede={ledeFor(reactionPickerMeta)} />
 
 			<Section
 				title="Basic"

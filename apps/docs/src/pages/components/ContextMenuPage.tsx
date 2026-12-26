@@ -27,7 +27,6 @@ export function ContextMenuPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Context Menu"
 				lede={ledeFor(contextMenuMeta)}
 			/>

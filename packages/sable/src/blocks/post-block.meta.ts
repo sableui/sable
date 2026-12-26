@@ -12,7 +12,7 @@ export const postBlockMeta: BlockMeta = {
 		"The text collapses to three of its own lines (`collapsedLines`), so the preview stays three lines when the type scale or density changes. A short post shows in full with no control.",
 		"The time is a RelativeTime: \"2 hours ago\" to read, the exact date on hover and to a screen reader.",
 		"Without a photo URL the image is GradientArt seeded by the post id, so every post keeps its own stable art.",
-		"Like owns its count and rolls it on press. Save is the same control with a star and no count — one pressed-state behaviour for both.",
+		"Like owns its count and rolls it on press. Save is the same control with a star and no count — one pressed-state behavior for both.",
 		"The author row's menu (copy link, mute, report) is a real Menu reported through `onPostAction`, never an ellipsis that does nothing.",
 		"The actions sit in the content's own spacing, and the ghost buttons at each end bleed by their padding, so the heart and the star line up with the text edges above them.",
 	],

@@ -12,7 +12,6 @@ export function SeparatorPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Separator"
 				lede={ledeFor(separatorMeta)}
 			/>

@@ -15,7 +15,7 @@ A three-tier pricing section: heading, a Monthly/Yearly ToggleGroup, and three e
 ## Accessibility
 
 - Each plan is an <article> with an h3 under the section's h2, so the tiers are navigable by heading.
-- The ToggleGroup is labelled "Billing period"; prices update in place and stay in the reading order of each card.
+- The ToggleGroup is labeled "Billing period"; prices update in place and stay in the reading order of each card.
 
 ## Source
 
@@ -79,14 +79,16 @@ export function PricingTableBlock({ className, onChoose }: PricingTableBlockProp
 			<Stack gap={10}>
 				<Stack gap={4} align="center" className="text-center">
 					<h2 id={titleId} className="text-balance text-heading-1">
-						Pricing that grows with your team
+						Plans and pricing
 					</h2>
 					<p className="max-w-(--measure-prose) text-body-lg text-muted-foreground">
 						Every plan includes unlimited guests, and you can switch plans at any time.
 					</p>
 					<ToggleGroup value={[period]} onValueChange={(v: unknown[]) => v[0] && setPeriod(v[0] as Period)} aria-label="Billing period">
 						<Toggle value="monthly">Monthly</Toggle>
-						<Toggle value="yearly">Yearly · save 20%</Toggle>
+						<Toggle value="yearly">
+							<span>Yearly</span> <span className="text-muted-foreground">Save 20%</span>
+						</Toggle>
 					</ToggleGroup>
 				</Stack>
 				<Grid cols={{ base: 1, md: 3 }} gap={4} className="items-stretch">

@@ -44,7 +44,7 @@ export function SubscriptionBlock({ className, framed = true, onChangePlan, onUp
 				<CardAction>
 					{/* The state in words: a cancelled plan is still active until it ends. */}
 					<Badge appearance="plain" tone={cancelled ? "warning" : "success"} dot>
-						{cancelled ? "Cancelling" : "Active"}
+						{cancelled ? "Canceling" : "Active"}
 					</Badge>
 				</CardAction>
 			</CardHeader>
@@ -75,7 +75,7 @@ export function SubscriptionBlock({ className, framed = true, onChangePlan, onUp
 			</CardContent>
 			{/* Mounted from the start, so the change of state is announced. */}
 			<p role="status" className="sr-only">
-				{cancelled ? `Subscription cancelled. ${plan.name} stays active until ${ends}.` : ""}
+				{cancelled ? `Subscription canceled. ${plan.name} stays active until ${ends}.` : ""}
 			</p>
 			<CardFooter actions className="justify-end">
 				{cancelled ? (

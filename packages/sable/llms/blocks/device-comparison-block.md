@@ -8,13 +8,13 @@ A comparison card: each series' total sits in the header as a pressable tile, an
 
 ## Notes
 
-- The totals are the switch: Toggles in a labelled ToggleGroup, so the number and the control are one thing, with the group's own pressed and hover states.
+- The totals are the switch: Toggles in a labeled ToggleGroup, so the number and the control are one thing, with the group's own pressed and hover states.
 - Switching eases every bar to its new height rather than redrawing.
 - Below sm the tiles stack under the title and divide with a top rule instead of a side rule.
 
 ## Accessibility
 
-- Each total is a Toggle (aria-pressed) named by its label and value, in a ToggleGroup labelled "Device" with arrow-key movement between tiles.
+- Each total is a Toggle (aria-pressed) named by its label and value, in a ToggleGroup labeled "Device" with arrow-key movement between tiles.
 - The chart's name says which series is plotted, so the data table is unambiguous.
 
 ## Source
@@ -63,7 +63,7 @@ export function DeviceComparisonBlock({ className, framed = true }: DeviceCompar
 			<div className="flex flex-col border-b border-border @lg/devices:flex-row">
 				<CardHeader className="flex-1 pb-[var(--card-p,--spacing(6))]">
 					<CardTitle render={<h2 />}>Visitors by device</CardTitle>
-					<CardDescription>The last 30 days. Pick a device to plot it.</CardDescription>
+					<CardDescription>Last 30 days, by day</CardDescription>
 				</CardHeader>
 				{/* The totals ARE the switch: one pressed tile per series. The tiles
 				    divide themselves; this edge sets them off from the header, under

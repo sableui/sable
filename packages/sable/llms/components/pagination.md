@@ -14,7 +14,7 @@ Use Pagination when a result set is split into discrete pages and the user needs
 
 - Do: Keep page state controlled by the parent route or data layer so URL, filters, and result fetches stay in sync.
 - Do: Use a specific label when multiple pagers appear on a page, such as "Customer pages".
-- Do: Pass pageLink when the page lives in the URL (search results, a blog, a catalogue): each page becomes a link a crawler can follow and a reader can open in a new tab. Use a router's Link there so navigation stays in the app.
+- Do: Pass pageLink when the page lives in the URL (search results, a blog, a catalog): each page becomes a link a crawler can follow and a reader can open in a new tab. Use a router's Link there so navigation stays in the app.
 - Do: Reset to page 1 when filters or search terms materially change the result set.
 - Don't: Use Pagination for tiny lists where all items fit comfortably on one page.
 - Don't: Hide disabled previous/next buttons at the bounds; disabled controls make the current position clearer.
@@ -23,7 +23,7 @@ Use Pagination when a result set is split into discrete pages and the user needs
 
 | Part | Required | Description |
 | --- | --- | --- |
-| Nav | yes | The labelled pagination landmark. |
+| Nav | yes | The labeled pagination landmark. |
 | Previous/next | yes | Icon buttons for adjacent page movement, disabled at the bounds. |
 | Page buttons | yes | Numbered buttons with aria-current on the active page. |
 | Ellipsis | no | Non-interactive marker for skipped page ranges. |

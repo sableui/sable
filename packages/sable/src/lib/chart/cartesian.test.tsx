@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } fr
 import { AreaChart } from "../../components/area-chart"
 import { BarChart } from "../../components/bar-chart"
 import { LineChart } from "../../components/line-chart"
+import { Sparkline } from "../../components/sparkline"
 import { approxTextWidth } from "./format"
 import { brokenAreaPath, brokenLinePath } from "./geometry"
 import { denseChart } from "./motion"
@@ -36,6 +37,55 @@ const SERIES = [
 
 const axisLabels = () => [...document.querySelectorAll("svg text")].map((t) => t.textContent)
 const seriesLines = () => [...document.querySelectorAll<SVGPathElement>('svg path[fill="none"]')]
+
+describe("the line between points", () => {
+	const pathOf = (node: React.ReactElement) => {
+		const { container, unmount } = render(node)
+		const d = container.querySelector('svg path[fill="none"]')?.getAttribute("d") ?? ""
+		unmount()
+		return d
+	}
+	const rows = [{ d: "a", v: 10 }, { d: "b", v: 14 }, { d: "c", v: 11 }]
+	const shared = { label: "Price", data: rows, index: "d", series: [{ key: "v", label: "V" }] }
+
+	it("is straight by default, and smooth when asked", () => {
+		for (const straight of [pathOf(<LineChart {...shared} />), pathOf(<AreaChart {...shared} />), pathOf(<Sparkline label="Price" data={[10, 14, 11]} />)]) {
+			expect(straight).toMatch(/^M[^C]+$/)
+			expect(straight.match(/L/g)).toHaveLength(2)
+		}
+		for (const smooth of [pathOf(<LineChart {...shared} curve="smooth" />), pathOf(<AreaChart {...shared} curve="smooth" />), pathOf(<Sparkline label="Price" data={[10, 14, 11]} curve="smooth" />)]) expect(smooth).toContain("C")
+		expect(pathOf(<Sparkline label="Price" data={[10, 14]} curve="step" />).match(/L/g)).toHaveLength(3)
+	})
+})
+
+describe("value labels", () => {
+	const at = (text: string) => {
+		const el = [...document.querySelectorAll("svg text")].find((t) => t.textContent === text) as Element
+		return { x: Number(el.getAttribute("x")), y: Number(el.getAttribute("y")) }
+	}
+
+	it("under a negative column stay above the axis labels", () => {
+		render(<BarChart label="Net" data={[{ m: "Jan", v: 120 }, { m: "Feb", v: -100 }]} index="m" series={[{ key: "v", label: "Net" }]} labels />)
+		// A caption's ink is about 12px, so baselines 14 apart never touch.
+		expect(at("Feb").y - at("-100").y).toBeGreaterThanOrEqual(14)
+	})
+
+	it("before a negative horizontal bar stay clear of the category labels", () => {
+		render(<BarChart label="Net" orientation="horizontal" data={[{ m: "Jan", v: 120 }, { m: "Feb", v: -100 }]} index="m" series={[{ key: "v", label: "Net" }]} labels />)
+		// Both end at their x.
+		expect(at("-100").x - approxTextWidth("-100")).toBeGreaterThan(at("Feb").x)
+	})
+
+	it("leave the line clear: above a peak, below a dip", () => {
+		measure.mockReturnValue({ ...PLOT, width: 240, top: 0, left: 0, right: 240, bottom: 240, x: 0, y: 0, toJSON: () => ({}) })
+		render(<LineChart label="Visitors" data={[186, 305, 237, 73, 209, 214].map((v, i) => ({ m: `m${i}`, v }))} index="m" series={[{ key: "v", label: "V" }]} dots labels />)
+		const dot = (i: number) => Number(document.querySelectorAll("svg circle")[i].getAttribute("cy"))
+		expect(at("305").y).toBeLessThan(dot(1))
+		expect(at("73").y).toBeGreaterThan(dot(3))
+		// The lowest label still clears the axis.
+		expect(at("m3").y - at("73").y).toBeGreaterThanOrEqual(12)
+	})
+})
 
 describe("the data table", () => {
 	it("is clipped by a wrapper, because a table ignores sr-only's height", () => {

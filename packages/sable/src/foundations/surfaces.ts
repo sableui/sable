@@ -46,7 +46,7 @@ const surfaces: Foundation = {
 		},
 		{
 			rule: "A shadow is cast in the theme's ink, never plain black. The default ladder reads --shadow-tint; a theme that writes its own ladder tints it the same way.",
-			why: "Real shadows pick up the colour around them. Black at low alpha looks grey and dirty on a warm or coloured page. --shadow-tint is derived from foreground; a theme sets --theme-shadow-color to choose another. In dark mode it resolves to black, since nothing lighter reads as a shadow on a near-black page.",
+			why: "Real shadows pick up the color around them. Black at low alpha looks gray and dirty on a warm or colored page. --shadow-tint is derived from foreground; a theme sets --theme-shadow-color to choose another. In dark mode it resolves to black, since nothing lighter reads as a shadow on a near-black page.",
 			enforcedBy: "themes.test.ts",
 		},
 		{
@@ -56,11 +56,11 @@ const surfaces: Foundation = {
 		},
 		{
 			rule: "A floating surface's edge is border-border-floating (or ring-border-floating), never the full border-border. The shadow carries the elevation.",
-			why: "A full hairline plus a shadow stacks into a heavy dark outline. border-floating is a faint alpha edge: it defines the shape against a same-coloured page in light mode and reads as a lit edge in dark mode, where shadows barely show.",
+			why: "A full hairline plus a shadow stacks into a heavy dark outline. border-floating is a faint alpha edge: it defines the shape against a same-colored page in light mode and reads as a lit edge in dark mode, where shadows barely show.",
 			enforcedBy: "sable-lint: floating-surface",
 		},
 		{
-			rule: "A recessed area inside a surface (a segmented-control track, a pad, a preview well) is sable-well, and it takes no outline. Whatever sits on the well takes the surface's own colour back (bg-popover inside a popover).",
+			rule: "A recessed area inside a surface (a segmented-control track, a pad, a preview well) is sable-well, and it takes no outline. Whatever sits on the well takes the surface's own color back (bg-popover inside a popover).",
 			why: "sable-well mixes a fixed amount of ink into the surface it sits in, so it is the same visible step on the page, in a card or in a floating panel, in every theme and mode. A fixed bg-muted can nearly vanish inside a popover in dark mode, and adding an outline to every well to compensate stacks a panel into boxes.",
 		},
 		{

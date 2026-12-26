@@ -25,7 +25,7 @@ function Pan() {
 export function KnobPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Knob" lede={ledeFor(knobMeta)} />
+			<PageHeader title="Knob" lede={ledeFor(knobMeta)} />
 
 			<Section
 				title="Volume"

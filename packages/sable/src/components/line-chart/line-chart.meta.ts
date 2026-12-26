@@ -2,7 +2,7 @@ import type { ComponentMeta } from "../../lib/meta"
 
 export const lineChartMeta: ComponentMeta = {
 	name: "LineChart",
-	summary: "Lines over a sequence — for comparing how measures move. Smooth, linear or step curves, optional dots (coloured by series or by category) and value labels. Lines draw on as the chart scrolls into view.",
+	summary: "Lines over a sequence — for comparing how measures move. Straight, smooth or step lines, optional dots (colored by series or by category) and value labels. Lines draw on as the chart scrolls into view.",
 	keywords: [
 		"chart",
 		"line",
@@ -19,6 +19,10 @@ export const lineChartMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description: "Turn on dots and labels for six or fewer points, when the exact values are the story."
+			},
+			{
+				guidance: "do",
+				description: "Keep the straight default when the reader needs each value. Use curve=\"smooth\" for an average or a general trend."
 			},
 			{
 				guidance: "do",
@@ -57,7 +61,7 @@ export const lineChartMeta: ComponentMeta = {
 		{
 			name: "series",
 			type: "{ key: string; label: string; tone?: ChartTone; color?: string; icon?: string }[]",
-			description: "The measures to plot: the datum field, its name in the legend/tooltip/table, and its colour (a tone by role, or any CSS colour). Omitted, series take the chart palette in order: --chart-1 … --chart-8, validated for colour-blind separation in light and dark; a theme may override the set."
+			description: "The measures to plot: the datum field, its name in the legend/tooltip/table, and its color (a tone by role, or any CSS color). Omitted, series take the chart palette in order: --chart-1 … --chart-8, validated for color-blind separation in light and dark; a theme may override the set."
 		},
 		{
 			name: "label",
@@ -184,8 +188,8 @@ export const lineChartMeta: ComponentMeta = {
 		{
 			name: "curve",
 			type: "\"smooth\" | \"linear\" | \"step\"",
-			default: "\"smooth\"",
-			description: "How the line runs between points. `smooth` is monotone: it never overshoots a value the data does not contain."
+			default: "\"linear\"",
+			description: "How the line runs between points. `linear` goes straight from value to value, so each one reads exactly. `smooth` suits an average or a general trend, where the shape matters more than each reading; it never overshoots a value the data does not contain. `step` holds each value until it changes."
 		},
 		{
 			name: "dots",
@@ -197,13 +201,13 @@ export const lineChartMeta: ComponentMeta = {
 			name: "colorBy",
 			type: "\"series\" | \"index\"",
 			default: "\"series\"",
-			description: "Colour the dots by series, or each by its category."
+			description: "Color the dots by series, or each by its category."
 		},
 		{
 			name: "labels",
 			type: "boolean",
 			default: "false",
-			description: "Print each point's value above it."
+			description: "Print each point's value above it, or beside or below it where the line would run through the number."
 		}
 	],
 	tokensUsed: [
@@ -254,7 +258,7 @@ export const lineChartMeta: ComponentMeta = {
 	a11y: [
 		"The drawing is aria-hidden; the same numbers are in a visually hidden data table (captioned by `label`) that the chart is aria-describedby, so assistive tech reads values, not shapes.",
 		"With a tooltip, the chart is one tab stop (role=group, aria-roledescription=\"chart\"): arrow keys, Home and End step through the data, Escape clears, and each step is announced in a polite live region.",
-		"Colour is never the only key: series are named in the legend, tooltip and table."
+		"Color is never the only key: series are named in the legend, tooltip and table."
 	],
 	examples: [
 		{
@@ -263,7 +267,7 @@ export const lineChartMeta: ComponentMeta = {
 		},
 		{
 			label: "Dots and labels",
-			code: "<LineChart\n\tlabel=\"Desktop visitors\"\n\tdata={visitors}\n\tindex=\"month\"\n\tseries={[{ key: \"desktop\", label: \"Desktop\" }]}\n\tcurve=\"linear\"\n\tdots\n\tlabels\n\tgrid={false}\n/>"
+			code: "<LineChart\n\tlabel=\"Desktop visitors\"\n\tdata={visitors}\n\tindex=\"month\"\n\tseries={[{ key: \"desktop\", label: \"Desktop\" }]}\n\tdots\n\tlabels\n\tgrid={false}\n/>"
 		}
 	]
 }

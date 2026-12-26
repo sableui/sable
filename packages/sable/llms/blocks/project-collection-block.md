@@ -9,7 +9,7 @@ A compact collection of three project summaries that expands into a readable lis
 ## Notes
 
 - CardStack owns overlap, hidden-card inertness and explicit expansion. Tilt gives the closed stack a little depth under a mouse; opened, the cards sit flat and still, a list to read. Static on touch and under subtle/off motion.
-- Each project is a Card: a CardHeader with title, description and a count Badge in CardAction, and a footer of collaborators and when it last changed. Cards keep their keys and content while the collection opens; nothing auto-advances.
+- Each project is a Card: a CardHeader with title, description and a plain count in CardAction, and a footer of collaborators and when it last changed. Cards keep their keys and content while the collection opens; nothing auto-advances.
 
 ## Accessibility
 
@@ -22,7 +22,7 @@ A compact collection of three project summaries that expands into a readable lis
 "use client"
 
 import { useState } from "react"
-import { Avatar, AvatarGroup, Badge, Card, CardAction, CardDescription, CardFooter, CardHeader, CardStack, CardTitle, cn, Tilt } from "@sableui/react"
+import { Avatar, AvatarGroup, Card, CardAction, CardDescription, CardFooter, CardHeader, CardStack, CardTitle, cn, Tilt } from "@sableui/react"
 
 const collection = { label: "Projects", expand: "Show 3 projects", collapse: "Collapse projects" }
 
@@ -61,7 +61,7 @@ export function ProjectCollectionBlock({ className, framed = true }: ProjectColl
 							<CardTitle render={<h2 />}>{project.title}</CardTitle>
 							<CardDescription>{project.description}</CardDescription>
 							<CardAction>
-								<Badge size="sm">{project.count}</Badge>
+								<span className="text-caption text-muted-foreground tabular-nums">{project.count}</span>
 							</CardAction>
 						</CardHeader>
 						<CardFooter className="justify-between gap-3">

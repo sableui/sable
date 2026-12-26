@@ -76,7 +76,7 @@ function Threshold() {
 export function SliderPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Slider" lede={ledeFor(sliderMeta)} />
+			<PageHeader title="Slider" lede={ledeFor(sliderMeta)} />
 
 			<Section
 				title="Basic"

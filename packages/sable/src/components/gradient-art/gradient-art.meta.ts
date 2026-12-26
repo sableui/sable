@@ -13,7 +13,7 @@ export const gradientArtMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description:
-					"Pass a stable `seed` per item — the name for an avatar, the title for a cover. Each item then keeps the same art across renders, reloads and themes, which is what lets someone recognise it.",
+					"Pass a stable `seed` per item — the name for an avatar, the title for a cover. Each item then keeps the same art across renders, reloads and themes, which is what lets someone recognize it.",
 			},
 			{
 				guidance: "do",
@@ -43,7 +43,7 @@ export const gradientArtMeta: ComponentMeta = {
 			{
 				guidance: "dont",
 				description:
-					"Do not pass colours, and reach for `tones` rarely. The art follows the preset's --art-* tokens on purpose; to change how a product's art looks, set the --theme-art-* hooks in its theme or preset, so every cover, banner and avatar changes together.",
+					"Do not pass colors, and reach for `tones` rarely. The art follows the preset's --art-* tokens on purpose; to change how a product's art looks, set the --theme-art-* hooks in its theme or preset, so every cover, banner and avatar changes together.",
 			},
 			{
 				guidance: "dont",
@@ -54,11 +54,11 @@ export const gradientArtMeta: ComponentMeta = {
 	},
 	related: { components: ["Avatar", "Card", "AspectBox"] },
 	props: [
-		{ name: "variant", type: '"mesh" | "grain" | "linear"', default: '"mesh"', description: "mesh: soft spots of colour pulled together by gentle waves. grain: glowing light over deep corners with a printed texture. linear: two vivid neighbouring colours in a plain CSS gradient, for avatar and icon sizes; it loads no shader, and takes overlay ink for short initials." },
+		{ name: "variant", type: '"mesh" | "grain" | "linear"', default: '"mesh"', description: "mesh: soft spots of color pulled together by gentle waves. grain: glowing light over deep corners with a printed texture. linear: two vivid neighboring colors in a plain CSS gradient, for avatar and icon sizes; it loads no shader, and takes overlay ink for short initials." },
 		{
 			name: "tones",
 			type: '("info" | "3" | "2" | "1" | "warning")[]',
-			description: "Paint these `--tone-*` colours instead of the preset's art palette. Leave unset to follow the preset's art direction.",
+			description: "Paint these `--tone-*` colors instead of the preset's art palette. Leave unset to follow the preset's art direction.",
 		},
 		{ name: "render", type: "ReactElement | function", description: "Paint on another element instead of a `<div>`: a `<span>` where the art sits inside a line of text." },
 		{ name: "seed", type: "string | number", description: "Fixes the composition: the same seed paints the same art in every theme. Pass a stable id." },
@@ -67,7 +67,7 @@ export const gradientArtMeta: ComponentMeta = {
 			type: '"vivid" | "soft"',
 			default: '"vivid"',
 			description:
-				"vivid: the preset's art at full strength. soft: every colour and the ground lifted to a light pastel of itself (high lightness, half chroma) — a wash for header bands and for staging chips and logo tiles, light in both modes.",
+				"vivid: the preset's art at full strength. soft: every color and the ground lifted to a light pastel of itself (high lightness, half chroma) — a wash for header bands and for staging chips and logo tiles, light in both modes.",
 		},
 		{ name: "children", type: "ReactNode", description: "Rendered above the art — initials, a glyph, a short label." },
 		{ name: "className", type: "string", description: "Size and shape: aspect, height, rounding." },

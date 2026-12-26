@@ -102,7 +102,7 @@ function OwnButtonDemo() {
 export function SheetPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Sheet" lede={ledeFor(sheetMeta)} />
+			<PageHeader title="Sheet" lede={ledeFor(sheetMeta)} />
 
 			<ComponentPlayground meta={sheetMeta} />
 

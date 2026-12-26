@@ -12,7 +12,6 @@ export function NotificationBadgePage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Notification Badge"
 				lede={ledeFor(notificationBadgeMeta)}
 			/>

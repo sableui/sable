@@ -8,11 +8,11 @@ The current plan in billing settings: its name and state as a Badge, the price, 
 
 ## Notes
 
-- The renewal date is in the description, and after a cancel it becomes the end date: a cancelled plan stays active until then, and the Badge says "Cancelling", not "Cancelled".
-- Cancel plan is a ConfirmButton (two presses) rather than a dialog, because nothing ends at once and Keep my plan undoes it until the period runs out. Use DestructiveActionModal when cancelling ends access immediately.
+- The renewal date is in the description, and after a cancel it becomes the end date: a canceled plan stays active until then, and the Badge says "Canceling", not "Canceled".
+- Cancel plan is a ConfirmButton (two presses) rather than a dialog, because nothing ends at once and Keep my plan undoes it until the period runs out. Use DestructiveActionModal when canceling ends access immediately.
 - Seats are a level against a limit, so they are a Meter, not a Progress bar.
 - The payment method is an Entity whose leading mark is an IconTile, the same row shape as a session or an integration.
-- Change plan is the outline action and the cancel is ghost: neither is the page's primary, and cancelling must not look like the suggested path.
+- Change plan is the outline action and the cancel is ghost: neither is the page's primary, and canceling must not look like the suggested path.
 
 ## Accessibility
 
@@ -61,7 +61,7 @@ export function SubscriptionBlock({ className, framed = true, onChangePlan, onUp
 				<CardAction>
 					{/* The state in words: a cancelled plan is still active until it ends. */}
 					<Badge appearance="plain" tone={cancelled ? "warning" : "success"} dot>
-						{cancelled ? "Cancelling" : "Active"}
+						{cancelled ? "Canceling" : "Active"}
 					</Badge>
 				</CardAction>
 			</CardHeader>
@@ -92,7 +92,7 @@ export function SubscriptionBlock({ className, framed = true, onChangePlan, onUp
 			</CardContent>
 			{/* Mounted from the start, so the change of state is announced. */}
 			<p role="status" className="sr-only">
-				{cancelled ? `Subscription cancelled. ${plan.name} stays active until ${ends}.` : ""}
+				{cancelled ? `Subscription canceled. ${plan.name} stays active until ${ends}.` : ""}
 			</p>
 			<CardFooter actions className="justify-end">
 				{cancelled ? (

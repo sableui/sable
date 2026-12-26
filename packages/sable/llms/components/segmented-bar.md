@@ -2,7 +2,7 @@
 
 **Status:** stable
 
-One bar split into the parts of a whole — revenue by type, storage by kind, results by outcome. Segments size by their share of the total; the bar is one labelled image to assistive tech.
+One bar split into the parts of a whole — revenue by type, storage by kind, results by outcome. Segments size by their share of the total; the bar is one labeled image to assistive tech.
 
 **Keywords:** breakdown, stacked, segmented, proportion, split, distribution, category, bar, share
 
@@ -13,7 +13,7 @@ Use SegmentedBar when a stat card or row needs to show how a total divides into 
 ### Best practices
 
 - Do: Keep it to two to six segments and give the same category the same tone everywhere it appears.
-- Do: Show the legend's shares in text ("42%") — colour identifies a segment, but the number is what a reader compares.
+- Do: Show the legend's shares in text ("42%") — color identifies a segment, but the number is what a reader compares.
 - Don't: Use it for a single value against a limit; that is Meter, which carries the meter role and its value. → use **Meter**
 - Don't: Rely on tone order alone to tell segments apart; a legend row per segment, with its label, is required.
 
@@ -46,13 +46,13 @@ Use SegmentedBar when a stat card or row needs to show how a total divides into 
 
 - **arrival** · SegmentedBar · _no motion_ — A breakdown is a reading, present with the card that reports it; growing the segments in on load would act out a change that did not happen.
 - **response** · SegmentedBar · _no motion_ — It reports and accepts no input.
-- **transition** · Segment · _custom (outside the recipe layer)_ — Each segment's share and colour ease on the motion tokens when the data changes (no recipe animates flex-grow), so the reader sees which part grew.
+- **transition** · Segment · _custom (outside the recipe layer)_ — Each segment's share and color ease on the motion tokens when the data changes (no recipe animates flex-grow), so the reader sees which part grew.
 - **activity** · SegmentedBar · _no motion_ — No indeterminate state — an unknown breakdown is not drawn.
 
 ## Accessibility
 
 - Rendered role=img with an aria-label built from `label` and each segment's share ("Revenue by channel: Direct 42%, Partners 27%"), so the whole breakdown is read in one stop.
-- Colour alone does not identify a segment: always show a legend with each segment's label beside the bar.
+- Color alone does not identify a segment: always show a legend with each segment's label beside the bar.
 
 ## Related
 

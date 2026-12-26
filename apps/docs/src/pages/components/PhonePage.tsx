@@ -20,7 +20,7 @@ import {
 export function PhonePage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Phone" lede={ledeFor(phoneMeta)} />
+			<PageHeader title="Phone" lede={ledeFor(phoneMeta)} />
 
 			<Section title="Basic" description="A dark body with thin, even bezels around a mobile screen.">
 				<Example className="!block">

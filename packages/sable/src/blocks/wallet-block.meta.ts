@@ -5,7 +5,7 @@ export const walletBlockMeta: BlockMeta = {
 	family: "Commerce",
 	kind: "card",
 	width: { min: "18rem", max: "20rem" },
-	summary: "A balance card: the balance in `text-num-xl`, Send and Receive as an equal pair, and recent activity as Entity rows with signed amounts.",
+	summary: "A balance card: the balance in `text-num-xl`, Send and Receive as an equal pair, and recent activity as Entity rows with an icon for the kind of movement and a signed amount.",
 	intent:
 		"Reach for this for an account balance, store credit or credits summary with its latest movements. For a full transaction history with filters, use a DataTable.",
 	notes: [
@@ -14,7 +14,7 @@ export const walletBlockMeta: BlockMeta = {
 		"Incoming amounts are `text-success`; outgoing stay muted rather than red, because a payout or refund is not an error.",
 	],
 	a11y: [
-		"Each activity row's leading swatch is aria-hidden; the title and detail carry the meaning.",
-		"Amounts keep their sign in text (+49.00 / -850.00), so the direction does not depend on colour.",
+		"Each activity row's icon is hidden from assistive tech; the title beside it says the same thing.",
+		"Amounts keep their sign in text (+$49.00 / −$850.00), so the direction does not depend on color.",
 	],
 }

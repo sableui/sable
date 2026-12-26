@@ -161,7 +161,7 @@ const CATEGORIES = [
 export function ColorScopePage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Color Scope" lede={ledeFor(colorScopeMeta)} />
+			<PageHeader title="Color Scope" lede={ledeFor(colorScopeMeta)} />
 
 			<Section
 				title="Now playing"

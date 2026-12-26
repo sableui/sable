@@ -1,5 +1,6 @@
 import { Badge, Button, CodeBlock, Grid, Note, Stack, isThemeId } from "@sableui/react"
 import { InlineCode, PageHeader, Section } from "../components/docs-ui"
+import { Prose } from "../components/Markdown"
 import { useCustomizerActions } from "../customizer/CustomizerProvider"
 import { useTheme } from "../theme"
 import { PresetPreview } from "../components/PresetPreview"
@@ -71,10 +72,7 @@ export function ThemesPage() {
 				<Stack gap={4} className="min-w-0">
 					<Stack gap={2} className="min-w-0">
 						<h3 className="text-title-lg">1. Import its CSS after Sable's styles</h3>
-						<p className="max-w-(--measure-prose) text-body-md text-muted-foreground">
-							<InlineCode>styles.css</InlineCode> carries only the Sable preset. Import each other preset you use. An app that
-							switches between all of them imports <InlineCode>themes.css</InlineCode> instead.
-						</p>
+						<Prose>{"`styles.css` carries only the Sable preset. Import each other preset you use. An app that switches between all of them imports `themes.css` instead."}</Prose>
 						<CodeBlock
 							code={`@import "tailwindcss";
 @import "@sableui/react/styles.css";
@@ -84,11 +82,7 @@ export function ThemesPage() {
 					</Stack>
 					<Stack gap={2} className="min-w-0">
 						<h3 className="text-title-lg">2. Turn it on with SableThemeProvider</h3>
-						<p className="max-w-(--measure-prose) text-body-md text-muted-foreground">
-							The provider writes <InlineCode>data-sable-theme</InlineCode> and the <InlineCode>dark</InlineCode> class on{" "}
-							<InlineCode>{"<html>"}</InlineCode>, remembers the choice, and lets anything below read or change it with{" "}
-							<InlineCode>useSableTheme()</InlineCode>. Sable, the default, needs no attribute.
-						</p>
+						<Prose>{"The provider writes `data-sable-theme` and the `dark` class on `<html>`, remembers the choice, and lets anything below read or change it with `useSableTheme()`. Sable, the default, needs no attribute."}</Prose>
 						<CodeBlock
 							code={`import { SableThemeProvider, useSableTheme } from "@sableui/react"
 
@@ -99,10 +93,7 @@ export function ThemesPage() {
 // anywhere below
 const { themeId, setThemeId, mode, toggle } = useSableTheme()`}
 						/>
-						<p className="max-w-(--measure-prose) text-body-md text-muted-foreground">
-							In a server-rendered app, inline <InlineCode>{"<SableThemeScript />"}</InlineCode> in <InlineCode>{"<head>"}</InlineCode>{" "}
-							with the provider's options, so the first paint is already in the visitor's preset and mode.
-						</p>
+						<Prose>{"In a server-rendered app, inline `<SableThemeScript />` in `<head>` with the provider's options, so the first paint is already in the visitor's preset and mode."}</Prose>
 					</Stack>
 					<Note tone="warning" className="max-w-(--measure-prose)" title="If the preset seems to do nothing">
 						Its CSS was not imported, so the page renders as Sable. Check the import in step 1, or run{" "}

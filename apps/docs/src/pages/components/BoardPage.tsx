@@ -158,7 +158,7 @@ function IssueBoard() {
 export function BoardPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Board" lede={ledeFor(boardMeta)} />
+			<PageHeader title="Board" lede={ledeFor(boardMeta)} />
 
 			<Section
 				title="Deal pipeline"

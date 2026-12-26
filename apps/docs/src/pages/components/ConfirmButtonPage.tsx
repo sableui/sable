@@ -37,7 +37,7 @@ function DraftList() {
 export function ConfirmButtonPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Confirm Button" lede={ledeFor(confirmButtonMeta)} />
+			<PageHeader title="Confirm Button" lede={ledeFor(confirmButtonMeta)} />
 
 			<Section
 				title="Press twice"

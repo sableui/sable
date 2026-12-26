@@ -13,7 +13,7 @@ Use ComparisonTable when someone is choosing between two things, or reading how 
 ### Best practices
 
 - Do: Give each row the numbers and say which way is better. The table ranks them and writes the difference in the row's own unit through `format`, so the margin is read and not worked out: +25 km on the longer range, −1.5 kg on the lighter bike.
-- Do: Leave `better` out when neither is better: a height, a colour, a price where cheaper is not the point. A winner on every row turns a comparison into a sales pitch.
+- Do: Leave `better` out when neither is better: a height, a color, a price where cheaper is not the point. A winner on every row turns a comparison into a sales pitch.
 - Do: Order the rows by what decides the choice, and drop measures on which the two are the same unless their being equal matters.
 - Do: Turn on `bars` when the sizes matter as well as the order. Each row has its own scale, so bars compare across a row and never down a column. Set `max` for a rating with a known top.
 - Don't: Do not use it for three or more subjects. Columns of values with the measure at the start read better. → use **Table**, **DataTable**
@@ -57,7 +57,7 @@ Use ComparisonTable when someone is choosing between two things, or reading how 
 ## Accessibility
 
 - A table with a caption, a column heading per subject and a row heading per measure. The measure sits between the two values, so each value names its headings with `headers`: a screen reader says the subject and the measure on both sides.
-- The winner is marked by the written difference, not by colour: it is read as "410 km, better by 45 km".
+- The winner is marked by the written difference, not by color: it is read as "410 km, better by 45 km".
 - The bars are hidden from assistive technology; they repeat the numbers.
 
 ## Related
@@ -77,7 +77,7 @@ import { ComparisonTable } from "@sableui/react"
 	rows={[
 		{ label: "Range", values: [120, 95], better: "higher", format: (n) => `${n} km` },
 		{ label: "Weight", values: [18.4, 16.9], better: "lower", format: (n) => `${n} kg` },
-		{ label: "Frame", values: ["Steel", "Aluminium"] },
+		{ label: "Frame", values: ["Steel", "Aluminum"] },
 	]}
 />
 ```

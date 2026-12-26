@@ -11,7 +11,6 @@ export function FeedbackPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Feedback"
 				lede={ledeFor(feedbackMeta)}
 			/>

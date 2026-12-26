@@ -10,7 +10,7 @@ export const notFoundBlockMeta: BlockMeta = {
 	notes: [
 		"The heading says what happened in words; the code is a small mono label for people who look for it.",
 		"Two ways on, one primary. Never a dead end with only the browser's back button.",
-		"Capped at the `form` region width, so the short message stays a tight, centred column.",
+		"Capped at the `form` region width, so the short message stays a tight, centered column.",
 	],
 	a11y: [
 		"It renders the page's h1 — use it as the route's main content, inside <main>.",

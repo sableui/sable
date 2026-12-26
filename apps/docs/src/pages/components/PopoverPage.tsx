@@ -21,7 +21,6 @@ export function PopoverPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Popover"
 				lede={ledeFor(popoverMeta)}
 			/>

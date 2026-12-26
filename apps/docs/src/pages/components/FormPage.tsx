@@ -15,11 +15,12 @@ import {
 	Section,
 	ledeFor,
 } from "../../components/docs-ui"
+import { Prose } from "../../components/Markdown"
 
 export function FormPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Form" lede={ledeFor(formMeta)} />
+			<PageHeader title="Form" lede={ledeFor(formMeta)} />
 
 			<Section
 				title="Field"
@@ -150,10 +151,7 @@ export function FormPage() {
 			</Section>
 
 			<Section title="Focus after your own validation">
-				<p className="max-w-(--measure-prose) text-body-md text-muted-foreground">
-					When your onSubmit, or the promise it returns, sets errors on Fields, the first invalid control takes focus. If the
-					person has moved outside the form in the meantime, focus stays where they put it.
-				</p>
+				<Prose>{"When your onSubmit, or the promise it returns, sets errors on Fields, the first invalid control takes focus. If the person has moved outside the form in the meantime, focus stays where they put it."}</Prose>
 			</Section>
 
 			<MetaFooter meta={formMeta} />

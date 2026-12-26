@@ -23,8 +23,7 @@ import {
 export function FieldsetPage() {
 	return (
 		<>
-			<PageHeader
-				eyebrow="Components"
+			<PageHeader
 				title="Fieldset"
 				lede={ledeFor(fieldsetMeta)}
 			/>

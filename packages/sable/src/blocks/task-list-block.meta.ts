@@ -5,7 +5,7 @@ export const taskListBlockMeta: BlockMeta = {
 	family: "Dashboard",
 	kind: "card",
 	width: { min: "18rem", max: "20rem" },
-	summary: "A checklist card: a titled list of Checkbox rows with a category Badge each, a live count of what is left, and a quiet Add task action.",
+	summary: "A checklist card: a titled list of Checkbox rows with a category each in plain text, a live count of what is left, and a quiet Add task action.",
 	intent:
 		"Reach for this for a short, personal to-do list on a dashboard or in onboarding. A team's task board with assignees and status columns needs a Table or DataTable.",
 	notes: [
@@ -15,6 +15,6 @@ export const taskListBlockMeta: BlockMeta = {
 	],
 	a11y: [
 		"Every Checkbox has a real <Label htmlFor>, so the whole title is the click target and the accessible name.",
-		"Category Badges carry text; the tone only groups them visually.",
+		"The category is plain text outside the label, so a checkbox is named by its task alone.",
 	],
 }

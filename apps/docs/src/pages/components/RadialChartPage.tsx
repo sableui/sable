@@ -10,7 +10,7 @@ const SPLIT = [
 export function RadialChartPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Radial Chart" lede={ledeFor(radialChartMeta)} />
+			<PageHeader title="Radial Chart" lede={ledeFor(radialChartMeta)} />
 			<ComponentPlayground meta={radialChartMeta} />
 
 			<Section

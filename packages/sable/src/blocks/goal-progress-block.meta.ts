@@ -15,6 +15,6 @@ export const goalProgressBlockMeta: BlockMeta = {
 	],
 	a11y: [
 		"The rings' data table lists each goal and its percent.",
-		"Arrowing through the rings announces each goal; the legend names every ring's colour.",
+		"Arrowing through the rings announces each goal; the legend names every ring's color.",
 	],
 }

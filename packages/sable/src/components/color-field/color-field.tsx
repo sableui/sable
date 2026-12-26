@@ -132,14 +132,14 @@ export function ColorField({
 	allowTransparent = false,
 	allowAlpha = false,
 	swatches,
-	label = "Colour",
+	label = "Color",
 	name,
 	form,
 	readOnly = false,
 	required: _required,
 	transparentLabel = "Transparent",
 	hexLabel = defaultHexLabel,
-	eyedropperLabel = "Pick colour from screen",
+	eyedropperLabel = "Pick color from screen",
 	className,
 	...props
 }: ColorFieldProps) {

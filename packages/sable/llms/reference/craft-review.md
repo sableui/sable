@@ -33,12 +33,12 @@ Keep it to what a person would notice, at most five, each with what was built, w
 
 - Hierarchy comes from a clear jump (heading → title → body), then weight and space, before size. One screen needs few sizes: a title, a heading or two, body, a label and a caption. (`type-size-count`)
 - Cap reading text at --measure-prose (about 66 characters a line). (`measure`)
-- Paragraphs align to the start. Centre only a short heading and a lede of up to four lines. (`centred-paragraph`)
+- Paragraphs align to the start. Center only a short heading and a lede of up to four lines. (`centred-paragraph`)
 - Text of different sizes on one line shares a baseline: <Row align="baseline">, or items-baseline. (`shared-baseline`)
 - Punctuation hangs outside the text edge: a quotation's opening mark with sable-quote, a list's markers with sable-list. (`hanging-quote`)
 - Last lines are handled by the tier: display and heading tiers balance, title and body tiers (down to body-sm) refuse a stranded last word. Add text-balance or text-pretty only to change that. (`orphaned-heading`)
 - Never: list-inside on a list, or a bullet typed or drawn inside the text column. Instead: sable-list or sable-list-numbered on the native <ul> or <ol>. (`inline-list-marker`)
-- Never: Justified text, a centred paragraph, or reading copy below body-sm. Instead: Start-aligned and ragged at body-md; body-xs only for dense data. (`justified-text`, `small-reading-text`)
+- Never: Justified text, a centered paragraph, or reading copy below body-sm. Instead: Start-aligned and ragged at body-md; body-xs only for dense data. (`justified-text`, `small-reading-text`)
 
 **Judged on the rendered screen**
 
@@ -58,25 +58,25 @@ Keep it to what a person would notice, at most five, each with what was built, w
 - Never: Changing the root font-size (html { font-size: 14px }) to make a product denser. Instead: Workspace or <Density value="compact"> for denser controls and rows; --type-base only when the whole scale should shift, and then by a step (15), because it scales cell text too.
 - Never: A new font family, or raw font-feature-settings / font-variation-settings. Instead: The theme's sans, mono and optional display; font-variant-numeric and font-weight.
 
-## Colour
+## Color
 
 `sable docs color` has the reasons and the vocabulary. 2 more of its rules are enforced by a gate.
 
 **Measured by `sable inspect`**
 
-- Most of a screen is neutral. Saturated colour goes where attention should land. (`saturated-share`)
-- The colour that marks an action marks only actions. (`action-colour-heading`)
-- Hierarchy survives greyscale. (`hue-only-action`)
-- On a coloured fill, every line of text takes the fill's own ink (bg-primary with text-primary-foreground). Rank the lines by size, weight and space. A large coloured area that needs a quieter ink is a ColorScope. (`quiet-ink-on-fill`)
-- Never: A pure black page, or pure grey neutrals under a saturated brand colour, in a preset. Instead: A dark grey page (the bundled themes sit at 14–22% lightness) and neutrals carrying a little of the brand hue. (`black-page`)
+- Most of a screen is neutral. Saturated color goes where attention should land. (`saturated-share`)
+- The color that marks an action marks only actions. (`action-colour-heading`)
+- Hierarchy survives grayscale. (`hue-only-action`)
+- On a colored fill, every line of text takes the fill's own ink (bg-primary with text-primary-foreground). Rank the lines by size, weight and space. A large colored area that needs a quieter ink is a ColorScope. (`quiet-ink-on-fill`)
+- Never: A pure black page, or pure gray neutrals under a saturated brand color, in a preset. Instead: A dark gray page (the bundled themes sit at 14–22% lightness) and neutrals carrying a little of the brand hue. (`black-page`)
 
 **Judged on the rendered screen**
 
-- One brand colour. Everything else is a neutral, a status colour or a category colour.
+- One brand color. Everything else is a neutral, a status color or a category color.
 - Red and green belong to status. A category on a screen that shows status takes another family.
 - A preset's neutrals lean toward its brand hue.
-- Judge a colour where it is used, in every mode the app ships.
-- Never: A colour wash on every card, or a different hue for every section. Instead: Neutral surfaces, with colour on the one element each view is for.
+- Judge a color where it is used, in every mode the app ships.
+- Never: A color wash on every card, or a different hue for every section. Instead: Neutral surfaces, with color on the one element each view is for.
 - Never: text-primary or bg-primary on a heading, a decorative icon or an illustration. Instead: text-foreground for the heading; a tone or a palette family for decoration.
 - Never: tone="red" or tone="green" for a category that sits near real status. Instead: Another family (teal, blue, purple, pink, orange), and the status tones for status.
 - Never: Lowering a tone's chroma in dark mode to calm it. Instead: Keep the hue and chroma and move the lightness; use the -mark token on bars, dots and washes.
@@ -109,7 +109,7 @@ Keep it to what a person would notice, at most five, each with what was built, w
 **Measured by `sable inspect`**
 
 - A line that structures the screen is drawn at full strength: border-border for an edge, border-border-strong for the frames and rules a dense screen is read by. Never thin one with opacity. (`faint-structure`)
-- Never: A thick coloured stripe down one side of a rounded box (border-s-4 on a card, a callout or an alert). Instead: Note or Banner for a message; a tonal fill, a leading icon or a Badge for anything else. A square-edged quotation may keep a rule at its side. (`side-stripe`)
+- Never: A thick colored stripe down one side of a rounded box (border-s-4 on a card, a callout or an alert). Instead: Note or Banner for a message; a tonal fill, a leading icon or a Badge for anything else. A square-edged quotation may keep a rule at its side. (`side-stripe`)
 
 **Judged on the rendered screen**
 
@@ -131,7 +131,7 @@ Keep it to what a person would notice, at most five, each with what was built, w
 **Judged on the rendered screen**
 
 - Pick the elevation role, not a shadow value.
-- A recessed area inside a surface (a segmented-control track, a pad, a preview well) is sable-well, and it takes no outline. Whatever sits on the well takes the surface's own colour back (bg-popover inside a popover).
+- A recessed area inside a surface (a segmented-control track, a pad, a preview well) is sable-well, and it takes no outline. Whatever sits on the well takes the surface's own color back (bg-popover inside a popover).
 - One shadow per surface; never a heavy shadow with a heavy border.
 - Do not elevate a static section to make it stand out.
 - For modals, the scrim is the primary depth cue.
@@ -185,7 +185,7 @@ Keep it to what a person would notice, at most five, each with what was built, w
 - Decorative layers over content take pointer-events-none and aria-hidden.
 - Check focus and disabled states under forced-colors: active.
 - Never: Color as the only signal (a red border with no message). Instead: Color plus text or an icon.
-- Never: A label fill painted on a mark that carries no text — a meter, a segmented bar, a status dot, a chart series, a soft tint. Instead: The colour's `-mark` token (`bg-success-mark`, `bg-tone-warning-mark/15`): the same hue lifted and saturated, held to 2:1 on the page. Text contrast is for text; a graphic owes visibility, and 3:1 (WCAG 1.4.11) only when it is the sole carrier of its meaning.
+- Never: A label fill painted on a mark that carries no text — a meter, a segmented bar, a status dot, a chart series, a soft tint. Instead: The color's `-mark` token (`bg-success-mark`, `bg-tone-warning-mark/15`): the same hue lifted and saturated, held to 2:1 on the page. Text contrast is for text; a graphic owes visibility, and 3:1 (WCAG 1.4.11) only when it is the sole carrier of its meaning.
 - Never: Blocking paste, or type="number" for codes and card numbers. Instead: type="text" inputMode="numeric" with the right autocomplete.
 - Never: forced-color-adjust: none to 'fix' high-contrast mode. Instead: Let the system colors apply; verify the result.
 - Never: outline: none without a replacement that survives forced colors. Instead: focus-visible:outline-hidden with focus-visible:ring-2 ring-ring. outline-hidden is a transparent outline that forced colors paint; a ring alone is a box-shadow, which they drop.

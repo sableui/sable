@@ -10,6 +10,16 @@ const utilities = [...css.matchAll(/@utility text-([\w-]+)\s*\{([^}]+)\}/g)]
 const declared = new Set([...TYPE_SCALE_TOKENS, ...TYPE_REFINEMENT_TOKENS, ...TYPE_OVERLINE_TOKENS, ...TYPE_UI_TOKENS])
 
 describe("typography art direction", () => {
+	it("floors the fluid display tier at the tier below it", () => {
+		const size = utilities.find((u) => u[1] === "display-4xl")?.[2]
+		expect(size).toMatch(/max\(clamp\([^)]*\), var\(--type-display-3xl-size, 6rem\)\)/)
+	})
+
+	it("sets tabular figures on a description list's values", () => {
+		const list = css.slice(css.indexOf("@utility sable-list-dl {"), css.indexOf("@utility sable-list-dl-2"))
+		expect(list).toContain("font-variant-numeric: tabular-nums;")
+	})
+
 	it("advertises every typography variable consumed by a paired utility", () => {
 		const unadvertised = utilities.flatMap((match) => [...match[2].matchAll(/var\(--(type-[\w-]+)/g)]
 			.map((token) => token[1]).filter((token) => !declared.has(token as never)))
@@ -68,7 +78,7 @@ describe("typography art direction", () => {
 	})
 
 	it("preserves fallback sizes and naming-case while allowing scoped overrides", () => {
-		expect(css).toContain("font-size: calc(var(--type-display-4xl-size, clamp(4.5rem, 12vw, 12rem)) * var(--type-base, 16) / 16 * var(--screen-scale, 1))")
+		expect(css).toContain("font-size: calc(var(--type-display-4xl-size, max(clamp(4.5rem, 12vw, 12rem), var(--type-display-3xl-size, 6rem))) * var(--type-base, 16) / 16 * var(--screen-scale, 1))")
 		expect(css).toContain("font-weight: var(--type-body-md-weight, 400)")
 		// Controls and navigation sit one step over body, below titles and headings.
 		for (const tier of ["lg", "md", "sm", "xs"]) expect(css).toContain(`font-weight: var(--type-label-${tier}-weight, 500)`)
@@ -94,7 +104,7 @@ describe("typography art direction", () => {
 
 	describe("the base size rebuilds the page scale", () => {
 		const page = utilities.filter((utility) => !utility[1].startsWith("ui-") && /font-size:/.test(utility[2]))
-		const SIZE = /font-size: calc\(var\(--type-([\w-]+)-size, (clamp\(([\d.]+)rem, [^)]*\)|(?:var\(--type-body-(?:md|sm)-size, )?([\d.]+)rem\)?)\) \* var\(--type-base, 16\) \/ 16 \* var\(--screen-scale, 1\)\);/
+		const SIZE = /font-size: calc\(var\(--type-([\w-]+)-size, ((?:max\()?clamp\(([\d.]+)rem, [^)]*\)(?:, var\(--type-display-3xl-size, [\d.]+rem\)\))?|(?:var\(--type-body-(?:md|sm)-size, )?([\d.]+)rem\)?)\) \* var\(--type-base, 16\) \/ 16 \* var\(--screen-scale, 1\)\);/
 
 		it("scales every page tier by --type-base where the size is used", () => {
 			// At the use site, so a theme's declared tier values and a consumer's

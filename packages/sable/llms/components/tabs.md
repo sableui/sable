@@ -41,8 +41,8 @@ Use Tabs to switch between related panels within the same page context.
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| Tabs (Root) | Base UI Tabs.Root props (value, defaultValue, onValueChange, orientation) | defaultValue: 0 | Controls the active tab. Uncontrolled via defaultValue; controlled via value + onValueChange. orientation="vertical" sets the list beside its panels: a column of tabs ruled on its end edge, the mark travelling on y, and Up/Down arrows moving between tabs. |
-| orientation | "horizontal" \| "vertical" | "horizontal" | On Tabs. vertical sets the list beside its panels: a column of tabs ruled on its end edge, the mark travelling on y, and Up/Down arrows moving between tabs. A horizontal list that overflows scrolls with an edge fade instead. |
+| Tabs (Root) | Base UI Tabs.Root props (value, defaultValue, onValueChange, orientation) | defaultValue: 0 | Controls the active tab. Uncontrolled via defaultValue; controlled via value + onValueChange. orientation="vertical" sets the list beside its panels: a column of tabs ruled on its end edge, the mark traveling on y, and Up/Down arrows moving between tabs. |
+| orientation | "horizontal" \| "vertical" | "horizontal" | On Tabs. vertical sets the list beside its panels: a column of tabs ruled on its end edge, the mark traveling on y, and Up/Down arrows moving between tabs. A horizontal list that overflows scrolls with an edge fade instead. |
 | motion | "full" \| "subtle" \| "off" | "full" | On Tabs: how much motion this component uses: `full` (default) inherits the app's policy, `subtle` keeps feedback and drops the glide, `off` stills it. It can only turn motion down — it never overrides a reader's reduce-motion setting. |
 
 ## Tokens used
@@ -51,7 +51,7 @@ Use Tabs to switch between related panels within the same page context.
 
 ## Motion
 
-- **arrival** · Root · _no motion_ — Tabs arrive with the section they organise. An entrance of their own would announce navigation chrome louder than the content it navigates.
+- **arrival** · Root · _no motion_ — Tabs arrive with the section they organize. An entrance of their own would announce navigation chrome louder than the content it navigates.
 - **response** · TabsTrigger · `motion-interactive` — The label steps from muted to foreground under the pointer; the ease is what makes that read as an answer rather than a repaint.
 - **transition** · Indicator · `motion-glide` — One underline (or pill) travels to the new tab and stretches to its width. A mark that teleports makes the reader re-find the selection on every click; one that moves is tracked without looking. Expressive: motion="subtle" lands it in place. Each tab's own mark is the fallback until the indicator has measured, so the server render is already right.
 - **transition** · TabsPanel · `animate-fade-in` — The incoming panel fades in, opacity only, so a switch between two similar panels still registers. Skipped on first render (activation direction "none") so a page of tabs does not fade in on load, and the outgoing panel leaves layout at once so a quick second click never stacks both.

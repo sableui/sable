@@ -687,7 +687,7 @@ TreeRow.displayName = "TreeRow"
 type EmptyProps = ComponentProps<"div"> & {
 	/**
 	 * The depth of the branch that is empty — pass the depth its rows would
-	 * use, so the line starts on the same edge as those rows' disclosure column.
+	 * use, so the line starts where those rows' names do.
 	 * @default the parent row's depth + 1 inside a `subtree`, else 0 (the rail)
 	 */
 	depth?: number
@@ -720,6 +720,10 @@ type EmptyProps = ComponentProps<"div"> & {
  * an empty section should offer **one** way forward. A prose sentence *and* an
  * add row is two, and the sentence is the one carrying no affordance — so
  * `message` is a single line and the action is a slot, not a sibling.
+ *
+ * The line keeps a row's two leading columns and leaves them empty, so its text
+ * is on the edge of the names around it. Started at the disclosure column, it
+ * stood to the left of every sibling, since a leaf shows nothing there.
  */
 export function TreeEmpty({
 	depth: depthProp,
@@ -753,11 +757,17 @@ export function TreeEmpty({
 			<p
 				style={dropTarget ? undefined : { paddingInlineStart: treeIndent(depth) }}
 				className={cn(
-					"flex h-(--control-xs) items-center text-ui-body text-muted-foreground",
+					"flex h-(--control-xs) items-center gap-1.5 text-ui-body text-muted-foreground",
 					dropTarget ? "justify-center" : "pe-2",
 				)}
 			>
-				{message}
+				{dropTarget ? null : (
+					<>
+						<span aria-hidden style={COLUMN_BOX} className="shrink-0" />
+						<span aria-hidden style={COLUMN_BOX} className="shrink-0" />
+					</>
+				)}
+				<span className="min-w-0">{message}</span>
 			</p>
 			{action}
 			{children}

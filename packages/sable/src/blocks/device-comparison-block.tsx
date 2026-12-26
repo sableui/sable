@@ -46,7 +46,7 @@ export function DeviceComparisonBlock({ className, framed = true }: DeviceCompar
 			<div className="flex flex-col border-b border-border @lg/devices:flex-row">
 				<CardHeader className="flex-1 pb-[var(--card-p,--spacing(6))]">
 					<CardTitle render={<h2 />}>Visitors by device</CardTitle>
-					<CardDescription>The last 30 days. Pick a device to plot it.</CardDescription>
+					<CardDescription>Last 30 days, by day</CardDescription>
 				</CardHeader>
 				{/* The totals ARE the switch: one pressed tile per series. The tiles
 				    divide themselves; this edge sets them off from the header, under

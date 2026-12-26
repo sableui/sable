@@ -63,7 +63,7 @@ export const logViewerMeta: ComponentMeta = {
 			{
 				guidance: "dont",
 				description:
-					"Do not mark routine lines as warnings to add colour. When half the log is inked, the one line that matters is hidden again.",
+					"Do not mark routine lines as warnings to add color. When half the log is inked, the one line that matters is hidden again.",
 			},
 		],
 	},
@@ -76,7 +76,7 @@ export const logViewerMeta: ComponentMeta = {
 			name: "lines",
 			type: 'readonly { text: string; level?: "info" | "warning" | "error"; time?: string; tag?: string; number?: number; id?: string | number }[]',
 			description:
-				"The log, oldest line first. time is already formatted. tag is one short fact beside it, such as a status code. number defaults to the line's place and may repeat. id is a stable identity, needed only when old lines are dropped from the front and their numbers are missing or repeat. Text is plain: strip terminal colour codes first. Past 500 lines only those near the viewport are in the DOM.",
+				"The log, oldest line first. time is already formatted. tag is one short fact beside it, such as a status code. number defaults to the line's place and may repeat. id is a stable identity, needed only when old lines are dropped from the front and their numbers are missing or repeat. Text is plain: strip terminal color codes first. Past 500 lines only those near the viewport are in the DOM.",
 		},
 		{ name: "lineNumbers", type: "boolean", default: "true", description: "Show line numbers. They are left out of selected and copied text." },
 		{ name: "wrap", type: "boolean", default: "true", description: "Wrap long messages under themselves. false keeps each on one line and scrolls the log sideways." },
@@ -152,7 +152,7 @@ export const logViewerMeta: ComponentMeta = {
 		},
 	],
 	a11y: [
-		"The lines sit in a focusable, labelled region with role=\"log\" and aria-live=\"off\": it is announced as a log and scrolls with the arrow and page keys, but a running stream is not read out line by line.",
+		"The lines sit in a focusable, labeled region with role=\"log\" and aria-live=\"off\": it is announced as a log and scrolls with the arrow and page keys, but a running stream is not read out line by line.",
 		"Warnings and errors carry the word as well as the ink, in every layout.",
 		"Line copy is one tab stop, not one per line: Tab from the log reaches the button on the first line in view and Up and Down move it.",
 		"Following stops as soon as the reader scrolls up and never pulls them back; Jump to latest is an ordinary button after the log in tab order, and focus returns to the log when it is used.",

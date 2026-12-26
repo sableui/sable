@@ -3,6 +3,7 @@
 import { Avatar, AvatarGroup } from "../components/avatar"
 import { Button } from "../components/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/card"
+import { Field } from "../components/form"
 import { Input } from "../components/input"
 import { cn } from "../lib/cn"
 
@@ -38,13 +39,15 @@ export function InviteTeamBlock({ className, framed = true, onSend }: InviteTeam
 					))}
 				</AvatarGroup>
 				<form
-					className="flex gap-2"
+					className="flex items-end gap-2"
 					onSubmit={(event) => {
 						event.preventDefault()
 						onSend?.(String(new FormData(event.currentTarget).get("email") ?? ""))
 					}}
 				>
-					<Input name="email" type="email" placeholder="name@company.com" aria-label="Email address" />
+					<Field label="Email address" name="email" className="min-w-0 flex-1">
+						<Input type="email" autoComplete="off" placeholder="name@company.com" />
+					</Field>
 					<Button type="submit">Send</Button>
 				</form>
 			</CardContent>

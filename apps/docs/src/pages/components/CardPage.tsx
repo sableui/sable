@@ -37,7 +37,7 @@ const MEMBERS = [
 export function CardPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Card" lede={ledeFor(cardMeta)} />
+			<PageHeader title="Card" lede={ledeFor(cardMeta)} />
 
 			<ComponentPlayground meta={cardMeta} />
 

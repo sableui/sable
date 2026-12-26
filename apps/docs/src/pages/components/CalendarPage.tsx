@@ -26,7 +26,6 @@ export function CalendarPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Calendar"
 				lede={ledeFor(calendarMeta)}
 			/>

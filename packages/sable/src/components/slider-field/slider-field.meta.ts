@@ -25,7 +25,7 @@ export const sliderFieldMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description:
-					"Give it real bounds. The fill is the value's share of min to max, so the range has to be one a reader would recognise: 0 to 100%, 0 to 20px.",
+					"Give it real bounds. The fill is the value's share of min to max, so the range has to be one a reader would recognize: 0 to 100%, 0 to 20px.",
 			},
 			{
 				guidance: "do",

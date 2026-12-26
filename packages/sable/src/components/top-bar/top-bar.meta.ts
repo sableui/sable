@@ -65,7 +65,7 @@ export const topBarMeta: ComponentMeta = {
 		anatomy: [
 			{ name: "TopBar", required: true, description: "The sticky <header>: brand, nav, search and actions slots on one row." },
 			{ name: "TopBarBrand", required: false, description: "The mark and product name, usually a link home." },
-			{ name: "TopBarNav", required: false, description: "The labelled <nav>. Scrolls sideways under an edge fade if the links outgrow the row." },
+			{ name: "TopBarNav", required: false, description: "The labeled <nav>. Scrolls sideways under an edge fade if the links outgrow the row." },
 			{ name: "TopBarLink", required: false, description: "One destination, with the current state." },
 		],
 	},
@@ -128,7 +128,7 @@ export const topBarMeta: ComponentMeta = {
 			slot: "response",
 			recipe: "motion-interactive",
 			part: "TopBarLink",
-			why: "The hover fill and ink ease, so crossing the row reads as the pointer travelling rather than links flashing.",
+			why: "The hover fill and ink ease, so crossing the row reads as the pointer traveling rather than links flashing.",
 		},
 		{
 			slot: "transition",

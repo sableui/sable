@@ -12,7 +12,6 @@ export function BannerPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Banner"
 				lede={ledeFor(bannerMeta)}
 			/>

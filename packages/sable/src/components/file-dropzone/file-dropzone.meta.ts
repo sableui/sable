@@ -118,7 +118,7 @@ export const fileDropzoneMeta: ComponentMeta = {
 			name: "label",
 			type: "ReactNode",
 			default: '"Drop a file here or browse"',
-			description: "The visible call to action. Pluralised automatically when `multiple`.",
+			description: "The visible call to action. Pluralized automatically when `multiple`.",
 		},
 		{
 			name: "description",

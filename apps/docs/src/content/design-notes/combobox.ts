@@ -1,7 +1,7 @@
 import type { DesignNotes } from "."
 
 export default {
-	intro: "Pick one option, or several, from a long list by typing to filter it. Several picks show as chips. For short lists, a select is easier.",
+	intro: "Pick one or more options from a long list by typing to filter it. For short lists, a select is easier.",
 	do: [
 		"Write a helpful message for when nothing matches.",
 		"Give it a label when it sits in a form.",

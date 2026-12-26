@@ -27,7 +27,8 @@ import { Badge, Button, Card, CardAction, CardContent, CardDescription, CardHead
 
 const invoice = {
 	number: "Invoice 1042",
-	customer: "Mara Okafor · Brand direction",
+	customer: "Mara Okafor",
+	project: "Brand direction",
 	lines: [
 		{ label: "Design review", amount: 480 },
 		{ label: "Project assets", amount: 120 },
@@ -67,7 +68,7 @@ export function InvoicePreviewBlock({ className, framed = true, onSend }: Invoic
 		<Card variant={framed ? "default" : "flat"} className={cn("w-full max-w-xs", className)}>
 			<CardHeader>
 				<CardTitle render={<h2 />}>{invoice.number}</CardTitle>
-				<CardDescription>{invoice.customer}</CardDescription>
+				<CardDescription>{invoice.project} for {invoice.customer}</CardDescription>
 				<CardAction>
 					<Badge tone={state === "sent" ? "success" : "neutral"} size="sm">
 						{state === "sent" ? "Sent" : "Draft"}

@@ -14,6 +14,6 @@ export const chatThreadBlockMeta: BlockMeta = {
 	],
 	a11y: [
 		"Each Message carries a messageId, so a thread can be addressed and announced item by item.",
-		"Direction is shown by alignment and colour; when senders matter, add the sender's name to each Message.",
+		"Direction is shown by alignment and color; when senders matter, add the sender's name to each Message.",
 	],
 }

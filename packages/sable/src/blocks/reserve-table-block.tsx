@@ -73,8 +73,8 @@ export function ReserveTableBlock({ className, framed = true, onReserve, onCance
 								<DateTile date={date} />
 								<div className="flex min-w-0 flex-col">
 									<span className="text-title-lg">Table for {guests}</span>
-									<span className="text-body-sm text-muted-foreground">
-										{weekday.format(date)} · {venue.service}
+									<span className="flex flex-wrap gap-x-3 text-body-sm text-muted-foreground">
+										<span>{weekday.format(date)}</span> <span>{venue.service}</span>
 									</span>
 								</div>
 							</CardContent>

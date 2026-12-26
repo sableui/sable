@@ -78,14 +78,14 @@ export const checkboxCardMeta: ComponentMeta = {
 		{
 			name: "icon",
 			type: "ReactNode",
-			description: "Optional glyph (a solid <Icon>) in the tone colour. Its presence switches to the two-dimensional card RadioCard uses — icon top-left, checkbox top-right, copy below — so the two cards match in one form.",
+			description: "Optional glyph (a solid <Icon>) in the tone color. Its presence switches to the two-dimensional card RadioCard uses — icon top-left, checkbox top-right, copy below — so the two cards match in one form.",
 		},
 		{
 			name: "tone",
 			type: '"neutral" | "3" | "2" | "1" | "info" | "warning"',
 			default: '"neutral"',
 			description:
-				"Semantic colour the checked state carries across the border, checkbox box, and icon.",
+				"Semantic color the checked state carries across the border, checkbox box, and icon.",
 		},
 		{
 			name: "value",
@@ -150,7 +150,7 @@ export const checkboxCardMeta: ComponentMeta = {
 			slot: "response",
 			recipe: "motion-interactive",
 			part: "Box",
-			why: "The box fills with the primary colour as it is checked; easing the fill keeps the mark and the box changing as one event rather than two frames apart.",
+			why: "The box fills with the primary color as it is checked; easing the fill keeps the mark and the box changing as one event rather than two frames apart.",
 		},
 		{
 			slot: "transition",
@@ -168,7 +168,7 @@ export const checkboxCardMeta: ComponentMeta = {
 	a11y: [
 		"Base UI provides the checkbox role, aria-checked, hidden native input, keyboard toggle, and data-[checked]/data-disabled state.",
 		"The whole card is the hit target; focus draws a 2px outline outside the card (not a ring, so the checked tone ring survives focus); Space toggles the focused card.",
-		"Selection never relies on colour alone — the filled checkbox box + check mark and the card border all shift.",
+		"Selection never relies on color alone — the filled checkbox box + check mark and the card border all shift.",
 		"A parent select-all Checkbox gets aria-checked=mixed and aria-controls pointing at its children from Base UI; give it a visible label.",
 	],
 	examples: [

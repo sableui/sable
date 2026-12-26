@@ -85,7 +85,7 @@ Use Combobox when users choose from a list that benefits from typing, filtering,
 - The chevron Trigger carries an aria-label and toggles the suggestions popup.
 - ComboboxEmpty announces filter results politely; keep it mounted (do not conditionally render it).
 - Animate open/close via data-[starting-style]/data-[ending-style] attributes.
-- With `multiple`, the listbox is multi-selectable and each chip's remove button is labelled by `removeLabel` (default `Remove {label}`); Backspace in an empty field removes the last chip and ←/→ move between chips, so every chip is reachable without a pointer.
+- With `multiple`, the listbox is multi-selectable and each chip's remove button is labeled by `removeLabel` (default `Remove {label}`); Backspace in an empty field removes the last chip and ←/→ move between chips, so every chip is reachable without a pointer.
 - ComboboxVirtualList gives every rendered row aria-setsize (the full filtered count) and aria-posinset, so a screen reader is told the size of the list rather than the size of the window.
 - A highlight that lands on a row the window has not rendered is scrolled into view by the root, which forwards it to the list; Base UI's own scrollIntoView only reaches rows that exist.
 

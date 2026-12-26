@@ -12,7 +12,6 @@ export function TextareaPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Textarea"
 				lede={ledeFor(textareaMeta)}
 			/>

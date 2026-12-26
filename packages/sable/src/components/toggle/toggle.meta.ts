@@ -45,7 +45,7 @@ export const toggleMeta: ComponentMeta = {
 			},
 			{
 				guidance: "do",
-				description: "Over a picture, a map or a scene use variant=\"floating\", inside data-floating=\"glass\" where the product wants glass. The pressed option is the material's two colours reversed; do not put an accent fill on it.",
+				description: "Over a picture, a map or a scene use variant=\"floating\", inside data-floating=\"glass\" where the product wants glass. The pressed option is the material's two colors reversed; do not put an accent fill on it.",
 			},
 			{
 				guidance: "dont",
@@ -102,7 +102,7 @@ export const toggleMeta: ComponentMeta = {
 			type: '"default" | "floating"',
 			default: '"default"',
 			description:
-				"On ToggleGroup or a lone Toggle: `floating` is for a control over a picture or a scene. The track (or each loose toggle) wears the theme's floating material, solid or glass, and the pressed option reverses its two colours.",
+				"On ToggleGroup or a lone Toggle: `floating` is for a control over a picture or a scene. The track (or each loose toggle) wears the theme's floating material, solid or glass, and the pressed option reverses its two colors.",
 		},
 		{
 			name: "onHighlightChange",
@@ -113,7 +113,7 @@ export const toggleMeta: ComponentMeta = {
 		{
 			name: "leading",
 			type: "ReactNode",
-			description: "On Toggle: before the label, an icon, a colour dot, a thumbnail.",
+			description: "On Toggle: before the label, an icon, a color dot, a thumbnail.",
 		},
 		{
 			name: "trailing",
@@ -203,7 +203,7 @@ export const toggleMeta: ComponentMeta = {
 	a11y: [
 		"Base UI sets aria-pressed on each Toggle and manages the pressed/disabled states.",
 		"ToggleGroup provides arrow-key roving focus across its items; loopFocus wraps at the ends. A list moves with Up and Down.",
-		"In forced colors the pressed option takes the system's selected colours.",
+		"In forced colors the pressed option takes the system's selected colors.",
 		"onHighlightChange is visual preview only: focus moves, the pressed state does not, so a screen reader hears each option and its state as it always did. Announce nothing for a preview; the choice is announced when it is made. Escape ends a preview without closing the dialog around it.",
 		"Pressed styling reads from the data-[pressed] attribute; disabled items are dimmed and non-interactive.",
 		"Always supply an aria-label (or visible text) when a Toggle holds only an icon.",

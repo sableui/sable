@@ -10,7 +10,7 @@ import {
 export function TabsPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Tabs" lede={ledeFor(tabsMeta)} />
+			<PageHeader title="Tabs" lede={ledeFor(tabsMeta)} />
 
 			<Section
 				title="Basic"

@@ -17,7 +17,7 @@ export function InputGroupPage() {
 
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Input Group" lede={ledeFor(inputGroupMeta)} />
+			<PageHeader title="Input Group" lede={ledeFor(inputGroupMeta)} />
 
 			<ComponentPlayground meta={inputGroupMeta} />
 

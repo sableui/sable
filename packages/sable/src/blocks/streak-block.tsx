@@ -104,6 +104,9 @@ export function StreakBlock({ className, framed = true, onSelectDay }: StreakBlo
 					unit={shown.unit}
 					size="sm"
 					weekdayLabels="none"
+					// The grid keeps a small margin for its focus ring; this takes it back, so
+					// the first week starts on the card's text edge.
+					className="-ms-2 w-auto"
 					selectedDate={day}
 					onSelectDate={(date: string) => {
 						setDay(date)

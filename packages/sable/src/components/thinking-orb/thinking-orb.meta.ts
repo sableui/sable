@@ -68,7 +68,7 @@ export const thinkingOrbMeta: ComponentMeta = {
 			type: '"orbit" | "globe" | "mesh"',
 			default: '"orbit"',
 			description:
-				"Which cloud to draw. orbit = generic working, globe = searching/retrieving (a scan band sweeps pole to pole), mesh = relating things (nodes wire to near neighbours and signals run the edges).",
+				"Which cloud to draw. orbit = generic working, globe = searching/retrieving (a scan band sweeps pole to pole), mesh = relating things (nodes wire to near neighbors and signals run the edges).",
 		},
 		{
 			name: "size",
@@ -127,14 +127,14 @@ export const thinkingOrbMeta: ComponentMeta = {
 			slot: "activity",
 			recipe: "custom",
 			part: "Root",
-			why: "The cloud is drawn per frame on a canvas by one requestAnimationFrame loop shared by every orb on the page — no CSS animation exists to name here. The loop reads the motion policy itself, which is the part worth checking when auditing: `custom` means the kill-switch is honoured in JS rather than by --motion-scale.",
+			why: "The cloud is drawn per frame on a canvas by one requestAnimationFrame loop shared by every orb on the page — no CSS animation exists to name here. The loop reads the motion policy itself, which is the part worth checking when auditing: `custom` means the kill-switch is honored in JS rather than by --motion-scale.",
 		},
 	],
 	a11y: [
 		"Wrapped in role=status, a polite live region, with an aria-label (default 'Thinking'); the canvas itself is aria-hidden.",
 		"Because that label is the live region's accessible name, it must not change while the orb is mounted — a name that churns re-announces on every change, so a phase recomputed per streamed delta becomes an interruption per delta. Keep the label constant and let the phase live in adjacent text; announce an outcome once when the work settles, from a separate region.",
 		"Ink is the element's computed color, so contrast is the consumer's token choice — pair with foreground or muted-foreground rather than a decorative tint.",
-		"Honours the motion policy: under prefers-reduced-motion or <MotionProvider> off, it paints one still frame and never starts an animation loop.",
+		"Honors the motion policy: under prefers-reduced-motion or <MotionProvider> off, it paints one still frame and never starts an animation loop.",
 		"The loop also stops when the orb scrolls out of view or the tab is backgrounded, so a forgotten orb cannot burn a CPU core.",
 	],
 	examples: [

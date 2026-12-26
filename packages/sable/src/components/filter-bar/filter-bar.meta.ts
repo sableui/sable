@@ -174,7 +174,7 @@ export const filterBarMeta: ComponentMeta = {
 	a11y: [
 		"The bar is a named group. Views are a group of toggle buttons with aria-pressed: one tab stop, and the arrow keys move between them.",
 		"results is a polite live region that is in the page from the first render, so a change to it is announced and its first value is not. The filter sheet repeats it, because the bar behind an open sheet is hidden from assistive tech.",
-		"Each filter with options is a combobox named by the filter's label, with the chosen option as its value. A set filter differs in words as well as colour: \"Type: Hotel\" against \"Type\".",
+		"Each filter with options is a combobox named by the filter's label, with the chosen option as its value. A set filter differs in words as well as color: \"Type: Hotel\" against \"Type\".",
 		"A filter with its own control is a button that opens a popover named after the filter; in the sheet the control sits in a group of that name. Label the fields inside it when there is more than one.",
 		"Clear and the chips disappear when pressed, so focus moves to the first filter, or to the Filters button when the bar is narrow.",
 	],

@@ -14,7 +14,7 @@ export const newsletterBlockMeta: BlockMeta = {
 		"The field and button sit side by side from sm up and stack on a phone, where the button goes full width.",
 	],
 	a11y: [
-		"The input has a real (visually hidden) <label>, not just a placeholder.",
+		"The input has a visible Field label, not just a placeholder.",
 		"The CardTitle renders an h2, so the sign-up is reachable by heading in a footer.",
 	],
 }

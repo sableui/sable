@@ -58,7 +58,7 @@ Use Queue for the list a player works through: tracks, episodes, videos. It draw
 
 - **arrival** · Root · _no motion_ — The panel that holds it stages the arrival.
 - **response** · Item · `motion-interactive` — The row fills under the pointer and play appears on its cover, before either is pressed.
-- **transition** · Moved item and its neighbours · _custom (outside the recipe layer)_ — Board's own: the item glides from the pointer, or its old place, to its new one and the rest slide apart, so a move of one row in a list of near-identical rows can be followed.
+- **transition** · Moved item and its neighbors · _custom (outside the recipe layer)_ — Board's own: the item glides from the pointer, or its old place, to its new one and the rest slide apart, so a move of one row in a list of near-identical rows can be followed.
 - **activity** · Current item · `motion-equalizer` — TrackRow's bars, on the one row that is playing.
 
 ## Accessibility

@@ -3,8 +3,8 @@ import type { DesignNotes } from "."
 export default {
 	intro: "The surface a chat message sits on. Its color says who is speaking.",
 	do: [
-		"Use muted for the other person and primary for your own messages.",
-		"Drop the box for long answers with code, lists or tables.",
+		"Use tint for your own messages and outline for the other person.",
+		"Use plain, with no box, for long answers with code, lists or tables.",
 		"Show the tail only on the first message in a run.",
 	],
 	dont: [

@@ -14,6 +14,6 @@ export const testimonialBlockMeta: BlockMeta = {
 	],
 	a11y: [
 		"<figure> + <blockquote> + <figcaption> tie the quote to the person who said it.",
-		"The section is labelled \"Customer story\" so it is reachable as a landmark.",
+		"The section is labeled \"Customer story\" so it is reachable as a landmark.",
 	],
 }

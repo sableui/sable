@@ -2,7 +2,7 @@
 
 A photo with its adjustments under it: PropertyRows that pair a Slider with a ScrubField, a ColorField tint, and Reset and Save at the foot — all applied live to the preview.
 
-**Intent:** Reach for this as the inspector of an image, video or canvas tool: a few numeric properties and a colour, changed while watching the result. A whole editor with layers and panels is the Workspace shell with PanelSections; a single percentage a reader sets once is a Slider.
+**Intent:** Reach for this as the inspector of an image, video or canvas tool: a few numeric properties and a color, changed while watching the result. A whole editor with layers and panels is the Workspace shell with PanelSections; a single percentage a reader sets once is a Slider.
 
 **Block:** Media & files · card · designed for 18rem–20rem wide (fills its container up to the max)
 
@@ -16,7 +16,7 @@ A photo with its adjustments under it: PropertyRows that pair a Slider with a Sc
 
 ## Accessibility
 
-- Each adjustment is a named slider and a labelled number input, so it can be set by dragging, arrow keys or typing.
+- Each adjustment is a named slider and a labeled number input, so it can be set by dragging, arrow keys or typing.
 - The photo's alt is its title. The tint overlay is decorative and hidden from assistive technology.
 
 ## Source

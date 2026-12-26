@@ -72,7 +72,7 @@ function LiveCredits() {
 export function MeterPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Meter" lede={ledeFor(meterMeta)} />
+			<PageHeader title="Meter" lede={ledeFor(meterMeta)} />
 
 			<ComponentPlayground meta={meterMeta} />
 

@@ -1,6 +1,6 @@
 # TrafficTrendBlock
 
-A trend card: a stacked gradient AreaChart of two series by day, a time-range ToggleGroup in the header, and a one-line takeaway with its direction in the footer.
+A trend card: a LineChart comparing two series by day, a time-range ToggleGroup in the header, and a one-line takeaway in the footer.
 
 **Intent:** Reach for this as the headline chart of a dashboard or an analytics section on a landing page. For a single number with a small trend beside it, KpiSparklineBlock is lighter.
 
@@ -9,13 +9,14 @@ A trend card: a stacked gradient AreaChart of two series by day, a time-range To
 ## Notes
 
 - Switching the range eases the chart from one shape to the next instead of redrawing it.
-- The footer states the takeaway in words, so the card says something even before the chart is read. In a narrow card the observation moves to its own line instead of wrapping mid-phrase.
+- The footer states the takeaway in words, worked out from the days showing, so it changes with the range and always agrees with the lines.
+- Two lines from one zero, not a stack: the higher line is the larger series. Straight segments keep each day exact, with a dot per day from thirty days down.
 - The tooltip heading spells out the weekday; the axis keeps short dates so they fit.
 
 ## Accessibility
 
 - The chart's accessible name includes the range showing, and its data table updates with it.
-- The range control is a labelled ToggleGroup; the chart is one tab stop with arrow-key navigation.
+- The range control is a labeled ToggleGroup; the chart is one tab stop with arrow-key navigation.
 
 ## Source
 
@@ -23,7 +24,7 @@ A trend card: a stacked gradient AreaChart of two series by day, a time-range To
 "use client"
 
 import { useState } from "react"
-import { AreaChart, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, cn, Icon, Toggle, ToggleGroup } from "@sableui/react"
+import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, cn, LineChart, Toggle, ToggleGroup } from "@sableui/react"
 
 /** 90 days of visitors — replace with your own rows ({ date, desktop, mobile }). */
 const days = Array.from({ length: 90 }, (_, i) => {
@@ -38,7 +39,7 @@ const days = Array.from({ length: 90 }, (_, i) => {
 const series = [
 	{ key: "desktop", label: "Desktop" },
 	{ key: "mobile", label: "Mobile" },
-]
+] as const
 
 const ranges = [
 	{ id: "90d", label: "3 months", days: 90 },
@@ -61,6 +62,10 @@ export interface TrafficTrendBlockProps {
 export function TrafficTrendBlock({ className, framed = true }: TrafficTrendBlockProps) {
 	const [range, setRange] = useState("90d")
 	const shown = days.slice(-(ranges.find((r) => r.id === range)?.days ?? 90))
+	// Worked out from the days on the chart, so the caption cannot contradict it.
+	const totals = series.map((s) => ({ label: s.label, visitors: shown.reduce((sum, d) => sum + d[s.key], 0) }))
+	const all = totals.reduce((sum, t) => sum + t.visitors, 0)
+	const top = totals.reduce((best, t) => (t.visitors > best.visitors ? t : best))
 	return (
 		<Card variant={framed ? "default" : "flat"} className={cn("@container/trend w-full max-w-3xl", className)}>
 			<CardHeader className="@max-sm/trend:has-data-[slot=card-action]:grid-cols-1">
@@ -79,28 +84,25 @@ export function TrafficTrendBlock({ className, framed = true }: TrafficTrendBloc
 				</CardAction>
 			</CardHeader>
 			<CardContent>
-				<AreaChart
+				<LineChart
 					label={`Visitors per day, last ${ranges.find((r) => r.id === range)?.label}`}
 					data={shown}
 					index="date"
-					series={series}
+					series={[...series]}
 					indexFormatter={shortDate}
 					tooltip={{ labelFormatter: (d) => LONG_DATE.format(new Date(`${d}T00:00:00`)) }}
-					stacked
-					gradient
+					// Straight segments, so a day reads where it is. Ninety days of dots
+					// would touch; from thirty down each day gets its own.
+					curve="linear"
+					dots={shown.length <= 30}
 					className="h-64"
 				/>
 			</CardContent>
-			{/* One line where it fits. In a narrow card the observation takes its own
-			    line (and drops the separator) rather than wrapping mid-phrase. */}
-			<CardFooter className="flex-wrap gap-x-1.5 gap-y-0.5 text-body-sm">
-				<Icon name="arrow-up" className="text-success" />
-				<span>Up 5.2% on the previous period</span>
-				<span className="text-muted-foreground @max-md/trend:basis-full">
-					<span aria-hidden className="@max-md/trend:hidden">· </span>
-					Desktop leads every week
-				</span>
-			</CardFooter>
+			{all > 0 ? (
+				<CardFooter className="text-body-sm text-muted-foreground">
+					{top.label} brought {Math.round((top.visitors / all) * 100)}% of visitors.
+				</CardFooter>
+			) : null}
 		</Card>
 	)
 }

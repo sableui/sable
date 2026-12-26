@@ -12,7 +12,6 @@ export function StatusDotPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Status Dot"
 				lede={ledeFor(statusDotMeta)}
 			/>

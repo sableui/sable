@@ -15,7 +15,7 @@ Use AreaChart for volume over time — visitors, revenue, usage — where the fi
 - Do: Keep to one to three series; past that the tints muddy — stack them or switch to LineChart.
 - Do: Leave a value out with null, never 0: a gap breaks the line, and a zero is a claim about the data. A forecast is a second, dashed series with values only where it runs.
 - Do: Set a height on className (h-72, aspect-video h-auto); the chart fills the box it is given.
-- Don't: Overlap more than two unstacked series — the translucent tints blend into a colour no series has.
+- Don't: Overlap more than two unstacked series — the translucent tints blend into a color no series has.
 - Don't: Use it for data-heavy views — streaming or real-time data, thousands of points, zoom and brushing, trading charts. Those belong on a charting library (Recharts, visx, ECharts); Sable's charts are for dashboards, landing pages and decks.
 
 ## Props
@@ -24,7 +24,7 @@ Use AreaChart for volume over time — visitors, revenue, usage — where the fi
 | --- | --- | --- | --- |
 | data | Record<string, unknown>[] | — | The rows, in order along the category axis. |
 | index | string | — | The datum field naming each row's category (a month, a day, a channel). |
-| series | { key: string; label: string; tone?: ChartTone; color?: string; icon?: string }[] | — | The measures to plot: the datum field, its name in the legend/tooltip/table, and its colour (a tone by role, or any CSS colour). Omitted, series take the chart palette in order: --chart-1 … --chart-8, validated for colour-blind separation in light and dark; a theme may override the set. |
+| series | { key: string; label: string; tone?: ChartTone; color?: string; icon?: string }[] | — | The measures to plot: the datum field, its name in the legend/tooltip/table, and its color (a tone by role, or any CSS color). Omitted, series take the chart palette in order: --chart-1 … --chart-8, validated for color-blind separation in light and dark; a theme may override the set. |
 | label | string | — | What the chart shows. Its accessible name and the caption of the data table assistive tech reads. |
 | className | string | "h-60" | Sizes the chart (plot + legend). Set a height: `h-72`, `aspect-video h-auto`. |
 | valueFormatter | (value: number) => string | — | Format values everywhere (axis, labels, tooltip, table) — units like "$12,480". Default: compact on the axis, full elsewhere. |
@@ -42,15 +42,15 @@ Use AreaChart for volume over time — visitors, revenue, usage — where the fi
 | referenceLines | ChartReferenceLine[] | — | Mark positions on the plot, each { category } or { value }, with an optional label and tone: a Today line, a target. |
 | axisFormatter | (value: number) => string | — | Format values on the axis alone, when it needs less than valueFormatter prints: $50K beside $41,746.08. |
 | lineWidth | number | 2 | The line's weight, in px. |
-| fillStrength | number | — | How strong the fill is, from 0 to 1: the tint's opacity, or the top of the gradient. Lower it when stacked bands read as one wall of colour. Defaults to 0.14, or 0.32 stacked; with gradient, 0.22, or 0.5 stacked. |
+| fillStrength | number | — | How strong the fill is, from 0 to 1: the tint's opacity, or the top of the gradient. Lower it when stacked bands read as one wall of color. Defaults to 0.14, or 0.32 stacked; with gradient, 0.22, or 0.5 stacked. |
 | motion | "full" \| "subtle" \| "off" | "full" | How much motion this component uses: `full` (default) inherits the app's policy, `subtle` keeps feedback and drops the flourish, `off` stills it. It can only turn motion down — it never overrides a reader's reduce-motion setting. The arrival (draw-on, rising fill) and the data-change morph are the flourish; the gliding cursor and tooltip are the feedback `subtle` keeps. |
 | animate | boolean | true | Play the arrival once the chart scrolls into view. Reduced motion shows the finished chart. `animate={false}` is `motion="subtle"`. |
 | activeIndex | number \| null | — | The highlighted row (controlled); `null` for none. |
 | defaultActiveIndex | number \| null | — | The row highlighted at first — a tooltip already open before anyone hovers. |
 | onActiveIndexChange | (index: number \| null) => void | — | Called as the pointer or keyboard moves between rows. |
-| curve | "smooth" \| "linear" \| "step" | "smooth" | How the line runs between points. `smooth` is monotone: it never overshoots a value the data does not contain. |
+| curve | "smooth" \| "linear" \| "step" | "linear" | How the line runs between points. `linear` goes straight from value to value, so each one reads exactly. `smooth` suits an average or a general trend, where the shape matters more than each reading; it never overshoots a value the data does not contain. `step` holds each value until it changes. |
 | stacked | boolean \| "expand" | false | Stack the series, or `"expand"` to show each category as 100%. |
-| gradient | boolean | false | Fill each area with a fade from its colour to transparent instead of a flat tint. |
+| gradient | boolean | false | Fill each area with a fade from its color to transparent instead of a flat tint. |
 
 ## Tokens used
 
@@ -67,7 +67,7 @@ Use AreaChart for volume over time — visitors, revenue, usage — where the fi
 
 - The drawing is aria-hidden; the same numbers are in a visually hidden data table (captioned by `label`) that the chart is aria-describedby, so assistive tech reads values, not shapes.
 - With a tooltip, the chart is one tab stop (role=group, aria-roledescription="chart"): arrow keys, Home and End step through the data, Escape clears, and each step is announced in a polite live region.
-- Colour is never the only key: series are named in the legend, tooltip and table.
+- Color is never the only key: series are named in the legend, tooltip and table.
 
 ## Related
 

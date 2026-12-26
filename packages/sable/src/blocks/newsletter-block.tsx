@@ -1,8 +1,8 @@
 "use client"
 
-import { useId } from "react"
 import { Button } from "../components/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/card"
+import { Field } from "../components/form"
 import { Input } from "../components/input"
 import { cn } from "../lib/cn"
 
@@ -18,7 +18,6 @@ export interface NewsletterBlockProps {
 }
 
 export function NewsletterBlock({ className, framed = true, onSubscribe }: NewsletterBlockProps) {
-	const emailId = useId()
 	return (
 		<Card variant={framed ? "default" : "flat"} className={cn("w-full max-w-sm", className)}>
 			<CardHeader>
@@ -27,16 +26,15 @@ export function NewsletterBlock({ className, framed = true, onSubscribe }: Newsl
 			</CardHeader>
 			<CardContent>
 				<form
-					className="grid gap-2 sm:grid-cols-[1fr_auto]"
+					className="grid gap-2 sm:grid-cols-[1fr_auto] sm:items-end"
 					onSubmit={(event) => {
 						event.preventDefault()
 						onSubscribe?.(String(new FormData(event.currentTarget).get("email") ?? ""))
 					}}
 				>
-					<label htmlFor={emailId} className="sr-only">
-						Work email
-					</label>
-					<Input id={emailId} name="email" type="email" autoComplete="email" placeholder="you@company.com" required />
+					<Field label="Work email" name="email">
+						<Input type="email" autoComplete="email" placeholder="you@company.com" required />
+					</Field>
 					<Button type="submit" className="w-full sm:w-auto">
 						Subscribe
 					</Button>

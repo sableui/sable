@@ -14,6 +14,6 @@ export const inviteTeamBlockMeta: BlockMeta = {
 	],
 	a11y: [
 		"The AvatarGroup carries an aria-label with the count, so the stack reads as one item, not four initials.",
-		"The email Input carries aria-label; there is no visible label in this compact layout.",
+		"The email Input has a visible Field label, so what the box is for does not vanish with the placeholder.",
 	],
 }

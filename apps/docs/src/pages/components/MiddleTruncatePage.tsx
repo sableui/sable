@@ -38,7 +38,6 @@ export function MiddleTruncatePage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Middle Truncate"
 				lede={ledeFor(middleTruncateMeta)}
 			/>

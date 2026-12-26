@@ -1,7 +1,7 @@
 import type { DesignNotes } from "."
 
 export default {
-	intro: "A “more actions” button for extra actions on a row, card or toolbar item, when the main action is already visible.",
+	intro: "A \"more actions\" button for extra actions on a row, card or toolbar item, when the main action is already visible.",
 	do: [
 		"Keep it to secondary actions.",
 		"Give the button a clear name for screen readers, like \"Post actions\".",

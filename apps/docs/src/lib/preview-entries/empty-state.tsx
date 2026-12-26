@@ -8,16 +8,16 @@ const entry: PreviewEntry = {
 	fixed: [
 		'icon={<Icon name="image-stack" />}',
 		'title="No posts yet"',
-		'description="Create your first."',
-		"action={<Button>New post</Button>}",
+		'description="Posts you publish appear here."',
+		"action={<Button>Write a post</Button>}",
 	],
 	render: (values) => (
 		<EmptyState
 			{...as<ComponentProps<typeof EmptyState>>(values)}
 			icon={<Icon name="image-stack" />}
 			title="No posts yet"
-			description="Create your first."
-			action={<Button>New post</Button>}
+			description="Posts you publish appear here."
+			action={<Button>Write a post</Button>}
 		/>
 	),
 }

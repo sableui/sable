@@ -96,7 +96,7 @@ export const queueMeta: ComponentMeta = {
 		{
 			slot: "transition",
 			recipe: "custom",
-			part: "Moved item and its neighbours",
+			part: "Moved item and its neighbors",
 			why: "Board's own: the item glides from the pointer, or its old place, to its new one and the rest slide apart, so a move of one row in a list of near-identical rows can be followed.",
 		},
 		{ slot: "activity", recipe: "motion-equalizer", part: "Current item", why: "TrackRow's bars, on the one row that is playing." },

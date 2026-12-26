@@ -60,10 +60,16 @@ export const sparklineMeta: ComponentMeta = {
 			description: "A line, a line over a soft fill, or columns."
 		},
 		{
+			name: "curve",
+			type: "\"smooth\" | \"linear\" | \"step\"",
+			default: "\"linear\"",
+			description: "How a line or an area runs between values, as on LineChart. `linear` goes straight from value to value; `smooth` suits an average or a general trend, and never overshoots the data; `step` holds each value until it changes."
+		},
+		{
 			name: "tone",
 			type: "\"1\" | \"2\" | \"3\" | \"info\" | \"warning\" | \"primary\" | \"neutral\" | \"success\" | \"destructive\"",
 			default: "\"primary\"",
-			description: "Colour by role."
+			description: "Color by role."
 		},
 		{
 			name: "className",

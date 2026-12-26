@@ -20,12 +20,6 @@ import {
 	MenuTrigger,
 	PageHeader as SablePageHeader,
 	SectionHeader,
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
 	Tabs,
 	TabsList,
 	TabsPanel,
@@ -47,15 +41,16 @@ import { hasPreview, PREVIEW_LOADERS } from "../lib/previews"
 import type { PreviewSlug } from "../lib/preview-index"
 import site from "../site-meta.json"
 import { CurrentRouteContext, PageTrailContext, hrefFor } from "../lib/router"
-import { codeSpans } from "./Markdown"
+import { codeSpans, codeWrap, InlineCode } from "./Markdown"
 import { PreviewMotionMenu, PreviewMotionScope, PreviewReplayButton, usePreviewMotion } from "./preview-motion"
+import { ReadingTable } from "./ReadingTable"
+
+export { InlineCode }
 
 export function PageHeader({
-	eyebrow,
 	title,
 	lede,
 }: {
-	eyebrow?: string
 	title: string
 	lede?: string
 }) {
@@ -64,7 +59,7 @@ export function PageHeader({
 	const twin = route ? markdownTwinFor(route) : null
 	return (
 		<>
-			{/* No eyebrow; a breadcrumb instead. The sidebar says where a page
+			{/* A breadcrumb, not an eyebrow. The sidebar says where a page
 			    lives, but a reader on a direct link (or a narrow screen, where the
 			    rail is a drawer) never sees it. The trail names the area and the
 			    nav group; the group is text, since groups have no page of their own. */}
@@ -78,8 +73,7 @@ export function PageHeader({
 				</Breadcrumbs>
 			) : null}
 			{/* Sable's own PageHeader (its h1, its wrapping title), dogfooded; the
-			    docs only set the measure, the space below, and a page-sized lede.
-			    `eyebrow` is accepted for compatibility and ignored. */}
+			    docs only set the measure, the space below, and a page-sized lede. */}
 			<SablePageHeader
 				title={title}
 				description={lede && codeSpans(lede)}
@@ -90,8 +84,9 @@ export function PageHeader({
 				// The header spans the content column so its actions sit on the column's
 				// edge; only the lede keeps the reading measure.
 				// `_p`, not `>p`: the header nests its description beside the title.
-				className="mb-12 gap-2 pb-0 [&_p]:max-w-(--measure-prose) [&_p]:text-body-md"
-				data-eyebrow={eyebrow ? "" : undefined}
+				// The title's row is one control tall with or without actions, so it
+				// sits at the same height on the pages that have none.
+				className="mb-12 gap-2 pb-0 [&_h1]:flex [&_h1]:min-h-(--control-md) [&_h1]:items-center [&_p]:max-w-(--measure-prose) [&_p]:text-body-md"
 			/>
 		</>
 	)
@@ -272,10 +267,14 @@ const EXAMPLE_FRAME = "min-w-0 overflow-clip rounded-xl border border-border"
  * A frame with code also carries the preview's motion level (see
  * preview-motion), with the copy button, on the Preview tab only. Replay is
  * opt-in (`replayable` or `onReplay`) and sits beside it: only a preview that
- * plays something on its own has anything to replay. A code-less frame puts
- * the same controls in its top-right corner.
+ * plays something on its own has anything to replay.
  *
- * `rounded-none border-0 border-t` is a seam override, not a restyle: the frame
+ * With or without code, a frame is one undivided box: whatever controls it has
+ * stand in one row at the top of the stage, and a frame with none is the stage
+ * alone. Only a `flush` demo, which runs to the frame's edges, takes a rule
+ * under that row.
+ *
+ * `rounded-none border-0` is a seam override, not a restyle: the frame
  * already owns the outer radius and border, so the block joins it flush.
  */
 export function Example({
@@ -330,30 +329,37 @@ export function Example({
 	)
 	const menu = leveled ? <PreviewMotionMenu level={motion.level} onLevelChange={motion.setLevel} /> : null
 	const replayButton = replay ? <PreviewReplayButton onReplay={replay} /> : null
-	// A code-less frame has no header, so its controls sit in the corner.
-	const corner = !code && (menu || replayButton)
+	const hasBar = Boolean(code || menu || replayButton)
+	const bar = cn("flex items-center justify-between gap-2 px-2 py-2", flush && "border-b border-border")
 	const stage = (
 		<div
 			className={cn(
-				"relative",
 				flush
 					? "bg-background"
 					: "flex min-h-40 flex-wrap items-center justify-center gap-4 bg-background p-6 md:p-10",
-				// Room for the corner control, so it never sits on the demo.
-				corner && !flush && "pt-16 md:pt-16",
+				// The row above already gives the demo its room.
+				hasBar && !flush && "pt-4 md:pt-4",
 				className,
 			)}
 		>
-			{corner ? (
-				<div className="absolute end-3 top-3 z-10 flex items-center gap-1">
-					{menu}
-					{replayButton}
-				</div>
-			) : null}
 			{preview}
 		</div>
 	)
-	if (!code) return <div data-docs-example className={EXAMPLE_FRAME}>{stage}</div>
+	if (!code) {
+		return (
+			<div data-docs-example className={EXAMPLE_FRAME}>
+				{hasBar ? (
+					<div className={bar}>
+						<div className="ms-auto flex items-center gap-1">
+							{menu}
+							{replayButton}
+						</div>
+					</div>
+				) : null}
+				{stage}
+			</div>
+		)
+	}
 	// Preview first, code one click away — browsing stays visual, and the code is
 	// still the same copyable CodeBlock (copy lives in the header, both tabs).
 	return (
@@ -363,7 +369,7 @@ export function Example({
 			onValueChange={(next) => setTab(String(next))}
 			className={EXAMPLE_FRAME}
 		>
-			<div className="flex items-center justify-between gap-2 border-b border-border px-2 py-2">
+			<div className={bar}>
 				{/* Pill tabs take the theme's button shape, so they match the
 				    buttons in the preview below and follow Customize's Button shape. */}
 				<TabsList variant="pill">
@@ -486,16 +492,7 @@ function playgroundFor(slug: PreviewSlug): ComponentType {
 	return Loaded
 }
 
-export function InlineCode({ children, className }: { children: ReactNode; className?: string }) {
-	return (
-		<Code className={className}>{children}</Code>
-	)
-}
-
-/**
- * Shared scaffold for the props / parts tables. It bleeds, so its text and rules
- * sit on the panel's own edge instead of drawing a second box inside it.
- */
+/** Shared scaffold for the props / parts tables: a name first, its description last. */
 function MetaTable({
 	head,
 	rows,
@@ -504,32 +501,12 @@ function MetaTable({
 	rows: { key: string; cells: ReactNode[] }[]
 }) {
 	return (
-		<Table bleed>
-			<TableHeader>
-				<TableRow>
-					{head.map((h) => (
-						<TableHead key={h}>{h}</TableHead>
-					))}
-				</TableRow>
-			</TableHeader>
-			<TableBody>
-				{rows.map((r) => (
-					<TableRow key={r.key}>
-						{r.cells.map((c, i) => (
-							<TableCell
-								key={head[i]}
-								className={cn(
-									"align-top",
-									i === r.cells.length - 1 && "min-w-64",
-								)}
-							>
-								{c}
-							</TableCell>
-						))}
-					</TableRow>
-				))}
-			</TableBody>
-		</Table>
+		<ReadingTable
+			head={head}
+			rows={rows.map((row) => row.cells)}
+			columnClassName={(index) => (index === head.length - 1 ? "min-w-64 table-stacked:min-w-0" : undefined)}
+			unlabeled={[head.length - 1]}
+		/>
 	)
 }
 
@@ -544,8 +521,10 @@ function MetaName({ children }: { children: string }) {
 	)
 }
 
-function MetaCode({ children }: { children: ReactNode }) {
-	return <code className="text-mono-caption text-muted-foreground">{children}</code>
+/** A type or a default. The cell is code already, so a name quoted in backticks loses them; a template literal keeps its own. */
+function MetaCode({ children }: { children: string }) {
+	const text = children.includes("${") ? children : children.replaceAll("`", "")
+	return <code className={cn("text-mono-caption text-muted-foreground", codeWrap(text))}>{text}</code>
 }
 
 export function PropsTable({ meta }: { meta: ComponentMeta }) {
@@ -605,7 +584,7 @@ function PracticeList({
 			>
 				{title}
 			</h3>
-			<ul className="sable-list max-w-(--measure-prose)">
+			<ul className="sable-list max-w-(--measure-prose) text-pretty">
 				{items.map((item) => (
 					<li key={item}>{codeSpans(item)}</li>
 				))}
@@ -752,7 +731,7 @@ function DeveloperDetails({ meta }: { meta: ComponentMeta }) {
 					) : null}
 					{meta.a11y?.length ? (
 						<DetailBlock title="Accessibility">
-							<ul className="sable-list max-w-(--measure-prose)">
+							<ul className="sable-list max-w-(--measure-prose) text-pretty">
 								{meta.a11y.map((a) => (
 									<li key={a}>{codeSpans(a)}</li>
 								))}

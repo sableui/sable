@@ -242,7 +242,7 @@ function ArtboardsDemo() {
 export function TreePage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Tree" lede={ledeFor(treeMeta)} />
+			<PageHeader title="Tree" lede={ledeFor(treeMeta)} />
 
 			<Section
 				title="Basic"

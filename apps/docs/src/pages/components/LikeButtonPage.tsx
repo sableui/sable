@@ -4,7 +4,7 @@ import { Example, MetaFooter, PageHeader, Section, ledeFor } from "../../compone
 export function LikeButtonPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Like Button" lede={ledeFor(likeButtonMeta)} />
+			<PageHeader title="Like Button" lede={ledeFor(likeButtonMeta)} />
 
 			<Section
 				title="Basic"

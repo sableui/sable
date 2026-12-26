@@ -38,7 +38,7 @@ Use FileDropzone where adding files is the main job of a section — an upload s
 | maxFiles | number | — | Most files accepted from one selection when `multiple`. Pass the remaining capacity to cap a total. |
 | onFilesAccepted | (files: File[]) => void | — | Files that passed every check, in selection order. |
 | onFilesRejected | (rejections: FileRejection[]) => void | — | Files that failed, each with `code` (file-invalid-type, file-too-large, too-many-files) and the announced `message`. |
-| label | ReactNode | "Drop a file here or browse" | The visible call to action. Pluralised automatically when `multiple`. |
+| label | ReactNode | "Drop a file here or browse" | The visible call to action. Pluralized automatically when `multiple`. |
 | description | ReactNode | — | The constraints in words, shown under the label. |
 | acceptLabel | string | — | How the accepted types complete "Use … instead" in an error ("PNG or PDF", "an image or PDF"). Without it a type error can only say "Choose a different file". |
 | formatError | (rejection) => string | — | Replace the rejection copy, e.g. to localize it. |

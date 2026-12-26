@@ -52,7 +52,7 @@ export const attachmentMeta: ComponentMeta = {
 			{
 				guidance: "dont",
 				description:
-					"Do not rely on the error colour alone to signal failure. Colour is not a status for anyone who cannot see it — say what happened in `meta`.",
+					"Do not rely on the error color alone to signal failure. Color is not a status for anyone who cannot see it — say what happened in `meta`.",
 			},
 		],
 		anatomy: [
@@ -196,7 +196,7 @@ export const attachmentMeta: ComponentMeta = {
 			slot: "transition",
 			recipe: "motion-interactive",
 			part: "Root",
-			why: "Uploading to failed re-colours the edge and fill without changing the shape. The ease keeps it legible as the same file turning red; snapped, a failed card looks like a different card replaced the one that was sent.",
+			why: "Uploading to failed re-colors the edge and fill without changing the shape. The ease keeps it legible as the same file turning red; snapped, a failed card looks like a different card replaced the one that was sent.",
 		},
 		{
 			slot: "activity",
@@ -209,7 +209,7 @@ export const attachmentMeta: ComponentMeta = {
 		"The full-card trigger is a real stretched `<button>` with an accessible label, not a click handler on a div — so it is one tab stop, keyboard-activatable, and focus-ringed.",
 		"Actions sit above that trigger in the stacking order, which keeps them individually focusable and stops a click on `remove` from also opening the file. Text is only made click-through when a trigger is present, so a filename stays selectable otherwise.",
 		"A thumbnail is described as the attachment in `media` (where the picture is the only label) and left decorative in `card` (where the filename is right beside it), so AT never reads the same name twice.",
-		"The upload bar carries an accessible name via Progress; the error state is carried by text in `meta` as well as colour.",
+		"The upload bar carries an accessible name via Progress; the error state is carried by text in `meta` as well as color.",
 		"Label text on a media tile sits on `overlay` / `overlay-foreground` — a fixed pairing that stays legible over arbitrary imagery, where a theme surface token would not.",
 	],
 	examples: [

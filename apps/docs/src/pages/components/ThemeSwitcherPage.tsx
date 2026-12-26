@@ -14,7 +14,6 @@ export function ThemeSwitcherPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Theme Switcher"
 				lede={ledeFor(themeSwitcherMeta)}
 			/>

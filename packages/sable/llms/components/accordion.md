@@ -59,8 +59,8 @@ Use Accordion to reveal a vertical set of related sections while keeping the sur
 
 - Base UI renders the trigger inside an <h3> heading and wires aria-expanded / aria-controls to the panel region.
 - Arrow keys move roving focus between triggers; Home/End jump to the first/last; loopFocus wraps by default.
-- Each trigger toggles its panel with Enter/Space; the panel is announced as a labelled region.
-- A disabled AccordionItem dims and is skipped by keyboard focus while neighbouring items stay interactive.
+- Each trigger toggles its panel with Enter/Space; the panel is announced as a labeled region.
+- A disabled AccordionItem dims and is skipped by keyboard focus while neighboring items stay interactive.
 - The chevron rotation is driven by data-[panel-open] and the focus ring by focus-visible; both ride motion-interactive, so reduced motion stills them with everything else.
 
 ## Related

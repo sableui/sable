@@ -1,10 +1,9 @@
 "use client"
 
 import { useState } from "react"
-import { AreaChart } from "../components/area-chart"
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../components/card"
+import { LineChart } from "../components/line-chart"
 import { Toggle, ToggleGroup } from "../components/toggle"
-import { Icon } from "../icon"
 import { cn } from "../lib/cn"
 
 // ---block-code---
@@ -21,7 +20,7 @@ const days = Array.from({ length: 90 }, (_, i) => {
 const series = [
 	{ key: "desktop", label: "Desktop" },
 	{ key: "mobile", label: "Mobile" },
-]
+] as const
 
 const ranges = [
 	{ id: "90d", label: "3 months", days: 90 },
@@ -44,6 +43,10 @@ export interface TrafficTrendBlockProps {
 export function TrafficTrendBlock({ className, framed = true }: TrafficTrendBlockProps) {
 	const [range, setRange] = useState("90d")
 	const shown = days.slice(-(ranges.find((r) => r.id === range)?.days ?? 90))
+	// Worked out from the days on the chart, so the caption cannot contradict it.
+	const totals = series.map((s) => ({ label: s.label, visitors: shown.reduce((sum, d) => sum + d[s.key], 0) }))
+	const all = totals.reduce((sum, t) => sum + t.visitors, 0)
+	const top = totals.reduce((best, t) => (t.visitors > best.visitors ? t : best))
 	return (
 		<Card variant={framed ? "default" : "flat"} className={cn("@container/trend w-full max-w-3xl", className)}>
 			<CardHeader className="@max-sm/trend:has-data-[slot=card-action]:grid-cols-1">
@@ -62,28 +65,25 @@ export function TrafficTrendBlock({ className, framed = true }: TrafficTrendBloc
 				</CardAction>
 			</CardHeader>
 			<CardContent>
-				<AreaChart
+				<LineChart
 					label={`Visitors per day, last ${ranges.find((r) => r.id === range)?.label}`}
 					data={shown}
 					index="date"
-					series={series}
+					series={[...series]}
 					indexFormatter={shortDate}
 					tooltip={{ labelFormatter: (d) => LONG_DATE.format(new Date(`${d}T00:00:00`)) }}
-					stacked
-					gradient
+					// Straight segments, so a day reads where it is. Ninety days of dots
+					// would touch; from thirty down each day gets its own.
+					curve="linear"
+					dots={shown.length <= 30}
 					className="h-64"
 				/>
 			</CardContent>
-			{/* One line where it fits. In a narrow card the observation takes its own
-			    line (and drops the separator) rather than wrapping mid-phrase. */}
-			<CardFooter className="flex-wrap gap-x-1.5 gap-y-0.5 text-body-sm">
-				<Icon name="arrow-up" className="text-success" />
-				<span>Up 5.2% on the previous period</span>
-				<span className="text-muted-foreground @max-md/trend:basis-full">
-					<span aria-hidden className="@max-md/trend:hidden">· </span>
-					Desktop leads every week
-				</span>
-			</CardFooter>
+			{all > 0 ? (
+				<CardFooter className="text-body-sm text-muted-foreground">
+					{top.label} brought {Math.round((top.visitors / all) * 100)}% of visitors.
+				</CardFooter>
+			) : null}
 		</Card>
 	)
 }

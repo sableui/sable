@@ -9,6 +9,7 @@ import { trimLabel } from "../../lib/trim-label"
 import { buttonVariants } from "../button/button.variants"
 import { Input } from "../input"
 import {
+	TOOLBAR_PRESSED,
 	toolbarGroupVariants,
 	toolbarSeparatorVariants,
 	toolbarVariants,
@@ -56,6 +57,9 @@ export type ToolbarButtonProps = Omit<ComponentProps<typeof Base.Button>, "class
  * arrowing along the row does not skip them silently; they carry
  * `aria-disabled` and dim like any disabled Button.
  *
+ * With `aria-pressed` it is a toggle, and the ghost and outline variants wear
+ * Toggle's pressed fill while it is true.
+ *
  * Compose a menu or popover trigger, or a Toggle, through `render`:
  * `<ToolbarButton render={<MenuTrigger />}>View</ToolbarButton>`.
  */
@@ -69,7 +73,12 @@ export function ToolbarButton({
 	const tier = useTypeTier()
 	return (
 		<Base.Button
-			className={cn(buttonVariants({ variant, size }), tier.action, className)}
+			className={cn(
+				buttonVariants({ variant, size }),
+				(variant === "ghost" || variant === "outline") && TOOLBAR_PRESSED,
+				tier.action,
+				className,
+			)}
 			{...props}
 		>
 			{trimLabel(children)}

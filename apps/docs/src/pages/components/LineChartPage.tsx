@@ -20,7 +20,7 @@ function InteractiveLine() {
 export function LineChartPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Line Chart" lede={ledeFor(lineChartMeta)} />
+			<PageHeader title="Line Chart" lede={ledeFor(lineChartMeta)} />
 			<ComponentPlayground meta={lineChartMeta} />
 
 			<Section title="Basic" description="Straight segments with a dot at each value, so the numbers read exactly.">

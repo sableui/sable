@@ -3,7 +3,7 @@ import type { ComponentMeta } from "../../lib/meta"
 export const themeSelectorMeta: ComponentMeta = {
 	name: "ThemeSelector",
 	summary:
-		"A presentational radiogroup for choosing a Sable design theme from theme manifests — tiles that draw each theme as a miniature of its own interface (its colours, type and corner shape) for a settings page, or compact rows for tool chrome. Pair it with useSableTheme().themeId and setThemeId when the app uses SableThemeProvider.",
+		"A presentational radiogroup for choosing a Sable design theme from theme manifests — tiles that draw each theme as a miniature of its own interface (its colors, type and corner shape) for a settings page, or compact rows for tool chrome. Pair it with useSableTheme().themeId and setThemeId when the app uses SableThemeProvider.",
 	status: "stable",
 	// keywords and related were inherited from lib/component-guidance.ts until that
 	// entry was removed as dead code. They belong here now: the fall-through is
@@ -13,7 +13,7 @@ export const themeSelectorMeta: ComponentMeta = {
 	related: { components: ["ThemeSwitcher", "Popover", "RadioCard"] },
 	usage: {
 		description:
-			"Use ThemeSelector wherever a person picks a theme. The default `cards` layout is page-register furniture: a miniature of each theme's interface (its background, \"Aa\" in its display face, a card, and a primary button in its own corner shape), with the name and a caption only where one distinguishes it (the default theme, or a single-mode theme). Use `layout=\"list\"` in tool chrome, a popover, or any docked panel — five cards is the wrong object for a 256px surface, however it is sized. For colour mode (light/dark/system) use ThemeSwitcher, which is a segmented control and belongs in chrome as-is.",
+			"Use ThemeSelector wherever a person picks a theme. The default `cards` layout is page-register furniture: a miniature of each theme's interface (its background, \"Aa\" in its display face, a card, and a primary button in its own corner shape), with the name and a caption only where one distinguishes it (the default theme, or a single-mode theme). Use `layout=\"list\"` in tool chrome, a popover, or any docked panel — five cards is the wrong object for a 256px surface, however it is sized. For color mode (light/dark/system) use ThemeSwitcher, which is a segmented control and belongs in chrome as-is.",
 		bestPractices: [
 			{
 				guidance: "do",
@@ -23,7 +23,7 @@ export const themeSelectorMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description:
-					"Pass mode={useSableTheme().mode} so every preview renders in the colour mode actually in use, rather than in each theme's manifest default.",
+					"Pass mode={useSableTheme().mode} so every preview renders in the color mode actually in use, rather than in each theme's manifest default.",
 			},
 			{
 				guidance: "do",
@@ -52,7 +52,7 @@ export const themeSelectorMeta: ComponentMeta = {
 				// so a partial override destroys whatever it does not restate.
 				guidance: "dont",
 				description:
-					"Use ThemeSelector for light / dark / system colour mode. That is ThemeSwitcher — a segmented control. This picks the design theme, which is a different axis entirely, and the two are frequently confused.",
+					"Use ThemeSelector for light / dark / system color mode. That is ThemeSwitcher — a segmented control. This picks the design theme, which is a different axis entirely, and the two are frequently confused.",
 			},
 		],
 		anatomy: [
@@ -169,7 +169,7 @@ export const themeSelectorMeta: ComponentMeta = {
 		'The container is role="radiogroup" with an aria-label; each card is a role="radio" button with aria-checked reflecting the selected theme.',
 		"Standard radio keyboard: arrow keys move the check — calling onValueChange on each press — and Space checks the focused option. That instant switching is right for a free, reversible choice; where a switch has a cost, use a DisclosurePicker list (a listbox: arrows move, Enter commits) with ThemePreview tiles instead.",
 		"Focus-visible draws a 2px ring on the focused card.",
-		"The selected card wears the shared selection-card checked ring (the same as RadioCard and CheckboxCard), a muted fill and a check icon, so selection does not rely on colour alone.",
+		"The selected card wears the shared selection-card checked ring (the same as RadioCard and CheckboxCard), a muted fill and a check icon, so selection does not rely on color alone.",
 		"Presentational only: it does not change the document theme; pass useSableTheme().setThemeId or apply the change in onValueChange.",
 	],
 	examples: [

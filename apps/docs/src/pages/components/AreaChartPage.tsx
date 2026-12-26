@@ -31,7 +31,7 @@ function InteractiveArea() {
 export function AreaChartPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Area Chart" lede={ledeFor(areaChartMeta)} />
+			<PageHeader title="Area Chart" lede={ledeFor(areaChartMeta)} />
 			<ComponentPlayground meta={areaChartMeta} />
 
 			<Section title="Basic" description="One series, joined with straight lines so each value reads exactly.">

@@ -16,6 +16,11 @@ describe("PageHeader", () => {
 		expect(screen.getByRole("heading", { level: 2, name: "Invoices" })).toBeInTheDocument()
 	})
 
+	it("renders an h3 inside a section that has its own h2", () => {
+		renderWithProviders(<PageHeader title="Invoices" titleAs="h3" />)
+		expect(screen.getByRole("heading", { level: 3, name: "Invoices" })).toHaveClass("text-heading-2")
+	})
+
 	it("holds 20rem for the title before its actions share the row, so a phone title isn't one word a line", () => {
 		renderWithProviders(<PageHeader title="Refund for a damaged order" actions={<button type="button">Reply</button>} />)
 		const column = screen.getByRole("heading", { level: 1 }).parentElement?.parentElement as HTMLElement

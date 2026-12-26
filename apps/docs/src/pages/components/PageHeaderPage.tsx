@@ -18,7 +18,6 @@ export function PageHeaderPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Page Header"
 				lede={ledeFor(pageHeaderMeta)}
 			/>

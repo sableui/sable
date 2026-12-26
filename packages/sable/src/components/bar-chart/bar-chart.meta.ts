@@ -2,7 +2,7 @@ import type { ComponentMeta } from "../../lib/meta"
 
 export const barChartMeta: ComponentMeta = {
 	name: "BarChart",
-	summary: "Bars comparing amounts across categories: grouped, stacked or stacked to 100%, vertical columns or horizontal bars, with value labels, per-category colours and a separate tone for negative values. Bars rise from the baseline in sequence as the chart scrolls into view.",
+	summary: "Bars comparing amounts across categories: grouped, stacked or stacked to 100%, vertical columns or horizontal bars, with value labels, per-category colors and a separate tone for negative values. Bars rise from the baseline in sequence as the chart scrolls into view.",
 	keywords: [
 		"chart",
 		"bar",
@@ -59,7 +59,7 @@ export const barChartMeta: ComponentMeta = {
 		{
 			name: "series",
 			type: "{ key: string; label: string; tone?: ChartTone; color?: string; icon?: string }[]",
-			description: "The measures to plot: the datum field, its name in the legend/tooltip/table, and its colour (a tone by role, or any CSS colour). Omitted, series take the chart palette in order: --chart-1 … --chart-8, validated for colour-blind separation in light and dark; a theme may override the set."
+			description: "The measures to plot: the datum field, its name in the legend/tooltip/table, and its color (a tone by role, or any CSS color). Omitted, series take the chart palette in order: --chart-1 … --chart-8, validated for color-blind separation in light and dark; a theme may override the set."
 		},
 		{
 			name: "label",
@@ -199,12 +199,12 @@ export const barChartMeta: ComponentMeta = {
 			name: "colorBy",
 			type: "\"series\" | \"index\"",
 			default: "\"series\"",
-			description: "Colour by series, or give each category its own tone (one series)."
+			description: "Color by series, or give each category its own tone (one series)."
 		},
 		{
 			name: "negativeTone",
 			type: "\"1\" | \"2\" | \"3\" | \"info\" | \"warning\" | \"primary\" | \"neutral\" | \"success\" | \"destructive\"",
-			description: "Colour negative values with this tone."
+			description: "Color negative values with this tone."
 		},
 		{
 			name: "radius",
@@ -267,7 +267,7 @@ export const barChartMeta: ComponentMeta = {
 	a11y: [
 		"The drawing is aria-hidden; the same numbers are in a visually hidden data table (captioned by `label`) that the chart is aria-describedby, so assistive tech reads values, not shapes.",
 		"With a tooltip, the chart is one tab stop (role=group, aria-roledescription=\"chart\"): arrow keys, Home and End step through the data, Escape clears, and each step is announced in a polite live region.",
-		"Colour is never the only key: series are named in the legend, tooltip and table."
+		"Color is never the only key: series are named in the legend, tooltip and table."
 	],
 	examples: [
 		{
@@ -275,7 +275,7 @@ export const barChartMeta: ComponentMeta = {
 			code: "<BarChart\n\tlabel=\"Visitors by device\"\n\tdata={visitors}\n\tindex=\"month\"\n\tseries={[\n\t\t{ key: \"desktop\", label: \"Desktop\" },\n\t\t{ key: \"mobile\", label: \"Mobile\" },\n\t]}\n\tindexFormatter={(m) => m.slice(0, 3)}\n/>"
 		},
 		{
-			label: "Horizontal, labelled inside",
+			label: "Horizontal, labeled inside",
 			code: "const browsers = [\n\t{ browser: \"Chrome\", visitors: 275 },\n\t{ browser: \"Safari\", visitors: 200 },\n\t{ browser: \"Firefox\", visitors: 187 },\n\t{ browser: \"Edge\", visitors: 173 },\n]\n\n<BarChart\n\tlabel=\"Visitors by browser\"\n\tdata={browsers}\n\tindex=\"browser\"\n\tseries={[{ key: \"visitors\", label: \"Visitors\" }]}\n\torientation=\"horizontal\"\n\tlabels=\"inside\"\n\tyAxis={false}\n\tgrid={false}\n/>"
 		},
 		{

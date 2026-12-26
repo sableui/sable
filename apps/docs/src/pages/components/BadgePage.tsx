@@ -37,7 +37,7 @@ const CATEGORY: Record<(typeof PALETTE_COLORS)[number], string> = {
 export function BadgePage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Badge" lede={ledeFor(badgeMeta)} />
+			<PageHeader title="Badge" lede={ledeFor(badgeMeta)} />
 
 			<ComponentPlayground meta={badgeMeta} />
 

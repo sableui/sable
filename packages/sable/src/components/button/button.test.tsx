@@ -232,11 +232,12 @@ describe("Button on a coloured fill", () => {
 		expect(screen.getByRole("button", { name: "Later" }).className).toMatch(/hover:bg-\[color:oklch\(from_currentColor/)
 	})
 
-	it("swaps the page focus ring for an ink ring on every on-color tier", () => {
+	it("swaps the page focus ring for a 2px ink outline past a real gap on every on-color tier", () => {
 		renderWithProviders(<Button variant="on-color-outline">Go</Button>)
 		const btn = screen.getByRole("button")
-		expect(btn).toHaveClass("focus-visible:ring-current", "focus-visible:ring-offset-transparent")
-		expect(btn).not.toHaveClass("focus-visible:ring-ring")
+		expect(btn).toHaveClass("focus-visible:outline-solid", "focus-visible:outline-2", "focus-visible:outline-offset-2", "focus-visible:outline-current", "focus-visible:ring-0")
+		// A ring offset by a transparent gap is painted through the gap: 4px, not 2.
+		expect(btn.className).not.toMatch(/ring-offset|focus-visible:ring-2|focus-visible:outline-none/)
 	})
 
 	it("keeps the spinner a direct child, so it takes the fill-coloured label too", () => {

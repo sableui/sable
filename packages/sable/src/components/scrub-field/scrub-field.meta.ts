@@ -38,7 +38,7 @@ export const scrubFieldMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description:
-					"Set `step` to the real precision (0.01 for a normalised threshold). Display precision follows it, so a seed shows 1234 and never 1,234.",
+					"Set `step` to the real precision (0.01 for a normalized threshold). Display precision follows it, so a seed shows 1234 and never 1,234.",
 			},
 			{
 				guidance: "dont",

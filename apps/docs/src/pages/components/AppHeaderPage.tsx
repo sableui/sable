@@ -10,12 +10,12 @@ import {
 } from "@sableui/react"
 import {
 	Example,
-	InlineCode,
 	MetaFooter,
 	PageHeader,
 	Section,
 	ledeFor,
 } from "../../components/docs-ui"
+import { Prose } from "../../components/Markdown"
 
 /** AppHeader is sticky + hidden at lg; pin it static and visible for the demo. */
 const DEMO_OVERRIDES = "!static lg:!block"
@@ -23,8 +23,7 @@ const DEMO_OVERRIDES = "!static lg:!block"
 export function AppHeaderPage() {
 	return (
 		<>
-			<PageHeader
-				eyebrow="Components"
+			<PageHeader
 				title="App Header"
 				lede={ledeFor(appHeaderMeta)}
 			/>
@@ -33,13 +32,7 @@ export function AppHeaderPage() {
 				title="Mobile only"
 				description="App Header disappears at the lg breakpoint, along with anything placed in it."
 			>
-				<p className="max-w-(--measure-prose) text-body-md text-muted-foreground">
-					For navigation across the top of a desktop product, pass <InlineCode>{"<TopBar>"}</InlineCode> to AppShell's header slot beside this one. See{" "}
-					<a href="/top-bar" className="text-foreground underline underline-offset-4">
-						Top Bar
-					</a>
-					.
-				</p>
+				<Prose>{"For navigation across the top of a desktop product, pass `<TopBar>` to AppShell's header slot beside this one. See [Top Bar](/top-bar)."}</Prose>
 			</Section>
 
 			<Section

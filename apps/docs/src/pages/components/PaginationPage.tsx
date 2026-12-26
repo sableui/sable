@@ -16,7 +16,6 @@ export function PaginationPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Pagination"
 				lede={ledeFor(paginationMeta)}
 			/>

@@ -2,7 +2,7 @@ import type { ComponentMeta } from "../../lib/meta"
 
 export const radarChartMeta: ComponentMeta = {
 	name: "RadarChart",
-	summary: "Several measures compared around a centre: one polygon per series over a polygon or circular web, filled or outline only, with optional dots, a radius scale and a tinted web. Polygons grow from the centre as the chart scrolls into view.",
+	summary: "Several measures compared around a center: one polygon per series over a polygon or circular web, filled or outline only, with optional dots, a radius scale and a tinted web. Polygons grow from the center as the chart scrolls into view.",
 	keywords: [
 		"chart",
 		"radar",
@@ -56,7 +56,7 @@ export const radarChartMeta: ComponentMeta = {
 		{
 			name: "series",
 			type: "{ key: string; label: string; tone?: ChartTone; color?: string; icon?: string }[]",
-			description: "The measures to plot: the datum field, its name in the legend/tooltip/table, and its colour (a tone by role, or any CSS colour). Omitted, series take the chart palette in order: --chart-1 … --chart-8, validated for colour-blind separation in light and dark; a theme may override the set."
+			description: "The measures to plot: the datum field, its name in the legend/tooltip/table, and its color (a tone by role, or any CSS color). Omitted, series take the chart palette in order: --chart-1 … --chart-8, validated for color-blind separation in light and dark; a theme may override the set."
 		},
 		{
 			name: "label",
@@ -132,7 +132,7 @@ export const radarChartMeta: ComponentMeta = {
 			name: "animate",
 			type: "boolean",
 			default: "true",
-			description: "Grow the polygons from the centre when the chart scrolls into view. `animate={false}` is `motion=\"subtle\"`.",
+			description: "Grow the polygons from the center when the chart scrolls into view. `animate={false}` is `motion=\"subtle\"`.",
 			deprecated: "motion=\"subtle\" (what animate={false} now maps to: no arrival, hover kept) or motion=\"off\""
 		},
 		{
@@ -175,7 +175,7 @@ export const radarChartMeta: ComponentMeta = {
 			slot: "arrival",
 			recipe: "custom",
 			part: "Polygon",
-			why: "Once on screen each polygon grows from the centre and fades in, series staggered, on the emphasized easing. On the motion tokens; reduced motion shows the finished chart. The arrival is expressive: it plays at the full motion level only, so `motion=\"subtle\"` (or a subtle app policy) shows the finished chart while hover feedback stays."
+			why: "Once on screen each polygon grows from the center and fades in, series staggered, on the emphasized easing. On the motion tokens; reduced motion shows the finished chart. The arrival is expressive: it plays at the full motion level only, so `motion=\"subtle\"` (or a subtle app policy) shows the finished chart while hover feedback stays."
 		},
 		{
 			slot: "response",
@@ -199,7 +199,7 @@ export const radarChartMeta: ComponentMeta = {
 	a11y: [
 		"The drawing is aria-hidden; the same numbers are in a visually hidden data table (captioned by `label`) that the chart is aria-describedby, so assistive tech reads values, not shapes.",
 		"With a tooltip, the chart is one tab stop (role=group, aria-roledescription=\"chart\"): arrow keys, Home and End step through the data, Escape clears, and each step is announced in a polite live region.",
-		"Colour is never the only key: series are named in the legend, tooltip and table."
+		"Color is never the only key: series are named in the legend, tooltip and table."
 	],
 	examples: [
 		{

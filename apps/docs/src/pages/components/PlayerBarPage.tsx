@@ -82,7 +82,7 @@ const CODE = `<PlayerBar
 export function PlayerBarPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Player Bar" lede={ledeFor(playerBarMeta)} />
+			<PageHeader title="Player Bar" lede={ledeFor(playerBarMeta)} />
 
 			<Section
 				title="By its own width"

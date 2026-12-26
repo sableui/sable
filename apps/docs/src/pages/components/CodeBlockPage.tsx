@@ -21,7 +21,6 @@ export function CodeBlockPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Code Block"
 				lede={ledeFor(codeBlockMeta)}
 			/>

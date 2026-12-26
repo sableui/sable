@@ -272,8 +272,7 @@ export function DataTablePage() {
 
 	return (
 		<>
-			<PageHeader
-				eyebrow="Components"
+			<PageHeader
 				title="Data Table"
 				lede={ledeFor(dataTableMeta)}
 			/>

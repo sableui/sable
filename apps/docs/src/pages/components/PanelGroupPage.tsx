@@ -53,7 +53,7 @@ function PanelGroupDemo() {
 export function PanelGroupPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Panel Group" lede={ledeFor(panelGroupMeta)} />
+			<PageHeader title="Panel Group" lede={ledeFor(panelGroupMeta)} />
 
 			<Section
 				title="Basic"

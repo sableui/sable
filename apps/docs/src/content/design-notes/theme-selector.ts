@@ -1,13 +1,13 @@
 import type { DesignNotes } from "."
 
 export default {
-	intro: "A picker for the design theme. Each option is a miniature of the theme itself (its colors, type and corner shape), as tiles on a settings page or compact rows in a panel.",
+	intro: "A picker for presets, where each option is a miniature of the preset's own colors, type and corners. Show tiles on a settings page or rows in a panel.",
 	do: [
-		"Use the list layout in popovers, menus, and docked panels.",
-		"Preview themes in the light or dark mode actually in use.",
+		"Use the list layout in popovers, menus and docked panels.",
+		"Preview presets in the light or dark mode actually in use.",
 	],
 	dont: [
-		"Use it for light, dark, or system mode. That's the theme switcher.",
-		"Put the cards in tool chrome. They clip in narrow spaces.",
+		"Use it for light, dark or system mode. Use the theme switcher.",
+		"Put the tiles in a narrow tool panel, where they clip. Use the list layout.",
 	],
 } satisfies DesignNotes

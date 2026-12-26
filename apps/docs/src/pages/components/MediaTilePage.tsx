@@ -1,6 +1,7 @@
 import { Badge, Button, Grid, Icon, MediaTile, mediaTileMeta } from "@sableui/react"
 import type { ComponentPropsWithRef } from "react"
-import { ComponentPlayground, Example, InlineCode, MetaFooter, PageHeader, Section, ledeFor } from "../../components/docs-ui"
+import { ComponentPlayground, Example, MetaFooter, PageHeader, Section, ledeFor } from "../../components/docs-ui"
+import { Prose } from "../../components/Markdown"
 
 const PHOTO = (id: string) => `https://images.unsplash.com/photo-${id}?w=480&q=60`
 
@@ -38,7 +39,7 @@ function PlayButton({ title, size = "icon" }: { title: string; size?: "icon" | "
 export function MediaTilePage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Media Tile" lede={ledeFor(mediaTileMeta)} />
+			<PageHeader title="Media Tile" lede={ledeFor(mediaTileMeta)} />
 
 			<ComponentPlayground meta={mediaTileMeta} />
 
@@ -188,11 +189,7 @@ export function MediaTilePage() {
 				title="Links inside a tile"
 				description="Links cannot nest, so a card that is a link cannot hold the artist link or the play button. MediaTile makes the title the link and stretches it over the tile."
 			>
-				<p className="max-w-(--measure-prose) text-body-md text-muted-foreground">
-					Both halves are public utilities for your own items: <InlineCode>stretched-link</InlineCode> on the primary link,{" "}
-					<InlineCode>relative z-10</InlineCode> on every other control, and <InlineCode>reveal-on-hover</InlineCode> with{" "}
-					<InlineCode>group</InlineCode> on the item for an action that waits for hover.
-				</p>
+				<Prose>{"Both halves are public utilities for your own items: `stretched-link` on the primary link, `relative z-10` on every other control, and `reveal-on-hover` with `group` on the item for an action that waits for hover."}</Prose>
 			</Section>
 
 			<MetaFooter meta={mediaTileMeta} />

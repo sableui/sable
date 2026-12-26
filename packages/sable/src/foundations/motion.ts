@@ -23,12 +23,12 @@ const motion: Foundation = {
 				{ name: "motion-interactive", value: "fast · standard", use: "Hover/focus/press chrome on anything clickable. Replaces transition-colors." },
 				{ name: "motion-press", value: "fast · scale settle", use: "Tactile press. Always paired with motion-interactive." },
 				{ name: "motion-fade", value: "enter base / exit fast", use: "Scrims and backdrops." },
-				{ name: "motion-pop", value: "enter base · spring", use: "Anchored or centred surfaces: popovers, menus, dialogs." },
+				{ name: "motion-pop", value: "enter base · spring", use: "Anchored or centered surfaces: popovers, menus, dialogs." },
 				{ name: "motion-slide-{up,down,left,right}", value: "enter base / exit fast", use: "Directional surfaces: sheets, toasts." },
 				{ name: "motion-disclosure", value: "base · standard", use: "Height changes: accordion, collapsible." },
 				{ name: "motion-icon-swap", value: "enter · emphasized cross-fade", use: "Two icons of one control trading places: play/pause, outline/fill, copy/check." },
 				{ name: "motion-equalizer", value: "~900ms loop · standard", use: "The bars of a playing indicator. Continuous, so it stops when paused and under reduced motion. PlayingIndicator uses it; reach for that first." },
-				{ name: "motion-glide", value: "slow · emphasized · expressive", use: "ONE indicator travelling to the selected option: tabs, segmented thumb, active dot." },
+				{ name: "motion-glide", value: "slow · emphasized · expressive", use: "ONE indicator traveling to the selected option: tabs, segmented thumb, active dot." },
 				{ name: "motion-shake", value: "~400ms decaying · expressive", use: "A refused answer: wrong code, invalid submit. Plays while data-shake is set (useShake). Never the only signal." },
 				{ name: "motion-tick", value: "fast fade + base wipe · expressive", use: "A check mark that draws itself in. Exits only fade." },
 				{ name: "motion-appear", value: "fast fade + base scale", use: "A small control mounting in place: a clear button, a send arrow, a badge. @starting-style, no JS." },
@@ -54,7 +54,7 @@ const motion: Foundation = {
 			title: "Two levels",
 			note: "Essential motion answers the user; expressive motion narrates continuity. Expressive durations are also multiplied by --motion-expressive, which `subtle` sets to 0. Each level can only turn motion down from what surrounds it.",
 			terms: [
-				{ name: "essential", value: "always, unless off", use: "Colour and focus feedback, press, overlay arrival, disclosure height, loaders, chart hover." },
+				{ name: "essential", value: "always, unless off", use: "Color and focus feedback, press, overlay arrival, disclosure height, loaders, chart hover." },
 				{ name: "expressive", value: "full only", use: "Glides, rolling numbers (NumberTicker), drawn ticks, blooms and bursts, shakes, staggers, chart arrival and morph, scroll reveals, spring overshoot." },
 				{ name: "full", value: "default", use: "Both levels play. The crafted default." },
 				{ name: "subtle", value: "data-motion=\"subtle\"", use: "Essential only; nothing overshoots. For dense tools, embedded widgets, readers who want calm without stillness." },
@@ -119,7 +119,7 @@ const motion: Foundation = {
 		},
 		{
 			rule: "Amplitude scales with smallness. A 16px glyph that turns on grows from nothing past its size; a surface travels from 0.96 and a press settles to 0.97.",
-			why: "The same 4% that is right for a dialog is invisible on an icon, which is why a state change on a small control used to read as a colour swap with no life in it. A dialog that overshot 20% would lurch. Size, not importance, sets how far a thing moves.",
+			why: "The same 4% that is right for a dialog is invisible on an icon, which is why a state change on a small control used to read as a color swap with no life in it. A dialog that overshot 20% would lurch. Size, not importance, sets how far a thing moves.",
 		},
 		{
 			rule: "Stage a moment: the main object lands first, the follow-through after it.",

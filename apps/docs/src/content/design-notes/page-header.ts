@@ -9,6 +9,6 @@ export default {
 	],
 	dont: [
 		"Use it inside cards, dialogs or small panels.",
-		"Put app-wide actions like search or account in it. Those go in the app header.",
+		"Put app-wide actions like search or account in it. Those go in the top bar or sidebar.",
 	],
 } satisfies DesignNotes

@@ -49,7 +49,7 @@ Use Board when records move through stages and moving them is the work: deals, i
 | liftedLabel | (at: { card: string; column: string; position: number; count: number }) => string | "Picked up {card}. {column}, position {position} of {count}." | Announced when a card is picked up from the keyboard. |
 | overLabel | (at: { card: string; column: string; position: number; count: number }) => string | "{column}, position {position} of {count}." | Announced as a picked-up card passes over a position. |
 | movedLabel | (at: { card: string; column: string; position: number; count: number }) => string | "Moved {card} to {column}, position {position} of {count}." | Announced once a move shows on the board. |
-| canceledLabel | (card: string) => string | "Move canceled. {card} is back where it was." | Announced when a move is cancelled. |
+| canceledLabel | (card: string) => string | "Move canceled. {card} is back where it was." | Announced when a move is canceled. |
 | ...div props | ComponentPropsWithRef<"div"> | — | Remaining <div> attributes pass to the root. className sizes the board. |
 
 ## Variants
@@ -64,7 +64,7 @@ Use Board when records move through stages and moving them is the work: deals, i
 
 - **arrival** · Board · _no motion_ — A board is opened to be worked in. Staggering its cards in would delay the first grab.
 - **response** · Card and column · `motion-interactive` — The edge firms under the pointer to say the card can be taken, and the column under a held card tints to say it will be received.
-- **transition** · Moved card and its neighbours · _custom (outside the recipe layer)_ — The card glides from the pointer (or from its old place, for a keyboard or menu move) to where it landed, and the cards it displaced slide apart. Without it a move across the board is a card vanishing in one column and appearing in another. Distances are measured per move, so it runs in WAAPI on --motion-duration-base and --motion-ease-standard, and not at all under reduced motion or with motion off.
+- **transition** · Moved card and its neighbors · _custom (outside the recipe layer)_ — The card glides from the pointer (or from its old place, for a keyboard or menu move) to where it landed, and the cards it displaced slide apart. Without it a move across the board is a card vanishing in one column and appearing in another. Distances are measured per move, so it runs in WAAPI on --motion-duration-base and --motion-ease-standard, and not at all under reduced motion or with motion off.
 - **activity** · Board · _no motion_ — A move shows at once and is saved behind it. A failed save is a Toast and the card put back.
 
 ## Accessibility

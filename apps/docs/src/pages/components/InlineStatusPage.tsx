@@ -12,7 +12,6 @@ export function InlineStatusPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Inline Status"
 				lede={ledeFor(inlineStatusMeta)}
 			/>

@@ -9,7 +9,7 @@ import { Grid } from "../layout"
 const kpis = [
 	{ label: "Revenue", value: "$18,240", delta: "+8.2%", up: true, trend: [12, 14, 13, 17, 16, 19, 18, 21, 20, 24, 23, 26], tone: "success" },
 	{ label: "Active users", value: "3,912", delta: "+3.1%", up: true, trend: [30, 31, 29, 33, 34, 33, 36, 35, 37, 38, 37, 39], tone: "info" },
-	{ label: "Churn", value: "4.1%", delta: "−0.6%", up: false, trend: [9, 8, 9, 7, 8, 6, 7, 5, 6, 4, 5, 4], tone: "warning" },
+	{ label: "Churn", value: "4.1%", delta: "−0.6 pts", up: false, trend: [9, 8, 9, 7, 8, 6, 7, 5, 6, 4, 5, 4], tone: "success" },
 ] as const
 
 export interface KpiSparklineBlockProps {
@@ -30,7 +30,7 @@ export function KpiSparklineBlock({ className }: KpiSparklineBlockProps) {
 						</CardAction>
 					</CardHeader>
 					<CardContent>
-						<Badge tone={kpi.up ? "success" : "neutral"} size="sm" icon={<Icon name={kpi.up ? "arrow-up" : "arrow-down"} />}>
+						<Badge tone={kpi.tone} size="sm" icon={<Icon name={kpi.up ? "arrow-up" : "arrow-down"} />}>
 							{kpi.delta} vs last quarter
 						</Badge>
 					</CardContent>

@@ -20,7 +20,6 @@ export function ThemeSelectorPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Theme Selector"
 				lede={ledeFor(themeSelectorMeta)}
 			/>

@@ -10,6 +10,7 @@ const entry: PreviewEntry = {
 		<MenuRadioGroup value={model} onValueChange={setModel}>
 			<MenuRadioItem value="Sol">Sol</MenuRadioItem>
 			<MenuRadioItem value="Luna">Luna</MenuRadioItem>
+			<MenuRadioItem value="Terra">Terra</MenuRadioItem>
 		</MenuRadioGroup>
 	</SettingsRow>
 </SettingsMenu>`,

@@ -77,6 +77,7 @@ Use Toolbar when three or more related controls sit together and act on the same
 - ToolbarSeparator is role="separator" with the orientation opposite the toolbar's, and is not a focus stop.
 - ToolbarInput lets the arrow keys move the caret and only leaves the field at either end of its text.
 - Always set aria-label on the Toolbar, and on every icon-only ToolbarButton.
+- A ToolbarButton with aria-pressed is a toggle: the ghost and outline variants fill with the accent while it is true.
 - A Toggle rendered through ToolbarButton keeps aria-pressed; a MenuTrigger keeps aria-haspopup/aria-expanded.
 
 ## Related

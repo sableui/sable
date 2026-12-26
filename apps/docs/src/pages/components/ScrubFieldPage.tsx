@@ -87,7 +87,7 @@ function ScrubFieldDemo() {
 export function ScrubFieldPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Scrub Field" lede={ledeFor(scrubFieldMeta)} />
+			<PageHeader title="Scrub Field" lede={ledeFor(scrubFieldMeta)} />
 
 			<Section
 				title="Basic"

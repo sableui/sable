@@ -36,7 +36,7 @@ export const searchInputMeta: ComponentMeta = {
 			},
 			{
 				guidance: "dont",
-				description: "Do not match a neighbour's height with h-* on className or inputClassName. The magnifier, padding and clear button would stay sized for the old rung; pick the size that shares the neighbour's rung.",
+				description: "Do not match a neighbor's height with h-* on className or inputClassName. The magnifier, padding and clear button would stay sized for the old rung; pick the size that shares the neighbor's rung.",
 			},
 			{
 				guidance: "dont",
@@ -61,7 +61,7 @@ export const searchInputMeta: ComponentMeta = {
 			name: "size",
 			type: '"md" | "sm" | "xs"',
 			default: '"md"',
-			description: "The rung of the control ladder, named as on Input, Select and Combobox. md is the form field (--control-md, 40px / 32 compact). sm is the toolbar field (--control-sm, 32px / 28 compact), the rung Pill lg and Button sm share, so filters + search + actions in one row are one height. xs is the tool-panel field (--control-xs, 28px / 24 compact) on Input xs's inset panel-field surface. The magnifier, inline padding and clear button scale with the rung and stay vertically centred.",
+			description: "The rung of the control ladder, named as on Input, Select and Combobox. md is the form field (--control-md, 40px / 32 compact). sm is the toolbar field (--control-sm, 32px / 28 compact), the rung Pill lg and Button sm share, so filters + search + actions in one row are one height. xs is the tool-panel field (--control-xs, 28px / 24 compact) on Input xs's inset panel-field surface. The magnifier, inline padding and clear button scale with the rung and stay vertically centered.",
 		},
 		{
 			name: "value",
@@ -160,7 +160,7 @@ export const searchInputMeta: ComponentMeta = {
 		"Associate a <label htmlFor> (or wrap) — the magnifier glyph is decorative, not a label.",
 		"The leading search Icon is pointer-events-none and purely decorative.",
 		"The clear button is a real <button> (Sable's ghost icon Button) with aria-label='Clear search' and a focus-visible ring. It is hidden while the field is disabled.",
-		"Keyboard focus draws a 2px ring in the --ring token, and a click or tap colours the field's own edge instead; aria-invalid raises the destructive border and ring.",
+		"Keyboard focus draws a 2px ring in the --ring token, and a click or tap colors the field's own edge instead; aria-invalid raises the destructive border and ring.",
 	],
 	examples: [
 		{

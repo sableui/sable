@@ -11,7 +11,6 @@ export function PageLoaderPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Page Loader"
 				lede={ledeFor(pageLoaderMeta)}
 			/>

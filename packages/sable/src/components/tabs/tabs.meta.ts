@@ -77,14 +77,14 @@ export const tabsMeta: ComponentMeta = {
 			type: "Base UI Tabs.Root props (value, defaultValue, onValueChange, orientation)",
 			default: "defaultValue: 0",
 			description:
-				"Controls the active tab. Uncontrolled via defaultValue; controlled via value + onValueChange. orientation=\"vertical\" sets the list beside its panels: a column of tabs ruled on its end edge, the mark travelling on y, and Up/Down arrows moving between tabs.",
+				"Controls the active tab. Uncontrolled via defaultValue; controlled via value + onValueChange. orientation=\"vertical\" sets the list beside its panels: a column of tabs ruled on its end edge, the mark traveling on y, and Up/Down arrows moving between tabs.",
 		},
 		{
 			name: "orientation",
 			type: '"horizontal" | "vertical"',
 			default: '"horizontal"',
 			description:
-				"On Tabs. vertical sets the list beside its panels: a column of tabs ruled on its end edge, the mark travelling on y, and Up/Down arrows moving between tabs. A horizontal list that overflows scrolls with an edge fade instead.",
+				"On Tabs. vertical sets the list beside its panels: a column of tabs ruled on its end edge, the mark traveling on y, and Up/Down arrows moving between tabs. A horizontal list that overflows scrolls with an edge fade instead.",
 		},
 		{
 			name: "motion",
@@ -123,7 +123,7 @@ export const tabsMeta: ComponentMeta = {
 			slot: "arrival",
 			recipe: "none",
 			part: "Root",
-			why: "Tabs arrive with the section they organise. An entrance of their own would announce navigation chrome louder than the content it navigates.",
+			why: "Tabs arrive with the section they organize. An entrance of their own would announce navigation chrome louder than the content it navigates.",
 		},
 		{
 			slot: "response",

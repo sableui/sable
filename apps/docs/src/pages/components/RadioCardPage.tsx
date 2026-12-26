@@ -16,7 +16,6 @@ export function RadioCardPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Radio Card"
 				lede={ledeFor(radioCardMeta)}
 			/>

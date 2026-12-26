@@ -123,7 +123,7 @@ export const commandMenuMeta: ComponentMeta = {
 				name: "Groups",
 				required: false,
 				description:
-					"Labelled command sections that keep results scannable.",
+					"Labeled command sections that keep results scannable.",
 			},
 			{
 				name: "Items",
@@ -149,7 +149,7 @@ export const commandMenuMeta: ComponentMeta = {
 			name: "inputProps",
 			type: "Omit<ComponentProps<'input'>, 'role' | 'value' | 'onChange' | aria-*>",
 			description:
-				"Extra props for the search input. `onKeyDown` runs BEFORE the palette's own handling and opts out of a key by calling preventDefault() — which is what makes a scope chip Backspace-dismissable. Running first is deliberate: Backspace happens not to be a key the palette claims today, so a plain passthrough would work until the palette grows a 'Backspace clears the query' affordance, at which point the consumer's behaviour breaks silently. The combobox wiring (role, aria relationships, controlled value) is not overridable; aria-label and className compose.",
+				"Extra props for the search input. `onKeyDown` runs BEFORE the palette's own handling and opts out of a key by calling preventDefault() — which is what makes a scope chip Backspace-dismissable. Running first is deliberate: Backspace happens not to be a key the palette claims today, so a plain passthrough would work until the palette grows a 'Backspace clears the query' affordance, at which point the consumer's behavior breaks silently. The combobox wiring (role, aria relationships, controlled value) is not overridable; aria-label and className compose.",
 		},
 		{
 			name: "open",
@@ -284,7 +284,7 @@ export const commandMenuMeta: ComponentMeta = {
 		{
 			name: "CommandMenuGroup",
 			type: "{ label: string; children }",
-			description: "A labelled group of command rows.",
+			description: "A labeled group of command rows.",
 		},
 		{
 			name: "CommandMenuItem",
@@ -351,7 +351,7 @@ export const commandMenuMeta: ComponentMeta = {
 		"Follows the ARIA combobox pattern: the search input is role=combobox (aria-autocomplete=list) that owns the role=listbox popup via aria-controls.",
 		"ArrowDown/ArrowUp/Home/End and PageUp/PageDown move a virtual aria-activedescendant highlight while focus stays in the input; Enter runs the highlighted command. Arrow keys wrap; page jumps clamp.",
 		"Focus is drawn once, on the whole search row, by focus-within, so typing, clearing and arrowing never move or drop it. CommandMenuPanel reached by keyboard draws an inset 2px ring; in the dialog, where the field always has focus, and in a panel that was clicked, the row's bottom hairline takes --ring instead. With more contrast requested or forced colors on, both draw the full outline (system Highlight under forced colors).",
-		"Groups expose role=group labelled by their heading; items are role=option and never enter the tab order.",
+		"Groups expose role=group labeled by their heading; items are role=option and never enter the tab order.",
 		"A polite role=status live region announces the result count as the query narrows, so the size of the list is available without reading it.",
 		"A disabled row carries aria-disabled and is skipped when seeding the highlight, but stays in the arrow-key walk so its reason can be reached and read.",
 		"The component keeps ownership of aria-activedescendant even when a caller claims a key through inputProps.onKeyDown. Skipping a move is coherent (they took responsibility for that key), but nothing may leave the active id naming a row that is not painted as active — so the opt-out returns before any highlight change rather than after it.",

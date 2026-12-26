@@ -18,7 +18,6 @@ export function BreadcrumbsPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Breadcrumbs"
 				lede={ledeFor(breadcrumbsMeta)}
 			/>

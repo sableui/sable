@@ -40,7 +40,7 @@ function Settling() {
 export function ToolCallPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Tool Call" lede={ledeFor(toolCallMeta)} />
+			<PageHeader title="Tool Call" lede={ledeFor(toolCallMeta)} />
 
 			<Section title="Basic" description="The spinner gives way to the outcome in place.">
 				<Example>

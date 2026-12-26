@@ -16,7 +16,7 @@ export const feedPageMeta: PatternMeta = {
 		"Loading the next page shows a Skeleton post in the shape the post will land in, above the explicit load-more Button in its `loading` state — predictable for keyboard and AT users, unlike infinite scroll.",
 	],
 	a11y: [
-		"Each post is an <article>, so AT users can jump between posts; the rail is a labelled <aside> landmark.",
+		"Each post is an <article>, so AT users can jump between posts; the rail is a labeled <aside> landmark.",
 		"Rail card titles render as h2 (CardTitle `render={<h2 />}`) under the page's one h1.",
 		"Icon-only buttons and every Follow / Remind button carry aria-labels naming their target; counts stay in the accessible name.",
 		"The capacity Meter is role=meter with a getAriaValueText reading (\"28 of 40 seats taken\").",

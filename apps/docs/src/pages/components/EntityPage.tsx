@@ -20,7 +20,7 @@ function RowMenu({ label }: { label: string }) {
 export function EntityPage() {
 	return (
 		<>
-			<PageHeader eyebrow="Components" title="Entity" lede={ledeFor(entityMeta)} />
+			<PageHeader title="Entity" lede={ledeFor(entityMeta)} />
 
 			<ComponentPlayground meta={entityMeta} />
 

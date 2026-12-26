@@ -4,7 +4,7 @@ export const heroBlockMeta: BlockMeta = {
 	name: "HeroBlock",
 	family: "Marketing",
 	kind: "section",
-	summary: "A centred hero: an outline Badge eyebrow, the page's h1 at display size, a lede, a primary and an outline call to action, and an install command in a CodeBlock.",
+	summary: "A centered hero: one short eyebrow, the page's h1 at display size, a lede, a primary and an outline call to action, and an install command in a CodeBlock.",
 	intent:
 		"Reach for this to open a product or developer-tool landing page. A brand page that leads with a product scene beside the headline is the BrandLandingPage page shell's hero.",
 	notes: [
@@ -15,6 +15,6 @@ export const heroBlockMeta: BlockMeta = {
 	],
 	a11y: [
 		"Calls to action are links styled as Buttons (render={<a />}), because they navigate.",
-		"The CodeBlock's copy button is labelled and announces when it has copied.",
+		"The CodeBlock's copy button is labeled and announces when it has copied.",
 	],
 }

@@ -111,7 +111,7 @@ export const sidebarMeta: ComponentMeta = {
 			type: '"rail" | "page"',
 			default: '"rail"',
 			description:
-				"Which surface the rail is painted on. \"rail\" is its own --sidebar-* surface with a border — right for a full-height rail that frames the app, which a theme may tint or paint dark. \"page\" uses the page's surface and ink with no border — use it when a full-width header sits above the rail, where a tinted column starting under a page-coloured bar reads as pasted on. Use it instead of overriding bg-/text- classes, which the rail's re-pointed tokens defeat. In AppShell's sidebar slot with frame=\"inset\", the rail's surface is also the shell's ground: from lg a \"rail\" rail drops its border (the gap around the main panel divides them) and either surface stretches to the shell's body row instead of sizing to the viewport. AppShell signals this to its sidebar slot only, so a Sidebar elsewhere in the page is unaffected.",
+				"Which surface the rail is painted on. \"rail\" is its own --sidebar-* surface with a border — right for a full-height rail that frames the app, which a theme may tint or paint dark. \"page\" uses the page's surface and ink with no border — use it when a full-width header sits above the rail, where a tinted column starting under a page-colored bar reads as pasted on. Use it instead of overriding bg-/text- classes, which the rail's re-pointed tokens defeat. In AppShell's sidebar slot with frame=\"inset\", the rail's surface is also the shell's ground: from lg a \"rail\" rail drops its border (the gap around the main panel divides them) and either surface stretches to the shell's body row instead of sizing to the viewport. AppShell signals this to its sidebar slot only, so a Sidebar elsewhere in the page is unaffected.",
 		},
 		{
 			name: "motion",
@@ -144,7 +144,7 @@ export const sidebarMeta: ComponentMeta = {
 			name: "SidebarGroup",
 			type: "{ label?: ReactNode; collapsible?: boolean; defaultOpen?: boolean; open?: boolean; onOpenChange?: (open: boolean) => void } + div props",
 			description:
-				"A labelled run of SidebarItems inside SidebarNav (\"Workspace\", \"Favorites\"). The label starts on the items' icon column; collapsed, a hairline stands in for it and the label stays as the group's accessible name. collapsible makes the label a disclosure button that folds the items away (defaultOpen, or open with onOpenChange); a rail collapsed to icons shows every group's items.",
+				"A labeled run of SidebarItems inside SidebarNav (\"Workspace\", \"Favorites\"). The label starts on the items' icon column; collapsed, a hairline stands in for it and the label stays as the group's accessible name. collapsible makes the label a disclosure button that folds the items away (defaultOpen, or open with onOpenChange); a rail collapsed to icons shows every group's items.",
 		},
 		{
 			name: "SidebarAccount",
@@ -164,7 +164,7 @@ export const sidebarMeta: ComponentMeta = {
 			slot: "response",
 			recipe: "motion-interactive",
 			part: "SidebarItem",
-			why: "Rows ease their hover fill (SideNav's row recipe on the rail rung), so moving down the nav reads as the pointer travelling rather than rows flashing.",
+			why: "Rows ease their hover fill (SideNav's row recipe on the rail rung), so moving down the nav reads as the pointer traveling rather than rows flashing.",
 		},
 		{
 			slot: "transition",
@@ -176,7 +176,7 @@ export const sidebarMeta: ComponentMeta = {
 			slot: "transition",
 			recipe: "motion-size",
 			part: "Root",
-			why: "Collapsing to the icon rail eases the width instead of jumping 192px in one frame, so the content beside it visibly takes the room the rail gave up. Nothing inside jumps — a collapsed row's centred icon and an expanded row's inset icon sit on the same column — and labels leave at once and fade back in on reopen, clipped to the rail meanwhile. It reflows the page for the length of the ease, which is acceptable for a deliberate user toggle and never happens on load. Expressive: `subtle` snaps.",
+			why: "Collapsing to the icon rail eases the width instead of jumping 192px in one frame, so the content beside it visibly takes the room the rail gave up. Nothing inside jumps — a collapsed row's centered icon and an expanded row's inset icon sit on the same column — and labels leave at once and fade back in on reopen, clipped to the rail meanwhile. It reflows the page for the length of the ease, which is acceptable for a deliberate user toggle and never happens on load. Expressive: `subtle` snaps.",
 		},
 		{
 			slot: "activity",
