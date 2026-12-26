@@ -20,7 +20,7 @@ export const codeMeta: ComponentMeta = {
 			},
 			{
 				guidance: "do",
-				description: "Keep inline code short enough that it does not dominate the paragraph.",
+				description: "Keep inline code short enough that it does not dominate the paragraph. Up to 24 characters it stays on one line; longer code wraps. Pass whitespace-normal or whitespace-nowrap in className to choose for yourself.",
 			},
 			{
 				guidance: "dont",

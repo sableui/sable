@@ -65,7 +65,7 @@ export function FileDropzonePage() {
 	return (
 		<>
 			<PageHeader
-				title="File Dropzone"
+				title="File dropzone"
 				lede={ledeFor(fileDropzoneMeta)}
 			/>
 

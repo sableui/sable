@@ -21,7 +21,7 @@ export function CodeBlockPage() {
 	return (
 		<>
 			<PageHeader
-				title="Code Block"
+				title="Code block"
 				lede={ledeFor(codeBlockMeta)}
 			/>
 

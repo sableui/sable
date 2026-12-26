@@ -43,7 +43,7 @@ Use DataTable when a data array and column definition should render a sortable, 
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| columns | DataTableColumn<Row>[] | — | Column defs: { key, header, cell?, sortValue?, sortable?, align?, className?, empty?, leading?, stackAs? }. cell defaults to row[key]; sortValue defaults to row[key]. When cell renders a formatted string (e.g. a date), pass sortValue returning the underlying value (e.g. date.getTime()) so the column sorts by the real value, not the rendered text. align: "end" is for numbers (tabular figures). empty is what a table cell shows when cell returns null, undefined, false or "" (usually "–"; blank by default); a stacked row leaves an empty value's line out either way. leading(row) puts a mark (an Avatar, a logo) before the content, starting on the header's text edge in a slot --table-leading-w wide (32px, a sm Avatar; for xs marks set className="[--table-leading-w:--spacing(6)]" on the table). stackAs places the column in a stacked row: "primary" \| "secondary" \| "trailing" \| "meta" \| "action" \| "hidden"; unset, the first column is primary, the last end-aligned one trailing, a last end-aligned column whose header is not text the action, the next column secondary and the rest meta. |
+| columns | DataTableColumn<Row>[] | — | Column defs: { key, header, cell?, sortValue?, sortable?, align?, className?, empty?, leading?, stackAs?, stackLabel? }. cell defaults to row[key]; sortValue defaults to row[key]. When cell renders a formatted string (e.g. a date), pass sortValue returning the underlying value (e.g. date.getTime()) so the column sorts by the real value, not the rendered text. align: "end" is for numbers (tabular figures). empty is what a table cell shows when cell returns null, undefined, false or "" (usually "–"; blank by default); a stacked row leaves an empty value's line out either way. leading(row) puts a mark (an Avatar, a logo) before the content, starting on the header's text edge in a slot --table-leading-w wide (32px, a sm Avatar; for xs marks set className="[--table-leading-w:--spacing(6)]" on the table). stackAs places the column in a stacked row: "primary" \| "secondary" \| "trailing" \| "meta" \| "action" \| "hidden"; unset, the first column is primary, the last end-aligned one trailing, a last end-aligned column whose header is not text the action, the next column secondary and the rest meta. stackLabel: false leaves this column's name off its value when the table sets stackLabels. |
 | data | Row[] | — | The rows to render. |
 | rowKey | (row, index) => string \| number | index in data | Stable key per row, used for the React key and for selection. index is always the row's place in data, never its sorted or grouped position. |
 | onRowClick | (row) => void | — | Row click handler — makes rows pointer-interactive, and a keyboard stop (Enter or Space opens the row). A click on a control in the row (a button, a link, a field, a menu it opened) belongs to that control and never fires it, so a row menu needs no stopPropagation wrapper. |
@@ -69,6 +69,7 @@ Use DataTable when a data array and column definition should render a sortable, 
 | groupSummaryColumn | string | — | The key of the column groupSummary belongs to: the figure sits in that column with its alignment, whatever follows it. Without it, or for the first column, the figure ends at the row's edge, as it always does in a stacked row. Columns before it must be shown at every width: one hidden by a className shifts it. |
 | groupCount | boolean | true | Show how many rows a group holds beside its name. |
 | stack | boolean \| "md" \| "lg" \| "2xl" | false | The phone layout: when the table itself is narrower than 28rem (md, the same as true), 32rem (lg) or 42rem (2xl), each row becomes a list item placed by the columns' stackAs. Group headers stick (set --table-sticky-top to clear a fixed bar; an ancestor with overflow: hidden stops them, so clip a rounded frame with overflow-clip), and a Sort control and the select-all box replace the header row. Selection, row click and row menus are unchanged. |
+| stackLabels | boolean | false | Print each column's name above its value in a stacked row, and give every secondary and meta value a line of its own. For a table read in full on a phone (a reference, a specification); leave it off for a list people scan. The title, the trailing value and the row's menu take no label, and a column with stackLabel: false leaves its own out. |
 | sortByLabel | string | "Sort by" | The stacked layout's Sort control while nothing is sorted, and the name of its list of columns. |
 | sortedByLabel | string | "Sorted by" | Before the sorted column's header on that control: "Sorted by Started". |
 | unsortedLabel | string | "Default order" | The control's unsorted choice. |
@@ -103,7 +104,7 @@ Use DataTable when a data array and column definition should render a sortable, 
 - Sortable headers are real <button>s with a focus-visible ring, keyboard-operable.
 - Inherits the Table's scrollable frame and semantic <table>/<th>/<td> structure.
 - Grouped, each group is its own <tbody> (a rowgroup) headed by a <th scope="rowgroup"> spanning the columns, so group headers are never read as data rows; the toggle is a real button with aria-expanded and aria-controls naming that tbody.
-- With stack, the table, its row groups, rows and cells state their roles explicitly, because a browser drops table semantics when display changes. While stacked, each value is preceded by its column's name for screen readers, since the header row is not shown.
+- With stack, the table, its row groups, rows and cells state their roles explicitly, because a browser drops table semantics when display changes. While stacked, each value is preceded by its column's name for screen readers, since the header row is not shown; stackLabels prints that name on screen.
 
 ## Related
 
@@ -258,6 +259,14 @@ const STATUSES = [
 import { Avatar, DataTable } from "@sableui/react"
 
 <DataTable stack data={charges} rowKey={(c) => c.id} defaultSort={{ key: "date", direction: "desc" }} columns={[{ key: "merchant", header: "Merchant", sortable: true, leading: (c) => <Avatar size="sm" alt="" fallback={c.merchant[0]} /> }, { key: "category", header: "Category", stackAs: "secondary" }, { key: "date", header: "Date", sortable: true, stackAs: "secondary", sortValue: (c) => c.date, cell: (c) => formatDate(c.date) }, { key: "reference", header: "Reference", stackAs: "hidden" }, { key: "amount", header: "Amount", align: "end", sortable: true, cell: (c) => formatMoney(c.amount) }]} />
+```
+
+### A reference table, labeled on a phone
+
+```tsx
+import { Code, DataTable } from "@sableui/react"
+
+<DataTable stack="2xl" stackLabels rowAlign="baseline" data={options} rowKey={(o) => o.name} columns={[{ key: "name", header: "Name", cell: (o) => <Code>{o.name}</Code> }, { key: "type", header: "Type", stackAs: "meta" }, { key: "fallback", header: "Default", stackAs: "meta" }, { key: "description", header: "Description", stackAs: "meta", stackLabel: false }]} />
 ```
 
 ### Ledger with date headings and day totals

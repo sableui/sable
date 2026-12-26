@@ -747,7 +747,7 @@ const modes = {
 	lightOnly: coverage.lightOnly,
 	modeControl,
 	status: coverage.lightOnly.length >= 3 ? "warn" : "ok",
-	meaning: "Colour tokens the app sets for light with no dark value, and whether it ships a light/dark control. Not scored.",
+	meaning: "Color tokens the app sets for light with no dark value, and whether it ships a light/dark control. Not scored.",
 	fix: 'Put both modes in a preset (sable preset --template, then sable preset --css), and mount ThemeSwitcher under SableThemeProvider so both can be reviewed. A light-only brief pins light (SableThemeProvider defaultPreference="light") and says so.',
 }
 
@@ -902,8 +902,8 @@ const result = {
 	},
 	adoption,
 	rebuiltParts: { informationalOnly: true, meaning: "Elements and styles that stand in for a Sable part or reach into one: use the part (or its variant or prop), or record why the app keeps its own. Not scored.", total: rebuiltParts.length, items: rebuiltParts },
-	art: { meaning: "Drawn objects the app marked with data-sable-art, and the CSS that can only paint inside them. Not part of adoption, the inventories or the score. relaxed: surface and colour findings the regions set aside.", ...ART },
-	materials: { meaning: "App tokens (--app-<material>-<part>) declared on a theme scope. oneMode: a colour written for one mode only. Not scored.", ...materialReport(cssSources) },
+	art: { meaning: "Drawn objects the app marked with data-sable-art, and the CSS that can only paint inside them. Not part of adoption, the inventories or the score. relaxed: surface and color findings the regions set aside.", ...ART },
+	materials: { meaning: "App tokens (--app-<material>-<part>) declared on a theme scope. oneMode: a color written for one mode only. Not scored.", ...materialReport(cssSources) },
 	modes,
 	cliUsage,
 	appIcons: APP_ICONS ? { file: APP_ICONS.file, names: APP_ICONS.names.size } : null,
@@ -964,8 +964,8 @@ if (result.materials.total) {
 }
 if (modes.status === "warn" || !modeControl) {
 	L()
-	if (modes.status === "warn") L(`  colour modes (warning, not scored) — ${modes.lightOnly.length} colour token(s) set for light only: ${modes.lightOnly.slice(0, 6).map((t) => `--${t.name}`).join(", ")}${modes.lightOnly.length > 6 ? ", …" : ""}`)
-	if (!modeControl) L("  colour modes — no ThemeSwitcher, ThemeSelector or useSableTheme: nothing lets anyone switch modes to review both")
+	if (modes.status === "warn") L(`  color modes (warning, not scored) — ${modes.lightOnly.length} color token(s) set for light only: ${modes.lightOnly.slice(0, 6).map((t) => `--${t.name}`).join(", ")}${modes.lightOnly.length > 6 ? ", …" : ""}`)
+	if (!modeControl) L("  color modes — no ThemeSwitcher, ThemeSelector or useSableTheme: nothing lets anyone switch modes to review both")
 	L(`    ${modes.fix}`)
 }
 if (adoption.level !== "empty") {

@@ -1,6 +1,6 @@
-import { Icon, Stack, useSableTheme } from "@sableui/react"
+import { Code, Icon, Stack, useSableTheme } from "@sableui/react"
 import { type RefObject, useLayoutEffect, useRef, useState } from "react"
-import { InlineCode, PageHeader, Section } from "../components/docs-ui"
+import { PageHeader, Section } from "../components/docs-ui"
 import { useCustomizer } from "../customizer/CustomizerProvider"
 import { Specimen, TouchTarget } from "./foundation-specimen"
 
@@ -13,9 +13,9 @@ const ICONS = ["text-sm", "text-base", "text-xl", "text-2xl", "text-4xl"]
 
 /**
  * A rendered size, read back from the element after layout. The figures on
- * this page used to be the default theme's px at a 16px root; this site sets
- * --type-base: 14 on wide screens, the spacing step derives from the type, and
- * the customizer moves both, so a printed "16px" was simply wrong here.
+ * this page used to be the default theme's px at a 16px root; the
+ * spacing step derives from the type, and a preset or the customizer moves
+ * both, so a printed "16px" would be wrong as soon as either did.
  */
 function useRendered<T extends HTMLElement>(read: (el: T) => number): [RefObject<T | null>, string] {
 	const ref = useRef<T>(null)
@@ -76,7 +76,7 @@ export function DimensionsPage() {
 
 			<Section
 				title="Spacing scale"
-				description="Tailwind's steps, sized from the body text. The step is 4px at Sable's default type, and 3.5px on this site's wide screens."
+				description="Tailwind's steps, sized from the body text. The step is 4px at Sable's default type, and follows the type when you change it."
 			>
 				<Stack gap={2}>
 					{SPACE.map((step) => (
@@ -114,7 +114,7 @@ export function DimensionsPage() {
 				<div className="flex items-center gap-4">
 					<TouchTarget />
 					<p className="text-body-sm text-muted-foreground">
-						A 32px button with <InlineCode>hit-target</InlineCode>. The ring marks its 44px target.
+						A 32px button with <Code>hit-target</Code>. The ring marks its 44px target.
 					</p>
 				</div>
 			</Section>

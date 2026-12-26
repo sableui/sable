@@ -13,11 +13,23 @@
   about 67 there and 60 to 68 in the other presets. `<Region max="prose">` and `Page` hold
   their text at that width and add the page inset outside it. To keep the old width, set
   `--measure-prose: 41.5em` in your preset or app CSS.
+- **`PageHeader` titles sit at one height, with or without actions.** A header without a
+  back control or actions now keeps the same one-control-tall title row, so its title moves
+  by up to 8px: down at the default size, up at `size="lg"`. For the old position, add
+  `className="[&_:is(h1,h2,h3)]:mt-0 [&_:is(h1,h2,h3)]:min-h-0"`.
+- **`ActivityHeatmap` cells line up with the content around them.** The last week ends on
+  the container's edge, and with `weekdayLabels="none"` the first week starts on it. If you
+  corrected the start edge yourself, as `StreakBlock` did with `className="-ms-2 w-auto"`,
+  delete that; a copy of the block in your app needs the same edit.
+- **`componentLabel` returns sentence case:** "Status dot", "Data table", "OTP field",
+  like the rest of the UI text. A list that showed these names changes with it.
 
 ### Additions to existing parts
 
 - `Sparkline` takes `curve`: `"linear"` (the default), `"smooth"` or `"step"`, as on `LineChart`.
 - `PageHeader` `titleAs` accepts `"h3"`, for a header inside a section with its own h2.
+- `DataTable` takes `stackLabels`: in a stacked row, each value under the title gets its own
+  line with its column's name above it. A column with `stackLabel: false` leaves its name out.
 
 ### Fixes
 
@@ -46,6 +58,16 @@
 - Default labels, component summaries, guidance and token descriptions use American
   spelling. `ColorField` is labeled "Color" by default, and its eyedropper "Pick color from
   screen"; a test that looks for "Colour" needs the new name.
+- `ActivityHeatmap` fills its width exactly. It left up to a cell's width at the end of the
+  row, and its weekday labels could drift off their rows.
+- `Code` keeps a name of up to 24 characters on one line, so `--code` no longer breaks at its
+  hyphen. Longer code wraps instead of overflowing.
+- `sable-list` and `sable-list-numbered` items wrap like body text, without a stranded last word.
+- The page patterns and component examples separate facts with space instead of middots. The
+  `StatusBar` guidance does the same; `StatusBarSeparator` is unchanged.
+- What the CLI prints uses American spelling. A script that looks for "colour" in the text
+  output of `sable check`, `sable inspect` or `sable doctor` needs the new word. Check ids,
+  flags and JSON keys are unchanged.
 - Token descriptions say what each token is for, and the status and tone marks no longer
   share one sentence.
 

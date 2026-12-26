@@ -30,7 +30,7 @@ import {
 
 /**
  * TopBar in an AppShell at full size, served at `/preview/top-bar-app` and
- * embedded scaled on the Top Bar page. Areas run across the top, the current
+ * embedded scaled on the Top bar page. Areas run across the top, the current
  * area's pages down a Sidebar, and the list is long enough to scroll, so the
  * rail can be seen sticking below the bar.
  */

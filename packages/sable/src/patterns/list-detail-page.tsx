@@ -49,6 +49,19 @@ const roleSummary: Record<Role, string> = {
 	viewer: "Sees projects and reports, but can't change them.",
 }
 
+/** Short facts about one thing, set apart by space. Narrow, the next one takes its own line. */
+function Facts({ items }: { items: (string | false | undefined)[] }) {
+	return (
+		<span className="flex flex-wrap gap-x-3">
+			{items.filter(Boolean).flatMap((item, index) => [
+				// A space for a screen reader, which would run the two together.
+				index > 0 ? " " : null,
+				<span key={index} className="min-w-0 truncate">{item}</span>,
+			])}
+		</span>
+	)
+}
+
 type Activity = { id: string; icon: string; text: string; when: string }
 
 type Member = {
@@ -184,7 +197,15 @@ export function ListDetailPage() {
 		<Page as="main" max="wide" gap={4} className="py-6">
 			<PageHeader
 				title="Members"
-				description={`${count.format(active)} ${active === 1 ? "member" : "members"} · ${count.format(pending)} pending ${pending === 1 ? "invite" : "invites"} · ${count.format(members.length)} of ${count.format(seats)} ${seats === 1 ? "seat" : "seats"} used`}
+				description={
+					<Facts
+						items={[
+							`${count.format(active)} ${active === 1 ? "member" : "members"}`,
+							`${count.format(pending)} pending ${pending === 1 ? "invite" : "invites"}`,
+							`${count.format(members.length)} of ${count.format(seats)} ${seats === 1 ? "seat" : "seats"} used`,
+						]}
+					/>
+				}
 				actions={<Button iconStart={<Icon name="plus" />}>Invite member</Button>}
 			/>
 			<Columns count={{ base: 1, lg: 12 }}>
@@ -222,9 +243,9 @@ export function ListDetailPage() {
 												}
 												title={m.name}
 												subtitle={
-													m.pending
-														? [roleLabel[m.role], m.sent ? `invite sent ${m.sent.toLowerCase()}` : "invited"].join(" · ")
-														: [roleLabel[m.role], m.handle].filter(Boolean).join(" · ")
+													<Facts
+														items={[roleLabel[m.role], m.pending ? (m.sent ? `Invite sent ${m.sent.toLowerCase()}` : "Invited") : m.handle]}
+													/>
 												}
 												action={m.pending ? <Badge tone="info">Invited</Badge> : undefined}
 											/>
@@ -286,8 +307,8 @@ export function ListDetailPage() {
 												<CardTitle render={<h2 />} className="truncate">
 													{selected.name}
 												</CardTitle>
-												<CardDescription className="truncate">
-													{selected.pending ? "Hasn't joined yet" : [selected.handle, selected.email].filter(Boolean).join(" · ")}
+												<CardDescription>
+													<Facts items={selected.pending ? ["Hasn't joined yet"] : [selected.handle, selected.email]} />
 												</CardDescription>
 											</Stack>
 										</Row>

@@ -158,8 +158,14 @@ describe("export coverage", () => {
 		expect(step.some((decl) => decl.startsWith("--baseline-step"))).toBe(false)
 	})
 
-	it("sizes the body anchor as rendered at the page's type base", () => {
-		// At --type-base 14 (the docs from 768px), a 14px body is written as 16px.
+	it("writes the body anchor as is at Sable's default type base", () => {
+		// The docs and a consuming app both run at 16, so the anchor is the size written.
+		const decls = lookDecls({ ...DEFAULT_LOOK, typeBase: 17 }, BASE).root
+		expect(decls).toContain("--type-body-md-size: 17px;")
+	})
+
+	it("sizes the body anchor as rendered under a preset that sets its own type base", () => {
+		// Under a preset at --type-base 14, a 14px body is written as 16px.
 		const decls = lookDecls({ ...DEFAULT_LOOK, typeBase: 14 }, { ...BASE, rhythm: { ...DEFAULT_RHYTHM, typeBase: 14 } }).root
 		expect(decls).toContain("--type-body-md-size: 16px;")
 	})

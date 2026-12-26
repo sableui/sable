@@ -59,7 +59,7 @@ export function OtpFieldPage() {
 	return (
 		<>
 			<PageHeader
-				title="OTP Field"
+				title="OTP field"
 				lede={ledeFor(otpFieldMeta)}
 			/>
 

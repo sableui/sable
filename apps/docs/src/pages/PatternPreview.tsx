@@ -30,7 +30,7 @@ const previews: Record<string, ComponentType> = {
 			lazyRoute(() => loadPatterns().then((m) => ({ default: m[item.name] }))),
 		]),
 	),
-	// Not a pattern: AppShell's inset frame at full size, for the App Shell page.
+	// Not a pattern: AppShell's inset frame at full size, for the App shell page.
 	"app-shell-inset": lazyRoute(() =>
 		import("./previews/InsetFramePreview").then((m) => ({ default: m.InsetFramePreview })),
 	),
@@ -38,7 +38,7 @@ const previews: Record<string, ComponentType> = {
 	"media-app": lazyRoute(() =>
 		import("./previews/MediaAppPreview").then((m) => ({ default: m.MediaAppPreview })),
 	),
-	// Not a pattern: a TopBar app at full size, for the Top Bar page.
+	// Not a pattern: a TopBar app at full size, for the Top bar page.
 	"top-bar-app": lazyRoute(() =>
 		import("./previews/TopBarPreview").then((m) => ({ default: m.TopBarPreview })),
 	),

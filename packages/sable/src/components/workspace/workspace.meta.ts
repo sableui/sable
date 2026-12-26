@@ -197,7 +197,6 @@ export const workspaceMeta: ComponentMeta = {
   statusBar={
     <StatusBar>
       <span className="text-ui-num">1024 × 768</span>
-      <StatusBarSeparator />
       <span>3 layers</span>
       <StatusBarGroup align="end"><span>Saved</span></StatusBarGroup>
     </StatusBar>

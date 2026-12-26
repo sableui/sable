@@ -79,7 +79,7 @@ export const radialChartMeta: ComponentMeta = {
 		{
 			name: "max",
 			type: "number",
-			default: "the largest value (stacked: the total; labeled: the largest value ÷ 0.75, leaving room for the labels)",
+			default: "the largest value (stacked: the total; labelled: the largest value ÷ 0.75, leaving room for the labels)",
 			description: "The value a full ring stands for."
 		},
 		{
@@ -114,7 +114,7 @@ export const radialChartMeta: ComponentMeta = {
 		{
 			name: "legend",
 			type: "boolean",
-			default: "true unless rings are labeled",
+			default: "true unless rings are labelled",
 			description: "Show the legend."
 		},
 		{

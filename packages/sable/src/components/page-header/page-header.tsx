@@ -66,10 +66,12 @@ const LONE_PRIMARY = [
  *
  * The title wraps rather than truncating — a page's name is the one string that
  * must never be cut — and the actions drop under the title and description when
- * the row runs out of room, where a single primary action fills it. Beside a back control or actions the title sits in a band one control
- * tall, so a one-line title centres on the buttons and a wrapped one starts level
- * with them. A title whose line is taller than the controls (`size="lg"`) is
- * lifted by half the difference instead, so its first line still centres on them.
+ * the row runs out of room, where a single primary action fills it. The title
+ * sits in a band one control tall, with or without controls beside it, so titles
+ * line up from page to page: a one-line title centres on the buttons and a
+ * wrapped one starts level with them. A title whose line is taller than the
+ * controls (`size="lg"`) is lifted by half the difference instead, so its first
+ * line still centres on them.
  */
 export function PageHeader({
 	title,
@@ -94,6 +96,7 @@ export function PageHeader({
 				title={title}
 				titleClassName={SIZE[size].title}
 				band="flex min-h-(--control-md) items-center mt-[min(0px,calc((var(--control-md)_-_1lh)/2))]"
+				alwaysBand
 				titleBasis="basis-[min(100%,20rem)]"
 				leading={back}
 				actions={actions}

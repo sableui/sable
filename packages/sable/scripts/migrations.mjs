@@ -104,7 +104,10 @@ export const MIGRATIONS = [
 	{
 		version: "0.35.0",
 		summary: "Chart lines are straight by default.",
-		steps: ["LineChart", "AreaChart", "Sparkline"].map((component) => ({ op: "change-default", component, prop: "curve", instead: 'The line runs straight between values now. Add curve="smooth" to keep the old look, for an average or a general trend.' })),
+		steps: ["LineChart", "AreaChart", "Sparkline"].map((component) => ({ op: "change-default", component, prop: "curve", instead: 'The line runs straight between values now. Add curve="smooth" to keep the old look, for an average or a general trend.' })).concat([
+			{ op: "change-default", component: "ColorField", prop: "label", instead: 'The default label is spelled "Color" now. A test or script that looks for "Colour" needs the new word, or pass label="Colour".' },
+			{ op: "change-default", component: "ColorField", prop: "eyedropperLabel", instead: 'The default reads "Pick color from screen" now. Pass eyedropperLabel to keep the old wording.' },
+		]),
 	},
 ]
 

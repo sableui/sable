@@ -4,7 +4,7 @@ import { Example, ledeFor, MetaFooter, PageHeader, Section } from "../../compone
 export function PlayingIndicatorPage() {
 	return (
 		<>
-			<PageHeader title="Playing Indicator" lede={ledeFor(playingIndicatorMeta)} />
+			<PageHeader title="Playing indicator" lede={ledeFor(playingIndicatorMeta)} />
 
 			<Section title="Basic" description="Takes its size and color from the text around it.">
 				<Example

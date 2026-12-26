@@ -27,13 +27,13 @@ Use RadialChart for progress toward goals (several rings), a single score or usa
 | label | string | — | What the chart shows. Its accessible name and the caption of the data table assistive tech reads. |
 | categories | Record<string, { label?: string; tone?: ChartTone; color?: string; icon?: string }> | — | Labels, tones and icons per ring, keyed by the ring's name. |
 | className | string | "h-64" | Sizes the chart. Set a height. |
-| max | number | the largest value (stacked: the total; labeled: the largest value ÷ 0.75, leaving room for the labels) | The value a full ring stands for. |
+| max | number | the largest value (stacked: the total; labelled: the largest value ÷ 0.75, leaving room for the labels) | The value a full ring stands for. |
 | sweep | number | 360 | How far round a full ring runs, in degrees: 360 for a circle, 180 for a gauge. |
 | stacked | boolean | false | Split ONE ring between the rows instead of a ring each. |
 | track | boolean | true | Draw each ring's full track behind it. |
 | labels | boolean | false | Name each ring at its start. |
 | centerLabel | { value: string \| number; label?: string } | — | A value and caption in the middle. On a full ring the value holds the center and the caption hangs below it. A number is formatted for you: in full up to 9,999, compact from 10,000 (10.2K); pass a string for units ("7.2 GB", "72%"). |
-| legend | boolean | true unless rings are labeled | Show the legend. |
+| legend | boolean | true unless rings are labelled | Show the legend. |
 | tooltip | boolean \| { indicator?: "dot" \| "line" \| "dashed" \| "none"; hideLabel?: boolean; labelFormatter?: (label, datum) => ReactNode; showTotal?: boolean } | true | Show a tooltip on hover and keyboard focus, or configure it: the row marker, hiding the heading, rewriting it, adding a Total row. |
 | valueFormatter | (value: number) => string | — | Format values everywhere (axis, labels, tooltip, table) — units like "$12,480". Default: compact on the axis, full elsewhere. |
 | locale | string | runtime locale | BCP 47 locale for default number and date formatting. |

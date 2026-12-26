@@ -2,13 +2,13 @@
 
 The foundation rules that no lint rule or test can hold, generated from `src/foundations`. Lint reads source; these are facts about a rendered screen. Rules a build gate enforces are not repeated here: `sable check` reports those.
 
-Craft is what holds in any style: line length, alignment, contrast, where colour sits. It is not a look. A brief, a preset or a user's direction decides the look, and may ask for something a rule here advises against.
+Craft is what holds in any style: line length, alignment, contrast, where color sits. It is not a look. A brief, a preset or a user's direction decides the look, and may ask for something a rule here advises against.
 
 ## How to use it
 
 1. **Out of the box, follow every rule.** When the brief does not say otherwise, a build meets them without being asked.
 2. **Measure.** `sable inspect <url>` checks the first group on the rendered page, at desktop and mobile widths, and reports suggestions. It never fails a build.
-3. **Look.** The second group needs eyes on the rendered screen, in every colour mode the app ships.
+3. **Look.** The second group needs eyes on the rendered screen, in every color mode the app ships.
 4. **Direction wins, and is said out loud.** Where the user's direction, example or reference departs from a rule, build what they asked for. Do not quietly correct it, and do not quietly drop the rule either: record the departure (`sable inspect --accept <check> --reason "<whose direction>"`) and report it when you deliver.
 
 ## Reporting a departure
@@ -17,8 +17,8 @@ When a build follows the user's direction against a rule, the delivery message s
 
 ```
 Built to your direction. Three places where Sable's foundations would do it differently, if you want them:
-- The testimonial paragraph is centred over six lines, as in your reference. Start-aligned reads easier past four lines (typography).
-- The hero heading uses the brand colour. Ink keeps that colour meaning "you can act here" (colour).
+- The testimonial paragraph is centered over six lines, as in your reference. Start-aligned reads easier past four lines (typography).
+- The hero heading uses the brand color. Ink keeps that color meaning "you can act here" (color).
 - Body copy runs about 95 characters a line on desktop. A 66-character column is easier to read (typography).
 Say which, if any, to apply.
 ```

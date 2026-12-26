@@ -151,7 +151,7 @@ export function SettingsMenuPage() {
 	return (
 		<>
 			<PageHeader
-				title="Settings Menu"
+				title="Settings menu"
 				lede={ledeFor(settingsMenuMeta)}
 			/>
 

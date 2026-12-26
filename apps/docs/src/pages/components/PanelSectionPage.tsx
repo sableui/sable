@@ -100,7 +100,7 @@ function PanelSectionDemo() {
 export function PanelSectionPage() {
 	return (
 		<>
-			<PageHeader title="Panel Section" lede={ledeFor(panelSectionMeta)} />
+			<PageHeader title="Panel section" lede={ledeFor(panelSectionMeta)} />
 
 			<Section
 				title="Basic"

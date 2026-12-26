@@ -192,13 +192,13 @@ function llmsCraftReview() {
 		"",
 		"The foundation rules that no lint rule or test can hold, generated from `src/foundations`. Lint reads source; these are facts about a rendered screen. Rules a build gate enforces are not repeated here: `sable check` reports those.",
 		"",
-		"Craft is what holds in any style: line length, alignment, contrast, where colour sits. It is not a look. A brief, a preset or a user's direction decides the look, and may ask for something a rule here advises against.",
+		"Craft is what holds in any style: line length, alignment, contrast, where color sits. It is not a look. A brief, a preset or a user's direction decides the look, and may ask for something a rule here advises against.",
 		"",
 		"## How to use it",
 		"",
 		"1. **Out of the box, follow every rule.** When the brief does not say otherwise, a build meets them without being asked.",
 		"2. **Measure.** `sable inspect <url>` checks the first group on the rendered page, at desktop and mobile widths, and reports suggestions. It never fails a build.",
-		"3. **Look.** The second group needs eyes on the rendered screen, in every colour mode the app ships.",
+		"3. **Look.** The second group needs eyes on the rendered screen, in every color mode the app ships.",
 		"4. **Direction wins, and is said out loud.** Where the user's direction, example or reference departs from a rule, build what they asked for. Do not quietly correct it, and do not quietly drop the rule either: record the departure (`sable inspect --accept <check> --reason \"<whose direction>\"`) and report it when you deliver.",
 		"",
 		"## Reporting a departure",
@@ -207,8 +207,8 @@ function llmsCraftReview() {
 		"",
 		"```",
 		"Built to your direction. Three places where Sable's foundations would do it differently, if you want them:",
-		"- The testimonial paragraph is centred over six lines, as in your reference. Start-aligned reads easier past four lines (typography).",
-		"- The hero heading uses the brand colour. Ink keeps that colour meaning \"you can act here\" (colour).",
+		"- The testimonial paragraph is centered over six lines, as in your reference. Start-aligned reads easier past four lines (typography).",
+		"- The hero heading uses the brand color. Ink keeps that color meaning \"you can act here\" (color).",
 		"- Body copy runs about 95 characters a line on desktop. A 66-character column is easier to read (typography).",
 		"Say which, if any, to apply.",
 		"```",
@@ -873,7 +873,7 @@ const layoutPrimitives = {
 		"A page's width is a Region — a centered, opt-in, purpose-named cap (prose/form/feed/content/wide/full). Pick by ROLE, not size. Never a global page max-width.",
 		"The 12-column grid (Grid/Columns) is used WITHIN a region, for genuinely multi-column content. Never use a column span as the page's reading width.",
 		"App chrome is not on the grid: Sidebar and rails are fixed-width chrome outside the content grid.",
-		"Measure ≠ width: cap text line-length (prose, in ch) independently of a region's layout width.",
+		"Measure ≠ width: cap text line-length (prose, in em) independently of a region's layout width.",
 		"One direction is flex (Stack, Row); content that must line up across rows AND columns is Grid/Columns; width is a Region. A card's single column stacks with Stack, not a one-track grid.",
 		"Vertical space is set in lines: the baseline is one line of body text, split into steps (thirds by default, 8px at 15/24). Line heights round to the step, Stack/Row/Grid gap numbers are steps, and even Tailwind spacing steps (p-4 = two steps) stay on it. A rhythm to keep, not a grid to force: components are as tall as their content.",
 	],
@@ -1720,7 +1720,7 @@ if (undocumented.length) {
  * intent; it is documented once, as a system (src/lib/palette.ts). */
 documentedTokens.palette = {
 	about:
-		"More colour for apps, generated from the active theme: neutral and eight hue families, plus a 50–950 scale under every tone. Each family keeps its hue and leans toward the brand (half the gap, at most 15°; --theme-palette-harmony scales it, 0 = own hues). Neutral is the theme's --background mixed toward its --foreground. Steps follow the mode: low steps sit near the page and high ones far from it in light and dark alike, so a pair needs no dark: variant. For decorative and categorical colour (tags, avatars, labels, legends, illustration); surfaces, text and actions take roles. Components never name a step.",
+		"More color for apps, generated from the active theme: neutral and eight hue families, plus a 50–950 scale under every tone. Each family keeps its hue and leans toward the brand (half the gap, at most 15°; --theme-palette-harmony scales it, 0 = own hues). Neutral is the theme's --background mixed toward its --foreground. Steps follow the mode: low steps sit near the page and high ones far from it in light and dark alike, so a pair needs no dark: variant. For decorative and categorical color (tags, avatars, labels, legends, illustration); surfaces, text and actions take roles. Components never name a step.",
 	families: ["neutral", ...PALETTE_COLORS],
 	toneScales: [...PALETTE_TONES],
 	steps: [...PALETTE_STEPS],
@@ -2041,13 +2041,13 @@ registry.propSurface = {
 registry.tokens = documentedTokens
 registry.providers = {
 	about:
-		"App-level context providers: what each one does, whether an app needs it, where it goes, its props and a copyable example. App-wide providers are documented in src/providers/providers.meta.ts; a provider owned by one component (`partOf`) is documented in that component's meta and summarised here. Generated — do not hand-edit.",
+		"App-level context providers: what each one does, whether an app needs it, where it goes, its props and a copyable example. App-wide providers are documented in src/providers/providers.meta.ts; a provider owned by one component (`partOf`) is documented in that component's meta and summarized here. Generated — do not hand-edit.",
 	retrieve: "sable provider <Name>",
 	items: providerItems,
 }
 registry.utilities = {
 	about:
-		"The CSS layer between tokens and components: relative surfaces that derive hover and well fills from the surface they sit in, frames that compute concentric inner radii, state variants that match Base UI data attributes and ARIA alike, scroll policies, chrome type tiers, and the motion recipes. Reach for these before hand-writing CSS, mixing colours or writing a transition. Generated from src/utilities/utility-docs.ts — do not hand-edit.",
+		"The CSS layer between tokens and components: relative surfaces that derive hover and well fills from the surface they sit in, frames that compute concentric inner radii, state variants that match Base UI data attributes and ARIA alike, scroll policies, chrome type tiers, and the motion recipes. Reach for these before hand-writing CSS, mixing colors or writing a transition. Generated from src/utilities/utility-docs.ts — do not hand-edit.",
 	retrieve: "sable utility <name>",
 	elsewhere: UTILITIES_ELSEWHERE,
 	families: UTILITY_FAMILIES,
@@ -2172,7 +2172,7 @@ function llmsTokenIntent() {
 		palette.about,
 		"",
 		`- **Families:** ${palette.families.map(code).join(", ")}, each ${palette.steps[0]}–${palette.steps.at(-1)}.`,
-		`- **Tone scales:** ${palette.toneScales.map((name) => code(`${name}-*`)).join(", ")}; one ladder of depths shared by every tone, with the tone exactly on the step nearest its own lightness (500 for a mid tone, 800 for a light status colour in dark mode). Use the tone token itself for the tone.`,
+		`- **Tone scales:** ${palette.toneScales.map((name) => code(`${name}-*`)).join(", ")}; one ladder of depths shared by every tone, with the tone exactly on the step nearest its own lightness (500 for a mid tone, 800 for a light status color in dark mode). Use the tone token itself for the tone.`,
 		`- **Use as:** ${palette.utilities}`,
 		...Object.entries(palette.pairs).map(([use, pair]) => `- **${use}:** ${pair}`),
 		`- **Components:** ${palette.components}`,
@@ -2214,7 +2214,7 @@ function llmsUtilities() {
 function llmsCatalog() {
 	const lines = ["## Catalog", ""]
 	lines.push(
-		`### Foundations (${foundations.length}) — the rules for type, colour, space, shape, surfaces, motion, scrolling and accessibility (registry.json → foundations; \`sable docs <slug>\`)`,
+		`### Foundations (${foundations.length}) — the rules for type, color, space, shape, surfaces, motion, scrolling and accessibility (registry.json → foundations; \`sable docs <slug>\`)`,
 		"",
 	)
 	for (const f of foundations) {

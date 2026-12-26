@@ -3,9 +3,9 @@ import {
 	type ComponentGroup,
 	type ComponentMeta,
 	type ComponentRegister,
-	componentLabel,
 	componentSlug,
 } from "@sableui/react"
+import { componentName } from "./component-name"
 
 /** Navigation and gallery metadata only. sync-guides derives this small
  * projection from the registry; full agent contracts never enter the root. */
@@ -24,7 +24,7 @@ export const CATALOG: CatalogEntry[] = summary.components.map((entry) => ({
 	register: entry.register as ComponentRegister,
 	status: entry.status as ComponentMeta["status"],
 	slug: componentSlug(entry.name),
-	label: componentLabel(entry.name),
+	label: componentName(entry.name),
 }))
 
 export const CATALOG_BY_SLUG: Record<string, CatalogEntry> = Object.fromEntries(

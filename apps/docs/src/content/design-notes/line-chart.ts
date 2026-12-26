@@ -3,7 +3,7 @@ import type { DesignNotes } from "."
 export default {
 	intro: "Shows how one or more measures change over time or another sequence. The vertical axis fits the data and may not start at zero, so small changes stay visible.",
 	do: [
-		"Set the curve to linear when people read exact values. Keep a smooth curve for an average or a general trend.",
+		"Keep the straight line when people read exact values. Set the curve to smooth for an average or a general trend.",
 		"Show dots and values when there are six points or fewer.",
 		"Use the step curve for values that hold until they change, like prices.",
 	],

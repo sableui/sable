@@ -4,7 +4,7 @@ import {
 	cn,
 	componentLabel,
 } from "@sableui/react"
-import { Children, type ReactNode, useMemo } from "react"
+import { type ReactNode, useMemo } from "react"
 import { CATALOG_BY_SLUG } from "../lib/catalog"
 import { routeForDoc } from "../lib/markdown-twins"
 import { ReadingTable } from "./ReadingTable"
@@ -33,23 +33,6 @@ import { ReadingTable } from "./ReadingTable"
  */
 
 /* ── Inline ──────────────────────────────────────────────────────────────── */
-
-/** Up to here a code span fits a phone's column with room to spare. */
-const SHORT_CODE = 24
-
-/**
- * How a piece of code wraps. A name, a flag or a short command stays on one
- * line: broken at its hyphen, `--code` reads as two things. Anything longer
- * wraps, inside a word if it must, so it never widens the page.
- */
-export function codeWrap(children: ReactNode): string {
-	return Children.toArray(children).join("").length <= SHORT_CODE ? "whitespace-nowrap" : "wrap-break-word"
-}
-
-/** Every inline code span on the site. */
-export function InlineCode({ children }: { children: ReactNode }) {
-	return <Code className={codeWrap(children)}>{children}</Code>
-}
 
 /** `**bold**`, `` `code` ``, `[text](href)`, `*em*` — in one pass, in order. An
  * asterisk inside a code span (`@radix-ui/*`) does not close the bold around it,
@@ -108,7 +91,7 @@ function renderInline(text: string, keyPrefix: string, base?: string): ReactNode
 
 		if (token.startsWith("`")) {
 			out.push(
-				<InlineCode key={key}>{token.startsWith("``") ? token.slice(2, -2).trim() : token.slice(1, -1)}</InlineCode>,
+				<Code key={key}>{token.startsWith("``") ? token.slice(2, -2).trim() : token.slice(1, -1)}</Code>,
 			)
 		} else if (token.startsWith("**")) {
 			// Recurse: the sources routinely bold a sentence that contains inline
@@ -154,7 +137,7 @@ export function codeSpans(text: string): ReactNode {
 	return text
 		.split(/`([^`]+)`/)
 		// biome-ignore lint/suspicious/noArrayIndexKey: static content
-		.map((part, index) => (index % 2 ? <InlineCode key={index}>{part}</InlineCode> : part))
+		.map((part, index) => (index % 2 ? <Code key={index}>{part}</Code> : part))
 }
 
 /** One paragraph of a page's running text, in the guides' inline markdown. */

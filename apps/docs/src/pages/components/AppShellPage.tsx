@@ -13,7 +13,7 @@ export function AppShellPage() {
 	return (
 		<>
 			<PageHeader
-				title="App Shell"
+				title="App shell"
 				lede={ledeFor(appShellMeta)}
 			/>
 

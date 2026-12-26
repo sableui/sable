@@ -33,7 +33,7 @@ import {
 
 /**
  * AppShell `frame="inset"` at full size — served at `/preview/app-shell-inset`
- * and embedded scaled on the App Shell page. A CRM people list: the rail sits
+ * and embedded scaled on the App shell page. A CRM people list: the rail sits
  * on its own tinted ground and the list scrolls inside the raised panel.
  */
 const STAGE_TONE = { lead: "info", qualified: "1", proposal: "warning", won: "success", lost: "neutral" } as const

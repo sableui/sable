@@ -43,7 +43,7 @@ export function CheckboxCardPage() {
 	return (
 		<>
 			<PageHeader
-				title="Checkbox Card"
+				title="Checkbox card"
 				lede={ledeFor(checkboxCardMeta)}
 			/>
 

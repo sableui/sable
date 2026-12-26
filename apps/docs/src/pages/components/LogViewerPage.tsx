@@ -90,7 +90,7 @@ function LargeDemo() {
 export function LogViewerPage() {
 	return (
 		<>
-			<PageHeader title="Log Viewer" lede={ledeFor(logViewerMeta)} />
+			<PageHeader title="Log viewer" lede={ledeFor(logViewerMeta)} />
 
 			<Section
 				title="A failed build"

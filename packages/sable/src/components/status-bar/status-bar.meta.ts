@@ -27,7 +27,7 @@ export const statusBarMeta: ComponentMeta = {
 			{
 				guidance: "do",
 				description:
-					"Use StatusBarGroup with align=\"end\" for the trailing cluster, and StatusBarSeparator between related facts.",
+					"Use StatusBarGroup with align=\"end\" for the trailing cluster. The bar's own gap separates facts, so leave out dots and pipes between them.",
 			},
 			{
 				guidance: "do",
@@ -64,7 +64,7 @@ export const statusBarMeta: ComponentMeta = {
 			{
 				name: "StatusBarSeparator",
 				required: false,
-				description: "A decorative dot between related facts; aria-hidden.",
+				description: "A decorative dot, aria-hidden, for the rare strip where the gap does not tell two facts apart.",
 			},
 		],
 	},
@@ -82,7 +82,7 @@ export const statusBarMeta: ComponentMeta = {
 		{
 			name: "StatusBarSeparator",
 			type: "ComponentProps<'span'>",
-			description: "A decorative middle dot between facts. aria-hidden, since order conveys grouping.",
+			description: "A decorative middle dot between two facts the gap does not tell apart. aria-hidden, since order conveys grouping.",
 		},
 	],
 	a11y: [
@@ -96,7 +96,6 @@ export const statusBarMeta: ComponentMeta = {
 			label: "Document facts with a trailing cluster",
 			code: `<StatusBar>
   <span className="text-ui-num">1024 × 768</span>
-  <StatusBarSeparator />
   <span>3 layers</span>
   <StatusBarGroup align="end">
     <span>Saved</span>

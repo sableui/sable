@@ -167,7 +167,7 @@ export function statusTextDrift(css, defaultTheme = "sable") {
 		const modes = missing.length === 2 ? "light and dark" : missing[0]
 		out.push({
 			index: d.index,
-			match: `--${d.name} is set without --${text} (${modes}): text-${d.name}, borders and rings keep the theme's colour → set --${text} too`,
+			match: `--${d.name} is set without --${text} (${modes}): text-${d.name}, borders and rings keep the theme's color → set --${text} too`,
 		})
 	}
 	return out

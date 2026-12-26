@@ -9498,7 +9498,7 @@ export function ChatPanel() {
 					<CardTitle>
 						<h1 id="chat-title">Scroll behavior</h1>
 					</CardTitle>
-					<CardDescription>Assistant · answers from your team's docs</CardDescription>
+					<CardDescription>Answers from your team's docs</CardDescription>
 					<CardAction>
 						{/* Labelled, not a bare plus: the composer already has a plus
 						    (attach), and two identical glyphs a panel apart that do
@@ -9597,7 +9597,7 @@ export function ChatPanel() {
 						</Bubble>
 						<Attachment
 							name="scroller.tsx"
-							meta="4.2 KB · TSX"
+							meta="4.2 KB"
 							onOpen={() => undefined}
 						/>
 					</Message>
@@ -9645,7 +9645,7 @@ export function ChatPanel() {
 						onAttach={() => undefined}
 						// A keyboard hint, so only where Enter sends: on touch Return
 						// breaks the line and the button sends, and the row goes away.
-						footer={({ sendOn }) => (sendOn === "enter" ? "Enter to send · Shift+Enter for a new line" : null)}
+						footer={({ sendOn }) => (sendOn === "enter" ? "Enter to send, Shift+Enter for a new line" : null)}
 						// Model and effort sit in `actions`, at the send end of the row:
 						// they qualify the message about to be sent, so they belong beside
 						// the button that sends it rather than next to the attach control.
@@ -10604,6 +10604,19 @@ const upcoming = [
 	{ id: "e_02", title: "Dusk, live", host: "Nina Simone", initials: "NS", date: "Tue, Oct 15" },
 ]
 
+/** Short facts about one thing, set apart by space. Narrow, the next one takes its own line. */
+function Facts({ items }: { items: (string | false | undefined)[] }) {
+	return (
+		<span className="flex flex-wrap gap-x-3">
+			{items.filter(Boolean).flatMap((item, index) => [
+				// A space for a screen reader, which would run the two together.
+				index > 0 ? " " : null,
+				<span key={index} className="min-w-0 truncate">{item}</span>,
+			])}
+		</span>
+	)
+}
+
 const renderPost = (post: Post) => (
 	<article key={post.id}>
 		<Card>
@@ -10611,7 +10624,7 @@ const renderPost = (post: Post) => (
 				<Entity
 					leading={<Avatar variant="art" fallback={post.initials} alt={post.author} />}
 					title={post.author}
-					subtitle={`${post.handle} · ${post.time}`}
+					subtitle={<Facts items={[post.handle, post.time]} />}
 					action={
 						<OverflowMenu label={`Post options for ${post.author}`} size="icon-sm">
 							<MenuItem>Copy link</MenuItem>
@@ -10644,7 +10657,7 @@ const renderPost = (post: Post) => (
 							<div className="min-w-0">
 								<p className="text-title-sm text-foreground">{post.event.title}</p>
 								<p className="text-body-sm text-muted-foreground">
-									{`${post.event.price} · ${count.format(post.event.capacity)} ${post.event.capacity === 1 ? "seat" : "seats"}`}
+									<Facts items={[post.event.price, `${count.format(post.event.capacity)} ${post.event.capacity === 1 ? "seat" : "seats"}`]} />
 								</p>
 							</div>
 							<Button>{`Register for ${post.event.price}`}</Button>
@@ -10781,7 +10794,7 @@ export function FeedPage() {
 										key={event.id}
 										leading={<Avatar variant="art" fallback={event.initials} alt={event.host} />}
 										title={event.title}
-										subtitle={`${event.host} · ${event.date}`}
+										subtitle={<Facts items={[event.host, event.date]} />}
 										action={
 											<Button variant="ghost" size="icon-sm" aria-label={`Remind me about ${event.title}`}>
 												<Icon name="bell" />
@@ -11597,6 +11610,19 @@ const roleSummary: Record<Role, string> = {
 	viewer: "Sees projects and reports, but can't change them.",
 }
 
+/** Short facts about one thing, set apart by space. Narrow, the next one takes its own line. */
+function Facts({ items }: { items: (string | false | undefined)[] }) {
+	return (
+		<span className="flex flex-wrap gap-x-3">
+			{items.filter(Boolean).flatMap((item, index) => [
+				// A space for a screen reader, which would run the two together.
+				index > 0 ? " " : null,
+				<span key={index} className="min-w-0 truncate">{item}</span>,
+			])}
+		</span>
+	)
+}
+
 type Activity = { id: string; icon: string; text: string; when: string }
 
 type Member = {
@@ -11732,7 +11758,15 @@ export function ListDetailPage() {
 		<Page as="main" max="wide" gap={4} className="py-6">
 			<PageHeader
 				title="Members"
-				description={`${count.format(active)} ${active === 1 ? "member" : "members"} · ${count.format(pending)} pending ${pending === 1 ? "invite" : "invites"} · ${count.format(members.length)} of ${count.format(seats)} ${seats === 1 ? "seat" : "seats"} used`}
+				description={
+					<Facts
+						items={[
+							`${count.format(active)} ${active === 1 ? "member" : "members"}`,
+							`${count.format(pending)} pending ${pending === 1 ? "invite" : "invites"}`,
+							`${count.format(members.length)} of ${count.format(seats)} ${seats === 1 ? "seat" : "seats"} used`,
+						]}
+					/>
+				}
 				actions={<Button iconStart={<Icon name="plus" />}>Invite member</Button>}
 			/>
 			<Columns count={{ base: 1, lg: 12 }}>
@@ -11770,9 +11804,9 @@ export function ListDetailPage() {
 												}
 												title={m.name}
 												subtitle={
-													m.pending
-														? [roleLabel[m.role], m.sent ? `invite sent ${m.sent.toLowerCase()}` : "invited"].join(" · ")
-														: [roleLabel[m.role], m.handle].filter(Boolean).join(" · ")
+													<Facts
+														items={[roleLabel[m.role], m.pending ? (m.sent ? `Invite sent ${m.sent.toLowerCase()}` : "Invited") : m.handle]}
+													/>
 												}
 												action={m.pending ? <Badge tone="info">Invited</Badge> : undefined}
 											/>
@@ -11834,8 +11868,8 @@ export function ListDetailPage() {
 												<CardTitle render={<h2 />} className="truncate">
 													{selected.name}
 												</CardTitle>
-												<CardDescription className="truncate">
-													{selected.pending ? "Hasn't joined yet" : [selected.handle, selected.email].filter(Boolean).join(" · ")}
+												<CardDescription>
+													<Facts items={selected.pending ? ["Hasn't joined yet"] : [selected.handle, selected.email]} />
 												</CardDescription>
 											</Stack>
 										</Row>
@@ -12486,7 +12520,7 @@ export function TrackerPage() {
 			<SidebarFooter>
 				<Menu>
 					<MenuTrigger
-						render={<SidebarAccount avatar={<Avatar size="2xs" fallback="AK" alt="" />} label="Ama Kusi" detail="Fieldwork · Admin" />}
+						render={<SidebarAccount avatar={<Avatar size="2xs" fallback="AK" alt="" />} label="Ama Kusi" detail="Fieldwork" />}
 					/>
 					<MenuContent side="top" align="start">
 						<MenuItem icon={<Icon name="gear" />}>Settings</MenuItem>
@@ -12647,9 +12681,12 @@ export function TrackerPage() {
 						<StatusDot tone="success" size="sm" />
 						Saved
 					</span>
-					<span className="max-sm:hidden">
-						{issues.length} {issues.length === 1 ? "issue" : "issues"} · {done} done
-					</span>
+					<StatusBarGroup className="max-sm:hidden">
+						<span>
+							{issues.length} {issues.length === 1 ? "issue" : "issues"}
+						</span>{" "}
+						<span>{done} done</span>
+					</StatusBarGroup>
 					<StatusBarGroup align="end">
 						<span className="max-sm:hidden">Ctrl K to search</span>
 					</StatusBarGroup>
@@ -18035,9 +18072,6 @@ export function StreakBlock({ className, framed = true, onSelectDay }: StreakBlo
 					unit={shown.unit}
 					size="sm"
 					weekdayLabels="none"
-					// The grid keeps a small margin for its focus ring; this takes it back, so
-					// the first week starts on the card's text edge.
-					className="-ms-2 w-auto"
 					selectedDate={day}
 					onSelectDate={(date: string) => {
 						setDay(date)
@@ -19016,7 +19050,7 @@ import { Card, CardHeader, CardTitle, Grid } from "@sableui/react"
 import { Card, CardDescription, CardHeader, CardTitle, Grid } from "@sableui/react"
 
 // One match still renders one cover wide: the empty columns are kept (track="fill", the default).
-<Grid minItemWidth="10rem" gap={2}><Card><CardHeader><CardTitle>Night Swim</CardTitle><CardDescription>Album · Undertow</CardDescription></CardHeader></Card></Grid>
+<Grid minItemWidth="10rem" gap={2}><Card><CardHeader><CardTitle>Night Swim</CardTitle><CardDescription>Album by Undertow</CardDescription></CardHeader></Card></Grid>
 ```
 
 ### A fixed set that spans the row
@@ -20509,7 +20543,7 @@ The card a file takes in a conversation — in the composer while it uploads, an
 ```tsx
 import { Attachment, Button, Icon } from "@sableui/react"
 
-<Attachment name="proposal.pdf" meta="2.4 MB · PDF" onOpen={() => open(file)} actions={<Button variant="ghost" size="icon-xs" aria-label="Remove"><Icon name="xmark" /></Button>} />
+<Attachment name="proposal.pdf" meta="2.4 MB" onOpen={() => open(file)} actions={<Button variant="ghost" size="icon-xs" aria-label="Remove"><Icon name="xmark" /></Button>} />
 ```
 
 ### Image tile, uploading
@@ -22191,7 +22225,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@sableui/react"
 ```tsx
 import { Badge, Button, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@sableui/react"
 
-<Card><CardHeader><CardTitle>Midnight Archive</CardTitle><CardDescription>Template · 24 pages</CardDescription><CardAction><Badge tone="1">New</Badge></CardAction></CardHeader><CardContent><p className="text-body-sm text-muted-foreground">A project template with a brief, a timeline and a review board.</p></CardContent><CardFooter><Button size="sm">Use template</Button><Button size="sm" variant="ghost">Preview</Button></CardFooter></Card>
+<Card><CardHeader><CardTitle>Midnight Archive</CardTitle><CardDescription>A 24-page template</CardDescription><CardAction><Badge tone="1">New</Badge></CardAction></CardHeader><CardContent><p className="text-body-sm text-muted-foreground">A project template with a brief, a timeline and a review board.</p></CardContent><CardFooter><Button size="sm">Use template</Button><Button size="sm" variant="ghost">Preview</Button></CardFooter></Card>
 ```
 
 ### Whole card as a link
@@ -22909,7 +22943,7 @@ Use Code for short inline identifiers, commands, tokens, props, and file names i
 ### Best practices
 
 - Do: Use it for brief technical literals that need to stand apart from body copy.
-- Do: Keep inline code short enough that it does not dominate the paragraph.
+- Do: Keep inline code short enough that it does not dominate the paragraph. Up to 24 characters it stays on one line; longer code wraps. Pass whitespace-normal or whitespace-nowrap in className to choose for yourself.
 - Don't: Do not use Code for multiline snippets; use CodeBlock instead.
 - Don't: Do not put a value the reader needs to copy inside it. Code has no copy affordance, so they will select it by hand and catch the surrounding punctuation; use CodeBlock with a prompt.
 
@@ -23363,7 +23397,9 @@ import { Button, ColorScope, MediaImage, Row, Stack } from "@sableui/react"
 		<MediaImage src="/covers/low-tide.jpg" alt="" className="size-32 rounded-md" />
 		<Stack gap={1}>
 			<h1 className="text-heading-2">Low Tide, High Noon</h1>
-			<p className="text-body-md text-muted-foreground">Mara Okafor · 2024 · 11 songs</p>
+			<p className="flex flex-wrap gap-x-3 text-body-md text-muted-foreground">
+				<span>Mara Okafor</span> <span>2024</span> <span>11 songs</span>
+			</p>
 			<Button>Play</Button>
 		</Stack>
 	</Row>
@@ -24184,7 +24220,7 @@ Use DataTable when a data array and column definition should render a sortable, 
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| columns | DataTableColumn<Row>[] | — | Column defs: { key, header, cell?, sortValue?, sortable?, align?, className?, empty?, leading?, stackAs? }. cell defaults to row[key]; sortValue defaults to row[key]. When cell renders a formatted string (e.g. a date), pass sortValue returning the underlying value (e.g. date.getTime()) so the column sorts by the real value, not the rendered text. align: "end" is for numbers (tabular figures). empty is what a table cell shows when cell returns null, undefined, false or "" (usually "–"; blank by default); a stacked row leaves an empty value's line out either way. leading(row) puts a mark (an Avatar, a logo) before the content, starting on the header's text edge in a slot --table-leading-w wide (32px, a sm Avatar; for xs marks set className="[--table-leading-w:--spacing(6)]" on the table). stackAs places the column in a stacked row: "primary" \| "secondary" \| "trailing" \| "meta" \| "action" \| "hidden"; unset, the first column is primary, the last end-aligned one trailing, a last end-aligned column whose header is not text the action, the next column secondary and the rest meta. |
+| columns | DataTableColumn<Row>[] | — | Column defs: { key, header, cell?, sortValue?, sortable?, align?, className?, empty?, leading?, stackAs?, stackLabel? }. cell defaults to row[key]; sortValue defaults to row[key]. When cell renders a formatted string (e.g. a date), pass sortValue returning the underlying value (e.g. date.getTime()) so the column sorts by the real value, not the rendered text. align: "end" is for numbers (tabular figures). empty is what a table cell shows when cell returns null, undefined, false or "" (usually "–"; blank by default); a stacked row leaves an empty value's line out either way. leading(row) puts a mark (an Avatar, a logo) before the content, starting on the header's text edge in a slot --table-leading-w wide (32px, a sm Avatar; for xs marks set className="[--table-leading-w:--spacing(6)]" on the table). stackAs places the column in a stacked row: "primary" \| "secondary" \| "trailing" \| "meta" \| "action" \| "hidden"; unset, the first column is primary, the last end-aligned one trailing, a last end-aligned column whose header is not text the action, the next column secondary and the rest meta. stackLabel: false leaves this column's name off its value when the table sets stackLabels. |
 | data | Row[] | — | The rows to render. |
 | rowKey | (row, index) => string \| number | index in data | Stable key per row, used for the React key and for selection. index is always the row's place in data, never its sorted or grouped position. |
 | onRowClick | (row) => void | — | Row click handler — makes rows pointer-interactive, and a keyboard stop (Enter or Space opens the row). A click on a control in the row (a button, a link, a field, a menu it opened) belongs to that control and never fires it, so a row menu needs no stopPropagation wrapper. |
@@ -24210,6 +24246,7 @@ Use DataTable when a data array and column definition should render a sortable, 
 | groupSummaryColumn | string | — | The key of the column groupSummary belongs to: the figure sits in that column with its alignment, whatever follows it. Without it, or for the first column, the figure ends at the row's edge, as it always does in a stacked row. Columns before it must be shown at every width: one hidden by a className shifts it. |
 | groupCount | boolean | true | Show how many rows a group holds beside its name. |
 | stack | boolean \| "md" \| "lg" \| "2xl" | false | The phone layout: when the table itself is narrower than 28rem (md, the same as true), 32rem (lg) or 42rem (2xl), each row becomes a list item placed by the columns' stackAs. Group headers stick (set --table-sticky-top to clear a fixed bar; an ancestor with overflow: hidden stops them, so clip a rounded frame with overflow-clip), and a Sort control and the select-all box replace the header row. Selection, row click and row menus are unchanged. |
+| stackLabels | boolean | false | Print each column's name above its value in a stacked row, and give every secondary and meta value a line of its own. For a table read in full on a phone (a reference, a specification); leave it off for a list people scan. The title, the trailing value and the row's menu take no label, and a column with stackLabel: false leaves its own out. |
 | sortByLabel | string | "Sort by" | The stacked layout's Sort control while nothing is sorted, and the name of its list of columns. |
 | sortedByLabel | string | "Sorted by" | Before the sorted column's header on that control: "Sorted by Started". |
 | unsortedLabel | string | "Default order" | The control's unsorted choice. |
@@ -24244,7 +24281,7 @@ Use DataTable when a data array and column definition should render a sortable, 
 - Sortable headers are real <button>s with a focus-visible ring, keyboard-operable.
 - Inherits the Table's scrollable frame and semantic <table>/<th>/<td> structure.
 - Grouped, each group is its own <tbody> (a rowgroup) headed by a <th scope="rowgroup"> spanning the columns, so group headers are never read as data rows; the toggle is a real button with aria-expanded and aria-controls naming that tbody.
-- With stack, the table, its row groups, rows and cells state their roles explicitly, because a browser drops table semantics when display changes. While stacked, each value is preceded by its column's name for screen readers, since the header row is not shown.
+- With stack, the table, its row groups, rows and cells state their roles explicitly, because a browser drops table semantics when display changes. While stacked, each value is preceded by its column's name for screen readers, since the header row is not shown; stackLabels prints that name on screen.
 
 ## Related
 
@@ -24399,6 +24436,14 @@ const STATUSES = [
 import { Avatar, DataTable } from "@sableui/react"
 
 <DataTable stack data={charges} rowKey={(c) => c.id} defaultSort={{ key: "date", direction: "desc" }} columns={[{ key: "merchant", header: "Merchant", sortable: true, leading: (c) => <Avatar size="sm" alt="" fallback={c.merchant[0]} /> }, { key: "category", header: "Category", stackAs: "secondary" }, { key: "date", header: "Date", sortable: true, stackAs: "secondary", sortValue: (c) => c.date, cell: (c) => formatDate(c.date) }, { key: "reference", header: "Reference", stackAs: "hidden" }, { key: "amount", header: "Amount", align: "end", sortable: true, cell: (c) => formatMoney(c.amount) }]} />
+```
+
+### A reference table, labeled on a phone
+
+```tsx
+import { Code, DataTable } from "@sableui/react"
+
+<DataTable stack="2xl" stackLabels rowAlign="baseline" data={options} rowKey={(o) => o.name} columns={[{ key: "name", header: "Name", cell: (o) => <Code>{o.name}</Code> }, { key: "type", header: "Type", stackAs: "meta" }, { key: "fallback", header: "Default", stackAs: "meta" }, { key: "description", header: "Description", stackAs: "meta", stackLabel: false }]} />
 ```
 
 ### Ledger with date headings and day totals
@@ -25749,7 +25794,7 @@ import { Attachment, FileDropzone } from "@sableui/react"
 
 <div className="flex flex-col gap-3">
 	<FileDropzone size="sm" multiple description="Up to 5 files" onFilesAccepted={(files) => console.log(files)} />
-	<Attachment name="contract.pdf" meta="2.4 MB · PDF" />
+	<Attachment name="contract.pdf" meta="2.4 MB" />
 	<Attachment name="site-photo.jpg" meta="Uploading…" status="uploading" progress={42} />
 </div>
 ```
@@ -27967,7 +28012,7 @@ import { Badge, MediaTile } from "@sableui/react"
 <MediaTile
 	aspect="video"
 	title="Building a synth from scratch"
-	subtitle="Undertow Sessions · 2 days ago"
+	subtitle="Undertow Sessions"
 	src={video.thumbnail}
 	href={`/watch/${video.id}`}
 	badge={<Badge appearance="overlay">12:04</Badge>}
@@ -28011,7 +28056,7 @@ import { Grid, MediaTile } from "@sableui/react"
 ```tsx
 import { MediaTile } from "@sableui/react"
 
-<MediaTile aspect="poster" size="lg" titleAs="h3" title="The Long Dark" subtitle="2026 · Drama" href="/films/the-long-dark" />
+<MediaTile aspect="poster" size="lg" titleAs="h3" title="The Long Dark" subtitle="Drama, 2026" href="/films/the-long-dark" />
 ```
 
 ---
@@ -28398,7 +28443,7 @@ import { Avatar, Bubble, BubbleReaction, BubbleReactions, Message } from "@sable
 import { Attachment, Message } from "@sableui/react"
 
 <Message messageId="m4" align="end">
-	<Attachment name="proposal.pdf" meta="2.4 MB · PDF" />
+	<Attachment name="proposal.pdf" meta="2.4 MB" />
 </Message>
 ```
 
@@ -30180,7 +30225,7 @@ Use PieChart for a share of one total across two to six categories — traffic s
 | separator | boolean | true | A hairline in the surface color between slices. |
 | labels | "none" \| "outside" \| "inside" | "none" | Label each slice outside the pie or inside it. |
 | labelContent | "value" \| "percent" \| "name" | "value" | What a slice label says. |
-| legend | boolean | true unless slices are labeled | Show the legend. |
+| legend | boolean | true unless slices are labelled | Show the legend. |
 | tooltip | boolean \| { indicator?: "dot" \| "line" \| "dashed" \| "none"; hideLabel?: boolean; labelFormatter?: (label, datum) => ReactNode; showTotal?: boolean } | true | Show a tooltip on hover and keyboard focus, or configure it: the row marker, hiding the heading, rewriting it, adding a Total row. |
 | valueFormatter | (value: number) => string | — | Format values everywhere (axis, labels, tooltip, table) — units like "$12,480". Default: compact on the axis, full elsewhere. |
 | locale | string | runtime locale | BCP 47 locale for default number and date formatting. |
@@ -30270,7 +30315,7 @@ Use Pill for a row of filters or choices a person clicks to narrow or toggle wha
 
 - Do: Use short text that names the filter or choice.
 - Do: Reflect the current choice with selected, so the active filter reads at a glance.
-- Do: In a toolbar where filter chips share a row with a search field ("All 8 · Products 5 · Open source 2 … [Find a project]"), pair Pill size="lg" with SearchInput size="sm", and Button size="sm" for any action beside them. All three stand on --control-sm (32px, 28 compact), the rung the spacing doctrine gives toolbar controls, so the row is one height in either density. Pill md (28px) has no text field of its height in the page register, so md beside a field always reads as a mismatch.
+- Do: In a toolbar where filter chips share a row with a search field (All, Products, Open source beside "Find a project"), pair Pill size="lg" with SearchInput size="sm", and Button size="sm" for any action beside them. All three stand on --control-sm (32px, 28 compact), the rung the spacing doctrine gives toolbar controls, so the row is one height in either density. Pill md (28px) has no text field of its height in the page register, so md beside a field always reads as a mismatch.
 - Don't: Do not use Pill as a static label. A pressable-looking chip that does nothing is the most common cause of dead clicks in a filter row — that is a Badge. → use **Badge**
 - Don't: Do not use Pill for primary actions or important system status.
 - Don't: Do not restyle a Pill with border or background classes to get a quieter chip. That is appearance="outline", or "ghost" for no chip at all (and size="sm" for a small one); an override is a look that exists nowhere else in the system. Likewise never set h-* on a Pill to match a neighbor: pick the size that shares its rung. *Enforced by sable-lint: component-restyle.*
@@ -31060,13 +31105,13 @@ Use RadialChart for progress toward goals (several rings), a single score or usa
 | label | string | — | What the chart shows. Its accessible name and the caption of the data table assistive tech reads. |
 | categories | Record<string, { label?: string; tone?: ChartTone; color?: string; icon?: string }> | — | Labels, tones and icons per ring, keyed by the ring's name. |
 | className | string | "h-64" | Sizes the chart. Set a height. |
-| max | number | the largest value (stacked: the total; labeled: the largest value ÷ 0.75, leaving room for the labels) | The value a full ring stands for. |
+| max | number | the largest value (stacked: the total; labelled: the largest value ÷ 0.75, leaving room for the labels) | The value a full ring stands for. |
 | sweep | number | 360 | How far round a full ring runs, in degrees: 360 for a circle, 180 for a gauge. |
 | stacked | boolean | false | Split ONE ring between the rows instead of a ring each. |
 | track | boolean | true | Draw each ring's full track behind it. |
 | labels | boolean | false | Name each ring at its start. |
 | centerLabel | { value: string \| number; label?: string } | — | A value and caption in the middle. On a full ring the value holds the center and the caption hangs below it. A number is formatted for you: in full up to 9,999, compact from 10,000 (10.2K); pass a string for units ("7.2 GB", "72%"). |
-| legend | boolean | true unless rings are labeled | Show the legend. |
+| legend | boolean | true unless rings are labelled | Show the legend. |
 | tooltip | boolean \| { indicator?: "dot" \| "line" \| "dashed" \| "none"; hideLabel?: boolean; labelFormatter?: (label, datum) => ReactNode; showTotal?: boolean } | true | Show a tooltip on hover and keyboard focus, or configure it: the row marker, hiding the heading, rewriting it, adding a Total row. |
 | valueFormatter | (value: number) => string | — | Format values everywhere (axis, labels, tooltip, table) — units like "$12,480". Default: compact on the axis, full elsewhere. |
 | locale | string | runtime locale | BCP 47 locale for default number and date formatting. |
@@ -32587,7 +32632,7 @@ import { ChatComposer, MenuRadioGroup, MenuRadioItem, SettingsMenu, SettingsRow 
 ```tsx
 import { MenuRadioGroup, MenuRadioItem, SettingsMenu, SettingsRow } from "@sableui/react"
 
-<SettingsMenu summary={`${format} · ${quality}`} side="bottom" align="start">
+<SettingsMenu summary={`${format}, ${quality}`} side="bottom" align="start">
 	<SettingsRow label="Format" value={format}>
 		<MenuRadioGroup value={format} onValueChange={setFormat}>
 			<MenuRadioItem value="PNG">PNG</MenuRadioItem>
@@ -33596,7 +33641,7 @@ Use StatusBar for the persistent facts about a document that otherwise have nowh
 ### Best practices
 
 - Do: Put document-scoped facts here — dimensions, layer or record counts, saved/sync state — so panels stop competing for that space.
-- Do: Use StatusBarGroup with align="end" for the trailing cluster, and StatusBarSeparator between related facts.
+- Do: Use StatusBarGroup with align="end" for the trailing cluster. The bar's own gap separates facts, so leave out dots and pipes between them.
 - Do: Render numeric facts in the UI num tier so a changing value doesn't shift the strip's layout.
 - Don't: Make it the only route to an action. It's ambient chrome at the micro tier — anything essential needs a real control elsewhere too.
 - Don't: Put zoom here. Anchor zoom to the canvas it acts on, which is where every reference tool puts it.
@@ -33608,14 +33653,14 @@ Use StatusBar for the persistent facts about a document that otherwise have nowh
 | Part | Required | Description |
 | --- | --- | --- |
 | StatusBarGroup | no | A cluster of items; align="end" pins it to the trailing edge. |
-| StatusBarSeparator | no | A decorative dot between related facts; aria-hidden. |
+| StatusBarSeparator | no | A decorative dot, aria-hidden, for the rare strip where the gap does not tell two facts apart. |
 
 ## Subcomponents
 
 | Name | Type | Description |
 | --- | --- | --- |
 | StatusBarGroup | { align?: 'start' \| 'end' } | A cluster of status items; `end` pushes it to the trailing edge. |
-| StatusBarSeparator | ComponentProps<'span'> | A decorative middle dot between facts. aria-hidden, since order conveys grouping. |
+| StatusBarSeparator | ComponentProps<'span'> | A decorative middle dot between two facts the gap does not tell apart. aria-hidden, since order conveys grouping. |
 
 ## Tokens used
 
@@ -33636,11 +33681,10 @@ Use StatusBar for the persistent facts about a document that otherwise have nowh
 ### Document facts with a trailing cluster
 
 ```tsx
-import { StatusBar, StatusBarGroup, StatusBarSeparator } from "@sableui/react"
+import { StatusBar, StatusBarGroup } from "@sableui/react"
 
 <StatusBar>
   <span className="text-ui-num">1024 × 768</span>
-  <StatusBarSeparator />
   <span>3 layers</span>
   <StatusBarGroup align="end">
     <span>Saved</span>
@@ -36574,7 +36618,7 @@ Use Workspace as the outer frame for a tool — an editor, a console, a canvas a
 ### Editor shell
 
 ```tsx
-import { Button, Panel, PanelGroup, PanelSection, PropertyPair, PropertyRow, ScrubField, Separator, StatusBar, StatusBarGroup, StatusBarSeparator, Switch, Workspace, WorkspaceBar, WorkspaceCanvas } from "@sableui/react"
+import { Button, Panel, PanelGroup, PanelSection, PropertyPair, PropertyRow, ScrubField, Separator, StatusBar, StatusBarGroup, Switch, Workspace, WorkspaceBar, WorkspaceCanvas } from "@sableui/react"
 
 <Workspace
   toolbar={
@@ -36587,7 +36631,6 @@ import { Button, Panel, PanelGroup, PanelSection, PropertyPair, PropertyRow, Scr
   statusBar={
     <StatusBar>
       <span className="text-ui-num">1024 × 768</span>
-      <StatusBarSeparator />
       <span>3 layers</span>
       <StatusBarGroup align="end"><span>Saved</span></StatusBarGroup>
     </StatusBar>
@@ -37202,10 +37245,10 @@ Which token to reach for, and what it is most often confused with. Generated fro
 
 ### Generated palette
 
-More colour for apps, generated from the active theme: neutral and eight hue families, plus a 50–950 scale under every tone. Each family keeps its hue and leans toward the brand (half the gap, at most 15°; --theme-palette-harmony scales it, 0 = own hues). Neutral is the theme's --background mixed toward its --foreground. Steps follow the mode: low steps sit near the page and high ones far from it in light and dark alike, so a pair needs no dark: variant. For decorative and categorical colour (tags, avatars, labels, legends, illustration); surfaces, text and actions take roles. Components never name a step.
+More color for apps, generated from the active theme: neutral and eight hue families, plus a 50–950 scale under every tone. Each family keeps its hue and leans toward the brand (half the gap, at most 15°; --theme-palette-harmony scales it, 0 = own hues). Neutral is the theme's --background mixed toward its --foreground. Steps follow the mode: low steps sit near the page and high ones far from it in light and dark alike, so a pair needs no dark: variant. For decorative and categorical color (tags, avatars, labels, legends, illustration); surfaces, text and actions take roles. Components never name a step.
 
 - **Families:** `neutral`, `red`, `orange`, `yellow`, `green`, `teal`, `blue`, `purple`, `pink`, each 50–950.
-- **Tone scales:** `tone-1-*`, `tone-2-*`, `tone-3-*`, `tone-info-*`, `tone-warning-*`, `success-*`, `destructive-*`; one ladder of depths shared by every tone, with the tone exactly on the step nearest its own lightness (500 for a mid tone, 800 for a light status colour in dark mode). Use the tone token itself for the tone.
+- **Tone scales:** `tone-1-*`, `tone-2-*`, `tone-3-*`, `tone-info-*`, `tone-warning-*`, `success-*`, `destructive-*`; one ladder of depths shared by every tone, with the tone exactly on the step nearest its own lightness (500 for a mid tone, 800 for a light status color in dark mode). Use the tone token itself for the tone.
 - **Use as:** bg-blue-100, text-blue-800, border-neutral-200, bg-tone-1-100 — or var(--teal-500). Tailwind's other families (slate, gray, zinc, stone, amber, lime, emerald, cyan, sky, indigo, violet, fuchsia, rose) are switched off.
 - **tag / label:** bg-<family>-100 text-<family>-800 (held to 4.5:1 in every theme and mode)
 - **text on the page:** text-<family>-700
@@ -37508,13 +37551,13 @@ The `@utility` and `@custom-variant` layer in `styles.css`: what each one is, wh
 
 The foundation rules that no lint rule or test can hold, generated from `src/foundations`. Lint reads source; these are facts about a rendered screen. Rules a build gate enforces are not repeated here: `sable check` reports those.
 
-Craft is what holds in any style: line length, alignment, contrast, where colour sits. It is not a look. A brief, a preset or a user's direction decides the look, and may ask for something a rule here advises against.
+Craft is what holds in any style: line length, alignment, contrast, where color sits. It is not a look. A brief, a preset or a user's direction decides the look, and may ask for something a rule here advises against.
 
 ## How to use it
 
 1. **Out of the box, follow every rule.** When the brief does not say otherwise, a build meets them without being asked.
 2. **Measure.** `sable inspect <url>` checks the first group on the rendered page, at desktop and mobile widths, and reports suggestions. It never fails a build.
-3. **Look.** The second group needs eyes on the rendered screen, in every colour mode the app ships.
+3. **Look.** The second group needs eyes on the rendered screen, in every color mode the app ships.
 4. **Direction wins, and is said out loud.** Where the user's direction, example or reference departs from a rule, build what they asked for. Do not quietly correct it, and do not quietly drop the rule either: record the departure (`sable inspect --accept <check> --reason "<whose direction>"`) and report it when you deliver.
 
 ## Reporting a departure
@@ -37523,8 +37566,8 @@ When a build follows the user's direction against a rule, the delivery message s
 
 ```
 Built to your direction. Three places where Sable's foundations would do it differently, if you want them:
-- The testimonial paragraph is centred over six lines, as in your reference. Start-aligned reads easier past four lines (typography).
-- The hero heading uses the brand colour. Ink keeps that colour meaning "you can act here" (colour).
+- The testimonial paragraph is centered over six lines, as in your reference. Start-aligned reads easier past four lines (typography).
+- The hero heading uses the brand color. Ink keeps that color meaning "you can act here" (color).
 - Body copy runs about 95 characters a line on desktop. A 66-character column is easier to read (typography).
 Say which, if any, to apply.
 ```

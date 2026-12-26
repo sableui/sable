@@ -17,7 +17,7 @@ export function InputGroupPage() {
 
 	return (
 		<>
-			<PageHeader title="Input Group" lede={ledeFor(inputGroupMeta)} />
+			<PageHeader title="Input group" lede={ledeFor(inputGroupMeta)} />
 
 			<ComponentPlayground meta={inputGroupMeta} />
 

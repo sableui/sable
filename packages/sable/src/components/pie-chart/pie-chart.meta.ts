@@ -108,7 +108,7 @@ export const pieChartMeta: ComponentMeta = {
 		{
 			name: "legend",
 			type: "boolean",
-			default: "true unless slices are labeled",
+			default: "true unless slices are labelled",
 			description: "Show the legend."
 		},
 		{

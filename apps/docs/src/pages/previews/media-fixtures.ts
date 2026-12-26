@@ -4,8 +4,8 @@ export type Track = { id: string; title: string; artist: string; album: string; 
 
 /** Invented music, with covers seeded by album. */
 export const TRACKS: Track[] = [
-	{ id: "t1", title: "Low tide, high noon", artist: "Juno Avery", album: "Salt Line", duration: 220 },
-	{ id: "t2", title: "Harbor lights", artist: "Juno Avery", album: "Salt Line", duration: 198 },
+	{ id: "t1", title: "Low tide", artist: "Juno Vale", album: "Salt Line", duration: 220 },
+	{ id: "t2", title: "Harbor lights", artist: "Juno Vale", album: "Salt Line", duration: 198 },
 	{ id: "t3", title: "Every window on the north side of the street", artist: "The Paper Moons", album: "Night Ferry", duration: 264 },
 	{ id: "t4", title: "Undertow", artist: "Marlowe Finch", album: "Small Weather", duration: 187 },
 	{ id: "t5", title: "Kite season", artist: "Odile Rowe", album: "Kite Season", duration: 241 },

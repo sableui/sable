@@ -344,7 +344,7 @@ export function Providers({ children }: { children: ReactNode }) {
 <!-- generated:catalog:start (build-registry.mjs — do not hand-edit) -->
 ## Catalog
 
-### Foundations (8) — the rules for type, colour, space, shape, surfaces, motion, scrolling and accessibility (registry.json → foundations; `sable docs <slug>`)
+### Foundations (8) — the rules for type, color, space, shape, surfaces, motion, scrolling and accessibility (registry.json → foundations; `sable docs <slug>`)
 
 - **Typography** — 8 families · 8 everyday tiers · 2 text colors · 1 utility per text node. Type is a closed vocabulary of paired utilities. → [`llms/foundations/typography.md`](./llms/foundations/typography.md)
 - **Color** — 1 brand color · neutrals for most of the screen · status hues for status only · every color a role or a step. Tokens say which color a thing takes. → [`llms/foundations/color.md`](./llms/foundations/color.md)

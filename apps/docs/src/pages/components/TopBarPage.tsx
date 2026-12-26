@@ -75,7 +75,7 @@ function DemoBar({ surface, name, search = false }: { surface?: TopBarSurface; n
 export function TopBarPage() {
 	return (
 		<>
-			<PageHeader title="Top Bar" lede={ledeFor(topBarMeta)} />
+			<PageHeader title="Top bar" lede={ledeFor(topBarMeta)} />
 
 			<Section title="Basic" description="The current link's fill glides when the page changes.">
 				<Example className="!block">

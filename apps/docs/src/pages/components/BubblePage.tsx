@@ -85,21 +85,24 @@ export function BubblePage() {
 
 			<Section
 				title="Variants"
-				description="Muted for the other person, primary for your own, outline for a quieter own side."
+				description="Tint for your own messages, outline for the other person. Muted and primary are the heavier pair, for a busy or dark surface."
 			>
 				<Example>
 					<Frame>
 						<Message messageId="v1" avatar={<Avatar size="sm" fallback="AM" />}>
-							<Bubble>Did the deploy finish?</Bubble>
+							<Bubble variant="outline">Did the deploy finish?</Bubble>
 						</Message>
 						<Message messageId="v2" align="end">
-							<Bubble variant="primary" align="end">
+							<Bubble variant="tint" align="end">
 								Green across the board.
 							</Bubble>
 						</Message>
-						<Message messageId="v3" align="end">
-							<Bubble variant="outline" align="end">
-								I'll post the release notes at noon.
+						<Message messageId="v3" avatar={<Avatar size="sm" fallback="AM" />}>
+							<Bubble variant="muted">When do the release notes go out?</Bubble>
+						</Message>
+						<Message messageId="v4" align="end">
+							<Bubble variant="primary" align="end">
+								At noon.
 							</Bubble>
 						</Message>
 					</Frame>

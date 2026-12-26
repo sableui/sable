@@ -45,7 +45,7 @@ export function DatePickerPage() {
 	return (
 		<>
 			<PageHeader
-				title="Date Picker"
+				title="Date picker"
 				lede={ledeFor(datePickerMeta)}
 			/>
 

@@ -215,7 +215,7 @@ export const attachmentMeta: ComponentMeta = {
 	examples: [
 		{
 			label: "Document with a remove action",
-			code: '<Attachment name="proposal.pdf" meta="2.4 MB · PDF" onOpen={() => open(file)} actions={<Button variant="ghost" size="icon-xs" aria-label="Remove"><Icon name="xmark" /></Button>} />',
+			code: '<Attachment name="proposal.pdf" meta="2.4 MB" onOpen={() => open(file)} actions={<Button variant="ghost" size="icon-xs" aria-label="Remove"><Icon name="xmark" /></Button>} />',
 		},
 		{
 			label: "Image tile, uploading",

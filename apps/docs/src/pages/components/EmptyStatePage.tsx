@@ -12,7 +12,7 @@ export function EmptyStatePage() {
 	return (
 		<>
 			<PageHeader
-				title="Empty State"
+				title="Empty state"
 				lede={ledeFor(emptyStateMeta)}
 			/>
 

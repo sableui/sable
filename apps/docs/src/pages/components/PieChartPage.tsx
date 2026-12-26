@@ -26,7 +26,7 @@ function InteractivePie() {
 export function PieChartPage() {
 	return (
 		<>
-			<PageHeader title="Pie Chart" lede={ledeFor(pieChartMeta)} />
+			<PageHeader title="Pie chart" lede={ledeFor(pieChartMeta)} />
 			<ComponentPlayground meta={pieChartMeta} />
 
 			<Section

@@ -19,7 +19,7 @@ export function ContextCardPage() {
 	return (
 		<>
 			<PageHeader
-				title="Context Card"
+				title="Context card"
 				lede={ledeFor(contextCardMeta)}
 			/>
 

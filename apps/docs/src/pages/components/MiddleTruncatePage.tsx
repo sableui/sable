@@ -38,7 +38,7 @@ export function MiddleTruncatePage() {
 	return (
 		<>
 			<PageHeader
-				title="Middle Truncate"
+				title="Middle truncate"
 				lede={ledeFor(middleTruncateMeta)}
 			/>
 

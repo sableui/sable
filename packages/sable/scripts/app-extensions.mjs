@@ -616,6 +616,6 @@ export const cssWithoutArt = (css) => blank(css, cssArt(css))
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`
 export const artSummary = (art) =>
-	`${plural(art.total, "region")}, ${plural(art.lines.total, "line")}: ${art.names.filter((a) => a.regions).map((a) => a.name).join(", ")}. ${Math.round(art.share * 100)}% of the UI's markup${art.relaxed ? `; ${plural(art.relaxed, "surface or colour finding")} set aside` : ""}`
+	`${plural(art.total, "region")}, ${plural(art.lines.total, "line")}: ${art.names.filter((a) => a.regions).map((a) => a.name).join(", ")}. ${Math.round(art.share * 100)}% of the UI's markup${art.relaxed ? `; ${plural(art.relaxed, "surface or color finding")} set aside` : ""}`
 export const materialSummary = (report) =>
 	`${plural(report.total, "app token")}: ${report.materials.map((m) => `${m.name} (${m.parts.join(", ")})`).join("; ")}${report.oneMode.length ? `. Set for one mode only: ${report.oneMode.map((t) => `${t.name} (no ${t.missing} value)`).join(", ")}` : ""}`

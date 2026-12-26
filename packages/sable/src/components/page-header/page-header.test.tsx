@@ -113,9 +113,13 @@ describe("PageHeader", () => {
 			expect(heading).toHaveClass("min-h-(--control-md)", "items-center", "mt-[min(0px,calc((var(--control-md)_-_1lh)/2))]")
 		})
 
-		it("leaves a title without controls out of the band", () => {
-			renderWithProviders(<PageHeader size="lg" title="Field notes" />)
-			expect(screen.getByRole("heading", { level: 1 }).className).not.toContain("mt-[")
+		it.each(["md", "lg"] as const)("sits a %s title at the same height with or without actions", (size) => {
+			const { unmount } = renderWithProviders(<PageHeader size={size} title="Field notes" actions={<Button>Subscribe</Button>} />)
+			const withActions = screen.getByRole("heading", { level: 1 }).className
+			unmount()
+			renderWithProviders(<PageHeader size={size} title="Field notes" />)
+			expect(screen.getByRole("heading", { level: 1 }).className).toBe(withActions)
+			expect(withActions).toContain("min-h-(--control-md)")
 		})
 	})
 })

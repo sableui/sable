@@ -48,7 +48,7 @@ import { Card, CardHeader, CardTitle, Grid } from "@sableui/react"
 import { Card, CardDescription, CardHeader, CardTitle, Grid } from "@sableui/react"
 
 // One match still renders one cover wide: the empty columns are kept (track="fill", the default).
-<Grid minItemWidth="10rem" gap={2}><Card><CardHeader><CardTitle>Night Swim</CardTitle><CardDescription>Album · Undertow</CardDescription></CardHeader></Card></Grid>
+<Grid minItemWidth="10rem" gap={2}><Card><CardHeader><CardTitle>Night Swim</CardTitle><CardDescription>Album by Undertow</CardDescription></CardHeader></Card></Grid>
 ```
 
 ### A fixed set that spans the row

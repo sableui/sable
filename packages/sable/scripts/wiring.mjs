@@ -110,7 +110,7 @@ export function detectFramework(root) {
 		}
 	return {
 		id: "unknown",
-		label: "an unrecognised setup",
+		label: "an unrecognized setup",
 		config: null,
 		html: null,
 		stylesheets: ["src/index.css", "src/app.css", "src/styles.css", "app/globals.css", "src/app/globals.css"],
@@ -321,7 +321,7 @@ export function starterCssChecks(files) {
 		checks.push({
 			status: "warn",
 			name: "css:starter",
-			detail: `${starters.join(" and ")} ${starters.length > 1 ? "are" : "is"} still the Vite starter's stylesheet. Its rules override Sable's type, colour and page width.`,
+			detail: `${starters.join(" and ")} ${starters.length > 1 ? "are" : "is"} still the Vite starter's stylesheet. Its rules override Sable's type, color and page width.`,
 			fix: "sable doctor --fix removes the starter's rules and keeps the imports.",
 		})
 	const written = files.filter((f) => !starters.includes(f.path)).map((f) => ({ path: f.path, rules: overridingRules(f.text) })).filter((f) => f.rules.length)

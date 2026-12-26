@@ -113,19 +113,23 @@ const CELL_MAX = 20
 const PAD = 4
 const SHOWN_WEEKDAYS = new Set([1, 3, 5])
 
-/** A fifth of the cell, on quarter pixels, rounded down so the grid never outgrows the width it was fitted to. */
-const gapFor = (cell: number) => Math.max(2, Math.floor(cell * 0.2 * 4) / 4)
+/** A fifth of the cell, in whole pixels: a browser draws `border-spacing` in whole pixels and drops the rest. */
+const gapFor = (cell: number) => Math.max(2, Math.round(cell * 0.2))
 
 /**
- * The largest cell, between the floor and the cap, whose grid fits the width:
- * `weeks` cells and `weeks + 1` gaps of a fifth of a cell. Quarter pixels, not
- * whole ones — rounding both to integers stepped the gap from 3 to 4 px at once
- * and left up to a cell's width of slack at the end of the row.
+ * The cell and gap whose grid fills the width exactly, between the floor and
+ * the cap. `gaps` is how many gaps share the width with the weeks. The gap is
+ * whole pixels and the cell takes the remainder, so nothing is left over at the
+ * end of the row. Under the floor the grid scrolls; over the cap it stops growing.
  */
-function fitCell(width: number | null, weeks: number, floor: number, stretch: boolean): number {
-	if (!stretch || !width) return floor
-	const fit = (width - PAD * 2) / (weeks * 1.2 + 0.2)
-	return Math.max(floor, Math.min(CELL_MAX, Math.floor(fit * 4) / 4))
+function fitGrid(width: number | null, weeks: number, gaps: number, floor: number, stretch: boolean): { cell: number; gap: number } {
+	const ideal = stretch && width ? width / (weeks + gaps * 0.2) : floor
+	if (ideal <= floor) return { cell: floor, gap: gapFor(floor) }
+	if (ideal >= CELL_MAX) return { cell: CELL_MAX, gap: gapFor(CELL_MAX) }
+	// Rounded down to a browser's layout unit, so the row never outgrows the width.
+	const cellFor = (gap: number) => Math.floor((((width as number) - gaps * gap) / weeks) * 64) / 64
+	const gap = gapFor(ideal)
+	return cellFor(gap) >= floor ? { cell: cellFor(gap), gap } : { cell: cellFor(gap - 1), gap: gap - 1 }
 }
 
 /**
@@ -244,8 +248,17 @@ export function ActivityHeatmap({
 	const [width, setWidth] = useState<number | null>(null)
 	const measure = useCallback(() => setWidth(areaRef.current?.clientWidth ?? null), [])
 	useResizeObserver(measure, [areaRef])
-	const cell = fitCell(width, grid.weeks.length, CELL_FLOOR[size], stretch)
-	const gap = gapFor(cell)
+	// Beside weekday labels the grid keeps its margin at the start (the padding and
+	// the gaps either side of the row headers' empty column), which is the space
+	// between the two; without them its first week starts on the content edge.
+	const labelled = weekdayLabels !== "none"
+	const { cell, gap } = fitGrid(
+		width == null ? null : width - (labelled ? PAD : 0),
+		grid.weeks.length,
+		grid.weeks.length + (labelled ? 1 : -1),
+		CELL_FLOOR[size],
+		stretch,
+	)
 
 	// Open on the latest day lived — today, or the range's end if that is earlier:
 	// the recent end is what people check, and a strip that starts at the oldest
@@ -413,7 +426,7 @@ export function ActivityHeatmap({
 	// ── Render ────────────────────────────────────────────────────────────────
 	const weeksCount = grid.weeks.length
 	const showWeekday = (r: number) => weekdayLabels === "all" || (weekdayLabels === "alternate" && SHOWN_WEEKDAYS.has((firstDay + r) % 7))
-	const vars = { "--heat-cell": `${cell}px`, "--heat-gap": `${gap}px` } as CSSProperties
+	const vars = { "--heat-cell": `${cell}px`, "--heat-gap": `${gap}px`, "--heat-pad": `${PAD}px` } as CSSProperties
 
 	return (
 		<figure
@@ -425,10 +438,10 @@ export function ActivityHeatmap({
 			{...props}
 		>
 			<div ref={bodyRef} className="relative flex min-w-0 items-start">
-				{weekdayLabels !== "none" ? (
+				{labelled ? (
 					// Outside the scroller on purpose: labels that sat inside it, pinned
 					// over the cells, let the weeks slide under them on a phone.
-					<div aria-hidden className="flex shrink-0 flex-col gap-(--heat-gap) pe-1 pt-[calc(var(--heat-gap)+--spacing(1))] text-caption text-muted-foreground">
+					<div aria-hidden className="flex shrink-0 flex-col gap-(--heat-gap) pe-1 pt-[calc(var(--heat-gap)+var(--heat-pad))] text-caption text-muted-foreground">
 						{monthLabels ? <span className="h-5" /> : null}
 						{[0, 1, 2, 3, 4, 5, 6].map((r) => (
 							<span key={r} className="flex h-(--heat-cell) items-center leading-none">
@@ -438,10 +451,20 @@ export function ActivityHeatmap({
 					</div>
 				) : null}
 				<div ref={areaRef} className="min-w-0 flex-1">
-					<Scroller ref={scrollRef} orientation="horizontal" tabIndex={-1} role="presentation" aria-label={undefined}>
+					{/* The margin round the cells (the table's outer gap and the padding that
+					    holds a focus ring inside the clip) hangs outside the content edge, so
+					    the cells themselves line up with the text above and below. */}
+					<Scroller
+						ref={scrollRef}
+						orientation="horizontal"
+						tabIndex={-1}
+						role="presentation"
+						aria-label={undefined}
+						className={cn("-me-[calc(var(--heat-gap)+var(--heat-pad))]", !labelled && "-ms-[calc(2*var(--heat-gap)+var(--heat-pad))]")}
+					>
 						{/* relative: the sr-only headers are absolutely positioned, and without a
 						    positioned box inside the scroller they escape its clip and widen the page. */}
-						<div className="relative w-max p-1">
+						<div className="relative w-max p-(--heat-pad)">
 							<table
 								ref={tableRef}
 								role="grid"
@@ -465,7 +488,7 @@ export function ActivityHeatmap({
 								{monthLabels ? (
 									<thead>
 										<tr>
-											<td className="sr-only" />
+											<td className="w-0 p-0" />
 											{grid.months.map((m, i) => (
 												<th
 													key={m.day}
@@ -484,8 +507,10 @@ export function ActivityHeatmap({
 								<tbody>
 									{[0, 1, 2, 3, 4, 5, 6].map((r) => (
 										<tr key={r}>
-											<th scope="row" className="sr-only">
-												{words.dayLong((firstDay + r) % 7)}
+											{/* A column of no width, in flow: a browser still spends a gap on
+											    a header cell taken out of it, and the row ran that much long. */}
+											<th scope="row" className="w-0 p-0">
+												<span className="sr-only">{words.dayLong((firstDay + r) % 7)}</span>
 											</th>
 											{grid.weeks.map((week, w) => {
 												const n = week.days[r]

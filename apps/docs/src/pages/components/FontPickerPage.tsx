@@ -56,7 +56,7 @@ function Curated() {
 export function FontPickerPage() {
 	return (
 		<>
-			<PageHeader title="Font Picker" lede={ledeFor(fontPickerMeta)} />
+			<PageHeader title="Font picker" lede={ledeFor(fontPickerMeta)} />
 
 			<Section
 				title="One row per role"

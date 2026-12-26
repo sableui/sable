@@ -885,7 +885,7 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 		{
 			id: "palette-ref",
 			scope: "consumer",
-			why: "Palette step that does not follow the theme (e.g. --zinc-950, text-(--purple-heart-700), bg-lime-500). Sable generates neutral, red, orange, yellow, green, teal, blue, purple and pink, plus a scale under every tone (bg-tone-1-100), all from the active theme — use one of those for decorative or categorical colour, and a semantic token for surfaces, text and actions. A theme's own ramps are internal, and Tailwind's other families are switched off.",
+			why: "Palette step that does not follow the theme (e.g. --zinc-950, text-(--purple-heart-700), bg-lime-500). Sable generates neutral, red, orange, yellow, green, teal, blue, purple and pink, plus a scale under every tone (bg-tone-1-100), all from the active theme — use one of those for decorative or categorical color, and a semantic token for surfaces, text and actions. A theme's own ramps are internal, and Tailwind's other families are switched off.",
 			// The generated palette (src/lib/palette.ts) is themed, so an app may use
 			// it; anything else ending in a step is a theme's internal ramp or a
 			// Tailwind family Sable switched off, and paints nothing or the wrong thing.
@@ -934,7 +934,7 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 			since: "0.1.0",
 			// Comment-stripped: the docs below discuss this exact string.
 			code: true,
-			why: "`var(--color-*)` is TAILWIND's generated alias, not a Sable token, and it is NOT theme-aware. `@theme inline` makes the UTILITIES follow the active theme, but the emitted `--color-*` custom property is frozen to whatever the DEFAULT theme resolved at build time — so hand-written CSS inside a `data-sable-theme` subtree silently paints the default theme's colour. Read the semantic token instead: `var(--primary)`, `var(--background)`, `var(--border-strong)`. This shipped twice in one build: a hero gradient that computed to near-white instead of the brand accent, and a whole page rendering in the default theme's typeface. Nothing errors — it just renders the wrong theme.",
+			why: "`var(--color-*)` is TAILWIND's generated alias, not a Sable token, and it is NOT theme-aware. `@theme inline` makes the UTILITIES follow the active theme, but the emitted `--color-*` custom property is frozen to whatever the DEFAULT theme resolved at build time — so hand-written CSS inside a `data-sable-theme` subtree silently paints the default theme's color. Read the semantic token instead: `var(--primary)`, `var(--background)`, `var(--border-strong)`. This shipped twice in one build: a hero gradient that computed to near-white instead of the brand accent, and a whole page rendering in the default theme's typeface. Nothing errors — it just renders the wrong theme.",
 			regex: /var\(\s*--color-[\w-]+/g,
 		},
 		{
@@ -1051,7 +1051,7 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 			file: true,
 			code: true,
 			why:
-				"A colour utility that does not exist, so Tailwind generates nothing and the element keeps the colour it inherits. A status token's `-text` half is read by the plain utility: `text-destructive`, `text-success`, `text-tone-warning` and `text-tone-info` already paint `--destructive-text` and the rest, and `text-primary` paints `--primary-text`. Other names here are one or two letters from a real token. Use the utility the finding names. If the name is your own colour, declare it (`@theme inline { --color-<name>: … }`) in a stylesheet the linter reads.",
+				"A color utility that does not exist, so Tailwind generates nothing and the element keeps the color it inherits. A status token's `-text` half is read by the plain utility: `text-destructive`, `text-success`, `text-tone-warning` and `text-tone-info` already paint `--destructive-text` and the rest, and `text-primary` paints `--primary-text`. Other names here are one or two letters from a real token. Use the utility the finding names. If the name is your own color, declare it (`@theme inline { --color-<name>: … }`) in a stylesheet the linter reads.",
 			scan(text, ctx) {
 				const out = []
 				let ranges = null
@@ -1139,7 +1139,7 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 			file: true,
 			code: true,
 			why:
-				"An element styled for pointer states (hover:/active:/focus-visible:) with no motion recipe on it. Add `motion-interactive` (colour/opacity chrome) or `motion-press` (it also moves under the press). " +
+				"An element styled for pointer states (hover:/active:/focus-visible:) with no motion recipe on it. Add `motion-interactive` (color/opacity chrome) or `motion-press` (it also moves under the press). " +
 				"Every other motion rule here is PROHIBITIVE — they fire on motion that is present and wrong, and none of them can fire on motion that is absent, so a component that simply snaps between states passes the whole contract. This is the rule that asks for the motion in the first place.",
 			scan(text) {
 				const out = []
@@ -1497,7 +1497,7 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 			file: true,
 			code: true,
 			why:
-				"A round, fixed-size box holding a person's or artist's picture — `rounded-full` + `size-*` (or equal `h-*`/`w-*`) around an <img>, GradientArt or initials, or a round fixed-size <img> itself. That is `Avatar`: `src`/`alt` with a fallback that shows while the image loads or when it fails, `variant=\"art\"` for initials over GradientArt seeded by the person (a stable colour each, from the theme), a `size` ladder, an accessible name (role=img), a `status` slot that clears the circle, and AvatarGroup for an overlapping stack. " +
+				"A round, fixed-size box holding a person's or artist's picture — `rounded-full` + `size-*` (or equal `h-*`/`w-*`) around an <img>, GradientArt or initials, or a round fixed-size <img> itself. That is `Avatar`: `src`/`alt` with a fallback that shows while the image loads or when it fails, `variant=\"art\"` for initials over GradientArt seeded by the person (a stable color each, from the theme), a `size` ladder, an accessible name (role=img), a `status` slot that clears the circle, and AvatarGroup for an overlapping stack. " +
 				"Not flagged: a dot or an icon in a circle (no picture or initials), a round box without a fixed size, or AvatarRoot and its parts.",
 			scan(text) {
 				const src = maskMarkupTemplates(text)
@@ -1566,7 +1566,7 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 			file: true,
 			code: true,
 			why:
-				"A label on a filled role — brand (`--primary`, `--sidebar-primary`, `--highlight`) or status (`--destructive`, `--success`, `--tone-warning`, `--tone-info`), each with its `-foreground` — should clear 4.5:1 AND APCA Lc 60. A pair can pass the ratio and still read muddy (dark ink on a bright red-orange, Lc 42). The finding names the nearest pair that reads, with the fill's lightness moved and hue kept, keeping the ink its light-mode colour takes. A status colour drawn on a surface (`text-destructive`, borders, rings) reads `--<status>-text`, so moving the fill does not move the page's text. " +
+				"A label on a filled role — brand (`--primary`, `--sidebar-primary`, `--highlight`) or status (`--destructive`, `--success`, `--tone-warning`, `--tone-info`), each with its `-foreground` — should clear 4.5:1 AND APCA Lc 60. A pair can pass the ratio and still read muddy (dark ink on a bright red-orange, Lc 42). The finding names the nearest pair that reads, with the fill's lightness moved and hue kept, keeping the ink its light-mode color takes. A status color drawn on a surface (`text-destructive`, borders, rings) reads `--<status>-text`, so moving the fill does not move the page's text. " +
 				"If the pair is your brand's deliberate choice, keep it on the record: `/* design-lint-disable-next-line label-contrast -- <reason> */` above the declaration.",
 			scan(text, ctx) {
 				return ctx?.isStylesheet && labelContrast ? labelContrast(text) : []
@@ -1583,7 +1583,7 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 			file: true,
 			code: true,
 			why:
-				"A status colour has two tokens: the fill (`--destructive`, `--success`, `--tone-warning`, `--tone-info`), which `bg-*` paints, and its `-text` (`--destructive-text` …), which `text-*`, `border-*`, `ring-*`, `outline-*`, `fill-*` and `stroke-*` read. Setting the fill alone leaves the text on the theme's colour, so a retuned red button sits beside the theme's red error message. Set the `-text` in the same theme and mode: the fill itself where it already reads on your surfaces, or a step of it moved away from them (lighter in dark mode) so it clears 4.5:1 on a card.",
+				"A status color has two tokens: the fill (`--destructive`, `--success`, `--tone-warning`, `--tone-info`), which `bg-*` paints, and its `-text` (`--destructive-text` …), which `text-*`, `border-*`, `ring-*`, `outline-*`, `fill-*` and `stroke-*` read. Setting the fill alone leaves the text on the theme's color, so a retuned red button sits beside the theme's red error message. Set the `-text` in the same theme and mode: the fill itself where it already reads on your surfaces, or a step of it moved away from them (lighter in dark mode) so it clears 4.5:1 on a card.",
 			scan(text, ctx) {
 				return ctx?.isStylesheet && statusText ? statusText(text) : []
 			},
@@ -1598,7 +1598,7 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 			file: true,
 			code: true,
 			why:
-				"A focus style on every element. Sable already draws focus on its components and on plain links and elements, and app CSS outside a layer beats it, so each component draws this and its own ring (or, with `outline: none`, plain elements lose theirs). Delete the rule. To change the colour set `--ring`; to style one control, select that control.",
+				"A focus style on every element. Sable already draws focus on its components and on plain links and elements, and app CSS outside a layer beats it, so each component draws this and its own ring (or, with `outline: none`, plain elements lose theirs). Delete the rule. To change the color set `--ring`; to style one control, select that control.",
 			scan(text, ctx) {
 				return ctx?.isStylesheet ? globalFocusStyles(text) : []
 			},
@@ -1665,7 +1665,7 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 			since: "0.1.0",
 			code: true,
 			why:
-				"A colour hand-mixed from the foreground ink — `color-mix(… var(--foreground) …)`. Sable already derives these from the surface underneath, in every theme and mode: `sable-well` (a recessed track, pad or well), `sable-surface` + `sable-surface-interactive` (hover and selected fills on any surface), `bg-hairline` / `border-hairline` (a faint ink edge or fill). `npx sable search` finds them; `registry.json → utilities` explains each. If none fits, it is a gap — report it, then take the escape hatch with the reason. " +
+				"A color hand-mixed from the foreground ink — `color-mix(… var(--foreground) …)`. Sable already derives these from the surface underneath, in every theme and mode: `sable-well` (a recessed track, pad or well), `sable-surface` + `sable-surface-interactive` (hover and selected fills on any surface), `bg-hairline` / `border-hairline` (a faint ink edge or fill). `npx sable search` finds them; `registry.json → utilities` explains each. If none fits, it is a gap — report it, then take the escape hatch with the reason. " +
 				"Exempt: the value of a `--theme-*` hook (`--theme-panel-field: color-mix(…)`), which is how a theme tunes a derived token." + APP_TOKEN_HINT,
 			find(line) {
 				const out = []
@@ -1816,7 +1816,7 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 			file: true,
 			code: true,
 			why:
-				"A menu row coloured by className (text-destructive, a tone ink, or a destructive highlight). MenuItem and ContextMenuItem take `variant=\"destructive\"`, which keeps the ink while highlighted and tints the highlight to match; a class override loses it on hover. Use the variant.",
+				"A menu row colored by className (text-destructive, a tone ink, or a destructive highlight). MenuItem and ContextMenuItem take `variant=\"destructive\"`, which keeps the ink while highlighted and tints the highlight to match; a class override loses it on hover. Use the variant.",
 			scan(text) {
 				const out = []
 				for (const m of openingTags(text, /^(?:MenuItem|ContextMenuItem)$/)) {
@@ -2032,7 +2032,7 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 			code: true,
 			why:
 				"Direction-dependent spacing/position written as PHYSICAL geometry. Use the logical property — ms-*/me-* (margin), ps-*/pe-* (padding), text-start/text-end, and inset-inline-start/end — so an RTL locale mirrors for free instead of needing a parallel stylesheet. " +
-				"Exempt, because the geometry really is physical: a device safe-area edge (the notch does not mirror), anything positioned against a transform/translate (the `left-1/2 -translate-x-1/2` centring idiom is symmetric), and a `data-[side=…]:` guard (the positioner already resolved the side for the writing mode).",
+				"Exempt, because the geometry really is physical: a device safe-area edge (the notch does not mirror), anything positioned against a transform/translate (the `left-1/2 -translate-x-1/2` centering idiom is symmetric), and a `data-[side=…]:` guard (the positioner already resolved the side for the writing mode).",
 			find(line, ctx) {
 				// The safe-area layer: `env(safe-area-inset-left)` names a real edge of
 				// a real device. Exempted by file as well as by value, because the
@@ -2092,7 +2092,7 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 			since: "0.34.0",
 			file: true,
 			why:
-				"A control drawn by hand inside an art region. Artwork may look like anything; it may not rebuild behaviour, because a drawn arm or key with its own pointer handler has no keyboard, no spoken value and no focus. Put the drawing in a Sable control's `render` prop (MediaScrubber or Knob for a value, Button for a press) or inside a SliderThumb, or spread the `controlProps` of Sable's `useRange` on it. Hover handlers that only light the drawing are fine.",
+				"A control drawn by hand inside an art region. Artwork may look like anything; it may not rebuild behavior, because a drawn arm or key with its own pointer handler has no keyboard, no spoken value and no focus. Put the drawing in a Sable control's `render` prop (MediaScrubber or Knob for a value, Button for a press) or inside a SliderThumb, or spread the `controlProps` of Sable's `useRange` on it. Hover handlers that only light the drawing are fine.",
 			scan(text, ctx) {
 				return ctx?.isStylesheet ? [] : artFindings(text, ctx?.artNames).control
 			},

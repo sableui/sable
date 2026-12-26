@@ -22,7 +22,7 @@ const TRACKS = [
 export function MediaImagePage() {
 	return (
 		<>
-			<PageHeader title="Media Image" lede={ledeFor(mediaImageMeta)} />
+			<PageHeader title="Media image" lede={ledeFor(mediaImageMeta)} />
 
 			<Section
 				title="Three states"

@@ -210,7 +210,7 @@ export function TrackerPage() {
 			<SidebarFooter>
 				<Menu>
 					<MenuTrigger
-						render={<SidebarAccount avatar={<Avatar size="2xs" fallback="AK" alt="" />} label="Ama Kusi" detail="Fieldwork · Admin" />}
+						render={<SidebarAccount avatar={<Avatar size="2xs" fallback="AK" alt="" />} label="Ama Kusi" detail="Fieldwork" />}
 					/>
 					<MenuContent side="top" align="start">
 						<MenuItem icon={<Icon name="gear" />}>Settings</MenuItem>
@@ -371,9 +371,12 @@ export function TrackerPage() {
 						<StatusDot tone="success" size="sm" />
 						Saved
 					</span>
-					<span className="max-sm:hidden">
-						{issues.length} {issues.length === 1 ? "issue" : "issues"} · {done} done
-					</span>
+					<StatusBarGroup className="max-sm:hidden">
+						<span>
+							{issues.length} {issues.length === 1 ? "issue" : "issues"}
+						</span>{" "}
+						<span>{done} done</span>
+					</StatusBarGroup>
 					<StatusBarGroup align="end">
 						<span className="max-sm:hidden">Ctrl K to search</span>
 					</StatusBarGroup>

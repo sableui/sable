@@ -105,7 +105,7 @@ import { ChatComposer, MenuRadioGroup, MenuRadioItem, SettingsMenu, SettingsRow 
 ```tsx
 import { MenuRadioGroup, MenuRadioItem, SettingsMenu, SettingsRow } from "@sableui/react"
 
-<SettingsMenu summary={`${format} · ${quality}`} side="bottom" align="start">
+<SettingsMenu summary={`${format}, ${quality}`} side="bottom" align="start">
 	<SettingsRow label="Format" value={format}>
 		<MenuRadioGroup value={format} onValueChange={setFormat}>
 			<MenuRadioItem value="PNG">PNG</MenuRadioItem>

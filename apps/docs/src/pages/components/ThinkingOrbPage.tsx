@@ -12,7 +12,7 @@ export function ThinkingOrbPage() {
 	return (
 		<>
 			<PageHeader
-				title="Thinking Orb"
+				title="Thinking orb"
 				lede={ledeFor(thinkingOrbMeta)}
 			/>
 

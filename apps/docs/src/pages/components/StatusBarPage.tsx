@@ -3,7 +3,6 @@ import {
 	StatusBar,
 	StatusBarGroup,
 	statusBarMeta,
-	StatusBarSeparator,
 } from "@sableui/react"
 import { Example, ledeFor, MetaFooter, PageHeader, Section } from "../../components/docs-ui"
 
@@ -17,9 +16,7 @@ function StatusBarDemo() {
 			</div>
 			<StatusBar>
 				<span className="text-ui-num">2000 × 1500</span>
-				<StatusBarSeparator />
 				<span>3 layers</span>
-				<StatusBarSeparator />
 				<span>2 effects</span>
 				<StatusBarGroup align="end">
 					<span>Saved</span>
@@ -32,7 +29,7 @@ function StatusBarDemo() {
 export function StatusBarPage() {
 	return (
 		<>
-			<PageHeader title="Status Bar" lede={ledeFor(statusBarMeta)} />
+			<PageHeader title="Status bar" lede={ledeFor(statusBarMeta)} />
 
 			<Section
 				title="Basic"

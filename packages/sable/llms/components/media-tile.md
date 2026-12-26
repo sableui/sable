@@ -148,7 +148,7 @@ import { Badge, MediaTile } from "@sableui/react"
 <MediaTile
 	aspect="video"
 	title="Building a synth from scratch"
-	subtitle="Undertow Sessions · 2 days ago"
+	subtitle="Undertow Sessions"
 	src={video.thumbnail}
 	href={`/watch/${video.id}`}
 	badge={<Badge appearance="overlay">12:04</Badge>}
@@ -192,5 +192,5 @@ import { Grid, MediaTile } from "@sableui/react"
 ```tsx
 import { MediaTile } from "@sableui/react"
 
-<MediaTile aspect="poster" size="lg" titleAs="h3" title="The Long Dark" subtitle="2026 · Drama" href="/films/the-long-dark" />
+<MediaTile aspect="poster" size="lg" titleAs="h3" title="The Long Dark" subtitle="Drama, 2026" href="/films/the-long-dark" />
 ```

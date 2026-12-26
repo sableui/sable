@@ -30,19 +30,9 @@ export function ReadingTable({
 		header,
 		className: columnClassName?.(index),
 		stackAs: index === 0 ? "primary" : index === 1 ? "secondary" : "meta",
-		cell: ({ cells }) => {
-			const value = cells[index]
-			if (index === 0 || value == null || value === "") return value
-			return (
-				// Asking for more than the row holds puts each value on its own line.
-				<div className="table-stacked:mt-2 table-stacked:w-screen table-stacked:max-w-full table-stacked:text-foreground">
-					{head.length > 2 && !unlabeled.includes(index) ? (
-						<span aria-hidden="true" className="hidden text-label-md text-muted-foreground table-stacked:block">{header}</span>
-					) : null}
-					{value}
-				</div>
-			)
-		},
+		// Two columns read as a name and what it means, so neither needs a heading.
+		stackLabel: head.length > 2 && !unlabeled.includes(index),
+		cell: ({ cells }) => cells[index],
 	}))
-	return <DataTable bleed stack="2xl" rowAlign="baseline" columns={columns} data={rows.map((cells) => ({ cells }))} />
+	return <DataTable bleed stack="2xl" stackLabels rowAlign="baseline" columns={columns} data={rows.map((cells) => ({ cells }))} />
 }

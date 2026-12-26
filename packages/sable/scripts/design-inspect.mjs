@@ -33,7 +33,7 @@ import { parseArgs } from "./cli-args.mjs"
 export const INSPECT_CHECKS = [
 	{ id: "measure", foundation: "typography", title: "Long lines of reading text", suggestion: "Cap the column: max-w-(--measure-prose), <Region max=\"prose\"> or <Center max=\"prose\">." },
 	{ id: "small-reading-text", foundation: "typography", title: "Reading text below body-sm", suggestion: "Set wrapping prose in text-body-md (text-body-sm at the smallest); keep 12px and under for labels and dense data." },
-	{ id: "centred-paragraph", foundation: "typography", title: "A centred paragraph", suggestion: "Align it to the start (text-start). Centre only a short heading and a lede of up to four lines." },
+	{ id: "centred-paragraph", foundation: "typography", title: "A centered paragraph", suggestion: "Align it to the start (text-start). Center only a short heading and a lede of up to four lines." },
 	{ id: "justified-text", foundation: "typography", title: "Justified text", suggestion: "Align it to the start and leave the right edge ragged." },
 	{ id: "orphaned-heading", foundation: "typography", title: "A heading that ends on one word", suggestion: "Add text-balance to the heading, or change the measure it wraps in." },
 	{ id: "hanging-quote", foundation: "typography", title: "A quotation whose opening mark is not hung", suggestion: "Put sable-quote on the element that holds the text and remove the typed quote marks; the utility draws them and hangs the first." },
@@ -44,11 +44,11 @@ export const INSPECT_CHECKS = [
 	{ id: "text-overflow", foundation: "spacing", title: "Text that runs outside its box", suggestion: "Let the box follow the text: padding-inline instead of a fixed width, a wrap or truncate on the label, and min-w-0 on the flex child that holds it." },
 	{ id: "faint-structure", foundation: "shape", title: "A frame or divider too faint to see", suggestion: "Draw it at full strength (border-border, or border-border-strong for a dense screen's frames and rules) with no opacity on it, or remove it and separate with space or a tonal step." },
 	{ id: "side-stripe", foundation: "shape", title: "A thick stripe down one side of a rounded box", suggestion: "Use Note or Banner for a message, or a tonal fill, a leading icon or a Badge. If the rule belongs there, as beside a quotation, square the corners." },
-	{ id: "quiet-ink-on-fill", foundation: "color", title: "Quiet text that fades out on its fill", suggestion: "Give it the fill's own ink (text-primary-foreground on bg-primary) at full strength and rank it by size or weight. For a large coloured area, wrap it in ColorScope, whose secondary ink holds 4.5:1." },
-	{ id: "saturated-share", foundation: "color", title: "Saturated colour over much of the first screen", suggestion: "Right when the direction spends its colour here on purpose (a brand moment, a hero band): record that with --accept. Otherwise keep surfaces neutral and put the colour on the one element the view is for." },
-	{ id: "hue-only-action", foundation: "color", title: "A coloured action that differs from its background by hue only", suggestion: "Give the fill a lightness step away from its backdrop so it survives greyscale: a different surface behind it, or the action's own token pair." },
-	{ id: "action-colour-heading", foundation: "color", title: "A heading painted in the action colour", suggestion: "Use text-foreground for the heading; keep the primary colour for things a person can act on." },
-	{ id: "black-page", foundation: "color", title: "A pure black page", suggestion: "Use a dark grey page (the bundled themes sit at 14 to 22% lightness) so surfaces can step lighter above it." },
+	{ id: "quiet-ink-on-fill", foundation: "color", title: "Quiet text that fades out on its fill", suggestion: "Give it the fill's own ink (text-primary-foreground on bg-primary) at full strength and rank it by size or weight. For a large colored area, wrap it in ColorScope, whose secondary ink holds 4.5:1." },
+	{ id: "saturated-share", foundation: "color", title: "Saturated color over much of the first screen", suggestion: "Right when the direction spends its color here on purpose (a brand moment, a hero band): record that with --accept. Otherwise keep surfaces neutral and put the color on the one element the view is for." },
+	{ id: "hue-only-action", foundation: "color", title: "A colored action that differs from its background by hue only", suggestion: "Give the fill a lightness step away from its backdrop so it survives grayscale: a different surface behind it, or the action's own token pair." },
+	{ id: "action-colour-heading", foundation: "color", title: "A heading painted in the action color", suggestion: "Use text-foreground for the heading; keep the primary color for things a person can act on." },
+	{ id: "black-page", foundation: "color", title: "A pure black page", suggestion: "Use a dark gray page (the bundled themes sit at 14 to 22% lightness) so surfaces can step lighter above it." },
 ]
 
 /**
@@ -77,7 +77,7 @@ export const INSPECT_OBSERVATIONS = [
 	{ id: "boxed-everything", title: "Almost everything sits in a box", why: "Equal boxes give everything equal weight, so grouping stops saying what matters. Space, alignment or one hairline often groups as well.", question: "Which of these borders would the grouping survive without?" },
 	{ id: "metric-card-row", title: "A row of matching metric cards", why: "Equal cards give every number the same weight. Finished products lead with one figure, or fuse the numbers into one divided strip tied to a chart.", question: "Which one number did the person open this screen for?" },
 	{ id: "uniform-sections", title: "Consecutive sections with the same layout", why: "Repeating one arrangement makes different content read as filler, and it is the clearest sign of a template.", question: "Does the content really have the same job each time?" },
-	{ id: "filled-actions", title: "More than one filled primary button on the first screen", why: "The filled button marks the main action. Two of them leave the person to work out which it is.", question: "Which one is the main action, and can the others be outline, grey or text?" },
+	{ id: "filled-actions", title: "More than one filled primary button on the first screen", why: "The filled button marks the main action. Two of them leave the person to work out which it is.", question: "Which one is the main action, and can the others be outline, gray or text?" },
 	{ id: "mono-figures", title: "Amounts set in a monospace font", why: "Monospace says code. Money and percentages line up just as well in the text font with tabular figures.", question: "Is this a machine value? If not, set it in a text-num-* tier. An instrument strip of equal readings, as on an operator console, is a legitimate answer: keep it and record why with --accept mono-figures --reason." },
 	{ id: "flat-ink", title: "Rows where every cell looks the same", why: "With one ink and one weight, no column stands out, so the list has to be read rather than scanned.", question: "Which cell names the row, and can the rest step back to text-muted-foreground?" },
 ].map((entry) => ({ ...entry, docs: "sable docs design-critique" }))
@@ -89,10 +89,10 @@ export const INSPECT_OBSERVATIONS = [
  * Notion, which all break them somewhere for a reason they could name.
  */
 export const INSPECT_FINISH = [
-	{ id: "near-miss-baseline", title: "Text side by side that nearly lines up", why: "A reader compares neighbours along a line, so a small step looks like a slip where a shared baseline or a clear offset looks chosen.", question: "Is this intended? If the two belong together, can they share a first baseline?" },
+	{ id: "near-miss-baseline", title: "Text side by side that nearly lines up", why: "A reader compares neighbors along a line, so a small step looks like a slip where a shared baseline or a clear offset looks chosen.", question: "Is this intended? If the two belong together, can they share a first baseline?" },
 	{ id: "uneven-heading-gap", title: "Headings of one level with several slightly different gaps below", why: "The first section teaches the spacing, and values this close do not read as separate levels.", question: "Is this intended? If the content below changes kind, which gap goes with which kind?" },
 	{ id: "near-edge", title: "Text that starts a few pixels off a shared edge", why: "The eye follows a long edge and notices a small step on it.", question: "Is this intended? If not, can the text sit on the edge and any highlight or padding hang outside it?" },
-	{ id: "no-dominant-size", title: "No text size does most of the talking", why: "One common size makes every other size a signal; sizes a pixel apart signal nothing.", question: "Is this intended? What job does each of these sizes have that its neighbour does not?" },
+	{ id: "no-dominant-size", title: "No text size does most of the talking", why: "One common size makes every other size a signal; sizes a pixel apart signal nothing.", question: "Is this intended? What job does each of these sizes have that its neighbor does not?" },
 	{ id: "mixed-heading-sizes", title: "Headings of one level in several sizes", why: "A change of size claims a change of rank, so sections that are equals stop looking like equals.", question: "Is this intended? If not, set these headings in one size and keep at most one exception, such as the close. It is fine to keep when each size marks a rank a reader could name, or the brief records it as the page's typographic move." },
 	{ id: "faces-share-size", title: "Two typefaces at the same display size", why: "A second typeface works when it has one job. At the same large size as the first, the two compete and neither reads as the voice of the page.", question: "Is this intended? If not, give the second face one job at a size the first never uses, or set this text in the first face. It is fine to keep for one deliberate moment, such as a single quotation or an accent phrase the brief records." },
 	{ id: "one-off-sizes", title: "Several text sizes used only once", why: "A size becomes part of a system when it repeats. Used once, it reads as a separate decision, and several of them read as none.", question: "Is this intended? If not, move each one to the nearest size the page already uses. It is fine to keep a size with a job of its own, such as the hero, one price or an outsized line the brief records." },
@@ -115,7 +115,7 @@ export const INSPECT_FINISH = [
  * on a page that has one.
  */
 export const INSPECT_ART = [
-	{ id: "material-contrast", title: "Text that is hard to read on an app material or in artwork", suggestion: "Move the material's ink further from its ground, or flatten the ground under the text. The ratio is the lowest over the gradient's own colours." },
+	{ id: "material-contrast", title: "Text that is hard to read on an app material or in artwork", suggestion: "Move the material's ink further from its ground, or flatten the ground under the text. The ratio is the lowest over the gradient's own colors." },
 	{ id: "art-target", title: "A control in artwork smaller than 24px", suggestion: "Give the control a transparent hit area of 24px or more (44px on touch); the drawing can stay the size it is." },
 	{ id: "art-focus", title: "A control in artwork with no visible focus", suggestion: "Show focus on the drawing: an outline in var(--ring) on the art when the Sable control inside it matches :focus-visible." },
 ].map((entry) => ({ ...entry, docs: "sable docs building-an-expressive-surface" }))
@@ -230,7 +230,7 @@ export function measureFinish(data, limits) {
 	}
 	if (misses.length) {
 		misses.sort((x, y) => y.off - x.off)
-		say("near-miss-baseline", `${misses.length} ${misses.length === 1 ? "pair" : "pairs"} of neighbours with first baselines ${limits.baselineMin} to ${limits.baselineMax}px apart: ${some(misses, ({ a, b, off }) => `${quote(a.text)} at y ${Math.round(a.baseline)} beside ${quote(b.text)} at y ${Math.round(b.baseline)} (${px(off)})`)}`)
+		say("near-miss-baseline", `${misses.length} ${misses.length === 1 ? "pair" : "pairs"} of neighbors with first baselines ${limits.baselineMin} to ${limits.baselineMax}px apart: ${some(misses, ({ a, b, off }) => `${quote(a.text)} at y ${Math.round(a.baseline)} beside ${quote(b.text)} at y ${Math.round(b.baseline)} (${px(off)})`)}`)
 	}
 
 	/* uneven-heading-gap */
@@ -301,7 +301,7 @@ export function measureFinish(data, limits) {
 		if (spread || rivals.size) {
 			const reasons = []
 			if (spread) reasons.push(`the most used size, ${shares[0].size}px, carries ${percent(shares[0].share)} of the text`)
-			if (rivals.size) reasons.push(`${[...rivals].join(", ")} are both used in the same weight and colour`)
+			if (rivals.size) reasons.push(`${[...rivals].join(", ")} are both used in the same weight and color`)
 			say("no-dominant-size", `${reasons.join("; ")}. Shares: ${shares.slice(0, 8).map((item) => `${item.size}px ${item.share < 0.01 ? "under 1%" : percent(item.share)}`).join(", ")}${shares.length > 8 ? `, and ${shares.length - 8} more sizes` : ""}`)
 		}
 	}
@@ -584,7 +584,7 @@ export function probe(measureFinish, FINISH) {
 		// body-sm on purpose, and that is the scale working, not a finding.
 		const base = (parseFloat(style.getPropertyValue("--type-base")) || 16) * (parseFloat(style.getPropertyValue("--screen-scale")) || 1)
 		if (parseFloat(style.fontSize) < 12.5 * (base / 16)) add("small-reading-text", el, `${count} lines at ${Math.round(parseFloat(style.fontSize) * 10) / 10}px`)
-		if ((align === "center" || align === "-webkit-center") && count > 4) add("centred-paragraph", el, `${count} centred lines`)
+		if ((align === "center" || align === "-webkit-center") && count > 4) add("centred-paragraph", el, `${count} centered lines`)
 	}
 
 	for (const el of [...doc.querySelectorAll("h1, h2, h3, [role='heading']")].filter(visible)) {
@@ -890,7 +890,7 @@ export function probe(measureFinish, FINISH) {
 		}
 	}
 	const share = saturated + flat ? saturated / (saturated + flat) : 0
-	if (share > 0.3) add("saturated-share", doc.body, `${Math.round(share * 100)}% of the first screen's surface is a saturated colour`)
+	if (share > 0.3) add("saturated-share", doc.body, `${Math.round(share * 100)}% of the first screen's surface is a saturated color`)
 
 	for (const el of [...doc.querySelectorAll("button, [role='button'], a[data-slot='button']")].filter(visible)) {
 		const rect = el.getBoundingClientRect()
@@ -1314,7 +1314,7 @@ export function probe(measureFinish, FINISH) {
 			const columns = below.filter((left, i) => i === 0 || left - below[i - 1] > outer.width * 0.12).length
 			if (columns < 2) return null
 			const centred = Math.abs((at.left + at.right) / 2 - (outer.left + outer.right) / 2) < 24
-			return `a ${centred ? "centred " : ""}heading over ${columns} columns`
+			return `a ${centred ? "centered " : ""}heading over ${columns} columns`
 		}
 		const shapes = blocksOf(holder).map((el) => ({ el, shape: shape(el) }))
 		composition.sections = shapes.map((item) => item.shape ?? "other")
@@ -1338,7 +1338,7 @@ export function probe(measureFinish, FINISH) {
 		})
 		const labels = [...new Set(filled.map((el) => el.innerText.replace(/\s+/g, " ").trim()))]
 		composition.filledActions = filled.length
-		if (labels.length >= 2) note("filled-actions", filled[0], `${plural(labels.length, "different action")} filled in the primary colour: ${labels.slice(0, 4).map((label) => `"${label.slice(0, 24)}"`).join(", ")}`)
+		if (labels.length >= 2) note("filled-actions", filled[0], `${plural(labels.length, "different action")} filled in the primary color: ${labels.slice(0, 4).map((label) => `"${label.slice(0, 24)}"`).join(", ")}`)
 		else if (filled.length >= 4) note("filled-actions", filled[0], `"${labels[0].slice(0, 24)}" is filled ${filled.length} times`)
 	}
 
@@ -1466,7 +1466,7 @@ export function probe(measureFinish, FINISH) {
 		const cells = rows.map((row) => texts.filter((item) => row.contains(item.el) && item.text.length > 1)).filter((items) => items.length >= 3)
 		if (cells.length < 4) continue
 		const inks = new Set(cells.flat().map((item) => `${rgba(item.color).join()} ${item.weight}`))
-		if (inks.size === 1) note("flat-ink", list, `${cells.length} rows, every cell in the same colour and weight`)
+		if (inks.size === 1) note("flat-ink", list, `${cells.length} rows, every cell in the same color and weight`)
 	}
 
 	/* ── Finish. Collect plain numbers here; measureFinish decides. ───────── */
@@ -2012,7 +2012,7 @@ export function render(summary) {
 	const raised = broken.length + summary.suggestions.length + (summary.observations ?? []).length + finish.length + art.length + summary.accepted.length
 	out.push(
 		"",
-		`Measured: type, spacing, colour, a few layout shapes, and finish (${INSPECT_FINISH.map((check) => check.id).filter((id) => !unmeasured.includes(id)).join(", ") || "none of it"}). ${raised ? `${summary.clear.length} of ${INSPECT_IDS.length} checks had nothing to raise` : `None of the ${INSPECT_IDS.length} checks had anything to raise`}. That is not design approval.`,
+		`Measured: type, spacing, color, a few layout shapes, and finish (${INSPECT_FINISH.map((check) => check.id).filter((id) => !unmeasured.includes(id)).join(", ") || "none of it"}). ${raised ? `${summary.clear.length} of ${INSPECT_IDS.length} checks had nothing to raise` : `None of the ${INSPECT_IDS.length} checks had anything to raise`}. That is not design approval.`,
 		...(unmeasured.length ? [`Not measured this time: ${unmeasured.join(", ")}.${unmeasured.includes("inconsistent-focus") ? " Focus needs a browser that can press Tab: run sable inspect <url>." : ""}`] : []),
 		"Not measured: whether the composition fits the job, whether the right thing leads, and whether the screen has a character of its own.",
 		"Those need a judged review of the rendered page: sable docs design-critique.",
@@ -2307,7 +2307,7 @@ const RING_SOURCE = `(() => {
 	if (!ring) {
 		const s = getComputedStyle(el)
 		const before = (rest.get(el) ?? "").split("|")
-		if (s.backgroundColor !== before[2] || s.borderTopColor !== before[3] || s.color !== before[4] || s.textDecorationLine !== before[5]) ring = "a colour change only"
+		if (s.backgroundColor !== before[2] || s.borderTopColor !== before[3] || s.color !== before[4] || s.textDecorationLine !== before[5]) ring = "a color change only"
 	}
 	return { text, name, field: /^(input|textarea|select)$/i.test(el.tagName) || el.isContentEditable, ring: ring ?? "none", ...(mark ? { mark } : {}), ...(el.closest("[data-sable-art]") ? { art: true } : {}) }
 })()`
@@ -2397,7 +2397,7 @@ export async function inspectUrl(root, url, { widths = DEFAULT_WIDTHS, heights =
 					await save(page, `${stem}.png`, `${width}px, ${result.mode}, full page`)
 					if (first) {
 						await page.evaluate(GREY_SOURCE)
-						await save(page, `${stem}-grey.png`, `${width}px, ${result.mode}, greyscale: is the primary action still findable?`)
+						await save(page, `${stem}-grey.png`, `${width}px, ${result.mode}, grayscale: is the primary action still findable?`)
 						await page.evaluate(UNGREY_SOURCE)
 					}
 				}
@@ -2525,7 +2525,7 @@ async function main() {
 				"Finish, as observations with a question to answer:",
 				...INSPECT_FINISH.map((check) => `  ${check.id.padEnd(22)}${check.title}`),
 				"",
-				"Add --captures <dir> to save the set a visual review needs: each width full page, greyscale,",
+				"Add --captures <dir> to save the set a visual review needs: each width full page, grayscale,",
 				"and the focus ring. --mode both when the product ships light and dark.",
 				"",
 				"A desktop app, TV or kiosk declares its window sizes once in .sable/inspect.json:",
@@ -2567,7 +2567,7 @@ async function main() {
 	if (results.browser) summary.browser = results.browser
 	if (flags.get("--grayscale") && !flags.has("--report")) summary.grayscale = flags.get("--grayscale")
 	if (results.captures?.length) summary.captures = results.captures
-	emit("inspect", summary, `${render(summary)}${summary.captures ? `\n\n${renderCaptures(summary.captures)}` : ""}${summary.grayscale ? `\n\nGreyscale capture: ${summary.grayscale}. Look at it: the primary action and the focal point should still be findable.` : ""}`)
+	emit("inspect", summary, `${render(summary)}${summary.captures ? `\n\n${renderCaptures(summary.captures)}` : ""}${summary.grayscale ? `\n\nGrayscale capture: ${summary.grayscale}. Look at it: the primary action and the focal point should still be findable.` : ""}`)
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

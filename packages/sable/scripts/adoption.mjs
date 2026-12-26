@@ -250,13 +250,13 @@ function recommendationOf({ level, foundation, libraries, behaviourSwaps }) {
 	if (foundation === "library")
 		return `This app also builds on ${names}. Ask the user whether Sable should replace it or only cover new work; don't mix two control libraries on one screen.`
 	if (foundation === "own")
-		return "This app has its own primitives. Offer the swaps listed, behaviour first, and keep the app's own where the user prefers them."
-	return "This app has no component foundation besides Sable. Recommend moving the listed components onto Sable, behaviour first, and ask the user before changing working screens."
+		return "This app has its own primitives. Offer the swaps listed, behavior first, and keep the app's own where the user prefers them."
+	return "This app has no component foundation besides Sable. Recommend moving the listed components onto Sable, behavior first, and ask the user before changing working screens."
 }
 
 /** One line per swap, for text output. */
 export function swapLines(report, limit = 12, indent = "      ") {
-	const lines = report.swaps.slice(0, limit).map((s) => `${indent}${s.file}:${s.line}  ${s.name} → Sable has ${s.sable.join(" or ")}${s.partOf ? ` (part of ${s.partOf})` : ""}${s.behaviour ? " (behaviour)" : ""}`)
+	const lines = report.swaps.slice(0, limit).map((s) => `${indent}${s.file}:${s.line}  ${s.name} → Sable has ${s.sable.join(" or ")}${s.partOf ? ` (part of ${s.partOf})` : ""}${s.behaviour ? " (behavior)" : ""}`)
 	if (report.swaps.length > limit) lines.push(`${indent}… ${report.swaps.length - limit} more: sable grade <paths> --json → adoption.swaps`)
 	return lines
 }

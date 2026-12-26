@@ -17,11 +17,11 @@ const ALBUMS = [
 
 const VIDEOS = [
 	{ title: "Building a synth from scratch", channel: "Undertow Sessions", length: "12:04", thumb: PHOTO("1550745165-9bc0b252726f") },
-	{ title: "Mixing low end on small speakers", channel: "Juno Avery", length: "8:31" },
+	{ title: "Mixing on small speakers", channel: "Juno Avery", length: "8:31" },
 	{ title: "A morning of field recording", channel: "Sam Rivera", length: "21:47", thumb: PHOTO("1618005182384-a83a8bd57fbe") },
 ]
 
-const PHOTOS = ["Harbor, 6am", "Gold rush", "Static", "Night bus", "Low tide", "Field notes", "Dusk", "Salt"]
+const PHOTOS = ["Harbor", "Gold rush", "Static", "Night bus", "Low tide", "Field notes", "Dusk", "Salt"]
 
 /** A link that stays on this page, standing in for a router's <Link>. */
 function DemoLink(props: ComponentPropsWithRef<"a">) {
@@ -39,7 +39,7 @@ function PlayButton({ title, size = "icon" }: { title: string; size?: "icon" | "
 export function MediaTilePage() {
 	return (
 		<>
-			<PageHeader title="Media Tile" lede={ledeFor(mediaTileMeta)} />
+			<PageHeader title="Media tile" lede={ledeFor(mediaTileMeta)} />
 
 			<ComponentPlayground meta={mediaTileMeta} />
 
@@ -50,7 +50,7 @@ export function MediaTilePage() {
 				<Example>
 					<div className="w-full">
 						{/* Columns that divide the six items, so no row is left with an orphan. */}
-						<Grid cols={{ base: 2, sm: 3, lg: 6 }} gap={3}>
+						<Grid cols={{ base: 2, sm: 3, xl: 6 }} gap={3}>
 							{ALBUMS.map((album) => (
 								<MediaTile
 									key={album.title}

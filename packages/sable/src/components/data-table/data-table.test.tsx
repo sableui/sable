@@ -421,6 +421,40 @@ describe("DataTable stack", () => {
 		expect(orders()).toEqual(["order-1", "order-5", "order-7", "order-2", "order-3"])
 	})
 
+	describe("stackLabels", () => {
+		const row = () => [...(document.querySelector("tbody tr")?.querySelectorAll("td") ?? [])]
+		/** The column name a cell prints while stacked, as opposed to one only a screen reader hears. */
+		const printed = (td: Element) => td.querySelector(".table-stacked\\:block:not(.sr-only)")?.firstChild?.textContent
+
+		it("is off by default: names are for screen readers and values share lines", () => {
+			renderWithProviders(<DataTable data={charges} columns={chargeColumns} stack />)
+			expect(row().map(printed)).toEqual([undefined, undefined, undefined, undefined, undefined])
+			expect(row().some((td) => td.classList.contains("table-stacked:basis-full"))).toBe(false)
+		})
+
+		it("prints the names of the values under the title, each on its own line", () => {
+			renderWithProviders(<DataTable data={charges} columns={chargeColumns} stack stackLabels />)
+			// merchant is the title, amount the trailing value, menu the action.
+			expect(row().map(printed)).toEqual([undefined, "Category", "Date", undefined, undefined])
+			expect(row().map((td) => td.classList.contains("table-stacked:basis-full"))).toEqual([false, true, true, false, false])
+			expect(row()[1]).toHaveTextContent("Category: Travel")
+		})
+
+		it("leaves a column's name to screen readers with `stackLabel: false`, on its own line still", () => {
+			const columns = chargeColumns.map((c) => (c.key === "day" ? { ...c, stackLabel: false } : c))
+			renderWithProviders(<DataTable data={charges} columns={columns} stack stackLabels />)
+			expect(printed(row()[2])).toBeUndefined()
+			expect(row()[2]).toHaveTextContent("Date: 2026-10-12")
+			expect(row()[2]).toHaveClass("table-stacked:basis-full")
+		})
+
+		it("changes nothing without `stack`", () => {
+			renderWithProviders(<DataTable data={charges} columns={chargeColumns} stackLabels />)
+			expect(row().map(printed)).toEqual([undefined, undefined, undefined, undefined, undefined])
+			expect(row().map((td) => td.textContent)).toEqual(["NNorthline Rail", "Travel", "2026-10-12", "64", "Actions for Northline Rail"])
+		})
+	})
+
 	it("takes `stackAs` over the inferred place", () => {
 		const custom = chargeColumns.map((c) =>
 			c.key === "merchant" ? { ...c, stackAs: "secondary" as const } : c.key === "category" ? { ...c, stackAs: "primary" as const } : c.key === "day" ? { ...c, stackAs: "hidden" as const } : c,

@@ -14,7 +14,7 @@ export function ThemeSwitcherPage() {
 	return (
 		<>
 			<PageHeader
-				title="Theme Switcher"
+				title="Theme switcher"
 				lede={ledeFor(themeSwitcherMeta)}
 			/>
 

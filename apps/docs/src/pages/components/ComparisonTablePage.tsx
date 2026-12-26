@@ -8,7 +8,7 @@ const dollars = (n: number) => `$${n.toLocaleString("en-US")}`
 export function ComparisonTablePage() {
 	return (
 		<>
-			<PageHeader title="Comparison Table" lede={ledeFor(comparisonTableMeta)} />
+			<PageHeader title="Comparison table" lede={ledeFor(comparisonTableMeta)} />
 
 			<Section
 				title="Two subjects"

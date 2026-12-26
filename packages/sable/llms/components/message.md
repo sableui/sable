@@ -109,6 +109,6 @@ import { Avatar, Bubble, BubbleReaction, BubbleReactions, Message } from "@sable
 import { Attachment, Message } from "@sableui/react"
 
 <Message messageId="m4" align="end">
-	<Attachment name="proposal.pdf" meta="2.4 MB · PDF" />
+	<Attachment name="proposal.pdf" meta="2.4 MB" />
 </Message>
 ```

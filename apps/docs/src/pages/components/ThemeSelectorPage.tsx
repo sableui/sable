@@ -20,7 +20,7 @@ export function ThemeSelectorPage() {
 	return (
 		<>
 			<PageHeader
-				title="Theme Selector"
+				title="Theme selector"
 				lede={ledeFor(themeSelectorMeta)}
 			/>
 

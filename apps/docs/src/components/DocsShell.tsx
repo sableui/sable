@@ -196,6 +196,24 @@ function CustomizeToggle({ compact = false, onOpen }: { compact?: boolean; onOpe
 }
 
 /**
+ * Scrolls the rail (or the drawer) just far enough to show the current page's
+ * row. Only the nav's own scroller moves: scrollIntoView may move the page too.
+ */
+function revealCurrentRow(nav: HTMLElement) {
+	const row = nav.querySelector<HTMLElement>('[aria-current="page"]')
+	let scroller = nav.parentElement
+	while (scroller && scroller !== document.body && !/auto|scroll/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement
+	if (!row || !scroller || scroller === document.body) return
+	const at = row.getBoundingClientRect()
+	const view = scroller.getBoundingClientRect()
+	// A row's height of room, so the row never sits flush against the edge.
+	const above = view.top + at.height - at.top
+	const below = at.bottom + at.height - view.bottom
+	if (above > 0) scroller.scrollTop -= above
+	else if (below > 0) scroller.scrollTop += below
+}
+
+/**
  * The browse nav: a search trigger + the grouped catalog, built with Sable's own
  * `SideNav` / `SideNavGroup` / `SideNavItem` (the grouped sub-nav primitive). Used
  * inside the desktop `Sidebar` rail and the mobile drawer alike.
@@ -237,8 +255,24 @@ function DocsNav({
 			else set.delete(title)
 			return set
 		})
+	// A long section runs past the window: arriving on a page whose row is out
+	// of sight brings the row into view, once its section has finished opening.
+	const nav = useRef<HTMLDivElement>(null)
+	useEffect(() => {
+		let live = true
+		const frame = requestAnimationFrame(() => {
+			const moving = nav.current?.getAnimations({ subtree: true }) ?? []
+			void Promise.allSettled(moving.map((animation) => animation.finished)).then(() => {
+				if (live && nav.current) revealCurrentRow(nav.current)
+			})
+		})
+		return () => {
+			live = false
+			cancelAnimationFrame(frame)
+		}
+	}, [current])
 	return (
-		<div className="flex flex-col gap-4">
+		<div ref={nav} className="flex flex-col gap-4">
 			{showSearch ? (
 				// The drawer's own trigger. Its ⌘K listener and the top bar's are both
 				// mounted while the drawer is open; the first claims the keystroke, so
@@ -465,7 +499,8 @@ export function DocsShell({
 							// Also owns ⌘K / Ctrl+K for the whole site: the top bar is
 							// mounted at every width (only hidden below lg), so the
 							// shortcut works on mobile too.
-							<CommandMenuTrigger size="sm" onOpen={openSearch} className="w-72" />
+							// Narrower at lg, where the sections would push w-72 off centre.
+							<CommandMenuTrigger size="sm" onOpen={openSearch} className="w-64 xl:w-72" />
 						}
 						actions={
 							<>

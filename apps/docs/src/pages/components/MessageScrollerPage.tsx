@@ -179,7 +179,7 @@ export function MessageScrollerPage() {
 	return (
 		<>
 			<PageHeader
-				title="Message Scroller"
+				title="Message scroller"
 				lede={ledeFor(messageScrollerMeta)}
 			/>
 

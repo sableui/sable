@@ -20,6 +20,13 @@ describe("typography art direction", () => {
 		expect(list).toContain("font-variant-numeric: tabular-nums;")
 	})
 
+	it("wraps list items as body text wraps, so none ends on a stranded word", () => {
+		for (const name of ["sable-list", "sable-list-numbered"]) {
+			const start = css.indexOf(`@utility ${name} {`)
+			expect(css.slice(start, css.indexOf("\n}", start)), name).toContain("text-wrap-style: pretty;")
+		}
+	})
+
 	it("advertises every typography variable consumed by a paired utility", () => {
 		const unadvertised = utilities.flatMap((match) => [...match[2].matchAll(/var\(--(type-[\w-]+)/g)]
 			.map((token) => token[1]).filter((token) => !declared.has(token as never)))

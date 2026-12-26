@@ -119,7 +119,7 @@ describe.skipIf(!hasBrowser)("sable capture: in a browser", () => {
 			expect(first.failed[0]).toMatchObject({ screen: "stuck", reason: expect.stringContaining('step 1, click button "Export": nothing on the screen matched. On screen with that role: "New order"') })
 			expect(first.captures.filter((entry: { suspect?: string[] }) => entry.suspect)).toEqual([expect.objectContaining({ screen: "blank", suspect: ['chart "Sales" has not drawn'] })])
 			// Modes set through the stored preference, so nothing had to be forced.
-			expect(JSON.stringify(first)).not.toContain("no stored colour preference")
+			expect(JSON.stringify(first)).not.toContain("no stored color preference")
 			const file = (name: string) => readFileSync(join(root, "shots", name))
 			const height = (name: string) => file(name).readUInt32BE(20)
 			expect(height("home-mobile-light.png")).toBe(2000)

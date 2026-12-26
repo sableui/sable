@@ -11,7 +11,7 @@ export function PageLoaderPage() {
 	return (
 		<>
 			<PageHeader
-				title="Page Loader"
+				title="Page loader"
 				lede={ledeFor(pageLoaderMeta)}
 			/>
 

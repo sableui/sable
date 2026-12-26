@@ -60,7 +60,7 @@ export function DestructiveActionModalPage() {
 	return (
 		<>
 			<PageHeader
-				title="Destructive Action Modal"
+				title="Destructive action modal"
 				lede={ledeFor(destructiveActionModalMeta)}
 			/>
 

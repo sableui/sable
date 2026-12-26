@@ -36,7 +36,7 @@ function versionWarnings(preset, installed) {
 	const upgrade = { pnpm: "pnpm add @sableui/react@latest", yarn: "yarn add @sableui/react@latest", npm: "npm install @sableui/react@latest" }[pm]
 	return [{
 		code: "WARN_PRESET_NEWER_SABLE",
-		message: `Preset ${preset.id} was authored with @sableui/react ${preset.sableVersion}, newer than the installed ${installed}. It validated against ${installed}; tokens or behaviour added after ${installed} will not apply until you upgrade.`,
+		message: `Preset ${preset.id} was authored with @sableui/react ${preset.sableVersion}, newer than the installed ${installed}. It validated against ${installed}; tokens or behavior added after ${installed} will not apply until you upgrade.`,
 		authoredWith: preset.sableVersion,
 		installed,
 		suggestion: upgrade,
@@ -49,9 +49,9 @@ function versionWarnings(preset, installed) {
 const THEME_CHARACTER = {
 	sable: "Quiet and neutral. Near-black ink on white or zinc, pill buttons and 12 to 16px corners, a purple highlight used sparingly.",
 	ember: "Warm and dramatic. Near-black brown or cream grounds, one hot red-orange accent, large rounded corners, flat surfaces.",
-	meridian: "Archival and exact. Warm grey paper, dark ink, square corners, hairlines, an orange accent for small marks.",
+	meridian: "Archival and exact. Warm gray paper, dark ink, square corners, hairlines, an orange accent for small marks.",
 	poppy: "Playful and bold. Cream or deep plum grounds, chunky display headings, big soft corners, yellow highlights.",
-	prism: "Technical and cool. Blue-tinted neutrals, a clear blue action colour, tight 4 to 6px corners, a serif for display.",
+	prism: "Technical and cool. Blue-tinted neutrals, a clear blue action color, tight 4 to 6px corners, a serif for display.",
 	verdant: "Editorial and calm. Forest ink on warm off-white, serif headlines, soft 12 to 16px corners.",
 }
 
@@ -253,10 +253,10 @@ try {
 			// The brand as a line or dot: a selected radio's ring is the only sign of the
 			// choice, so this fails too. It is fixed without touching the brand fill.
 			const marks = presetPrimaryMark(preset)
-			requireBrand(marks, "primary-mark", "the brand colour as a line, dot, ring or bar,", "3:1")
+			requireBrand(marks, "primary-mark", "the brand color as a line, dot, ring or bar,", "3:1")
 			// The brand as text: a link or a current title in `text-primary`. Same shape, at a text ratio.
 			const brandText = presetPrimaryText(preset)
-			requireBrand(brandText, "primary-text", "the brand colour as text (text-primary),", "4.5:1")
+			requireBrand(brandText, "primary-text", "the brand color as text (text-primary),", "4.5:1")
 			const brandTextNote = brandText.unmeasured.length ? ` primary-text not measured (${brandText.unmeasured.join(", ")}).` : " primary-text clears 4.5:1."
 			const markText = marks.unmeasured.length ? ` primary-mark not measured (${marks.unmeasured.join(", ")}).` : " primary-mark clears 3:1."
 			const accepted = labels.accepted.map(f => `\n  accepted: ${pair(f)} — ${f.reason}`).join("")
@@ -264,7 +264,7 @@ try {
 			// Surfaces warn rather than fail: a quiet fill can be a design, and only the page can say.
 			const surfaces = presetSurfaceContrast(preset)
 			const surfaceText = surfaces.map((f) => f.fill.startsWith("app-")
-				? `\nWarning: ${f.mode} ${f.fill} on ${f.surface} is ${f.ratio.toFixed(2)}:1, under ${f.floor}:1 at its closest colour. Text on that material is hard to read.\n  → Move the ink further from the ground, or keep text off the material.`
+				? `\nWarning: ${f.mode} ${f.fill} on ${f.surface} is ${f.ratio.toFixed(2)}:1, under ${f.floor}:1 at its closest color. Text on that material is hard to read.\n  → Move the ink further from the ground, or keep text off the material.`
 				: `\nWarning: ${f.mode} ${f.fill} on ${f.surface} is ${f.ratio.toFixed(2)}:1, under ${f.floor}:1. Controls using it can vanish on that surface.\n  → Move ${f.fill} further from ${f.surface}, then check chips and secondary buttons on a card.`).join("")
 			const appTokens = [...new Set(["shared", "light", "dark"].flatMap((group) => Object.keys(preset.appTokens?.[group] ?? {})))].sort()
 			// A passing check is the start of applying a preset, not the end: say what

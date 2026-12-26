@@ -660,7 +660,7 @@ async function reach(run, shot, { page, quiet, say }, { at = {}, reloaded = () =
 		say(`the page never finished loading (${LOAD_LIMIT / 1000}s${missing}), and was taken as it stood`)
 	}
 	await rest()
-	at.doing = "checking its colour mode"
+	at.doing = "checking its color mode"
 	let found = await page.evaluate(MODE_CHECK_SOURCE(mode))
 	for (const key of found.likely ?? []) {
 		const before = await page.evaluate(STORE_SOURCE(key, mode))
@@ -676,7 +676,7 @@ async function reach(run, shot, { page, quiet, say }, { at = {}, reloaded = () =
 	if (found.key) run.modeKey ??= found.key
 	if (!found.ok) {
 		await page.evaluate(MODE_SOURCE(mode))
-		say(`no stored colour preference turned this page ${mode}, so the class was set on <html>. If the app stores it under a key of its own, add "storage": { "<key>": "{mode}" }`)
+		say(`no stored color preference turned this page ${mode}, so the class was set on <html>. If the app stores it under a key of its own, add "storage": { "<key>": "{mode}" }`)
 	}
 	await page.evaluate(SETTLE_SOURCE)
 
@@ -727,8 +727,8 @@ async function photograph(run, shot, opened, at) {
 			}
 			const drawn = await page.evaluate(DRAWN_SOURCE)
 			const read = await run.lab.evaluate(READ_SOURCE(picture.toString("base64"), native ? [] : drawn.boxes, size.width, size.touch ? 360 : 680))
-			const suspect = [...drawn.problems, ...read.empty.map((what) => `${what} is one flat colour`)]
-			if (read.blank) suspect.push("the whole picture is one flat colour")
+			const suspect = [...drawn.problems, ...read.empty.map((what) => `${what} is one flat color`)]
+			if (read.blank) suspect.push("the whole picture is one flat color")
 			if (!found.ok && drawn.dark !== (mode === "dark")) suspect.push(`asked for ${mode}, and the page went back to ${drawn.dark ? "dark" : "light"}`)
 			result = { picture, read, suspect, steady, sideways: drawn.sideways }
 			if (!suspect.length) break

@@ -35,7 +35,7 @@ export function SearchInputPage() {
 	return (
 		<>
 			<PageHeader
-				title="Search Input"
+				title="Search input"
 				lede={ledeFor(searchInputMeta)}
 			/>
 

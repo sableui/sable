@@ -123,7 +123,7 @@ function PerGroup() {
 export function TaskListPage() {
 	return (
 		<>
-			<PageHeader title="Task List" lede={ledeFor(taskListMeta)} />
+			<PageHeader title="Task list" lede={ledeFor(taskListMeta)} />
 
 			<Section
 				title="Basic"

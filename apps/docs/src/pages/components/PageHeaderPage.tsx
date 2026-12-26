@@ -18,7 +18,7 @@ export function PageHeaderPage() {
 	return (
 		<>
 			<PageHeader
-				title="Page Header"
+				title="Page header"
 				lede={ledeFor(pageHeaderMeta)}
 			/>
 
@@ -32,7 +32,7 @@ export function PageHeaderPage() {
 />`}
 				>
 					<SablePageHeader
-						titleAs="h2"
+						titleAs="h3"
 						title="Storage credits"
 						description="Fund permanent storage for your posts."
 						actions={<Button>Top up</Button>}
@@ -58,7 +58,7 @@ export function PageHeaderPage() {
 />`}
 				>
 					<SablePageHeader
-						titleAs="h2"
+						titleAs="h3"
 						back={
 							<Button size="icon" variant="ghost" aria-label="Back">
 								<Icon name="chevron-left" />
@@ -73,7 +73,7 @@ export function PageHeaderPage() {
 
 			<Section
 				title="Sections below the title"
-				description="PageHeader holds the page's one h1. Each section under it takes a Section Header, an h2 on a smaller tier."
+				description="`PageHeader` holds the page's one h1. Each section under it takes a `SectionHeader`, an h2 on a smaller tier."
 			>
 				<Example
 					className="!block"
@@ -90,10 +90,10 @@ export function PageHeaderPage() {
 </Page>`}
 				>
 					<div className="flex flex-col gap-4">
-						<SablePageHeader titleAs="h2" title="Library" actions={<Button>Import</Button>} />
+						<SablePageHeader titleAs="h3" title="Library" actions={<Button>Import</Button>} />
 						<SectionHeader
-							titleAs="h3"
-								title="Recently played"
+							titleAs="h4"
+							title="Recently played"
 							actions={
 								<Button variant="ghost" size="sm" render={<a href={hrefFor("section-header")} />}>
 									View all
@@ -125,13 +125,13 @@ export function PageHeaderPage() {
 				>
 					<div className="flex flex-col gap-8">
 						<SablePageHeader
-							titleAs="h2"
+							titleAs="h3"
 							title="Invoices"
 							description="Every charge on this account."
 							actions={<Button>Export</Button>}
 						/>
 						<SablePageHeader
-							titleAs="h2"
+							titleAs="h3"
 							size="lg"
 							title="Field notes"
 							description="Essays on making things slowly, from a studio by the sea."

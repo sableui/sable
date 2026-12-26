@@ -72,7 +72,7 @@ Use Workspace as the outer frame for a tool — an editor, a console, a canvas a
 ### Editor shell
 
 ```tsx
-import { Button, Panel, PanelGroup, PanelSection, PropertyPair, PropertyRow, ScrubField, Separator, StatusBar, StatusBarGroup, StatusBarSeparator, Switch, Workspace, WorkspaceBar, WorkspaceCanvas } from "@sableui/react"
+import { Button, Panel, PanelGroup, PanelSection, PropertyPair, PropertyRow, ScrubField, Separator, StatusBar, StatusBarGroup, Switch, Workspace, WorkspaceBar, WorkspaceCanvas } from "@sableui/react"
 
 <Workspace
   toolbar={
@@ -85,7 +85,6 @@ import { Button, Panel, PanelGroup, PanelSection, PropertyPair, PropertyRow, Scr
   statusBar={
     <StatusBar>
       <span className="text-ui-num">1024 × 768</span>
-      <StatusBarSeparator />
       <span>3 layers</span>
       <StatusBarGroup align="end"><span>Saved</span></StatusBarGroup>
     </StatusBar>

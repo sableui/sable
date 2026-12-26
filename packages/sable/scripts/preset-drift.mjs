@@ -110,7 +110,7 @@ export function presetDriftChecks(pkgRoot, root, sheets, compile = compilePreset
 				checks.push({
 					status: "info",
 					name: `preset:${id}`,
-					detail: `${where} sets the same tokens and values as ${preset}, without ${unwritten.length === 1 ? "a selector" : `${unwritten.length} selectors`} the preset now writes (${some(unwritten)}), which cover a colour mode set on a nested element.`,
+					detail: `${where} sets the same tokens and values as ${preset}, without ${unwritten.length === 1 ? "a selector" : `${unwritten.length} selectors`} the preset now writes (${some(unwritten)}), which cover a color mode set on a nested element.`,
 					fix: `sable preset --css ${preset} > ${where}`,
 				})
 				continue

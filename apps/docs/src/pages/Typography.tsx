@@ -132,9 +132,9 @@ export function TypographyPage() {
 
 			<Section
 				title="Type base"
-				description="One number scales every size on the page. This site uses 14 on wide screens; the default is 16."
+				description="One number scales every size on the page. The default is 16, which this site uses. A reading product might set 17."
 			>
-				<CodeBlock code={`:root {\n  --type-base: 14;\n}`} />
+				<CodeBlock code={`:root {\n  --type-base: 17;\n}`} />
 				<Prose>{"Set it on `:root`, a theme scope or a preset. Leave the root `font-size` alone: changing it also resizes every rem and overrides the reader's browser text size."}</Prose>
 			</Section>
 

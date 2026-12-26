@@ -41,11 +41,9 @@ import { hasPreview, PREVIEW_LOADERS } from "../lib/previews"
 import type { PreviewSlug } from "../lib/preview-index"
 import site from "../site-meta.json"
 import { CurrentRouteContext, PageTrailContext, hrefFor } from "../lib/router"
-import { codeSpans, codeWrap, InlineCode } from "./Markdown"
+import { codeSpans } from "./Markdown"
 import { PreviewMotionMenu, PreviewMotionScope, PreviewReplayButton, usePreviewMotion } from "./preview-motion"
 import { ReadingTable } from "./ReadingTable"
-
-export { InlineCode }
 
 export function PageHeader({
 	title,
@@ -524,7 +522,7 @@ function MetaName({ children }: { children: string }) {
 /** A type or a default. The cell is code already, so a name quoted in backticks loses them; a template literal keeps its own. */
 function MetaCode({ children }: { children: string }) {
 	const text = children.includes("${") ? children : children.replaceAll("`", "")
-	return <code className={cn("text-mono-caption text-muted-foreground", codeWrap(text))}>{text}</code>
+	return <Code className="bg-transparent p-0 text-mono-caption text-muted-foreground">{text}</Code>
 }
 
 export function PropsTable({ meta }: { meta: ComponentMeta }) {

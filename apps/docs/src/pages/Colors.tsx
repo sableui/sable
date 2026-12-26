@@ -2,6 +2,7 @@ import {
 	APP_SHELL_TOKENS,
 	BRAND_TEXT_TOKENS,
 	CHART_TOKENS,
+	Code,
 	DERIVED_EDGE_TOKENS,
 	FIELD_TOKENS,
 	Grid,
@@ -14,7 +15,7 @@ import {
 	WORKSPACE_SURFACE_TOKENS,
 } from "@sableui/react"
 import { tokenDoc } from "@sableui/react/themes"
-import { InlineCode, PageHeader, Section } from "../components/docs-ui"
+import { PageHeader, Section } from "../components/docs-ui"
 import { codeSpans, Prose } from "../components/Markdown"
 import { Specimen } from "./foundation-specimen"
 
@@ -192,7 +193,7 @@ function RoleRow({ name }: { name: string }) {
 				) : null}
 				{ink ? (
 					<p className="text-body-sm text-muted-foreground">
-						Its ink is <InlineCode>{ink}</InlineCode>.
+						Its ink is <Code>{ink}</Code>.
 					</p>
 				) : null}
 				{pairs.length ? <p className="text-body-sm text-muted-foreground">Pairs with {pairs.join(", ")}.</p> : null}

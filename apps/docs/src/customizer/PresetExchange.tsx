@@ -152,7 +152,8 @@ export function PresetExchange() {
 					<Label size="sm" htmlFor={`${uid}-direction`}>Design notes <span className="text-muted-foreground">(optional)</span></Label>
 					<Textarea id={`${uid}-direction`} rows={4} maxLength={16000} value={direction} placeholder={fallbackDirection} onChange={(event) => setDirection(event.target.value)} />
 				</div>
-				<div className="flex flex-wrap gap-2">
+				{/* gap-1, as the panel's footer: the three actions share one row of the panel. */}
+				<div className="flex flex-wrap gap-1">
 					<Button size="sm" disabled={!named} onClick={async () => { try { const preset = record(); await navigator.clipboard.writeText(agentMessage(preset)); setStatus(`Copied. Paste it into your coding agent to apply ${preset.label} to your app.`) } catch (error) { report(error) } }}>Copy for agent</Button>
 					<Button variant="secondary" size="sm" disabled={!named} onClick={() => { try { const preset = record(); downloadPreset(preset); setStatus(`Downloaded ${preset.id}.json. Place it in your project's .sable/presets folder.`) } catch (error) { report(error) } }}>Download</Button>
 					<Button variant="ghost" size="sm" onClick={async () => { try { const preset = record(); await navigator.clipboard.writeText(presetCss(preset)); setStatus(`Copied the CSS for ${preset.id}. Load its fonts and set its theme ID in your project.`) } catch (error) { report(error) } }}>Copy CSS</Button>

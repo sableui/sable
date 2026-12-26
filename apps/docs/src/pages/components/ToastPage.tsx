@@ -119,7 +119,7 @@ function StackTrigger({ stacked }: { stacked: boolean }) {
 				toast.add({ type: "success", title: "Draft saved", description: "Every change is saved.", timeout: 8000 })
 			}}
 		>
-			Show four
+			Show four updates
 		</Button>
 		</>
 	)
@@ -177,8 +177,8 @@ export function ToastPage() {
 					</Example>
 				</Section>
 
-				<Section title="Beside an open Sheet">
-					<Prose>{"Toasts on the same edge as an open Sheet move out of the way of its actions: beside the sheet where there is room, or to the opposite edge on a narrow screen."}</Prose>
+				<Section title="Beside an open sheet">
+					<Prose>{"Toasts on the same edge as an open sheet move out of the way of its actions: beside the sheet where there is room, or to the opposite edge on a narrow screen."}</Prose>
 				</Section>
 
 				<MetaFooter meta={toastMeta} />

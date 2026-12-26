@@ -24,15 +24,15 @@ export function AppHeaderPage() {
 	return (
 		<>
 			<PageHeader
-				title="App Header"
+				title="App header"
 				lede={ledeFor(appHeaderMeta)}
 			/>
 
 			<Section
 				title="Mobile only"
-				description="App Header disappears at the lg breakpoint, along with anything placed in it."
+				description="App header disappears at the lg breakpoint, along with anything placed in it."
 			>
-				<Prose>{"For navigation across the top of a desktop product, pass `<TopBar>` to AppShell's header slot beside this one. See [Top Bar](/top-bar)."}</Prose>
+				<Prose>{"For navigation across the top of a desktop product, pass `<TopBar>` to AppShell's header slot beside this one. See [Top bar](/top-bar)."}</Prose>
 			</Section>
 
 			<Section

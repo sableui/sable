@@ -187,7 +187,7 @@ export const settingsMenuMeta: ComponentMeta = {
 		},
 		{
 			label: "Export options — the same shape, no chat involved",
-			code: '<SettingsMenu summary={`${format} · ${quality}`} side="bottom" align="start">\n\t<SettingsRow label="Format" value={format}>\n\t\t<MenuRadioGroup value={format} onValueChange={setFormat}>\n\t\t\t<MenuRadioItem value="PNG">PNG</MenuRadioItem>\n\t\t\t<MenuRadioItem value="SVG">SVG</MenuRadioItem>\n\t\t</MenuRadioGroup>\n\t</SettingsRow>\n\t<SettingsRow label="Quality" value={quality}>\n\t\t<MenuRadioGroup value={quality} onValueChange={setQuality}>\n\t\t\t<MenuRadioItem value="Draft">Draft</MenuRadioItem>\n\t\t\t<MenuRadioItem value="Final">Final</MenuRadioItem>\n\t\t</MenuRadioGroup>\n\t</SettingsRow>\n</SettingsMenu>',
+			code: '<SettingsMenu summary={`${format}, ${quality}`} side="bottom" align="start">\n\t<SettingsRow label="Format" value={format}>\n\t\t<MenuRadioGroup value={format} onValueChange={setFormat}>\n\t\t\t<MenuRadioItem value="PNG">PNG</MenuRadioItem>\n\t\t\t<MenuRadioItem value="SVG">SVG</MenuRadioItem>\n\t\t</MenuRadioGroup>\n\t</SettingsRow>\n\t<SettingsRow label="Quality" value={quality}>\n\t\t<MenuRadioGroup value={quality} onValueChange={setQuality}>\n\t\t\t<MenuRadioItem value="Draft">Draft</MenuRadioItem>\n\t\t\t<MenuRadioItem value="Final">Final</MenuRadioItem>\n\t\t</MenuRadioGroup>\n\t</SettingsRow>\n</SettingsMenu>',
 		},
 		{
 			label: "A flat row for a setting with nothing to choose",

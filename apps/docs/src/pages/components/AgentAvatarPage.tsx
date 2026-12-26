@@ -71,7 +71,7 @@ export function AgentAvatarPage() {
 	return (
 		<>
 			<PageHeader
-				title="Agent Avatar"
+				title="Agent avatar"
 				lede={ledeFor(agentAvatarMeta)}
 			/>
 

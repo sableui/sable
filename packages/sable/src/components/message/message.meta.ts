@@ -160,7 +160,7 @@ export const messageMeta: ComponentMeta = {
 		},
 		{
 			label: "An attachment as the content",
-			code: '<Message messageId="m4" align="end">\n\t<Attachment name="proposal.pdf" meta="2.4 MB · PDF" />\n</Message>',
+			code: '<Message messageId="m4" align="end">\n\t<Attachment name="proposal.pdf" meta="2.4 MB" />\n</Message>',
 		},
 	],
 }

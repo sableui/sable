@@ -49,6 +49,47 @@ describe("ActivityHeatmap", () => {
 		expect(description?.textContent).toBe("High")
 	})
 
+	describe("fits its width", () => {
+		/** Draw 16 weeks in a box this wide, and return the row's cell, gap and total. */
+		function fit(width: number, extra = {}) {
+			const spy = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(width)
+			const { container, unmount } = render(
+				<ActivityHeatmap {...props} year={undefined} start="2025-01-05" end="2025-04-26" size="sm" weekdayLabels="none" {...extra} />,
+			)
+			const style = (container.querySelector("figure") as HTMLElement).style
+			const cellSize = Number.parseFloat(style.getPropertyValue("--heat-cell"))
+			const gap = Number.parseFloat(style.getPropertyValue("--heat-gap"))
+			const pulled = (container.querySelector("table")?.parentElement?.parentElement?.parentElement as HTMLElement).className
+			unmount()
+			spy.mockRestore()
+			return { cell: cellSize, gap, row: 16 * cellSize + 15 * gap, pulled }
+		}
+
+		it("fills the content width to within a pixel, with a gap in whole pixels", () => {
+			for (let width = 200; width <= 380; width += 7) {
+				const { cell, gap, row } = fit(width)
+				expect(Number.isInteger(gap), `gap at ${width}`).toBe(true)
+				expect(cell).toBeGreaterThanOrEqual(10)
+				expect(cell).toBeLessThanOrEqual(20)
+				expect(row).toBeLessThanOrEqual(width)
+				expect(width - row, `slack at ${width}`).toBeLessThan(1)
+			}
+		})
+
+		it("stops at the floor and at the cap", () => {
+			expect(fit(120)).toMatchObject({ cell: 10, gap: 2 })
+			expect(fit(900)).toMatchObject({ cell: 20, gap: 4 })
+			expect(fit(900, { stretch: false })).toMatchObject({ cell: 10, gap: 2 })
+		})
+
+		it("hangs the focus ring's margin outside both edges, or only the end beside weekday labels", () => {
+			expect(fit(300).pulled).toMatch(/-ms-\[.*-me-\[|-me-\[.*-ms-\[/)
+			const { pulled } = fit(300, { weekdayLabels: "alternate" })
+			expect(pulled).toContain("-me-[")
+			expect(pulled).not.toContain("-ms-[")
+		})
+	})
+
 	it("has one tab stop, on the latest day with activity", () => {
 		render(<ActivityHeatmap {...props} />)
 		const stops = screen.getAllByRole("gridcell").filter((c) => c.tabIndex === 0)

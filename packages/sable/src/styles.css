@@ -1147,6 +1147,7 @@
 	padding-inline-start: 1.25em;
 	font-size: calc(var(--type-body-md-size, 0.9375rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	line-height: round(nearest, calc(var(--type-body-md-leading, 1.55) * var(--leading-scale, 1) * 1em), var(--baseline-step, 0.25rem));
+	text-wrap-style: pretty;
 	color: var(--foreground);
 	& > li + li {
 		/* One baseline step: items stay on the rhythm. */
@@ -1161,6 +1162,7 @@
 	padding-inline-start: 1.5em;
 	font-size: calc(var(--type-body-md-size, 0.9375rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1));
 	line-height: round(nearest, calc(var(--type-body-md-leading, 1.55) * var(--leading-scale, 1) * 1em), var(--baseline-step, 0.25rem));
+	text-wrap-style: pretty;
 	color: var(--foreground);
 	& > li + li {
 		/* One baseline step: items stay on the rhythm. */

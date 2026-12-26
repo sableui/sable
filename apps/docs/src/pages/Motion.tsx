@@ -381,7 +381,7 @@ export function MotionPage() {
 					<div className="flex flex-wrap items-center justify-center gap-4">
 						<Button>Press me</Button>
 						<Popover>
-							<PopoverTrigger render={<Button variant="secondary">Open popover</Button>} />
+							<PopoverTrigger render={<Button variant="secondary">About springs</Button>} />
 							<PopoverContent>
 								<PopoverTitle>A gentle spring</PopoverTitle>
 								<PopoverDescription>

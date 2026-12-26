@@ -19,7 +19,9 @@ import { cn } from "./cn"
  * actions on a 390px phone got 12rem and broke one word per line.
  *
  * Beside controls the title sits in a `band` one control tall, so a one-line
- * title centres on the buttons and a wrapped one starts level with them. The
+ * title centres on the buttons and a wrapped one starts level with them.
+ * PageHeader keeps the band on every page (`alwaysBand`), so a title does not
+ * move between a page with actions and one without. The
  * band is a class (`flex min-h-(--control-md) items-center`) rather than a
  * value so each caller's ladder rung stays a literal Tailwind can see.
  *
@@ -46,6 +48,7 @@ export function HeadingRow({
 	titleId,
 	titleClassName,
 	band,
+	alwaysBand = false,
 	leading,
 	actions,
 	titleBasis = "basis-48",
@@ -60,6 +63,8 @@ export function HeadingRow({
 	titleClassName: string
 	/** Classes that centre the title on the controls' height. */
 	band: string
+	/** Keep the band without controls too, so the title sits at one height on every page. */
+	alwaysBand?: boolean
 	leading?: ReactNode
 	actions?: ReactNode
 	/** The title's minimum width before the actions wrap under it, as a basis class. */
@@ -84,7 +89,7 @@ export function HeadingRow({
 							className={cn(
 								"min-w-0 text-balance wrap-anywhere",
 								titleClassName,
-								hasControls && band,
+								(hasControls || alwaysBand) && band,
 							)}
 						>
 							{title}

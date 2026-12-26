@@ -13,7 +13,7 @@ Use Code for short inline identifiers, commands, tokens, props, and file names i
 ### Best practices
 
 - Do: Use it for brief technical literals that need to stand apart from body copy.
-- Do: Keep inline code short enough that it does not dominate the paragraph.
+- Do: Keep inline code short enough that it does not dominate the paragraph. Up to 24 characters it stays on one line; longer code wraps. Pass whitespace-normal or whitespace-nowrap in className to choose for yourself.
 - Don't: Do not use Code for multiline snippets; use CodeBlock instead.
 - Don't: Do not put a value the reader needs to copy inside it. Code has no copy affordance, so they will select it by hand and catch the surrounding punctuation; use CodeBlock with a prompt.
 

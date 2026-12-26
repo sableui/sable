@@ -21,7 +21,7 @@ export function BottomNavPage() {
 	return (
 		<>
 			<PageHeader
-				title="Bottom Nav"
+				title="Bottom nav"
 				lede={ledeFor(bottomNavMeta)}
 			/>
 

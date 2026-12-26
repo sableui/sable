@@ -22,7 +22,7 @@ export function RelativeTimePage() {
 	return (
 		<>
 			<PageHeader
-				title="Relative Time"
+				title="Relative time"
 				lede={ledeFor(relativeTimeMeta)}
 			/>
 

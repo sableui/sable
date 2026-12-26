@@ -1,6 +1,5 @@
 import {
 	COMPONENT_GROUPS,
-	componentLabel,
 	componentSlug,
 	componentsInGroup,
 } from "@sableui/react"
@@ -14,6 +13,7 @@ import { IntroCurtain, introPending } from "./components/IntroCurtain"
 import { RouteBoundary } from "./components/RouteErrorBoundary"
 import { CanvasSkeleton, DocPageSkeleton, HomeSkeleton, PreviewSkeleton } from "./components/RouteSkeleton"
 import { ANCHORS as BUILD_WITH_SABLE_ANCHORS } from "./content/build-with-sable"
+import { componentName } from "./lib/component-name"
 import { lazyRoute } from "./lib/lazy-route"
 import { redirect, useRoute } from "./lib/router"
 import site from "./site-meta.json"
@@ -65,7 +65,7 @@ const componentSections: NavSection[] = COMPONENT_GROUPS.map((group) => ({
 	title: group,
 	items: componentsInGroup(group).map((name) => ({
 		slug: componentSlug(name),
-		label: componentLabel(name),
+		label: componentName(name),
 	})),
 })).filter((section) => section.items.length > 0)
 

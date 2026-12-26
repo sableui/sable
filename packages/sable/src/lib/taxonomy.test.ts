@@ -141,7 +141,7 @@ describe("taxonomy", () => {
 	it("derives slugs and labels, with overrides only where they are shorter", () => {
 		expect(componentSlug("PanelGroup")).toBe("panel-group")
 		expect(componentSlug("Kbd")).toBe("kbd")
-		expect(componentLabel("PanelGroup")).toBe("Panel Group")
+		expect(componentLabel("PanelGroup")).toBe("Panel group")
 		// An override must be SHORTER than the derived label, or it is just a
 		// second copy of the name waiting to drift.
 		for (const name of Object.keys(COMPONENT_TAXONOMY)) {

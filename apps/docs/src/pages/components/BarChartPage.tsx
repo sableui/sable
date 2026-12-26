@@ -19,7 +19,7 @@ function InteractiveBar({ motion }: { motion?: "subtle" }) {
 export function BarChartPage() {
 	return (
 		<>
-			<PageHeader title="Bar Chart" lede={ledeFor(barChartMeta)} />
+			<PageHeader title="Bar chart" lede={ledeFor(barChartMeta)} />
 			<ComponentPlayground meta={barChartMeta} />
 
 			<Section title="Basic" description="Bars rise from the baseline in sequence as the chart scrolls into view.">

@@ -12,7 +12,7 @@ export function NotificationBadgePage() {
 	return (
 		<>
 			<PageHeader
-				title="Notification Badge"
+				title="Notification badge"
 				lede={ledeFor(notificationBadgeMeta)}
 			/>
 

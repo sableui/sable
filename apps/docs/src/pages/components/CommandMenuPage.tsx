@@ -122,7 +122,7 @@ export function CommandMenuPage() {
 	return (
 		<>
 			<PageHeader
-				title="Command Menu"
+				title="Command menu"
 				lede={ledeFor(commandMenuMeta)}
 			/>
 

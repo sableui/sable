@@ -64,7 +64,7 @@ describe("docs page titles", () => {
 			const eyebrow = /<PageHeader[\s\S]*?\beyebrow="([^"]+)"/.exec(source)?.[1]
 			if (eyebrow && eyebrow !== "Components") return [`${name}Page: eyebrow "${eyebrow}" — every component page uses "Components"`]
 			// The nav may shorten a long name to fit; the page can use either.
-			const full = name.replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+			const full = name.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/ [A-Z](?=[a-z])/g, (start) => start.toLowerCase())
 			const ok = title === componentLabel(name) || title === full
 			return title && !ok ? [`${name}Page: "${title}" — expected "${componentLabel(name)}"`] : []
 		})

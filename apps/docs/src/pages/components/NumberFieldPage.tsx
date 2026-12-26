@@ -11,7 +11,7 @@ export function NumberFieldPage() {
 	return (
 		<>
 			<PageHeader
-				title="Number Field"
+				title="Number field"
 				lede={ledeFor(numberFieldMeta)}
 			/>
 

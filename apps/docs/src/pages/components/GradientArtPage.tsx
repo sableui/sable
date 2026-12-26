@@ -22,7 +22,7 @@ export function GradientArtPage() {
 	const { themes, mode } = useTheme()
 	return (
 		<>
-			<PageHeader title="Gradient Art" lede={ledeFor(gradientArtMeta)} />
+			<PageHeader title="Gradient art" lede={ledeFor(gradientArtMeta)} />
 
 			<ComponentPlayground meta={gradientArtMeta} />
 

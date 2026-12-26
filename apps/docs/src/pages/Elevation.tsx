@@ -1,6 +1,7 @@
 import {
 	Button,
 	cn,
+	Code,
 	EmptyState,
 	Grid,
 	Icon,
@@ -11,7 +12,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "@sableui/react"
-import { InlineCode, PageHeader, Section } from "../components/docs-ui"
+import { PageHeader, Section } from "../components/docs-ui"
 import { Specimen } from "./foundation-specimen"
 
 const SURFACES: [string, string, string][] = [
@@ -172,7 +173,7 @@ export function ElevationPage() {
 						{LAYERS.map(([name, token, note]) => (
 							<TableRow key={name}>
 								<TableCell>{name}</TableCell>
-								<TableCell className="whitespace-nowrap">{token ? <InlineCode>{`z-(${token})`}</InlineCode> : "None"}</TableCell>
+								<TableCell className="whitespace-nowrap">{token ? <Code>{`z-(${token})`}</Code> : "None"}</TableCell>
 								<TableCell className="text-muted-foreground">{note}</TableCell>
 							</TableRow>
 						))}

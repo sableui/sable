@@ -1,5 +1,5 @@
-import { Badge, Button, CodeBlock, Grid, Note, Stack, isThemeId } from "@sableui/react"
-import { InlineCode, PageHeader, Section } from "../components/docs-ui"
+import { Badge, Button, Code, CodeBlock, Grid, Note, Stack, isThemeId } from "@sableui/react"
+import { PageHeader, Section } from "../components/docs-ui"
 import { Prose } from "../components/Markdown"
 import { useCustomizerActions } from "../customizer/CustomizerProvider"
 import { useTheme } from "../theme"
@@ -97,7 +97,7 @@ const { themeId, setThemeId, mode, toggle } = useSableTheme()`}
 					</Stack>
 					<Note tone="warning" className="max-w-(--measure-prose)" title="If the preset seems to do nothing">
 						Its CSS was not imported, so the page renders as Sable. Check the import in step 1, or run{" "}
-						<InlineCode>sable doctor</InlineCode> to find it.
+						<Code>sable doctor</Code> to find it.
 					</Note>
 				</Stack>
 			</Section>

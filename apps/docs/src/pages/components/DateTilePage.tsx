@@ -17,7 +17,7 @@ const UPCOMING = [
 export function DateTilePage() {
 	return (
 		<>
-			<PageHeader title="Date Tile" lede={ledeFor(dateTileMeta)} />
+			<PageHeader title="Date tile" lede={ledeFor(dateTileMeta)} />
 
 			<ComponentPlayground meta={dateTileMeta} />
 

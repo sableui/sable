@@ -141,7 +141,7 @@ export const mediaTileMeta: ComponentMeta = {
 		},
 		{
 			label: "Video tile with a duration",
-			code: '<MediaTile\n\taspect="video"\n\ttitle="Building a synth from scratch"\n\tsubtitle="Undertow Sessions · 2 days ago"\n\tsrc={video.thumbnail}\n\thref={`/watch/${video.id}`}\n\tbadge={<Badge appearance="overlay">12:04</Badge>}\n/>',
+			code: '<MediaTile\n\taspect="video"\n\ttitle="Building a synth from scratch"\n\tsubtitle="Undertow Sessions"\n\tsrc={video.thumbnail}\n\thref={`/watch/${video.id}`}\n\tbadge={<Badge appearance="overlay">12:04</Badge>}\n/>',
 		},
 		{
 			label: "Gallery, no links",
@@ -153,7 +153,7 @@ export const mediaTileMeta: ComponentMeta = {
 		},
 		{
 			label: "Poster shelf",
-			code: '<MediaTile aspect="poster" size="lg" titleAs="h3" title="The Long Dark" subtitle="2026 · Drama" href="/films/the-long-dark" />',
+			code: '<MediaTile aspect="poster" size="lg" titleAs="h3" title="The Long Dark" subtitle="Drama, 2026" href="/films/the-long-dark" />',
 		},
 	],
 }

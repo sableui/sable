@@ -12,7 +12,7 @@ export function InlineStatusPage() {
 	return (
 		<>
 			<PageHeader
-				title="Inline Status"
+				title="Inline status"
 				lede={ledeFor(inlineStatusMeta)}
 			/>
 

@@ -215,7 +215,7 @@ export const fileDropzoneMeta: ComponentMeta = {
 			label: "With an Attachment list",
 			code: `<div className="flex flex-col gap-3">
 	<FileDropzone size="sm" multiple description="Up to 5 files" onFilesAccepted={(files) => console.log(files)} />
-	<Attachment name="contract.pdf" meta="2.4 MB · PDF" />
+	<Attachment name="contract.pdf" meta="2.4 MB" />
 	<Attachment name="site-photo.jpg" meta="Uploading…" status="uploading" progress={42} />
 </div>`,
 		},

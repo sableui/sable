@@ -50,7 +50,9 @@ export const colorScopeMeta: ComponentMeta = {
 		<MediaImage src="/covers/low-tide.jpg" alt="" className="size-32 rounded-md" />
 		<Stack gap={1}>
 			<h1 className="text-heading-2">Low Tide, High Noon</h1>
-			<p className="text-body-md text-muted-foreground">Mara Okafor · 2024 · 11 songs</p>
+			<p className="flex flex-wrap gap-x-3 text-body-md text-muted-foreground">
+				<span>Mara Okafor</span> <span>2024</span> <span>11 songs</span>
+			</p>
 			<Button>Play</Button>
 		</Stack>
 	</Row>

@@ -16,7 +16,7 @@ export function RadioCardPage() {
 	return (
 		<>
 			<PageHeader
-				title="Radio Card"
+				title="Radio card"
 				lede={ledeFor(radioCardMeta)}
 			/>
 

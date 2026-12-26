@@ -12,7 +12,7 @@ function InteractiveLine() {
 				<Toggle value="desktop">Desktop</Toggle>
 				<Toggle value="mobile">Mobile</Toggle>
 			</ToggleGroup>
-			<LineChart label="Daily visitors" data={DAILY.slice(-45)} index="date" series={series} indexFormatter={shortDate} curve="linear" className="h-72" />
+			<LineChart label="Daily visitors" data={DAILY.slice(-45)} index="date" series={series} indexFormatter={shortDate} className="h-72" />
 		</div>
 	)
 }
@@ -20,12 +20,12 @@ function InteractiveLine() {
 export function LineChartPage() {
 	return (
 		<>
-			<PageHeader title="Line Chart" lede={ledeFor(lineChartMeta)} />
+			<PageHeader title="Line chart" lede={ledeFor(lineChartMeta)} />
 			<ComponentPlayground meta={lineChartMeta} />
 
 			<Section title="Basic" description="Straight segments with a dot at each value, so the numbers read exactly.">
 				<Example replayable>
-					<LineChart label="Desktop visitors" data={VISITORS} index="month" series={[DEVICES[0]]} indexFormatter={shortMonth} curve="linear" dots />
+					<LineChart label="Desktop visitors" data={VISITORS} index="month" series={[DEVICES[0]]} indexFormatter={shortMonth} dots />
 				</Example>
 			</Section>
 
@@ -43,19 +43,19 @@ export function LineChartPage() {
 
 			<Section title="Multiple" description="Lines compare movement without fills piling up.">
 				<Example replayable>
-					<LineChart label="Visitors by device" data={VISITORS} index="month" series={DEVICES} indexFormatter={shortMonth} curve="linear" dots />
+					<LineChart label="Visitors by device" data={VISITORS} index="month" series={DEVICES} indexFormatter={shortMonth} dots />
 				</Example>
 			</Section>
 
 			<Section title="With value labels" description="For a handful of points where the exact values are the story.">
 				<Example replayable>
-					<LineChart label="Desktop visitors" data={VISITORS} index="month" series={[DEVICES[0]]} indexFormatter={shortMonth} dots labels grid={false} curve="linear" />
+					<LineChart label="Desktop visitors" data={VISITORS} index="month" series={[DEVICES[0]]} indexFormatter={shortMonth} dots labels grid={false} />
 				</Example>
 			</Section>
 
 			<Section title="A color per point" description='Set colorBy="index" to give each point its own tone.'>
 				<Example replayable>
-					<LineChart label="Desktop visitors, a color per month" data={VISITORS} index="month" series={[{ key: "desktop", label: "Desktop", tone: "neutral" }]} indexFormatter={shortMonth} curve="linear" dots colorBy="index" labels />
+					<LineChart label="Desktop visitors, a color per month" data={VISITORS} index="month" series={[{ key: "desktop", label: "Desktop", tone: "neutral" }]} indexFormatter={shortMonth} dots colorBy="index" labels />
 				</Example>
 			</Section>
 

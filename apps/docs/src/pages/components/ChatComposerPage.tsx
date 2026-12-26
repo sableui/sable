@@ -240,7 +240,7 @@ export function ChatComposerPage() {
 	return (
 		<>
 			<PageHeader
-				title="Chat Composer"
+				title="Chat composer"
 				lede={ledeFor(chatComposerMeta)}
 			/>
 

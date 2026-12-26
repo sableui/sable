@@ -246,7 +246,7 @@ function Conversations() {
 export function FilterBarPage() {
 	return (
 		<>
-			<PageHeader title="Filter Bar" lede={ledeFor(filterBarMeta)} />
+			<PageHeader title="Filter bar" lede={ledeFor(filterBarMeta)} />
 
 			<Section
 				title="Above a table"

@@ -45,8 +45,6 @@ const STORAGE_KEY = "sable-docs-look"
 export const PREVIOUS_KEY = "sable-docs-look-previous"
 /** The retired base64 param; old share links still decode. */
 const LEGACY_PARAM = "look"
-/** Where app.css changes the docs' --type-base (16 → 14). */
-const TYPE_BASE_QUERY = "(min-width: 768px)"
 
 /**
  * Two kinds of element must not take on the reader's look, or the active
@@ -148,8 +146,8 @@ function isolationCss(names: Iterable<string>, defaults: Defaults): string {
 }
 
 /**
- * On top of the isolation, the chrome runs at a compact tool scale: smaller
- * type, tighter controls, square-ish buttons rather than the house pill.
+ * On top of the isolation, the chrome is a tool: Sable's own sizes, pinned so
+ * no look moves them, and square-ish buttons rather than the house pill.
  * The control ladder stands aside for a `data-density` scope (Advanced is a
  * compact Density), including on a popup that re-applies it across the portal.
  */
@@ -376,20 +374,10 @@ export function CustomizerProvider({ children }: { children: ReactNode }) {
 	// runs AFTER this layout effect — so without applying it here first, the
 	// read measured the previous preset and every scale (corners, density)
 	// compounded on the wrong base. Applying is idempotent.
-	//
-	// The docs' --type-base steps from 16 to 14 at 768px (app.css), and the
-	// type anchors are relative to it, so crossing that width re-reads too.
-	const [typeBaseQuery, setTypeBaseQuery] = useState(() => typeof window !== "undefined" && window.matchMedia(TYPE_BASE_QUERY).matches)
-	useEffect(() => {
-		const query = window.matchMedia(TYPE_BASE_QUERY)
-		const change = () => setTypeBaseQuery(query.matches)
-		query.addEventListener("change", change)
-		return () => query.removeEventListener("change", change)
-	}, [])
 	useLayoutEffect(() => {
 		applySableTheme(themeId)
 		setBase(readThemeBase(themeId))
-	}, [themeId, presets, typeBaseQuery])
+	}, [themeId, presets])
 
 	const decls = useMemo(() => lookDecls(look, base), [look, base])
 	const css = useMemo(() => toCss(look, base, themeId, decls), [look, base, themeId, decls])

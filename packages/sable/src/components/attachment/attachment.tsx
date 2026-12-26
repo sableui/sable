@@ -63,7 +63,7 @@ export interface AttachmentProps
  * delivered state pushes the other three back onto every caller, and they are
  * the states that are hard to get right.
  *
- *   <Attachment name="proposal.pdf" meta="2.4 MB · PDF" onOpen={() => open(file)}
+ *   <Attachment name="proposal.pdf" meta="2.4 MB" onOpen={() => open(file)}
  *     actions={<Button size="icon-xs" variant="ghost" aria-label="Remove"><Icon name="xmark" /></Button>} />
  *
  *   <Attachment variant="media" name="cover.png" thumbnail={url}

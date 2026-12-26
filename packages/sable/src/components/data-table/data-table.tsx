@@ -74,6 +74,12 @@ export interface DataTableColumn<Row> {
 	 * column `secondary` and the rest `meta`.
 	 */
 	stackAs?: DataTableStackRole
+	/**
+	 * With the table's `stackLabels`, `false` leaves this column's name off its
+	 * value: a sentence, or a value that says what it is. The value keeps its own
+	 * line. @default true
+	 */
+	stackLabel?: boolean
 }
 
 export type DataTableRowKey = string | number
@@ -191,6 +197,14 @@ export interface DataTableProps<Row> extends Omit<ComponentPropsWithRef<"table">
 	 * stacks too. `true` is `"md"`. @default false
 	 */
 	stack?: boolean | DataTableStackWidth
+	/**
+	 * Print each column's name above its value in a stacked row, and give every
+	 * `secondary` and `meta` value a line of its own. For a table that is read
+	 * in full on a phone (a reference, a specification), where a value alone does
+	 * not say what it is. Leave it off for a list people scan. The title, the
+	 * trailing value and the row's menu never take a label. @default false
+	 */
+	stackLabels?: boolean
 	/** The stacked layout's Sort control while nothing is sorted, and the name of its list of columns. @default "Sort by" */
 	sortByLabel?: string
 	/** Before the sorted column's name on that control: "Sorted by Started". @default "Sorted by" */
@@ -269,6 +283,10 @@ const STACK_ROLE: Record<DataTableStackRole, string> = {
 	meta: "table-stacked:order-7 table-stacked:text-muted-foreground",
 	hidden: "table-stacked:hidden",
 }
+
+/* With `stackLabels`, a value under the title has the row's whole width, one step
+   from the line before it, and the reading ink: its muted label ranks it. */
+const STACK_OWN_LINE = "table-stacked:mt-2 table-stacked:basis-full table-stacked:text-foreground"
 
 /** The Sort control's value for no sort; a column key cannot be empty. */
 const UNSORTED = ""
@@ -376,6 +394,7 @@ export function DataTable<Row>({
 	groupSummaryColumn,
 	groupCount = true,
 	stack = false,
+	stackLabels = false,
 	sortByLabel = "Sort by",
 	sortedByLabel = "Sorted by",
 	unsortedLabel = "Default order",
@@ -512,9 +531,18 @@ export function DataTable<Row>({
 		const content = blank && !isEmpty(col.empty) ? <span className="text-muted-foreground">{col.empty}</span> : value
 		// The header is not on screen in a stacked row, so each value carries its
 		// column's name for a screen reader. The title and the row's menu name themselves.
+		// With `stackLabels` the name of a value under the title is on screen instead.
+		const ownLine = stackLabels && (place === "secondary" || place === "meta")
 		const label =
 			place && place !== "primary" && place !== "action" && place !== "hidden" ? (
-				<span className="sr-only hidden table-stacked:block">{col.header}: </span>
+				ownLine && col.stackLabel !== false ? (
+					<span className="hidden text-label-md text-muted-foreground table-stacked:block">
+						{col.header}
+						<span className="sr-only">: </span>
+					</span>
+				) : (
+					<span className="sr-only hidden table-stacked:block">{col.header}: </span>
+				)
 			) : null
 		return (
 			<TableCell
@@ -529,6 +557,7 @@ export function DataTable<Row>({
 					col.className,
 					place && STACK_CELL,
 					place && STACK_ROLE[place],
+					ownLine && STACK_OWN_LINE,
 					// A lone dash under the title says nothing: the line goes. The title
 					// stays, since the row is still there.
 					blank && place && place !== "primary" && "table-stacked:hidden",

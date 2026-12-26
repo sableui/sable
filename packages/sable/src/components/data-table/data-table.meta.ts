@@ -155,7 +155,7 @@ export const dataTableMeta: ComponentMeta = {
 			name: "columns",
 			type: "DataTableColumn<Row>[]",
 			description:
-				"Column defs: { key, header, cell?, sortValue?, sortable?, align?, className?, empty?, leading?, stackAs? }. cell defaults to row[key]; sortValue defaults to row[key]. When cell renders a formatted string (e.g. a date), pass sortValue returning the underlying value (e.g. date.getTime()) so the column sorts by the real value, not the rendered text. align: \"end\" is for numbers (tabular figures). empty is what a table cell shows when cell returns null, undefined, false or \"\" (usually \"–\"; blank by default); a stacked row leaves an empty value's line out either way. leading(row) puts a mark (an Avatar, a logo) before the content, starting on the header's text edge in a slot --table-leading-w wide (32px, a sm Avatar; for xs marks set className=\"[--table-leading-w:--spacing(6)]\" on the table). stackAs places the column in a stacked row: \"primary\" | \"secondary\" | \"trailing\" | \"meta\" | \"action\" | \"hidden\"; unset, the first column is primary, the last end-aligned one trailing, a last end-aligned column whose header is not text the action, the next column secondary and the rest meta.",
+				"Column defs: { key, header, cell?, sortValue?, sortable?, align?, className?, empty?, leading?, stackAs?, stackLabel? }. cell defaults to row[key]; sortValue defaults to row[key]. When cell renders a formatted string (e.g. a date), pass sortValue returning the underlying value (e.g. date.getTime()) so the column sorts by the real value, not the rendered text. align: \"end\" is for numbers (tabular figures). empty is what a table cell shows when cell returns null, undefined, false or \"\" (usually \"–\"; blank by default); a stacked row leaves an empty value's line out either way. leading(row) puts a mark (an Avatar, a logo) before the content, starting on the header's text edge in a slot --table-leading-w wide (32px, a sm Avatar; for xs marks set className=\"[--table-leading-w:--spacing(6)]\" on the table). stackAs places the column in a stacked row: \"primary\" | \"secondary\" | \"trailing\" | \"meta\" | \"action\" | \"hidden\"; unset, the first column is primary, the last end-aligned one trailing, a last end-aligned column whose header is not text the action, the next column secondary and the rest meta. stackLabel: false leaves this column's name off its value when the table sets stackLabels.",
 		},
 		{
 			name: "data",
@@ -306,6 +306,13 @@ export const dataTableMeta: ComponentMeta = {
 			description:
 				"The phone layout: when the table itself is narrower than 28rem (md, the same as true), 32rem (lg) or 42rem (2xl), each row becomes a list item placed by the columns' stackAs. Group headers stick (set --table-sticky-top to clear a fixed bar; an ancestor with overflow: hidden stops them, so clip a rounded frame with overflow-clip), and a Sort control and the select-all box replace the header row. Selection, row click and row menus are unchanged.",
 		},
+		{
+			name: "stackLabels",
+			type: "boolean",
+			default: "false",
+			description:
+				"Print each column's name above its value in a stacked row, and give every secondary and meta value a line of its own. For a table read in full on a phone (a reference, a specification); leave it off for a list people scan. The title, the trailing value and the row's menu take no label, and a column with stackLabel: false leaves its own out.",
+		},
 		{ name: "sortByLabel", type: "string", default: '"Sort by"', description: "The stacked layout's Sort control while nothing is sorted, and the name of its list of columns." },
 		{ name: "sortedByLabel", type: "string", default: '"Sorted by"', description: "Before the sorted column's header on that control: \"Sorted by Started\"." },
 		{ name: "unsortedLabel", type: "string", default: '"Default order"', description: "The control's unsorted choice." },
@@ -396,7 +403,7 @@ export const dataTableMeta: ComponentMeta = {
 		"Sortable headers are real <button>s with a focus-visible ring, keyboard-operable.",
 		"Inherits the Table's scrollable frame and semantic <table>/<th>/<td> structure.",
 		"Grouped, each group is its own <tbody> (a rowgroup) headed by a <th scope=\"rowgroup\"> spanning the columns, so group headers are never read as data rows; the toggle is a real button with aria-expanded and aria-controls naming that tbody.",
-		"With stack, the table, its row groups, rows and cells state their roles explicitly, because a browser drops table semantics when display changes. While stacked, each value is preceded by its column's name for screen readers, since the header row is not shown.",
+		"With stack, the table, its row groups, rows and cells state their roles explicitly, because a browser drops table semantics when display changes. While stacked, each value is preceded by its column's name for screen readers, since the header row is not shown; stackLabels prints that name on screen.",
 	],
 	examples: [
 		{
@@ -442,6 +449,10 @@ export const dataTableMeta: ComponentMeta = {
 		{
 			label: "Phone layout",
 			code: '<DataTable stack data={charges} rowKey={(c) => c.id} defaultSort={{ key: "date", direction: "desc" }} columns={[{ key: "merchant", header: "Merchant", sortable: true, leading: (c) => <Avatar size="sm" alt="" fallback={c.merchant[0]} /> }, { key: "category", header: "Category", stackAs: "secondary" }, { key: "date", header: "Date", sortable: true, stackAs: "secondary", sortValue: (c) => c.date, cell: (c) => formatDate(c.date) }, { key: "reference", header: "Reference", stackAs: "hidden" }, { key: "amount", header: "Amount", align: "end", sortable: true, cell: (c) => formatMoney(c.amount) }]} />',
+		},
+		{
+			label: "A reference table, labeled on a phone",
+			code: '<DataTable stack="2xl" stackLabels rowAlign="baseline" data={options} rowKey={(o) => o.name} columns={[{ key: "name", header: "Name", cell: (o) => <Code>{o.name}</Code> }, { key: "type", header: "Type", stackAs: "meta" }, { key: "fallback", header: "Default", stackAs: "meta" }, { key: "description", header: "Description", stackAs: "meta", stackLabel: false }]} />',
 		},
 		{
 			label: "Ledger with date headings and day totals",

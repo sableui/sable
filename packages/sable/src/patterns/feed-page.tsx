@@ -80,6 +80,19 @@ const upcoming = [
 	{ id: "e_02", title: "Dusk, live", host: "Nina Simone", initials: "NS", date: "Tue, Oct 15" },
 ]
 
+/** Short facts about one thing, set apart by space. Narrow, the next one takes its own line. */
+function Facts({ items }: { items: (string | false | undefined)[] }) {
+	return (
+		<span className="flex flex-wrap gap-x-3">
+			{items.filter(Boolean).flatMap((item, index) => [
+				// A space for a screen reader, which would run the two together.
+				index > 0 ? " " : null,
+				<span key={index} className="min-w-0 truncate">{item}</span>,
+			])}
+		</span>
+	)
+}
+
 const renderPost = (post: Post) => (
 	<article key={post.id}>
 		<Card>
@@ -87,7 +100,7 @@ const renderPost = (post: Post) => (
 				<Entity
 					leading={<Avatar variant="art" fallback={post.initials} alt={post.author} />}
 					title={post.author}
-					subtitle={`${post.handle} · ${post.time}`}
+					subtitle={<Facts items={[post.handle, post.time]} />}
 					action={
 						<OverflowMenu label={`Post options for ${post.author}`} size="icon-sm">
 							<MenuItem>Copy link</MenuItem>
@@ -120,7 +133,7 @@ const renderPost = (post: Post) => (
 							<div className="min-w-0">
 								<p className="text-title-sm text-foreground">{post.event.title}</p>
 								<p className="text-body-sm text-muted-foreground">
-									{`${post.event.price} · ${count.format(post.event.capacity)} ${post.event.capacity === 1 ? "seat" : "seats"}`}
+									<Facts items={[post.event.price, `${count.format(post.event.capacity)} ${post.event.capacity === 1 ? "seat" : "seats"}`]} />
 								</p>
 							</div>
 							<Button>{`Register for ${post.event.price}`}</Button>
@@ -257,7 +270,7 @@ export function FeedPage() {
 										key={event.id}
 										leading={<Avatar variant="art" fallback={event.initials} alt={event.host} />}
 										title={event.title}
-										subtitle={`${event.host} · ${event.date}`}
+										subtitle={<Facts items={[event.host, event.date]} />}
 										action={
 											<Button variant="ghost" size="icon-sm" aria-label={`Remind me about ${event.title}`}>
 												<Icon name="bell" />

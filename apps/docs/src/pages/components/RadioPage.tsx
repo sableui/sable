@@ -25,7 +25,7 @@ export function RadioPage() {
 				description="Pick exactly one from a short, visible set."
 			>
 				<Example
-					code={`<Fieldset>
+					code={`<Fieldset variant="plain">
 	<FieldsetLegend>Post type</FieldsetLegend>
 	<FieldsetContent>
 		<RadioGroup defaultValue="standard">
@@ -36,7 +36,7 @@ export function RadioPage() {
 	</FieldsetContent>
 </Fieldset>`}
 				>
-					<Fieldset className="w-full max-w-xs">
+					<Fieldset variant="plain" className="w-full max-w-xs">
 						<FieldsetLegend>Post type</FieldsetLegend>
 						<FieldsetContent>
 							<RadioGroup defaultValue="standard">
@@ -51,7 +51,7 @@ export function RadioPage() {
 
 			<Section title="With descriptions" description="The radio stays on the label's first line.">
 				<Example
-					code={`<Fieldset>
+					code={`<Fieldset variant="plain">
 	<FieldsetLegend>Visibility</FieldsetLegend>
 	<FieldsetContent>
 		<RadioGroup defaultValue="public">
@@ -61,7 +61,7 @@ export function RadioPage() {
 	</FieldsetContent>
 </Fieldset>`}
 				>
-					<Fieldset className="w-full max-w-xs">
+					<Fieldset variant="plain" className="w-full max-w-xs">
 						<FieldsetLegend>Visibility</FieldsetLegend>
 						<FieldsetContent>
 							<RadioGroup defaultValue="public">
@@ -78,7 +78,7 @@ export function RadioPage() {
 				description="One option, or the whole group, can be turned off."
 			>
 				<Example
-					code={`<Fieldset>
+					code={`<Fieldset variant="plain">
 	<FieldsetLegend>Post type</FieldsetLegend>
 	<FieldsetContent>
 		<RadioGroup defaultValue="standard">
@@ -88,7 +88,7 @@ export function RadioPage() {
 	</FieldsetContent>
 </Fieldset>`}
 				>
-					<Fieldset className="w-full max-w-xs">
+					<Fieldset variant="plain" className="w-full max-w-xs">
 						<FieldsetLegend>Post type</FieldsetLegend>
 						<FieldsetContent>
 							<RadioGroup defaultValue="standard">

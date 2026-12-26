@@ -30,7 +30,7 @@ export function SectionHeaderPage() {
 	return (
 		<>
 			<PageHeader
-				title="Section Header"
+				title="Section header"
 				lede={ledeFor(sectionHeaderMeta)}
 			/>
 

@@ -103,7 +103,7 @@ function BadgeDemo() {
 export function NumberTickerPage() {
 	return (
 		<>
-			<PageHeader title="Number Ticker" lede={ledeFor(numberTickerMeta)} />
+			<PageHeader title="Number ticker" lede={ledeFor(numberTickerMeta)} />
 
 			<Section
 				title="Basic"

@@ -3,7 +3,6 @@ import {
 	PanelSection,
 	PropertyRow,
 	StatusBar,
-	StatusBarSeparator,
 	colorFieldMeta,
 } from "@sableui/react"
 import { useState } from "react"
@@ -63,9 +62,7 @@ function ColorFieldDemo() {
 			</PanelSection>
 			<StatusBar>
 				<span>{background}</span>
-				<StatusBarSeparator />
 				<span>{tint}</span>
-				<StatusBarSeparator />
 				<span>{stroke}</span>
 			</StatusBar>
 		</div>
@@ -75,7 +72,7 @@ function ColorFieldDemo() {
 export function ColorFieldPage() {
 	return (
 		<>
-			<PageHeader title="Color Field" lede={ledeFor(colorFieldMeta)} />
+			<PageHeader title="Color field" lede={ledeFor(colorFieldMeta)} />
 
 			<Section
 				title="Basic"

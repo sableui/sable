@@ -273,7 +273,7 @@ export function DataTablePage() {
 	return (
 		<>
 			<PageHeader
-				title="Data Table"
+				title="Data table"
 				lede={ledeFor(dataTableMeta)}
 			/>
 

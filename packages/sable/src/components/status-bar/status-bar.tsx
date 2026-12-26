@@ -12,7 +12,6 @@ import { cn } from "../../lib/cn"
  *
  *   <StatusBar>
  *     <span className="text-ui-num">1024 × 768</span>
- *     <StatusBarSeparator />
  *     <span>3 layers</span>
  *     <StatusBarGroup align="end"><span>Saved</span></StatusBarGroup>
  *   </StatusBar>
@@ -55,7 +54,8 @@ export function StatusBarGroup({ align = "start", className, children, ...props 
 StatusBarGroup.displayName = "StatusBarGroup"
 
 /**
- * A dot between status items. Decorative: it's aria-hidden, because a screen
+ * A dot between status items, for the rare strip where the bar's own gap does
+ * not tell two facts apart. Decorative: it's aria-hidden, because a screen
  * reader announcing "middle dot" between every fact is noise, and the grouping
  * is already conveyed by order.
  */

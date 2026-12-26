@@ -301,7 +301,7 @@ export function componentsInGroup(group: ComponentGroup): string[] {
 	return Object.entries(COMPONENT_TAXONOMY)
 		.filter(([, [g]]) => g === group)
 		.map(([name]) => name)
-		// By the label a reader sees ("Side Nav" before "Sidebar"), not the
+		// By the label a reader sees ("Side nav" before "Sidebar"), not the
 		// export name, or the sidebar looks out of order.
 		.sort((a, b) => componentLabel(a).localeCompare(componentLabel(b)))
 }
@@ -317,11 +317,11 @@ export function componentSlug(name: string): string {
  * second copy of the roster.
  */
 const LABEL_OVERRIDES: Record<string, string> = {
-	DestructiveActionModal: "Destructive Modal",
-	OtpField: "OTP Field",
+	DestructiveActionModal: "Destructive modal",
+	OtpField: "OTP field",
 }
 
-/** `PanelGroup` → `Panel Group`, honouring the shortened and acronym-cased exceptions. */
+/** `PanelGroup` → `Panel group`: sentence case, like the rest of the UI text, honouring the shortened and acronym-cased exceptions. */
 export function componentLabel(name: string): string {
-	return LABEL_OVERRIDES[name] ?? name.replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+	return LABEL_OVERRIDES[name] ?? name.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/ [A-Z](?=[a-z])/g, (start) => start.toLowerCase())
 }

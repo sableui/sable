@@ -97,7 +97,7 @@ export function ChatPanel() {
 					<CardTitle>
 						<h1 id="chat-title">Scroll behavior</h1>
 					</CardTitle>
-					<CardDescription>Assistant · answers from your team's docs</CardDescription>
+					<CardDescription>Answers from your team's docs</CardDescription>
 					<CardAction>
 						{/* Labelled, not a bare plus: the composer already has a plus
 						    (attach), and two identical glyphs a panel apart that do
@@ -196,7 +196,7 @@ export function ChatPanel() {
 						</Bubble>
 						<Attachment
 							name="scroller.tsx"
-							meta="4.2 KB · TSX"
+							meta="4.2 KB"
 							onOpen={() => undefined}
 						/>
 					</Message>
@@ -244,7 +244,7 @@ export function ChatPanel() {
 						onAttach={() => undefined}
 						// A keyboard hint, so only where Enter sends: on touch Return
 						// breaks the line and the button sends, and the row goes away.
-						footer={({ sendOn }) => (sendOn === "enter" ? "Enter to send · Shift+Enter for a new line" : null)}
+						footer={({ sendOn }) => (sendOn === "enter" ? "Enter to send, Shift+Enter for a new line" : null)}
 						// Model and effort sit in `actions`, at the send end of the row:
 						// they qualify the message about to be sent, so they belong beside
 						// the button that sends it rather than next to the attach control.

@@ -133,7 +133,7 @@ function ChannelsNote() {
 export function CaretMenuPage() {
 	return (
 		<>
-			<PageHeader title="Caret Menu" lede={ledeFor(caretMenuMeta)} />
+			<PageHeader title="Caret menu" lede={ledeFor(caretMenuMeta)} />
 
 			<Section
 				title="Mentions and slash commands"

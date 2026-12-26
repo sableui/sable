@@ -435,7 +435,7 @@ describe("sable inspect: finish, from measurements", () => {
 
 	it("no-dominant-size: no size leads, or two rivals a pixel apart, not close sizes with different jobs", () => {
 		expect(measure({ runs: [run(17, 310), run(15, 300), run(13, 290), run(28, 100)] }).get("no-dominant-size")).toContain("17px, carries 31%")
-		expect(measure({ runs: [run(14, 700, { color: "ink" }), run(13, 300, { color: "ink" })] }).get("no-dominant-size")).toContain("13 and 14px are both used in the same weight and colour")
+		expect(measure({ runs: [run(14, 700, { color: "ink" }), run(13, 300, { color: "ink" })] }).get("no-dominant-size")).toContain("13 and 14px are both used in the same weight and color")
 		// Linear: 13, 14 and 15 on one page, each in its own ink or weight.
 		expect(measure({ runs: [run(15, 600), run(14, 100), run(13, 300)] }).has("no-dominant-size")).toBe(false)
 		expect(measure({ runs: [run(17, 30), run(15, 30), run(13, 30)] }).has("no-dominant-size")).toBe(false)
@@ -509,7 +509,7 @@ describe("sable inspect: finish, from measurements", () => {
 		const [found] = measureFocus([stop("Logo", "auto"), ...same, stop("Card", "none")])
 		expect(found.detail).toContain(`the browser's default ring on "Logo" (a)`)
 		expect(found.detail).toContain('no visible change on "Card" (a)')
-		expect(measureFocus([...same, stop("Search", "a colour change only", true)])).toEqual([])
+		expect(measureFocus([...same, stop("Search", "a color change only", true)])).toEqual([])
 		expect(measureFocus([])).toEqual([])
 		// Sable's own two: an outline on a link and a ring on a button, both 2px.
 		const drawn = same.map((entry) => ({ ...entry, mark: "2px" }))

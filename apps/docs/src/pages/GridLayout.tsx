@@ -1,5 +1,6 @@
 import {
 	Bleed,
+	Code,
 	Col,
 	Columns,
 	Grid,
@@ -14,7 +15,7 @@ import {
 	Stack,
 } from "@sableui/react"
 import type { ReactNode } from "react"
-import { InlineCode, PageHeader, Section } from "../components/docs-ui"
+import { PageHeader, Section } from "../components/docs-ui"
 import { Prose } from "../components/Markdown"
 import { useMeasured } from "../customizer/Readouts"
 import { useMediaQuery } from "../lib/use-media-query"
@@ -262,7 +263,7 @@ export function GridLayoutPage() {
 					style={{ paddingInline: "var(--page-inset)" }}
 				>
 					<div className="bg-highlight/20 py-4 text-center text-body-sm text-foreground">
-						<InlineCode>--page-inset</InlineCode>
+						<Code>--page-inset</Code>
 					</div>
 				</div>
 			</Section>

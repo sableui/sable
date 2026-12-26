@@ -20,10 +20,7 @@ import {
 	SelectTrigger,
 	StatusBar,
 	StatusBarGroup,
-	StatusBarSeparator,
 	Switch,
-	Toggle,
-	ToggleGroup,
 	Toolbar,
 	ToolbarButton,
 	useMediaQuery,
@@ -82,18 +79,12 @@ function TrackerDemo() {
 								</BreadcrumbItem>
 							</Breadcrumbs>
 							<Toolbar aria-label="View" className="ms-auto">
-								<ToggleGroup
-									aria-label="View"
-									value={[tab]}
-									onValueChange={([next]) => next && setTab(next as typeof tab)}
-								>
-									<ToolbarButton size="xs" render={<Toggle value="issues" />}>
-										Issues
-									</ToolbarButton>
-									<ToolbarButton size="xs" render={<Toggle value="overview" />}>
-										Overview
-									</ToolbarButton>
-								</ToggleGroup>
+								<ToolbarButton size="xs" aria-pressed={tab === "issues"} onClick={() => setTab("issues")}>
+									Issues
+								</ToolbarButton>
+								<ToolbarButton size="xs" aria-pressed={tab === "overview"} onClick={() => setTab("overview")}>
+									Overview
+								</ToolbarButton>
 							</Toolbar>
 						</WorkspaceBar>
 						<div className="min-h-0 flex-1 overflow-y-auto scrollbar-quiet">
@@ -197,7 +188,6 @@ function WorkspaceDemo() {
 				statusBar={
 					<StatusBar>
 						<span className="text-ui-num">1024 × 768</span>
-						<StatusBarSeparator />
 						<span>2 layers</span>
 						<StatusBarGroup align="end">
 							<span>Saved</span>

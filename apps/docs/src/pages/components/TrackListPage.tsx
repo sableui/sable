@@ -61,7 +61,7 @@ function Playlist() {
 export function TrackListPage() {
 	return (
 		<>
-			<PageHeader title="Track List" lede={ledeFor(trackListMeta)} />
+			<PageHeader title="Track list" lede={ledeFor(trackListMeta)} />
 
 			<Section
 				title="Basic"

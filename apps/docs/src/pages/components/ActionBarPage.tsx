@@ -63,7 +63,7 @@ function Facts({ label, rows }: { label: string; rows: readonly (readonly [strin
 export function ActionBarPage() {
 	return (
 		<>
-			<PageHeader title="Action Bar" lede={ledeFor(actionBarMeta)} />
+			<PageHeader title="Action bar" lede={ledeFor(actionBarMeta)} />
 
 			<Section
 				title="A step in a flow"

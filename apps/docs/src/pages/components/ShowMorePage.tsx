@@ -11,7 +11,7 @@ export function ShowMorePage() {
 	return (
 		<>
 			<PageHeader
-				title="Show More"
+				title="Show more"
 				lede={ledeFor(showMoreMeta)}
 			/>
 

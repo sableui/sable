@@ -13,7 +13,7 @@ Use StatusBar for the persistent facts about a document that otherwise have nowh
 ### Best practices
 
 - Do: Put document-scoped facts here — dimensions, layer or record counts, saved/sync state — so panels stop competing for that space.
-- Do: Use StatusBarGroup with align="end" for the trailing cluster, and StatusBarSeparator between related facts.
+- Do: Use StatusBarGroup with align="end" for the trailing cluster. The bar's own gap separates facts, so leave out dots and pipes between them.
 - Do: Render numeric facts in the UI num tier so a changing value doesn't shift the strip's layout.
 - Don't: Make it the only route to an action. It's ambient chrome at the micro tier — anything essential needs a real control elsewhere too.
 - Don't: Put zoom here. Anchor zoom to the canvas it acts on, which is where every reference tool puts it.
@@ -25,14 +25,14 @@ Use StatusBar for the persistent facts about a document that otherwise have nowh
 | Part | Required | Description |
 | --- | --- | --- |
 | StatusBarGroup | no | A cluster of items; align="end" pins it to the trailing edge. |
-| StatusBarSeparator | no | A decorative dot between related facts; aria-hidden. |
+| StatusBarSeparator | no | A decorative dot, aria-hidden, for the rare strip where the gap does not tell two facts apart. |
 
 ## Subcomponents
 
 | Name | Type | Description |
 | --- | --- | --- |
 | StatusBarGroup | { align?: 'start' \| 'end' } | A cluster of status items; `end` pushes it to the trailing edge. |
-| StatusBarSeparator | ComponentProps<'span'> | A decorative middle dot between facts. aria-hidden, since order conveys grouping. |
+| StatusBarSeparator | ComponentProps<'span'> | A decorative middle dot between two facts the gap does not tell apart. aria-hidden, since order conveys grouping. |
 
 ## Tokens used
 
@@ -53,11 +53,10 @@ Use StatusBar for the persistent facts about a document that otherwise have nowh
 ### Document facts with a trailing cluster
 
 ```tsx
-import { StatusBar, StatusBarGroup, StatusBarSeparator } from "@sableui/react"
+import { StatusBar, StatusBarGroup } from "@sableui/react"
 
 <StatusBar>
   <span className="text-ui-num">1024 × 768</span>
-  <StatusBarSeparator />
   <span>3 layers</span>
   <StatusBarGroup align="end">
     <span>Saved</span>

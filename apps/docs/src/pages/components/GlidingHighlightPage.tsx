@@ -30,7 +30,7 @@ export function GlidingHighlightPage() {
 	return (
 		<>
 			<PageHeader
-				title="Gliding Highlight"
+				title="Gliding highlight"
 				lede={ledeFor(glidingHighlightMeta)}
 			/>
 

@@ -12,7 +12,7 @@ export function StatusDotPage() {
 	return (
 		<>
 			<PageHeader
-				title="Status Dot"
+				title="Status dot"
 				lede={ledeFor(statusDotMeta)}
 			/>
 

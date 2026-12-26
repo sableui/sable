@@ -936,10 +936,10 @@ function shapeDecls(look: Look, base: ThemeBase): string[] {
 		// ratio from the chosen body size. Nothing drops under 10px.
 		//
 		// The anchor is the body size as RENDERED. Sable draws every tier at
-		// `size × --type-base / 16` (the docs set --type-base 14 from 768px, as an
-		// app may), so the size written is the anchor divided back by that
-		// factor: the readout, the anchor and the page then agree, and the export
-		// carries the same --type-base, so a consuming app renders the same px.
+		// `size × --type-base / 16`, and a preset may set its own --type-base, so
+		// the size written is the anchor divided back by that factor: the readout,
+		// the anchor and the page then agree. The export goes on top of that same
+		// preset, so a consuming app renders the same px.
 		const k = (base.rhythm ?? DEFAULT_RHYTHM).typeBase / 16
 		const bodyPx = toPx(base.typeSize["body-md"] || TYPE_SIZE_FALLBACK["body-md"], base.rootPx) ?? 15
 		const r0 = presetTypeRatio(base)

@@ -108,7 +108,7 @@ const COMMANDS = [
 		],
 		notes: [
 			"Fonts: change them in `fonts` only. The template carries no font tokens, and --css writes them from there.",
-			"Fields: for filled fields, set `theme-field` to `var(--muted)`, `theme-field-border` to `transparent`, and `theme-field-hover` to one step further. In some themes `--muted` and `--accent` are the same colour, so check that the hover shows.",
+			"Fields: for filled fields, set `theme-field` to `var(--muted)`, `theme-field-border` to `transparent`, and `theme-field-hover` to one step further. In some themes `--muted` and `--accent` are the same color, so check that the hover shows.",
 		],
 		returns: ["preset.list", "preset.template", "preset.check", "preset.css"],
 	},
@@ -359,15 +359,15 @@ const COMMANDS = [
 	},
 	{
 		name: "inspect",
-		summary: "Measure a rendered page against the foundation rules lint cannot see (line length, centred paragraphs, orphaned headings, hung quotes, shared baselines, faint frames and dividers, colour share, the number of font sizes and control heights on a screen, text that runs out of its box, a page that scrolls sideways), name layouts that often read as generic, each with a question to answer, and with --captures save the screenshots a visual review needs. Suggestions, never failures, and never design approval.",
+		summary: "Measure a rendered page against the foundation rules lint cannot see (line length, centered paragraphs, orphaned headings, hung quotes, shared baselines, faint frames and dividers, color share, the number of font sizes and control heights on a screen, text that runs out of its box, a page that scrolls sideways), name layouts that often read as generic, each with a question to answer, and with --captures save the screenshots a visual review needs. Suggestions, never failures, and never design approval.",
 		arg: { name: "url", required: false },
 		flags: [
 			{ name: "--list", value: null, describe: "List the checks and the foundation each comes from." },
 			{ name: "--widths", value: "px,px", describe: "Viewport widths to measure at. Default: the widths in .sable/inspect.json, else 1280,390,1920,2560." },
 			{ name: "--fits", value: null, describe: "Treat the page as a screen that fits the window: report a page that scrolls, and anything the window or a clipping box cuts. A screen that always should says so itself, with data-sable-fits." },
-			{ name: "--mode", value: "light|dark|both", describe: "Colour mode to measure in; both when the product ships light and dark. Default: as served." },
-			{ name: "--captures", value: "dir", describe: "Also save the capture set a visual review needs: each width and mode full page, the first width in greyscale and after three presses of Tab. Lists them with what to judge in each." },
-			{ name: "--grayscale", value: "file.png", describe: "Also save a greyscale capture of the page, to check hierarchy without hue." },
+			{ name: "--mode", value: "light|dark|both", describe: "Color mode to measure in; both when the product ships light and dark. Default: as served." },
+			{ name: "--captures", value: "dir", describe: "Also save the capture set a visual review needs: each width and mode full page, the first width in grayscale and after three presses of Tab. Lists them with what to judge in each." },
+			{ name: "--grayscale", value: "file.png", describe: "Also save a grayscale capture of the page, to check hierarchy without hue." },
 			{ name: "--probe", value: null, describe: "Print the in-page probe, for a browser tool to evaluate when the project has no Puppeteer or Playwright." },
 			{ name: "--report", value: "file.json", describe: "Format the JSON a --probe evaluation returned." },
 			{ name: "--accept", value: "check", describe: "Record that a finding follows the user's direction, so it is not raised again. Needs --reason." },
@@ -383,7 +383,7 @@ const COMMANDS = [
 	},
 	{
 		name: "capture",
-		summary: "Photograph every screen and state a review needs: list them once in design/captures.json, with the steps that reach an open dialog, a later step of a flow or a refused form, and this takes each at laptop, phone and large-monitor width, in light and dark, with contact sheets and an index. Reports a picture that may be wrong (a chart that has not drawn, the wrong colour mode) as suspect and a step that did not work as failed.",
+		summary: "Photograph every screen and state a review needs: list them once in design/captures.json, with the steps that reach an open dialog, a later step of a flow or a refused form, and this takes each at laptop, phone and large-monitor width, in light and dark, with contact sheets and an index. Reports a picture that may be wrong (a chart that has not drawn, the wrong color mode) as suspect and a step that did not work as failed.",
 		arg: { name: "file", required: false },
 		flags: [
 			{ name: "--template", value: null, describe: "Print a starter captures file." },
@@ -391,7 +391,7 @@ const COMMANDS = [
 			{ name: "--serve", value: "dir", describe: "Photograph a built folder (dist) with no server running." },
 			{ name: "--only", value: "name,name", repeatable: true, describe: "Retake these screens and keep the rest of the set. Repeatable." },
 			{ name: "--out", value: "dir", describe: "Where to save. Default: out in the file, else .sable/captures. Use a folder per review round to keep the earlier ones." },
-			{ name: "--mode", value: "light|dark|both", describe: "Only this colour mode. Default: the modes in the file, else both." },
+			{ name: "--mode", value: "light|dark|both", describe: "Only this color mode. Default: the modes in the file, else both." },
 			{ name: "--widths", value: "px,px", describe: "Only these widths. Default: the widths in the file, else those in .sable/inspect.json, else 1440, 390, 1920 and 2560, the two large ones in one mode." },
 			{ name: "--jobs", value: "n", describe: "Pages open at once. Default: 2, or 4 with --serve. Drops to 1 by itself when the server drops requests." },
 			{ name: "--record", value: "name|/path", describe: "Film one screen as it loads and runs its steps, instead of photographing the set: every frame, a strip, how much each frame changed, anything that changed and changed back, and the longest frame. A path needs no captures file." },
@@ -403,7 +403,7 @@ const COMMANDS = [
 			"A screen: name, path, and optionally steps, note, widths, modes, fullPage, motion, storage. The file takes the same defaults, plus base, serve, out, scale and timeout (ms a step may take; 5000).",
 			'A step does one thing: click, hover, scrollTo or waitFor a target; { "type": "text", "into": target }; { "press": "Mod+k" }; { "wait": 500 }. A target is { "role": "button", "name": "Save" }, { "text": "Save" } or { "selector": ".row" }, with "nth" for a later match. "on": "mobile" runs a step at that size only.',
 			"Saved as <name>-<desktop|mobile>-<light|dark>.png, the whole page, or one window when a dialog or menu is open. captures.json lists them.",
-			"Colour mode is set through the preference SableThemeProvider stores, whatever the key. Another stored preference is found where it can be, and otherwise named in storage: { \"my-key\": \"{mode}\" }.",
+			"Color mode is set through the preference SableThemeProvider stores, whatever the key. Another stored preference is found where it can be, and otherwise named in storage: { \"my-key\": \"{mode}\" }.",
 			"A page has 20 seconds to load and a step written as code 30 (or timeout, when longer). After that the report says what it was waiting for.",
 			`Browser: the one sable inspect drives. Without a library, run: npm install -D puppeteer-core (it drives the Chrome or Edge you have), or puppeteer, which brings its own.`,
 		],
@@ -490,8 +490,8 @@ const ERROR_CODES = [
 	{ code: "ERR_TARGET_MISSING", when: "The installed package is missing its optional target mapping artifact." },
 	{ code: "ERR_PRESET_INVALID", when: "A preset is missing required metadata, semantic values, or uses unsupported tokens or CSS." },
 	{ code: "ERR_PRESET_CONTRAST", when: "A label on a brand or status fill (primary, sidebar-primary, highlight, destructive, success, tone-warning, tone-info) misses 4.5:1 or APCA Lc 60. Apply the suggested pair, or record an `exceptions` entry with a reason." },
-	{ code: "ERR_PRESET_PRIMARY_MARK", when: "The brand colour as a line, dot or ring (primary-mark) misses 3:1 on background, card or muted. The message names the token and value to set." },
-	{ code: "ERR_PRESET_PRIMARY_TEXT", when: "The brand colour as text (primary-text) misses 4.5:1 on background, card or muted. The message names the token and value to set." },
+	{ code: "ERR_PRESET_PRIMARY_MARK", when: "The brand color as a line, dot or ring (primary-mark) misses 3:1 on background, card or muted. The message names the token and value to set." },
+	{ code: "ERR_PRESET_PRIMARY_TEXT", when: "The brand color as text (primary-text) misses 4.5:1 on background, card or muted. The message names the token and value to set." },
 	{ code: "ERR_AGENT_SETUP", when: "The packaged skill is missing, the destination is linked, or existing local edits would be overwritten." },
 	{ code: "ERR_INIT", when: "sable init ran outside an app root (no package.json)." },
 	{ code: "ERR_UPGRADE", when: "sable upgrade ran where @sableui/react is not a dependency, the package manager's update failed, or --check could not reach the npm registry." },
@@ -773,7 +773,7 @@ const OTHER_EXPORTS = [
 	{
 		name: "Icon", group: "Icons", docs: null, keywords: ["glyph", "svg", "symbol"],
 		summary: "Draws a named icon from the set mounted on IconProvider. Renders nothing for a name the set does not have: check with sable icon <name>.",
-		props: [{ name: "name", type: "string", description: "A name from the set. Required." }, { name: "variant", type: '"regular" | "solid"', description: "Overrides the provider's default." }, { name: "spin", type: "boolean", description: "Spins it." }, { name: "className", type: "string", description: 'Size and colour, e.g. "text-xl text-muted-foreground". Never a type utility.' }, { name: "title", type: "string", description: "Accessible label. Leave it out when the icon is decorative." }],
+		props: [{ name: "name", type: "string", description: "A name from the set. Required." }, { name: "variant", type: '"regular" | "solid"', description: "Overrides the provider's default." }, { name: "spin", type: "boolean", description: "Spins it." }, { name: "className", type: "string", description: 'Size and color, e.g. "text-xl text-muted-foreground". Never a type utility.' }, { name: "title", type: "string", description: "Accessible label. Leave it out when the icon is decorative." }],
 		examples: [{ label: "Beside a label", imports: 'import { Icon } from "@sableui/react"', code: '<Icon name="gear" className="text-base text-muted-foreground" />' }],
 	},
 	{
@@ -784,7 +784,7 @@ const OTHER_EXPORTS = [
 	},
 	{
 		name: "SableThemeScript", group: "Foundations", docs: "color-mode", keywords: ["flash", "dark mode", "head", "ssr"],
-		summary: "An inline script for the document head that sets the saved theme and colour mode before the first paint, so the page does not flash.",
+		summary: "An inline script for the document head that sets the saved theme and color mode before the first paint, so the page does not flash.",
 		props: [{ name: "defaultPreference", type: '"system" | "light" | "dark"', default: '"system"', description: "Pass what SableThemeProvider gets, or the two disagree." }, { name: "defaultThemeId", type: "string", description: "As on the provider." }, { name: "customThemes", type: "readonly ThemeManifest[]", description: "As on the provider." }, { name: "colorStorageKey", type: "string", description: "As on the provider." }, { name: "themeStorageKey", type: "string", description: "As on the provider." }, { name: "nonce", type: "string", description: "A CSP nonce for the inline script." }],
 		examples: [{ label: "Next.js layout", imports: 'import { SableThemeScript } from "@sableui/react"', code: '<html lang="en" suppressHydrationWarning>\n\t<head><SableThemeScript defaultPreference="dark" /></head>\n\t…\n</html>' }],
 	},
@@ -1045,7 +1045,7 @@ function cmdSearch() {
 					: `${h.kind.padEnd(9)} ${`${h.name}${h.reference ? " ◇" : ""}`.padEnd(24)} ${h.partOf ? `(part of ${h.partOf}) ` : ""}${firstSentence(h.summary ?? "")}`,
 			),
 			...(anyReference && !DENSE
-				? ["", "◇ a reference layout: use it when it fits the brief, or compose your own from Sable's parts. Either is fine. Behaviour components (controls, overlays, fields) are always used, never rebuilt."]
+				? ["", "◇ a reference layout: use it when it fits the brief, or compose your own from Sable's parts. Either is fine. Behavior components (controls, overlays, fields) are always used, never rebuilt."]
 				: []),
 		].join("\n"),
 	)
@@ -1208,7 +1208,7 @@ function cmdComponent() {
 		const example = (c.examples ?? []).find((e) => e.label.toLowerCase() === String(want).toLowerCase())
 		if (!example) {
 			const near = nearest(String(want), labels)
-			fail("ERR_UNKNOWN_EXAMPLE", `${c.name} has no example labelled "${want}".`, [
+			fail("ERR_UNKNOWN_EXAMPLE", `${c.name} has no example labeled "${want}".`, [
 				...(near.length ? near : labels).map(quoted),
 				`sable component ${c.name} --examples`,
 			])
@@ -2533,12 +2533,12 @@ const PATTERN_IS_AN_EXAMPLE = [
  * that reads "✓" as "done" skips exactly these.
  */
 const MANUAL_REVIEW = [
-	{ step: "Measure the rendered design", how: "sable inspect <url> --captures .sable/review on every route (--mode both when it ships light and dark), at the default sizes: a laptop, a phone, and large windows of 1920 and 2560px. It measures what lint cannot see (line length, baselines, gaps, edges, font sizes and weights, colour share, overflow, large type cut by its box), checks a screen marked data-sable-fits for scrolling, asks about layouts that often read as generic, and saves the captures the next steps need (each width, greyscale, focus ring). sable capture photographs the rest of the set: every screen, open dialog and later step, in both modes, with a contact sheet; sable capture --record films a load or an interaction. Fix what it reports as broken; answer each observation by fixing the screen or saying why it is intended (--accept keeps what the user's direction calls for)." },
+	{ step: "Measure the rendered design", how: "sable inspect <url> --captures .sable/review on every route (--mode both when it ships light and dark), at the default sizes: a laptop, a phone, and large windows of 1920 and 2560px. It measures what lint cannot see (line length, baselines, gaps, edges, font sizes and weights, color share, overflow, large type cut by its box), checks a screen marked data-sable-fits for scrolling, asks about layouts that often read as generic, and saves the captures the next steps need (each width, grayscale, focus ring). sable capture photographs the rest of the set: every screen, open dialog and later step, in both modes, with a contact sheet; sable capture --record films a load or an interaction. Fix what it reports as broken; answer each observation by fixing the screen or saying why it is intended (--accept keeps what the user's direction calls for)." },
 	{ step: "Finish it", how: "sable docs finishing-a-design --detail brief — first, at 390px, whether each main screen shows what the person came for and lets them act on it; then a pass over spacing, alignment and type on the rendered screen at desktop and at 390px: one gap per relationship, shared baselines, exact edges, one dominant size, weight used sparingly, lede in proportion, no stranded last lines. Fix each at its source (a spacing step, a tier, the preset), not with a nudge." },
 	{ step: "Have it judged", how: "sable docs design-critique — by a reviewer that did not build the page, given only the captures (a large window and the hover, focus, open and error states among them, and a recording wherever something moves), the direction's seven lines, the decisions already recorded in the brief, that guide, sable docs deciding-the-details and sable docs craft-review. It returns a verdict and findings. Fix, recapture, and send the new captures to a fresh reviewer until the verdict is \"holds up\", for as many rounds as the review depth chosen for this project allows (quick 1, standard up to 3, thorough up to 7; standard when none was chosen). \"Holds up, if these are fixed\" is not a pass while any is blocking: fix them and have a fresh reviewer check those fixes. \"Tidy and anyone's\" sends the build back to its direction. No command scores how a screen looks, and a quiet report is not approval." },
 	{ step: "Use it", how: "sable docs reviewing-a-journey and sable docs testing-with-real-data — operate the primary task and its recovery path by keyboard and by touch through loading, empty, error and success, with the realistic worst case for every value: the long and the two-letter name, the missing field, a count of one, the empty and the huge list, at its real container width." },
 	{ step: "Watch it", how: "sable docs layout-stability and sable docs reviewing-motion — on a slow, cold load nothing moves that the person did not move; motion explains a change; with prefers-reduced-motion (or MotionProvider \"reduced\") state still changes and nothing keeps moving." },
-	{ step: "Write the reuse inventory", how: "List the Sable components, parts, utilities and token groups used, and every app-owned UI or CSS addition with the catalog search that justified it. Start from the app-owned surfaces and rebuilt parts sable check lists (sable grade --json → inventory, rebuiltParts) and note, for each, whether you used the Sable part named beside it or kept your own, and why. Either is fine for layout and look. Behaviour (controls, overlays, keyboard handling) comes from Sable. A capability Sable lacks is recorded, not only described: sable gap \"<need>\" --search \"<query>\" --missing \"<smallest addition>\" --stand-in <file>." },
+	{ step: "Write the reuse inventory", how: "List the Sable components, parts, utilities and token groups used, and every app-owned UI or CSS addition with the catalog search that justified it. Start from the app-owned surfaces and rebuilt parts sable check lists (sable grade --json → inventory, rebuiltParts) and note, for each, whether you used the Sable part named beside it or kept your own, and why. Either is fine for layout and look. Behavior (controls, overlays, keyboard handling) comes from Sable. A capability Sable lacks is recorded, not only described: sable gap \"<need>\" --search \"<query>\" --missing \"<smallest addition>\" --stand-in <file>." },
 	{ step: "Record what you learned", how: "sable docs learning-from-builds — keep conditional lessons with evidence (sable learn --record); never record human approval you did not get. If the user corrected the design more than once, propose those corrections as rules and write the ones they approve." },
 ]
 
@@ -2653,8 +2653,8 @@ function cmdCheck() {
 			// A half-themed palette passes the contract and breaks the moment
 			// someone switches modes, so it is said on the grade line, as a warning.
 			notes: [
-				...(grade.modes?.status === "warn" ? [`warn — colour modes: ${grade.modes.lightOnly.length} colour token(s) set for light with no dark value (${grade.modes.lightOnly.slice(0, 4).map((t) => `--${t.name}`).join(", ")}${grade.modes.lightOnly.length > 4 ? ", …" : ""}) → ${grade.modes.fix}`] : []),
-				...(grade.modes && !grade.modes.modeControl ? ["colour modes: nothing imports ThemeSwitcher, ThemeSelector or useSableTheme, so no one can switch modes to review both → mount ThemeSwitcher under SableThemeProvider, or pin the one mode the brief asks for"] : []),
+				...(grade.modes?.status === "warn" ? [`warn — color modes: ${grade.modes.lightOnly.length} color token(s) set for light with no dark value (${grade.modes.lightOnly.slice(0, 4).map((t) => `--${t.name}`).join(", ")}${grade.modes.lightOnly.length > 4 ? ", …" : ""}) → ${grade.modes.fix}`] : []),
+				...(grade.modes && !grade.modes.modeControl ? ["color modes: nothing imports ThemeSwitcher, ThemeSelector or useSableTheme, so no one can switch modes to review both → mount ThemeSwitcher under SableThemeProvider, or pin the one mode the brief asks for"] : []),
 			],
 			data: { score: grade.score, scoreMeaning: SCORE_MEANING, contract: grade.contract, counts: grade.counts, review: grade.review, findings: grade.findings, modes: grade.modes },
 		})

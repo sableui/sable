@@ -81,7 +81,7 @@ export function DialogPage() {
 			<Section title="Basic">
 				<Example>
 					<Dialog>
-						<DialogTrigger render={<Button>Open dialog</Button>} />
+						<DialogTrigger render={<Button>Upgrade to Team</Button>} />
 						<DialogContent>
 							<DialogHeader>
 								<DialogTitle>Upgrade to Team</DialogTitle>
@@ -129,7 +129,7 @@ export function DialogPage() {
 
 			<Section
 				title="Destructive confirm"
-				description="An alert dialog ignores clicks outside, so the answer has to be given. For a pending state or type to confirm, use Destructive Action Modal."
+				description="An alert dialog ignores clicks outside, so the answer has to be given. For a pending state or type to confirm, use `DestructiveActionModal`."
 			>
 				<Example>
 					<AlertDialog>

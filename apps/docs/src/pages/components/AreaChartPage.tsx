@@ -20,7 +20,6 @@ function InteractiveArea() {
 				index="date"
 				series={DEVICES}
 				indexFormatter={shortDate}
-				curve="linear"
 				stacked
 				className="h-72"
 			/>
@@ -31,12 +30,12 @@ function InteractiveArea() {
 export function AreaChartPage() {
 	return (
 		<>
-			<PageHeader title="Area Chart" lede={ledeFor(areaChartMeta)} />
+			<PageHeader title="Area chart" lede={ledeFor(areaChartMeta)} />
 			<ComponentPlayground meta={areaChartMeta} />
 
 			<Section title="Basic" description="One series, joined with straight lines so each value reads exactly.">
 				<Example replayable>
-					<AreaChart label="Desktop visitors" data={VISITORS} index="month" series={[DEVICES[0]]} indexFormatter={shortMonth} curve="linear" />
+					<AreaChart label="Desktop visitors" data={VISITORS} index="month" series={[DEVICES[0]]} indexFormatter={shortMonth} />
 				</Example>
 			</Section>
 
@@ -54,13 +53,13 @@ export function AreaChartPage() {
 
 			<Section title="Stacked" description="A total and its parts. Two or more series get a legend.">
 				<Example replayable>
-					<AreaChart label="Visitors by device" data={VISITORS} index="month" series={DEVICES} indexFormatter={shortMonth} curve="linear" stacked tooltip={{ indicator: "dot", showTotal: true }} />
+					<AreaChart label="Visitors by device" data={VISITORS} index="month" series={DEVICES} indexFormatter={shortMonth} stacked tooltip={{ indicator: "dot", showTotal: true }} />
 				</Example>
 			</Section>
 
 			<Section title="Stacked to 100%" description="Each month as a whole, to compare shares rather than totals.">
 				<Example replayable>
-					<AreaChart label="Share of visitors by device" data={VISITORS} index="month" series={DEVICES} indexFormatter={shortMonth} curve="linear" stacked="expand" yAxis tooltip={{ indicator: "line" }} />
+					<AreaChart label="Share of visitors by device" data={VISITORS} index="month" series={DEVICES} indexFormatter={shortMonth} stacked="expand" yAxis tooltip={{ indicator: "line" }} />
 				</Example>
 			</Section>
 
@@ -86,7 +85,6 @@ export function AreaChartPage() {
 							{ key: "price", label: "Price" },
 							{ key: "forecast", label: "Forecast", dashed: true },
 						]}
-						curve="linear"
 						domain="auto"
 						yAxis
 						yAxisSide="right"
@@ -100,7 +98,7 @@ export function AreaChartPage() {
 
 			<Section title="Axes and icons" description="A value axis for reading numbers off, and icons in the legend and tooltip.">
 				<Example replayable>
-					<AreaChart label="Visitors by device" data={VISITORS} index="month" series={DEVICES_WITH_ICONS} indexFormatter={shortMonth} curve="linear" yAxis stacked />
+					<AreaChart label="Visitors by device" data={VISITORS} index="month" series={DEVICES_WITH_ICONS} indexFormatter={shortMonth} yAxis stacked />
 				</Example>
 			</Section>
 

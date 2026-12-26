@@ -931,8 +931,8 @@ describe("sable check", () => {
 			const text = runIn(root, ["check"]).out
 			expect(text).toMatch(/Rebuilt parts — 2\./)
 			expect(text).toMatch(/src\/App\.tsx:\d+ {2}<span className="crumb"> ×2 → Breadcrumbs/)
-			expect(text).toMatch(/ {6}warn — colour modes: 3 colour token\(s\) set for light with no dark value/)
-			expect(text).toMatch(/note — colour modes: nothing imports ThemeSwitcher/)
+			expect(text).toMatch(/ {6}warn — color modes: 3 color token\(s\) set for light with no dark value/)
+			expect(text).toMatch(/note — color modes: nothing imports ThemeSwitcher/)
 		} finally {
 			rmSync(root, { recursive: true, force: true })
 		}
@@ -952,7 +952,7 @@ describe("sable check", () => {
 			expect(data.manualReview[0].step).toBe("Ask about moving onto Sable")
 			const text = runIn(root, ["check"]).out
 			expect(text).toMatch(/Adoption — low\. 1 of 4 UI files compose Sable/)
-			expect(text).toContain("src/Modal.tsx:1  Modal → Sable has Dialog (behaviour)")
+			expect(text).toContain("src/Modal.tsx:1  Modal → Sable has Dialog (behavior)")
 			// Doctor's warning is not repeated as a check note: grade's block carries it.
 			expect(text).not.toContain("note — adoption")
 			const doctor = runIn(root, ["doctor"])
