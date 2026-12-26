@@ -14,7 +14,7 @@ import {
 	panelSectionMeta,
 } from "@sableui/react"
 import { useState } from "react"
-import { MetaFooter, PageHeader, Section, ledeFor } from "../../components/docs-ui"
+import { Example, ledeFor, MetaFooter, PageHeader, Section } from "../../components/docs-ui"
 
 function PanelSectionDemo() {
 	const [opacity, setOpacity] = useState(80)
@@ -23,11 +23,8 @@ function PanelSectionDemo() {
 	const [y, setY] = useState(48)
 
 	return (
-		<div
-			data-density="compact"
-			className="sable-frame sable-frame-tool overflow-hidden w-64 bg-panel"
-		>
-			{/* The frame's own border is the first section's top edge. */}
+		<div data-density="compact" className="w-64 overflow-hidden rounded-lg bg-panel">
+			{/* The panel's own edge is the first section's top edge. */}
 			<PanelSection
 				title="Layer"
 				className="border-t-0"
@@ -106,10 +103,12 @@ export function PanelSectionPage() {
 			<PageHeader eyebrow="Components" title="Panel Section" lede={ledeFor(panelSectionMeta)} />
 
 			<Section
-				title="Live preview"
-				description="Sections split by a hairline and nothing else. Drag a property name, or the X and Y handles, to scrub the value."
+				title="Basic"
+				description="Drag a property name, or the X and Y handles, to change the value."
 			>
-				<PanelSectionDemo />
+				<Example className="bg-canvas">
+					<PanelSectionDemo />
+				</Example>
 			</Section>
 
 			<MetaFooter meta={panelSectionMeta} />

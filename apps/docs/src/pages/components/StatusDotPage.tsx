@@ -34,7 +34,10 @@ export function StatusDotPage() {
 				</Example>
 			</Section>
 
-			<Section title="Palette colours" description="A palette family is a category colour, for a legend or a tag list. Pair each dot with its label.">
+			<Section
+				title="Palette colors"
+				description="Category colors, for a legend or a tag list. Pair each dot with its label."
+			>
 				<Example code={`<StatusDot tone="blue" /> <StatusDot tone="teal" /> …`}>
 					<div className="flex items-center gap-4">
 						{PALETTE_COLORS.map((color) => (
@@ -68,12 +71,12 @@ export function StatusDotPage() {
 			</Section>
 
 			<Section
-				title="With label"
+				title="With a label"
 				description="Always pair the dot with a word. A plain Badge with a dot does both."
 			>
 				<Example>
 					<div className="flex flex-col gap-3">
-						<Badge appearance="plain" tone="success" dot pulse>
+						<Badge appearance="plain" tone="success" dot>
 							Online
 						</Badge>
 						<Badge appearance="plain" tone="warning" dot>

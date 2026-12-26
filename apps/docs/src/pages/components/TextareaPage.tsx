@@ -19,10 +19,11 @@ export function TextareaPage() {
 
 			<ComponentPlayground meta={textareaMeta} />
 
-			<Section title="Default">
-				<Example code='<Textarea placeholder="Write a caption…" />'>
+			<Section title="Basic">
+				<Example code='<Textarea aria-label="Caption" placeholder="Write a caption…" />'>
 					<Textarea
 						className="max-w-md"
+						aria-label="Caption"
 						placeholder="Write a caption…"
 					/>
 				</Example>
@@ -32,9 +33,10 @@ export function TextareaPage() {
 				title="Rows"
 				description="Size it to the amount of text you expect."
 			>
-				<Example code={`<Textarea rows={6} placeholder="Tell your team what this project is for…" />`}>
+				<Example code={`<Textarea aria-label="Project summary" rows={6} placeholder="Tell your team what this project is for…" />`}>
 					<Textarea
 						className="max-w-md"
+						aria-label="Project summary"
 						rows={6}
 						placeholder="Tell your team what this project is for…"
 					/>
@@ -46,16 +48,18 @@ export function TextareaPage() {
 				description="Invalid and disabled."
 			>
 				<Example
-					code={`<Textarea aria-invalid defaultValue="This caption is too long for the post." />
-<Textarea disabled defaultValue="Notes lock once the invoice is sent." />`}
+					code={`<Textarea aria-label="Caption" aria-invalid defaultValue="This caption is too long for the post." />
+<Textarea aria-label="Invoice notes" disabled defaultValue="Notes lock once the invoice is sent." />`}
 				>
 					<Textarea
 						className="max-w-md"
+						aria-label="Caption"
 						aria-invalid
 						defaultValue="This caption is too long for the post."
 					/>
 					<Textarea
 						className="max-w-md"
+						aria-label="Invoice notes"
 						disabled
 						defaultValue="Notes lock once the invoice is sent."
 					/>

@@ -36,26 +36,26 @@ function VariantsTrigger() {
 	const toast = useToast()
 	return (
 		<>
-				<Button
-					variant="secondary"
-					onClick={() =>
-						toast.add({ description: "Link copied to clipboard." })
-					}
-				>
-					Description only
-				</Button>
-				<Button
-					variant="secondary"
-					onClick={() =>
-						toast.add({
-							title: "Uploading…",
-							description: "Uploading your media. This won't auto-dismiss.",
-							timeout: 0,
-						})
-					}
-				>
-					Persistent
-				</Button>
+			<Button
+				variant="secondary"
+				onClick={() =>
+					toast.add({ description: "Link copied." })
+				}
+			>
+				Copy link
+			</Button>
+			<Button
+				variant="secondary"
+				onClick={() =>
+					toast.add({
+						title: "Uploading 3 files…",
+						description: "Keep this tab open until they finish.",
+						timeout: 0,
+					})
+				}
+			>
+				Upload files
+			</Button>
 		</>
 	)
 }
@@ -115,10 +115,10 @@ function StackTrigger({ stacked }: { stacked: boolean }) {
 					actionProps: { children: "Retry" },
 					timeout: 8000,
 				})
-				toast.add({ type: "success", title: "Draft saved", description: "The fourth evicts the oldest.", timeout: 8000 })
+				toast.add({ type: "success", title: "Draft saved", description: "Every change is saved.", timeout: 8000 })
 			}}
 		>
-			Add four
+			Show four
 		</Button>
 		</>
 	)
@@ -150,7 +150,7 @@ export function ToastPage() {
 				</Section>
 
 				<Section
-					title="Description only and persistent"
+					title="One line and persistent"
 					description="A single line, or one that stays until it's dismissed."
 				>
 					<Example>
@@ -160,7 +160,7 @@ export function ToastPage() {
 
 				<Section
 					title="With an action"
-					description="A toast with an action, like Undo, stays for 10 seconds, long enough to read it and reach the button. Pass timeout: 0 to keep it until it's dismissed."
+					description="A toast with an action stays for 10 seconds, long enough to read it and reach the button."
 				>
 					<Example>
 						<ActionTrigger />
@@ -169,7 +169,7 @@ export function ToastPage() {
 
 				<Section
 					title="Stacking"
-					description="Up to three at once. A new one pushes out the oldest. With stacked, they sit on top of one another, the newest in front; hover the stack to fan it out."
+					description="Up to three at once, and a new one pushes out the oldest. Hover a stack to fan it out."
 				>
 					<Example>
 						<StackTrigger stacked={settings.stacked} />
@@ -178,9 +178,8 @@ export function ToastPage() {
 
 				<Section title="Beside an open Sheet">
 					<p className="max-w-(--measure-prose) text-body-md text-muted-foreground">
-						A stack on the same edge as an open Sheet moves out of the way of its actions: beside the sheet where there is
-						room, and on a narrow screen from the bottom to the top, off the sheet's footer. A bottom sheet sends bottom
-						toasts to the top, and a top sheet sends top toasts to the bottom.
+						Toasts on the same edge as an open Sheet move out of the way of its actions: beside the sheet where there is
+						room, or to the opposite edge on a narrow screen.
 					</p>
 				</Section>
 

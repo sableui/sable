@@ -1,4 +1,4 @@
-import { Button, cn, Grid, Icon, Region, Reveal, TextReveal, Toggle, ToggleGroup, useMotion } from "@sableui/react"
+import { Button, cn, Grid, Region, Reveal, TextReveal, Toggle, ToggleGroup, useMotion } from "@sableui/react"
 import { useEffect, useRef, useState } from "react"
 import { GitHubLink } from "../components/GitHubLink"
 import { IntroCurtain, introPending, markIntroPlayed } from "../components/IntroCurtain"
@@ -121,8 +121,8 @@ export function IntroductionPage() {
 		<>
 			{curtain === "gone" ? null : <IntroCurtain markRef={markRef} leaving={curtain === "leaving"} />}
 
-			<Region max="wide" className="grid justify-items-center gap-7 pt-20 pb-16 text-center sm:pt-28 lg:pt-36 lg:pb-20">
-				<h1 tabIndex={-1} className="text-display-lg text-balance outline-none sm:text-display-xl">
+			<Region max="wide" className="grid justify-items-center gap-6 pt-20 pb-16 text-center sm:pt-28 lg:pt-36 lg:pb-20">
+				<h1 tabIndex={-1} className="text-display-lg outline-none sm:text-display-xl">
 					<TextReveal text="UI your agent gets right." stagger={70} when={revealed} />
 				</h1>
 				<Reveal delay={260} when={revealed}>
@@ -132,7 +132,7 @@ export function IntroductionPage() {
 				</Reveal>
 				<Reveal delay={360} when={revealed} className="flex flex-wrap justify-center gap-3">
 					<Button size="cta" render={<a href={hrefFor("getting-started")} />}>Get started</Button>
-					<Button size="cta" variant="ghost" render={<a href={hrefFor("button")} />} iconEnd={<Icon name="chevron-right" />}>Browse components</Button>
+					<Button size="cta" variant="ghost" render={<a href={hrefFor("button")} />}>Browse components</Button>
 				</Reveal>
 			</Region>
 
@@ -153,25 +153,27 @@ export function IntroductionPage() {
 						))}
 					</Grid>
 					<div className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-linear-to-t from-background to-transparent" />
-					<div className="absolute inset-x-0 bottom-8 flex justify-center">
-						<Button variant="outline" render={<a href={hrefFor("customize")} />} iconEnd={<Icon name="chevron-right" />}>Customize all examples</Button>
+					<div className="absolute inset-x-0 bottom-0 flex justify-center">
+						<Button variant="floating" render={<a href={hrefFor("customize")} />}>Open Canvas</Button>
 					</div>
 				</div>
 			</Region>
 
 			<Region as="section" aria-labelledby="agent-heading" max="wide" className="pb-24">
-				<Reveal className="grid justify-items-center gap-4 text-center">
-					<h2 id="agent-heading" className="text-heading-2 text-balance">Bring your coding agent.</h2>
-					<p className="max-w-lg text-body-md text-balance text-muted-foreground">
-						Describe your idea, develop a preset from inspiration, or audit an existing product. The skill connects your direction to Sable's components and checks the working result.
-					</p>
+				<Reveal className="grid justify-items-center gap-6 text-center">
+					<div className="grid justify-items-center gap-2">
+						<h2 id="agent-heading" className="text-heading-2">Bring your coding agent.</h2>
+						<p className="max-w-lg text-body-md text-balance text-muted-foreground">
+							Describe an idea, turn references into a preset, or audit a product you already have. The Sable skill builds with these components and checks the result.
+						</p>
+					</div>
 					<Button variant="secondary" render={<a href={hrefFor("build-with-sable")} />}>Build with your agent</Button>
 				</Reveal>
 			</Region>
 
 			<Region as="footer" max="wide" className="flex flex-wrap items-center justify-between gap-4 py-8">
-				<p className="text-body-sm text-muted-foreground">Open source under the MIT license. Install it from npm as @sableui/react.</p>
-				<nav aria-label="Footer" className="flex items-center gap-1">
+				<p className="text-body-sm text-muted-foreground">Open source under the MIT license.</p>
+				<nav aria-label="Footer" className="flex items-center gap-1 max-sm:-ms-3 sm:-me-3">
 					<Button variant="ghost" size="sm" render={<a href={hrefFor("whats-new")} />}>What's new</Button>
 					<Button variant="ghost" size="sm" render={<a href={hrefFor("credits")} />}>Credits and license</Button>
 					<GitHubLink />

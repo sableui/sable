@@ -6,7 +6,6 @@ import {
 	Card,
 	CardAction,
 	CardContent,
-	CardDescription,
 	CardFooter,
 	CardHeader,
 	CardTitle,
@@ -76,7 +75,6 @@ function LiveChat() {
 		<Card density="compact" className="flex h-104 w-full flex-col">
 			<CardHeader>
 				<CardTitle>New chat</CardTitle>
-				<CardDescription>How can I help you today?</CardDescription>
 				<CardAction>
 					<Button
 						variant="outline"
@@ -97,8 +95,7 @@ function LiveChat() {
 					{turns.length === 0 ? (
 						<EmptyState
 							icon={<Icon name="comment" />}
-							title="Welcome back!"
-							description="What are we working on today? Send a message to start."
+							title="What are we working on?"
 						/>
 					) : null}
 					{turns.map((turn, i) => (
@@ -141,8 +138,8 @@ function LiveChat() {
 }
 
 const SAMPLE_FILES = [
-	{ id: "f1", name: "scroller.tsx", meta: "4.2 KB · TSX" },
-	{ id: "f2", name: "trace.json", meta: "88 KB · JSON" },
+	{ id: "f1", name: "scroller.tsx", meta: "4.2 KB" },
+	{ id: "f2", name: "trace.json", meta: "88 KB" },
 ]
 
 /** Attachments live inside the composer, above the field. A file can go
@@ -162,7 +159,7 @@ function AttachmentsDemo() {
 					key={f.id}
 					name={f.name}
 					meta={f.meta}
-					className="max-w-[14rem]"
+					className="max-w-56"
 					actions={
 						<Button
 							variant="ghost"
@@ -250,7 +247,7 @@ export function ChatComposerPage() {
 
 			<Section
 				title="A working chat"
-				description="Type and send. The field eases taller as lines are added, up to a cap. While a reply streams, send turns into stop in place."
+				description="Type and send. The field grows as lines are added, up to a cap. While a reply is on its way, send becomes stop."
 			>
 				<Example>
 					<LiveChat />
@@ -268,7 +265,7 @@ export function ChatComposerPage() {
 
 			<Section
 				title="Mentions and slash commands"
-				description="The composer stays a plain text field. Pass useCaretTrigger's fieldRef and add a CaretMenu: @ suggests people, / at the start runs a command, and while the list is open Enter picks instead of sending."
+				description="Pass useCaretTrigger's fieldRef and add a CaretMenu: @ suggests people, and / at the start runs a command."
 			>
 				<Example>
 					<MentionsComposer />
@@ -277,7 +274,7 @@ export function ChatComposerPage() {
 
 			<Section
 				title="Long-form replies"
-				description="For an email or a support answer, Enter starts a new line and ⌘/Ctrl+Enter sends. On a phone or tablet, Return always starts a new line and the button sends, whichever key is set."
+				description="Enter starts a new line and ⌘/Ctrl+Enter sends. On a phone or tablet, Return always starts a new line."
 			>
 				<Example>
 					<LongFormDemo />
@@ -293,10 +290,7 @@ export function ChatComposerPage() {
 				</Example>
 			</Section>
 
-			<Section
-				title="In a tool panel"
-				description="The same chat in a compact tool panel. Text, spacing and controls all tighten together."
-			>
+			<Section title="In a tool panel" description="Text, spacing and controls tighten together.">
 				<Example>
 					<div className="flex w-full flex-col gap-4 sm:flex-row">
 						<div className="min-w-0 flex-1">

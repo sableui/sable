@@ -27,7 +27,7 @@ const PEOPLE = [
 ]
 
 const COMMANDS = [
-	{ name: "summarize", hint: "Summarize the thread so far", icon: "sparkles" },
+	{ name: "summarize", hint: "Summarize the thread so far", icon: "list" },
 	{ name: "translate", hint: "Translate your draft", icon: "comment" },
 	{ name: "clear", hint: "Start a new conversation", icon: "trash" },
 ]
@@ -112,7 +112,7 @@ function ChannelsNote() {
 	}, [query])
 	return (
 		<div className="w-full max-w-xl">
-			<Textarea ref={trigger.fieldRef} aria-label="Note" rows={4} placeholder="Type # to link a channel. Try a long line, then # near the right edge." />
+			<Textarea ref={trigger.fieldRef} aria-label="Note" rows={4} placeholder="Type # to link a channel" />
 			<CaretMenu
 				trigger={trigger}
 				label="Channels"
@@ -137,7 +137,7 @@ export function CaretMenuPage() {
 
 			<Section
 				title="Mentions and slash commands"
-				description="Type @ for people or / at the start for a command. Arrow keys move, Enter or Tab picks, Escape closes. Enter picks instead of sending while the list is open."
+				description="Type @ for people, or / at the start for a command. While the list is open, Enter picks instead of sending."
 			>
 				<Example
 					code={
@@ -150,7 +150,7 @@ export function CaretMenuPage() {
 
 			<Section
 				title="On a textarea, with remote results"
-				description="The app fetches from the query and says what the list is doing through status. The list sits at the caret, wherever the line wraps."
+				description="The app fetches from the query and reports progress through status. The list sits at the caret, wherever the line wraps."
 			>
 				<Example
 					code={

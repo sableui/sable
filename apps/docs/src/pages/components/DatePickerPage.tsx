@@ -54,13 +54,8 @@ export function DatePickerPage() {
 				title="Basic"
 				description="Picking a day fills the button and closes the calendar."
 			>
-				<Example className="flex-col items-start gap-3">
+				<Example>
 					<DatePicker value={date} onValueChange={setDate} />
-					<p className="text-body-sm text-muted-foreground">
-						{date
-							? `Selected: ${date.toLocaleDateString()}`
-							: "No date selected yet."}
-					</p>
 				</Example>
 			</Section>
 
@@ -68,29 +63,21 @@ export function DatePickerPage() {
 				title="Custom placeholder"
 				description="The empty label can say what the date is for."
 			>
-				<Example className="flex-col items-start gap-3">
+				<Example>
 					<DatePicker
 						value={scheduled}
 						onValueChange={setScheduled}
 						placeholder="Schedule for…"
 					/>
-					<p className="text-body-sm text-muted-foreground">
-						{scheduled
-							? `Scheduled: ${scheduled.toLocaleDateString()}`
-							: "Nothing scheduled."}
-					</p>
 				</Example>
 			</Section>
 
 			<Section
 				title="Date and time"
-				description="With granularity set to minute, an hour and minute row joins the calendar. Pick the day and the time in either order; the popover stays open until you're done."
+				description="With granularity set to minute, an hour and minute row joins the calendar. The popover stays open until you're done."
 			>
-				<Example className="flex-col items-start gap-3">
+				<Example>
 					<DatePicker granularity="minute" value={when} onValueChange={setWhen} />
-					<p className="text-body-sm text-muted-foreground">
-						{when ? `Selected: ${when.toLocaleString()}` : "Nothing selected yet."}
-					</p>
 				</Example>
 			</Section>
 
@@ -98,7 +85,7 @@ export function DatePickerPage() {
 				title="Scheduled launch"
 				description="Past days are disabled, the first pick lands at noon, and minutes step by 15."
 			>
-				<Example className="flex-col items-start gap-3">
+				<Example>
 					<DatePicker
 						granularity="minute"
 						value={launch}
@@ -108,17 +95,14 @@ export function DatePickerPage() {
 						minuteStep={15}
 						placeholder="Schedule the launch"
 					/>
-					<p className="text-body-sm text-muted-foreground">
-						{launch ? `Launches: ${launch.toLocaleString()}` : "No launch scheduled."}
-					</p>
 				</Example>
 			</Section>
 
 			<Section
 				title="Date range"
-				description='mode="range" holds both ends in one control. The first pick sets the start, the second the end, in either order, and the popover closes.'
+				description='Set mode="range" to hold both ends in one control. Pick them in either order.'
 			>
-				<Example className="flex-col items-start gap-3">
+				<Example>
 					<DatePicker
 						mode="range"
 						value={stay}
@@ -126,21 +110,11 @@ export function DatePickerPage() {
 						minDate={new Date()}
 						placeholder="Check-in – check-out"
 					/>
-					<p className="text-body-sm text-muted-foreground">
-						{stay?.from && stay.to
-							? `${stay.from.toLocaleDateString()} to ${stay.to.toLocaleDateString()}`
-							: stay?.from
-								? "Now pick the check-out day."
-								: "No dates chosen yet."}
-					</p>
 				</Example>
 			</Section>
 
-			<Section
-				title="Time only"
-				description='granularity="time" is the hour and minute row with no calendar.'
-			>
-				<Example className="flex-col items-start gap-3">
+			<Section title="Time only" description='Set granularity="time" for the hour and minute row with no calendar.'>
+				<Example>
 					<DatePicker
 						granularity="time"
 						value={opens}
@@ -149,19 +123,14 @@ export function DatePickerPage() {
 						defaultTime="09:00"
 						placeholder="Opening time"
 					/>
-					<p className="text-body-sm text-muted-foreground">
-						{opens
-							? `Opens at ${opens.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
-							: "No time set."}
-					</p>
 				</Example>
 			</Section>
 
 			<Section
 				title="In a form"
-				description="With a name, the picker submits its value: yyyy-MM-dd for a day, HH:mm for a time, yyyy-MM-dd/yyyy-MM-dd for a range. A required picker blocks the submit while it is empty and moves focus to itself."
+				description="Give the picker a name and it submits its value. A required picker blocks the submit while it is empty and takes focus."
 			>
-				<Example className="!block">
+				<Example>
 					<Form
 						className="w-full max-w-sm"
 						onSubmit={(event) => {
@@ -178,30 +147,24 @@ export function DatePickerPage() {
 						<Field label="Arrival time">
 							<DatePicker name="arrival" granularity="time" minuteStep={30} defaultTime="15:00" />
 						</Field>
-						<Button type="submit" variant="secondary" className="self-start">
-							Book
+						<Button type="submit" className="self-start">
+							Book stay
 						</Button>
 						<p className="text-body-sm text-muted-foreground" aria-live="polite">
-							{submitted ? `Submitted: ${submitted}` : "Nothing submitted yet."}
+							{submitted ? `Submitted: ${submitted}` : null}
 						</p>
 					</Form>
 				</Example>
 			</Section>
 
-			<Section
-				title="In a toolbar"
-				description='size="sm" is a rung down from the form field, the same height as an sm SelectTrigger and sm buttons in a filter row.'
-			>
+			<Section title="In a toolbar" description='Use size="sm" to match the small selects and buttons in a filter row.'>
 				<Example>
 					<DatePicker size="sm" aria-label="From date" placeholder="From" />
 				</Example>
 			</Section>
 
-			<Section
-				title="In a Field"
-				description="With a label, and helper text that names the timezone."
-			>
-				<Example className="!block">
+			<Section title="With a label" description="Helper text names the time zone.">
+				<Example>
 					<Field
 						className="w-full max-w-sm"
 						label="Publish at"
@@ -213,8 +176,8 @@ export function DatePickerPage() {
 			</Section>
 
 			<Section
-				title="In an inspector"
-				description='size="xs" is the property-grid rung: the inset well SelectTrigger and ScrubField use on the neighbouring rows. formatOptions writes the date the way the rest of the screen does.'
+				title="In a tool panel"
+				description='Use size="xs" for the inset fill of the fields beside it, and formatOptions to set how the date reads.'
 			>
 				<Example
 					code={`<PanelSection title="Properties">

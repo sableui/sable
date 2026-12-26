@@ -10,14 +10,7 @@ import {
 
 function SingleCalendar() {
 	const [date, setDate] = useState<Date | undefined>(new Date())
-	return (
-		<div className="flex flex-col items-start gap-3">
-			<Calendar mode="single" selected={date} onSelect={setDate} />
-			<p className="text-body-sm text-muted-foreground">
-				{date ? date.toDateString() : "No date selected"}
-			</p>
-		</div>
-	)
+	return <Calendar mode="single" selected={date} onSelect={setDate} />
 }
 
 // Mirrors react-day-picker's DateRange shape so the docs page stays free of a
@@ -26,23 +19,7 @@ type DateRange = { from: Date | undefined; to?: Date | undefined }
 
 function RangeCalendar() {
 	const [range, setRange] = useState<DateRange | undefined>()
-	return (
-		<div className="flex flex-col items-start gap-3">
-			<Calendar
-				mode="range"
-				numberOfMonths={2}
-				selected={range}
-				onSelect={setRange}
-			/>
-			<p className="text-body-sm text-muted-foreground">
-				{range?.from
-					? `${range.from.toDateString()} → ${
-							range.to ? range.to.toDateString() : "…"
-						}`
-					: "No range selected"}
-			</p>
-		</div>
-	)
+	return <Calendar mode="range" numberOfMonths={2} selected={range} onSelect={setRange} />
 }
 
 export function CalendarPage() {

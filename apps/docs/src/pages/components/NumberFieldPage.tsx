@@ -16,25 +16,22 @@ export function NumberFieldPage() {
 				lede={ledeFor(numberFieldMeta)}
 			/>
 
-			<Section title="Default">
-				<Example code="<NumberField defaultValue={1} min={0} max={99} />">
+			<Section title="Basic">
+				<Example code='<NumberField defaultValue={1} min={0} max={99} aria-label="Quantity" />'>
 					<div className="w-full max-w-48">
-						<NumberField defaultValue={1} min={0} max={99} />
+						<NumberField defaultValue={1} min={0} max={99} aria-label="Quantity" />
 					</div>
 				</Example>
 			</Section>
 
-			<Section
-				title="With a label"
-				description="Inside a field, with a label and helper text."
-			>
+			<Section title="With a label">
 				<Example
-					code={`<Field label="Quantity" description="How many seats to add.">
+					code={`<Field label="Seats to add">
 	<NumberField min={1} max={100} defaultValue={1} />
 </Field>`}
 				>
 					<div className="w-full max-w-60">
-						<Field label="Quantity" description="How many seats to add.">
+						<Field label="Seats to add">
 							<NumberField min={1} max={100} defaultValue={1} />
 						</Field>
 					</div>
@@ -45,24 +42,22 @@ export function NumberFieldPage() {
 				title="Step"
 				description="Steps by 10. Hold Shift to jump by 100."
 			>
-				<Example code="<NumberField defaultValue={50} min={0} max={1000} step={10} largeStep={100} />">
+				<Example code='<NumberField defaultValue={50} min={0} max={1000} step={10} largeStep={100} aria-label="Word limit" />'>
 					<div className="w-full max-w-48">
-						<NumberField defaultValue={50} min={0} max={1000} step={10} largeStep={100} />
+						<NumberField defaultValue={50} min={0} max={1000} step={10} largeStep={100} aria-label="Word limit" />
 					</div>
 				</Example>
 			</Section>
 
-			<Section
-				title="Formatted"
-				description="Shows currency, percent or units."
-			>
-				<Example code='<NumberField defaultValue={9.99} min={0} step={0.5} format={{ style: "currency", currency: "USD" }} />'>
+			<Section title="Formatted" description="Currency, percent or units.">
+				<Example code='<NumberField defaultValue={9.99} min={0} step={0.5} format={{ style: "currency", currency: "USD" }} aria-label="Price" />'>
 					<div className="w-full max-w-48">
 						<NumberField
 							defaultValue={9.99}
 							min={0}
 							step={0.5}
 							format={{ style: "currency", currency: "USD" }}
+							aria-label="Price"
 						/>
 					</div>
 				</Example>
@@ -70,7 +65,7 @@ export function NumberFieldPage() {
 
 			<Section
 				title="One large amount"
-				description="For the figure a screen asks for, such as an amount to send. The symbol sits a step smaller, and the field grows with the digits. Name the currency in the label."
+				description="For the figure a screen asks for, such as an amount to send. Name the currency in the label."
 			>
 				<Example
 					code={`<Field label="Amount in US dollars" description="$12,480.20 available">
@@ -105,7 +100,7 @@ export function NumberFieldPage() {
 
 			<Section
 				title="Sizes"
-				description="The field ladder Input, Select, Combobox and DatePicker share: md for a form, sm for a toolbar row beside sm buttons, xs for a tool panel. The steppers step down with the field."
+				description="Medium for a form, small for a toolbar row, extra small for a tool panel. Input, Select, Combobox and DatePicker share the same three."
 			>
 				<Example
 					code={`<NumberField defaultValue={4} size="md" aria-label="Medium" />
@@ -121,9 +116,9 @@ export function NumberFieldPage() {
 			</Section>
 
 			<Section title="Disabled">
-				<Example code="<NumberField defaultValue={3} disabled />">
+				<Example code='<NumberField defaultValue={3} disabled aria-label="Seats" />'>
 					<div className="w-full max-w-48">
-						<NumberField defaultValue={3} disabled />
+						<NumberField defaultValue={3} disabled aria-label="Seats" />
 					</div>
 				</Example>
 			</Section>

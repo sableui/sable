@@ -49,17 +49,32 @@ export function TooltipPage() {
 					<Tooltip>
 						<TooltipTrigger
 							render={
-								<Button variant="ghost" size="icon-sm" aria-label="Info">
-									<Icon name="info" className="text-base" />
+								<Button variant="ghost" size="icon-sm" aria-label="Settings">
+									<Icon name="gear" className="text-base" />
 								</Button>
 							}
 						/>
-						<TooltipContent>Saved to your workspace.</TooltipContent>
+						<TooltipContent>Settings</TooltipContent>
 					</Tooltip>
 
 					<Tooltip>
-						<TooltipTrigger render={<Button variant="secondary">Hover me</Button>} />
-						<TooltipContent>A short, supplementary label.</TooltipContent>
+						<TooltipTrigger render={<Button variant="secondary">Invite</Button>} />
+						<TooltipContent>Up to 10 people on this plan</TooltipContent>
+					</Tooltip>
+				</Example>
+			</Section>
+
+			<Section
+				title="With an arrow"
+				description="A small pointer toward the element it describes."
+			>
+				<Example>
+					<Tooltip>
+						<TooltipTrigger render={<Button variant="secondary">Publish</Button>} />
+						<TooltipContent>
+							Shares this report with your team
+							<TooltipArrow />
+						</TooltipContent>
 					</Tooltip>
 				</Example>
 			</Section>
@@ -94,23 +109,8 @@ export function TooltipPage() {
 			</Section>
 
 			<Section
-				title="With an arrow"
-				description="A small pointer toward the element it describes."
-			>
-				<Example>
-					<Tooltip>
-						<TooltipTrigger render={<Button>Publish</Button>} />
-						<TooltipContent>
-							Shares this report with your team.
-							<TooltipArrow />
-						</TooltipContent>
-					</Tooltip>
-				</Example>
-			</Section>
-
-			<Section
 				title="Shared across a toolbar"
-				description="Wrap a row of SimpleTooltips in TooltipGroup and they share one tooltip. Move along the row: it glides to the next button and swaps its label, instead of closing and opening again."
+				description="A row inside TooltipGroup shares one tooltip, which glides from button to button."
 			>
 				<Example
 					code={`<TooltipGroup>

@@ -9,8 +9,8 @@ import {
 } from "../../components/docs-ui"
 
 const SOURCES = [
-	{ id: "scoop", label: "Scoop Data", detail: "Sales & churn metrics" },
-	{ id: "flavors", label: "Flavour records", detail: "26 makers, tags, links" },
+	{ id: "scoop", label: "Scoop Data", detail: "Sales and churn metrics" },
+	{ id: "flavors", label: "Flavor records", detail: "26 makers, tags, links" },
 	{ id: "web", label: "Web search", detail: "Real-time news and info" },
 	{
 		id: "notes",
@@ -66,10 +66,7 @@ export function GlidingHighlightPage() {
 				</Example>
 			</Section>
 
-			<Section
-				title="Keyboard"
-				description="Focus the list and use the arrow keys; the eye can follow the moving highlight."
-			>
+			<Section title="Keyboard" description="Focus the list and use the arrow keys.">
 				<Example>
 					{/* design-lint-disable-next-line hand-rolled-control -- the demo IS a custom keyboard list, the case GlidingHighlight exists for */}
 					<div

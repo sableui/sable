@@ -18,7 +18,7 @@ export function FeedbackPage() {
 
 			<Section
 				title="Basic"
-				description="Opens a small form with a rating row and a message. Sending swaps the form for a drawn check and a thanks line in the same box, then the popover closes on its own."
+				description="A rating and a message. After sending, a thanks line replaces the form and the popover closes."
 			>
 				<Example>
 					<Feedback
@@ -38,7 +38,7 @@ export function FeedbackPage() {
 						label="Tell us"
 						heading="How are we doing?"
 						placeholder="Describe the issue…"
-						submitLabel="Send it"
+						submitLabel="Send feedback"
 					/>
 				</Example>
 			</Section>
@@ -51,7 +51,7 @@ export function FeedbackPage() {
 					<Feedback
 						ratings={[
 							{ value: "bad", label: "Bad" },
-							{ value: "ok", label: "Ok" },
+							{ value: "ok", label: "OK" },
 							{ value: "good", label: "Good" },
 						]}
 					/>

@@ -14,7 +14,10 @@ export function RadarChartPage() {
 			<PageHeader eyebrow="Components" title="Radar Chart" lede={ledeFor(radarChartMeta)} />
 			<ComponentPlayground meta={radarChartMeta} />
 
-			<Section title="Default" description="The polygon grows from the centre as the chart scrolls into view.">
+			<Section
+				title="Basic"
+				description="The polygon grows from the center as the chart scrolls into view."
+			>
 				<Example replayable>
 					<RadarChart label="Atlas scores" data={SCORES} index="skill" series={ATLAS} />
 				</Example>
@@ -38,7 +41,7 @@ export function RadarChartPage() {
 				</Example>
 			</Section>
 
-			<Section title="Grid" description="Circular, filled, or none — and a radius scale.">
+			<Section title="Grid" description="Circular, filled or no grid, and a radius scale.">
 				<Example replayable>
 					<Grid cols={{ base: 1, md: 2 }} gap={3} className="w-full">
 						<RadarChart label="Atlas scores, circular grid" data={SCORES} index="skill" series={ATLAS} grid="circle" />

@@ -5,6 +5,7 @@ import {
 	BreadcrumbSeparator,
 	Button,
 	ButtonGroup,
+	Code,
 	CodeBlock,
 	Collapsible,
 	CollapsibleIndicator,
@@ -17,9 +18,14 @@ import {
 	MenuLinkItem,
 	MenuSeparator,
 	MenuTrigger,
-	Note,
 	PageHeader as SablePageHeader,
 	SectionHeader,
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
 	Tabs,
 	TabsList,
 	TabsPanel,
@@ -41,6 +47,7 @@ import { hasPreview, PREVIEW_LOADERS } from "../lib/previews"
 import type { PreviewSlug } from "../lib/preview-index"
 import site from "../site-meta.json"
 import { CurrentRouteContext, PageTrailContext, hrefFor } from "../lib/router"
+import { codeSpans } from "./Markdown"
 import { PreviewMotionMenu, PreviewMotionScope, PreviewReplayButton, usePreviewMotion } from "./preview-motion"
 
 export function PageHeader({
@@ -75,14 +82,15 @@ export function PageHeader({
 			    `eyebrow` is accepted for compatibility and ignored. */}
 			<SablePageHeader
 				title={title}
-				description={lede}
+				description={lede && codeSpans(lede)}
 				actions={twin ? <PageActions href={twin} /> : undefined}
 				// The lede is set on the header's own paragraph, not a span of another
 				// size inside it: two sizes in one line box make the line taller than
 				// its line height.
 				// The header spans the content column so its actions sit on the column's
 				// edge; only the lede keeps the reading measure.
-				className="mb-12 gap-2 pb-0 text-body-md [&>p]:max-w-(--measure-prose) [&>p]:text-body-md [&>p]:text-pretty"
+				// `_p`, not `>p`: the header nests its description beside the title.
+				className="mb-12 gap-2 pb-0 [&_p]:max-w-(--measure-prose) [&_p]:text-body-md"
 				data-eyebrow={eyebrow ? "" : undefined}
 			/>
 		</>
@@ -225,23 +233,23 @@ export function Section({
 	/** An anchor (`/page#id`): the search palette lands on sections that have one. */
 	id?: string
 	title: string
-	description?: string
-	children: ReactNode
+	/** A string's `code spans` are set as code. */
+	description?: ReactNode
+	children?: ReactNode
 }) {
 	return (
 		<section id={id} className="mt-14 scroll-mt-24 first:mt-0">
-			{/* Sable's own SectionHeader, dogfooded; the docs set the measure, the
-			    space below, and a reading-size description. */}
+			{/* Sable's own SectionHeader, dogfooded; the docs set the measure and a
+			    reading-size description. Its tier is the guides' h2 too (Markdown). */}
 			<SectionHeader
-				size="sm"
 				title={title}
-				description={description}
-				className="mb-6 max-w-(--measure-prose) [&>p]:text-body-md"
+				description={typeof description === "string" ? codeSpans(description) : description}
+				className="max-w-(--measure-prose) [&_p]:text-body-md"
 			/>
 			{/* Stacked with one gap, so consecutive examples never touch. Example
 			    applies its className to the stage INSIDE its frame, so a margin
 			    passed to it spaced the content, not the boxes. */}
-			<div className="docs-section-body grid min-w-0 gap-4">{children}</div>
+			{children ? <div className="docs-section-body mt-6 grid min-w-0 gap-4">{children}</div> : null}
 		</section>
 	)
 }
@@ -431,13 +439,10 @@ export function ComponentPlayground({ meta }: { meta: ComponentMeta }) {
 	if (!hasPreview(slug)) return null
 	const Loaded = playgroundFor(slug)
 	return (
-		<Section
-			title="Playground"
-			description="Try the options live."
-		>
+		<Section title="Playground">
 			{/* Holds the playground's usual height while its module loads, so the
 			    sections below do not jump when it arrives. */}
-			<Suspense fallback={<div aria-busy="true" className="min-h-96 rounded-lg border border-border" />}>
+			<Suspense fallback={<div aria-busy="true" className="min-h-96 rounded-xl border border-border" />}>
 				<Loaded />
 			</Suspense>
 		</Section>
@@ -483,17 +488,14 @@ function playgroundFor(slug: PreviewSlug): ComponentType {
 
 export function InlineCode({ children, className }: { children: ReactNode; className?: string }) {
 	return (
-		<code className={cn("text-mono-sm rounded bg-muted px-1.5 py-0.5", className)}>
-			{children}
-		</code>
+		<Code className={className}>{children}</Code>
 	)
 }
 
-function MetaCode({ children }: { children: ReactNode }) {
-	return <code className="text-mono-sm text-muted-foreground">{children}</code>
-}
-
-/** Shared scaffold for the props / subcomponents tables — one styling source. */
+/**
+ * Shared scaffold for the props / parts tables. It bleeds, so its text and rules
+ * sit on the panel's own edge instead of drawing a second box inside it.
+ */
 function MetaTable({
 	head,
 	rows,
@@ -502,97 +504,82 @@ function MetaTable({
 	rows: { key: string; cells: ReactNode[] }[]
 }) {
 	return (
-		<div className="overflow-x-auto scrollbar-quiet rounded-lg border border-border">
-			<table className="w-full text-left">
-				<thead>
-					<tr className="border-b border-border bg-muted/40">
-						{head.map((h) => (
-							<th key={h} className="text-label-md text-muted-foreground p-3">
-								{h}
-							</th>
-						))}
-					</tr>
-				</thead>
-				<tbody>
-					{rows.map((r) => (
-						<tr
-							key={r.key}
-							className="border-b border-border align-top last:border-0"
-						>
-							<td className="text-title-sm whitespace-nowrap p-3">
-								{r.cells[0]}
-							</td>
-							{r.cells.slice(1, -1).map((c, i) => (
-								<td key={head[i + 1]} className="p-3">
-									{c}
-								</td>
-							))}
-							<td className="text-body-sm text-muted-foreground p-3">
-								{r.cells[r.cells.length - 1]}
-							</td>
-						</tr>
+		<Table bleed>
+			<TableHeader>
+				<TableRow>
+					{head.map((h) => (
+						<TableHead key={h}>{h}</TableHead>
 					))}
-				</tbody>
-			</table>
-		</div>
+				</TableRow>
+			</TableHeader>
+			<TableBody>
+				{rows.map((r) => (
+					<TableRow key={r.key}>
+						{r.cells.map((c, i) => (
+							<TableCell
+								key={head[i]}
+								className={cn(
+									"align-top",
+									i === r.cells.length - 1 && "min-w-64",
+								)}
+							>
+								{c}
+							</TableCell>
+						))}
+					</TableRow>
+				))}
+			</TableBody>
+		</Table>
 	)
+}
+
+/** A row's name. One row can name several parts ("A / B / C"), which wrap. */
+function MetaName({ children }: { children: string }) {
+	return (
+		<span className="flex flex-wrap gap-1">
+			{children.split(" / ").map((name) => (
+				<Code key={name} className="whitespace-nowrap">{name}</Code>
+			))}
+		</span>
+	)
+}
+
+function MetaCode({ children }: { children: ReactNode }) {
+	return <code className="text-mono-caption text-muted-foreground">{children}</code>
 }
 
 export function PropsTable({ meta }: { meta: ComponentMeta }) {
 	return (
-		<div className="grid gap-6">
-			<MetaTable
-				head={["Prop", "Type", "Default", "Description"]}
-				rows={meta.props.map((p) => ({
-					key: p.name,
-					cells: [
-						p.name,
-						<MetaCode key="type">{p.type}</MetaCode>,
-						<MetaCode key="default">{p.default ?? "—"}</MetaCode>,
-						p.description,
-					],
-				}))}
-			/>
+		<div className="grid min-w-0 gap-8">
+			<DetailBlock title="Props">
+				<MetaTable
+					head={["Prop", "Type", "Default", "Description"]}
+					rows={meta.props.map((p) => ({
+						key: p.name,
+						cells: [
+							<MetaName key="name">{p.name}</MetaName>,
+							<MetaCode key="type">{p.type}</MetaCode>,
+							p.default ? <MetaCode key="default">{p.default}</MetaCode> : null,
+							codeSpans(p.description),
+						],
+					}))}
+				/>
+			</DetailBlock>
 			{meta.subcomponents?.length ? (
-				<div>
-					<p className="text-label-md text-muted-foreground mb-2">
-						Subcomponents — composed as JSX children, not props
-					</p>
+				<DetailBlock title="Subcomponents">
 					<MetaTable
 						head={["Component", "Props", "Description"]}
 						rows={meta.subcomponents.map((s) => ({
 							key: s.name,
 							cells: [
-								s.name,
+								<MetaName key="name">{s.name}</MetaName>,
 								<MetaCode key="type">{s.type}</MetaCode>,
-								s.description,
+								codeSpans(s.description),
 							],
 						}))}
 					/>
-				</div>
+				</DetailBlock>
 			) : null}
-		</div>
-	)
-}
-
-function MetaPanel({
-	title,
-	children,
-	className,
-}: {
-	title: string
-	children: ReactNode
-	className?: string
-}) {
-	return (
-		<div
-			className={cn(
-				"rounded-lg border border-border bg-background p-4 md:p-5",
-				className,
-			)}
-		>
-			<h3 className="text-title-sm mb-3">{title}</h3>
-			{children}
 		</div>
 	)
 }
@@ -609,43 +596,20 @@ function PracticeList({
 	if (!items.length) return null
 
 	return (
-		<div className="p-4 md:p-5">
+		<div>
 			<h3
 				className={cn(
-					"text-title-sm mb-3",
+					"text-title-lg mb-3",
 					tone === "success" ? "text-success" : "text-destructive",
 				)}
 			>
 				{title}
 			</h3>
-			<ul className="text-body-sm text-muted-foreground grid max-w-(--measure-prose) gap-2.5">
+			<ul className="sable-list max-w-(--measure-prose)">
 				{items.map((item) => (
-					<li key={item}>{item}</li>
+					<li key={item}>{codeSpans(item)}</li>
 				))}
 			</ul>
-		</div>
-	)
-}
-
-function MetaPills({ items }: { items: string[] }) {
-	if (!items.length) {
-		return (
-			<p className="text-body-sm text-muted-foreground">
-				No semantic tokens read directly.
-			</p>
-		)
-	}
-
-	return (
-		<div className="flex flex-wrap gap-1.5">
-			{items.map((item) => (
-				<code
-					key={item}
-					className="text-mono-sm rounded bg-muted px-1.5 py-0.5 text-muted-foreground"
-				>
-					{item}
-				</code>
-			))}
 		</div>
 	)
 }
@@ -702,22 +666,22 @@ export function MetaFooter({ meta }: { meta: ComponentMeta }) {
 	return (
 		<>
 			{resolvedMeta.composition ? (
-				<Section title="A reference layout">
-					<Note tone="info" className="max-w-(--measure-prose)">
-						{componentLabel(meta.name)} is a designed arrangement, not a behaviour. Use it when its layout fits your
-						product. When it doesn't, compose your own from {resolvedMeta.composition}: that is the intended path, not a
-						workaround.
-					</Note>
-				</Section>
+				<Section
+					title="A reference layout"
+					description={
+						<>
+							Use {componentLabel(meta.name)} when its layout fits your product. Otherwise compose your own from{" "}
+							{resolvedMeta.composition}.
+						</>
+					}
+				/>
 			) : null}
 
 			{dos.length || donts.length ? (
 				<Section title="Do's and don'ts">
-					<div className="overflow-hidden rounded-xl border border-border bg-background">
-						<div className="grid divide-y divide-border md:grid-cols-2 md:divide-x md:divide-y-0">
-							<PracticeList title="Do" tone="success" items={dos} />
-							<PracticeList title="Don't" tone="destructive" items={donts} />
-						</div>
+					<div className="grid gap-8 md:grid-cols-2">
+						<PracticeList title="Do" tone="success" items={dos} />
+						<PracticeList title="Don't" tone="destructive" items={donts} />
 					</div>
 				</Section>
 			) : null}
@@ -747,20 +711,21 @@ export function MetaFooter({ meta }: { meta: ComponentMeta }) {
 function DeveloperDetails({ meta }: { meta: ComponentMeta }) {
 	return (
 		<Collapsible className="mt-14 rounded-xl border border-border">
-			<CollapsibleTrigger className="group/collapsible flex w-full items-center justify-between gap-4 rounded-xl px-5 py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
-				<span>
-					<span className="text-title-lg block">Developer details</span>
-					<span className="text-body-sm text-muted-foreground block">
-						Props, parts, tokens and accessibility
+			{/* A heading of its own, so the h3s inside are not filed under Related. */}
+			<h2>
+				<CollapsibleTrigger className="group/collapsible flex w-full items-center justify-between gap-4 rounded-xl px-5 py-4 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring">
+					<span>
+						<span className="text-title-lg block">Developer details</span>
+						<span className="text-body-sm text-muted-foreground block">
+							Props, parts, tokens and accessibility
+						</span>
 					</span>
-				</span>
-				<CollapsibleIndicator className="text-sm" />
-			</CollapsibleTrigger>
+					<CollapsibleIndicator className="text-sm" />
+				</CollapsibleTrigger>
+			</h2>
 			<CollapsiblePanel>
 				<div className="grid gap-8 border-t border-border p-5">
-					<DetailBlock title="Props">
-						<PropsTable meta={meta} />
-					</DetailBlock>
+					<PropsTable meta={meta} />
 					{meta.usage?.anatomy?.length ? (
 						<DetailBlock title="Parts">
 							<MetaTable
@@ -768,30 +733,32 @@ function DeveloperDetails({ meta }: { meta: ComponentMeta }) {
 								rows={meta.usage.anatomy.map((part) => ({
 									key: part.name,
 									cells: [
-										part.name,
-										<MetaCode key="required">
-											{part.required ? "yes" : "optional"}
-										</MetaCode>,
-										part.description,
+										<MetaName key="name">{part.name}</MetaName>,
+										part.required ? "Yes" : "Optional",
+										codeSpans(part.description),
 									],
 								}))}
 							/>
 						</DetailBlock>
 					) : null}
-					<div className="grid gap-4 md:grid-cols-2">
-						<MetaPanel title="Tokens used">
-							<MetaPills items={meta.tokensUsed} />
-						</MetaPanel>
-						{meta.a11y?.length ? (
-							<MetaPanel title="Accessibility">
-								<ul className="text-body-sm text-muted-foreground max-w-(--measure-prose) space-y-1.5">
-									{meta.a11y.map((a) => (
-										<li key={a}>{a}</li>
-									))}
-								</ul>
-							</MetaPanel>
-						) : null}
-					</div>
+					{meta.tokensUsed.length ? (
+						<DetailBlock title="Tokens">
+							<div className="flex flex-wrap gap-2 text-body-sm">
+								{meta.tokensUsed.map((token) => (
+									<Code key={token}>{token}</Code>
+								))}
+							</div>
+						</DetailBlock>
+					) : null}
+					{meta.a11y?.length ? (
+						<DetailBlock title="Accessibility">
+							<ul className="sable-list max-w-(--measure-prose)">
+								{meta.a11y.map((a) => (
+									<li key={a}>{codeSpans(a)}</li>
+								))}
+							</ul>
+						</DetailBlock>
+					) : null}
 				</div>
 			</CollapsiblePanel>
 		</Collapsible>
@@ -800,8 +767,8 @@ function DeveloperDetails({ meta }: { meta: ComponentMeta }) {
 
 function DetailBlock({ title, children }: { title: string; children: ReactNode }) {
 	return (
-		<div>
-			<h3 className="text-title-sm mb-3">{title}</h3>
+		<div className="min-w-0">
+			<h3 className="text-title-lg mb-2">{title}</h3>
 			{children}
 		</div>
 	)

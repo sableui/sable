@@ -73,10 +73,7 @@ export function CheckboxPage() {
 				lede={ledeFor(checkboxMeta)}
 			/>
 
-			<Section
-				title="States"
-				description="Checking draws the tick in from its leading stroke; the dash wipes in the same way. Unchecking just fades."
-			>
+			<Section title="States" description="Checked draws a tick, mixed a dash.">
 				<Example
 					code={`<Checkbox />
 <Checkbox defaultChecked />
@@ -84,11 +81,11 @@ export function CheckboxPage() {
 <Checkbox disabled />
 <Checkbox defaultChecked disabled />`}
 				>
-					<Checkbox />
-					<Checkbox defaultChecked />
-					<Checkbox indeterminate />
-					<Checkbox disabled />
-					<Checkbox defaultChecked disabled />
+					<Checkbox aria-label="Unchecked" />
+					<Checkbox aria-label="Checked" defaultChecked />
+					<Checkbox aria-label="Mixed" indeterminate />
+					<Checkbox aria-label="Disabled" disabled />
+					<Checkbox aria-label="Checked and disabled" defaultChecked disabled />
 				</Example>
 			</Section>
 

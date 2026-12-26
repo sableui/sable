@@ -77,6 +77,7 @@ function EditorMenubar() {
 				<MenubarTrigger>Help</MenubarTrigger>
 				<MenuContent>
 					<MenuLinkItem href="/llms.txt">Documentation</MenuLinkItem>
+					<MenuItem shortcut="Ctrl /">Keyboard shortcuts</MenuItem>
 				</MenuContent>
 			</Menu>
 		</Menubar>
@@ -90,7 +91,7 @@ export function MenubarPage() {
 
 			<Section
 				title="Editor menus"
-				description="Open one menu, then point at the next title: the bar switches menus without another click. With the keyboard, ←/→ move between titles and ↓ opens one. Each command shows its key in the row's shortcut column."
+				description="Open one menu, then point at the next title to switch. From the keyboard, ← and → move between titles and ↓ opens one."
 			>
 				<Example
 					code={

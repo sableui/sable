@@ -24,10 +24,7 @@ export function CodePage() {
 				</Example>
 			</Section>
 
-			<Section
-				title="Keys & identifiers"
-				description="Token names and config keys work the same way."
-			>
+			<Section title="Keys and identifiers" description="Token names and config keys work the same way.">
 				<Example>
 					<p className="text-body-md text-foreground">
 						The accent token is <Code>--tone-1</Code> and the path alias{" "}

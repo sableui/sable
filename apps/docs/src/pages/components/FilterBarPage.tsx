@@ -22,7 +22,7 @@ import { Example, ledeFor, MetaFooter, PageHeader, Section } from "../../compone
 /* Sample stays (invented). `quiet` is days since anyone replied. */
 type Stay = { id: string; name: string; type: "hotel" | "cabin" | "apartment"; status: "open" | "held" | "closed"; region: string; quiet: number; rate: number }
 const STAYS: Stay[] = [
-	{ id: "s1", name: "Harbour House", type: "hotel", status: "open", region: "Coast", quiet: 1, rate: 184 },
+	{ id: "s1", name: "Harbor House", type: "hotel", status: "open", region: "Coast", quiet: 1, rate: 184 },
 	{ id: "s2", name: "Pine Ridge Cabin", type: "cabin", status: "held", region: "Highlands", quiet: 12, rate: 132 },
 	{ id: "s3", name: "Station Hotel", type: "hotel", status: "open", region: "City", quiet: 3, rate: 210 },
 	{ id: "s4", name: "Loft on Mercer", type: "apartment", status: "open", region: "City", quiet: 16, rate: 156 },
@@ -93,7 +93,7 @@ function StaysTable() {
 							key: "status",
 							header: "Status",
 							cell: (stay) => (
-								<Row gap={2} align="center">
+								<Row gap={1} align="center">
 									<StatusDot tone={STATUS_TONE[stay.status]} />
 									{STATUS_LABEL[stay.status]}
 								</Row>
@@ -176,7 +176,7 @@ const daysFromNow = (n: number) => {
 	return toDay(date)
 }
 const BOOKINGS = [
-	{ guest: "Ines Moreau", stay: "Harbour House", status: "confirmed", arriving: daysFromNow(1) },
+	{ guest: "Ines Moreau", stay: "Harbor House", status: "confirmed", arriving: daysFromNow(1) },
 	{ guest: "Tomas Lind", stay: "Pine Ridge Cabin", status: "pending", arriving: daysFromNow(4) },
 	{ guest: "Asha Rao", stay: "Station Hotel", status: "confirmed", arriving: daysFromNow(12) },
 ]
@@ -250,7 +250,7 @@ export function FilterBarPage() {
 
 			<Section
 				title="Above a table"
-				description="Views change the question, so they sit first as plain toggles. Filters narrow the answer: each one says its name until it is set, then its value. The bar reports changes and the app filters its own rows."
+				description="Views change the question, so they sit first. Filters narrow the answer. The bar reports changes and the app filters its own rows."
 			>
 				<Example
 					code={`const [view, setView] = useState("all")
@@ -294,7 +294,7 @@ const shown = stays.filter(
 
 			<Section
 				title="In a narrow space"
-				description="The bar follows its own width, so this happens on a phone and in a docked panel alike. The filters open in a sheet, the button counts how many are set, and each one becomes a chip that removes it. The search field stays in the bar."
+				description="The bar follows its own width, on a phone or in a docked panel. The filters open in a sheet, and each one set becomes a chip that removes it."
 			>
 				<Example>
 					<Card className="w-full max-w-sm">
@@ -327,7 +327,7 @@ const shown = stays.filter(
 
 			<Section
 				title="A filter with its own control"
-				description="A date or a price range is not a list of options. Give the filter render, which draws the control, and summarize, which says its value for the trigger and the chip. The values are still strings, so a range is its two ends."
+				description="For a date or a price range: render draws the control, and summarize says its value for the trigger and the chip."
 			>
 				<Example
 					code={`/* Values are strings, so they survive a URL. A range is two ISO days. */

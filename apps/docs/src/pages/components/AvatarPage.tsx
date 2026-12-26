@@ -60,7 +60,7 @@ export function AvatarPage() {
 
 			<Section
 				title="Art fallback"
-				description="variant=&quot;art&quot; paints the initials over GradientArt seeded by the person, so everyone without a photo gets their own, stable colour from the theme."
+				description='Use variant="art" to paint the initials over art seeded by the person, so everyone without a photo gets their own, stable color.'
 			>
 				<Example
 					code={`<Avatar variant="art" fallback="MO" alt="Mara Okafor" />
@@ -85,14 +85,14 @@ export function AvatarPage() {
 				title="Broken image"
 				description="A photo that fails to load falls back to initials."
 			>
-				<Example code='<Avatar src="/missing.png" alt="Missing" fallback="MX" />'>
-					<Avatar src="/does-not-exist.png" alt="Missing" fallback="MX" />
+				<Example code='<Avatar src="/missing.png" alt="Mina Xu" fallback="MX" />'>
+					<Avatar src="/does-not-exist.png" alt="Mina Xu" fallback="MX" />
 				</Example>
 			</Section>
 
 			<Section
 				title="Sizes"
-				description="2xs and xs for compact workspace rows: 20 and 24px. sm, md and lg for rows: 32, 40 and 48px. xl (96px) and 2xl (160px) are portraits — a profile header, an artist hero, a roster tile. The initials and a status dot scale with them."
+				description="2xs and xs for compact workspace rows, sm to lg for lists, xl and 2xl for portraits. The initials and the status dot scale with them."
 			>
 				<Example
 					code={`<Avatar src="/media/avatars/ana-chen.jpg" alt="Ana Chen" fallback="AC" size="2xs" />
@@ -116,8 +116,8 @@ export function AvatarPage() {
 			</Section>
 
 			<Section
-				title="Marks for what is not a person"
-				description='shape="square" for a workspace, a project, an org or a team, so circles keep meaning people. tone paints a palette family behind the initials, one colour per project, held to contrast in every theme.'
+				title="Workspaces, projects and teams"
+				description='Use shape="square" to keep circles for people, and tone to give each project its own color.'
 			>
 				<Example
 					code={`<Avatar shape="square" tone="teal" size="xs" fallback="N" alt="Northwind storefront" />
@@ -135,8 +135,8 @@ export function AvatarPage() {
 			</Section>
 
 			<Section
-				title="Company and merchant marks"
-				description='For a list of companies or merchants, where some have a logo and some do not. src with fit="contain" shows the logo whole; without one, tone="auto" picks a colour from the name, the same one everywhere that company appears.'
+				title="Companies and merchants"
+				description='Use fit="contain" to show a logo whole. Without a logo, tone="auto" picks a color from the name, the same one everywhere.'
 			>
 				<Example
 					code={`<Entity
@@ -178,15 +178,12 @@ export function AvatarPage() {
 				</Example>
 			</Section>
 
-			<Section
-				title="Portraits"
-				description="Without a photo the portrait sizes keep the initials at about a third of the circle, and the status dot and its cut-out ring grow with it instead of shrinking to a speck."
-			>
+			<Section title="Portraits" description="The initials, the status dot and its ring grow with the circle.">
 				<Example
 					code={`<div className="flex flex-col items-center gap-3 text-center">
 	<Avatar variant="art" size="2xl" fallback="LV" alt="Lena Vale" status={<StatusDot tone="success" />} />
 	<div className="flex flex-col gap-1">
-		<h1 className="text-heading-1">Lena Vale</h1>
+		<p className="text-heading-2">Lena Vale</p>
 		<p className="text-body-sm text-muted-foreground">1.2M monthly listeners</p>
 	</div>
 </div>`}
@@ -200,21 +197,17 @@ export function AvatarPage() {
 							</div>
 						</div>
 						<div className="flex flex-col items-center gap-3 text-center">
-							<Avatar variant="art" size="xl" fallback="HL" alt="Harbour Lights" status={<StatusDot tone="success" />} />
+							<Avatar variant="art" size="xl" fallback="HL" alt="Harbor Lights" status={<StatusDot tone="success" />} />
 							<div className="flex flex-col gap-1">
-								<p className="text-title-lg">Harbour Lights</p>
+								<p className="text-title-lg">Harbor Lights</p>
 								<p className="text-body-sm text-muted-foreground">Following</p>
 							</div>
 						</div>
-						<Avatar size="xl" fallback="JT" alt="June Tamsin" />
 					</div>
 				</Example>
 			</Section>
 
-			<Section
-				title="With status"
-				description="A presence dot on the bottom edge, ringed in the surface colour so it reads as a cut-out."
-			>
+			<Section title="With status" description="A presence dot on the bottom edge, ringed in the surface color.">
 				<Example
 					code={`<Entity
   leading={<Avatar src="/media/avatars/nova-reed.jpg" alt="Nova Reed" fallback="NR" status={<StatusDot tone="success" />} />}

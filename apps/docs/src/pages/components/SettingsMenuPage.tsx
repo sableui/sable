@@ -34,7 +34,7 @@ function ModelSwitcher() {
 	const model = MODELS.find((m) => m.id === modelId) ?? MODELS[0]
 
 	return (
-		<div className="flex w-full flex-col gap-3">
+		<div className="w-full max-w-2xl">
 			<ChatComposer
 				placeholder="Ask anything…"
 				onAttach={() => undefined}
@@ -82,9 +82,6 @@ function ModelSwitcher() {
 					</SettingsMenu>
 				}
 			/>
-			<p className="text-mono-caption text-muted-foreground">
-				{model.name} · {effort} · {speed}
-			</p>
 		</div>
 	)
 }
@@ -99,7 +96,7 @@ function ExportOptions() {
 			side="bottom"
 			align="start"
 			variant="subtle"
-			summary={`${format} · ${quality}`}
+			summary={`${format}, ${quality.toLowerCase()}`}
 			label="Change export options"
 		>
 			<SettingsRow label="Format" value={format}>
@@ -130,7 +127,7 @@ function Treatments() {
 	const [subtleMode, setSubtleMode] = useState("Standard")
 	return (
 		<div className="flex flex-wrap items-center gap-6">
-			<SettingsMenu summary={`Ghost · ${ghostMode}`} side="bottom" label="Change mode">
+			<SettingsMenu summary={ghostMode} side="bottom" label="Change mode">
 				<SettingsRow label="Mode" value={ghostMode}>
 					<MenuRadioGroup value={ghostMode} onValueChange={setGhostMode}>
 						<MenuRadioItem value="Standard">Standard</MenuRadioItem>
@@ -138,7 +135,7 @@ function Treatments() {
 					</MenuRadioGroup>
 				</SettingsRow>
 			</SettingsMenu>
-			<SettingsMenu variant="subtle" summary={`Subtle · ${subtleMode}`} side="bottom" label="Change mode">
+			<SettingsMenu variant="subtle" summary={subtleMode} side="bottom" label="Change mode">
 				<SettingsRow label="Mode" value={subtleMode}>
 					<MenuRadioGroup value={subtleMode} onValueChange={setSubtleMode}>
 						<MenuRadioItem value="Standard">Standard</MenuRadioItem>
@@ -161,28 +158,22 @@ export function SettingsMenuPage() {
 
 			<ComponentPlayground meta={settingsMenuMeta} />
 
-			<Section
-				title="A model switcher"
-				description="Shows the active model and effort, and opens to change them."
-			>
-				<Example>
-					<ModelSwitcher />
-				</Example>
-			</Section>
-
-			<Section
-				title="Export options"
-				description="The same shape works for any group of related settings."
-			>
+			<Section title="Basic" description="Shows the current values, and opens to change them.">
 				<Example>
 					<ExportOptions />
 				</Example>
 			</Section>
 
 			<Section
-				title="Two treatments"
-				description="Ghost blends into a toolbar. Subtle adds a fill so it doesn't float."
+				title="In a chat composer"
+				description="The active model and effort, beside the message they apply to."
 			>
+				<Example>
+					<ModelSwitcher />
+				</Example>
+			</Section>
+
+			<Section title="Variants" description="Ghost blends into a toolbar. Subtle adds a fill.">
 				<Example>
 					<Treatments />
 				</Example>

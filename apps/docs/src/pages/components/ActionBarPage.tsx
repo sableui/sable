@@ -3,6 +3,8 @@ import {
 	actionBarMeta,
 	Avatar,
 	Button,
+	FactItem,
+	FactList,
 	Field,
 	Icon,
 	Input,
@@ -40,22 +42,21 @@ const details = [
 function Scrolls({ children, label }: { children: ReactNode; label: string }) {
 	return (
 		// biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll region has to be reachable to be scrolled from the keyboard.
-		<div role="region" aria-label={label} tabIndex={0} className="h-80 w-full overflow-y-auto overscroll-contain rounded-lg border border-border bg-background scrollbar-quiet motion-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+		<div role="region" aria-label={label} tabIndex={0} className="h-80 w-full overflow-y-auto overscroll-contain scrollbar-quiet motion-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
 			{children}
 		</div>
 	)
 }
 
-function Facts({ rows }: { rows: readonly (readonly [string, string])[] }) {
+function Facts({ label, rows }: { label: string; rows: readonly (readonly [string, string])[] }) {
 	return (
-		<dl className="divide-y divide-border">
+		<FactList align="end" divided aria-label={label}>
 			{rows.map(([term, value]) => (
-				<div key={term} className="flex justify-between gap-4 py-3 text-body-sm">
-					<dt className="text-muted-foreground">{term}</dt>
-					<dd className="text-end">{value}</dd>
-				</div>
+				<FactItem key={term} term={term}>
+					{value}
+				</FactItem>
 			))}
-		</dl>
+		</FactList>
 	)
 }
 
@@ -66,10 +67,10 @@ export function ActionBarPage() {
 
 			<Section
 				title="A step in a flow"
-				description="Scroll to the end. The top edge is drawn while the list passes beneath the bar, and goes when there is nothing left under it."
+				description="Scroll to the end. The bar has a top edge only while content passes beneath it."
 			>
 				<Example
-					className="!block"
+					flush
 					code={`<main className="flex min-h-dvh flex-col">
 	<Region max="content" className="flex-1 py-10">…</Region>
 	<ActionBar
@@ -81,9 +82,9 @@ export function ActionBarPage() {
 </main>`}
 				>
 					<Scrolls label="Import companies">
-						<div className="p-(--page-inset)">
-							<h3 className="text-heading-4">Which column is which?</h3>
-							<Facts rows={columns} />
+						<div className="flex flex-col gap-2 p-(--page-inset)">
+							<h3 className="text-heading-4">Match your columns</h3>
+							<Facts label="Columns" rows={columns} />
 						</div>
 						<ActionBar
 							max="full"
@@ -98,11 +99,10 @@ export function ActionBarPage() {
 
 			<Section
 				title="A decision on a phone"
-				description="On a phone the facts are taller than the screen, so the decision is pinned under them. stretch lets the two buttons share the width, and the note moves above them."
+				description="The facts are taller than the screen, so the decision is pinned under them. Set stretch to let the two buttons share the width."
 			>
 				<Example
-					className="!block"
-					code={`<Page>
+										code={`<Page>
 	<PaymentDetails />
 	<ActionBar
 		bleed
@@ -121,8 +121,8 @@ export function ActionBarPage() {
 					<Phone>
 						<div className="px-(--page-inset) pt-6">
 							<p className="text-body-sm text-muted-foreground">Bramblewick Fabrication</p>
-							<p className="text-num-xl">$22,480.00</p>
-							<Facts rows={details} />
+							<p className="mb-2 text-num-xl">$22,480.00</p>
+							<Facts label="Payment" rows={details} />
 							<ActionBar
 								bleed
 								stretch
@@ -144,7 +144,7 @@ export function ActionBarPage() {
 
 			<Section
 				title="The same decision on a desktop"
-				description="With staticFrom the bar is pinned on a phone and sits in the side column from that width up, beside the evidence. It loses its surface there and covers nothing. Narrow the window to see it pin."
+				description="With staticFrom, the bar is pinned on a phone and sits beside the evidence from that width up. Narrow the window to see it pin."
 			>
 				<Example
 					className="!block"
@@ -165,7 +165,7 @@ export function ActionBarPage() {
 								<Avatar size="sm" fallback="BF" alt="" />
 								<p className="text-title-lg">Bramblewick Fabrication</p>
 							</div>
-							<Facts rows={details} />
+							<Facts label="Payment" rows={details} />
 						</Stack>
 						<ActionBar
 							stretch
@@ -184,9 +184,9 @@ export function ActionBarPage() {
 				</Example>
 			</Section>
 
-			<Section title="Unsaved changes" description="With no way back, the note starts the bar and says what the buttons are about.">
+			<Section title="Unsaved changes" description="With no way back, the note starts the bar.">
 				<Example
-					className="!block"
+					flush
 					code={`<Page>
 	<CompanyFields />
 	<ActionBar

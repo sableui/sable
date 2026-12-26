@@ -26,12 +26,12 @@ const entry: PreviewEntry = {
 		const size = values.avatarSize === "sm" ? "" : ` size="${values.avatarSize}"`
 		const bubble = values.align === "end" ? ' variant="primary" align="end"' : ""
 		return `<Message${attrs(messageMeta, values, ["align", "avatarSize", "grouped"])}
-messageId={id}
-avatar={<Avatar${size} fallback="CA" />}
-header={<strong>Carla</strong>}
-
-<Bubble${bubble}>Did the deploy finish?</Bubble>
-/Message>`
+	messageId={id}
+	avatar={<Avatar${size} fallback="CA" />}
+	header={<strong>Carla</strong>}
+>
+	<Bubble${bubble}>Did the deploy finish?</Bubble>
+</Message>`
 	},
 }
 

@@ -9,9 +9,9 @@ import {
 } from "../../components/docs-ui"
 
 const PROJECT_FILTERS = [
-	{ id: "all", label: "All 8" },
-	{ id: "products", label: "Products 5" },
-	{ id: "oss", label: "Open source 2" },
+	{ id: "all", label: "All" },
+	{ id: "products", label: "Products" },
+	{ id: "oss", label: "Open source" },
 ] as const
 
 const POST_TYPES = [
@@ -40,10 +40,7 @@ export function SearchInputPage() {
 				lede={ledeFor(searchInputMeta)}
 			/>
 
-			<Section
-				title="Default"
-				description="The clear button fades in once there's text."
-			>
+			<Section title="Basic" description="The clear button appears once there's text.">
 				<Example
 					code={`<Field label="Search posts" className="w-full max-w-80">
   <SearchInput value={query} onValueChange={setQuery} placeholder="Search posts" />
@@ -55,10 +52,7 @@ export function SearchInputPage() {
 				</Example>
 			</Section>
 
-			<Section
-				title="Live filtering"
-				description="Results narrow as you type. The X clears the field."
-			>
+			<Section title="Live filtering" description="Results narrow as you type.">
 				<Example>
 					<div className="flex w-full max-w-80 flex-col gap-3">
 						<Field label="Filter post types">
@@ -85,9 +79,21 @@ export function SearchInputPage() {
 				</Example>
 			</Section>
 
+			<Section title="Uncontrolled" description="With a default value the field tracks its own text.">
+				<Example
+					code={`<Field label="Search customers" className="w-full max-w-80">
+  <SearchInput defaultValue="Morgan" placeholder="Search customers" />
+</Field>`}
+				>
+					<Field label="Search customers" className="w-full max-w-80">
+						<SearchInput defaultValue="Morgan" placeholder="Search customers" />
+					</Field>
+				</Example>
+			</Section>
+
 			<Section
 				title="Sizes"
-				description="The same ladder names as Input, Select and Combobox. md is the form field, sm the toolbar field, xs the inset field of a tool panel. The magnifier and the X scale with the rung and stay centred."
+				description="Medium for a form, small for a toolbar, extra small for a tool panel."
 			>
 				<Example
 					code={`<SearchInput size="md" defaultValue="roadmap" aria-label="Search posts" />
@@ -102,20 +108,33 @@ export function SearchInputPage() {
 				</Example>
 			</Section>
 
+			<Section title="States" description="Error and disabled.">
+				<Example>
+					<div className="flex w-full max-w-80 flex-col gap-3">
+						<Field label="Search posts" error="Search is unavailable right now.">
+							<SearchInput aria-invalid placeholder="Search posts" />
+						</Field>
+						<Field label="Search archive" disabled>
+							<SearchInput disabled placeholder="Search archive" />
+						</Field>
+					</div>
+				</Example>
+			</Section>
+
 			<Section
 				title="Filters with search"
-				description="In a toolbar, size sm shares --control-sm with Pill lg and Button sm, so the chips, the field and the action are one height in either density."
+				description="A small field, a large Pill and a small Button share one height."
 			>
 				<Example
 					code={`<Row gap={2} align="center" justify="between" wrap>
   <Row gap={1}>
-    <Pill size="lg" selected>All 8</Pill>
-    <Pill size="lg">Products 5</Pill>
-    <Pill size="lg">Open source 2</Pill>
+    <Pill size="lg" selected>All</Pill>
+    <Pill size="lg">Products</Pill>
+    <Pill size="lg">Open source</Pill>
   </Row>
   <Row gap={1} align="center">
     <SearchInput size="sm" placeholder="Find a project…" aria-label="Find a project" className="max-w-64" />
-    <Button size="sm" iconStart={<Icon name="plus" />}>New</Button>
+    <Button size="sm" iconStart={<Icon name="plus" />}>New project</Button>
   </Row>
 </Row>`}
 				>
@@ -142,41 +161,10 @@ export function SearchInputPage() {
 								className="max-w-64"
 							/>
 							<Button size="sm" iconStart={<Icon name="plus" />}>
-								New
+								New project
 							</Button>
 						</Row>
 					</Row>
-				</Example>
-			</Section>
-
-			<Section
-				title="Uncontrolled"
-				description="With a default value the field tracks its own text, and the X still clears it."
-			>
-				<Example
-					code={`<Field label="Search customers" className="w-full max-w-80">
-  <SearchInput defaultValue="Morgan" placeholder="Search customers" />
-</Field>`}
-				>
-					<Field label="Search customers" className="w-full max-w-80">
-						<SearchInput defaultValue="Morgan" placeholder="Search customers" />
-					</Field>
-				</Example>
-			</Section>
-
-			<Section
-				title="States"
-				description="Error and disabled."
-			>
-				<Example>
-					<div className="flex w-full max-w-80 flex-col gap-3">
-						<Field label="Search posts" error="Search is unavailable right now.">
-							<SearchInput aria-invalid placeholder="Invalid" />
-						</Field>
-						<Field label="Search archive" disabled>
-							<SearchInput disabled placeholder="Disabled" />
-						</Field>
-					</div>
 				</Example>
 			</Section>
 

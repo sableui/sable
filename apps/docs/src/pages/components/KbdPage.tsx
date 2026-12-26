@@ -27,7 +27,7 @@ export function KbdPage() {
 
 			<Section
 				title="Combo"
-				description="One cap per key inside KbdGroup. With mod, the modifier reads ⌘ on a Mac and Ctrl everywhere else."
+				description="One cap per key. With mod, the modifier reads ⌘ on a Mac and Ctrl everywhere else."
 			>
 				<Example code="<KbdGroup><Kbd mod /><Kbd>⇧</Kbd><Kbd>P</Kbd></KbdGroup>">
 					<KbdGroup>
@@ -56,10 +56,7 @@ export function KbdPage() {
 				</Example>
 			</Section>
 
-			<Section
-				title="Ghost"
-				description="The bare label, for a menu row's shortcut or a tooltip — places that are already a surface of their own."
-			>
+			<Section title="Ghost" description="The bare label, for a menu row's shortcut or a tooltip.">
 				<Example code={'<KbdGroup><Kbd variant="ghost" mod /><Kbd variant="ghost">K</Kbd></KbdGroup>'}>
 					<KbdGroup>
 						<Kbd variant="ghost" mod />

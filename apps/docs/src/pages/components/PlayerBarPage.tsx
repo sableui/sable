@@ -84,15 +84,9 @@ export function PlayerBarPage() {
 		<>
 			<PageHeader eyebrow="Components" title="Player Bar" lede={ledeFor(playerBarMeta)} />
 
-			<Section title="In an app" description="In AppShell's dock, with a track list on the page and the queue docked beside it.">
-				<Grid cols={{ base: 1, sm: 2 }} gap={[5, 3]}>
-					<PreviewCard href="/preview/media-app" title="A small music app" caption="Open it full size, then narrow the window" />
-				</Grid>
-			</Section>
-
 			<Section
 				title="By its own width"
-				description="The same bar three times. It answers to the space it is given, not to the window: below 48rem it is one row with the scrubber along its top edge."
+				description="The same bar at three widths. It answers to the space it is given, not to the window."
 			>
 				<Example code={CODE}>
 					<div className="flex w-full flex-col items-start gap-10">
@@ -111,7 +105,7 @@ export function PlayerBarPage() {
 				</Example>
 			</Section>
 
-			<Section title="Transport and volume" description="Both work outside the bar, with everything shown.">
+			<Section title="Transport and volume" description="Both work outside the bar.">
 				<Example
 					code={`<PlayerTransport playing={playing} onPlayingChange={setPlaying} onPrevious={back} onNext={forward} loading={buffering} />
 <VolumeControl defaultValue={0.4} />`}
@@ -122,6 +116,15 @@ export function PlayerBarPage() {
 						<VolumeControl defaultValue={0.4} />
 					</div>
 				</Example>
+			</Section>
+
+			<Section
+				title="In an app"
+				description="Docked in AppShell, with a track list on the page and the queue beside it."
+			>
+				<Grid cols={{ base: 1, sm: 2 }} gap={[5, 3]}>
+					<PreviewCard href="/preview/media-app" title="A small music app" caption="Open it full size, then narrow the window" />
+				</Grid>
 			</Section>
 
 			<MetaFooter meta={playerBarMeta} />

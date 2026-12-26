@@ -35,8 +35,8 @@ export function SkeletonPage() {
 				title="Text lines"
 				description="A few lines of different widths suggest a paragraph."
 			>
-				<Example className="!block">
-					<div className="max-w-sm space-y-2">
+				<Example>
+					<div className="flex w-full max-w-sm flex-col gap-2">
 						<Skeleton className="h-3 w-full" />
 						<Skeleton className="h-3 w-5/6" />
 						<Skeleton className="h-3 w-2/3" />
@@ -48,20 +48,21 @@ export function SkeletonPage() {
 				title="A loading post"
 				description="Mirror the layout that will load, so nothing jumps when it arrives."
 			>
-				<Example className="!block">
+				<Example>
 					<div
-						className="max-w-md space-y-4"
+						className="flex w-full max-w-md flex-col gap-4"
+						role="status"
 						aria-busy="true"
 						aria-label="Loading post"
 					>
 						<div className="flex items-center gap-3">
 							<Skeleton className="size-10 rounded-full" />
-							<div className="space-y-2">
+							<div className="flex flex-col gap-2">
 								<Skeleton className="h-3 w-32" />
 								<Skeleton className="h-3 w-20" />
 							</div>
 						</div>
-						<div className="space-y-2">
+						<div className="flex flex-col gap-2">
 							<Skeleton className="h-3 w-full" />
 							<Skeleton className="h-3 w-4/5" />
 						</div>

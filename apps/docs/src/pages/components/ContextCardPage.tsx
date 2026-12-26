@@ -35,8 +35,8 @@ export function ContextCardPage() {
 							<ContextCardTrigger
 								render={
 									<a
-										href="/u/ada"
-										className="text-title-sm text-foreground underline-offset-2 motion-interactive hover:underline"
+										href="#profile-ada"
+										className="text-foreground underline underline-offset-4"
 									>
 										@ada
 									</a>
@@ -45,13 +45,12 @@ export function ContextCardPage() {
 							<ContextCardContent>
 								<Entity
 									className="[--entity-px:0] [--entity-py:0]"
-									leading={<Avatar fallback="AL" size="lg" />}
+									leading={<Avatar fallback="AL" alt="" size="lg" />}
 									title="Ada Lovelace"
 									subtitle="@ada"
 								/>
 								<p className="mt-3 text-body-sm text-muted-foreground">
-									Product designer. Building calm tools for small
-									teams.
+									Product designer. Building calm tools for small teams.
 								</p>
 							</ContextCardContent>
 						</ContextCard>{" "}
@@ -71,8 +70,8 @@ export function ContextCardPage() {
 							<ContextCardTrigger
 								render={
 									<a
-										href="/u/nyx"
-										className="text-title-sm text-foreground underline-offset-2 motion-interactive hover:underline"
+										href="#profile-nyx"
+										className="text-foreground underline underline-offset-4"
 									>
 										@nyx
 									</a>
@@ -81,7 +80,7 @@ export function ContextCardPage() {
 							<ContextCardContent>
 								<Entity
 									className="[--entity-px:0] [--entity-py:0]"
-									leading={<Avatar fallback="NY" size="lg" />}
+									leading={<Avatar fallback="NY" alt="" size="lg" />}
 									title="Nyx"
 									subtitle="@nyx"
 								/>
@@ -104,7 +103,7 @@ export function ContextCardPage() {
 			</Section>
 
 			<Section
-				title="Sided with an arrow"
+				title="With an arrow"
 				description="The card can open on any side, with an arrow pointing back at the link."
 			>
 				<Example>
@@ -114,8 +113,8 @@ export function ContextCardPage() {
 							<ContextCardTrigger
 								render={
 									<a
-										href="/u/orb"
-										className="text-title-sm text-foreground underline-offset-2 motion-interactive hover:underline"
+										href="#profile-orb"
+										className="text-foreground underline underline-offset-4"
 									>
 										@orb
 									</a>
@@ -125,7 +124,7 @@ export function ContextCardPage() {
 								<ContextCardArrow />
 								<Entity
 									className="[--entity-px:0] [--entity-py:0]"
-									leading={<Avatar fallback="OR" size="lg" />}
+									leading={<Avatar fallback="OR" alt="" size="lg" />}
 									title="Orb"
 									subtitle="@orb"
 								/>

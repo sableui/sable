@@ -22,7 +22,10 @@ export function SegmentedBarPage() {
 
 			<ComponentPlayground meta={segmentedBarMeta} />
 
-			<Section title="With a legend" description="Colour picks out a segment; the legend's label and share are what a reader compares.">
+			<Section
+				title="With a legend"
+				description="Color picks out a segment. The legend gives its name and share."
+			>
 				<Example>
 					<div className="flex w-full max-w-xs flex-col gap-3">
 						<SegmentedBar label="Revenue by channel" segments={[...SALES]} size="lg" />
@@ -32,7 +35,7 @@ export function SegmentedBarPage() {
 								<li key={s.label} className="flex items-center gap-2 text-body-sm">
 									<StatusDot tone={s.tone} />
 									<span className="flex-1 text-muted-foreground">{s.label}</span>
-									<span className="text-mono-caption">{s.value}%</span>
+									<span className="text-num-sm">{s.value}%</span>
 								</li>
 							))}
 						</ul>
@@ -40,17 +43,7 @@ export function SegmentedBarPage() {
 				</Example>
 			</Section>
 
-			<Section title="Sizes" description="The same three rails as Meter and Progress.">
-				<Example>
-					<div className="flex w-full max-w-xs flex-col gap-4">
-						<SegmentedBar label="Storage" size="sm" segments={[{ label: "Photos", value: 6 }, { label: "Video", value: 3 }, { label: "Docs", value: 1 }]} />
-						<SegmentedBar label="Storage" size="md" segments={[{ label: "Photos", value: 6 }, { label: "Video", value: 3 }, { label: "Docs", value: 1 }]} />
-						<SegmentedBar label="Storage" size="lg" segments={[{ label: "Photos", value: 6 }, { label: "Video", value: 3 }, { label: "Docs", value: 1 }]} />
-					</div>
-				</Example>
-			</Section>
-
-			<Section title="Status tones" description="When the split is a judgement, name the tones.">
+			<Section title="Status tones" description="When the split means good or bad, name the tones.">
 				<Example>
 					<div className="w-full max-w-xs">
 						<SegmentedBar
@@ -61,6 +54,16 @@ export function SegmentedBarPage() {
 								{ label: "Failed", value: 3, tone: "destructive" },
 							]}
 						/>
+					</div>
+				</Example>
+			</Section>
+
+			<Section title="Sizes" description="The same three rails as Meter and Progress.">
+				<Example>
+					<div className="flex w-full max-w-xs flex-col gap-4">
+						<SegmentedBar label="Storage" size="sm" segments={[{ label: "Photos", value: 6 }, { label: "Video", value: 3 }, { label: "Docs", value: 1 }]} />
+						<SegmentedBar label="Storage" size="md" segments={[{ label: "Photos", value: 6 }, { label: "Video", value: 3 }, { label: "Docs", value: 1 }]} />
+						<SegmentedBar label="Storage" size="lg" segments={[{ label: "Photos", value: 6 }, { label: "Video", value: 3 }, { label: "Docs", value: 1 }]} />
 					</div>
 				</Example>
 			</Section>

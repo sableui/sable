@@ -50,7 +50,7 @@ const RANKED_ITEMS: CommandItem[] = [
 		id: "effect-blur",
 		group: "Effects",
 		label: "Blur",
-		icon: "sparkles",
+		icon: "sliders",
 		hint: <Kbd>B</Kbd>,
 		onSelect: () => console.log("blur"),
 	},
@@ -109,7 +109,7 @@ const LONG_ITEMS: CommandItem[] = Array.from({ length: 40 }, (_, index) => ({
 	id: `layer-${index}`,
 	group: index < 20 ? "Layers" : "Effects",
 	label: index < 20 ? `Layer ${index + 1}` : `Effect ${index - 19}`,
-	icon: index < 20 ? "layout" : "sparkles",
+	icon: index < 20 ? "layers" : "sliders",
 	onSelect: () => console.log(index),
 }));
 
@@ -164,7 +164,7 @@ export function CommandMenuPage() {
 								New post
 							</CommandMenuItem>
 							<CommandMenuItem
-								icon="gem"
+								icon="folder"
 								onSelect={() => console.log("new-project")}
 							>
 								New project
@@ -182,7 +182,7 @@ export function CommandMenuPage() {
 
 			<Section
 				title="Trigger"
-				description="The search field in a header that opens the palette. It looks like a search field, but it's a button, and it brings the ⌘K shortcut with it. This one listens for ⌘J, because this site's header already owns ⌘K."
+				description="Looks like a search field, but it's a button, and it brings the shortcut with it. This one listens for ⌘J, because this site's header already owns ⌘K."
 			>
 				<Example
 					code={`const [open, setOpen] = useState(false)
@@ -214,7 +214,7 @@ export function CommandMenuPage() {
 
 			<Section
 				title="Inline"
-				description="The same palette, set into the page instead of opening over it. For a sidebar launcher, a settings search or a demo. Esc clears what you typed."
+				description="The same palette set into the page, for a sidebar launcher or a settings search. Esc clears what you typed."
 			>
 				<Example
 					code={`<CommandMenuPanel
@@ -237,7 +237,7 @@ export function CommandMenuPage() {
 
 			<Section
 				title="Your own leading visual"
-				description="leading takes any node in place of an icon: a product thumbnail, an Avatar. Pair it with stacked for a second line. The field shows a clear button once there is a query."
+				description="Pass leading any node in place of an icon, such as a product thumbnail or an avatar. Set stacked to add a second line."
 			>
 				<Example
 					code={`<CommandMenuPanel
@@ -270,8 +270,8 @@ export function CommandMenuPage() {
 				description="Loose matches rank lower. Commands you can't run stay listed with the reason."
 			>
 				<Example>
-					<Button variant="secondary" onClick={() => setRankedOpen(true)}>
-						Open (ranked)
+					<Button onClick={() => setRankedOpen(true)}>
+						Open command menu
 					</Button>
 					<CommandMenu
 						open={rankedOpen}
@@ -288,8 +288,8 @@ export function CommandMenuPage() {
 				description="The list fades at any edge with more to scroll."
 			>
 				<Example>
-					<Button variant="secondary" onClick={() => setLongOpen(true)}>
-						Open (40 rows)
+					<Button onClick={() => setLongOpen(true)}>
+						Open command menu
 					</Button>
 					<CommandMenu
 						open={longOpen}

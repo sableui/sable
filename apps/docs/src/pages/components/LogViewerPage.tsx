@@ -79,7 +79,7 @@ function LargeDemo() {
 				return {
 					time: `${String(Math.floor(i / 3600) % 24).padStart(2, "0")}:${String(Math.floor(i / 60) % 60).padStart(2, "0")}:${String(i % 60).padStart(2, "0")}`,
 					level: failed ? "error" : "info",
-					text: failed ? "worker-3 job 31416 failed: tile set north-sea-12 has no source" : `worker-${i % 4} job ${i} rendered tile set ${["harbour", "fell-road", "quayside"][i % 3]}-${i % 40} in ${20 + ((i * 7) % 90)} ms`,
+					text: failed ? "worker-3 job 31416 failed: tile set north-sea-12 has no source" : `worker-${i % 4} job ${i} rendered tile set ${["harbor", "fell-road", "quayside"][i % 3]}-${i % 40} in ${20 + ((i * 7) % 90)} ms`,
 				}
 			}),
 		[],
@@ -94,7 +94,7 @@ export function LogViewerPage() {
 
 			<Section
 				title="A failed build"
-				description="It opens at the first error, with the lines that led to it above. Search filters the log, and clearing it returns to where you were."
+				description="It opens at the first error, with the lines that led to it above. Search filters the log."
 			>
 				<Example code={FAILED_CODE}>
 					<LogViewer label="Build log" lines={FAILED} searchable className="max-h-72" />
@@ -103,7 +103,7 @@ export function LogViewerPage() {
 
 			<Section
 				title="Following a stream"
-				description="Start the build, then scroll up: following lets go and offers a way back. Reaching the end resumes it."
+				description="Start the build, then scroll up: following stops and offers a way back."
 			>
 				<Example code={FOLLOW_CODE}>
 					<FollowDemo />
@@ -112,7 +112,7 @@ export function LogViewerPage() {
 
 			<Section
 				title="Requests"
-				description="The status code is a tag, so a long path wraps under itself and the code stays beside the time. In a narrow frame the message moves beneath both."
+				description="The status code is a tag beside the time, so a long path wraps under itself. In a narrow frame the message moves beneath both."
 			>
 				<Example code={REQUESTS_CODE}>
 					<LogViewer label="Requests" lineNumbers={false} searchable lines={REQUESTS} />
@@ -126,7 +126,7 @@ export function LogViewerPage() {
 
 			<Section
 				title="A large log"
-				description="50,000 lines, of which a few hundred are in the page at a time. Search here keeps every line and steps through the matches: press Enter for the next one."
+				description="50,000 lines, with a few hundred in the page at a time. Search keeps every line and steps through the matches with Enter."
 			>
 				<Example code={LARGE_CODE}>
 					<LargeDemo />

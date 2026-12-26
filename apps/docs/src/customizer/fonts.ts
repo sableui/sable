@@ -78,10 +78,10 @@ export const FONT_CATALOG: Record<FontRole, readonly FontEntry[]> = {
 	],
 }
 
-export const ROLE_LABEL: Record<FontRole, { title: string; detail: string }> = {
-	primary: { title: "Primary", detail: "Body and interface" },
-	secondary: { title: "Secondary", detail: "Headings and display" },
-	mono: { title: "Mono", detail: "Code and numbers" },
+export const ROLE_LABEL: Record<FontRole, string> = {
+	primary: "Body",
+	secondary: "Headings",
+	mono: "Mono",
 }
 
 const enc = (family: string) => family.replace(/ /g, "+")

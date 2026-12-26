@@ -2,7 +2,13 @@ import { useState } from "react"
 import {
 	Button,
 	Entity,
+	Field,
+	Input,
 	SearchInput,
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
 	Sheet,
 	SheetClose,
 	SheetContent,
@@ -11,9 +17,12 @@ import {
 	SheetHeader,
 	SheetList,
 	sheetMeta,
-	SheetTitle,
 	type SheetSnapPoint,
+	SheetTitle,
 	SheetTrigger,
+	SideNav,
+	SideNavItem,
+	Switch,
 } from "@sableui/react"
 import {
 	ComponentPlayground,
@@ -81,7 +90,6 @@ function OwnButtonDemo() {
 				<SheetContent side="right">
 					<SheetHeader>
 						<SheetTitle>Find a place</SheetTitle>
-						<SheetDescription>Close it and focus lands back on the button.</SheetDescription>
 					</SheetHeader>
 					{/* biome-ignore lint/a11y/noAutofocus: the demo shows focus return past an autofocused field */}
 					<SearchInput autoFocus placeholder="Search nearby" aria-label="Search nearby" />
@@ -100,11 +108,11 @@ export function SheetPage() {
 
 			<Section
 				title="Basic"
-				description="A panel that slides in from the edge, keeping the page behind it in view."
+				description="Slides in from the edge and keeps the page behind it in view."
 			>
 				<Example>
 					<Sheet>
-						<SheetTrigger render={<Button>Open sheet</Button>} />
+						<SheetTrigger render={<Button variant="secondary">Plan details</Button>} />
 						<SheetContent>
 							<SheetHeader>
 								<SheetTitle>Plan details</SheetTitle>
@@ -126,15 +134,15 @@ export function SheetPage() {
 
 			<Section
 				title="Sides"
-				description="Side sheets run full height and carry their own close button in the corner (showCloseButton, on by default for left and right). Top and bottom sheets span the width and end in their actions. On touch, each swipes closed toward its own edge. Focus opens on the first control, or on the panel on touch so a phone keyboard stays down; pass initialFocus=&quot;panel&quot; on a sheet that is read first, or a ref to start in a field."
+				description="Left and right sheets carry a close button. Top and bottom sheets end in their actions. Each swipes closed toward its own edge."
 			>
 				<Example
 					code={`<Sheet>
   <SheetTrigger render={<Button variant="secondary">Right</Button>} />
   <SheetContent side="right">
     <SheetHeader>
-      <SheetTitle>Right sheet</SheetTitle>
-      <SheetDescription>Slides in from the right.</SheetDescription>
+      <SheetTitle>Order 1042</SheetTitle>
+      <SheetDescription>Shipped Oct 9, arriving today by 6 PM.</SheetDescription>
     </SheetHeader>
   </SheetContent>
 </Sheet>
@@ -145,8 +153,8 @@ export function SheetPage() {
 						<SheetTrigger render={<Button variant="secondary">Right</Button>} />
 						<SheetContent side="right">
 							<SheetHeader>
-								<SheetTitle>Right sheet</SheetTitle>
-								<SheetDescription>Slides in from the right.</SheetDescription>
+								<SheetTitle>Order 1042</SheetTitle>
+								<SheetDescription>Shipped Oct 9, arriving today by 6 PM.</SheetDescription>
 							</SheetHeader>
 						</SheetContent>
 					</Sheet>
@@ -155,9 +163,13 @@ export function SheetPage() {
 						<SheetTrigger render={<Button variant="secondary">Left</Button>} />
 						<SheetContent side="left">
 							<SheetHeader>
-								<SheetTitle>Navigation</SheetTitle>
-								<SheetDescription>Slides in from the left.</SheetDescription>
+								<SheetTitle>Projects</SheetTitle>
 							</SheetHeader>
+							<SideNav aria-label="Projects">
+								<SideNavItem label="Brand refresh" active />
+								<SideNavItem label="Launch plan" />
+								<SideNavItem label="Q3 planning" />
+							</SideNav>
 						</SheetContent>
 					</Sheet>
 
@@ -165,8 +177,8 @@ export function SheetPage() {
 						<SheetTrigger render={<Button variant="secondary">Top</Button>} />
 						<SheetContent side="top">
 							<SheetHeader>
-								<SheetTitle>Top sheet</SheetTitle>
-								<SheetDescription>Drops down from the top.</SheetDescription>
+								<SheetTitle>What's new</SheetTitle>
+								<SheetDescription>Search is faster, and exports include every column you can see.</SheetDescription>
 							</SheetHeader>
 							<SheetFooter>
 								<SheetClose render={<Button variant="secondary">Close</Button>} />
@@ -178,8 +190,8 @@ export function SheetPage() {
 						<SheetTrigger render={<Button variant="secondary">Bottom</Button>} />
 						<SheetContent side="bottom">
 							<SheetHeader>
-								<SheetTitle>Bottom sheet</SheetTitle>
-								<SheetDescription>Rises from the bottom.</SheetDescription>
+								<SheetTitle>Link sharing is on</SheetTitle>
+								<SheetDescription>Anyone with the link can view this page.</SheetDescription>
 							</SheetHeader>
 							<SheetFooter>
 								<SheetClose render={<Button variant="secondary">Close</Button>} />
@@ -189,9 +201,47 @@ export function SheetPage() {
 				</Example>
 			</Section>
 
+			<Section title="With a form" description="Actions sit in a footer at the bottom of the panel.">
+				<Example>
+					<Sheet>
+						<SheetTrigger render={<Button variant="secondary">Filters</Button>} />
+						<SheetContent side="right">
+							<SheetHeader>
+								<SheetTitle>Filter feed</SheetTitle>
+								<SheetDescription>
+									Show only the posts you want to read.
+								</SheetDescription>
+							</SheetHeader>
+							<div className="flex flex-col gap-4">
+								<Field label="Author">
+									<Input placeholder="Any author" />
+								</Field>
+								<Field label="Post type">
+									<Select defaultValue="all">
+										<SelectTrigger />
+										<SelectContent>
+											<SelectItem value="all">All posts</SelectItem>
+											<SelectItem value="reports">Reports</SelectItem>
+											<SelectItem value="events">Events</SelectItem>
+										</SelectContent>
+									</Select>
+								</Field>
+								<Field label="Unread only" orientation="horizontal">
+									<Switch />
+								</Field>
+							</div>
+							<SheetFooter>
+								<SheetClose render={<Button variant="secondary">Reset</Button>} />
+								<SheetClose render={<Button>Apply filters</Button>} />
+							</SheetFooter>
+						</SheetContent>
+					</Sheet>
+				</Example>
+			</Section>
+
 			<Section
 				title="Snap points"
-				description="A bottom sheet with stops: it opens at the first and a swipe moves between them, the way a map shows a few results and then the whole list. The part below the screen is padding, so the list scrolls within what you can see, and the sheet rides above the on-screen keyboard."
+				description="A bottom sheet with stops. It opens at the first, and a swipe or the button moves to the next."
 			>
 				<Example
 					code={`const [stop, setStop] = useState<SheetSnapPoint | null>(0.4)
@@ -219,34 +269,8 @@ export function SheetPage() {
 			</Section>
 
 			<Section
-				title="With a form"
-				description="Actions sit in a footer at the bottom of the panel."
-			>
-				<Example>
-					<Sheet>
-						<SheetTrigger render={<Button variant="secondary">Filters</Button>} />
-						<SheetContent side="right">
-							<SheetHeader>
-								<SheetTitle>Filter feed</SheetTitle>
-								<SheetDescription>
-									Narrow the timeline to the posts you care about.
-								</SheetDescription>
-							</SheetHeader>
-							<p className="text-body-md text-muted-foreground">
-								Filter controls live here.
-							</p>
-							<SheetFooter>
-								<SheetClose render={<Button variant="secondary">Reset</Button>} />
-								<SheetClose render={<Button>Apply</Button>} />
-							</SheetFooter>
-						</SheetContent>
-					</Sheet>
-				</Example>
-			</Section>
-
-			<Section
 				title="Opened from your own button"
-				description="Drive open from your own state when the opener is not a SheetTrigger. On close, focus returns to whatever held it when the sheet opened, even when a field inside takes focus on mount. Pass finalFocus only to send it somewhere else."
+				description="Drive open from your own state. On close, focus returns to the button."
 			>
 				<Example
 					code={`const [open, setOpen] = useState(false)

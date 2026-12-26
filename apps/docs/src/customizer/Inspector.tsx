@@ -60,9 +60,9 @@ const MOTIONS = [
 ] as const
 const WEIGHTS = [
 	{ value: "preset", label: "Preset" },
-	{ value: "500", label: "Medium · 500" },
-	{ value: "600", label: "Semibold · 600" },
-	{ value: "700", label: "Bold · 700" },
+	{ value: "500", label: "Medium 500" },
+	{ value: "600", label: "Semibold 600" },
+	{ value: "700", label: "Bold 700" },
 ] as const
 const MODES = [
 	{ value: "light", label: <Icon name="sun" />, ariaLabel: "Light" },
@@ -299,9 +299,9 @@ export function Inspector({
 		<>
 			{presetSection}
 			<Section title="Color" fields={SECTION_FIELDS.color}>
-				<HueStrip size="sm" hue={look.brand ? null : look.hue} onChange={(hue) => setLook({ hue, brand: null })} />
 				<BrandColorInput size="xs" value={brandHex} fallback={presetPrimary} onChange={(hex) => setLook({ brand: hex })} />
-								<PropertyPair labels={["Primary action", "Tones"]}>
+				<HueStrip size="sm" hue={look.brand ? null : look.hue} onChange={(hue) => setLook({ hue, brand: null })} />
+				<PropertyPair labels={["Primary action", "Tones"]}>
 					<Segmented size="sm" label="Primary action" value={look.primary} onChange={(primary) => setLook({ primary })} options={PRIMARY} disabled={!hasBrand} />
 					<ChromeSelect label="Tones" value={look.palette} onChange={(palette) => setLook({ palette })} options={PALETTES} disabled={!hasBrand} />
 				</PropertyPair>
@@ -371,7 +371,7 @@ export function Inspector({
 					<AnchorField label="Opacity" prefix="O" suffix="%" min={0} max={60} step={1} value={look.shadowOpacity} measured={lightTop ? lightTop.color.a * 100 : null} onChange={(shadowOpacity) => setLook({ shadowOpacity })} />
 				</PropertyPair>
 				<ShadowSteps steps={shadowSteps} />
-				<p className="text-ui-body text-muted-foreground">Set on the largest step; the others follow. Opacity is light mode's; dark keeps its own in proportion.</p>
+				<p className="text-ui-body text-muted-foreground">Opacity is for light mode. Dark mode follows in proportion.</p>
 			</Section>
 			<Section title="Motion" fields={SECTION_FIELDS.motion}>
 				<PropertyPair labels={["Speed", <AnchorCaption label="Base duration" set={look.motionBase != null} onReset={() => setLook({ motionBase: null })} />]}>
@@ -456,7 +456,7 @@ export function Inspector({
 						{/* A personal preset lives only in this browser, so a link to it
 						    would open on Sable for anyone else; Export shares it as a file. */}
 						{sharable ? (
-							<ChromeTip label={share.copied ? "Link copied" : "Copy link to this look"}>
+							<ChromeTip label={share.copied ? "Link copied" : "Copy a link to this look"}>
 								<Button variant="ghost" size="icon-sm" aria-label={share.copied ? "Link copied" : "Copy a link to this look"} onClick={share.copy}>
 									<Icon name={share.copied ? "check" : "share"} />
 								</Button>
@@ -478,7 +478,7 @@ export function Inspector({
 					<Button variant="ghost" size="icon-sm" aria-label="Back" onClick={() => setView("tune")}>
 						<Icon name="arrow-left" />
 					</Button>
-					<h2 className="text-label-lg">Export</h2>
+					<h2 className="text-title-sm">Export</h2>
 				</header>
 			)}
 
@@ -543,7 +543,7 @@ export function Inspector({
 							<p id="preset-confirm-body" className="text-body-sm text-muted-foreground">
 								{startOver
 									? "Your changes will be cleared."
-									: `Your changes are relative to the preset, so they can carry over to ${pendingLabel}. Or start fresh from it as shipped.`}
+									: `Keep your changes on top of ${pendingLabel}, or start fresh without them.`}
 							</p>
 						</div>
 						{/* Focus starts on the choice that loses nothing. */}

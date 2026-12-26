@@ -41,10 +41,7 @@ export function BadgePage() {
 
 			<ComponentPlayground meta={badgeMeta} />
 
-			<Section
-				title="Appearance × tone"
-				description="Two separate choices. Appearance is how loud it is; tone is what it means. Every appearance takes every tone."
-			>
+			<Section title="Appearance and tone" description="Appearance is how loud it is. Tone is what it means.">
 				<Example
 					className="flex-col items-stretch gap-3"
 					code={`<Badge tone="1">New</Badge>                       {/* soft, the default */}
@@ -67,8 +64,8 @@ export function BadgePage() {
 			</Section>
 
 			<Section
-				title="Palette colours"
-				description="For a category with no meaning attached (a tag, a label, a project colour), use a palette family as the tone. It paints from the theme's generated palette, so it leans toward the brand and reads in light and dark."
+				title="Palette colors"
+				description="For a category with no meaning attached, such as a tag or a project, use a palette family as the tone."
 			>
 				<Example
 					className="flex-col items-stretch gap-3"
@@ -91,7 +88,10 @@ export function BadgePage() {
 				</Example>
 			</Section>
 
-			<Section title="On media" description="appearance=&quot;overlay&quot; stays legible over any image: a dark scrim, or the solid tone.">
+			<Section
+				title="On media"
+				description='Use appearance="overlay" to stay legible over any image: a dark scrim, or the solid tone.'
+			>
 				<Example
 					code={`<Badge appearance="overlay">3 images</Badge>
 <Badge appearance="overlay" tone="1">New</Badge>`}
@@ -104,7 +104,10 @@ export function BadgePage() {
 				</Example>
 			</Section>
 
-			<Section title="Status" description="appearance=&quot;plain&quot; with dot is a status line. pulse marks something in progress.">
+			<Section
+				title="Status"
+				description='Use appearance="plain" with dot for a status line. Add pulse to mark something in progress.'
+			>
 				<Example
 					code={`<Badge appearance="plain" tone="success" dot>Ready</Badge>
 <Badge appearance="plain" tone="warning" dot pulse>Building</Badge>

@@ -15,9 +15,9 @@ export function InputPage() {
 
 			<ComponentPlayground meta={inputMeta} />
 
-			<Section title="Default">
-				<Example code='<Input placeholder="Search posts" />'>
-					<Input placeholder="Search posts" className="max-w-xs" />
+			<Section title="Basic">
+				<Example code='<Input aria-label="Search posts" placeholder="Search posts" />'>
+					<Input aria-label="Search posts" placeholder="Search posts" className="max-w-xs" />
 				</Example>
 			</Section>
 
@@ -36,46 +36,48 @@ export function InputPage() {
 
 			<Section title="Types">
 				<Example
-					code={`<Input type="search" placeholder="Search" />
-<Input type="email" placeholder="Email" />
-<Input type="password" placeholder="Password" />
-<Input type="number" placeholder="Amount" />`}
+					code={`<Field label="Search"><Input type="search" /></Field>
+<Field label="Email"><Input type="email" /></Field>
+<Field label="Password"><Input type="password" /></Field>
+<Field label="Phone"><Input type="tel" /></Field>`}
 				>
-					<div className="flex w-full max-w-xs flex-col gap-3">
-						<Input type="search" placeholder="Search" />
-						<Input type="email" placeholder="Email" />
-						<Input type="password" placeholder="Password" />
-						<Input type="number" placeholder="Amount" />
+					<div className="flex w-full max-w-xs flex-col gap-4">
+						<Field label="Search">
+							<Input type="search" />
+						</Field>
+						<Field label="Email">
+							<Input type="email" />
+						</Field>
+						<Field label="Password">
+							<Input type="password" autoComplete="new-password" />
+						</Field>
+						<Field label="Phone">
+							<Input type="tel" />
+						</Field>
 					</div>
 				</Example>
 			</Section>
 
-			<Section
-				title="Sizes"
-				description="The field ladder every field shares: md for a form, sm for a toolbar row beside sm buttons and an sm Select, xs for a tool panel's inset field."
-			>
+			<Section title="Sizes" description="Medium for a form, small for a toolbar, extra small for a tool panel.">
 				<Example
 					code={`<Input placeholder="Medium" />
 <Input size="sm" placeholder="Small" />
 <Input size="xs" placeholder="Extra small" />`}
 				>
 					<div className="flex w-full max-w-xs flex-col gap-3">
-						<Input placeholder="Medium" />
-						<Input size="sm" placeholder="Small" />
-						<Input size="xs" placeholder="Extra small" />
+						<Input aria-label="Medium" placeholder="Medium" />
+						<Input aria-label="Small" size="sm" placeholder="Small" />
+						<Input aria-label="Extra small" size="xs" placeholder="Extra small" />
 					</div>
 				</Example>
 			</Section>
 
-			<Section
-				title="States"
-				description="Error, disabled and read-only."
-			>
+			<Section title="States">
 				<Example>
 					<div className="flex w-full max-w-xs flex-col gap-3">
-						<Input aria-invalid defaultValue="not-an-email" />
-						<Input disabled placeholder="Disabled" />
-						<Input readOnly defaultValue="Read only" />
+						<Input aria-label="Invalid" aria-invalid defaultValue="ada@example" />
+						<Input aria-label="Disabled" disabled placeholder="Disabled" />
+						<Input aria-label="Read-only" readOnly defaultValue="Read-only" />
 					</div>
 				</Example>
 			</Section>

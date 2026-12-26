@@ -20,18 +20,18 @@ const entry: PreviewEntry = {
 		</Dialog>
 	),
 	snippet: (values) => `<Dialog>
-<DialogTrigger render={<Button>Open dialog</Button>} />
-<DialogContent${attrs(dialogMeta, values, ["size"])}>
-	<DialogHeader>
-		<DialogTitle>Plan details</DialogTitle>
-		<DialogDescription>Up to 10 seats.</DialogDescription>
-	</DialogHeader>
-	<DialogFooter>
-		<DialogClose render={<Button variant="secondary">Close</Button>} />
-		<DialogClose render={<Button>Upgrade</Button>} />
-	</DialogFooter>
-</DialogContent>
-/Dialog>`,
+	<DialogTrigger render={<Button>Open dialog</Button>} />
+	<DialogContent${attrs(dialogMeta, values, ["size"])}>
+		<DialogHeader>
+			<DialogTitle>Plan details</DialogTitle>
+			<DialogDescription>Up to 10 seats, billed monthly per seat.</DialogDescription>
+		</DialogHeader>
+		<DialogFooter>
+			<DialogClose render={<Button variant="secondary">Close</Button>} />
+			<DialogClose render={<Button>Upgrade</Button>} />
+		</DialogFooter>
+	</DialogContent>
+</Dialog>`,
 }
 
 export default entry

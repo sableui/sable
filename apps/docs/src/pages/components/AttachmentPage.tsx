@@ -51,7 +51,7 @@ export function AttachmentPage() {
 					<div className="flex flex-wrap items-start gap-3">
 						<Attachment
 							name="q3-proposal.pdf"
-							meta="2.4 MB · PDF"
+							meta="2.4 MB"
 							actions={<RemoveAction name="q3-proposal.pdf" />}
 						/>
 						<Attachment variant="media" name="cover.png" thumbnail={SHOTS[0]} />
@@ -79,7 +79,7 @@ export function AttachmentPage() {
 						/>
 						<Attachment
 							name="raw-capture.mov"
-							meta="Upload failed — over the 50 MB limit"
+							meta="Connection lost at 38%"
 							status="error"
 							icon="warning"
 							actions={
@@ -120,7 +120,7 @@ export function AttachmentPage() {
 								<Message messageId="a2" align="end">
 									<Attachment
 										name="annotated.pdf"
-										meta="1.1 MB · PDF"
+										meta="1.1 MB"
 										onOpen={() => undefined}
 									/>
 								</Message>

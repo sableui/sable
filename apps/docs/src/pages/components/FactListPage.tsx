@@ -44,7 +44,7 @@ export function FactListPage() {
 
 			<Section
 				title="A side rail"
-				description="Values start on one edge, after the longest term. Copy sits right after the value it takes, and an empty fact says so."
+				description="Values start on one edge, after the longest term. An empty fact says so."
 			>
 				<Example code={DEPLOYMENT}>
 					<div className="w-full max-w-80">
@@ -67,7 +67,7 @@ export function FactListPage() {
 
 			<Section
 				title="Figures"
-				description="For a few numbers that are the picture. Each is set in the display face with tabular digits and its term beneath. A figure never wraps; the columns do, at 8rem or the width you give termWidth."
+				description="For a few numbers that are the picture. A figure never wraps; the columns do."
 			>
 				<Example
 					code={`<FactList appearance="figures" aria-label="Route">
@@ -88,7 +88,7 @@ export function FactListPage() {
 
 			<Section
 				title="Values to paste elsewhere"
-				description="In a wide column the button stays beside a short value. A fixed term width lines this list up with another one."
+				description="The copy button stays beside its value. A fixed term width lines this list up with another one."
 			>
 				<Example code={DNS}>
 					<div className="w-full max-w-lg">
@@ -121,7 +121,7 @@ export function FactListPage() {
 
 			<Section
 				title="Stacked"
-				description="The term above its value, for long text or a narrow column. A long identifier can shorten in the middle, and a link names the text to copy."
+				description="The term above its value, for long text or a narrow column. A long identifier can shorten in the middle."
 			>
 				<Example code={STACKED}>
 					<div className="w-full max-w-72">

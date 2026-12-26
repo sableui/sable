@@ -57,8 +57,8 @@ export function QueuePage() {
 			<PageHeader eyebrow="Components" title="Queue" lede={ledeFor(queueMeta)} />
 
 			<Section
-				title="A play queue"
-				description="Drag an item, or focus one and press Space, then the arrow keys. Its menu makes the same moves, and Delete removes it."
+				title="Basic"
+				description="Drag an item, or focus one and press Space, then the arrow keys."
 			>
 				<Example
 					code={`<Queue

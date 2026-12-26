@@ -17,9 +17,9 @@ const entry: PreviewEntry = {
 	snippet: (values) => {
 		const a = attrs(radioCardMeta, values, ["tone", "disabled"])
 		return `<RadioGroup defaultValue="featured">
-<RadioCard${a} value="post" title="Standard" description="Publish to the feed" />
-<RadioCard${a} value="featured" title="Featured" description="Pin for the campaign" />
-/RadioGroup>`
+	<RadioCard${a} value="post" title="Standard" description="Publish to the feed" />
+	<RadioCard${a} value="featured" title="Featured" description="Pin for the campaign" />
+</RadioGroup>`
 	},
 }
 

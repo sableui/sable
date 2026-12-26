@@ -6,7 +6,7 @@ export function PlayingIndicatorPage() {
 		<>
 			<PageHeader eyebrow="Components" title="Playing Indicator" lede={ledeFor(playingIndicatorMeta)} />
 
-			<Section title="Playing and paused" description="The size and colour come from the text around it.">
+			<Section title="Basic" description="Takes its size and color from the text around it.">
 				<Example
 					code={`<span className="flex items-center gap-2 text-title-sm"><PlayingIndicator />Low tide, high noon</span>
 <span className="flex items-center gap-2 text-title-sm"><PlayingIndicator playing={false} />Harbor lights</span>

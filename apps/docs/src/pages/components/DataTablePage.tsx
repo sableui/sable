@@ -178,7 +178,7 @@ const charges: Charge[] = [
 ]
 
 /* On the page itself: no card, a missing value, and a day's total over its own column. */
-const NOTES: Record<string, string> = { c1: "Leeds to York", c3: "Spring catalogue" }
+const NOTES: Record<string, string> = { c1: "Leeds to York", c3: "Spring catalog" }
 function PageLedger() {
 	const [openId, setOpenId] = useState("c2")
 	return (
@@ -280,7 +280,7 @@ export function DataTablePage() {
 
 			<Section
 				title="Sortable columns"
-				description="Click a sortable header to cycle through ascending, descending and off. In a card, flush content runs the table edge to edge and its outer columns line up with the card's padding."
+				description="Click a header to cycle through ascending, descending and off. In a card, flush runs the table edge to edge with its text on the card's padding."
 			>
 				<Example className="block">
 					<Card>
@@ -318,7 +318,7 @@ export function DataTablePage() {
 
 			<Section
 				title="Server-sorted and paged"
-				description="Control the sort with sort and onSortChange, and set manualSorting when the server orders and pages the rows: the header reports the click, the table leaves the page as it came. Without manualSorting a header click would reorder only the four rows on screen. Names compare as a reader expects, ignoring case and accents."
+				description="With manualSorting the header reports the click through onSortChange and the server orders the rows. Without it, a click reorders only the rows on screen."
 			>
 				<Example className="block">
 					<ServerSortedMembers />
@@ -352,16 +352,13 @@ export function DataTablePage() {
 								]}
 							/>
 						</CardContent>
-						<CardFooter className="text-body-sm text-muted-foreground">
-							Selected: <span className="text-mono-caption">{selectedId}</span>
-						</CardFooter>
 					</Card>
 				</Example>
 			</Section>
 
 			<Section
 				title="Clickable rows with a menu"
-				description="A button, link, menu or checkbox inside a clickable row keeps its own click: opening the menu here does not select the row."
+				description="Controls inside a clickable row keep their own click: opening the menu does not select the row."
 			>
 				<Example className="block">
 					<Card>
@@ -394,7 +391,7 @@ export function DataTablePage() {
 
 			<Section
 				title="Checkbox selection"
-				description="For bulk actions: a checkbox column, and a select-all box that acts on the rows shown and goes mixed when some are checked. Selection is yours to hold, by row key, so clear it when the rows shown change."
+				description="For bulk actions. Select all acts on the rows shown. You hold the selection by row key, so clear it when the rows change."
 			>
 				<Example className="block">
 					<Card>
@@ -441,7 +438,7 @@ export function DataTablePage() {
 
 			<Section
 				title="Grouped rows"
-				description="groupBy and groups put the rows under header rows, by status here: one header for the whole table, so every group shares the columns. Each header row toggles its group and carries a count and an add action; sorting applies within each group, and Done starts closed."
+				description="Pass groupBy and groups to put rows under header rows that share one set of columns. Sorting applies within each group."
 			>
 				<Example className="block">
 					<Card>
@@ -454,7 +451,7 @@ export function DataTablePage() {
 
 			<Section
 				title="Phone layout"
-				description="With stack, a table narrower than 28rem turns each row into a list item: the first column is the title, the end-aligned value stays on the end edge, and the rest moves under the title. Set a column's stackAs to place it yourself or hide it. Group headers stick, and a Sort control and select-all stand in for the header. It follows the table's own width, so both of these are the same table."
+				description="With stack, a table narrower than 28rem turns each row into a list item. It follows its own width, so both of these are the same table."
 			>
 				<Example className="block">
 					<Card className="mx-auto max-w-sm">
@@ -474,7 +471,7 @@ export function DataTablePage() {
 
 			<Section
 				title="On the page"
-				description="Outside a card, set bleed: the text and the row rules line up with the heading above, and only the hover and selected fills run past them. Here a missing note shows the column's empty dash and takes no line on a phone, and groupSummaryColumn keeps each day's total over the amounts, clear of the row menu."
+				description="Outside a card, set bleed: text and row rules line up with the heading above, and only hover and selected fills run past them."
 			>
 				<Example className="block">
 					<PageLedger />
@@ -488,7 +485,7 @@ export function DataTablePage() {
 
 			<Section
 				title="Rows with two-line cells"
-				description="Set rowAlign to baseline when some cells hold a name over a detail: the name and the values beside it then share one line, where centring leaves them half a line apart."
+				description='Set rowAlign="baseline" so a name and the values beside it share one line.'
 			>
 				<Example className="block">
 					<Card>

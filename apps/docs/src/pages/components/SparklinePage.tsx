@@ -15,19 +15,22 @@ export function SparklinePage() {
 				<Example replayable>
 					<div className="flex flex-wrap items-center gap-8">
 						<Sparkline label="Revenue, last 12 weeks" data={REVENUE} />
-						<Sparkline label="Revenue, last 12 weeks" data={REVENUE} variant="area" tone="success" />
-						<Sparkline label="Daily signups, last 14 days" data={SIGNUPS} variant="bar" tone="info" />
+						<Sparkline label="Revenue, last 12 weeks" data={REVENUE} variant="area" />
+						<Sparkline label="Daily signups, last 14 days" data={SIGNUPS} variant="bar" />
 					</div>
 				</Example>
 			</Section>
 
-			<Section title="In a stat card" description="Beside the number it explains — the sparkline shows only the shape.">
+			<Section
+				title="In a stat card"
+				description="Beside the number it explains, showing only the shape."
+			>
 				<Example replayable>
 					<div className="grid w-full max-w-2xl gap-3 sm:grid-cols-2">
 						<Card>
 							<CardHeader>
 								<CardDescription>Revenue</CardDescription>
-								<CardTitle className="text-mono-xl">$18,240</CardTitle>
+								<CardTitle className="text-num-xl">$18,240</CardTitle>
 								<CardAction>
 									<Sparkline label="Revenue, last 12 weeks" data={REVENUE} variant="area" tone="success" />
 								</CardAction>
@@ -36,9 +39,9 @@ export function SparklinePage() {
 						<Card>
 							<CardHeader>
 								<CardDescription>Churn</CardDescription>
-								<CardTitle className="text-mono-xl">4.1%</CardTitle>
+								<CardTitle className="text-num-xl">4.1%</CardTitle>
 								<CardAction>
-									<Sparkline label="Churn, last 12 weeks" data={CHURN} tone="warning" />
+									<Sparkline label="Churn, last 12 weeks" data={CHURN} tone="success" />
 								</CardAction>
 							</CardHeader>
 						</Card>

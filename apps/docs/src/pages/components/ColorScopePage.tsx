@@ -40,11 +40,12 @@ const COVERS = [
 	{ album: "Lights Out", artist: "Sam Rivera", note: "Black", bgColor: "000000" },
 	{ album: "Soft Serve", artist: "Juno Avery", note: "Pale pastel", bgColor: "ffd6e0" },
 	{ album: "Exit Sign", artist: "Night Bus", note: "Neon", bgColor: "39ff14" },
-	{ album: "Pavement", artist: "Lee Park", note: "Mid grey", bgColor: "808080" },
+	{ album: "Pavement", artist: "Lee Park", note: "Mid gray", bgColor: "808080" },
 	{ album: "Deep End", artist: "Ada Brooks", note: "Deep blue", bgColor: "1f3a5f" },
 ]
 
 const STRENGTHS: ColorScopeStrength[] = ["ambient", "tinted", "flood"]
+const STRENGTH_LABEL: Record<ColorScopeStrength, string> = { ambient: "Ambient", tinted: "Tinted", flood: "Flood" }
 const PHOTO = "/media/photos/ridge-first-light.jpg"
 
 /** The cover is its own flat colour, so the scope can be compared with what it was given. */
@@ -58,6 +59,7 @@ function NowPlaying() {
 	const [playing, setPlaying] = useState(true)
 	const [position, setPosition] = useState(71)
 	const cover = COVERS[index]
+	const upNext = COVERS[(index + 1) % COVERS.length]
 	const skip = (by: number) => setIndex((index + by + COVERS.length) % COVERS.length)
 	return (
 		<Stack gap={2} className="w-full">
@@ -65,7 +67,7 @@ function NowPlaying() {
 				<ToggleGroup value={[strength]} onValueChange={(v: unknown[]) => v[0] && setStrength(v[0] as ColorScopeStrength)} aria-label="Strength">
 					{STRENGTHS.map((name) => (
 						<Toggle key={name} value={name}>
-							{name}
+							{STRENGTH_LABEL[name]}
 						</Toggle>
 					))}
 				</ToggleGroup>
@@ -97,7 +99,7 @@ function NowPlaying() {
 								<SheetTrigger render={<Button variant="outline">Up next</Button>} />
 								<SheetContent>
 									<SheetTitle>Up next</SheetTitle>
-									<p className="text-body-md text-muted-foreground">Skip a track and this sheet changes with the player.</p>
+									<p className="text-body-md text-muted-foreground">{upNext.album}, {upNext.artist}</p>
 									<Button onClick={() => skip(1)}>Skip</Button>
 								</SheetContent>
 							</Sheet>
@@ -137,7 +139,7 @@ function SampledAlbum() {
 					<MediaImage src={PHOTO} alt="" className="size-28 rounded-md" />
 					<Stack gap={0.5}>
 						<h3 className="text-heading-3">Ridge, First Light</h3>
-						<p className="text-body-md text-muted-foreground">Ada Brooks · 3 songs</p>
+						<p className="text-body-md text-muted-foreground">Ada Brooks</p>
 					</Stack>
 				</Row>
 				<TrackList label="Ridge, First Light, tracks">
@@ -163,19 +165,18 @@ export function ColorScopePage() {
 
 			<Section
 				title="Now playing"
-				description="Skip through the covers. White, black and grey stay themselves; the neon and the mid red are moved until text reads on them. Open More or Up next: the popups take the same colours."
+				description="Skip through the covers. White, black and gray stay themselves. Neon and mid red shift until text reads on them, and the popups take the same colors."
 			>
-				<Example code={colorScopeMeta.examples[1].code} className="block">
+				<Example code={colorScopeMeta.examples[1].code}>
 					<NowPlaying />
 				</Example>
 			</Section>
 
 			<Section
 				title="Sampled from the image"
-				description="When no API supplies the colour, colorFromArtwork reads one from the image. It gives null when the image is on another origin without CORS, and the theme stays as it was."
+				description="When no API supplies the color, colorFromArtwork reads one from the image. An image on another origin without CORS gives null, and the theme stays."
 			>
 				<Example
-					className="block"
 					code={`const [seed, setSeed] = useState<string | null>(null)
 useEffect(() => {
 	colorFromArtwork(album.cover).then(setSeed)
@@ -193,7 +194,10 @@ useEffect(() => {
 				</Example>
 			</Section>
 
-			<Section title="A card per category" description='strength="tinted" keeps a set recognisable by colour without three loud grounds. Setting mode keeps every card in the same light.'>
+			<Section
+				title="A card per category"
+				description='Use strength="tinted" to tell a set apart by color without three loud backgrounds, and mode to keep every card in the same light.'
+			>
 				<Example code={colorScopeMeta.examples[2].code}>
 					<Grid cols={{ base: 1, sm: 3 }} gap={2} className="w-full">
 						{CATEGORIES.map((category) => (

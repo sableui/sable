@@ -31,7 +31,7 @@ export function CollapsiblePage() {
 					<Collapsible className="w-full max-w-sm">
 						<CollapsibleTrigger
 							render={
-								<Button variant="ghost">
+								<Button variant="ghost" bleed="start">
 									What happens when I archive?
 									<CollapsibleIndicator />
 								</Button>
@@ -56,15 +56,15 @@ export function CollapsiblePage() {
 					<Collapsible defaultOpen className="w-full max-w-sm">
 						<CollapsibleTrigger
 							render={
-								<Button variant="ghost">
-									Summary
+								<Button variant="ghost" bleed="start">
+									Release notes
 									<CollapsibleIndicator />
 								</Button>
 							}
 						/>
 						<CollapsiblePanel>
 							<p className="text-body-md text-muted-foreground pt-3">
-								Visible on first render. The trigger still toggles it closed.
+								Search is faster, and exports keep their column order.
 							</p>
 						</CollapsiblePanel>
 					</Collapsible>
@@ -73,13 +73,13 @@ export function CollapsiblePage() {
 
 			<Section
 				title="Group header"
-				description='direction="end" points the caret to the inline end while closed and turns it down on open: the header of a grouped list, or a tree row. The indicator reads the trigger’s state itself, so there is no class to add.'
+				description='Set direction="end" to point the caret sideways while closed and down when open, for a grouped list or a tree row.'
 			>
 				<Example>
 					<Collapsible defaultOpen className="w-full max-w-sm">
 						<CollapsibleTrigger
 							render={
-								<Button variant="ghost" size="sm">
+								<Button variant="ghost" size="sm" bleed="start">
 									<CollapsibleIndicator direction="end" />
 									In progress
 									<span className="text-label-sm text-muted-foreground">3</span>

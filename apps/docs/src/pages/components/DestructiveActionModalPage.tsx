@@ -22,8 +22,9 @@ function BasicDemo() {
 			<DestructiveActionModal
 				open={open}
 				onOpenChange={setOpen}
-				title="Delete post?"
-				description="This permanently removes the post and all of its comments. This cannot be undone."
+				title="Delete this post?"
+				description="This permanently removes the post and all of its comments."
+				confirmLabel="Delete post"
 				onConfirm={() => {
 					// In a real app, fire the delete mutation here.
 				}}
@@ -44,9 +45,9 @@ function TypeToConfirmDemo() {
 				open={open}
 				onOpenChange={setOpen}
 				title="Delete this post?"
-				description="This is a high-stakes action. Type the post title to confirm you mean it."
+				description="This permanently removes the post and all of its comments."
 				confirmText={postTitle}
-				confirmLabel="Delete forever"
+				confirmLabel="Delete post"
 				onConfirm={() => {
 					// In a real app, fire the delete mutation here.
 				}}

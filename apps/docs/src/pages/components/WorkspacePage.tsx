@@ -12,7 +12,6 @@ import {
 	PanelGroup,
 	PanelResizer,
 	PanelSection,
-	PropertyPair,
 	PropertyRow,
 	ScrubField,
 	Select,
@@ -23,8 +22,11 @@ import {
 	StatusBarGroup,
 	StatusBarSeparator,
 	Switch,
+	Toggle,
+	ToggleGroup,
 	Toolbar,
 	ToolbarButton,
+	useMediaQuery,
 	usePanelWidth,
 	Workspace,
 	WorkspaceBar,
@@ -37,7 +39,7 @@ const ISSUES = [
 	{ id: "AES-104", title: "Refine product detail page", status: "In progress" },
 	{ id: "AES-105", title: "Build the ingredient library", status: "In progress" },
 	{ id: "AES-106", title: "Review mobile navigation", status: "In review" },
-	{ id: "AES-107", title: "Define checkout transitions", status: "Todo" },
+	{ id: "AES-107", title: "Define checkout transitions", status: "To do" },
 ]
 
 /**
@@ -47,11 +49,15 @@ const ISSUES = [
  * every width; closing it gives the list its width back.
  */
 function TrackerDemo() {
-	const [selected, setSelected] = useState<string | null>("AES-104")
+	// Docked, the inspector opens on the first issue. As a sheet it would cover
+	// the page on load, so below lg it waits for a row to be picked.
+	const docked = useMediaQuery("(min-width: 64rem)")
+	const [picked, setSelected] = useState<string | null>()
+	const selected = picked === undefined ? (docked ? "AES-104" : null) : picked
 	const [tab, setTab] = useState<"issues" | "overview">("issues")
 	const issue = ISSUES.find((i) => i.id === selected)
 	return (
-		<div className="h-[420px] overflow-hidden rounded-lg border border-border">
+		<Example flush className="h-105 overflow-hidden">
 			<Workspace
 				className="h-full"
 				statusBar={
@@ -76,12 +82,18 @@ function TrackerDemo() {
 								</BreadcrumbItem>
 							</Breadcrumbs>
 							<Toolbar aria-label="View" className="ms-auto">
-								<ToolbarButton size="xs" aria-pressed={tab === "issues"} onClick={() => setTab("issues")}>
-									Issues
-								</ToolbarButton>
-								<ToolbarButton size="xs" aria-pressed={tab === "overview"} onClick={() => setTab("overview")}>
-									Overview
-								</ToolbarButton>
+								<ToggleGroup
+									aria-label="View"
+									value={[tab]}
+									onValueChange={([next]) => next && setTab(next as typeof tab)}
+								>
+									<ToolbarButton size="xs" render={<Toggle value="issues" />}>
+										Issues
+									</ToolbarButton>
+									<ToolbarButton size="xs" render={<Toggle value="overview" />}>
+										Overview
+									</ToolbarButton>
+								</ToggleGroup>
 							</Toolbar>
 						</WorkspaceBar>
 						<div className="min-h-0 flex-1 overflow-y-auto scrollbar-quiet">
@@ -102,10 +114,10 @@ function TrackerDemo() {
 								// size back inside the compact workspace.
 								<Density value="comfortable">
 									<article className="max-w-prose p-6">
-										<h2 className="text-heading-4">Project overview</h2>
+										<h3 className="text-title-lg">Project overview</h3>
 										<p className="mt-3 text-body-md text-muted-foreground">
-											A considered digital experience for everyday rituals. Paragraphs keep their page size
-											here, while the chrome around the canvas stays compact.
+											A new storefront for everyday rituals, from the first visit to the reorder. The first release covers the
+											product pages, the ingredient library and checkout.
 										</p>
 									</article>
 								</Density>
@@ -136,7 +148,7 @@ function TrackerDemo() {
 									<Select defaultValue={issue.status}>
 										<SelectTrigger size="xs" aria-label="Issue status" />
 										<SelectContent>
-											<SelectItem value="Todo">Todo</SelectItem>
+											<SelectItem value="To do">To do</SelectItem>
 											<SelectItem value="In progress">In progress</SelectItem>
 											<SelectItem value="In review">In review</SelectItem>
 										</SelectContent>
@@ -147,10 +159,10 @@ function TrackerDemo() {
 					</Panel>
 				</PanelGroup>
 			</Workspace>
-		</div>
+		</Example>
 	)
 }
-import { MetaFooter, PageHeader, Section, ledeFor } from "../../components/docs-ui"
+import { Example, ledeFor, MetaFooter, PageHeader, Section } from "../../components/docs-ui"
 
 /**
  * A live, interactive miniature of the workspace register. Scaled into a fixed
@@ -167,7 +179,7 @@ function WorkspaceDemo() {
 	const [offsetY, setOffsetY] = useState(0)
 
 	return (
-		<div className="h-[420px] overflow-hidden rounded-lg border border-border">
+		<Example flush className="h-105 overflow-hidden">
 			<Workspace
 				className="h-full"
 				toolbar={
@@ -176,13 +188,8 @@ function WorkspaceDemo() {
 						<Toolbar aria-label="Studio" className="flex-1">
 							<ToolbarButton size="xs">File</ToolbarButton>
 							<ToolbarButton size="xs">Edit</ToolbarButton>
-							<ToolbarButton
-								size="icon-xs"
-								aria-label={visible ? "Hide layer" : "Show layer"}
-								className="ms-auto"
-								onClick={() => setVisible((v) => !v)}
-							>
-								<Icon name={visible ? "eye" : "eye-off"} />
+							<ToolbarButton size="xs" className="ms-auto">
+								Export
 							</ToolbarButton>
 						</Toolbar>
 					</WorkspaceBar>
@@ -203,13 +210,8 @@ function WorkspaceDemo() {
 						<PanelSection
 							title="Layers"
 							action={
-								<Button
-									size="icon-xs"
-									variant="ghost"
-									aria-label={visible ? "Hide layer" : "Show layer"}
-									onClick={() => setVisible((v) => !v)}
-								>
-									<Icon name={visible ? "eye" : "eye-off"} />
+								<Button size="icon-xs" variant="ghost" aria-label="Add layer">
+									<Icon name="plus" />
 								</Button>
 							}
 						>
@@ -235,7 +237,7 @@ function WorkspaceDemo() {
 						<div className="grid h-full place-items-center">
 							<div
 								className="size-32 rounded-sm bg-primary"
-								style={{ opacity: opacity / 100 }}
+								style={{ opacity: visible ? opacity / 100 : 0 }}
 							/>
 						</div>
 					</WorkspaceCanvas>
@@ -251,24 +253,26 @@ function WorkspaceDemo() {
 
 					<Panel label="Properties" width={rightWidth}>
 						<PanelSection title="Blending">
-							<PropertyPair>
+							<PropertyRow label="Opacity">
 								<ScrubField
 									label="Opacity"
-									icon="grid"
 									suffix="%"
 									value={opacity}
 									min={0}
 									max={100}
+									className="w-(--field-numeric-width)"
 									onValueChange={setOpacity}
 								/>
+							</PropertyRow>
+							<PropertyRow label="Blend">
 								<Select defaultValue="normal">
-									<SelectTrigger />
+									<SelectTrigger size="xs" aria-label="Blend" />
 									<SelectContent>
 										<SelectItem value="normal">Normal</SelectItem>
 										<SelectItem value="multiply">Multiply</SelectItem>
 									</SelectContent>
 								</Select>
-							</PropertyPair>
+							</PropertyRow>
 						</PanelSection>
 						<PanelSection title="Parameters">
 							<PropertyRow label="Block size">
@@ -284,25 +288,25 @@ function WorkspaceDemo() {
 							</PropertyRow>
 							<PropertyRow label="Offset">
 								<ScrubField
-										label="Offset X"
-										prefix="X"
-										value={offsetX}
-										onValueChange={setOffsetX}
-										className="w-(--field-numeric-width)"
-									/>
+									label="Offset X"
+									prefix="X"
+									value={offsetX}
+									onValueChange={setOffsetX}
+									className="w-(--field-numeric-width)"
+								/>
 								<ScrubField
-										label="Offset Y"
-										prefix="Y"
-										value={offsetY}
-										onValueChange={setOffsetY}
-										className="w-(--field-numeric-width)"
-									/>
+									label="Offset Y"
+									prefix="Y"
+									value={offsetY}
+									onValueChange={setOffsetY}
+									className="w-(--field-numeric-width)"
+								/>
 							</PropertyRow>
 						</PanelSection>
 					</Panel>
 				</PanelGroup>
 			</Workspace>
-		</div>
+		</Example>
 	)
 }
 
@@ -312,7 +316,7 @@ export function WorkspacePage() {
 			<PageHeader eyebrow="Components" title="Workspace" lede={ledeFor(workspaceMeta)} />
 
 			<Section
-				title="Live preview"
+				title="Basic"
 				description="Drag the panel edges, scrub Opacity, or type into any number."
 			>
 				<WorkspaceDemo />
@@ -320,7 +324,7 @@ export function WorkspacePage() {
 
 			<Section
 				title="Issue tracker"
-				description="No toolbar slot: the bar belongs to the list column, so the inspector runs the full height beside it. The inspector docks here and becomes a sheet below lg. The Overview tab is a reading view in a comfortable Density scope."
+				description="The bar belongs to the list, so the inspector runs the full height beside it. Below lg it becomes a sheet."
 			>
 				<TrackerDemo />
 			</Section>

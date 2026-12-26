@@ -11,16 +11,16 @@ import {
 
 const FILTERS = ["All", "Projects", "Reports", "Docs"]
 const PROJECT_FILTERS = [
-	{ id: "all", label: "All 8" },
-	{ id: "products", label: "Products 5" },
-	{ id: "oss", label: "Open source 2" },
+	{ id: "all", label: "All" },
+	{ id: "products", label: "Products" },
+	{ id: "oss", label: "Open source" },
 ] as const
 
 const TOOLBAR_CODE = `<Row gap={2} align="center" justify="between" wrap>
   <Row gap={1}>
-    <Pill size="lg" selected>All 8</Pill>
-    <Pill size="lg">Products 5</Pill>
-    <Pill size="lg">Open source 2</Pill>
+    <Pill size="lg" selected>All</Pill>
+    <Pill size="lg">Products</Pill>
+    <Pill size="lg">Open source</Pill>
   </Row>
   <SearchInput size="sm" placeholder="Find a project…" aria-label="Find a project" className="max-w-64" />
 </Row>`
@@ -44,10 +44,7 @@ export function PillPage() {
 
 			<ComponentPlayground meta={pillMeta} />
 
-			<Section
-				title="Filters"
-				description="A row of choices. The chosen one fills in. For a label that only describes something, use Badge."
-			>
+			<Section title="Basic" description="A row of choices. The chosen one fills in.">
 				<Example>
 					<Row gap={1}>
 						{FILTERS.map((filter) => (
@@ -64,8 +61,44 @@ export function PillPage() {
 			</Section>
 
 			<Section
+				title="Tag colors"
+				description="A palette tone colors each chip by category: a wash at rest, solid once chosen."
+			>
+				<Example
+					code={`<Pill tone="blue" selected>Design</Pill>
+<Pill tone="teal">Research</Pill>
+<Pill tone="orange">Marketing</Pill>`}
+				>
+					<Row gap={1}>
+						{TAGS.map((tag) => (
+							<Pill key={tag.label} tone={tag.tone} selected={tags.includes(tag.label)} onClick={() => toggle(tag.label)}>
+								{tag.label}
+							</Pill>
+						))}
+					</Row>
+				</Example>
+			</Section>
+
+			<Section
+				title="Sizes"
+				description="Large for a toolbar, medium for a row of its own, small under content."
+			>
+				<Example
+					code={`<Pill size="lg">Large</Pill>
+<Pill size="md">Medium</Pill>
+<Pill size="sm">Small</Pill>`}
+				>
+					<Row gap={1} align="center">
+						<Pill size="lg">Large</Pill>
+						<Pill size="md">Medium</Pill>
+						<Pill size="sm">Small</Pill>
+					</Row>
+				</Example>
+			</Section>
+
+			<Section
 				title="Filters with search"
-				description="Chips beside a search field share one height: Pill lg and SearchInput sm both stand on --control-sm, the toolbar rung (Button sm is on it too). Pill md is 28px and no page field matches it, so md beside a field always reads off by a step."
+				description="Beside a small search field, use the large pill: they share one height."
 			>
 				<Example code={TOOLBAR_CODE}>
 					<Row gap={2} align="center" justify="between" wrap className="w-full">
@@ -89,42 +122,6 @@ export function PillPage() {
 							aria-label="Find a project"
 							className="max-w-64"
 						/>
-					</Row>
-				</Example>
-			</Section>
-
-			<Section
-				title="Sizes"
-				description="lg is the toolbar chip (32px), md the chip in a row of its own (28px), sm the small chip under content (24px, the target floor)."
-			>
-				<Example
-					code={`<Pill size="lg">Large</Pill>
-<Pill size="md">Medium</Pill>
-<Pill size="sm">Small</Pill>`}
-				>
-					<Row gap={1} align="center">
-						<Pill size="lg">Large</Pill>
-						<Pill size="md">Medium</Pill>
-						<Pill size="sm">Small</Pill>
-					</Row>
-				</Example>
-			</Section>
-
-			<Section
-				title="Tag colours"
-				description="A palette family as the tone colours each chip as its category: a wash at rest, the solid colour once chosen. The colours come from the theme's generated palette."
-			>
-				<Example
-					code={`<Pill tone="blue" selected>Design</Pill>
-<Pill tone="teal">Research</Pill>
-<Pill tone="orange">Marketing</Pill>`}
-				>
-					<Row gap={1}>
-						{TAGS.map((tag) => (
-							<Pill key={tag.label} tone={tag.tone} selected={tags.includes(tag.label)} onClick={() => toggle(tag.label)}>
-								{tag.label}
-							</Pill>
-						))}
 					</Row>
 				</Example>
 			</Section>

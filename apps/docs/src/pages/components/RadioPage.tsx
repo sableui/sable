@@ -49,6 +49,30 @@ export function RadioPage() {
 				</Example>
 			</Section>
 
+			<Section title="With descriptions" description="The radio stays on the label's first line.">
+				<Example
+					code={`<Fieldset>
+	<FieldsetLegend>Visibility</FieldsetLegend>
+	<FieldsetContent>
+		<RadioGroup defaultValue="public">
+			<Field label="Public" description="Anyone with the link can view and comment." orientation="horizontal"><Radio value="public" /></Field>
+			<Field label="Unlisted" description="Only people you share it with can find it." orientation="horizontal"><Radio value="unlisted" /></Field>
+		</RadioGroup>
+	</FieldsetContent>
+</Fieldset>`}
+				>
+					<Fieldset className="w-full max-w-xs">
+						<FieldsetLegend>Visibility</FieldsetLegend>
+						<FieldsetContent>
+							<RadioGroup defaultValue="public">
+								<Field label="Public" description="Anyone with the link can view and comment." orientation="horizontal"><Radio value="public" /></Field>
+								<Field label="Unlisted" description="Only people you share it with can find it." orientation="horizontal"><Radio value="unlisted" /></Field>
+							</RadioGroup>
+						</FieldsetContent>
+					</Fieldset>
+				</Example>
+			</Section>
+
 			<Section
 				title="Disabled"
 				description="One option, or the whole group, can be turned off."
@@ -70,33 +94,6 @@ export function RadioPage() {
 							<RadioGroup defaultValue="standard">
 								<Field label="Standard" orientation="horizontal"><Radio value="standard" /></Field>
 								<Field label="Poll" orientation="horizontal" disabled><Radio value="poll" /></Field>
-							</RadioGroup>
-						</FieldsetContent>
-					</Fieldset>
-				</Example>
-			</Section>
-
-			<Section
-				title="With descriptions"
-				description="The radio stays on the label's first line when the option carries more text."
-			>
-				<Example
-					code={`<Fieldset>
-	<FieldsetLegend>Visibility</FieldsetLegend>
-	<FieldsetContent>
-		<RadioGroup defaultValue="public">
-			<Field label="Public" description="Anyone with the link can view and comment." orientation="horizontal"><Radio value="public" /></Field>
-			<Field label="Unlisted" description="Only people you share it with can find it." orientation="horizontal"><Radio value="unlisted" /></Field>
-		</RadioGroup>
-	</FieldsetContent>
-</Fieldset>`}
-				>
-					<Fieldset className="w-full max-w-xs">
-						<FieldsetLegend>Visibility</FieldsetLegend>
-						<FieldsetContent>
-							<RadioGroup defaultValue="public">
-								<Field label="Public" description="Anyone with the link can view and comment." orientation="horizontal"><Radio value="public" /></Field>
-								<Field label="Unlisted" description="Only people you share it with can find it." orientation="horizontal"><Radio value="unlisted" /></Field>
 							</RadioGroup>
 						</FieldsetContent>
 					</Fieldset>

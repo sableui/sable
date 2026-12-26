@@ -30,11 +30,12 @@ export function BrowserPage() {
 				lede={ledeFor(browserMeta)}
 			/>
 
-			<Section title="Anatomy">
+			<Section title="Basic">
 				<Example className="!block">
 					<Browser url="studio.example/explore">
 						<div className="space-y-6 p-8">
 							<SablePageHeader
+								titleAs="h2"
 								title="New arrivals"
 								description="Fresh from the makers you follow."
 								actions={
@@ -48,11 +49,9 @@ export function BrowserPage() {
 									<CardHeader>
 										<Badge tone="1">New</Badge>
 										<CardTitle>Linen throw blanket</CardTitle>
-										<CardDescription>Washed linen, four colours.</CardDescription>
+										<CardDescription>Washed linen, four colors.</CardDescription>
 									</CardHeader>
-									<CardContent>
-										<CardDescription>$64.00 &middot; 42 in stock</CardDescription>
-									</CardContent>
+									<CardContent className="text-num-md">$64.00</CardContent>
 								</Card>
 								<Card>
 									<CardHeader>
@@ -60,9 +59,7 @@ export function BrowserPage() {
 										<CardTitle>Stoneware mug</CardTitle>
 										<CardDescription>Glazed by hand.</CardDescription>
 									</CardHeader>
-									<CardContent>
-										<CardDescription>$28.00 &middot; pre-order</CardDescription>
-									</CardContent>
+									<CardContent className="text-num-md">$28.00</CardContent>
 								</Card>
 							</div>
 						</div>
@@ -79,9 +76,9 @@ export function BrowserPage() {
 						<Browser url="studio.example/u/sam">
 							<div className="p-3">
 								<Entity
-									leading={<Avatar fallback="SA" alt="sam" />}
-									title="sam"
-									subtitle="128 posts · 12k followers"
+									leading={<Avatar fallback="SR" alt="" />}
+									title="Sam Reyes"
+									subtitle="12k followers"
 								/>
 							</div>
 						</Browser>
@@ -90,7 +87,7 @@ export function BrowserPage() {
 								<Entity
 									leading={<Icon name="file" className="text-2xl text-muted-foreground" />}
 									title="Untitled page"
-									subtitle="Blank address pill (no url)"
+									subtitle="Not published yet"
 								/>
 							</div>
 						</Browser>

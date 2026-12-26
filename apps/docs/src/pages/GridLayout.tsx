@@ -16,6 +16,8 @@ import {
 import type { ReactNode } from "react"
 import { InlineCode, PageHeader, Section } from "../components/docs-ui"
 import { useMeasured } from "../customizer/Readouts"
+import { useMediaQuery } from "../lib/use-media-query"
+import { Specimen } from "./foundation-specimen"
 
 function Box({ children }: { children: ReactNode }) {
 	return (
@@ -25,14 +27,33 @@ function Box({ children }: { children: ReactNode }) {
 	)
 }
 
-// Default-theme caps (DESIGN.md → content-width scale), drawn to scale.
-const widths = [
-	{ name: "form", px: 480, token: "--region-form" },
-	{ name: "feed", px: 640, token: "--region-feed" },
-	{ name: "content", px: 896, token: "--region-content" },
-	{ name: "wide", px: 1280, token: "--region-wide" },
-	{ name: "full", px: 1536, token: "--region-full" },
+/** The width roles a page picks from, narrowest first. */
+const WIDTH_ROWS = [
+	{ label: "form", short: "form", token: "--region-form" },
+	{ label: "feed", short: "feed", token: "--region-feed" },
+	{ label: "content", short: "content", token: "--region-content" },
+	{ label: "wide", short: "wide", token: "--region-wide" },
+	{ label: "full", short: "full", token: "--region-full" },
 ]
+
+/** Each width drawn to scale against the widest, measured so a preset's own widths show. */
+function ContentWidths() {
+	const measured = useMeasured(WIDTH_ROWS)
+	const widest = Math.max(1, ...measured.map((px) => px ?? 0))
+	return (
+		<Stack gap={2}>
+			{WIDTH_ROWS.map((row, i) => (
+				<div key={row.label} className="grid gap-1">
+					<div className="h-6 rounded-sm bg-highlight/20" style={{ width: `${((measured[i] ?? 0) / widest) * 100}%` }} />
+					<div className="flex items-baseline gap-2">
+						<span className="text-title-sm">{row.label}</span>
+						<span className="text-num-sm text-muted-foreground">{measured[i] ?? "—"}px</span>
+					</div>
+				</div>
+			))}
+		</Stack>
+	)
+}
 
 const RHYTHM_ROWS = [
 	{ label: "Baseline", short: "Line", token: "--baseline" },
@@ -44,15 +65,19 @@ function RhythmSteps() {
 	const [line, step] = useMeasured(RHYTHM_ROWS)
 	return (
 		<Stack gap={2}>
-			<p className="text-body-sm text-muted-foreground">
-				Line <span className="text-mono-sm text-foreground">{line ?? "—"}px</span> · step{" "}
-				<span className="text-mono-sm text-foreground">{step ?? "—"}px</span>
-			</p>
+			<div className="flex gap-6 text-body-sm text-muted-foreground">
+				<span>
+					Line <span className="text-num-sm text-foreground">{line ?? "—"}px</span>
+				</span>
+				<span>
+					Step <span className="text-num-sm text-foreground">{step ?? "—"}px</span>
+				</span>
+			</div>
 			<Stack gap={1}>
 				{[1, 2, 3, 6].map((n) => (
 					<div key={n} className="flex items-center gap-3">
-						<div className="rounded-sm bg-foreground/80" style={{ height: "var(--baseline-step)", width: `calc(var(--baseline-step) * ${n * 4})` }} />
-						<span className="text-mono-sm text-muted-foreground">
+						<div className="rounded-sm bg-highlight" style={{ height: "var(--baseline-step)", width: `calc(var(--baseline-step) * ${n * 4})` }} />
+						<span className="text-num-sm text-muted-foreground">
 							{n} {n === 1 ? "step" : "steps"}
 						</span>
 					</div>
@@ -62,25 +87,45 @@ function RhythmSteps() {
 	)
 }
 
+/** The rail is icon-only on a phone, as an app's is, so the content beside it keeps its width. */
+function SidebarDemo() {
+	const wide = useMediaQuery("(min-width: 40rem)")
+	return (
+		<div className="flex h-56 overflow-hidden rounded-lg border border-border">
+			<Sidebar collapsed={!wide} className="!static !flex !h-full">
+				<SidebarNav>
+					<SidebarItem icon={<Icon name="user" />} label="Profile" active />
+					<SidebarItem icon={<Icon name="gear" />} label="Settings" />
+				</SidebarNav>
+			</Sidebar>
+			<div className="min-w-0 flex-1" style={{ containerType: "inline-size" }}>
+				<div className="grid gap-4 p-6">
+					<p className="text-body-sm text-muted-foreground">Inset content</p>
+					<Bleed>
+						<div className="bg-highlight/20 py-4 text-center text-body-sm text-foreground">Edge to edge</div>
+					</Bleed>
+					<p className="text-body-sm text-muted-foreground">Inset content</p>
+				</div>
+			</div>
+		</div>
+	)
+}
+
 export function GridLayoutPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Foundations"
 				title="Grid & layout"
-				lede="Pages run edge to edge with a margin that grows with the window. Multi-column content lines up to a 12-column grid, and vertical space is measured in lines of body text."
+				lede="Content lines up to a 12-column grid, inside a margin that grows with the window. Vertical space is measured in lines of body text."
 			/>
 
 			<Section
 				title="The column grid"
-				description="Twelve columns, used inside a region for content that has to line up across rows. They fold where you say: pass a breakpoint map, like cols={{ base: 1, md: 6, lg: 12 }}."
+				description="Twelve columns, for content that lines up across rows. Each block spans some of them."
 			>
-				<div className="relative min-h-[160px] overflow-hidden rounded-lg border border-border bg-card">
+				<div className="relative h-40 overflow-hidden rounded-lg border border-border bg-card">
 					<GridOverlay inset={false} />
 				</div>
-			</Section>
-
-			<Section title="Columns and spans">
 				<Stack gap={1.5}>
 					<Columns>
 						<Col span={6}>
@@ -114,7 +159,7 @@ export function GridLayoutPage() {
 
 			<Section
 				title="Responsive spans"
-				description="Resize the window. Stacked on mobile, 8 and 4 on tablet, 7 and 5 on desktop."
+				description="Stacked on a phone, 8 and 4 on a tablet, 7 and 5 on a desktop."
 			>
 				<Columns>
 					<Col span={{ base: 12, md: 8, lg: 7 }}>
@@ -127,8 +172,20 @@ export function GridLayoutPage() {
 			</Section>
 
 			<Section
-				title="A grid that breathes"
-				description="Cells wrap to fit the space, with no breakpoints."
+				title="Responsive column count"
+				description="Two columns on a phone, three on a tablet, six on a desktop."
+			>
+				<Grid cols={{ base: 2, sm: 3, lg: 6 }} gap={1.5}>
+					{Array.from({ length: 6 }, (_, i) => (
+						// biome-ignore lint/suspicious/noArrayIndexKey: static demo cells
+						<Box key={i}>Cell</Box>
+					))}
+				</Grid>
+			</Section>
+
+			<Section
+				title="Flexible column count"
+				description="Set the smallest cell width, and cells wrap to fit the space."
 			>
 				<Grid minItemWidth="11rem">
 					{Array.from({ length: 6 }, (_, i) => (
@@ -139,33 +196,44 @@ export function GridLayoutPage() {
 			</Section>
 
 			<Section
-				title="Sparse results keep their size"
-				description="With fewer items than fit a row, the grid keeps its empty columns (track=&quot;fill&quot;, the default), so one search result is one cell wide. track=&quot;fit&quot; collapses them and stretches the items across the row: right for a fixed set built to span it, wrong for anything whose count is data."
+				title="Sparse results"
+				description="With few items, cells keep their width. Use `fit` when a fixed set should stretch across the row. For search results and other lists, keep `fill`."
 			>
-				<Stack gap={2}>
-					<span className="text-label-md text-muted-foreground">track="fill" (default)</span>
-					<Grid minItemWidth="11rem">
-						<Box>Result</Box>
-						<Box>Result</Box>
-					</Grid>
-					<span className="mt-2 text-label-md text-muted-foreground">track="fit"</span>
-					<Grid minItemWidth="11rem" track="fit">
-						<Box>Stretched</Box>
-						<Box>Stretched</Box>
-					</Grid>
+				<Stack gap={3}>
+					<Specimen token={'track="fill"'} note="The default.">
+						<Grid minItemWidth="11rem">
+							<Box>Result</Box>
+							<Box>Result</Box>
+						</Grid>
+					</Specimen>
+					<Specimen token={'track="fit"'}>
+						<Grid minItemWidth="11rem" track="fit">
+							<Box>Stretched</Box>
+							<Box>Stretched</Box>
+						</Grid>
+					</Specimen>
 				</Stack>
 			</Section>
 
 			<Section
-				title="Responsive column count"
-				description="Two up on mobile, three on small screens, six on desktop."
+				title="Responsive classes"
+				description="A class overrides a layout prop at any breakpoint. On a narrow window this row stacks, and its last cell is hidden."
 			>
-				<Grid cols={{ base: 2, sm: 3, lg: 6 }} gap={1.5}>
-					{Array.from({ length: 6 }, (_, i) => (
-						// biome-ignore lint/suspicious/noArrayIndexKey: static demo cells
-						<Box key={i}>Cell</Box>
-					))}
-				</Grid>
+				<Row gap={1.5} className="max-sm:flex-col max-sm:items-stretch">
+					<Stack className="flex-1">
+						<Box>Stacks below sm</Box>
+					</Stack>
+					<Stack className="flex-1">
+						<Box>Stacks below sm</Box>
+					</Stack>
+					<Stack className="flex-1 max-md:hidden">
+						<Box>Hidden below md</Box>
+					</Stack>
+				</Row>
+				<p className="text-body-md text-muted-foreground">
+					The row has <InlineCode>max-sm:flex-col</InlineCode>, and the last cell{" "}
+					<InlineCode>max-md:hidden</InlineCode>.
+				</p>
 			</Section>
 
 			<Section
@@ -181,62 +249,43 @@ export function GridLayoutPage() {
 			</Section>
 
 			<Section
-				title="Responsive through className"
-				description="Every primitive keeps its layout in classes, so a utility in className overrides a prop at any breakpoint. Narrow the window: the row stacks below sm and its last cell hides below md."
+				title="Content widths"
+				description="Each page picks a width for its job: `form` to fill in, `feed` to scroll, `content` to read, `wide` to compare."
 			>
-				<Row gap={1.5} className="max-sm:flex-col max-sm:items-stretch">
-					<Stack className="flex-1">
-						<Box>Stacks below sm</Box>
-					</Stack>
-					<Stack className="flex-1">
-						<Box>Stacks below sm</Box>
-					</Stack>
-					<Stack className="flex-1 max-md:hidden">
-						<Box>Hidden below md</Box>
-					</Stack>
-				</Row>
-				<p className="mt-3 text-body-sm text-muted-foreground">
-					<InlineCode>{'<Row className="max-sm:flex-col">'}</InlineCode> and{" "}
-					<InlineCode>{'<Stack className="max-md:hidden">'}</InlineCode>. No primitive sets{" "}
-					<InlineCode>display</InlineCode> inline, which would beat every utility.
-				</p>
+				<ContentWidths />
 			</Section>
 
 			<Section
-				title="Content widths"
-				description="A page picks a width for its job, not a fixed column for everything."
+				title="Page margin"
+				description="The margin grows with the window."
 			>
-				<div className="grid gap-2 rounded-lg border border-border bg-card p-4">
-					{widths.map((w) => (
-						<div key={w.name} className="grid gap-1">
-							<div
-								className="h-6 rounded-sm bg-highlight/20"
-								style={{ width: `${(w.px / 1536) * 100}%` }}
-							/>
-							<div className="flex items-center gap-2">
-								<span className="text-label-md">{w.name}</span>
-								<span className="text-mono-sm text-muted-foreground">{w.px}px</span>
-							</div>
-						</div>
-					))}
+				<div
+					className="rounded-lg border border-border bg-card"
+					style={{ paddingInline: "var(--page-inset)" }}
+				>
+					<div className="bg-highlight/20 py-4 text-center text-body-sm text-foreground">
+						<InlineCode>--page-inset</InlineCode>
+					</div>
 				</div>
 			</Section>
 
 			<Section
 				title="Bleed"
-				description="Breaks out of the margin to run edge to edge, like a cover or a hero band."
+				description="Runs edge to edge through the page margin, for a cover or a band."
 			>
+				{/* The container is the frame, not the padded box inside it: Bleed spans
+				    its container's content width, so padding here would hold it in. */}
 				<div
-					className="relative overflow-hidden rounded-lg border border-border bg-card p-6"
+					className="overflow-hidden rounded-lg border border-border bg-card"
 					style={{ containerType: "inline-size" }}
 				>
-					<p className="text-body-sm text-muted-foreground">Inset content.</p>
-					<Bleed className="my-3">
-						<div className="text-body-sm bg-highlight/15 py-4 text-center text-foreground">
-							Full-bleed band
-						</div>
-					</Bleed>
-					<p className="text-body-sm text-muted-foreground">Inset content.</p>
+					<div className="grid gap-4 p-6">
+						<p className="text-body-sm text-muted-foreground">Inset content</p>
+						<Bleed>
+							<div className="bg-highlight/20 py-4 text-center text-body-sm text-foreground">Edge to edge</div>
+						</Bleed>
+						<p className="text-body-sm text-muted-foreground">Inset content</p>
+					</div>
 				</div>
 			</Section>
 
@@ -255,49 +304,14 @@ export function GridLayoutPage() {
 
 			<Section
 				title="Sidebar and content"
-				description="The sidebar sits outside the grid. A bleed in the content stops at the rail."
+				description="The sidebar sits outside the grid, and a bleed in the content stops beside it."
 			>
-				<div className="overflow-hidden rounded-lg border border-border">
-					<div className="flex h-72">
-						<Sidebar className="!static !flex !h-full">
-							<SidebarNav>
-								<SidebarItem icon={<Icon name="user" />} label="Profile" active />
-								<SidebarItem icon={<Icon name="gear" />} label="Settings" />
-							</SidebarNav>
-						</Sidebar>
-						<div
-							className="min-w-0 flex-1 p-4"
-							style={{ containerType: "inline-size" }}
-						>
-							<p className="text-body-sm text-muted-foreground">Content area.</p>
-							<Bleed className="my-3">
-								<div className="text-body-sm bg-highlight/15 py-3 text-center text-foreground">
-									Bleed, beside the rail
-								</div>
-							</Bleed>
-							<p className="text-body-sm text-muted-foreground">More content.</p>
-						</div>
-					</div>
-				</div>
-			</Section>
-
-			<Section
-				title="Page margin"
-				description="The margin grows with the window instead of centering a fixed column."
-			>
-				<div
-					className="rounded-lg border border-border bg-card"
-					style={{ paddingInline: "var(--page-inset)" }}
-				>
-					<div className="text-body-sm rounded-md bg-highlight/15 py-4 text-center text-foreground">
-						<InlineCode>--page-inset</InlineCode>
-					</div>
-				</div>
+				<SidebarDemo />
 			</Section>
 
 			<Section
 				title="Vertical rhythm"
-				description="Spacing is measured from the type. One line of body text is the baseline, split into three steps; line heights round to a step and the spacing scale is half of one, so gaps and text grow together. Compact ↔ Airy in Customize changes the leading, and everything follows."
+				description="One line of body text is the baseline, split into three steps. Line heights and gaps are measured in those steps, so they change together."
 			>
 				<RhythmSteps />
 			</Section>

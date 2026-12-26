@@ -27,12 +27,9 @@ export function MarqueePage() {
 				lede={ledeFor(marqueeMeta)}
 			/>
 
-			<Section
-				title="Continuous loop"
-				description="A seamless loop. Hover to pause."
-			>
-				<Example className="block">
-					<Marquee className="py-2" label="Topics">
+			<Section title="Basic" description="Hover to pause.">
+				<Example>
+					<Marquee className="w-full" label="Topics">
 						{TAGS.map((t) => (
 							<Badge key={t}>{t}</Badge>
 						))}
@@ -44,8 +41,8 @@ export function MarqueePage() {
 				title="Reverse and speed"
 				description="Runs the other way, a little faster."
 			>
-				<Example className="block">
-					<Marquee direction="right" speed={70} className="py-2">
+				<Example>
+					<Marquee direction="right" speed={70} className="w-full" label="Topics, reversed">
 						{TAGS.map((t) => (
 							<Badge key={t} appearance="outline">
 								{t}
@@ -59,10 +56,10 @@ export function MarqueePage() {
 				title="Vertical"
 				description="Scrolls a column up or down within a fixed height."
 			>
-				<Example className="block">
-					<Marquee direction="up" className="h-56 w-64" gap="calc(var(--spacing) * 3)">
+				<Example>
+					<Marquee direction="up" label="Topics, vertical" className="h-56 w-64" gap="calc(var(--spacing) * 3)">
 						{TAGS.map((t) => (
-							<Card key={t} density="compact">
+							<Card key={t} density="compact" className="w-64">
 								<CardContent className="text-body-sm">{t}</CardContent>
 							</Card>
 						))}

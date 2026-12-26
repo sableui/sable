@@ -39,7 +39,7 @@ export function ContextMenuPage() {
 				<Example>
 					<ContextMenu>
 						<ContextMenuTrigger className="flex h-32 w-full items-center justify-center rounded-md border border-dashed border-border bg-card text-body-sm text-muted-foreground select-none">
-							Right-click here
+							Right-click or long-press here
 						</ContextMenuTrigger>
 						<ContextMenuContent>
 							<ContextMenuItem>Cut</ContextMenuItem>
@@ -61,7 +61,7 @@ export function ContextMenuPage() {
 				<Example>
 					<ContextMenu>
 						<ContextMenuTrigger className="flex h-32 w-full items-center justify-center rounded-md border border-dashed border-border bg-card text-body-sm text-muted-foreground select-none">
-							Right-click here
+							Right-click or long-press here
 						</ContextMenuTrigger>
 						<ContextMenuContent>
 							<ContextMenuGroup>
@@ -78,12 +78,12 @@ export function ContextMenuPage() {
 
 			<Section
 				title="With icons and a disabled item"
-				description="ContextMenuItem is MenuItem: `icon` leads the row, `description` adds a muted second line, `shortcut` ends it."
+				description="Takes the same icon, description and shortcut as a Menu item."
 			>
 				<Example>
 					<ContextMenu>
 						<ContextMenuTrigger className="flex h-32 w-full items-center justify-center rounded-md border border-dashed border-border bg-card text-body-sm text-muted-foreground select-none">
-							Right-click here
+							Right-click or long-press here
 						</ContextMenuTrigger>
 						<ContextMenuContent>
 							<ContextMenuItem icon={<Icon name="check" />} shortcut="R">
@@ -94,7 +94,7 @@ export function ContextMenuPage() {
 							</ContextMenuItem>
 							<ContextMenuSeparator />
 							<ContextMenuItem disabled icon={<Icon name="xmark" />}>
-								Remove (unavailable)
+								Remove
 							</ContextMenuItem>
 						</ContextMenuContent>
 					</ContextMenu>
@@ -103,12 +103,12 @@ export function ContextMenuPage() {
 
 			<Section
 				title="Submenus, choices and links"
-				description="Every Menu part has a ContextMenu name: a submenu with its current value, checkbox and radio rows that keep the menu open, and a link item that announces a new tab."
+				description="Every Menu part has a ContextMenu name. Checkbox and radio rows keep the menu open."
 			>
 				<Example>
 					<ContextMenu>
 						<ContextMenuTrigger className="flex h-32 w-full items-center justify-center rounded-md border border-dashed border-border bg-card text-body-sm text-muted-foreground select-none">
-							Right-click the file
+							Right-click or long-press the file
 						</ContextMenuTrigger>
 						<ContextMenuContent>
 							<ContextMenuItem icon={<Icon name="edit" />} shortcut="F2">

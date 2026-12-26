@@ -1,7 +1,7 @@
 import {
 	Bubble,
-	Card,
-	CardContent,
+	BubbleReaction,
+	BubbleReactions,
 	ContextMenu,
 	ContextMenuContent,
 	ContextMenuItem,
@@ -29,25 +29,32 @@ function BarDemo() {
 }
 
 function MenuDemo() {
-	const [mine, toggle] = useMine()
+	const [mine, toggle] = useMine(["👍"])
 	return (
-		<Card className="w-full max-w-sm">
-			<CardContent>
-				<Message messageId="rp1">
-					<ContextMenu>
-						<ContextMenuTrigger render={<Bubble tabIndex={0} />}>
-							Right-click or long-press me.{mine.length > 0 ? ` You reacted ${mine.join(" ")}` : ""}
-						</ContextMenuTrigger>
-						<ContextMenuContent>
-							<MenuReactions selected={mine} onSelect={toggle} />
-							<ContextMenuSeparator />
-							<ContextMenuItem>Reply</ContextMenuItem>
-							<ContextMenuItem>Copy text</ContextMenuItem>
-						</ContextMenuContent>
-					</ContextMenu>
-				</Message>
-			</CardContent>
-		</Card>
+		<div className="w-full max-w-sm">
+			<Message
+				messageId="rp1"
+				footer={
+					mine.length > 0 ? (
+						<BubbleReactions>
+							{mine.map((emoji) => (
+								<BubbleReaction key={emoji} emoji={emoji} active />
+							))}
+						</BubbleReactions>
+					) : undefined
+				}
+			>
+				<ContextMenu>
+					<ContextMenuTrigger render={<Bubble tabIndex={0} />}>See you at 6.</ContextMenuTrigger>
+					<ContextMenuContent>
+						<MenuReactions selected={mine} onSelect={toggle} />
+						<ContextMenuSeparator />
+						<ContextMenuItem>Reply</ContextMenuItem>
+						<ContextMenuItem>Copy text</ContextMenuItem>
+					</ContextMenuContent>
+				</ContextMenu>
+			</Message>
+		</div>
 	)
 }
 
@@ -74,8 +81,8 @@ export function ReactionPickerPage() {
 			<PageHeader eyebrow="Components" title="Reaction Picker" lede={ledeFor(reactionPickerMeta)} />
 
 			<Section
-				title="The quick row"
-				description="Opening it plays a short wave as the emoji bloom in one after another; the one under the pointer or the keyboard magnifies. Your own reactions show pressed, and choosing one again takes it back. It is a toolbar: one tab stop, then the arrow keys."
+				title="Basic"
+				description="The emoji under the pointer or the keyboard grows. Choose one again to take it back."
 			>
 				<Example replayable code={`<ReactionPicker selected={mine} onSelect={toggle} />`}>
 					<BarDemo />
@@ -84,7 +91,7 @@ export function ReactionPickerPage() {
 
 			<Section
 				title="In a right-click menu"
-				description="MenuReactions is the same row as checkbox menu items, so it sits above Reply and Copy in the menu a message opens on right click, long press or Shift+F10. Choosing a reaction closes the menu."
+				description="MenuReactions is the same row at the top of a message's menu. Right-click or long-press the message."
 			>
 				<Example
 					code={`<ContextMenu>
@@ -103,7 +110,7 @@ export function ReactionPickerPage() {
 
 			<Section
 				title="Your own set"
-				description="Any short list of emoji, each with the label a screen reader says for it."
+				description="Any short list of emoji, each with a label for screen readers."
 			>
 				<Example
 					code={`<ReactionPicker

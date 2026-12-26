@@ -55,7 +55,7 @@ export function PaginationPage() {
 
 			<Section
 				title="Page links"
-				description="When the page lives in the URL, pageLink makes every control a real link: crawlable, and it opens in a new tab. Pass a router's Link the same way. The arrows at the ends stay disabled buttons."
+				description="When the page number lives in the URL, pageLink makes every control a real link. Pass your router's Link the same way."
 			>
 				<Example
 					code={`<Pagination

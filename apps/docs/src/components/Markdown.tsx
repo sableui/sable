@@ -1,5 +1,17 @@
-import { CodeBlock, cn } from "@sableui/react"
+import {
+	Code,
+	CodeBlock,
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+	cn,
+	componentLabel,
+} from "@sableui/react"
 import { type ReactNode, useMemo } from "react"
+import { CATALOG_BY_SLUG } from "../lib/catalog"
 import { routeForDoc } from "../lib/markdown-twins"
 
 /**
@@ -27,8 +39,38 @@ import { routeForDoc } from "../lib/markdown-twins"
 
 /* ── Inline ──────────────────────────────────────────────────────────────── */
 
-/** `**bold**`, `` `code` ``, `[text](href)`, `_em_` — in one pass, in order. */
-const INLINE = /(`[^`]+`)|(\*\*[^*]+\*\*)|(\[[^\]]+\]\([^)]+\))|(\*[^*\s][^*]*\*)/g
+/** `**bold**`, `` `code` ``, `[text](href)`, `*em*` — in one pass, in order. An
+ * asterisk inside a code span (`@radix-ui/*`) does not close the bold around it. */
+const INLINE = /(`[^`]+`)|(\*\*(?:`[^`]*`|[^*`])+\*\*)|(\[[^\]]+\]\([^)]+\))|(\*(?![\s*])(?:`[^`]*`|[^*`])+\*)/g
+
+/** A plain text link: the font's own underline, and Sable's focus ring. */
+export const TEXT_LINK = "link-underline motion-interactive text-foreground hover:text-muted-foreground"
+
+/**
+ * The guides cross-reference each other by filename, which is what an agent on
+ * disk needs. A link that opens a page here is named for that page instead.
+ */
+const GUIDE_TITLES: Record<string, string> = {
+	"getting-started": "Get started",
+	"build-with-sable": "Build with Sable",
+	"writing-a-creative-brief": "Creative brief",
+	"deciding-the-details": "Deciding the details",
+	nextjs: "Next.js",
+	"color-mode": "Color mode and themes",
+	"converting-an-app": "Migrate an app",
+	"migrating-from-shadcn": "Migrate from shadcn/ui",
+	troubleshooting: "Troubleshooting",
+	"ios-prototype": "iOS prototypes",
+	themes: "Presets",
+	customize: "Canvas",
+}
+
+function linkLabel(raw: string, href: string): string {
+	if (!/^[a-z0-9-]+\.md$/.test(raw)) return raw
+	const slug = href.replace(/^\//, "").replace(/#.*$/, "")
+	const component = CATALOG_BY_SLUG[slug]?.name
+	return GUIDE_TITLES[slug] ?? (component ? componentLabel(component) : raw)
+}
 
 function resolveHref(href: string, base?: string): { href: string; internal: boolean } {
 	if (href.startsWith("#")) return { href, internal: true }
@@ -53,12 +95,7 @@ function renderInline(text: string, keyPrefix: string, base?: string): ReactNode
 
 		if (token.startsWith("`")) {
 			out.push(
-				<code
-					key={key}
-					className="text-mono-sm rounded bg-muted px-1.5 py-0.5 text-foreground"
-				>
-					{token.slice(1, -1)}
-				</code>,
+				<Code key={key}>{token.slice(1, -1)}</Code>,
 			)
 		} else if (token.startsWith("**")) {
 			// Recurse: the sources routinely bold a sentence that contains inline
@@ -73,7 +110,7 @@ function renderInline(text: string, keyPrefix: string, base?: string): ReactNode
 			const split = token.indexOf("](")
 			const raw = token.slice(1, split)
 			const { href, internal } = resolveHref(token.slice(split + 2, -1), base)
-			const label = raw
+			const label = linkLabel(raw, href)
 			out.push(
 				<a
 					key={key}
@@ -81,7 +118,7 @@ function renderInline(text: string, keyPrefix: string, base?: string): ReactNode
 					{...(internal
 						? {}
 						: { target: "_blank", rel: "noreferrer noopener" })}
-					className="text-foreground underline underline-offset-2 motion-interactive hover:text-muted-foreground"
+					className={TEXT_LINK}
 				>
 					{label}
 				</a>,
@@ -96,6 +133,20 @@ function renderInline(text: string, keyPrefix: string, base?: string): ReactNode
 
 	if (last < text.length) out.push(text.slice(last))
 	return out
+}
+
+/** The code spans of a plain string (`sable init`), and nothing else. */
+export function codeSpans(text: string): ReactNode {
+	if (!text.includes("`")) return text
+	return text
+		.split(/`([^`]+)`/)
+		// biome-ignore lint/suspicious/noArrayIndexKey: static content
+		.map((part, index) => (index % 2 ? <Code key={index}>{part}</Code> : part))
+}
+
+/** One paragraph of a page's running text, in the guides' inline markdown. */
+export function Prose({ children }: { children: string }) {
+	return <p className="text-body-md max-w-(--measure-prose)">{renderInline(children, "p")}</p>
 }
 
 /* ── Blocks ──────────────────────────────────────────────────────────────── */
@@ -118,10 +169,12 @@ export function slugifyHeading(text: string): string {
 }
 
 function splitRow(line: string): string[] {
+	// `\|` is a pipe inside a cell, not the edge of one.
 	return line
+		.trim()
 		.replace(/^\||\|$/g, "")
-		.split("|")
-		.map((cell) => cell.trim())
+		.split(/(?<!\\)\|/)
+		.map((cell) => cell.trim().replace(/\\\|/g, "|"))
 }
 
 export function parseMarkdown(source: string): Block[] {
@@ -241,8 +294,9 @@ export function parseMarkdown(source: string): Block[] {
 
 const HEADING_CLASS: Record<number, string> = {
 	1: "text-heading-1",
-	2: "text-heading-2",
-	3: "text-heading-3",
+	// The same tiers as a page's Section (docs-ui): a step under the page title.
+	2: "text-heading-3",
+	3: "text-heading-4",
 	4: "text-title-lg",
 	5: "text-title-sm",
 	6: "text-title-sm",
@@ -260,7 +314,8 @@ function Block({ block, index, base }: { block: Block; index: number; base?: str
 						// The scroll offset clears the sticky top bar, so an anchored
 						// heading does not land underneath it.
 						"scroll-mt-24",
-						block.level === 1 ? "mb-4" : "mt-12 mb-3 first:mt-0",
+						// Above a heading is over twice what is below it (each block's mt-4).
+						block.level === 1 ? "mb-4" : block.level === 2 ? "mt-14 first:mt-0" : "mt-10 first:mt-0",
 					)}
 				>
 					{renderInline(block.text, `h${index}`, base)}
@@ -269,7 +324,7 @@ function Block({ block, index, base }: { block: Block; index: number; base?: str
 		}
 		case "paragraph":
 			return (
-				<p className="text-body-md text-muted-foreground mt-4 max-w-(--measure-prose)">
+				<p className="text-body-md mt-4 max-w-(--measure-prose) first:mt-0">
 					{renderInline(block.text, `p${index}`, base)}
 				</p>
 			)
@@ -278,8 +333,8 @@ function Block({ block, index, base }: { block: Block; index: number; base?: str
 			return (
 				<Tag
 					className={cn(
-						"text-body-md text-muted-foreground mt-4 grid gap-2 max-w-(--measure-prose) pl-5",
-						block.ordered ? "list-decimal" : "list-disc",
+						"mt-4 max-w-(--measure-prose) first:mt-0",
+						block.ordered ? "sable-list-numbered" : "sable-list",
 					)}
 				>
 					{block.items.map((item, itemIndex) => (
@@ -289,14 +344,8 @@ function Block({ block, index, base }: { block: Block; index: number; base?: str
 							// biome-ignore lint/suspicious/noArrayIndexKey: static parsed content
 							key={itemIndex}
 							className={cn(
-								// `border` is the HAIRLINE token — deliberately near-invisible
-								// against its own surface, which is correct for a 1px rule and
-								// wrong for a glyph. As a marker colour it made every numbered
-								// step in every guide unreadable in every theme. Markers are
-								// text: they get a text token.
-								"pl-1 marker:text-muted-foreground",
-								item.depth === 1 && "ml-5",
-								item.depth >= 2 && "ml-10",
+								item.depth === 1 && "ms-5",
+								item.depth >= 2 && "ms-10",
 							)}
 						>
 							{renderInline(item.text, `li${index}-${itemIndex}`, base)}
@@ -307,52 +356,43 @@ function Block({ block, index, base }: { block: Block; index: number; base?: str
 		}
 		case "code":
 			return (
-				<div className="mt-5">
-					<CodeBlock code={block.code} filename={block.lang} />
+				<div className="mt-4 first:mt-0">
+					<CodeBlock code={block.code} />
 				</div>
 			)
 		case "quote":
 			return (
-				<blockquote className="text-body-md text-muted-foreground mt-5 max-w-(--measure-prose) border-l-2 border-highlight pl-4">
+				<blockquote className="text-body-md mt-4 max-w-(--measure-prose) ps-5 text-muted-foreground first:mt-0">
 					{renderInline(block.text, `q${index}`, base)}
 				</blockquote>
 			)
 		case "table":
 			return (
-				<div className="mt-5 overflow-x-auto scrollbar-quiet rounded-lg border border-border">
-					<table className="w-full text-left">
-						<thead>
-							<tr className="border-b border-border bg-muted/40">
-								{block.head.map((cell) => (
-									<th
-										key={cell}
-										className="text-label-md text-muted-foreground p-3"
-									>
-										{renderInline(cell, `th${index}`, base)}
-									</th>
-								))}
-							</tr>
-						</thead>
-						<tbody>
-							{block.rows.map((row, rowIndex) => (
-								<tr
+				// On the page, not in a card: text and rules keep the column's edge.
+				<div className="mt-4 first:mt-0">
+					<Table bleed>
+						<TableHeader>
+							<TableRow>
+								{block.head.map((cell, cellIndex) => (
 									// biome-ignore lint/suspicious/noArrayIndexKey: static parsed content
-									key={rowIndex}
-									className="border-b border-border align-top last:border-0"
-								>
+									<TableHead key={cellIndex}>{renderInline(cell, `th${index}`, base)}</TableHead>
+								))}
+							</TableRow>
+						</TableHeader>
+						<TableBody>
+							{block.rows.map((row, rowIndex) => (
+								// biome-ignore lint/suspicious/noArrayIndexKey: static parsed content
+								<TableRow key={rowIndex}>
 									{row.map((cell, cellIndex) => (
-										<td
-											// biome-ignore lint/suspicious/noArrayIndexKey: static parsed content
-											key={cellIndex}
-											className="text-body-sm text-muted-foreground p-3"
-										>
+										// biome-ignore lint/suspicious/noArrayIndexKey: static parsed content
+										<TableCell key={cellIndex} className="align-top">
 											{renderInline(cell, `td${index}-${rowIndex}-${cellIndex}`, base)}
-										</td>
+										</TableCell>
 									))}
-								</tr>
+								</TableRow>
 							))}
-						</tbody>
-					</table>
+						</TableBody>
+					</Table>
 				</div>
 			)
 	}

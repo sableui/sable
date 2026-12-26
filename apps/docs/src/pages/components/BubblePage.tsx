@@ -99,17 +99,14 @@ export function BubblePage() {
 						</Message>
 						<Message messageId="v3" align="end">
 							<Bubble variant="outline" align="end">
-								Sent from the status page integration.
+								I'll post the release notes at noon.
 							</Bubble>
 						</Message>
 					</Frame>
 				</Example>
 			</Section>
 
-			<Section
-				title="Plain, for long-form output"
-				description="No box, so long answers with code and tables use the full width."
-			>
+			<Section title="Plain" description="No box, so long answers with code and tables use the full width.">
 				<Example>
 					<Frame>
 						<Message messageId="p1" avatar={<AgentAvatar size="sm" />}>
@@ -134,10 +131,10 @@ export function BubblePage() {
 				<Example>
 					<Frame>
 						<Message messageId="t1" avatar={<Avatar size="sm" fallback="AM" />}>
-							<Bubble>Tail on — this is where the speaker starts.</Bubble>
+							<Bubble>The new checkout is live.</Bubble>
 						</Message>
 						<Message messageId="t2" grouped>
-							<Bubble tail={false}>Tail off — this continues the run.</Bubble>
+							<Bubble tail={false}>Conversion looks steady so far.</Bubble>
 						</Message>
 					</Frame>
 				</Example>
@@ -145,7 +142,7 @@ export function BubblePage() {
 
 			<Section
 				title="Reactions"
-				description="Tap a pill to add or take back your own reaction, or pick a new one from the smiley. When a reaction becomes yours the emoji blooms and copies of it spray out; taking it back is quiet. Reactions the page loads with stay still."
+				description="Tap a pill to add or take back your own reaction, or pick a new one from the smiley."
 			>
 				<Example
 					code={`<BubbleReactions>
@@ -177,9 +174,8 @@ export function BubblePage() {
 								The scroller anchors on the first rendered message and re-adds
 								whatever height appeared above it, which is what keeps a
 								prepended page of history from moving the thing you were
-								reading. It is a small behaviour and it is the one people
-								notice when it is missing — this line is long enough to show
-								the cap doing its work.
+								reading. Without it, the page jumps every time older
+								messages load, and people lose their place.
 							</Bubble>
 						</Message>
 					</Frame>

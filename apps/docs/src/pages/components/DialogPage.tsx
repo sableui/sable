@@ -7,6 +7,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 	AlertDialogTrigger,
+	AspectBox,
 	Button,
 	Carousel,
 	Dialog,
@@ -20,6 +21,7 @@ import {
 	DialogTrigger,
 	Field,
 	Icon,
+	MediaImage,
 	Textarea,
 } from "@sableui/react"
 import { useState } from "react"
@@ -32,24 +34,11 @@ import {
 	ledeFor,
 } from "../../components/docs-ui"
 
-/** Each fill with its own paired ink — a tone's -foreground is tuned to that fill only. */
-const TONES = [
-	"bg-tone-3 text-tone-3-foreground",
-	"bg-tone-2 text-tone-2-foreground",
-	"bg-tone-1 text-tone-1-foreground",
-	"bg-tone-info text-tone-info-foreground",
-	"bg-tone-warning text-tone-warning-foreground",
+const PHOTOS = [
+	{ src: "/media/photos/ridge-first-light.jpg", alt: "First light on a mountain ridge" },
+	{ src: "https://images.unsplash.com/photo-1526779259212-939e64788e3c?w=1200&q=70", alt: "A person on the rocks at dusk, facing the sea" },
+	{ src: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1200&q=70", alt: "Old computers in pink and blue light" },
 ]
-
-function Artwork({ n, className }: { n: number; className?: string }) {
-	return (
-		<div
-			className={`flex items-center justify-center rounded-lg ${TONES[n % TONES.length]} text-heading-1 ${className ?? ""}`}
-		>
-			{n + 1}
-		</div>
-	)
-}
 
 /**
  * Opened from a plain Button through controlled `open` — no DialogTrigger — so
@@ -95,7 +84,7 @@ export function DialogPage() {
 						<DialogTrigger render={<Button>Open dialog</Button>} />
 						<DialogContent>
 							<DialogHeader>
-								<DialogTitle>Plan details</DialogTitle>
+								<DialogTitle>Upgrade to Team</DialogTitle>
 								<DialogDescription>
 									Up to 10 seats, billed monthly per seat.
 								</DialogDescription>
@@ -104,7 +93,7 @@ export function DialogPage() {
 								Upgrading starts a new billing period today.
 							</p>
 							<DialogFooter>
-								<DialogClose render={<Button variant="secondary">Close</Button>} />
+								<DialogClose render={<Button variant="secondary">Cancel</Button>} />
 								<DialogClose render={<Button>Upgrade</Button>} />
 							</DialogFooter>
 						</DialogContent>
@@ -113,8 +102,8 @@ export function DialogPage() {
 			</Section>
 
 			<Section
-				title="Opened from your own button, keeping a draft"
-				description="A dialog driven by your own state, with no DialogTrigger, still returns focus to the button that opened it. keepMounted on DialogContent keeps a half-written form when the dialog closes: type something, press Esc, and open it again. Use it for a draft the user may come back to, not by default."
+				title="Keeping a draft"
+				description="Set keepMounted to keep a half-written form when the dialog closes: type something, press Esc, and open it again. Focus returns to the button that opened it."
 			>
 				<Example
 					code={`const [open, setOpen] = useState(false)
@@ -140,7 +129,7 @@ export function DialogPage() {
 
 			<Section
 				title="Destructive confirm"
-				description="Say what will happen. Save red for what can't be undone. A confirmation is an alert dialog: a click outside does not dismiss it, so the answer has to be given. For the full pattern with a pending state and type to confirm, use Destructive Action Modal."
+				description="An alert dialog ignores clicks outside, so the answer has to be given. For a pending state or type to confirm, use Destructive Action Modal."
 			>
 				<Example>
 					<AlertDialog>
@@ -155,7 +144,7 @@ export function DialogPage() {
 							<AlertDialogFooter>
 								<AlertDialogClose render={<Button variant="secondary">Cancel</Button>} />
 								<AlertDialogClose
-									render={<Button variant="destructive">Delete</Button>}
+									render={<Button variant="destructive">Delete post</Button>}
 								/>
 							</AlertDialogFooter>
 						</AlertDialogContent>
@@ -171,19 +160,15 @@ export function DialogPage() {
 					<Dialog>
 						<DialogTrigger
 							render={
-								<Button variant="secondary">
-									<Icon name="expand" className="text-sm" />
+								<Button variant="secondary" iconStart={<Icon name="expand" />}>
 									View full size
 								</Button>
 							}
 						/>
-						<DialogContent size="fullscreen" aria-label="Artwork 2">
-							{/* Width less the gutter rather than w-full plus a margin, which
-							    summed to more than the screen on a phone. */}
-							<Artwork
-								n={1}
-								className="aspect-square max-h-[calc(100%-var(--spacing)*16)] w-[calc(100%-var(--spacing)*16)] max-w-2xl"
-							/>
+						<DialogContent size="fullscreen" aria-label={PHOTOS[0].alt}>
+							<AspectBox ratio={3 / 2} className="w-full max-w-4xl rounded-lg">
+								<MediaImage src={PHOTOS[0].src} alt={PHOTOS[0].alt} />
+							</AspectBox>
 						</DialogContent>
 					</Dialog>
 				</Example>
@@ -204,8 +189,10 @@ export function DialogPage() {
 								label="Gallery"
 								className="w-full max-w-4xl px-8"
 							>
-								{Array.from({ length: 5 }, (_, i) => (
-									<Artwork key={i} n={i} className="aspect-video size-full" />
+								{PHOTOS.map((photo) => (
+									<AspectBox key={photo.src} ratio={16 / 9} className="rounded-lg">
+										<MediaImage src={photo.src} alt={photo.alt} />
+									</AspectBox>
 								))}
 							</Carousel>
 						</DialogContent>

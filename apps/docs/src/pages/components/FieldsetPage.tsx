@@ -31,7 +31,7 @@ export function FieldsetPage() {
 
 			<Section
 				title="A grouped question"
-				description="The legend names one question; every control in the group answers it. Screen readers read the legend before each one."
+				description="The legend names one question, and every control in the group answers it."
 			>
 				<Example>
 					<Fieldset className="w-full max-w-md">
@@ -56,10 +56,7 @@ export function FieldsetPage() {
 				</Example>
 			</Section>
 
-			<Section
-				title="Disabled group"
-				description="The whole panel dims and every control inside turns off at once."
-			>
+			<Section title="Disabled group" description="The fields turn off together. Disable the button too.">
 				<Example
 					code={`<Fieldset disabled>
 	<FieldsetLegend>Payout schedule</FieldsetLegend>
@@ -71,7 +68,7 @@ export function FieldsetPage() {
 		</RadioGroup>
 	</FieldsetContent>
 	<FieldsetFooter>
-		<Button>Update</Button>
+		<Button disabled>Update</Button>
 	</FieldsetFooter>
 </Fieldset>`}
 				>
@@ -85,16 +82,13 @@ export function FieldsetPage() {
 							</RadioGroup>
 						</FieldsetContent>
 						<FieldsetFooter>
-							<Button>Update</Button>
+							<Button disabled>Update</Button>
 						</FieldsetFooter>
 					</Fieldset>
 				</Example>
 			</Section>
 
-			<Section
-				title="Without a footer"
-				description="The footer is optional; the body then closes with the same inset the legend opens with."
-			>
+			<Section title="Without a footer">
 				<Example>
 					<Fieldset className="w-full max-w-md">
 						<FieldsetLegend>Digest frequency</FieldsetLegend>
@@ -110,8 +104,8 @@ export function FieldsetPage() {
 			</Section>
 
 			<Section
-				title="Plain: a name without a box"
-				description="The plain variant keeps the grouping and the legend and drops the card, so a radio group inside a form that is already framed still has its shared name."
+				title="Plain"
+				description='Use variant="plain" to keep the legend and drop the card, for a group inside a form that is already framed.'
 			>
 				<Example>
 					<Fieldset variant="plain" className="w-full max-w-md">

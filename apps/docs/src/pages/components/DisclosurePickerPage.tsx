@@ -25,7 +25,7 @@ const COUNTRIES = [
 	"Germany", "Ireland", "Italy", "Japan", "Mexico", "Norway", "Portugal", "Spain", "Sweden",
 ]
 
-const BLENDS = ["normal", "multiply", "screen", "overlay", "darken", "lighten"]
+const BLENDS = ["Normal", "Multiply", "Screen", "Overlay", "Darken", "Lighten"]
 
 function ShortList() {
 	const [density, setDensity] = useState("comfortable")
@@ -104,7 +104,7 @@ function ThemeRow() {
 
 function PropertyGrid() {
 	const [open, setOpen] = useState<string | null>(null)
-	const [blend, setBlend] = useState("normal")
+	const [blend, setBlend] = useState("Normal")
 	const [fill, setFill] = useState("Solid")
 	const rows = [
 		{ id: "blend", label: "Blend", value: blend, set: setBlend, options: BLENDS },
@@ -136,8 +136,8 @@ export function DisclosurePickerPage() {
 			<PageHeader eyebrow="Components" title="Disclosure Picker" lede={ledeFor(disclosurePickerMeta)} />
 
 			<Section
-				title="A short list, no search"
-				description="Search is opt-in. Three options read faster with nothing to skip past, so the panel holds the list alone: no empty search row, no gap. Opening from the keyboard lands on the chosen option; the arrow keys, Home/End and type-ahead move through the list without changing anything, Enter (or Space, or a click) picks and closes, and Escape closes with the value untouched."
+				title="A short list"
+				description="Search is off by default. Arrow keys move without changing anything, Enter picks and closes, and Escape closes with the value untouched."
 			>
 				<Example>
 					<ShortList />
@@ -145,8 +145,8 @@ export function DisclosurePickerPage() {
 			</Section>
 
 			<Section
-				title="A long list, search on"
-				description="Once a list scrolls — roughly a dozen options or more — pass `search` to the panel. You own the query and the filtering; the picker clears it when the row closes, and Escape clears it before it closes anything. ArrowDown steps from the field into the list and ArrowUp from the first option steps back. When nothing matches, render DisclosurePickerEmpty in place of the list."
+				title="A long list"
+				description="Pass search to the panel once a list runs past a dozen options. You own the query and the filtering."
 			>
 				<Example>
 					<LongList />
@@ -155,7 +155,7 @@ export function DisclosurePickerPage() {
 
 			<Section
 				title="Options with media"
-				description="A ThemePreview tile in each option's `media`, and the current theme's in the trigger's. Not ThemeSelector's radio list: there each arrow key switches the theme, which is right when switching is free. Where a pick has a cost — a confirm, a reset, a load, as in the Customize panel's preset row — use this list: arrows only move, Enter commits."
+				description="Each option can carry a preview. Arrow keys only move and Enter commits, which suits a pick with a cost, such as a reload."
 			>
 				<Example>
 					<ThemeRow />
@@ -163,8 +163,8 @@ export function DisclosurePickerPage() {
 			</Section>
 
 			<Section
-				title="Property-grid rung"
-				description="size xs in a compact Density: a --control-xs row on the inset panel-field fill, the shape ScrubField and an xs SelectTrigger share. The parent keeps one list open at a time."
+				title="In a tool panel"
+				description='Use size="xs" in a compact Density to match the fields beside it. The parent keeps one list open at a time.'
 			>
 				<Example>
 					<PropertyGrid />

@@ -28,11 +28,11 @@ interface Task {
 const WHEN: When[] = ["Overdue", "Today", "This week", "Later"]
 
 const start: Task[] = [
-	{ id: 1, title: "Ask the fitters about Monday 30 November", when: "Overdue", due: "17 Nov", late: "5 days late", company: "Oru Kitchen", initials: "OK" },
-	{ id: 2, title: "Send the revised quote with the second oven", when: "Overdue", due: "20 Nov", late: "2 days late", company: "Marlow & Finch Bakery", initials: "MF" },
-	{ id: 3, title: "Try Sofia again after three", when: "Today", due: "17:00", company: "Olive & Thread", initials: "OT" },
+	{ id: 1, title: "Ask the fitters about Monday, November 30", when: "Overdue", due: "Nov 17", late: "5 days late", company: "Oru Kitchen", initials: "OK" },
+	{ id: 2, title: "Send the revised quote with the second oven", when: "Overdue", due: "Nov 20", late: "2 days late", company: "Marlow & Finch Bakery", initials: "MF" },
+	{ id: 3, title: "Try Sofia again after three", when: "Today", due: "5 PM", company: "Olive & Thread", initials: "OT" },
 	{ id: 4, title: "Take the meter and two samples to the site visit", when: "This week", due: "Thu", company: "Northgate Climbing", initials: "NC" },
-	{ id: 5, title: "Hire the tower for the ballroom", when: "Later", due: "1 Dec", company: "Assembly Rooms Trust", initials: "AR" },
+	{ id: 5, title: "Hire the tower for the ballroom", when: "Later", due: "Dec 1", company: "Assembly Rooms Trust", initials: "AR" },
 ]
 
 function WorkQueue() {
@@ -92,7 +92,7 @@ function WorkQueue() {
 function Checklist() {
 	const [done, setDone] = useState<Record<string, boolean>>({ "Confirm the time with the site": true })
 	return (
-		<TaskList label="Before the visit" className="max-w-md">
+		<TaskList label="Before the visit" className="mx-auto max-w-md">
 			<TaskGroup title="Before the visit" titleAs="h3" count={null}>
 				{["Confirm the time with the site", "Pack the light meter", "Print the floor plan"].map((title) => (
 					<TaskRow key={title} title={title} done={done[title] ?? false} onDoneChange={(next) => setDone({ ...done, [title]: next })} />
@@ -105,7 +105,7 @@ function Checklist() {
 function PerGroup() {
 	const [today, setToday] = useState(["Call the framer back"])
 	return (
-		<TaskList label="Studio tasks" className="max-w-md">
+		<TaskList label="Studio tasks" className="mx-auto max-w-md">
 			<TaskGroup
 				title="Today"
 				titleAs="h3"
@@ -126,8 +126,8 @@ export function TaskListPage() {
 			<PageHeader eyebrow="Components" title="Task List" lede={ledeFor(taskListMeta)} />
 
 			<Section
-				title="A work queue"
-				description="Tick a task and it closes up, with an undo in the toast. Clear the box before it goes and nothing happens. Hover or focus a row to reschedule it."
+				title="Basic"
+				description="Tick a task and it closes up, with an undo in the toast. Hover or focus a row to reschedule it."
 			>
 				<Example
 					className="!block"
@@ -165,7 +165,7 @@ export function TaskListPage() {
 
 			<Section
 				title="Adding to a group"
-				description="A quiet TaskAdd reads as the next row until it is focused. The group stays when it is empty, because there is something to do there."
+				description="A quiet TaskAdd reads as the next row until it is focused. The group stays when it is empty."
 			>
 				<Example
 					className="!block"
@@ -185,7 +185,7 @@ export function TaskListPage() {
 
 			<Section
 				title="Keeping what is done"
-				description="With done and onDoneChange a ticked row stays where it is, for a checklist whose progress matters."
+				description="A ticked row stays where it is, for a checklist whose progress matters."
 			>
 				<Example
 					className="!block"

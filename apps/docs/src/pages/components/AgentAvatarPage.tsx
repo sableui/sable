@@ -109,7 +109,7 @@ export function AgentAvatarPage() {
 
 			<Section
 				title="In a turn"
-				description="Drive the state from the turn's pending flag. Pair it with a text status for the wait; a second animated indicator is unnecessary."
+				description="Drive the state from the turn's pending flag, and pair it with a text status for screen readers."
 			>
 				<Example
 					code={`<p role="status" aria-atomic="true" className="sr-only">

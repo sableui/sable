@@ -76,8 +76,8 @@ export function SectionRailPage() {
 			<PageHeader eyebrow="Components" title="Section Rail" lede={ledeFor(sectionRailMeta)} />
 
 			<Section
-				title="Beside a long read"
-				description="Scroll the text: the bar follows the section you are reading. Hover or focus a dot for its name, and pick one to jump there."
+				title="Basic"
+				description="The bar follows the section you are reading. Hover or focus a dot for its name."
 			>
 				<Example
 					flush
@@ -99,8 +99,8 @@ export function SectionRailPage() {
 			</Section>
 
 			<Section
-				title="On the right edge, inside a scroller"
-				description={'With side="right" the labels open to the left, toward the text. When the content scrolls inside an element rather than the window, pass that element as root.'}
+				title="On the right edge"
+				description="The labels open toward the text. When an element scrolls rather than the window, pass it as root."
 			>
 				<Example
 					flush

@@ -1,14 +1,15 @@
 import {
+	MediaImage,
 	Panel,
 	PanelGroup,
+	panelGroupMeta,
 	PanelResizer,
 	PanelSection,
 	PropertyRow,
 	Switch,
-	panelGroupMeta,
 	usePanelWidth,
 } from "@sableui/react"
-import { MetaFooter, PageHeader, Section, ledeFor } from "../../components/docs-ui"
+import { Example, ledeFor, MetaFooter, PageHeader, Section } from "../../components/docs-ui"
 
 function PanelGroupDemo() {
 	const [leftWidth, setLeftWidth, leftBounds] = usePanelWidth(200, {
@@ -18,10 +19,7 @@ function PanelGroupDemo() {
 	})
 
 	return (
-		<div
-			data-density="compact"
-			className="sable-frame sable-frame-tool overflow-hidden flex h-72 flex-col bg-panel"
-		>
+		<div data-density="compact" className="flex h-72 flex-col overflow-hidden bg-panel">
 			<PanelGroup>
 				<Panel label="Layers" width={leftWidth}>
 					<PanelSection title="Layers">
@@ -43,9 +41,9 @@ function PanelGroupDemo() {
 				<Panel
 					label="Canvas"
 					scroll={false}
-					className="grid place-items-center bg-canvas text-ui-body text-muted-foreground"
+					className="grid place-items-center bg-canvas"
 				>
-					Canvas — {leftWidth}px
+					<MediaImage seed="Field notes" className="size-32 rounded-md" />
 				</Panel>
 			</PanelGroup>
 		</div>
@@ -58,10 +56,12 @@ export function PanelGroupPage() {
 			<PageHeader eyebrow="Components" title="Panel Group" lede={ledeFor(panelGroupMeta)} />
 
 			<Section
-				title="Live preview"
-				description="Drag the divider to resize the panel. It works from the keyboard too."
+				title="Basic"
+				description="Drag the divider to resize the panel, or focus it and use the arrow keys."
 			>
-				<PanelGroupDemo />
+				<Example flush className="overflow-hidden">
+					<PanelGroupDemo />
+				</Example>
 			</Section>
 
 			<MetaFooter meta={panelGroupMeta} />

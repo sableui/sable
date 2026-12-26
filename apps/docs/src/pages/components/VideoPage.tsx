@@ -19,13 +19,10 @@ export function VideoPage() {
 		<>
 			<PageHeader eyebrow="Components" title="Video" lede={ledeFor(videoMeta)} />
 
-			<Section
-				title="With a poster"
-				description="The poster image shows until playback starts."
-			>
-				<Example className="!block">
+			<Section title="Basic" description="The poster shows until playback starts.">
+				<Example>
 					<Video
-						className="max-w-md"
+						className="w-full max-w-md"
 						poster={POSTER}
 						src={CLIP}
 					/>
@@ -34,11 +31,11 @@ export function VideoPage() {
 
 			<Section
 				title="Placeholder"
-				description="Before a video is set, the frame shows the poster behind a play button. Give it onRequestPlay to load the clip when pressed."
+				description="Before a video is set, onRequestPlay loads the clip when play is pressed."
 			>
-				<Example className="!block">
+				<Example>
 					<Video
-						className="max-w-md"
+						className="w-full max-w-md"
 						poster={POSTER}
 						src={src}
 						autoPlay={src !== undefined}

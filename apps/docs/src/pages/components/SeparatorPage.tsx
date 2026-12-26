@@ -1,4 +1,4 @@
-import { Row, Separator, separatorMeta } from "@sableui/react"
+import { Button, Icon, Row, Separator, separatorMeta } from "@sableui/react"
 import {
 	ComponentPlayground,
 	Example,
@@ -34,25 +34,27 @@ export function SeparatorPage() {
 				</Example>
 			</Section>
 
-			<Section
-				title="Vertical"
-				description="Between items in a row."
-			>
+			<Section title="Vertical" description="Between groups of controls in a row.">
 				<Example code='<Separator orientation="vertical" />'>
-					<Row gap={3} className="h-6 items-center">
-						<span className="text-label-md">Edit</span>
+					<Row gap={1} className="h-8 items-center">
+						<Button variant="ghost" size="icon-sm" aria-label="Bold">
+							<Icon name="bold" />
+						</Button>
+						<Button variant="ghost" size="icon-sm" aria-label="Italic">
+							<Icon name="italic" />
+						</Button>
 						<Separator orientation="vertical" />
-						<span className="text-label-md">Share</span>
-						<Separator orientation="vertical" />
-						<span className="text-label-md text-muted-foreground">Delete</span>
+						<Button variant="ghost" size="icon-sm" aria-label="Add link">
+							<Icon name="link" />
+						</Button>
+						<Button variant="ghost" size="icon-sm" aria-label="Add image">
+							<Icon name="image-stack" />
+						</Button>
 					</Row>
 				</Example>
 			</Section>
 
-			<Section
-				title="With a label"
-				description="A short caption that names the section below it."
-			>
+			<Section title="With a label" description="A short caption that names what comes next.">
 				<Example code='<Separator label="Other holdings" />'>
 					<div className="w-full max-w-sm">
 						<p className="text-body-md mb-3">Genesis series #12</p>

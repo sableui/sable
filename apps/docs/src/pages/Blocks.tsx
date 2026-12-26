@@ -11,7 +11,6 @@ interface BlockItem {
 	family: string
 	kind: "card" | "section"
 	width?: { min: string; max: string }
-	summary: string
 }
 
 const items = catalogBlocks as BlockItem[]
@@ -80,16 +79,11 @@ const families = [...new Set(items.map((b) => b.family))]
 	blocks: items.filter((b) => b.family === family).sort((a, b) => Number(isWide(a)) - Number(isWide(b))),
 }))
 
-/** "SignInBlock" → "Sign in" */
+/** "SignInBlock" → "Sign in", "FaqBlock" → "FAQ" */
 function titleOf(name: string) {
 	const words = name.replace(/Block$/, "").split(/(?=[A-Z])/).map((w) => w.toLowerCase())
 	const title = words.join(" ")
-	return title.charAt(0).toUpperCase() + title.slice(1)
-}
-
-/** The summary's opening clause: "A sign-in card: email and…" → "A sign-in card" */
-function captionOf(summary: string) {
-	return summary.split(/: | — /)[0].replace(/\.$/, "")
+	return title.replace(/^(cta|faq|kpi|api)\b/, (word) => word.toUpperCase()).replace(/^./, (c) => c.toUpperCase())
 }
 
 export function BlocksPage() {
@@ -98,16 +92,15 @@ export function BlocksPage() {
 		// once here as the canvas does.
 		<ToastProvider position="bottom-center">
 			<PageHeader
-				eyebrow="Components"
 				title="Blocks"
-				lede="Ready-made pieces of a page, built from Sable components. They are starting points, not requirements: use one when its layout fits your product, change it freely, or compose your own from the same parts."
+				lede="Ready-made pieces of a page, built from Sable components. Copy one and change it to fit your product."
 			/>
 
-			<p className="mb-12 max-w-(--measure-prose) text-body-md text-muted-foreground text-pretty">
-				Each block fills its container up to the width it was designed for. Size it from the layout around it or
-				with <InlineCode>className</InlineCode>. Blocks built on a card take <InlineCode>framed={"{false}"}</InlineCode> to
-				drop the card when a sheet or dialog already frames them. Agents can fetch any block with{" "}
-				<InlineCode>sable block &lt;Name&gt; --code</InlineCode>.
+			<p className="-mt-6 mb-12 max-w-(--measure-prose) text-body-md text-muted-foreground text-pretty">
+				Each block fills its container up to a maximum width. Change it with <InlineCode>className</InlineCode>. Inside a
+				sheet or dialog, set{" "}
+				<span className="whitespace-nowrap"><InlineCode>framed={"{false}"}</InlineCode></span> to drop a block's card. Agents can get any block's source with{" "}
+				<span className="whitespace-nowrap"><InlineCode>sable block &lt;Name&gt; --code</InlineCode></span>.
 			</p>
 
 			{families.map(({ family, blocks: list }) => (
@@ -138,10 +131,7 @@ export function BlocksPage() {
 											</div>
 										</MountWhenVisible>
 									</Example>
-									<figcaption className="grid gap-0.5">
-										<span className="text-title-sm">{titleOf(block.name)}</span>
-										<span className="text-body-sm text-muted-foreground">{captionOf(block.summary)}</span>
-									</figcaption>
+									<figcaption className="text-title-sm">{titleOf(block.name)}</figcaption>
 								</figure>
 							)
 						})}

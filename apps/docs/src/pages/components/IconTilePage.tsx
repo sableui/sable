@@ -18,7 +18,7 @@ export function IconTilePage() {
 
 			<Section
 				title="On a card"
-				description="The default fill is the well of the surface it sits on, so the same tile reads on a card, a muted section or a popover."
+				description="The default fill follows the surface it sits on, so one tile reads on a card, a muted section or a popover."
 			>
 				<Example
 					code={`<Card>\n  <CardContent className="flex flex-col gap-3">\n    <IconTile icon="component" />\n    <h3 className="pt-2 text-title-lg">Behavior built in</h3>\n    <p className="text-body-sm text-muted-foreground">Focus, keyboard and ARIA from Base UI.</p>\n  </CardContent>\n</Card>`}
@@ -33,10 +33,7 @@ export function IconTilePage() {
 				</Example>
 			</Section>
 
-			<Section
-				title="In a row"
-				description="A thing, not a person, in an Entity's leading slot: the muted appearance at the size of the Avatar beside it."
-			>
+			<Section title="In a row" description="For a thing, not a person, at the size of the Avatar beside it.">
 				<Example
 					code={`<Entity leading={<IconTile icon="file" size="sm" appearance="muted" />} title="Q4 roadmap" subtitle="Edited 2 hours ago" />\n<Entity leading={<Avatar size="sm" fallback="AC" alt="" />} title="Ana Chen" subtitle="Design lead" />`}
 				>
@@ -47,7 +44,7 @@ export function IconTilePage() {
 				</Example>
 			</Section>
 
-			<Section title="Palette tones" description="A category colour: a family's wash and deep ink, the pair a soft Badge uses. Never a status.">
+			<Section title="Palette tones" description="For a category, never a status.">
 				<Example code={`<IconTile icon="tag" tone="teal" />`}>
 					<div className="flex flex-wrap items-center gap-3">
 						{PALETTE_COLORS.map((color) => (

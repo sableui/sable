@@ -19,23 +19,15 @@ export function ThemeSwitcherPage() {
 				lede={ledeFor(themeSwitcherMeta)}
 			/>
 
-			<Section
-				title="Default"
-				description="Light, dark, or follow the system."
-			>
+			<Section title="Basic" description="Light, dark, or follow the system.">
 				<Example>
-					<div className="flex flex-col items-center gap-3">
-						<ThemeSwitcher value={theme} onValueChange={setTheme} />
-						<span className="text-label-md text-muted-foreground">
-							Selected: {theme}
-						</span>
-					</div>
+					<ThemeSwitcher value={theme} onValueChange={setTheme} />
 				</Example>
 			</Section>
 
 			<Section
 				title="Subtle motion"
-				description="The pill glides between modes by default. motion=&quot;subtle&quot; lands it in place, for a header that already has a lot moving."
+				description="The pill lands in place instead of gliding, for a header that already has a lot moving."
 			>
 				<Example>
 					<ThemeSwitcher value={theme} onValueChange={setTheme} motion="subtle" />

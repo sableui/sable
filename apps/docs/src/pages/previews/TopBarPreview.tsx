@@ -45,8 +45,8 @@ const PAYEES = ["Northwind Freight", "Harbor Labs", "Paper Moon Print", "Saltwor
 const payments = Array.from({ length: 28 }, (_, i) => ({
 	id: `pay_${i}`,
 	payee: PAYEES[i % PAYEES.length],
-	account: i % 3 === 0 ? "Payroll" : "Operating",
-	amount: 180 + ((i * 2371) % 9400),
+	account: i % 3 === 0 ? "Reserve" : "Operating",
+	amount: 180 + ((i * 611953 + 274635) % 942000) / 100,
 }))
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" })
 
@@ -131,7 +131,7 @@ export function TopBarPreview() {
 								{payments.map((payment) => (
 									<TableRow key={payment.id}>
 										<TableCell>{payment.payee}</TableCell>
-										<TableCell>{payment.account}</TableCell>
+										<TableCell className="text-muted-foreground">{payment.account}</TableCell>
 										<TableCell numeric>{usd.format(payment.amount)}</TableCell>
 									</TableRow>
 								))}

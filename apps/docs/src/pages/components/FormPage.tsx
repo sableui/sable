@@ -40,9 +40,9 @@ export function FormPage() {
 				title="Error state"
 				description="The message sits under the control, in red."
 			>
-				<Example code='<Field label="Password" error="Must be at least 8 characters."><Input type="password" /></Field>'>
+				<Example code='<Field label="Password" error="Use at least 8 characters."><Input type="password" /></Field>'>
 					<div className="w-full max-w-sm">
-						<Field label="Password" error="Must be at least 8 characters.">
+						<Field label="Password" error="Use at least 8 characters.">
 							<Input type="password" defaultValue="short" />
 						</Field>
 					</div>
@@ -51,7 +51,7 @@ export function FormPage() {
 
 			<Section
 				title="Checked on submit"
-				description="Press Save with the field empty or too short. The form stops, the message appears under the field, and the cursor goes back to it. It clears as you fix it."
+				description="Press Claim handle with the field empty or too short. The message appears under the field and focus goes back to it. It clears as you fix it."
 			>
 				<Example
 					code={`<Form onSubmit={handleSubmit}>
@@ -59,7 +59,7 @@ export function FormPage() {
 		label="Handle"
 		required
 		validate={(value) =>
-			String(value).length < 3 ? "At least 3 characters." : null
+			String(value).length < 3 ? "Use at least 3 characters." : null
 		}
 	>
 		<Input name="handle" />
@@ -75,7 +75,7 @@ export function FormPage() {
 							label="Handle"
 							required
 							validate={(value) =>
-								String(value).length < 3 ? "At least 3 characters." : null
+								String(value).length < 3 ? "Use at least 3 characters." : null
 							}
 						>
 							<Input name="handle" placeholder="ada" />
@@ -113,7 +113,7 @@ export function FormPage() {
 						onSubmit={(event) => event.preventDefault()}
 					>
 						<Field label="Display name" required>
-							<Input name="displayName" placeholder="ada" />
+							<Input name="displayName" placeholder="Ada Brooks" />
 						</Field>
 						<Field label="Bio" description="Shown on your public profile.">
 							<Textarea name="bio" rows={3} placeholder="Tell people who you are" />
@@ -129,8 +129,8 @@ export function FormPage() {
 			</Section>
 
 			<Section
-				title="Something at the end of the row"
-				description="trailing puts an action beside a control (a promo code's Apply button) or a value at the end of a checkbox's label (a filter's count). The control or label takes the rest of the row."
+				title="With a trailing action or value"
+				description="Use trailing to put an action beside a control, or a value at the end of a checkbox's label."
 			>
 				<Example>
 					<div className="flex w-full max-w-sm flex-col gap-6">
@@ -151,9 +151,8 @@ export function FormPage() {
 
 			<Section title="Focus after your own validation">
 				<p className="max-w-(--measure-prose) text-body-md text-muted-foreground">
-					When your onSubmit (or the promise it returns) sets errors on Fields, the first invalid control takes focus, as
-					it does for Form's own checks. If the person has moved to something outside the form while a slow submit ran,
-					focus stays where they put it.
+					When your onSubmit, or the promise it returns, sets errors on Fields, the first invalid control takes focus. If the
+					person has moved outside the form in the meantime, focus stays where they put it.
 				</p>
 			</Section>
 

@@ -1,4 +1,4 @@
-import { Button, Card, CardDescription, CardFooter, CardHeader, CardTitle, Grid, Icon } from "@sableui/react"
+import { Avatar, Button, Card, CardDescription, CardFooter, CardHeader, CardTitle, Grid, Icon } from "@sableui/react"
 import { GradientArt, gradientArtMeta } from "@sableui/react"
 import { ComponentPlayground, Example, MetaFooter, PageHeader, Section, ledeFor } from "../../components/docs-ui"
 import { useTheme } from "../../theme"
@@ -14,7 +14,8 @@ const PEOPLE = [
 
 const COVERS = ["Low tide, high noon", "Untitled (gold rush)", "Dusk, no. 4", "Field recordings"]
 
-const PROMPTS = ["Summarise this thread", "Draft a reply", "Find the action items"]
+const PROMPTS = ["Summarize this thread", "Draft a reply", "Find the action items"]
+const LABEL = { mesh: "Mesh", grain: "Grain", linear: "Linear", vivid: "Vivid", soft: "Soft" } as const
 const TOOLS = ["mail", "calendar", "chart"]
 
 export function GradientArtPage() {
@@ -25,13 +26,16 @@ export function GradientArtPage() {
 
 			<ComponentPlayground meta={gradientArtMeta} />
 
-			<Section title="Variants" description="The same seed in each variant. Mesh, the default, is soft and glassy; grain glows over deep corners with a printed texture; linear is two neighbouring colours, for avatar and icon sizes.">
+			<Section
+				title="Variants"
+				description="The same seed in each variant. Mesh is the default, grain adds a printed texture, and linear is two colors for avatar and icon sizes."
+			>
 				<Example>
 					<Grid cols={3} gap={2} className="w-full max-w-2xl">
 						{(["mesh", "grain", "linear"] as const).map((variant) => (
 							<figure key={variant} className="grid gap-2">
 								<GradientArt variant={variant} seed="Untitled (gold rush)" className="aspect-[4/3] rounded-lg" />
-								<figcaption className="text-caption text-muted-foreground">{variant}</figcaption>
+								<figcaption className="text-caption text-muted-foreground">{LABEL[variant]}</figcaption>
 							</figure>
 						))}
 					</Grid>
@@ -40,7 +44,7 @@ export function GradientArtPage() {
 
 			<Section
 				title="Soft"
-				description="intensity=&quot;soft&quot; washes the same art to a pastel of itself: every colour and the ground lifted light and half as saturated. It is a stage, not a surface for text: a card header band, or a field for chips and logo tiles to float on. It stays light in dark mode too."
+				description='Set intensity="soft" to wash the art to a pastel. Use it behind a card header, chips or logo tiles, never directly behind text. It stays light in dark mode.'
 			>
 				<Example>
 					<div className="grid w-full max-w-2xl gap-6">
@@ -48,7 +52,7 @@ export function GradientArtPage() {
 							{(["vivid", "soft"] as const).map((intensity) => (
 								<figure key={intensity} className="grid gap-2">
 									<GradientArt intensity={intensity} seed="Untitled (gold rush)" className="aspect-[4/3] rounded-lg" />
-									<figcaption className="text-caption text-muted-foreground">{intensity}</figcaption>
+									<figcaption className="text-caption text-muted-foreground">{LABEL[intensity]}</figcaption>
 								</figure>
 							))}
 						</Grid>
@@ -72,7 +76,6 @@ export function GradientArtPage() {
 							<GradientArt intensity="soft" seed="Ask anything" className="flex min-h-56 flex-col items-center justify-center gap-2 rounded-lg p-6">
 								{PROMPTS.map((prompt) => (
 									<Button key={prompt} variant="floating" size="sm">
-										<Icon name="sparkles" />
 										{prompt}
 									</Button>
 								))}
@@ -84,7 +87,7 @@ export function GradientArtPage() {
 
 			<Section
 				title="Per preset"
-				description="Each preset sets its own art direction through the --art-* tokens: its colours, how far the field bends, how soft the blend is, and whether it carries grain. The same seed in every preset, each shown as shipped."
+				description="Each preset sets its own art direction through the --art-* tokens. Here is one seed in all of them."
 			>
 				<Example>
 					<Grid cols={{ base: 2, sm: 3 }} gap={2} className="w-full max-w-2xl">
@@ -101,7 +104,10 @@ export function GradientArtPage() {
 				</Example>
 			</Section>
 
-			<Section title="Seeds" description="A seed fixes each item's composition, so a grid of covers stays individually recognisable in every theme.">
+			<Section
+				title="Seeds"
+				description="A seed fixes the composition, so each cover stays recognizable in every theme."
+			>
 				<Example>
 					<Grid cols={4} gap={1.5} className="w-full max-w-lg">
 						{COVERS.map((title) => (
@@ -111,20 +117,14 @@ export function GradientArtPage() {
 				</Example>
 			</Section>
 
-			<Section title="Avatar fallback" description="Initials over linear art seeded by the name: every person without a photo still gets their own, stable colour. Avatar ships this as variant=&quot;art&quot;.">
+			<Section
+				title="Avatar fallback"
+				description='Avatar ships this as variant="art": everyone without a photo gets their own, stable color.'
+			>
 				<Example>
 					<div className="flex flex-wrap gap-3">
 						{PEOPLE.map((person) => (
-							<GradientArt
-								key={person.name}
-								role="img"
-								aria-label={person.name}
-								variant="linear"
-								seed={person.name}
-								className="grid size-10 place-items-center rounded-full text-label-md text-overlay-foreground"
-							>
-								<span aria-hidden>{person.initials}</span>
-							</GradientArt>
+							<Avatar key={person.name} variant="art" fallback={person.initials} alt={person.name} />
 						))}
 					</div>
 				</Example>

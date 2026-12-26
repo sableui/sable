@@ -1,6 +1,4 @@
 import {
-	Card,
-	CardContent,
 	RelativeTime,
 	Table,
 	TableBody,
@@ -25,7 +23,7 @@ const HOUR = 60 * 60 * 1000
 
 const INVOICES = [
 	{ id: "INV-1009", customer: "Orbit Labs", amount: 1200 },
-	{ id: "INV-1010", customer: "meridian", amount: 36 },
+	{ id: "INV-1010", customer: "Meridian Co", amount: 36 },
 	{ id: "INV-1002", customer: "Nova Studio", amount: 480 },
 	{ id: "INV-1011", customer: "Atlas Co", amount: 92 },
 ]
@@ -47,7 +45,7 @@ function SortableInvoices() {
 		})
 	}
 	return (
-		<Table>
+		<Table bleed aria-label="Invoices">
 			<TableHeader>
 				<TableRow>
 					<TableHead>Invoice</TableHead>
@@ -79,64 +77,56 @@ export function TablePage() {
 			<PageHeader eyebrow="Components" title="Table" lede={ledeFor(tableMeta)} />
 
 			<Section
-				title="Orders"
-				description="A header, rows with one selected, and a caption. Flush in a card, the first and last columns line up with the card's padding. Wide tables scroll sideways."
+				title="Basic"
+				description="A header, and rows with one selected. Wide tables scroll sideways."
 			>
 				<Example>
-					<Card className="w-full overflow-hidden">
-						<CardContent flush>
-							<Table>
-								<TableCaption>Recent orders this week.</TableCaption>
-								<TableHeader>
-									<TableRow>
-										<TableHead>Customer</TableHead>
-										<TableHead>Order</TableHead>
-										<TableHead>Paid</TableHead>
-										<TableHead>Placed</TableHead>
-									</TableRow>
-								</TableHeader>
-								<TableBody>
-									<TableRow>
-										<TableCell className="text-foreground">@nova</TableCell>
-										<TableCell>1042</TableCell>
-										<TableCell>$48.00</TableCell>
-										<TableCell className="text-muted-foreground">
-											<RelativeTime date={now - 2 * HOUR} />
-										</TableCell>
-									</TableRow>
-									<TableRow data-selected>
-										<TableCell className="text-foreground">@orbit</TableCell>
-										<TableCell>1041</TableCell>
-										<TableCell>$120.00</TableCell>
-										<TableCell className="text-muted-foreground">
-											<RelativeTime date={now - 5 * HOUR} />
-										</TableCell>
-									</TableRow>
-									<TableRow>
-										<TableCell className="text-foreground">@meridian</TableCell>
-										<TableCell>1040</TableCell>
-										<TableCell>$36.00</TableCell>
-										<TableCell className="text-muted-foreground">
-											<RelativeTime date={now - 24 * HOUR} />
-										</TableCell>
-									</TableRow>
-								</TableBody>
-							</Table>
-						</CardContent>
-					</Card>
+					<Table bleed>
+						<TableCaption>Orders this week</TableCaption>
+						<TableHeader>
+							<TableRow>
+								<TableHead>Customer</TableHead>
+								<TableHead>Order</TableHead>
+								<TableHead>Placed</TableHead>
+								<TableHead numeric>Paid</TableHead>
+							</TableRow>
+						</TableHeader>
+						<TableBody>
+							<TableRow>
+								<TableCell className="text-foreground">Nova Studio</TableCell>
+								<TableCell className="tabular-nums">1042</TableCell>
+								<TableCell className="text-muted-foreground">
+									<RelativeTime date={now - 2 * HOUR} />
+								</TableCell>
+								<TableCell numeric>$48.00</TableCell>
+							</TableRow>
+							<TableRow data-selected>
+								<TableCell className="text-foreground">Orbit Labs</TableCell>
+								<TableCell className="tabular-nums">1041</TableCell>
+								<TableCell className="text-muted-foreground">
+									<RelativeTime date={now - 5 * HOUR} />
+								</TableCell>
+								<TableCell numeric>$120.00</TableCell>
+							</TableRow>
+							<TableRow>
+								<TableCell className="text-foreground">Meridian Co</TableCell>
+								<TableCell className="tabular-nums">1040</TableCell>
+								<TableCell className="text-muted-foreground">
+									<RelativeTime date={now - 24 * HOUR} />
+								</TableCell>
+								<TableCell numeric>$36.00</TableCell>
+							</TableRow>
+						</TableBody>
+					</Table>
 				</Example>
 			</Section>
 
 			<Section
 				title="Sortable headers"
-				description="TableHead sortable turns a header into the sort control DataTable uses: one arrow that turns for the direction, aria-sort on the cell, and the label kept on the column's edge (the arrow leads in a numeric column). The table does not sort; order the rows in onSort."
+				description="A sortable header is a button. The table does not sort by itself; order the rows in onSort."
 			>
 				<Example>
-					<Card className="w-full overflow-hidden">
-						<CardContent flush>
-							<SortableInvoices />
-						</CardContent>
-					</Card>
+					<SortableInvoices />
 				</Example>
 			</Section>
 

@@ -53,7 +53,7 @@ function LiveCredits() {
 			<Meter value={credits} max={max} segments={40} tone={toneFor(1 - credits / max)} getAriaValueText={() => `${credits} of ${max} credits left`}>
 				<div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
 					<MeterLabel>Credits remaining</MeterLabel>
-					<MeterValue>{() => `${credits.toLocaleString("en")} / ${max.toLocaleString("en")}`}</MeterValue>
+					<MeterValue>{() => `${credits.toLocaleString("en")} of ${max.toLocaleString("en")}`}</MeterValue>
 				</div>
 				<MeterTrack />
 			</Meter>
@@ -76,10 +76,7 @@ export function MeterPage() {
 
 			<ComponentPlayground meta={meterMeta} />
 
-			<Section
-				title="Bare"
-				description="How full something is, not how far along a task is."
-			>
+			<Section title="Basic" description="How full something is, not how far along a task is.">
 				<Example code='<Meter value={64} aria-label="Storage used" />'>
 					<div className="w-full max-w-sm">
 						<Meter value={64} aria-label="Storage used" />
@@ -88,8 +85,8 @@ export function MeterPage() {
 			</Section>
 
 			<Section
-				title="Usage, with thresholds"
-				description="Show the reading in real units. The color shifts near and at the limit."
+				title="With label and value"
+				description="Show the reading in real units. The color shifts near the limit and at it."
 			>
 				<Example>
 					<div className="flex w-full max-w-sm flex-col gap-5">
@@ -127,13 +124,13 @@ export function MeterPage() {
 
 			<Section
 				title="Segmented"
-				description="segments draws the bar as a row of ticks — a spend limit, credits left or a score, read at a glance. Any reading above min fills at least one tick."
+				description="A row of ticks for a limit, a balance or a score. Any reading above zero fills at least one."
 			>
 				<Example
 					code={`<Meter value={1240} max={2000} segments={40} getAriaValueText={() => "€1,240 of €2,000 spent this month"}>
 	<div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
 		<MeterLabel>Monthly spend limit</MeterLabel>
-		<MeterValue>{() => "€1,240 / €2,000"}</MeterValue>
+		<MeterValue>{() => "€1,240 of €2,000"}</MeterValue>
 	</div>
 	<MeterTrack />
 </Meter>`}
@@ -150,7 +147,7 @@ export function MeterPage() {
 							>
 								<div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
 									<MeterLabel>{label}</MeterLabel>
-									<MeterValue>{() => `${EUR.format(used)} / ${EUR.format(max)}`}</MeterValue>
+									<MeterValue>{() => `${EUR.format(used)} of ${EUR.format(max)}`}</MeterValue>
 								</div>
 								<MeterTrack />
 							</Meter>
@@ -160,8 +157,8 @@ export function MeterPage() {
 			</Section>
 
 			<Section
-				title="Segmented, live"
-				description="When the reading changes, the fill runs through the ticks from the edge it is leaving rather than every tick switching at once."
+				title="Changing value"
+				description="The fill runs through the ticks from the edge it is leaving."
 			>
 				<Example>
 					<LiveCredits />
@@ -170,12 +167,12 @@ export function MeterPage() {
 
 			<Section
 				title="Score cells"
-				description="A short tick bar with the number beside it — one per row, the count matched to the scale (10 for a score out of 10, 12 for months)."
+				description="A short tick bar with the number beside it. Match the ticks to the scale: 10 for a score out of 10, 12 for months."
 			>
 				<Example
 					code={`<div className="flex items-center gap-3">
 	<Meter value={8} max={10} segments={10} size="sm" tone="success" className="w-24" aria-label="ICP score" getAriaValueText={(_, v) => \`\${v} out of 10\`} />
-	<span className="text-mono-sm text-foreground">8/10</span>
+	<span className="text-num-sm text-foreground">8/10</span>
 </div>`}
 				>
 					<div className="flex w-full max-w-sm flex-col gap-3">
@@ -193,7 +190,7 @@ export function MeterPage() {
 										aria-label={`${name} ICP score`}
 										getAriaValueText={(_, v) => `${v} out of 10`}
 									/>
-									<span className="text-mono-sm w-10 text-end text-foreground">{score}/10</span>
+									<span className="text-num-sm w-10 text-end text-foreground">{score}/10</span>
 								</div>
 							</div>
 						))}
@@ -201,14 +198,14 @@ export function MeterPage() {
 							<span className="text-body-sm text-foreground">Data coverage</span>
 							<div className="flex items-center gap-3">
 								<Meter value={9} max={12} segments={12} size="sm" tone="3" className="w-24" aria-label="Months of data" getAriaValueText={(_, v) => `${v} of 12 months`} />
-								<span className="text-mono-sm w-10 text-end text-foreground">9 mo</span>
+								<span className="text-num-sm w-10 text-end text-foreground">9 mo</span>
 							</div>
 						</div>
 					</div>
 				</Example>
 			</Section>
 
-			<Section title="Ring" description="shape=&quot;ring&quot; draws the same measurement as a circular gauge, with the same min, max and tones.">
+			<Section title="Ring" description="The same measurement as a circular gauge.">
 				<Example
 					code={`<Meter shape="ring" value={66} size="sm" showValue aria-label="Profile complete" />
 <Meter shape="ring" value={66} showValue aria-label="Profile complete" />

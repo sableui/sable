@@ -32,8 +32,8 @@ export function ToolbarPage() {
 			<ComponentPlayground meta={toolbarMeta} />
 
 			<Section
-				title="Formatting bar"
-				description="One tab stop for the whole row. Arrow keys move between the buttons, and separators split it into groups."
+				title="Basic"
+				description="One tab stop for the whole row. Arrow keys move between the buttons."
 			>
 				<Example
 					code={`<Toolbar aria-label="Text formatting">
@@ -98,12 +98,15 @@ export function ToolbarPage() {
 
 			<Section
 				title="Menus and fields"
-				description="Menu triggers and a search field join the same arrow-key order. A disabled button stays reachable, so the row keeps its shape."
+				description="They join the same arrow-key order. A disabled button stays reachable."
 			>
 				<Example
 					code={`<Toolbar aria-label="Table">
 	<Menu>
-		<ToolbarButton render={<MenuTrigger />}>View</ToolbarButton>
+		<ToolbarButton render={<MenuTrigger />}>
+			View
+			<Icon name="chevron-down" />
+		</ToolbarButton>
 		<MenuContent>
 			<MenuItem>Compact rows</MenuItem>
 			<MenuItem>Comfortable rows</MenuItem>
@@ -116,7 +119,10 @@ export function ToolbarPage() {
 				>
 					<Toolbar aria-label="Table">
 						<Menu>
-							<ToolbarButton render={<MenuTrigger />}>View</ToolbarButton>
+							<ToolbarButton render={<MenuTrigger />}>
+								View
+								<Icon name="chevron-down" />
+							</ToolbarButton>
 							<MenuContent>
 								<MenuItem>Compact rows</MenuItem>
 								<MenuItem>Comfortable rows</MenuItem>
@@ -135,8 +141,8 @@ export function ToolbarPage() {
 			>
 				<Example
 					code={`<Toolbar orientation="vertical" aria-label="Tools">
-	<ToolbarButton size="icon-sm" aria-label="Select">
-		<Icon name="arrow-up" />
+	<ToolbarButton size="icon-sm" aria-label="Add image">
+		<Icon name="image-stack" />
 	</ToolbarButton>
 	<ToolbarButton size="icon-sm" aria-label="Draw">
 		<Icon name="edit" />
@@ -148,8 +154,8 @@ export function ToolbarPage() {
 </Toolbar>`}
 				>
 					<Toolbar orientation="vertical" aria-label="Tools">
-						<ToolbarButton size="icon-sm" aria-label="Select">
-							<Icon name="arrow-up" />
+						<ToolbarButton size="icon-sm" aria-label="Add image">
+							<Icon name="image-stack" />
 						</ToolbarButton>
 						<ToolbarButton size="icon-sm" aria-label="Draw">
 							<Icon name="edit" />
@@ -164,7 +170,7 @@ export function ToolbarPage() {
 
 			<Section
 				title="Compact"
-				description="Inside a workspace the same toolbar drops to the compact sizes. Nothing changes but the density."
+				description="Inside a workspace the same toolbar drops to the compact sizes."
 			>
 				<Example
 					code={`<Density value="compact">

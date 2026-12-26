@@ -412,9 +412,9 @@ export function Playground({
 						{render(values, text, slotElements)}
 					</PreviewMotionScope>
 				</div>
-				<div className="border-t border-border bg-muted/30 p-4 lg:border-t-0 lg:border-l">
+				<div className="border-t border-border bg-muted/30 p-4 lg:border-t-0 lg:border-s">
 					<div className="mb-2 flex items-center justify-between gap-2">
-						<h3 className="text-label-md">Properties</h3>
+						<h3 className="text-title-sm">Properties</h3>
 						<div className="flex items-center gap-1">
 							{replayable ? <PreviewReplayButton onReplay={motion.replay} /> : null}
 							<Button
@@ -497,14 +497,12 @@ export function Playground({
 				<span className="text-label-md text-muted-foreground ps-2">Code</span>
 				<div className="flex items-center gap-1">
 					<SimpleTooltip content="The JSX, imports and setup steps, as a prompt">
-						<Button
-							variant="ghost"
-							size="xs"
-							iconStart={<Icon name={agent.copied ? "check" : "sparkles"} />}
-							onClick={agent.copy}
-							className="text-muted-foreground"
-						>
-							{agent.copied ? "Copied" : "Copy for agent"}
+						<Button variant="ghost" size="xs" onClick={agent.copy} className="text-muted-foreground">
+							{/* Both labels share one cell, so the button keeps its width. */}
+							<span className="grid justify-items-center">
+								<span className={cn("col-start-1 row-start-1", agent.copied && "invisible")}>Copy for agent</span>
+								<span className={cn("col-start-1 row-start-1", !agent.copied && "invisible")}>Copied</span>
+							</span>
 						</Button>
 					</SimpleTooltip>
 					<Button variant="ghost" size="icon-sm" aria-label="Copy code" onClick={code.copy} className="text-muted-foreground">

@@ -1,7 +1,8 @@
-import { Button, Grid, Icon, Scroller, useScrollActivity } from "@sableui/react"
+import { Button, Field, Grid, Input, Scroller, useScrollActivity } from "@sableui/react"
 import { FOUNDATIONS_BY_SLUG } from "@sableui/react/foundations"
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react"
 import { PageHeader, Section } from "../components/docs-ui"
+import { Specimen, TouchTarget } from "./foundation-specimen"
 
 /**
  * Foundation pages: title and live demos only. The rules live in the
@@ -12,7 +13,7 @@ function FoundationPage({ slug, lede, children }: { slug: string; lede: string; 
 	const foundation = FOUNDATIONS_BY_SLUG[slug]
 	return (
 		<>
-			<PageHeader eyebrow="Foundations" title={foundation.title} lede={lede} />
+			<PageHeader title={foundation.title} lede={lede} />
 			{children}
 		</>
 	)
@@ -20,13 +21,13 @@ function FoundationPage({ slug, lede, children }: { slug: string; lede: string; 
 
 // Literal class names: Tailwind only emits classes it can read in source.
 const RADII = [
-	["none", "rounded-none"],
-	["xs", "rounded-xs"],
-	["sm", "rounded-sm"],
-	["md", "rounded-md"],
-	["lg", "rounded-lg"],
-	["xl", "rounded-xl"],
-	["full", "rounded-full"],
+	"rounded-none",
+	"rounded-xs",
+	"rounded-sm",
+	"rounded-md",
+	"rounded-lg",
+	"rounded-xl",
+	"rounded-full",
 ] as const
 
 const EDGES = [
@@ -42,13 +43,12 @@ export function ShapePage() {
 			slug="shape"
 			lede="Corners say what something is: tight on containers, round on actions. Nested corners share a center."
 		>
-			<Section title="Radius" description="Seven steps. The Customize panel retunes them together.">
-				<Grid cols={{ base: 2, sm: 4, lg: 7 }} gap={2}>
-					{RADII.map(([r, cls]) => (
-						<div key={r} className="grid gap-2">
+			<Section title="Radius" description="Seven steps. Customize changes them together.">
+				<Grid cols={{ base: 3, sm: 4, lg: 7 }} gap={2}>
+					{RADII.map((cls) => (
+						<Specimen key={cls} token={cls}>
 							<div className={`aspect-square border border-border-strong bg-muted ${cls}`} />
-							<code className="text-mono-caption text-muted-foreground">{cls}</code>
-						</div>
+						</Specimen>
 					))}
 				</Grid>
 			</Section>
@@ -58,10 +58,9 @@ export function ShapePage() {
 			<Section title="Edges" description="One edge per boundary: a line, a ring or a shadow, never all three.">
 				<Grid cols={{ base: 2, lg: 4 }} gap={2}>
 					{EDGES.map(([label, cls]) => (
-						<div key={label} className="grid gap-2">
+						<Specimen key={label} name={label}>
 							<div className={`h-20 rounded-lg bg-card ${cls}`} />
-							<p className="text-label-md">{label}</p>
-						</div>
+						</Specimen>
 					))}
 				</Grid>
 			</Section>
@@ -89,7 +88,7 @@ function ConcentricDemo() {
 		return () => observer.disconnect()
 	}, [])
 	return (
-		<div className="grid gap-3">
+		<Specimen note={<span className="tabular-nums">{caption}</span>}>
 			<div ref={outer} className="grid max-w-sm gap-2 rounded-lg border border-border bg-card p-2">
 				{["Inner row", "Inner row", "Inner row"].map((label, i) => (
 					<div key={i} ref={i === 0 ? inner : undefined} className="rounded-concentric-lg/2 bg-muted px-3 py-2 text-body-sm">
@@ -97,8 +96,7 @@ function ConcentricDemo() {
 					</div>
 				))}
 			</div>
-			<code className="text-mono-caption text-muted-foreground">{caption}</code>
-		</div>
+		</Specimen>
 	)
 }
 
@@ -107,7 +105,7 @@ function QuietList() {
 	return (
 		<div ref={ref} className="h-64 overflow-y-auto scrollbar-quiet rounded-lg border border-border bg-card">
 			{Array.from({ length: 40 }, (_, i) => (
-				<div key={i} className="border-b border-border px-4 py-2.5 text-body-sm last:border-0">
+				<div key={i} className="border-b border-border px-4 py-2 text-body-sm last:border-0">
 					Row {i + 1}
 				</div>
 			))}
@@ -121,10 +119,10 @@ export function ScrollingPage() {
 			slug="scrolling"
 			lede="Scrollbars stay out of the way until you need them. Lists get a quiet bar; strips get a fade at the edge."
 		>
-			<Section title="Vertical: a quiet bar" description="Hidden at rest. It appears while you scroll or hover.">
+			<Section title="Vertical lists" description="The bar appears while you scroll or hover.">
 				<QuietList />
 			</Section>
-			<Section title="Horizontal: an edge fade" description="No bar. The fade says there is more, and the mouse wheel moves it sideways.">
+			<Section title="Horizontal strips" description="The fade shows there is more. The mouse wheel moves the strip sideways.">
 				<Scroller orientation="horizontal" label="Example strip">
 					<div className="flex gap-3">
 						{Array.from({ length: 16 }, (_, i) => (
@@ -141,13 +139,9 @@ export function ScrollingPage() {
 
 function Floor({ title, caption, children }: { title: string; caption: string; children: ReactNode }) {
 	return (
-		<div className="grid content-start gap-3">
+		<Specimen name={title} note={caption}>
 			<div className="grid h-36 place-items-center rounded-lg border border-border bg-card p-4">{children}</div>
-			<div className="grid gap-0.5">
-				<p className="text-title-sm">{title}</p>
-				<p className="text-body-sm text-muted-foreground">{caption}</p>
-			</div>
-		</div>
+		</Specimen>
 	)
 }
 
@@ -155,14 +149,14 @@ export function AccessibilityPage() {
 	return (
 		<FoundationPage
 			slug="accessibility"
-			lede="Components handle keyboard and screen readers for you. These are the floors every screen still has to meet."
+			lede="Components handle keyboard and screen readers for you. Every screen still has to meet these minimums."
 		>
-			<Section title="Floors">
+			<Section title="Minimums">
 				<Grid cols={{ base: 1, sm: 2 }} gap={3}>
 					<Floor title="Contrast" caption="4.5:1 for text, 3:1 for icons, controls and large text.">
 						<div className="flex items-baseline gap-6">
-							<span className="text-display-lg">Aa</span>
-							<span className="text-display-lg text-muted-foreground">Aa</span>
+							<span className="text-heading-1">Aa</span>
+							<span className="text-heading-1 text-muted-foreground">Aa</span>
 						</div>
 					</Floor>
 					<Floor title="Visible focus" caption="A full-strength ring on everything you can tab to.">
@@ -172,18 +166,12 @@ export function AccessibilityPage() {
 						</Button>
 					</Floor>
 					<Floor title="Touch targets" caption="At least 44 by 44px, even when the control looks smaller.">
-						<div className="grid size-11 place-items-center rounded-sm border border-dashed border-border-strong">
-							<Icon name="xmark" className="text-base" />
-						</div>
+						<TouchTarget />
 					</Floor>
 					<Floor title="Not color alone" caption="Pair color with words or an icon.">
-						<div className="grid w-full max-w-56 gap-1.5">
-							<div className="h-(--control-md) rounded-sm border border-destructive bg-background" />
-							<p className="flex items-center gap-1.5 text-body-sm text-destructive">
-								<Icon name="warning" />
-								Enter a valid email
-							</p>
-						</div>
+						<Field label="Email" error="Enter a valid email" className="w-full max-w-56">
+							<Input type="email" defaultValue="mara@" />
+						</Field>
 					</Floor>
 				</Grid>
 			</Section>

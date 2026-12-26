@@ -24,9 +24,9 @@ function DraftList() {
 			))}
 			{drafts.length === 0 ? (
 				<Row gap={2} className="items-center">
-					<span className="text-body-sm text-muted-foreground">All gone.</span>
+					<span className="text-body-sm text-muted-foreground">No drafts</span>
 					<Button variant="link" size="sm" onClick={() => setDrafts(DRAFTS)}>
-						Bring them back
+						Restore drafts
 					</Button>
 				</Row>
 			) : null}
@@ -41,7 +41,7 @@ export function ConfirmButtonPage() {
 
 			<Section
 				title="Press twice"
-				description="The first press asks; the button grows into the question and a thin line drains along its foot for the three seconds it will wait. Press again to delete. Escape, clicking elsewhere or waiting it out puts it back."
+				description="The first press asks, and a thin line drains for the three seconds it will wait. Press again to delete. Escape or a click elsewhere puts it back."
 			>
 				<Example
 					code={`<ConfirmButton variant="ghost" size="sm" icon={<Icon name="trash" />} onConfirm={() => removeDraft(id)}>
@@ -54,7 +54,7 @@ export function ConfirmButtonPage() {
 
 			<Section
 				title="The question"
-				description="By default the armed label asks about the idle one. Pass confirmLabel to say it your way, or to localise."
+				description="By default the question repeats the button's label. Pass confirmLabel to write your own."
 			>
 				<Example
 					code={`<ConfirmButton onConfirm={clearHistory}>Clear history</ConfirmButton>
@@ -71,7 +71,7 @@ export function ConfirmButtonPage() {
 
 			<Section
 				title="Async"
-				description="Return a promise from onConfirm and the button stays armed with a spinner until it settles, refusing further presses."
+				description="Return a promise from onConfirm and the button shows a spinner until it settles."
 			>
 				<Example code={`<ConfirmButton onConfirm={() => api.discardDraft(draft.id)}>Discard draft</ConfirmButton>`}>
 					<ConfirmButton onConfirm={() => new Promise((resolve) => setTimeout(resolve, 1200))}>Discard draft</ConfirmButton>
@@ -80,7 +80,7 @@ export function ConfirmButtonPage() {
 
 			<Section
 				title="Subtle motion"
-				description={'motion="subtle" keeps the cross-fade and the colour change and drops the width easing and countdown.'}
+				description='Set motion="subtle" to keep the cross-fade and drop the width easing and the countdown.'
 			>
 				<Example code={`<ConfirmButton motion="subtle" onConfirm={removeRow}>Remove</ConfirmButton>`}>
 					<ConfirmButton motion="subtle" onConfirm={() => {}}>

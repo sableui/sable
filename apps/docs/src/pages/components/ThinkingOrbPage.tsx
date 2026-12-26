@@ -44,7 +44,24 @@ export function ThinkingOrbPage() {
 			</Section>
 
 			<Section
-				title="Size"
+				title="Speed and pause"
+				description="Slower, default and faster, then paused on a still frame."
+			>
+				<Example
+					code={`<ThinkingOrb size="lg" speed={0.5} />
+<ThinkingOrb size="lg" />
+<ThinkingOrb size="lg" speed={2} />
+<ThinkingOrb size="lg" paused />`}
+				>
+					<ThinkingOrb size="lg" speed={0.5} />
+					<ThinkingOrb size="lg" />
+					<ThinkingOrb size="lg" speed={2} />
+					<ThinkingOrb size="lg" paused />
+				</Example>
+			</Section>
+
+			<Section
+				title="Sizes"
 				description="Each size is tuned on its own, so the small one stays legible."
 			>
 				<Example
@@ -73,10 +90,7 @@ export function ThinkingOrbPage() {
 				</Example>
 			</Section>
 
-			<Section
-				title="In a status line"
-				description="A small orb as the icon of an InlineStatus, beside text that says what the agent is doing."
-			>
+			<Section title="In a status line" description="A small orb as the icon of an InlineStatus.">
 				<Example
 					code={`<InlineStatus icon={<ThinkingOrb size="sm" />}>Thinking…</InlineStatus>
 <InlineStatus icon={<ThinkingOrb mode="globe" size="sm" label="Searching" />}>
@@ -95,23 +109,6 @@ export function ThinkingOrbPage() {
 							Reading 4 sources…
 						</InlineStatus>
 					</div>
-				</Example>
-			</Section>
-
-			<Section
-				title="Speed and pause"
-				description="Slower, default and faster, then paused on a still frame."
-			>
-				<Example
-					code={`<ThinkingOrb size="lg" speed={0.5} />
-<ThinkingOrb size="lg" />
-<ThinkingOrb size="lg" speed={2} />
-<ThinkingOrb size="lg" paused />`}
-				>
-					<ThinkingOrb size="lg" speed={0.5} />
-					<ThinkingOrb size="lg" />
-					<ThinkingOrb size="lg" speed={2} />
-					<ThinkingOrb size="lg" paused />
 				</Example>
 			</Section>
 

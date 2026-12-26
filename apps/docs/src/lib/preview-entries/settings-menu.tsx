@@ -6,13 +6,13 @@ const entry: PreviewEntry = {
 	only: ["variant", "size", "side", "align", "disabled"],
 	render: (values) => <SettingsMenuPreview values={values} />,
 	snippet: (values) => `<SettingsMenu${attrs(settingsMenuMeta, values, ["variant", "size", "side", "align", "disabled"])} label="Change model" summary={model}>
-<SettingsRow label="Model" value={model}>
-	<MenuRadioGroup value={model} onValueChange={setModel}>
-		<MenuRadioItem value="Sol">Sol</MenuRadioItem>
-		<MenuRadioItem value="Luna">Luna</MenuRadioItem>
-	</MenuRadioGroup>
-</SettingsRow>
-/SettingsMenu>`,
+	<SettingsRow label="Model" value={model}>
+		<MenuRadioGroup value={model} onValueChange={setModel}>
+			<MenuRadioItem value="Sol">Sol</MenuRadioItem>
+			<MenuRadioItem value="Luna">Luna</MenuRadioItem>
+		</MenuRadioGroup>
+	</SettingsRow>
+</SettingsMenu>`,
 }
 
 export default entry

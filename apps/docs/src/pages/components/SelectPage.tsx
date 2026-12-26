@@ -1,7 +1,4 @@
 import {
-	Panel,
-	PanelSection,
-	PropertyRow,
 	Select,
 	SelectContent,
 	SelectGroup,
@@ -9,6 +6,7 @@ import {
 	SelectItem,
 	selectMeta,
 	SelectTrigger,
+	Stack,
 } from "@sableui/react"
 import { useState } from "react"
 import {
@@ -32,9 +30,9 @@ export function SelectPage() {
 				description="The trigger shows the chosen option. Typing jumps to a match."
 			>
 				<Example>
-					<div className="w-[240px]">
+					<div className="w-60">
 						<Select value={font} onValueChange={setFont}>
-							<SelectTrigger placeholder="Choose a font" />
+							<SelectTrigger placeholder="Choose a font" aria-label="Font" />
 							<SelectContent>
 								<SelectItem value="sans">Sans-serif</SelectItem>
 								<SelectItem value="serif">Serif</SelectItem>
@@ -47,68 +45,13 @@ export function SelectPage() {
 			</Section>
 
 			<Section
-				title="Sizes"
-				description="Extra small is the property-panel size, beside other small fields."
-			>
-				<Example
-					code={`<Select>
-  <SelectTrigger placeholder="Medium" />
-  <SelectContent>…</SelectContent>
-</Select>
-<Panel label="Layer properties" width={240} scroll={false} data-density="compact" className="rounded-lg border border-border">
-  <PanelSection title="Layer">
-    <PropertyRow label="Blend">
-      <Select>
-        <SelectTrigger size="xs" placeholder="Normal" />
-        <SelectContent>…</SelectContent>
-      </Select>
-    </PropertyRow>
-  </PanelSection>
-</Panel>`}
-				>
-					<div className="w-[240px]">
-						<Select>
-							<SelectTrigger placeholder="Medium" />
-							<SelectContent>
-								<SelectItem value="normal">Normal</SelectItem>
-								<SelectItem value="multiply">Multiply</SelectItem>
-								<SelectItem value="screen">Screen</SelectItem>
-							</SelectContent>
-						</Select>
-					</div>
-					{/* The xs rung is a property-grid field: it only reads right on the
-					    panel surface it was drawn for, so it is shown in one. */}
-					<Panel
-						label="Layer properties"
-						width={240}
-						scroll={false}
-						data-density="compact"
-						className="rounded-lg border border-border"
-					>
-						<PanelSection title="Layer">
-							<PropertyRow label="Blend">
-								<Select>
-									<SelectTrigger size="xs" placeholder="Normal" />
-									<SelectContent>
-										<SelectItem value="normal">Normal</SelectItem>
-										<SelectItem value="multiply">Multiply</SelectItem>
-										<SelectItem value="screen">Screen</SelectItem>
-									</SelectContent>
-								</Select>
-							</PropertyRow>
-						</PanelSection>
-					</Panel>
-				</Example>
-			</Section>
-
-			<Section
-				title="Grouped, with a preselected value"
-				description="Labels split long lists into sets. A check marks the current choice."
+				title="Grouped"
+				description="Labels split a long list. A check marks the current choice."
 			>
 				<Example>
-					<div className="w-[240px]">
+					<div className="w-60">
 						<Select value={weight} onValueChange={setWeight}>
-							<SelectTrigger placeholder="Pick a weight" />
+							<SelectTrigger placeholder="Choose a weight" aria-label="Weight" />
 							<SelectContent>
 								<SelectGroup>
 									<SelectGroupLabel>Text</SelectGroupLabel>
@@ -127,28 +70,50 @@ export function SelectPage() {
 			</Section>
 
 			<Section
-				title="Disabled"
-				description="Turn off the whole select, or just single options."
+				title="Sizes"
+				description="Medium for a form, small for a toolbar, extra small for a tool panel."
 			>
-				<Example>
-					<div className="flex w-full flex-wrap items-start gap-4">
-						<div className="w-[240px]">
-							<Select disabled>
-								<SelectTrigger placeholder="Unavailable" />
+				<Example
+					code={`<SelectTrigger size="md" placeholder="Blend mode" />
+<SelectTrigger size="sm" placeholder="Blend mode" />
+<SelectTrigger size="xs" placeholder="Blend mode" />`}
+				>
+					<Stack gap={1} className="w-60">
+						{(["md", "sm", "xs"] as const).map((size) => (
+							<Select key={size}>
+								<SelectTrigger size={size} placeholder="Blend mode" aria-label={`Blend mode, ${size}`} />
 								<SelectContent>
-									<SelectItem value="a">Option A</SelectItem>
+									<SelectItem value="normal">Normal</SelectItem>
+									<SelectItem value="multiply">Multiply</SelectItem>
+									<SelectItem value="screen">Screen</SelectItem>
+								</SelectContent>
+							</Select>
+						))}
+					</Stack>
+				</Example>
+			</Section>
+
+			<Section title="Disabled" description="The whole select, or single options.">
+				<Example>
+					<div className="flex w-full flex-wrap items-start justify-center gap-4">
+						<div className="w-60">
+							<Select disabled defaultValue="us">
+								<SelectTrigger aria-label="Region, locked" />
+								<SelectContent>
+									<SelectItem value="us">US East</SelectItem>
+									<SelectItem value="eu">EU West</SelectItem>
 								</SelectContent>
 							</Select>
 						</div>
-						<div className="w-[240px]">
+						<div className="w-60">
 							<Select>
-								<SelectTrigger placeholder="Some disabled" />
-								<SelectContent>
-									<SelectItem value="open">Open</SelectItem>
-									<SelectItem value="locked" disabled>
-										Locked
-									</SelectItem>
-									<SelectItem value="archived">Archived</SelectItem>
+								<SelectTrigger placeholder="Choose a region" aria-label="Region" />
+									<SelectContent>
+										<SelectItem value="us">US East</SelectItem>
+										<SelectItem value="eu">EU West</SelectItem>
+										<SelectItem value="ap" disabled>
+											Asia Pacific
+										</SelectItem>
 								</SelectContent>
 							</Select>
 						</div>

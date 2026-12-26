@@ -12,7 +12,7 @@ export function ComparisonTablePage() {
 
 			<Section
 				title="Two subjects"
-				description="Say which way is better and the winning side gets the difference, in the row's own unit. A measure with no better way, or a value that is not a number, names no winner."
+				description="Say which way is better and the winning side shows the difference. A measure with no better way names no winner."
 			>
 				<Example
 					code={`<ComparisonTable
@@ -22,7 +22,7 @@ export function ComparisonTablePage() {
 		{ label: "Range", values: [120, 95], better: "higher", format: (n) => \`\${n} km\` },
 		{ label: "Weight", values: [18.4, 16.9], better: "lower", format: (n) => \`\${n} kg\` },
 		{ label: "Price", values: [2890, 2350], better: "lower", format: (n) => \`$\${n.toLocaleString("en-US")}\` },
-		{ label: "Frame", values: ["Steel", "Aluminium"] },
+		{ label: "Frame", values: ["Steel", "Aluminum"] },
 	]}
 />`}
 				>
@@ -34,7 +34,7 @@ export function ComparisonTablePage() {
 								{ label: "Range", values: [120, 95], better: "higher", format: km },
 								{ label: "Weight", values: [18.4, 16.9], better: "lower", format: kg },
 								{ label: "Price", values: [2890, 2350], better: "lower", format: dollars },
-								{ label: "Frame", values: ["Steel", "Aluminium"] },
+								{ label: "Frame", values: ["Steel", "Aluminum"] },
 							]}
 						/>
 					</div>
@@ -43,7 +43,7 @@ export function ComparisonTablePage() {
 
 			<Section
 				title="Bars"
-				description="Bars grow outward from the middle on one scale per row, so they compare across a row and never down a column. A rating takes max, so ten is always a full bar."
+				description="Each row has its own scale, so bars compare across a row and never down a column. Here max makes ten a full bar."
 			>
 				<Example
 					code={`<ComparisonTable

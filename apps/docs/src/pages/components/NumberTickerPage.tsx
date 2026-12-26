@@ -12,16 +12,16 @@ function CountDemo() {
 	const [value, setValue] = useState(1284)
 	return (
 		<div className="flex flex-col items-center gap-5">
-			<NumberTicker value={value} className="text-display-lg text-foreground" />
+			<NumberTicker value={value} className="text-num-display text-foreground" />
 			<div className="flex flex-wrap justify-center gap-2">
 				<Button variant="secondary" onClick={() => setValue((v) => v + 1)}>
 					Add one
 				</Button>
 				<Button variant="secondary" onClick={() => setValue((v) => nudge(v, 180))}>
-					New reading
+					Change
 				</Button>
 				<Button variant="secondary" onClick={() => setValue((v) => (v < 10_000 ? v * 10 : Math.round(v / 100)))}>
-					Change magnitude
+					Times ten
 				</Button>
 			</div>
 		</div>
@@ -40,8 +40,8 @@ function CurrencyDemo() {
 	return (
 		<div className="flex flex-col items-center gap-4">
 			<div className="flex items-baseline gap-2">
-				<NumberTicker value={seats * price} format={{ style: "currency", currency: "USD" }} locales="en-US" className="text-heading-1 text-foreground" />
-				<span className="text-body-md text-muted-foreground">/ month</span>
+				<NumberTicker value={seats * price} format={{ style: "currency", currency: "USD" }} locales="en-US" className="text-num-2xl text-foreground" />
+				<span className="text-body-md text-muted-foreground">per month</span>
 			</div>
 			<ToggleGroup value={[String(plan)]} onValueChange={(v: unknown[]) => v[0] != null && setPlan(Number(v[0]))} aria-label="Seats">
 				{PLANS.map((p, i) => (
@@ -60,11 +60,11 @@ function PercentDemo() {
 		<div className="flex w-full max-w-sm flex-col gap-4">
 			<div className="flex items-baseline justify-between">
 				<span className="text-label-md text-muted-foreground">Conversion</span>
-				<NumberTicker value={share} format={{ style: "percent", maximumFractionDigits: 1 }} className="text-heading-3 text-foreground" />
+				<NumberTicker value={share} format={{ style: "percent", maximumFractionDigits: 1 }} className="text-num-lg text-foreground" />
 			</div>
 			<Meter value={share * 100} aria-label="Conversion" />
 			<Button variant="secondary" className="self-start" onClick={() => setShare(Math.round(Math.random() * 1000) / 1000)}>
-				New week
+				Next week
 			</Button>
 		</div>
 	)
@@ -74,9 +74,9 @@ function SubtleDemo() {
 	const [score, setScore] = useState(92)
 	return (
 		<div className="flex flex-col items-center gap-4">
-			<NumberTicker value={score} suffix=" pts" motion="subtle" className="text-heading-2 text-foreground" />
+			<NumberTicker value={score} suffix=" points" motion="subtle" className="text-num-2xl text-foreground" />
 			<Button variant="secondary" onClick={() => setScore((s) => nudge(s, 12))}>
-				Update
+				Update score
 			</Button>
 		</div>
 	)
@@ -94,7 +94,7 @@ function BadgeDemo() {
 				New message
 			</Button>
 			<Button variant="secondary" onClick={() => setCount(0)}>
-				Mark all read
+				Mark all as read
 			</Button>
 		</div>
 	)
@@ -105,31 +105,43 @@ export function NumberTickerPage() {
 		<>
 			<PageHeader eyebrow="Components" title="Number Ticker" lede={ledeFor(numberTickerMeta)} />
 
-			<Section title="Basic" description="Each digit turns to its new place. 999 → 1,000 keeps the three columns it had and grows a fourth; nothing beside it jumps.">
-				<Example code='<NumberTicker value={value} className="text-display-lg" />'>
+			<Section
+				title="Basic"
+				description="Each digit turns to its new place. From 999 to 1,000 it keeps its three columns and grows a fourth."
+			>
+				<Example code='<NumberTicker value={value} className="text-num-display" />'>
 					<CountDemo />
 				</Example>
 			</Section>
 
-			<Section title="Currency" description="Formatted through Intl.NumberFormat, so the currency sign and separators hold still while the amount rolls.">
+			<Section
+				title="Currency"
+				description="The currency sign and separators hold still while the amount rolls."
+			>
 				<Example code='<NumberTicker value={seats * price} format={{ style: "currency", currency: "USD" }} />'>
 					<CurrencyDemo />
 				</Example>
 			</Section>
 
-			<Section title="Percent" description="Digits roll up as the value grows and down as it shrinks, like an odometer.">
+			<Section title="Percent" description="Digits roll up as the value grows and down as it shrinks.">
 				<Example code='<NumberTicker value={share} format={{ style: "percent", maximumFractionDigits: 1 }} />'>
 					<PercentDemo />
 				</Example>
 			</Section>
 
-			<Section title="Subtle" description='motion="subtle" keeps the number and drops the roll: the value updates in place. Reduced motion does the same everywhere.'>
-				<Example code='<NumberTicker value={score} suffix=" pts" motion="subtle" />'>
+			<Section
+				title="Subtle"
+				description="Subtle motion updates the value in place. Reduced motion does the same everywhere."
+			>
+				<Example code='<NumberTicker value={score} suffix=" points" motion="subtle" />'>
 					<SubtleDemo />
 				</Example>
 			</Section>
 
-			<Section title="In a notification badge" description="NotificationBadge counts through the ticker. Past the cap the + holds still, and a badge that comes back after being cleared pops in.">
+			<Section
+				title="In a notification badge"
+				description="Past the cap the + holds still, and a cleared badge pops back in."
+			>
 				<Example code='<NotificationBadge count={count} overlay />'>
 					<BadgeDemo />
 				</Example>

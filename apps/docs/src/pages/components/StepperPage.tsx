@@ -55,17 +55,14 @@ export function StepperPage() {
 
 			<ComponentPlayground meta={stepperMeta} />
 
-			<Section
-				title="Horizontal"
-				description="Earlier steps show as done. Click a finished step to go back to it."
-			>
+			<Section title="Basic" description="Earlier steps show as done. Click one to go back to it.">
 				<Example>
 					<FlowDemo />
 				</Example>
 			</Section>
 
 			<Section
-				title="Vertical with descriptions"
+				title="Vertical"
 				description="For longer flows and narrow columns, with room for a second line."
 			>
 				<Example
@@ -90,10 +87,7 @@ export function StepperPage() {
 				</Example>
 			</Section>
 
-			<Section
-				title="Timeline"
-				description="Dots instead of numbers, for a sequence of events like a delivery. Each dot sits on its title's first line."
-			>
+			<Section title="With dots" description="For a sequence of events, such as a delivery.">
 				<Example
 					code={`<Stepper orientation="vertical" indicator="dot" current={2} aria-label="Delivery status">
 	<StepperItem title="Order placed" description="Oct 9, 10:14 AM" />
@@ -119,28 +113,8 @@ export function StepperPage() {
 			</Section>
 
 			<Section
-				title="Error"
-				description="A finished step that now needs fixing."
-			>
-				<Example>
-					<div className="w-full max-w-2xl">
-						<Stepper current={2} aria-label="Checkout progress">
-							<StepperItem title="Cart" />
-							<StepperItem
-								title="Shipping"
-								status="error"
-								description="Address needs a postcode"
-							/>
-							<StepperItem title="Payment" />
-							<StepperItem title="Review" />
-						</Stepper>
-					</div>
-				</Example>
-			</Section>
-
-			<Section
 				title="In a narrow column"
-				description="A horizontal stepper compacts itself on its own width, so no breakpoint code is needed. Narrower than 28rem, each title moves under its disc. When the titles no longer fit there, every disc stays, only the current step keeps its title on screen, and the others stay for screen readers. The frames below are 22rem and 15rem wide."
+				description="It compacts on its own width: titles move under their steps, then only the current step keeps its title."
 			>
 				<Example>
 					<div className="flex max-w-full flex-col gap-10">
@@ -158,6 +132,26 @@ export function StepperPage() {
 								<StepperItem title="Review order" />
 							</Stepper>
 						</div>
+					</div>
+				</Example>
+			</Section>
+
+			<Section
+				title="Error"
+				description="A finished step that now needs fixing."
+			>
+				<Example>
+					<div className="w-full max-w-2xl">
+						<Stepper current={2} aria-label="Checkout progress">
+							<StepperItem title="Cart" />
+							<StepperItem
+								title="Shipping"
+								status="error"
+								description="Add a ZIP code"
+							/>
+							<StepperItem title="Payment" />
+							<StepperItem title="Review" />
+						</Stepper>
 					</div>
 				</Example>
 			</Section>

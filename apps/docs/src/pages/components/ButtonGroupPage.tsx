@@ -61,7 +61,7 @@ export function ButtonGroupPage() {
 			>
 				<Example
 					code={
-						'<ButtonGroup aria-label="Zoom">\n\t<Button variant="secondary" size="icon-sm" aria-label="Zoom out"><Icon name="minus" /></Button>\n\t<Button variant="secondary" size="sm">100%</Button>\n\t<Button variant="secondary" size="icon-sm" aria-label="Zoom in"><Icon name="plus" /></Button>\n</ButtonGroup>'
+						'<ButtonGroup aria-label="Zoom">\n\t<Button variant="secondary" size="icon-sm" aria-label="Zoom out"><Icon name="minus" /></Button>\n\t<Button variant="secondary" size="sm">100%</Button>\n\t<Button variant="secondary" size="icon-sm" aria-label="Zoom in"><Icon name="plus" /></Button>\n</ButtonGroup>\n<ButtonGroup aria-label="Publish">\n\t<Button size="sm">Publish</Button>\n\t<Menu>\n\t\t<MenuTrigger render={<Button size="icon-sm" aria-label="Publish options" />}>\n\t\t\t<Icon name="chevron-down" />\n\t\t</MenuTrigger>\n\t\t<MenuContent align="end">\n\t\t\t<MenuItem>Schedule</MenuItem>\n\t\t\t<MenuItem>Save as draft</MenuItem>\n\t\t</MenuContent>\n\t</Menu>\n</ButtonGroup>'
 					}
 				>
 					<ButtonGroup aria-label="Zoom">
@@ -77,9 +77,15 @@ export function ButtonGroupPage() {
 					</ButtonGroup>
 					<ButtonGroup aria-label="Publish">
 						<Button size="sm">Publish</Button>
-						<Button size="icon-sm" aria-label="Publish options">
-							<Icon name="chevron-down" />
-						</Button>
+						<Menu>
+							<MenuTrigger render={<Button size="icon-sm" aria-label="Publish options" />}>
+								<Icon name="chevron-down" />
+							</MenuTrigger>
+							<MenuContent align="end">
+								<MenuItem>Schedule</MenuItem>
+								<MenuItem>Save as draft</MenuItem>
+							</MenuContent>
+						</Menu>
 					</ButtonGroup>
 				</Example>
 			</Section>

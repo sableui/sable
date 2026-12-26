@@ -60,7 +60,7 @@ export function FontPickerPage() {
 
 			<Section
 				title="One row per role"
-				description="Each row names its family in that face and opens in place into a searchable list, each family drawn in itself. Arrow keys move through the families without applying or loading anything; Enter, Space or a click picks one, loads its real weights and closes. The parent keeps one list open at a time."
+				description="Each family is drawn in itself. Arrow keys browse without applying anything; Enter, Space or a click picks one. The parent keeps one list open at a time."
 			>
 				<Example>
 					<div className="grid w-full max-w-80 gap-2">
@@ -70,8 +70,8 @@ export function FontPickerPage() {
 			</Section>
 
 			<Section
-				title="A short, curated list"
-				description="Search is on by default because font lists are long. Under a dozen families, pass searchable={false}. Non-font choices go in options, listed first in the app's own face."
+				title="A short list"
+				description="Under a dozen families, pass searchable={false}. Choices that are not fonts go in options, listed first."
 			>
 				<Example>
 					<div className="w-full max-w-80">
@@ -81,8 +81,8 @@ export function FontPickerPage() {
 			</Section>
 
 			<Section
-				title="Property-grid rung"
-				description="size xs inside a compact Density, beside ScrubFields and xs selects in an inspector."
+				title="In a tool panel"
+				description='Use size="xs" inside a compact Density to match the fields beside it.'
 			>
 				<Example>
 					<Density value="compact" className="grid w-full max-w-64 gap-1">

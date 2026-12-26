@@ -5,7 +5,6 @@ import {
 	Bubble,
 	BubbleReaction,
 	BubbleReactions,
-	Card,
 	CodeBlock,
 	Message,
 	MessageScroller,
@@ -25,11 +24,9 @@ const EARLIER = new Date(Date.now() - 1000 * 60 * 42)
 
 function Frame({ children }: { children: React.ReactNode }) {
 	return (
-		<Card density="compact" className="w-full max-w-2xl">
-			<MessageScroller className="p-[var(--card-p)]" jumpToLatest={false}>
-				{children}
-			</MessageScroller>
-		</Card>
+		<div className="w-full max-w-2xl">
+			<MessageScroller jumpToLatest={false}>{children}</MessageScroller>
+		</div>
 	)
 }
 
@@ -129,7 +126,7 @@ export function MessagePage() {
 						<Message
 							messageId="c1"
 							avatar={<AgentAvatar size="sm" />}
-							header={<strong className="text-foreground">Assistant</strong>}
+							header={<strong className="text-foreground">Release assistant</strong>}
 						>
 							<Bubble variant="plain">
 								<p className="text-body-md text-foreground">
@@ -142,7 +139,7 @@ export function MessagePage() {
 							</Bubble>
 						</Message>
 						<Message messageId="c2" align="end">
-							<Attachment name="release-notes.pdf" meta="184 KB · PDF" />
+							<Attachment name="release-notes.pdf" meta="PDF, 184 KB" />
 						</Message>
 					</Frame>
 				</Example>

@@ -20,10 +20,10 @@ const entry: PreviewEntry = {
 		</ToggleGroup>
 	),
 	snippet: (values) => `<ToggleGroup${attrs(toggleMeta, values, ["appearance", "multiple"])} defaultValue={["week"]} aria-label="Range">
-<Toggle value="day">Day</Toggle>
-<Toggle value="week">Week</Toggle>
-<Toggle value="month">Month</Toggle>
-/ToggleGroup>`,
+	<Toggle value="day">Day</Toggle>
+	<Toggle value="week">Week</Toggle>
+	<Toggle value="month">Month</Toggle>
+</ToggleGroup>`,
 }
 
 export default entry

@@ -16,41 +16,23 @@ export function PageLoaderPage() {
 				lede={ledeFor(pageLoaderMeta)}
 			/>
 
-			<Section
-				title="Contained"
-				description="Covers the whole screen by default. Here it fills a frame instead."
-			>
-				<Example>
-					<div className="relative h-72 w-full overflow-hidden rounded-lg border border-border">
-						<PageLoader fullscreen={false} label="Loading Studio" />
-					</div>
+			<Section title="Basic" description="Covers the whole screen by default. Here it fills a frame.">
+				<Example flush className="h-72 overflow-hidden">
+					<PageLoader fullscreen={false} label="Loading Studio" />
 				</Example>
 			</Section>
 
-			<Section
-				title="Custom mark"
-				description="Your logo can replace the default pulsing mark."
-			>
-				<Example>
-					<div className="relative h-72 w-full overflow-hidden rounded-lg border border-border">
-						<PageLoader fullscreen={false} label="Loading">
-							<span
-								aria-hidden
-								className="block size-12 rounded-xl bg-primary"
-							/>
-						</PageLoader>
-					</div>
+			<Section title="Custom mark" description="Your logo replaces the default mark.">
+				<Example flush className="h-72 overflow-hidden">
+					<PageLoader fullscreen={false} label="Loading Studio">
+						<span aria-hidden className="block size-12 rounded-xl bg-primary" />
+					</PageLoader>
 				</Example>
 			</Section>
 
-			<Section
-				title="Without the bar"
-				description="A quieter splash with no progress bar."
-			>
-				<Example>
-					<div className="relative h-72 w-full overflow-hidden rounded-lg border border-border">
-						<PageLoader fullscreen={false} hideBar label="Loading" />
-					</div>
+			<Section title="Without the bar">
+				<Example flush className="h-72 overflow-hidden">
+					<PageLoader fullscreen={false} hideBar label="Loading Studio" />
 				</Example>
 			</Section>
 

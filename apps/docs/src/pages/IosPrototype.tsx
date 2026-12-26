@@ -1,5 +1,6 @@
 import { CodeBlock } from "@sableui/react"
 import { PageHeader, Section } from "../components/docs-ui"
+import { Prose, TEXT_LINK } from "../components/Markdown"
 import { IosPhonePreview } from "../components/IosPhonePreview"
 
 const NATIVE_CSS = `@import "tailwindcss";
@@ -17,34 +18,24 @@ export function IosPrototypePage() {
 				lede="Clickable iPhone prototypes for demos and presentations, built from your Sable components and preset inside real iOS chrome."
 			/>
 			<div className="grid min-w-0 items-start gap-8 lg:grid-cols-2">
-				<div className="flex min-w-0 flex-col gap-6">
+				<div className="min-w-0">
 					<Section title="What you get">
-						<p className="text-body-md text-muted-foreground">
-							Ask your agent to “build this as an iOS prototype.” Every screen is Sable: cards, lists, settings rows, switches, inputs, search, buttons and toasts, in your preset. The iOS adapter adds only the system chrome around them: status bar, navigation bar, tab bar and sheet presentation. It runs in the browser; it is not a native app.
-						</p>
-						<p className="mt-4 text-body-md text-muted-foreground">
-							Fieldnotes is an invented sample. It takes this site’s current look, so switch the preset or tune it in Customize and the phone follows. Open a note, switch tabs, search, or add a note.
-						</p>
+						<Prose>{"Ask your agent to “build this as an iOS prototype.” Every screen is Sable: cards, lists, settings rows, switches, inputs, search, buttons and toasts, in your preset. The iOS adapter adds only the system chrome around them: status bar, navigation bar, tab bar and sheet presentation. It runs in the browser; it is not a native app."}</Prose>
+						<Prose>{"Fieldnotes is an invented sample. It takes this site’s current look, so switch the preset or tune it in Customize and the phone follows. Open a note, switch tabs, search, or add a note."}</Prose>
 					</Section>
 					<Section title="One document, one preset">
-						<p className="text-body-md text-muted-foreground">
-							The prototype is its own page, framed here in an iframe. It loads Sable’s styles, a preset and the iOS adapter together, so the chrome and your components follow the same colors, fonts and light or dark mode.
-						</p>
-						<CodeBlock className="mt-4" filename="native/styles.css" code={NATIVE_CSS} />
-						<CodeBlock className="mt-4" code="pnpm add konsta" />
-						<p className="mt-4 text-body-md text-muted-foreground">
-							The adapter draws the chrome with Konsta UI, an optional peer installed only for an iOS prototype. Apps never import it directly.
-						</p>
+						<Prose>{"The prototype is its own page, framed here in an iframe. It loads Sable’s styles, a preset and the iOS adapter together, so the chrome and your components follow the same colors, fonts and light or dark mode."}</Prose>
+						<CodeBlock filename="native/styles.css" code={NATIVE_CSS} />
+						<CodeBlock code="pnpm add konsta" />
+						<Prose>{"The adapter draws the chrome with Konsta UI, an optional peer installed only for an iOS prototype. Apps never import it directly."}</Prose>
 					</Section>
 					<Section title="What the adapter replaces">
 						<CodeBlock code={"sable target ios --component BottomNav --json\nsable target ios --component Switch --json\nsable target ios --component Button --json"} />
-						<p className="mt-4 text-body-md text-muted-foreground">
-							Only chrome: BottomNav becomes the iOS tab bar, AppHeader the navigation bar. Switch, Card and nearly everything else stay Sable. A Button is an adapter control only inside the navigation bar.
-						</p>
+						<Prose>{"Only chrome: BottomNav becomes the iOS tab bar, AppHeader the navigation bar. Switch, Card and nearly everything else stay Sable. A Button is an adapter control only inside the navigation bar."}</Prose>
 					</Section>
-					<p className="text-caption text-muted-foreground">
+					<p className="mt-14 max-w-(--measure-prose) text-caption text-muted-foreground">
 						Targets iOS 27 on a 6.3″ iPhone. The browser approximates the platform’s look and motion. Chrome by{" "}
-						<a className="underline" href="https://konstaui.com/react">Konsta UI</a> (MIT).
+						<a className={TEXT_LINK} href="https://konstaui.com/react">Konsta UI</a> (MIT).
 					</p>
 				</div>
 				<IosPhonePreview

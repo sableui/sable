@@ -10,6 +10,6 @@ export default {
 	dont: [
 		"Put forms, navigation or rich content inside.",
 		"Use it to pick a value. Use a select.",
-		"Colour an item red yourself. Use the destructive item.",
+		"Color an item red yourself. Use the destructive item.",
 	],
 } satisfies DesignNotes

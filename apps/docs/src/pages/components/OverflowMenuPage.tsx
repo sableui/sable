@@ -74,22 +74,20 @@ export function OverflowMenuPage() {
 				</Example>
 			</Section>
 
-			<Section
-				title="With leading icons"
-			>
+			<Section title="With icons">
 				<Example>
 					<OverflowMenu label="Project actions">
 						<MenuItem>
-							<Icon name="check" className="text-sm" />
-							Mark as read
+							<Icon name="edit" className="text-sm" />
+							Rename
 						</MenuItem>
 						<MenuItem>
-							<Icon name="arrow-right" className="text-sm" />
-							Move to&hellip;
+							<Icon name="folder" className="text-sm" />
+							Move to…
 						</MenuItem>
 						<MenuSeparator />
 						<MenuItem variant="destructive">
-							<Icon name="xmark" className="text-sm" />
+							<Icon name="trash" className="text-sm" />
 							Delete
 						</MenuItem>
 					</OverflowMenu>
@@ -131,7 +129,7 @@ export function OverflowMenuPage() {
 
 			<Section
 				title="Sizes"
-				description="Step the trigger down in a list row or a dense toolbar so it doesn't set the row height."
+				description="Step the trigger down in a list row or a toolbar so it doesn't set the row height."
 			>
 				<Example
 					code={`<OverflowMenu size="icon" label="Header actions">
@@ -164,7 +162,7 @@ export function OverflowMenuPage() {
 
 			<Section
 				title="Responsive actions"
-				description="Secondary actions sit inline while there is room and fold into the menu when there is not. A container query decides, so it follows the space the actions have, not the window. The primary action never folds."
+				description="Secondary actions fold into the menu when the container runs out of room. The primary action never folds."
 			>
 				<Example
 					code={'<div className="@container/actions flex w-full justify-end">\n\t<Row gap={1} align="center">\n\t\t<div className="hidden @md/actions:block">\n\t\t\t<Row gap={1}>\n\t\t\t\t<Button variant="ghost" size="sm" iconStart={<Icon name="share" />}>Share</Button>\n\t\t\t\t<Button variant="ghost" size="sm" iconStart={<Icon name="download" />}>Export</Button>\n\t\t\t</Row>\n\t\t</div>\n\t\t<div className="@md/actions:hidden">\n\t\t\t<OverflowMenu label="Report actions" size="icon-sm">\n\t\t\t\t<MenuItem icon={<Icon name="share" />}>Share</MenuItem>\n\t\t\t\t<MenuItem icon={<Icon name="download" />}>Export</MenuItem>\n\t\t\t</OverflowMenu>\n\t\t</div>\n\t\t<Button size="sm" iconStart={<Icon name="edit" />}>Edit report</Button>\n\t</Row>\n</div>'}

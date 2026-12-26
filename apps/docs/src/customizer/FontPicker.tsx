@@ -1,9 +1,6 @@
 import { FontPicker as SableFontPicker } from "@sableui/react"
 import { type FontEntry, FONT_CATALOG, type FontRole, ROLE_LABEL, loadFont, loadPreviews } from "./fonts"
 
-/** What each role is for, short enough to sit beside the family it names. */
-const ROLE_NAME: Record<FontRole, string> = { primary: "Body", secondary: "Headings", mono: "Mono" }
-
 /**
  * Where the faces come from is the app's business, not Sable's: a list loads
  * each family subset to the letters of its own name, a pick loads its real
@@ -40,18 +37,18 @@ export function FontPicker({
 	/** md for the simple view; xs is the property-grid rung. */
 	size?: "md" | "xs"
 }) {
-	const title = ROLE_LABEL[role].title
+	const title = ROLE_LABEL[role]
 	return (
 		<SableFontPicker
-			label={ROLE_NAME[role]}
-			listLabel={`${title} font`}
+			label={title}
+			listLabel={`${title} fonts`}
 			searchLabel={`Search ${title.toLowerCase()} fonts`}
 			value={value}
 			onValueChange={(family) => family !== value && onChange(family)}
 			fonts={FONT_CATALOG[role]}
 			options={[
 				{ value: "theme", label: `Preset (${presetLabel})`, valueLabel: presetLabel },
-				...(role === "secondary" ? [{ value: "sans", label: "Same as primary" }] : []),
+				...(role === "secondary" ? [{ value: "sans", label: "Same as body" }] : []),
 			]}
 			loadFont={load}
 			open={open}

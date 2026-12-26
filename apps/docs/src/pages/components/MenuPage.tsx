@@ -77,7 +77,7 @@ export function MenuPage() {
 
 			<Section
 				title="Icons and disabled items"
-				description="An icon can lead the label. Unavailable items stay visible but dimmed."
+				description="An icon can lead the label. Unavailable items stay in place, dimmed."
 			>
 				<Example>
 					<Menu>
@@ -90,17 +90,17 @@ export function MenuPage() {
 						/>
 						<MenuContent>
 							<MenuItem>
-								<Icon name="check" className="text-sm" />
-								Mark as read
-							</MenuItem>
+								<Icon name="inbox" className="text-sm" />
+								Mark as unread
+								</MenuItem>
 							<MenuItem>
 								<Icon name="bell" className="text-sm" />
 								Mute notifications
 							</MenuItem>
 							<MenuSeparator />
 							<MenuItem disabled>
-								<Icon name="xmark" className="text-sm" />
-								Remove (unavailable)
+								<Icon name="trash" className="text-sm" />
+								Delete thread
 							</MenuItem>
 						</MenuContent>
 					</Menu>
@@ -109,7 +109,7 @@ export function MenuPage() {
 
 			<Section
 				title="Keyboard shortcuts"
-				description="A command's key sits at the end of its row, muted and aligned with the others, so the menu teaches it. Text or ghost Kbd caps; the shortcut is a label, so bind the key yourself."
+				description="The keys line up at the end of the row, so the menu teaches them. The shortcut is only a label; bind the key yourself."
 			>
 				<Example
 					code={
@@ -117,7 +117,14 @@ export function MenuPage() {
 					}
 				>
 					<Menu>
-						<MenuTrigger render={<Button variant="secondary">Edit</Button>} />
+						<MenuTrigger
+							render={
+								<Button variant="secondary">
+									Edit
+									<Icon name="chevron-down" className="text-sm" />
+								</Button>
+							}
+						/>
 						<MenuContent>
 							<MenuItem shortcut="Ctrl Z">Undo</MenuItem>
 							<MenuItem shortcut="Ctrl Shift Z">Redo</MenuItem>
@@ -139,11 +146,18 @@ export function MenuPage() {
 
 			<Section
 				title="Links"
-				description="MenuLinkItem is a real link, so it middle-clicks and copies. An external one marks itself with a ↗ and tells a screen reader it opens a new tab; newTabLabel translates those words."
+				description="MenuLinkItem is a real link, so it middle-clicks and copies. An external one is marked and announced."
 			>
 				<Example>
 					<Menu>
-						<MenuTrigger render={<Button variant="secondary">Resources</Button>} />
+						<MenuTrigger
+							render={
+								<Button variant="secondary">
+									Resources
+									<Icon name="chevron-down" className="text-sm" />
+								</Button>
+							}
+						/>
 						<MenuContent>
 							<MenuLinkItem href="#llms">llms.txt</MenuLinkItem>
 							<MenuLinkItem href="https://github.com" target="_blank">

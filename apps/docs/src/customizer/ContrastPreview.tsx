@@ -1,3 +1,4 @@
+import { cn } from "@sableui/react"
 import { CONTRAST_FLOOR, contrastRatio, srgbToLinear } from "@sableui/react/themes"
 import pairs from "../generated/text-contrast-pairs.json"
 import { useTheme } from "../theme"
@@ -72,23 +73,26 @@ export function ContrastPreview() {
 	const { themeId, mode, presets } = useTheme()
 	const reading = useLookProbe(measureLowestPair, [themeId, mode, presets])
 
+	const passes = reading != null && reading.ratio >= CONTRAST_FLOOR
 	return (
-		<figure aria-label="Lowest text contrast" className="grid gap-2 rounded-sm sable-well p-3">
+		// Always two lines, so a drag that crosses the floor moves nothing below it.
+		<figure aria-label="Lowest text contrast" className="grid gap-1 pt-1">
 			<figcaption className="flex items-baseline justify-between gap-2">
-				<span className="text-ui-md">Lowest text contrast</span>
-				{reading && <span className="text-ui-num">{(Math.floor(reading.ratio * 100) / 100).toFixed(2)}:1</span>}
+				<span className="text-ui-md text-muted-foreground">Lowest text contrast</span>
+				{reading ? (
+					<span className={cn("text-ui-num", !passes && "text-destructive")}>
+						{(Math.floor(reading.ratio * 100) / 100).toFixed(2)}:1{passes ? null : `, below ${CONTRAST_FLOOR}:1`}
+					</span>
+				) : null}
 			</figcaption>
 			{reading ? (
-				<>
-					<p aria-hidden="true" className="rounded-sm px-3 py-2 text-ui-body" style={{ color: reading.ink, backgroundColor: reading.fill }}>
-						Sample text
-					</p>
-					<p className="break-words text-ui-body">{reading.foreground} on {reading.surface}</p>
-					<p className="text-ui-micro text-muted-foreground">
-						{reading.ratio >= CONTRAST_FLOOR ? "Meets" : "Below"} {CONTRAST_FLOOR}:1 for normal text
-					</p>
-				</>
-			) : <p className="text-ui-micro text-muted-foreground">Text contrast unavailable.</p>}
+				<div className="flex min-w-0 items-center gap-2">
+					<span aria-hidden className="rounded-xs px-1.5 text-ui-body" style={{ color: reading.ink, backgroundColor: reading.fill }}>
+						Aa
+					</span>
+					<span className="min-w-0 break-words text-mono-caption text-muted-foreground">{reading.foreground} on {reading.surface}</span>
+				</div>
+			) : <p className="text-ui-md text-muted-foreground">Text contrast unavailable.</p>}
 		</figure>
 	)
 }

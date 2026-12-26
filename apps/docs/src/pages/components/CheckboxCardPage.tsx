@@ -30,7 +30,7 @@ function ReportDemo() {
 		<CheckboxGroup
 			value={reasons}
 			onValueChange={setReasons}
-			className="w-full max-w-[360px]"
+			className="w-full max-w-sm"
 		>
 			{REASONS.map((reason) => (
 				<CheckboxCard key={reason} value={reason} title={reason} />
@@ -52,7 +52,7 @@ export function CheckboxCardPage() {
 
 			<Section
 				title="Group"
-				description="A stack of cards; pick any number. Give each card a value and the group keeps the list of what's checked."
+				description="Pick any number. Give each card a value and the group keeps the list of what's checked."
 			>
 				<Example code={REPORT_CODE}>
 					<ReportDemo />
@@ -64,17 +64,17 @@ export function CheckboxCardPage() {
 				description="When checked, the tone colors the border, box and icon."
 			>
 				<Example>
-					<CheckboxGroup className="w-full max-w-[360px]">
+					<CheckboxGroup className="w-full max-w-sm">
 						<CheckboxCard
 							tone="1"
-							icon={<Icon name="gem" />}
+							icon={<Icon name="chart" />}
 							title="Reports"
 							description="Weekly usage reports by email"
 							defaultChecked
 						/>
 						<CheckboxCard
 							tone="2"
-							icon={<Icon name="sparkles" />}
+							icon={<Icon name="at-sign" />}
 							title="Mentions"
 							description="When someone tags you in a comment"
 							defaultChecked
@@ -91,7 +91,7 @@ export function CheckboxCardPage() {
 
 			<Section title="Disabled">
 				<Example code='<CheckboxCard title="Legacy exports" description="No longer available" disabled />'>
-					<div className="w-full max-w-[360px]">
+					<div className="w-full max-w-sm">
 						<CheckboxCard
 							title="Legacy exports"
 							description="No longer available"

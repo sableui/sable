@@ -162,7 +162,7 @@ export function BoardPage() {
 
 			<Section
 				title="Deal pipeline"
-				description="Drag a card, or focus one and press Space, then the arrow keys. The card's menu makes the same moves. Won takes a deal only from Contract, and says so."
+				description="Drag a card, or focus one and press Space, then the arrow keys. The card's menu makes the same moves. Won takes a deal only from Contract."
 			>
 				<Example
 					code={`<Board label="Deal pipeline" className="h-112" onMove={(move) => setStages((now) => applyMove(now, move))}>
@@ -214,8 +214,8 @@ function applyMove(stages, { id, from, to, index }) {
 			</Section>
 
 			<Section
-				title="In a tool"
-				description="Filled columns in a compact scope, with no set height. The button on each card uses useBoardCard to send it to the next column."
+				title="In a tool panel"
+				description="Filled columns in a compact scope. The button on each card sends it to the next column with useBoardCard."
 			>
 				<Example
 					code={`<Density value="compact">

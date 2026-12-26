@@ -20,18 +20,19 @@ import {
 } from "@sableui/react"
 import { useState } from "react"
 import {
+	Example,
+	ledeFor,
 	MetaFooter,
 	PageHeader,
 	Section,
-	ledeFor,
 } from "../../components/docs-ui"
 
-/** A bounded frame for the rail; `variant="inline"` keeps it visible and filling this height. */
+/** `variant="inline"` keeps the rail visible and filling this height. */
 function Frame({ children }: { children: React.ReactNode }) {
 	return (
-		<div className="overflow-hidden rounded-lg border border-border">
-			<div className="flex h-80">{children}</div>
-		</div>
+		<Example flush className="flex h-96 overflow-hidden">
+			{children}
+		</Example>
 	)
 }
 
@@ -55,7 +56,7 @@ function CollapsibleDemo() {
 		<Frame>
 			<Sidebar variant="inline" collapsed={collapsed}>
 				<SidebarHeader>
-					<span className="text-title-sm">{collapsed ? "S" : "Sable"}</span>
+					<SidebarBrand mark={<Avatar shape="square" size="xs" fallback="F" alt="" />} label="Forma Studio" />
 				</SidebarHeader>
 				<Nav collapsed={collapsed} />
 				<SidebarFooter>
@@ -69,9 +70,7 @@ function CollapsibleDemo() {
 					</Button>
 				</SidebarFooter>
 			</Sidebar>
-			<div className="flex-1 p-6 text-body-sm text-muted-foreground">
-				Content area — it reflows as the rail collapses to icons.
-			</div>
+			<p className="min-w-0 flex-1 p-6 text-title-sm">Profile</p>
 		</Frame>
 	)
 }
@@ -86,35 +85,26 @@ export function SidebarPage() {
 			/>
 
 			<Section
-				title="Anatomy"
+				title="Basic"
 				description="A header, a scrolling list of destinations, and a footer pinned to the bottom."
 			>
 				<Frame>
 					<Sidebar variant="inline">
 						<SidebarHeader>
-							<span className="text-title-sm">Sable</span>
+							<SidebarBrand mark={<Avatar shape="square" size="xs" fallback="F" alt="" />} label="Forma Studio" />
 						</SidebarHeader>
 						<Nav />
 						<SidebarFooter>
 							<SidebarItem icon={<Icon name="logout" />} label="Sign out" />
 						</SidebarFooter>
 					</Sidebar>
-					<div className="flex-1 p-6 text-body-sm text-muted-foreground">
-						Main content area
-					</div>
+					<p className="min-w-0 flex-1 p-6 text-title-sm">Profile</p>
 				</Frame>
 			</Section>
 
 			<Section
-				title="Collapsible icon rail"
-				description="Shrinks to icons, with labels moving into hover tooltips."
-			>
-				<CollapsibleDemo />
-			</Section>
-
-			<Section
 				title="Groups and an account menu"
-				description="SidebarGroup labels a run of items; SidebarAccount ends the rail as one row that opens the account menu. The brand, the items, the group labels and the account all sit on the same icon and label columns. Inside a compact Workspace the rail takes 32px rows."
+				description="SidebarGroup labels a run of items. SidebarAccount ends the rail with the account menu."
 			>
 				<Frame>
 					<Sidebar variant="inline">
@@ -148,8 +138,12 @@ export function SidebarPage() {
 							</Menu>
 						</SidebarFooter>
 					</Sidebar>
-					<div className="flex-1 p-6 text-body-sm text-muted-foreground">Main content area</div>
+					<p className="min-w-0 flex-1 p-6 text-title-sm">Projects</p>
 				</Frame>
+			</Section>
+
+			<Section title="Collapsible" description="Shrinks to icons, and the labels move into tooltips.">
+				<CollapsibleDemo />
 			</Section>
 
 			<MetaFooter meta={sidebarMeta} />

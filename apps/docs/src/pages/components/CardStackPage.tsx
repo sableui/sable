@@ -33,19 +33,28 @@ export function CardStackPage() {
 		<>
 			<PageHeader eyebrow="Components" title="Card Stack" lede={ledeFor(cardStackMeta)} />
 
-			<Section title="The front card opens it" description='trigger="stack" for cards with nothing to press: the front card is the button. On a mouse, hovering fans the cards behind it.'>
+			<Section
+				title="The front card opens it"
+				description='Use trigger="stack" for cards with nothing to press: the front card is the button.'
+			>
 				<Example code="<ProjectCollectionBlock />">
 					<ProjectCollectionBlock />
 				</Example>
 			</Section>
 
-			<Section title="Cards with controls" description="The default trigger is a separate button, so a card's own controls stay reachable. Covered cards are inert until the stack opens.">
+			<Section
+				title="Cards with controls"
+				description="By default a separate button opens the stack, so each card's own controls stay reachable."
+			>
 				<Example code={'<CardStack label="Documents" expandLabel="Show 3 documents">\n  <Card>…</Card>\n</CardStack>'}>
 					<Documents />
 				</Example>
 			</Section>
 
-			<Section title="Without animation" description='motion="off" opens and closes in place. Reduced motion does the same everywhere.'>
+			<Section
+				title="Without animation"
+				description='Set motion="off" to open and close in place. Reduced motion does the same everywhere.'
+			>
 				<Example code={'<CardStack label="Documents" motion="off">…</CardStack>'}>
 					<Documents motion="off" />
 				</Example>

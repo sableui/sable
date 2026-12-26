@@ -53,10 +53,12 @@ export function Stage({ children, className }: { children: ReactNode; className?
 	// read as a second, nested surface.
 	if (useContext(CompactSceneFraming)) return <div className="flex w-full min-w-0 items-center justify-center [--scene-max:none]">{children}</div>
 	return (
+		// Less padding on a phone, where the plate at p-8 left a block narrower than
+		// it is built for (the code field ran out of its card).
 		// No content-visibility here, though it looks like a fit: measured, it made
 		// a Customize drag SLOWER (12.4 vs 8.9ms per restyle), because every size
 		// change re-checks each skipped scene's intrinsic size.
-		<div data-canvas-stage="" className={cn("flex min-h-72 items-center justify-center rounded-xl bg-muted p-8", className)}>
+		<div data-canvas-stage="" className={cn("flex min-h-72 items-center justify-center rounded-xl bg-muted p-4 sm:p-8", className)}>
 			{children}
 		</div>
 	)
@@ -117,9 +119,9 @@ export function TypeScene() {
 	return (
 		<Stage>
 			<div className={cn("w-full", SCENE, "flex flex-col gap-3 text-center")}>
-				<span className="text-display-lg leading-none">Aa</span>
-				<span className="text-heading-4">The quick brown fox</span>
-				<span className="text-body-sm text-muted-foreground">Headings, body and mono follow the preset and the type you pick.</span>
+				<span className="text-display-lg">Aa</span>
+				<span className="text-heading-4">Pack my box</span>
+				<span className="text-body-sm text-muted-foreground">The quick brown fox jumps over the lazy dog.</span>
 				<span className="text-mono-md text-muted-foreground">0123456789</span>
 			</div>
 		</Stage>

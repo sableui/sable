@@ -36,10 +36,7 @@ export function NotePage() {
 				</Example>
 			</Section>
 
-			<Section
-				title="With title"
-				description="A bold lead-in above the message."
-			>
+			<Section title="With a title" description="A short title above the message.">
 				<Example className="flex-col items-stretch">
 					<Note tone="warning" title="Low balance">
 						Add credits to cover the export, or switch to a paid plan.
@@ -52,37 +49,37 @@ export function NotePage() {
 
 			<Section
 				title="With an action"
-				description="One quiet remedy when the reader can fix the problem."
+				description="One quiet remedy, when the reader can fix the problem."
 			>
 				<Example
 					className="flex-col items-stretch"
-					code='<Note tone="warning" action={{ label: "Unload chat model", onClick: unloadChatModel }}>gemma-4 is holding VRAM — generating now may be slow or fail.</Note>'
+					code='<Note tone="warning" action={{ label: "Unload chat model", onClick: unloadChatModel }}>The chat model is using most of the memory. Generating now may be slow or fail.</Note>'
 				>
 					<Note
 						tone="warning"
 						action={{ label: "Unload chat model", onClick: () => {} }}
 					>
-						gemma-4 is holding VRAM — generating now may be slow or fail.
+						The chat model is using most of the memory. Generating now may be slow or fail.
 					</Note>
 					<Note
 						tone="info"
-						title="Free exports available"
-						action={{ label: "Read the docs", href: "/note" }}
+						title="Small exports are free"
+						action={{ label: "See export limits", href: "/note" }}
 					>
-						Reports under 100 rows can export without any credits.
+						Reports under 100 rows don't use credits.
 					</Note>
 					<Note
 						tone="destructive"
 						action={{ label: "Retry upload", onClick: () => {} }}
 					>
-						Three files failed to upload and were not retried.
+						Three files failed to upload.
 					</Note>
 				</Example>
 			</Section>
 
 			<Section
 				title="With buttons"
-				description="When the remedy is the next thing to do on the page, put a real Button inside the box, with one quieter button beside it at most."
+				description="When the remedy is the next thing to do, use a real Button, with at most one quieter button beside it."
 			>
 				<Example
 					className="flex-col items-stretch"
@@ -96,7 +93,7 @@ export function NotePage() {
 		</>
 	}
 >
-	3 new seats took this card past its $600 monthly limit. Figma will try again on Dec 24.
+	Three new seats took this card past its $600 monthly limit. Figma will try again on Dec 24.
 </Note>`}
 				>
 					<Note
@@ -109,7 +106,7 @@ export function NotePage() {
 							</>
 						}
 					>
-						3 new seats took this card past its $600 monthly limit. Figma will try again on Dec 24.
+						Three new seats took this card past its $600 monthly limit. Figma will try again on Dec 24.
 					</Note>
 				</Example>
 			</Section>

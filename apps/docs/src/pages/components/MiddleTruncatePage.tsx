@@ -57,6 +57,15 @@ export function MiddleTruncatePage() {
 			</Section>
 
 			<Section
+				title="Short strings"
+				description="Short values show in full."
+			>
+				<Example>
+					<MiddleTruncate text={SHORT} />
+				</Example>
+			</Section>
+
+			<Section
 				title="Custom start and end"
 				description="Choose how much of each end stays visible."
 			>
@@ -69,21 +78,9 @@ export function MiddleTruncatePage() {
 				</Example>
 			</Section>
 
-			<Section
-				title="Copyable value"
-				description="Truncation hides part of the value, so give people a way to take all of it."
-			>
+			<Section title="Copyable value" description="Give people a way to take the whole value.">
 				<Example code={COPYABLE_CODE}>
 					<CopyableAddress address={API_KEY} />
-				</Example>
-			</Section>
-
-			<Section
-				title="Short strings"
-				description="Short values show in full."
-			>
-				<Example>
-					<MiddleTruncate text={SHORT} />
 				</Example>
 			</Section>
 

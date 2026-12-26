@@ -26,7 +26,7 @@ export function AccordionPage() {
 				title="Basic"
 				description="Opening one item closes the others."
 			>
-				<Example className="block">
+				<Example>
 					<Accordion defaultValue={["what"]} className="w-full max-w-(--measure-prose)">
 						<AccordionItem value="what">
 							<AccordionTrigger>What is Sable?</AccordionTrigger>
@@ -59,7 +59,7 @@ export function AccordionPage() {
 				title="Multiple open"
 				description="Several panels can stay open at once."
 			>
-				<Example className="block">
+				<Example>
 					<Accordion
 						multiple
 						defaultValue={["shipping", "returns"]}
@@ -94,18 +94,18 @@ export function AccordionPage() {
 				title="Disabled item"
 				description="A disabled item dims and can't be opened."
 			>
-				<Example className="block">
+				<Example>
 					<Accordion className="w-full max-w-(--measure-prose)">
 						<AccordionItem value="open">
-							<AccordionTrigger>Available section</AccordionTrigger>
+							<AccordionTrigger>Billing</AccordionTrigger>
 							<AccordionPanel>
-								This one toggles normally.
+								Invoices go to the workspace owner on the first of each month.
 							</AccordionPanel>
 						</AccordionItem>
 						<AccordionItem value="locked" disabled>
-							<AccordionTrigger>Locked section</AccordionTrigger>
+							<AccordionTrigger>Audit log</AccordionTrigger>
 							<AccordionPanel>
-								You should not be able to reach this.
+								Every sign-in and permission change, kept for a year.
 							</AccordionPanel>
 						</AccordionItem>
 					</Accordion>
@@ -114,9 +114,9 @@ export function AccordionPage() {
 
 			<Section
 				title="Heading level"
-				description="Each trigger sits in a heading, h3 unless you say otherwise. Set headingLevel so the questions fit the page outline: h2 for an FAQ directly under the page title, h4 under an h3 section."
+				description="Each trigger sits in a heading, h3 by default. Set headingLevel to fit the page outline: h2 for an FAQ directly under the page title."
 			>
-				<Example className="block">
+				<Example>
 					<Accordion className="w-full max-w-(--measure-prose)">
 						<AccordionItem value="refund">
 							<AccordionTrigger headingLevel={2}>Can I get a refund?</AccordionTrigger>

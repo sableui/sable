@@ -25,8 +25,8 @@ function RangeSlider() {
 	return (
 		<div className="w-full max-w-sm">
 			<Slider value={range} onValueChange={(v) => setRange(v as number[])} aria-label="Price range" />
-			<p className="text-mono-sm text-muted-foreground mt-3">
-				[{range[0]}, {range[1]}]
+			<p className="mt-3 text-num-sm text-muted-foreground">
+				${range[0]} to ${range[1]}
 			</p>
 		</div>
 	)
@@ -42,7 +42,7 @@ function ValueReadoutSlider() {
 						<SliderThumb />
 					</SliderTrack>
 				</SliderControl>
-				<SliderValue className="text-mono-sm text-foreground" />
+				<SliderValue className="text-num-sm text-foreground" />
 			</SliderRoot>
 		</Field>
 	)
@@ -79,8 +79,8 @@ export function SliderPage() {
 			<PageHeader eyebrow="Components" title="Slider" lede={ledeFor(sliderMeta)} />
 
 			<Section
-				title="Single value"
-				description="Drag the thumb, click the track, or use the arrow keys."
+				title="Basic"
+				description="Drag the thumb, click the track, or use the arrow keys. The thumb stays small until you reach for it."
 			>
 				<Example code='<Slider defaultValue={50} aria-label="Volume" />'>
 					<div className="w-full max-w-sm">
@@ -102,33 +102,22 @@ export function SliderPage() {
 				title="Stepped"
 				description="The value snaps to set increments."
 			>
-				<Example code='<Slider defaultValue={40} min={0} max={100} step={10} aria-label="Stepped" />'>
+				<Example code='<Slider defaultValue={40} min={0} max={100} step={10} aria-label="Zoom" />'>
 					<div className="w-full max-w-sm">
 						<Slider
 							defaultValue={40}
 							min={0}
 							max={100}
 							step={10}
-							aria-label="Stepped"
+							aria-label="Zoom"
 						/>
 					</div>
 				</Example>
 			</Section>
 
 			<Section
-				title="Disabled"
-				description="Dimmed and can't be moved."
-			>
-				<Example code='<Slider defaultValue={30} disabled aria-label="Disabled" />'>
-					<div className="w-full max-w-sm">
-						<Slider defaultValue={30} disabled aria-label="Disabled" />
-					</div>
-				</Example>
-			</Section>
-
-			<Section
 				title="With a value readout"
-				description="A field label above, and the live number beside the track."
+				description="A label above, and the live number beside the track."
 			>
 				<Example
 					code={`<Field label="Brightness" className="w-full max-w-sm">
@@ -139,7 +128,7 @@ export function SliderPage() {
         <SliderThumb />
       </SliderTrack>
     </SliderControl>
-    <SliderValue className="text-mono-sm text-foreground" />
+    <SliderValue className="text-num-sm text-foreground" />
   </SliderRoot>
 </Field>`}
 				>
@@ -147,10 +136,7 @@ export function SliderPage() {
 				</Example>
 			</Section>
 
-			<Section
-				title="Vertical"
-				description="Give it a height; the track runs bottom to top."
-			>
+			<Section title="Vertical" description="Give it a height. The track runs bottom to top.">
 				<Example code={`<div className="h-40">
   <Slider orientation="vertical" defaultValue={40} aria-label="Level" />
 </div>`}>
@@ -160,22 +146,17 @@ export function SliderPage() {
 				</Example>
 			</Section>
 
-			<Section
-				title="The thumb at rest"
-				description="The thumb stays small until you hover, focus or drag it, so a stack of sliders stays quiet."
-			>
-				<Example code='<Slider defaultValue={50} aria-label="Volume" />'>
-					<div className="flex w-full max-w-sm flex-col gap-5">
-						<Slider defaultValue={25} aria-label="Rest and hover A" />
-						<Slider defaultValue={50} aria-label="Rest and hover B" />
-						<Slider defaultValue={75} aria-label="Rest and hover C" />
+			<Section title="Disabled">
+				<Example code='<Slider defaultValue={30} disabled aria-label="Volume" />'>
+					<div className="w-full max-w-sm">
+						<Slider defaultValue={30} disabled aria-label="Volume" />
 					</div>
 				</Example>
 			</Section>
 
 			<Section
 				title="Draw your own"
-				description="When the control is not a bar, you draw it and useRange supplies the rest: the role, spoken value, keys, pointer, touch and focus. This needle is set by its angle around the pivot."
+				description="Draw any control, and useRange supplies the role, spoken value, keys, pointer and focus."
 			>
 				<Example
 					code={`const range = useRange({

@@ -21,8 +21,8 @@ export function TimelinePage() {
 			<PageHeader eyebrow="Components" title="Timeline" lede={ledeFor(timelineMeta)} />
 
 			<Section
-				title="Activity on a record"
-				description="An avatar for what a person did, an icon for a change the system recorded. The line says who and what; the body holds the note itself."
+				title="Basic"
+				description="An avatar for what a person did, an icon for a change the system recorded."
 			>
 				<Example
 					code={`<Timeline aria-label="Activity">
@@ -78,8 +78,8 @@ export function TimelinePage() {
 			</Section>
 
 			<Section
-				title="Deploy history"
-				description="Icons when what happened matters more than who did it. Give a tone to the outcome worth finding and leave the rest neutral."
+				title="With icons"
+				description="When what happened matters more than who did it. Give a tone only to the outcome worth finding."
 			>
 				<Example
 					code={`<Timeline aria-label="Deploys">
@@ -122,9 +122,25 @@ export function TimelinePage() {
 				</Example>
 			</Section>
 
+			<Section title="Dots" description="With no avatar and no icon, each event is a dot.">
+				<Example
+					code={`<Timeline aria-label="Document history">
+	<TimelineItem author="Ana Sol" event="published version 4" time="Oct 12" />
+	<TimelineItem author="Ana Sol" event="edited the summary" time="Oct 11" />
+	<TimelineItem author="Jonas Reyes" event="created the document" time="Oct 9" />
+</Timeline>`}
+				>
+					<Timeline aria-label="Document history" className="max-w-md">
+						<TimelineItem author="Ana Sol" event="published version 4" time="Oct 12" />
+						<TimelineItem author="Ana Sol" event="edited the summary" time="Oct 11" />
+						<TimelineItem author="Jonas Reyes" event="created the document" time="Oct 9" />
+					</Timeline>
+				</Example>
+			</Section>
+
 			<Section
 				title="Actions on an event"
-				description="What can be done to an event sits at the end of its line, in one column. It shows on hover or focus, and always on touch."
+				description="They sit at the end of the line, and show on hover, on focus, and always on touch."
 			>
 				<Example
 					code={`<TimelineItem
@@ -169,27 +185,12 @@ export function TimelinePage() {
 				</Example>
 			</Section>
 
-			<Section title="Dots" description="With no avatar and no icon, each event is a dot: enough for one document's history.">
-				<Example
-					code={`<Timeline aria-label="Document history">
-	<TimelineItem author="Ana Sol" event="published version 4" time="Oct 12" />
-	<TimelineItem author="Ana Sol" event="edited the summary" time="Oct 11" />
-	<TimelineItem author="Jonas Reyes" event="created the document" time="Oct 9" />
-</Timeline>`}
-				>
-					<Timeline aria-label="Document history" className="max-w-md">
-						<TimelineItem author="Ana Sol" event="published version 4" time="Oct 12" />
-						<TimelineItem author="Ana Sol" event="edited the summary" time="Oct 11" />
-						<TimelineItem author="Jonas Reyes" event="created the document" time="Oct 9" />
-					</Timeline>
-				</Example>
-			</Section>
-
 			<Section
 				title="In a panel"
-				description="In a compact scope the rail and the type step down to the panel's scale. Use the 2xs avatar there."
+				description="In a compact scope the rail and the type step down. Use the 2xs avatar there."
 			>
 				<Example
+					className="bg-canvas"
 					code={`<PanelSection title="Activity">
 	<Timeline aria-label="Activity">
 		<TimelineItem leading={<Avatar size="2xs" fallback="MK" alt="" />} author="Mara Kim" event="logged a call" time={…}>
@@ -199,8 +200,8 @@ export function TimelinePage() {
 	</Timeline>
 </PanelSection>`}
 				>
-					<Density value="compact" className="w-full max-w-xs">
-						<PanelSection title="Activity">
+					<Density value="compact" className="w-full max-w-xs overflow-hidden rounded-lg bg-panel">
+						<PanelSection title="Activity" className="border-t-0">
 							<Timeline aria-label="Activity">
 								<TimelineItem
 									leading={<Avatar size="2xs" fallback="MK" alt="" />}

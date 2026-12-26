@@ -29,15 +29,12 @@ export function PieChartPage() {
 			<PageHeader eyebrow="Components" title="Pie Chart" lede={ledeFor(pieChartMeta)} />
 			<ComponentPlayground meta={pieChartMeta} />
 
-			<Section title="Default" description="Slices sweep in clockwise from 12 o'clock as the chart scrolls into view.">
+			<Section
+				title="Basic"
+				description="Slices sweep in clockwise from 12 o'clock as the chart scrolls into view."
+			>
 				<Example replayable>
 					<PieChart label="Visitors by browser" data={BROWSERS} index="browser" valueKey="visitors" />
-				</Example>
-			</Section>
-
-			<Section title="Without separators">
-				<Example replayable>
-					<PieChart label="Visitors by browser" data={BROWSERS} index="browser" valueKey="visitors" separator={false} />
 				</Example>
 			</Section>
 
@@ -56,7 +53,10 @@ export function PieChartPage() {
 				</Example>
 			</Section>
 
-			<Section title="Active slice" description="The active slice pulls outward; hover another and the centre follows.">
+			<Section
+				title="Active slice"
+				description="The active slice pulls outward. Hover another and the center follows."
+			>
 				<Example replayable>
 					<InteractivePie />
 				</Example>
@@ -68,7 +68,7 @@ export function PieChartPage() {
 				</Example>
 			</Section>
 
-			<Section title="Icons and tones" description="categories sets each slice's name, tone and icon.">
+			<Section title="Names and tones" description="Use categories to set each slice's name and tone.">
 				<Example replayable>
 					<PieChart
 						label="Visitors by browser"
@@ -78,6 +78,12 @@ export function PieChartPage() {
 						donut
 						categories={{ Chrome: { tone: "primary" }, Safari: { tone: "info" }, Other: { tone: "neutral", label: "Everything else" } }}
 					/>
+				</Example>
+			</Section>
+
+			<Section title="Without separators">
+				<Example replayable>
+					<PieChart label="Visitors by browser" data={BROWSERS} index="browser" valueKey="visitors" separator={false} />
 				</Example>
 			</Section>
 

@@ -26,25 +26,22 @@ export function CodeBlockPage() {
 				lede={ledeFor(codeBlockMeta)}
 			/>
 
-			<Section
-				title="With filename"
-				description="Long lines scroll sideways instead of wrapping. Copy cross-fades its glyph to a check and says Copied to a screen reader."
-			>
+			<Section title="With filename" description="Long lines scroll sideways instead of wrapping.">
 				<Example>
 					<CodeBlock filename="cn.ts" code={cnSource} />
 				</Example>
 			</Section>
 
-			<Section
-				title="Bare"
-				description="No filename and no copy button, for a short example to read rather than copy. A command someone will paste goes in the prompt form below."
-			>
+			<Section title="Bare" description="No filename and no copy button, for a short example to read rather than copy.">
 				<Example>
 					<CodeBlock showCopy={false} code={sizeSource} />
 				</Example>
 			</Section>
 
-			<Section title="Command" description="With a prompt, it is a one-line command to copy: the prompt is unselectable and copy takes only the command.">
+			<Section
+				title="Command"
+				description="One line to copy. The prompt can't be selected, and copy takes only the command."
+			>
 				<Example
 					className="flex-col items-stretch gap-3"
 					code={`<CodeBlock prompt="$" code="pnpm add @sableui/react" />

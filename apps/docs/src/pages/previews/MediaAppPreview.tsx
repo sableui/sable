@@ -2,6 +2,8 @@ import {
 	AppHeader,
 	AppShell,
 	AppShellAside,
+	BottomNav,
+	BottomNavItem,
 	Button,
 	Icon,
 	LikeButton,
@@ -95,6 +97,12 @@ export function MediaAppPreview() {
 					</Queue>
 				</AppShellAside>
 			}
+			bottomNav={
+				<BottomNav aria-label="Primary">
+					<BottomNavItem icon={<Icon name="home" />} label="Listen now" showLabel render={<a href="#main-content" />} />
+					<BottomNavItem icon={<Icon name="music" />} label="Songs" showLabel active render={<a href="#main-content" />} />
+				</BottomNav>
+			}
 			dock={
 				<PlayerBar
 					title={track.title}
@@ -141,7 +149,7 @@ export function MediaAppPreview() {
 			}
 		>
 			<Page max="wide" gap={4} className="py-6">
-				<PageHeader title="Songs" description="Everything you have saved or played lately." />
+				<PageHeader title="Songs" />
 				<TrackList label="Songs">
 					{TRACKS.map((item, index) => (
 						<TrackRow

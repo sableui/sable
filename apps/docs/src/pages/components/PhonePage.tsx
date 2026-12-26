@@ -22,24 +22,18 @@ export function PhonePage() {
 		<>
 			<PageHeader eyebrow="Components" title="Phone" lede={ledeFor(phoneMeta)} />
 
-			<Section
-				title="Anatomy"
-				description="A dark body with thin, even bezels, a camera pill and a status bar around a mobile screen."
-			>
+			<Section title="Basic" description="A dark body with thin, even bezels around a mobile screen.">
 				<Example className="!block">
 					<Phone>
 						<div className="flex flex-col gap-4 p-4">
-							<header className="flex flex-col gap-1">
-								<p className="text-label-md text-muted-foreground">For you</p>
-								<h2 className="text-title-lg">New arrivals</h2>
-							</header>
+							<h3 className="text-title-lg">New arrivals</h3>
 							<Card>
 								<CardHeader>
 									<CardTitle>Linen throw</CardTitle>
-									<CardDescription>Washed linen, four colours.</CardDescription>
+									<CardDescription>Washed linen, four colors.</CardDescription>
 								</CardHeader>
 								<CardContent className="text-body-sm text-muted-foreground">
-									$64.00 · 42 in stock
+									$64.00
 								</CardContent>
 							</Card>
 							<Card>
@@ -48,7 +42,7 @@ export function PhonePage() {
 									<CardDescription>Glazed by hand.</CardDescription>
 								</CardHeader>
 								<CardContent className="text-body-sm text-muted-foreground">
-									$28.00 · 318 sold
+									$28.00
 								</CardContent>
 							</Card>
 						</div>
@@ -72,7 +66,7 @@ export function PhonePage() {
 										<Entity
 											key={`order-${i + 1}`}
 											title={`Order ${1040 + i}`}
-											subtitle={`${(i % 4) + 1} items`}
+											subtitle={i % 4 === 0 ? "1 item" : `${(i % 4) + 1} items`}
 										/>
 									))}
 								</CardList>

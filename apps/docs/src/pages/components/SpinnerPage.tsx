@@ -25,6 +25,16 @@ export function SpinnerPage() {
 				</Example>
 			</Section>
 
+			<Section title="Dots" description="Softer, for chat and inline text.">
+				<Example code={`<Spinner appearance="dots" size="sm" />
+<Spinner appearance="dots" />
+<Spinner appearance="dots" size="lg" />`}>
+					<Spinner appearance="dots" size="sm" />
+					<Spinner appearance="dots" />
+					<Spinner appearance="dots" size="lg" />
+				</Example>
+			</Section>
+
 			<Section title="Sizes">
 				<Example
 					code={`<Spinner size="sm" />
@@ -52,20 +62,10 @@ export function SpinnerPage() {
 
 			<Section
 				title="In a button"
-				description="Button's loading prop shows the spinner, matched to the label color, and disables the button."
+				description="Button's loading prop shows the spinner and refuses presses. loadingLabel says what is happening."
 			>
-				<Example code="<Button loading>Saving</Button>">
-					<Button loading>Saving</Button>
-				</Example>
-			</Section>
-
-			<Section title="Dots" description="appearance=&quot;dots&quot;: softer, for chat and inline text. The same size scale as the ring.">
-				<Example code={`<Spinner appearance="dots" size="sm" />
-<Spinner appearance="dots" />
-<Spinner appearance="dots" size="lg" />`}>
-					<Spinner appearance="dots" size="sm" />
-					<Spinner appearance="dots" />
-					<Spinner appearance="dots" size="lg" />
+				<Example code='<Button loading loadingLabel="Saving…">Save</Button>'>
+					<Button loading loadingLabel="Saving…">Save</Button>
 				</Example>
 			</Section>
 

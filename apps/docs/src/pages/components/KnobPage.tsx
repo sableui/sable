@@ -3,7 +3,7 @@ import { useState } from "react"
 import { Example, ledeFor, MetaFooter, PageHeader, Section } from "../../components/docs-ui"
 
 const short = (v: number) => (v === 0 ? "C" : `${v < 0 ? "L" : "R"}${Math.abs(v)}`)
-const spoken = (v: number) => (v === 0 ? "Centre" : `${Math.abs(v)} percent ${v < 0 ? "left" : "right"}`)
+const spoken = (v: number) => (v === 0 ? "Center" : `${Math.abs(v)} percent ${v < 0 ? "left" : "right"}`)
 
 function Pan() {
 	const [pan, setPan] = useState(-30)
@@ -29,14 +29,14 @@ export function KnobPage() {
 
 			<Section
 				title="Volume"
-				description="Drag up and down, or start sideways on the rim and follow the dial round. Hold Shift for fine control. Double-click or press Delete to go back to the default. The wheel works once it has focus."
+				description="Drag up and down, or follow the dial around from its rim. Hold Shift for fine control. Double-click or press Delete to reset."
 			>
 				<Example code={'<Knob label="Volume" defaultValue={70} ticks={11} formatValue={(v) => `${v}%`} />'}>
 					<Knob label="Volume" defaultValue={70} ticks={11} formatValue={(v) => `${v}%`} />
 				</Example>
 			</Section>
 
-			<Section title="From the centre" description="Bipolar fills from zero, for pan, balance, or a boost and cut.">
+			<Section title="From the center" description="Bipolar fills from zero, for pan, balance, or a boost and cut.">
 				<Example
 					code={`<Knob label="Pan" bipolar min={-100} max={100} value={pan} defaultValue={0} onValueChange={setPan}
   formatValue={short} valueText={spoken} />
@@ -77,7 +77,7 @@ export function KnobPage() {
 
 			<Section
 				title="Draw your own"
-				description="Pass render to draw the dial. Spread props on the element that is the control and turn your drawing by angle; the drag, keys, wheel, reset and spoken value stay the same."
+				description="Pass render to draw the dial. Spread props on the control and turn your drawing by angle; the behavior stays the same."
 			>
 				<Example
 					code={`<Knob

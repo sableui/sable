@@ -9,7 +9,7 @@ import {
 } from "../../components/docs-ui"
 
 const ANSWER =
-	"Pistachio is your fastest-growing flavour — sales are up 23% this month and margins beat vanilla by eight points. Stone-fruit flavours are trending in the same range, so an apricot sorbet would likely land well."
+	"Pistachio is your fastest-growing flavor. Sales are up 23% this month and margins beat vanilla by eight points. Stone-fruit flavors are trending in the same range, so an apricot sorbet would likely land well."
 
 /** Feeds the component a growing string, the way a real source would. */
 function useStream(full: string, msPerWord = 90) {
@@ -42,7 +42,7 @@ export function StreamingTextPage() {
 
 			<Section
 				title="Basic"
-				description="Each word comes into focus as it arrives. A steady caret marks where it's writing."
+				description="Each word comes into focus as it arrives, and a steady caret marks the place."
 			>
 				<Example onReplay={answer.restart}>
 					<StreamingText text={answer.text} streaming={answer.streaming} />
@@ -62,13 +62,10 @@ export function StreamingTextPage() {
 				</Example>
 			</Section>
 
-			<Section
-				title="Character split"
-				description="Letter by letter, for short headlines only."
-			>
+			<Section title="Letter by letter" description="For short headlines only.">
 				<Example onReplay={headline.restart}>
 					<StreamingText
-						as="h2"
+						as="p"
 						split="char"
 						className="text-heading-2"
 						text={headline.text}

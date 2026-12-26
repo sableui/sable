@@ -19,6 +19,8 @@ import {
 	type SideNavActiveVariant,
 	SideNavGroup,
 	SideNavItem,
+	TopBarLink,
+	TopBarNav,
 } from "@sableui/react"
 import { type ReactNode, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { CATALOG_BY_SLUG, SEARCH_DOCS } from "../lib/catalog"
@@ -94,6 +96,7 @@ function Brand() {
  * It predates the library's TopBar, which grew out of the same need and also
  * carries the rail's offset. This one stays for what TopBar does not do: search
  * on the page's true centre, and a translucent, blurred surface with no rule.
+ * The area links are TopBar's own.
  */
 function TopBar({
 	areas,
@@ -117,32 +120,22 @@ function TopBar({
 			<div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-6 px-5">
 				<div className="flex items-center gap-6">
 					<Brand />
-					<nav aria-label="Sections" className="flex items-center gap-0.5">
-						{areas.map((area) => {
-							const active = area.id === activeArea
-							return (
-								<a
-									key={area.id}
-									href={hrefFor(area.home)}
-									onClick={(event) => {
-										if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
-										event.preventDefault()
-										navigate(area.home)
-									}}
-									aria-current={active ? "page" : undefined}
-									className={cn(
-										"flex h-8 items-center rounded-sm px-3 text-body-sm motion-interactive",
-										"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-										active
-											? "bg-muted text-foreground"
-											: "text-muted-foreground hover:text-foreground",
-									)}
-								>
-									<span className="sable-label-trim">{area.label}</span>
-								</a>
-							)
-						})}
-					</nav>
+					<TopBarNav aria-label="Sections">
+						{areas.map((area) => (
+							<TopBarLink
+								key={area.id}
+								href={hrefFor(area.home)}
+								active={area.id === activeArea}
+								onClick={(event) => {
+									if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
+									event.preventDefault()
+									navigate(area.home)
+								}}
+							>
+								{area.label}
+							</TopBarLink>
+						))}
+					</TopBarNav>
 				</div>
 				{search}
 				<div className="flex items-center justify-end gap-1">{actions}</div>
@@ -162,7 +155,7 @@ function AreaSwitcher({
 	onSelect: (home: string) => void
 }) {
 	return (
-		<nav aria-label="Sections" className="mb-4 flex flex-wrap gap-1.5">
+		<nav aria-label="Sections" className="mb-4 flex flex-wrap gap-2">
 			{areas.map((area) => (
 				<Pill
 					key={area.id}
@@ -562,7 +555,7 @@ export function DocsShell({
 					onOpenChange={setSearchOpen}
 					items={commandItems}
 					filter={filter}
-					placeholder="Search components, foundations, templates…"
+					placeholder="Search components and docs…"
 					emptyMessage="Nothing matches that."
 				/>
 			}

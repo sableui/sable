@@ -1,42 +1,52 @@
 import { CodeBlock, Grid, Icon } from "@sableui/react"
+import { brandIconNames, brandIconSet } from "@sableui/react/icons/brands"
 import { reiconIconNames } from "@sableui/react/icons/reicon"
 import { reiconSolidIconNames, reiconSolidIconSet } from "@sableui/react/icons/reicon-solid"
-import { brandIconNames, brandIconSet } from "@sableui/react/icons/brands"
-import { PageHeader, Section } from "../components/docs-ui"
+import type { ReactNode } from "react"
+import { InlineCode, PageHeader, Section } from "../components/docs-ui"
+import { Specimen } from "./foundation-specimen"
 
-const names = reiconIconNames
+const SIZES = ["text-base", "text-lg", "text-2xl", "text-4xl"]
+
+/** A catalog of icons: one column grid for every set, so they scan alike. */
+function IconGrid({ names, render }: { names: readonly string[]; render: (name: string) => ReactNode }) {
+	return (
+		<Grid cols={{ base: 3, sm: 4, md: 6, lg: 8 }} gap={[4, 1]}>
+			{names.map((name) => (
+				<div key={name} className="flex min-w-0 flex-col items-center gap-2 text-center">
+					<span className="text-2xl text-foreground">{render(name)}</span>
+					<code className="max-w-full text-mono-sm wrap-break-word text-muted-foreground">{name}</code>
+				</div>
+			))}
+		</Grid>
+	)
+}
 
 export function IconsPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Foundations"
 				title="Icons"
-				lede="Icons come from the set your app mounts once through IconProvider. Reicon ships with Sable as an opt-in set; replace or extend it and every component follows."
+				lede="Your app chooses one icon set, and every component follows it. Reicon ships with Sable, and you can extend or replace it."
 			/>
 
-			<Section
-				title="The set"
-				description="Each icon is named for what it means, not what it looks like."
-			>
-				<Grid cols={{ base: 2, sm: 3, md: 4, lg: 5 }} gap={1.5}>
-					{names.map((name) => (
-						<div
-							key={name}
-							className="flex flex-col items-center gap-3 rounded-lg border border-border p-5 text-center"
-						>
-							<Icon name={name} className="text-2xl" title={name} />
-							<code className="text-mono-sm text-muted-foreground">{name}</code>
-						</div>
-					))}
-				</Grid>
+			<Section title="Outline" description="Each icon is named for what it means.">
+				<IconGrid names={reiconIconNames} render={(name) => <Icon name={name} title={name} />} />
 			</Section>
 
+			{/* The solid and brand sets are drawn through the set directly, so this
+			    catalog does not depend on the docs app composing them into its provider. */}
 			<Section
-				title="Solid weight"
-				description="reiconIconSet draws the outline weight, and solid only for the glyphs Sable's own components fill: a pressed like, the media controls, the overflow dots. For the solid weight of every other icon, put reiconSolidIconSet in front of it."
+				title="Solid"
+				description="Sable's components already fill the icons that need it, such as a pressed like. Add the solid set to fill any other."
 			>
-				<CodeBlock code={`import { composeIconSets, IconProvider } from "@sableui/react"
+				<IconGrid
+					names={reiconSolidIconNames}
+					render={(name) => reiconSolidIconSet({ name, variant: "solid", title: name })}
+				/>
+				<CodeBlock
+					className="mt-4"
+					code={`import { composeIconSets, IconProvider } from "@sableui/react"
 import { reiconIconSet } from "@sableui/react/icons/reicon"
 import { reiconSolidIconSet } from "@sableui/react/icons/reicon-solid"
 
@@ -44,60 +54,48 @@ import { reiconSolidIconSet } from "@sableui/react/icons/reicon-solid"
   <App />
 </IconProvider>
 
-<Icon name="bell" variant="solid" />`} />
-				<Grid cols={{ base: 3, sm: 4, md: 6, lg: 8 }} gap={1.5} className="mt-4">
-					{reiconSolidIconNames.map((name) => (
-						<div
-							key={name}
-							className="flex flex-col items-center gap-2 rounded-lg border border-border p-3 text-center"
-						>
-							{/* Drawn through the solid set directly, so this catalog does
-							    not depend on the docs app composing it into its provider. */}
-							<span className="text-2xl text-foreground">
-								{reiconSolidIconSet({ name, variant: "solid", title: name })}
-							</span>
-							<code className="text-mono-sm text-muted-foreground">{name}</code>
-						</div>
-					))}
-				</Grid>
+<Icon name="bell" variant="solid" />`}
+				/>
 			</Section>
 
 			<Section
 				title="Brand marks"
-				description="Logos for social links, sign-in providers and integrations. They take the text color, not their brand color."
+				description="Logos for social links, sign-in and integrations. They take the color of the text around them."
 			>
-				<Grid cols={{ base: 3, sm: 4, md: 6, lg: 7 }} gap={1.5}>
-					{brandIconNames.map((name) => (
-						<div
-							key={name}
-							className="flex flex-col items-center gap-3 rounded-lg border border-border p-4 text-center"
-						>
-							{/* Rendered through the brand set directly rather than <Icon>, so
-							    this catalog does not depend on the docs app mounting it. */}
-							<span className="text-2xl text-foreground">
-								{brandIconSet({ name, variant: "brands", title: name })}
-							</span>
-							<code className="text-mono-sm text-muted-foreground">{name}</code>
-						</div>
-					))}
-				</Grid>
-				<p className="mt-4 text-body-sm text-muted-foreground">LinkedIn, Slack, Microsoft, and OpenAI marks are excluded pending artwork permission. The remaining marks retain Reicon's MIT notice; follow each brand's usage guidelines.</p>
-			</Section>
-
-			<Section title="Use another icon package" description="Map Sable's semantic names to your chosen package in an IconSet, then wrap your app once. Return null for unknown names and preserve the size, color, animation, and accessible label props.">
-				<CodeBlock code={'import { IconProvider, type IconSet } from "@sableui/react"\nimport { myIconSet } from "./icons"\n\n<IconProvider set={myIconSet}>\n  <App />\n</IconProvider>'} />
-				<p className="mt-4 text-body-md text-muted-foreground">Map every name in registry.json's iconContract for a complete replacement. To add domain icons while keeping Reicon, use composeIconSets(myIconSet, reiconIconSet).</p>
+				<IconGrid names={brandIconNames} render={(name) => brandIconSet({ name, variant: "brands", title: name })} />
+				<p className="mt-4 text-body-md text-muted-foreground">
+					LinkedIn, Slack, Microsoft and OpenAI marks are excluded pending artwork permission. The remaining marks
+					retain Reicon's MIT notice. Follow each brand's usage guidelines.
+				</p>
 			</Section>
 
 			<Section title="Sizing" description="Icons scale with the text around them.">
-				<div className="flex flex-wrap items-end gap-6 rounded-lg border border-border p-6">
-					{["text-base", "text-lg", "text-2xl", "text-4xl"].map((size) => (
-						<div key={size} className="flex flex-col items-center gap-2">
-							<Icon name="gem" className={size} />
-							<code className="text-mono-sm text-muted-foreground">{size}</code>
-						</div>
+				<div className="flex flex-wrap items-end gap-8">
+					{SIZES.map((size) => (
+						<Specimen key={size} token={size}>
+							<Icon name="bell" className={size} />
+						</Specimen>
 					))}
 				</div>
+			</Section>
+
+			<Section
+				title="Use another icon package"
+				description="Map Sable's names to your package in an `IconSet`, then wrap your app once. Return `null` for a name you do not have, and pass on the size, color, animation and label props."
+			>
+				<CodeBlock
+					code={`import { IconProvider, type IconSet } from "@sableui/react"
+import { myIconSet } from "./icons"
+
+<IconProvider set={myIconSet}>
+  <App />
+</IconProvider>`}
+				/>
+				<p className="text-body-md text-muted-foreground">
+					A full replacement maps every name under <InlineCode>iconContract</InlineCode> in{" "}
+					<InlineCode>registry.json</InlineCode>. To keep Reicon and add your own, use{" "}
+					<InlineCode>composeIconSets(myIconSet, reiconIconSet)</InlineCode>.
+				</p>
 			</Section>
 		</>
 	)

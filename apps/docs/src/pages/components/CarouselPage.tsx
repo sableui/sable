@@ -1,4 +1,4 @@
-import { Card, CardContent, CardDescription, CardTitle, Carousel, carouselMeta } from "@sableui/react"
+import { AspectBox, Carousel, carouselMeta, MediaImage, MediaTile } from "@sableui/react"
 import {
 	Example,
 	MetaFooter,
@@ -7,32 +7,28 @@ import {
 	ledeFor,
 } from "../../components/docs-ui"
 
-/*
- * Each tone fill paired with its OWN ink. This was five different tone
- * backgrounds all carrying one hardcoded near-black palette step — which
- * happens to read in the default theme and breaks in any theme with a light
- * tone,
- * because nothing retunes the ink when the surface changes. Tone and
- * tone-foreground are a pair; using half of it is the bug the pairing exists
- * to prevent.
- */
-const TONES = [
-	"bg-tone-3 text-tone-3-foreground",
-	"bg-tone-2 text-tone-2-foreground",
-	"bg-tone-1 text-tone-1-foreground",
-	"bg-tone-info text-tone-info-foreground",
-	"bg-tone-warning text-tone-warning-foreground",
+const PHOTOS = [
+	{ src: "/media/photos/ridge-first-light.jpg", alt: "First light on a mountain ridge" },
+	{ src: "https://images.unsplash.com/photo-1526779259212-939e64788e3c?w=1200&q=70", alt: "A person on the rocks at dusk, facing the sea" },
+	{ src: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1200&q=70", alt: "Old computers in pink and blue light" },
 ]
 
-function Panel({ n }: { n: number }) {
-	return (
-		<div
-			className={`flex aspect-video size-full items-center justify-center rounded-lg ${TONES[n % TONES.length]} text-heading-1`}
-		>
-			{n + 1}
-		</div>
-	)
-}
+/** Some have a photo; MediaImage paints the rest from their title. */
+const PLACES = [
+	{ title: "Ridge walk", detail: "4 hours", src: PHOTOS[0].src },
+	{ title: "Harbor swim", detail: "1 hour" },
+	{ title: "Point lookout", detail: "2 hours", src: PHOTOS[1].src },
+	{ title: "Old mill loop", detail: "3 hours" },
+	{ title: "Arcade night", detail: "2 hours", src: PHOTOS[2].src },
+	{ title: "Salt marsh trail", detail: "5 hours" },
+]
+
+const slides = () =>
+	PHOTOS.map((photo) => (
+		<AspectBox key={photo.src} ratio={16 / 9} className="rounded-lg">
+			<MediaImage src={photo.src} alt={photo.alt} />
+		</AspectBox>
+	))
 
 export function CarouselPage() {
 	return (
@@ -43,40 +39,28 @@ export function CarouselPage() {
 				lede={ledeFor(carouselMeta)}
 			/>
 
-			<Section
-				title="Looping, draggable"
-				description="Drag or use the arrows, and the last slide wraps back to the first."
-			>
+			<Section title="Basic" description="Drag or use the arrows, and the last slide wraps back to the first.">
 				<Example className="block">
 					<Carousel loop dots counter label="Featured" className="w-full">
-						{Array.from({ length: 5 }, (_, i) => (
-							<Panel key={i} n={i} />
-						))}
+						{slides()}
 					</Carousel>
 				</Example>
 			</Section>
 
 			<Section
 				title="Multiple per view"
-				description="Several slides share the view, with a gap between them. The width keys are measured on the carousel itself, not the window: one slide below 640px of carousel, two from 640px, three from 1024px. The same carousel in a narrow column shows fewer."
+				description="The number of slides follows the carousel's own width, not the window: one below 640px, two from 640px, three from 1024px."
 			>
 				<Example className="block">
 					<Carousel
 						slidesToShow={{ base: 1, sm: 2, lg: 3 }}
 						gap="calc(var(--spacing) * 4)"
 						loop
-						label="Cards"
+						label="Walks"
 						className="w-full"
 					>
-						{Array.from({ length: 8 }, (_, i) => (
-							<Card key={i} className="h-full">
-								<CardContent className="space-y-1.5">
-									<CardTitle>Item {i + 1}</CardTitle>
-									<CardDescription>
-										A slide that shares the viewport with its neighbours.
-									</CardDescription>
-								</CardContent>
-							</Card>
+						{PLACES.map((place) => (
+							<MediaTile key={place.title} aspect="video" title={place.title} subtitle={place.detail} src={place.src} />
 						))}
 					</Carousel>
 				</Example>
@@ -95,22 +79,15 @@ export function CarouselPage() {
 						label="Highlights"
 						className="w-full"
 					>
-						{Array.from({ length: 4 }, (_, i) => (
-							<Panel key={i} n={i} />
-						))}
+						{slides()}
 					</Carousel>
 				</Example>
 			</Section>
 
-			<Section
-				title="Subtle motion"
-				description="The slides still travel, since that is the answer to next, but the active dot snaps instead of stretching."
-			>
+			<Section title="Subtle motion" description="The slides still travel. The active dot snaps instead of stretching.">
 				<Example className="block">
 					<Carousel loop motion="subtle" label="Gallery" className="w-full">
-						{Array.from({ length: 4 }, (_, i) => (
-							<Panel key={i} n={i} />
-						))}
+						{slides()}
 					</Carousel>
 				</Example>
 			</Section>

@@ -52,24 +52,24 @@ export function DocPageSkeleton() {
 			) : null}
 			<div className="mb-12 flex flex-col gap-2">
 				{/* Sable's title row (lib/heading-row): beside actions the title sits in
-				    a band one control tall, and the actions drop under it when the
+				    a band one control tall, and the actions drop under the lede when the
 				    row runs out of room, as they do on a phone. */}
-				<div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-					<div className="flex min-w-0 flex-1 basis-[min(100%,20rem)]">
+				<div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-3">
+					<div className="flex min-w-0 flex-1 basis-[min(100%,20rem)] flex-col gap-2">
 						<Line type={cn("text-heading-2", actions && "min-h-(--control-md)")} className="w-40" />
+						{/* One paragraph, so its lines stack with no gap between them. */}
+						<div className="max-w-(--measure-prose)">
+							<Line type="text-body-md" className="w-full max-w-md" />
+							<Line type="text-body-md sm:hidden" className="w-1/2" />
+						</div>
 					</div>
 					{actions ? <Skeleton className="h-(--control-sm) w-36 shrink-0 rounded-[var(--button-radius,9999px)]" /> : null}
-				</div>
-				{/* One paragraph, so its lines stack with no gap between them. */}
-				<div className="max-w-(--measure-prose)">
-					<Line type="text-body-md" className="w-full max-w-md" />
-					<Line type="text-body-md sm:hidden" className="w-1/2" />
 				</div>
 			</div>
 			{[0, 1].map((index) => (
 				<section key={index} className="mt-14 first:mt-0">
 					<div className="mb-6 flex flex-col gap-2">
-						<Line type="text-heading-4" className="w-28" />
+						<Line type="text-heading-3" className="w-28" />
 						<Line type="text-body-md" className="w-56" />
 					</div>
 					<Skeleton className="h-48 rounded-xl" />
@@ -83,7 +83,7 @@ export function DocPageSkeleton() {
 export function HomeSkeleton() {
 	return (
 		<Loading>
-			<Region max="wide" className="grid justify-items-center gap-7 pt-20 pb-16 sm:pt-28 lg:pt-36 lg:pb-20">
+			<Region max="wide" className="grid justify-items-center gap-6 pt-20 pb-16 sm:pt-28 lg:pt-36 lg:pb-20">
 				{/* Phones wrap the headline to two lines and the lede to four. */}
 				<div className="grid w-full justify-items-center">
 					<Line type="text-display-lg sm:text-display-xl w-full justify-center" className="w-full max-w-xl" />

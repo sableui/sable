@@ -45,21 +45,36 @@ export function PopoverPage() {
 				</Example>
 			</Section>
 
+			<Section title="With a close action" description="A button inside can close it too.">
+				<Example>
+					<Popover>
+						<PopoverTrigger render={<Button variant="secondary">Switch to Studio</Button>} />
+						<PopoverContent>
+							<PopoverTitle>Switch to Studio</PopoverTitle>
+							<PopoverDescription>
+								A new billing period starts today.
+							</PopoverDescription>
+							<div className="mt-4 flex justify-end">
+								<PopoverClose render={<Button size="sm">Switch plan</Button>} />
+							</div>
+						</PopoverContent>
+					</Popover>
+				</Example>
+			</Section>
+
 			<Section
-				title="With a close action"
-				description="A button inside the popover can close it too."
+				title="With an arrow"
+				description="A small pointer ties the popover to its trigger."
 			>
 				<Example>
 					<Popover>
-						<PopoverTrigger render={<Button variant="secondary">Open</Button>} />
+						<PopoverTrigger render={<Button variant="secondary">What's in Studio</Button>} />
 						<PopoverContent>
-							<PopoverTitle>Heads up</PopoverTitle>
+							<PopoverTitle>Studio</PopoverTitle>
 							<PopoverDescription>
-								Upgrading starts a new billing period today.
+								Unlimited projects for your whole team.
 							</PopoverDescription>
-							<div className="mt-4 flex justify-end">
-								<PopoverClose render={<Button size="sm">Got it</Button>} />
-							</div>
+							<PopoverArrow />
 						</PopoverContent>
 					</Popover>
 				</Example>
@@ -119,24 +134,6 @@ export function PopoverPage() {
 						<PopoverTrigger render={<Button variant="secondary">Left</Button>} />
 						<PopoverContent side="left">
 							<PopoverDescription>Opens to the left.</PopoverDescription>
-						</PopoverContent>
-					</Popover>
-				</Example>
-			</Section>
-
-			<Section
-				title="With an arrow"
-				description="A small pointer ties the popover to its trigger."
-			>
-				<Example>
-					<Popover>
-						<PopoverTrigger render={<Button>Upgrade</Button>} />
-						<PopoverContent>
-							<PopoverTitle>Upgrade to Studio</PopoverTitle>
-							<PopoverDescription>
-								Adds unlimited projects for your team.
-							</PopoverDescription>
-							<PopoverArrow />
 						</PopoverContent>
 					</Popover>
 				</Example>

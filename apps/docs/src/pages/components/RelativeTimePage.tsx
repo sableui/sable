@@ -38,10 +38,7 @@ export function RelativeTimePage() {
 				</Example>
 			</Section>
 
-			<Section
-				title="A range of distances"
-				description="Minutes, hours and days ago."
-			>
+			<Section title="Distances" description="Minutes, hours and days ago.">
 				<Example>
 					<TooltipProvider>
 						<div className="flex flex-col gap-3">
@@ -53,10 +50,7 @@ export function RelativeTimePage() {
 				</Example>
 			</Section>
 
-			<Section
-				title="Short"
-				description="For dense rows: a table column, the end of a list row, a feed's meta line. The full date stays in the tooltip, and a screen reader hears the long form."
-			>
+			<Section title="Short" description="For dense rows. The full date stays in the tooltip.">
 				<Example code={`<TooltipProvider><RelativeTime format="short" date={deploy.createdAt} /></TooltipProvider>`}>
 					<TooltipProvider>
 						<div className="flex gap-6 text-body-sm text-muted-foreground">
@@ -72,7 +66,7 @@ export function RelativeTimePage() {
 
 			<Section
 				title="Measured from a fixed instant"
-				description="Pass now to measure from a known instant rather than the reader's clock. On a server-rendered page, use the request time on both server and client, and the words match, so the page hydrates without a mismatch."
+				description="Pass now to measure from a known time, such as the request time on a server-rendered page."
 			>
 				<Example code="<TooltipProvider><RelativeTime date={post.createdAt} now={requestTime} /></TooltipProvider>">
 					<TooltipProvider>

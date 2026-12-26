@@ -31,8 +31,9 @@ import {
 	TooltipGroup,
 } from "@sableui/react"
 import { useMemo, useState } from "react"
-import { Example, InlineCode, PageHeader, Section } from "../components/docs-ui"
+import { Example, PageHeader, Section } from "../components/docs-ui"
 import { DAILY, DEVICES, shortDate } from "../content/chart-data"
+import { hrefFor } from "../lib/router"
 
 /*
  * Interactions — the catalog by TASK rather than by component.
@@ -98,7 +99,7 @@ function TrafficCard() {
 			</CardHeader>
 			<CardContent className="flex flex-col gap-4">
 				<div className="flex items-end justify-between gap-4">
-					<p className="text-heading-2 text-foreground">
+					<p className="text-num-xl text-foreground">
 						<NumberTicker value={total} />
 						<span className="ms-1.5 text-body-sm text-muted-foreground">visits</span>
 					</p>
@@ -108,8 +109,8 @@ function TrafficCard() {
 						onValueChange={(next: unknown[]) => next[0] && setRange(next[0] as Range)}
 						aria-label="Range"
 					>
-						<Toggle value="day" className="px-2.5">Day</Toggle>
-						<Toggle value="week" className="px-2.5">Week</Toggle>
+						<Toggle value="day">Day</Toggle>
+						<Toggle value="week">Week</Toggle>
 					</ToggleGroup>
 				</div>
 				<BarChart
@@ -144,10 +145,10 @@ function SelectScene() {
 				<TabsPanel value="settings" className="pt-4 text-body-sm text-muted-foreground">Notifications are on for mentions.</TabsPanel>
 			</Tabs>
 			<ToggleGroup appearance="segmented" defaultValue={["month"]} aria-label="Period" className="self-start">
-				<Toggle value="day" className="px-2.5">Day</Toggle>
-				<Toggle value="week" className="px-2.5">Week</Toggle>
-				<Toggle value="month" className="px-2.5">Month</Toggle>
-				<Toggle value="quarter" className="px-2.5">Quarter</Toggle>
+				<Toggle value="day">Day</Toggle>
+				<Toggle value="week">Week</Toggle>
+				<Toggle value="month">Month</Toggle>
+				<Toggle value="quarter">Quarter</Toggle>
 			</ToggleGroup>
 			<div className="flex flex-col gap-3">
 				{["Book the studio", "Send the estimate", "Pick a typeface"].map((task, i) => (
@@ -169,7 +170,7 @@ function RecoverScene() {
 		<div className="flex w-full max-w-sm flex-col gap-3">
 			<Field
 				label="Verification code"
-				description="Try any code — then 123456."
+				description="Enter any code to see the error, or 123456 to pass."
 				error={result === "wrong" ? "That code doesn't match. Check the message and try again." : undefined}
 			>
 				<OtpField
@@ -217,7 +218,7 @@ function LoadingScene() {
 						<Avatar fallback="MO" alt="Mara Olsen" />
 						<div className="flex flex-col">
 							<span className="text-label-lg text-foreground">Mara Olsen</span>
-							<span className="text-body-sm text-muted-foreground">Designer working on calm tools.</span>
+							<span className="text-body-sm text-muted-foreground">Product designer</span>
 						</div>
 					</div>
 				</CardContent>
@@ -236,7 +237,7 @@ function TypeScene() {
 	return (
 		<div className="flex w-full max-w-md flex-col gap-6">
 			<SearchInput value={query} onValueChange={setQuery} placeholder="Search projects" aria-label="Search projects" />
-			<ChatComposer placeholder="Ask anything… (Shift+Enter for a new line)" onSend={() => undefined} />
+			<ChatComposer placeholder="Ask anything" onSend={() => undefined} />
 		</div>
 	)
 }
@@ -296,12 +297,12 @@ export function InteractionsPage() {
 		<>
 			<PageHeader
 				title="Interactions"
-				lede="The catalog by task. Each scene is composed only from shipped components, so this is the motion an app gets on install. Every frame has its own motion level — try Subtle and Off."
+				lede="How Sable's components respond, task by task. Each example has a motion control, so you can try Subtle and Off."
 			/>
 
 			<Section
 				title="Inspect"
-				description="Run the pointer along the bars: one band travels with the pointer and the other bars step back, by mixing toward the card rather than fading. Switch Day and Week: the thumb glides, the bars morph to the regrouped data, and only the digits that changed roll. Arrow keys step through the bars too."
+				description="Point at a bar and the others step back. Switch between Day and Week, and the bars and the total change in place. The arrow keys move between bars too."
 			>
 				<Example replayable>
 					<TrafficCard />
@@ -310,7 +311,7 @@ export function InteractionsPage() {
 
 			<Section
 				title="Select"
-				description="One element travels to the selection instead of one fill switching off and another on: the tab indicator, the segmented thumb. A check draws itself in. Under Subtle each lands in place, still with its colour change."
+				description="The tab underline and the segmented fill travel to your choice, and a check draws itself in."
 			>
 				<Example motionControl>
 					<SelectScene />
@@ -319,7 +320,7 @@ export function InteractionsPage() {
 
 			<Section
 				title="Confirm"
-				description="An inline two-step for low-stakes destructive actions. The first press arms it: the label changes and the button eases to the new width, a thin line drains while it waits, and it says what a second press will do. Escape, a click elsewhere or the timeout disarms it."
+				description="For small destructive actions. The first press asks, and the second confirms. Escape, a click elsewhere or a short wait cancels it."
 			>
 				<Example
 					code={`<ConfirmButton icon={<Icon name="trash" />} confirmLabel="Clear history?" onConfirm={clearHistory}>\n\tClear history\n</ConfirmButton>`}
@@ -332,7 +333,7 @@ export function InteractionsPage() {
 
 			<Section
 				title="React"
-				description="The one place Sable celebrates, because the person chose it and it costs nothing to undo. The glyph blooms past its size and settles while a ring opens and dots spray out in the theme's palette, and the count rolls. Taking it back is quiet. Under Subtle the glyph just fills."
+				description="A like gets a small celebration, because it is a choice and easy to undo. Taking it back is quiet."
 			>
 				<Example
 					code={`<LikeButton count={post.likes} defaultPressed={post.liked} onPressedChange={(on) => api.like(post.id, on)} />
@@ -345,7 +346,7 @@ export function InteractionsPage() {
 
 			<Section
 				title="Recover"
-				description="A refused answer finishes its story: the field shakes once, the digits turn destructive and the message says why. Typing again clears the error, so the next wrong code shakes again. The shake is never the only signal."
+				description="A wrong code shakes the field once, and the message says what to do. Typing clears the error."
 			>
 				<Example motionControl>
 					<RecoverScene />
@@ -354,7 +355,7 @@ export function InteractionsPage() {
 
 			<Section
 				title="Succeed"
-				description="Success confirms where it happened. Copy turns into a check in place — the two glyphs trade through one cell — and assistive tech hears “Copied”."
+				description="Success shows where it happened. The copy icon turns into a check, and screen readers hear “Copied.”"
 			>
 				<Example motionControl>
 					<CodeBlock code={`pnpm add @sableui/react\npnpm exec sable init`} className="w-full max-w-md" />
@@ -363,7 +364,7 @@ export function InteractionsPage() {
 
 			<Section
 				title="Finish loading"
-				description="The placeholder predicts the content's shape, and the content cross-fades over it in the same cell, so nothing below moves when it arrives."
+				description="The placeholder has the shape of the content, so nothing moves when the content arrives."
 			>
 				<Example motionControl>
 					<LoadingScene />
@@ -372,7 +373,7 @@ export function InteractionsPage() {
 
 			<Section
 				title="Type"
-				description="The clear button appears with the first character instead of popping in. The composer grows with its text, and the send arrow resolves in as soon as there is something to send."
+				description="The clear button appears with the first character. The composer grows with its text, and Send turns on when there is something to send."
 			>
 				<Example motionControl>
 					<TypeScene />
@@ -381,7 +382,7 @@ export function InteractionsPage() {
 
 			<Section
 				title="Point"
-				description="A toolbar's tooltips share one tooltip. Move along the row: it glides to the next button and its label slides across, instead of closing and opening again."
+				description="Move along the toolbar and one tooltip follows, instead of closing and opening again."
 			>
 				<Example motionControl>
 					<PointScene />
@@ -390,7 +391,7 @@ export function InteractionsPage() {
 
 			<Section
 				title="Notify"
-				description="A count rolls to its new value; a badge that was empty arrives instead of appearing. Past the cap it shows 99+ and stops rolling."
+				description="The count rolls to its new value, and stops at 99+."
 			>
 				<Example motionControl>
 					<NotifyScene />
@@ -399,22 +400,22 @@ export function InteractionsPage() {
 
 			<Section
 				title="Levels"
-				description="Everything above is the default, full motion. Apps choose less in three places, and each can only turn motion down."
+				description="The examples above play at full motion. An app can lower the level in three places."
 			>
 				<CodeBlock
 					filename="motion.tsx"
-					code={`// The app: feedback without flourishes, everywhere.
+					code={`// The whole app
 <MotionProvider defaultPolicy="subtle">…</MotionProvider>
 
-// A region: a dense data view stays calm.
+// One region
 <MotionScope level="subtle">…</MotionScope>
 
-// One component.
+// One component
 <Tabs motion="subtle">…</Tabs>`}
 				/>
-				<p className="text-body-md text-muted-foreground">
-					See <InlineCode>sable docs motion</InlineCode> for which motion is essential and which is expressive.
-				</p>
+				<Button variant="outline" size="sm" render={<a href={hrefFor("motion")} />}>
+					What each level plays
+				</Button>
 			</Section>
 		</>
 	)

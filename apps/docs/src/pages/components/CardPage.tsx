@@ -19,11 +19,6 @@ import {
 	ToggleGroup,
 } from "@sableui/react"
 
-const MEMBERS = [
-	{ id: "m1", name: "Ana Chen", initials: "AC", role: "Owner" },
-	{ id: "m2", name: "Mo Ortiz", initials: "MO", role: "Editor" },
-	{ id: "m3", name: "Sam Reyes", initials: "SR", role: "Viewer" },
-]
 import {
 	ComponentPlayground,
 	Example,
@@ -33,6 +28,12 @@ import {
 	ledeFor,
 } from "../../components/docs-ui"
 
+const MEMBERS = [
+	{ id: "m1", name: "Ana Chen", initials: "AC", role: "Owner" },
+	{ id: "m2", name: "Mo Ortiz", initials: "MO", role: "Editor" },
+	{ id: "m3", name: "Sam Reyes", initials: "SR", role: "Viewer" },
+]
+
 export function CardPage() {
 	return (
 		<>
@@ -41,18 +42,16 @@ export function CardPage() {
 			<ComponentPlayground meta={cardMeta} />
 
 			<Section title="Anatomy">
-				<Example className="!block">
-					<Card className="max-w-sm">
+				<Example>
+					<Card className="w-full max-w-sm">
 						<CardHeader>
 							<Badge tone="1">New</Badge>
 							<CardTitle>Linen throw blanket</CardTitle>
 							<CardDescription>
-								Washed linen, in four colours. Ships in two days.
+								Washed linen, in four colors. Ships in two days.
 							</CardDescription>
 						</CardHeader>
-						<CardContent className="text-body-md text-muted-foreground">
-							$64.00 · 42 in stock
-						</CardContent>
+						<CardContent className="text-num-md">$64.00</CardContent>
 						<CardFooter>
 							<Button size="sm">Add to cart</Button>
 							<Button size="sm" variant="ghost">
@@ -89,19 +88,17 @@ export function CardPage() {
 					<Card className="w-56">
 						<CardHeader>
 							<CardTitle>Comfortable</CardTitle>
-							<CardDescription>The default spacing.</CardDescription>
 						</CardHeader>
 						<CardContent className="text-body-sm text-muted-foreground">
-							Spacious section padding.
+							42 of 100 GB used
 						</CardContent>
 					</Card>
 					<Card density="compact" className="w-56">
 						<CardHeader>
 							<CardTitle>Compact</CardTitle>
-							<CardDescription>Tighter spacing.</CardDescription>
 						</CardHeader>
 						<CardContent className="text-body-sm text-muted-foreground">
-							Denser section padding.
+							42 of 100 GB used
 						</CardContent>
 					</Card>
 				</Example>
@@ -109,7 +106,7 @@ export function CardPage() {
 
 			<Section
 				title="Header action"
-				description="CardAction centres on the title without making the header taller. A segmented control moves under the text when the card is narrow, so the title keeps its width."
+				description="CardAction centers on the title without making the header taller. When the card is narrow, a segmented control moves under the text."
 			>
 				<Example className="!block">
 					<div className="grid gap-4 md:grid-cols-[1fr_18rem]">
@@ -125,12 +122,12 @@ export function CardPage() {
 									</ToggleGroup>
 								</CardAction>
 							</CardHeader>
-							<CardContent className="text-heading-2">$4,280</CardContent>
+							<CardContent className="text-num-xl">$4,280</CardContent>
 						</Card>
 						<Card>
 							<CardHeader>
 								<CardTitle>Seats</CardTitle>
-								<CardDescription>24 of 100 in use</CardDescription>
+								<CardDescription>100 on your plan</CardDescription>
 								<CardAction>
 									<OverflowMenu label="Seat actions">
 										<MenuItem>Invite people</MenuItem>
@@ -138,7 +135,7 @@ export function CardPage() {
 									</OverflowMenu>
 								</CardAction>
 							</CardHeader>
-							<CardContent className="text-heading-2">76 left</CardContent>
+							<CardContent className="text-num-xl">24 in use</CardContent>
 						</Card>
 					</div>
 				</Example>
@@ -146,11 +143,10 @@ export function CardPage() {
 
 			<Section
 				title="As a link"
-				description="When the whole card goes one place, make the card the link. It gets a hover, a focus ring around the whole card, and eased motion. If anything inside the card is clickable, keep the card plain and link the title instead."
+				description="When the whole card goes one place, make the card the link. If anything inside it is clickable, keep the card plain and link the title."
 			>
 				<Example
-					className="!block"
-					code={`<Card render={<a href="/button" />} className="max-w-sm">
+										code={`<Card render={<a href="/button" />} className="max-w-sm">
   <CardContent className="flex items-center justify-between gap-4">
     <div className="min-w-0">
       <CardTitle>Button</CardTitle>
@@ -163,7 +159,7 @@ export function CardPage() {
   </CardContent>
 </Card>`}
 				>
-					<Card render={<a href="/button" />} className="max-w-sm">
+					<Card render={<a href="/button" />} className="w-full max-w-sm">
 						<CardContent className="flex items-center justify-between gap-4">
 							<div className="min-w-0">
 								<CardTitle>Button</CardTitle>
@@ -180,11 +176,10 @@ export function CardPage() {
 
 			<Section
 				title="List card"
-				description="Rows run edge to edge with hairlines between them, inset to the card's own padding so they line up with the header."
+				description="Rows run edge to edge, with their dividers and text on the header's edges."
 			>
 				<Example
-					className="!block"
-					code={`<Card className="max-w-sm">
+										code={`<Card className="max-w-sm">
   <CardHeader>
     <CardTitle>Members</CardTitle>
     <CardDescription>3 people can edit this space.</CardDescription>
@@ -203,7 +198,7 @@ export function CardPage() {
   </CardList>
 </Card>`}
 				>
-					<Card className="max-w-sm">
+					<Card className="w-full max-w-sm">
 						<CardHeader>
 							<CardTitle>Members</CardTitle>
 							<CardDescription>3 people can edit this space.</CardDescription>

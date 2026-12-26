@@ -79,8 +79,8 @@ export function NavigationMenuPage() {
 			<PageHeader eyebrow="Components" title="Navigation Menu" lede={ledeFor(navigationMenuMeta)} />
 
 			<Section
-				title="Bar with panels"
-				description="Hover or focus a trigger. Moving to the next one keeps one panel open: it glides along the bar, resizes to the new content, and slides it in from the side you came from."
+				title="Basic"
+				description="Hover or focus a trigger. One panel stays open as you move along the bar, and resizes to its new content."
 			>
 				<Example code={navigationMenuMeta.examples[0].code}>
 					<SiteNav />
@@ -89,7 +89,7 @@ export function NavigationMenuPage() {
 
 			<Section
 				title="With a router"
-				description="Pass your router's link through render and set active on the current page's link. It takes full ink and is announced as the current page."
+				description="Pass your router's link through render, and set active on the current page's link."
 			>
 				<Example code={navigationMenuMeta.examples[1].code}>
 					<SiteNav />
@@ -98,7 +98,7 @@ export function NavigationMenuPage() {
 
 			<Section
 				title="On a narrow screen"
-				description="A hover panel has nothing to hover on a phone. Below md, hide the bar and open the same destinations in a Sheet: a SideNav whose groups mirror the panels."
+				description="Phones have no hover. Below md, open the same destinations in a Sheet, with a SideNav whose groups mirror the panels."
 			>
 				<Example
 					code={

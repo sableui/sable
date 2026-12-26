@@ -17,7 +17,7 @@ import { ChromeTip } from "./controls"
 type Kind = "length" | "time"
 interface Row {
 	label: string
-	/** The ladder cell's name: a few characters, since a cell is ~52px. */
+	/** The ladder cell's name: a few characters, since a cell is ~46px. */
 	short: string
 	/** A custom property to resolve… */
 	token?: string
@@ -71,7 +71,7 @@ export function Ladder({ rows, caption }: { rows: { label: string; short: string
 	return (
 		<div className="grid gap-1 pt-0.5">
 			{caption ? <span className="text-ui-micro text-muted-foreground">{caption}</span> : null}
-			<dl className="grid grid-cols-[repeat(auto-fill,minmax(3.25rem,1fr))] gap-x-2 gap-y-1.5">
+			<dl className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-x-2 gap-y-1.5">
 				{rows.map((row) => (
 					<div key={row.label} title={`${row.label}: ${row.value}`} className="grid min-w-0">
 						<dt className="truncate text-ui-micro text-muted-foreground">{row.short}</dt>
@@ -198,8 +198,8 @@ export const CONTROL_ROWS: Row[] = [
 ]
 
 export const SPACING_ROWS: Row[] = [
-	{ label: "Baseline — one line of body text", short: "Line", token: "--baseline" },
-	{ label: "Baseline step — what line heights and gaps land on", short: "Step", token: "--baseline-step" },
+	{ label: "Baseline, one line of body text", short: "Line", token: "--baseline" },
+	{ label: "Baseline step for line heights and gaps", short: "Step", token: "--baseline-step" },
 	{ label: "Gap between controls", short: "Gap", token: "--control-gap" },
 	{ label: "Row padding", short: "Pad", token: "--item-px" },
 	{ label: "Gap inside a row", short: "Inner", token: "--item-gap" },

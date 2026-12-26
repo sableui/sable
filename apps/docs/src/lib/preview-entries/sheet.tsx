@@ -20,18 +20,18 @@ const entry: PreviewEntry = {
 		</Sheet>
 	),
 	snippet: (values) => `<Sheet>
-<SheetTrigger render={<Button>Open sheet</Button>} />
-<SheetContent${attrs(sheetMeta, values, ["side"])}>
-	<SheetHeader>
-		<SheetTitle>Plan details</SheetTitle>
-		<SheetDescription>Up to 10 seats.</SheetDescription>
-	</SheetHeader>
-	<SheetFooter>
-		<SheetClose render={<Button variant="secondary">Cancel</Button>} />
-		<SheetClose render={<Button>Upgrade</Button>} />
-	</SheetFooter>
-</SheetContent>
-/Sheet>`,
+	<SheetTrigger render={<Button>Open sheet</Button>} />
+	<SheetContent${attrs(sheetMeta, values, ["side"])}>
+		<SheetHeader>
+			<SheetTitle>Plan details</SheetTitle>
+			<SheetDescription>Up to 10 seats, billed monthly per seat.</SheetDescription>
+		</SheetHeader>
+		<SheetFooter>
+			<SheetClose render={<Button variant="secondary">Cancel</Button>} />
+			<SheetClose render={<Button>Upgrade</Button>} />
+		</SheetFooter>
+	</SheetContent>
+</Sheet>`,
 }
 
 export default entry

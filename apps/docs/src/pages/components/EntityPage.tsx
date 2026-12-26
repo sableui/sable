@@ -1,4 +1,4 @@
-import { Avatar, Button, Entity, entityMeta, Icon, StatusDot } from "@sableui/react"
+import { Avatar, Button, Entity, entityMeta, Icon, MenuItem, OverflowMenu, StatusDot } from "@sableui/react"
 import {
 	ComponentPlayground,
 	Example,
@@ -7,6 +7,15 @@ import {
 	Section,
 	ledeFor,
 } from "../../components/docs-ui"
+
+function RowMenu({ label }: { label: string }) {
+	return (
+		<OverflowMenu label={label}>
+			<MenuItem>Send message</MenuItem>
+			<MenuItem>View profile</MenuItem>
+		</OverflowMenu>
+	)
+}
 
 export function EntityPage() {
 	return (
@@ -25,11 +34,7 @@ export function EntityPage() {
 							leading={<Avatar fallback="AM" alt="Alex Morgan" />}
 							title="Alex Morgan"
 							subtitle="@alex"
-							action={
-								<Button variant="ghost" size="icon" aria-label="More actions">
-									<Icon name="ellipsis" className="text-base" />
-								</Button>
-							}
+							action={<RowMenu label="More actions" />}
 						/>
 					</div>
 				</Example>
@@ -42,10 +47,9 @@ export function EntityPage() {
 				<Example>
 					<div className="flex w-full max-w-md flex-col">
 						<Entity
-							leading={<Avatar fallback="AL" alt="Ada Lovelace" />}
+							leading={<Avatar fallback="AL" alt="Ada Lovelace" status={<StatusDot tone="success" />} />}
 							title="Ada Lovelace"
 							subtitle="Online"
-							action={<StatusDot tone="3" />}
 						/>
 						<Entity
 							leading={<Avatar fallback="GH" alt="Grace Hopper" />}
@@ -61,11 +65,7 @@ export function EntityPage() {
 							leading={<Avatar fallback="AT" alt="Alan Turing" />}
 							title="Alan Turing"
 							subtitle="Last seen 2h ago"
-							action={
-								<Button variant="ghost" size="icon" aria-label="More actions">
-									<Icon name="ellipsis" className="text-base" />
-								</Button>
-							}
+							action={<RowMenu label="More actions" />}
 						/>
 					</div>
 				</Example>
@@ -73,7 +73,7 @@ export function EntityPage() {
 
 			<Section
 				title="Rows that navigate"
-				description="In a list–detail view each row is a link. Pass interactive with render set to your router's link (an <a> here): the whole row is the target, the open record announces as the current page, and the trailing action stays its own control."
+				description="Pass interactive and render your router's link: the whole row is the target, and the trailing action stays its own control."
 			>
 				<Example>
 					<div className="flex w-full max-w-md flex-col">
@@ -84,11 +84,7 @@ export function EntityPage() {
 							leading={<Avatar fallback="AL" alt="" />}
 							title="Ada Lovelace"
 							subtitle="Engineering"
-							action={
-								<Button variant="ghost" size="icon" aria-label="More actions for Ada Lovelace">
-									<Icon name="ellipsis" className="text-base" />
-								</Button>
-							}
+							action={<RowMenu label="More actions for Ada Lovelace" />}
 						/>
 						<Entity
 							interactive
@@ -96,11 +92,7 @@ export function EntityPage() {
 							leading={<Avatar fallback="GH" alt="" />}
 							title="Grace Hopper"
 							subtitle="Research"
-							action={
-								<Button variant="ghost" size="icon" aria-label="More actions for Grace Hopper">
-									<Icon name="ellipsis" className="text-base" />
-								</Button>
-							}
+							action={<RowMenu label="More actions for Grace Hopper" />}
 						/>
 					</div>
 				</Example>
@@ -108,7 +100,7 @@ export function EntityPage() {
 
 			<Section
 				title="Long text"
-				description="Text truncates so the action stays in place. When the whole name is what tells two rows apart, titleWrap gives the title a second line."
+				description="Text truncates so the action stays in place. Set titleWrap to give the title a second line."
 			>
 				<Example>
 					<div className="flex w-full max-w-72 flex-col gap-4">
@@ -117,21 +109,13 @@ export function EntityPage() {
 							leading={<Avatar fallback="MK" alt="Mara Kim" />}
 							title="Fix currency rounding in the invoice export"
 							subtitle="Mara Kim"
-							action={
-								<Button variant="ghost" size="icon" aria-label="More actions for the invoice export fix">
-									<Icon name="ellipsis" className="text-base" />
-								</Button>
-							}
+							action={<RowMenu label="More actions for the invoice export fix" />}
 						/>
 						<Entity
-							leading={<Avatar fallback="LR" alt="Long record" />}
+							leading={<Avatar fallback="LR" alt="" />}
 							title="A remarkably long display name that will not fit"
 							subtitle="@an-equally-verbose-handle-that-overflows"
-							action={
-								<Button variant="ghost" size="icon" aria-label="More actions">
-									<Icon name="ellipsis" className="text-base" />
-								</Button>
-							}
+							action={<RowMenu label="More actions" />}
 						/>
 					</div>
 				</Example>

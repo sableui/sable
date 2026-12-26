@@ -11,10 +11,10 @@ import {
 	treeMeta,
 } from "@sableui/react"
 import { useState } from "react"
-import { MetaFooter, PageHeader, Section, ledeFor } from "../../components/docs-ui"
+import { Example, ledeFor, MetaFooter, PageHeader, Section } from "../../components/docs-ui"
 
-/** A bare panel to hold each tree: a bordered frame with no inset, on the panel surface. */
-const FRAME = "sable-frame sable-frame-tool overflow-hidden w-full bg-panel"
+/** A bare panel to hold each tree: no inset, on the panel surface. */
+const FRAME = "overflow-hidden rounded-lg w-full bg-panel"
 
 type Layer = { id: string; name: string; effects: string[]; open: boolean; visible: boolean }
 
@@ -45,7 +45,7 @@ function TreeDemo() {
 				// Overriding --tree-indent alone is exactly the mistake: the step no
 				// longer matches the column, so children land left of their parents.
 				style={broken ? ({ "--tree-indent": "10px" } as React.CSSProperties) : undefined}
-				className="sable-frame sable-frame-tool overflow-hidden w-(--panel-width) bg-panel"
+				className="overflow-hidden rounded-lg w-(--panel-width) bg-panel"
 			>
 				{/* selectionFollowsFocus: the arrows select as they move, as in a
 				    layers panel; Tab back in lands on the selected row. */}
@@ -53,7 +53,7 @@ function TreeDemo() {
 					<TreeSection title="Document effects" hint="Applied to the flattened composite">
 						<TreeRow
 							depth={0}
-							icon={<Icon name="sparkles" />}
+							icon={<Icon name="sliders" />}
 							selected={selected === "doc-1"}
 							onClick={() => setSelected("doc-1")}
 						>
@@ -109,7 +109,7 @@ function TreeDemo() {
 											<TreeRow
 												key={effect}
 												depth={1}
-												icon={<Icon name="sparkles" />}
+												icon={<Icon name="sliders" />}
 												selected={selected === effect}
 												onClick={() => setSelected(effect)}
 											>
@@ -160,7 +160,7 @@ function FileTreeDemo() {
 	)
 
 	return (
-		<div className="grid gap-3 sm:grid-cols-2">
+		<div className="grid w-full gap-3 sm:grid-cols-2">
 			<div className={FRAME}>
 				<Tree aria-label="Project files">
 					{folder(
@@ -209,7 +209,7 @@ function ArtboardsDemo() {
 	const [active, setActive] = useState("home")
 	const [selected, setSelected] = useState("Hero")
 	return (
-		<div data-density="compact" className="sable-frame sable-frame-tool overflow-hidden w-(--panel-width) bg-panel">
+		<div data-density="compact" className="overflow-hidden rounded-lg w-(--panel-width) bg-panel">
 			<Tree aria-label="Artboards" selectionFollowsFocus>
 				{boards.map((board) => (
 					<TreeRow
@@ -245,49 +245,57 @@ export function TreePage() {
 			<PageHeader eyebrow="Components" title="Tree" lede={ledeFor(treeMeta)} />
 
 			<Section
-				title="Live preview"
-				description="Select a row, open and close a group, hover a row to hide it. From the keyboard the arrows select as they move (selectionFollowsFocus); an add row is only focused. The switch shows the broken nesting this component prevents."
+				title="Basic"
+				description="Select a row, open and close a group, hover a row to hide it. The switch shows the broken nesting this component prevents."
 			>
-				<TreeDemo />
+				<Example className="bg-canvas">
+					<TreeDemo />
+				</Example>
 			</Section>
 
 			<Section
 				title="File tree"
-				description="Folders open and close on their own and start closed unless set open; the rows an open reveals unfold into place. Click a file to select it, or use the arrow keys."
+				description="Folders keep their own open state. Click a file to select it, or use the arrow keys."
 			>
-				<FileTreeDemo />
+				<Example className="bg-canvas">
+					<FileTreeDemo />
+				</Example>
 			</Section>
 
 			<Section
 				title="Rows that only take focus"
-				description="An artboard row switches the active artboard and opens it, which is more than a selection. With selectOnFocus={false} the arrows pass over it without reshaping the tree; Enter or a click still switches to it. Its layers select as the arrows land on them."
+				description="With selectOnFocus={false} the arrows pass over an artboard without opening it. Enter or a click opens it."
 			>
-				<ArtboardsDemo />
+				<Example className="bg-canvas">
+					<ArtboardsDemo />
+				</Example>
 			</Section>
 
 			<Section
 				title="Empty states"
 				description="One short line and one action, or an area to drop into."
 			>
-				<div data-density="compact" className="grid gap-3 sm:grid-cols-2">
-					<div className={FRAME}>
-						<Tree aria-label="Layers">
-							<TreeSection title="Layers">
-								<TreeEmpty
-									message="No images yet"
-									action={<TreeAddRow depth={0} label="Add image" />}
-								/>
-							</TreeSection>
-						</Tree>
+				<Example className="bg-canvas">
+					<div data-density="compact" className="grid w-full gap-3 sm:grid-cols-2">
+						<div className={FRAME}>
+							<Tree aria-label="Layers">
+								<TreeSection title="Layers">
+									<TreeEmpty
+										message="No images yet"
+										action={<TreeAddRow depth={0} label="Add image" />}
+									/>
+								</TreeSection>
+							</Tree>
+						</div>
+						<div className={FRAME}>
+							<Tree aria-label="Layers">
+								<TreeSection title="Layers">
+									<TreeEmpty dropTarget message="Drop an image" />
+								</TreeSection>
+							</Tree>
+						</div>
 					</div>
-					<div className={FRAME}>
-						<Tree aria-label="Layers">
-							<TreeSection title="Layers">
-								<TreeEmpty dropTarget message="Drop an image" />
-							</TreeSection>
-						</Tree>
-					</div>
-				</div>
+				</Example>
 			</Section>
 
 			<MetaFooter meta={treeMeta} />

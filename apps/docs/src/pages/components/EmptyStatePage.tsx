@@ -23,23 +23,26 @@ export function EmptyStatePage() {
 				title="With icon and action"
 				description="Say what's empty, then offer the next step."
 			>
-				<Example className="justify-center">
+				<Example>
 					<EmptyState
 						icon={<Icon name="image-stack" />}
 						title="No posts yet"
-						description="Create your first."
+						description="Posts you publish show up here."
 						action={<Button>New post</Button>}
 					/>
 				</Example>
 			</Section>
 
 			<Section title="Title only">
-				<Example className="justify-center">
+				<Example>
 					<EmptyState title="Nothing here yet" />
 				</Example>
 			</Section>
 
-			<Section title="Page-level error" description="tone=&quot;destructive&quot; announces it; size=&quot;lg&quot; makes the title a heading; code shows the error figure.">
+			<Section
+				title="Page-level error"
+				description='Set tone="destructive" to announce it, size="lg" to make the title a heading, and code to show the error figure.'
+			>
 				<Example
 					code={`<EmptyState tone="destructive" size="lg" code="404" title="Page not found"
   description="The page you are looking for has moved or never existed."
@@ -56,7 +59,7 @@ export function EmptyStatePage() {
 				</Example>
 			</Section>
 
-			<Section title="Error card" description="surface=&quot;card&quot; for a block that failed to load within a page.">
+			<Section title="Error card" description='Use surface="card" for a block that failed to load within a page.'>
 				<Example
 					code={`<EmptyState tone="destructive" surface="card" title="Could not load this project"
   description="Check your connection and try again."

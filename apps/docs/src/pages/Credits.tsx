@@ -8,6 +8,6 @@ export function CreditsPage() {
 	return <>
 		<PageHeader title="Credits and license" lede="The software and fonts used in Sable." />
 		<Markdown source={NOTICES.replace(/^# .*\r?\n/, "")} />
-		<Section title="Sable source license"><CodeBlock code={LICENSE} showCopy={false} /></Section>
+		<Section title="Sable source license"><CodeBlock code={LICENSE.trimEnd()} highlight={false} showCopy={false} /></Section>
 	</>
 }

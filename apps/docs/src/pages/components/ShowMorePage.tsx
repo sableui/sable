@@ -17,11 +17,11 @@ export function ShowMorePage() {
 			/>
 
 			<Section
-				title="Default"
+				title="Basic"
 				description="Long content fades out at the cut. The toggle reveals the rest."
 			>
 				<Example>
-					<div className="max-w-[480px]">
+					<div className="max-w-lg">
 						<ShowMore>
 							<p className="text-body-md text-muted-foreground">
 								Sable is a themeable product UI system where the same semantic
@@ -39,11 +39,11 @@ export function ShowMorePage() {
 			</Section>
 
 			<Section
-				title="Collapsed to a line count"
-				description="Show a longer preview before the fade. Counted in lines, it keeps its length when the type scale changes."
+				title="By line count"
+				description="Counted in lines, the preview keeps its length when the type scale changes."
 			>
 				<Example>
-					<div className="max-w-[480px]">
+					<div className="max-w-lg">
 						<ShowMore collapsedLines={6}>
 							<p className="text-body-md text-muted-foreground">
 								A taller preview suits release notes or terms, where the reader

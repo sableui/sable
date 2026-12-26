@@ -127,22 +127,22 @@ export function ButtonPage() {
 					code={`<Button>Publish</Button>
 <Button variant="secondary">Cancel</Button>
 <Button variant="ghost">Skip</Button>
-<Button variant="outline">Outline</Button>
+<Button variant="outline">Preview</Button>
 <Button variant="destructive">Delete</Button>
-<Button variant="link">Learn more</Button>`}
+<Button variant="link">Read the docs</Button>`}
 				>
 					<Button>Publish</Button>
 					<Button variant="secondary">Cancel</Button>
 					<Button variant="ghost">Skip</Button>
-					<Button variant="outline">Outline</Button>
+					<Button variant="outline">Preview</Button>
 					<Button variant="destructive">Delete</Button>
-					<Button variant="link">Learn more</Button>
+					<Button variant="link">Read the docs</Button>
 				</Example>
 			</Section>
 
 			<Section
-				title="On a coloured fill"
-				description="On a tone band or brand panel, the on-color tiers paint with the band's own ink, so they read on any fill. Name the fill once and the solid button's label matches it."
+				title="On a colored fill"
+				description="On a tone band or a brand panel, the on-color variants paint with the band's own ink, so they read on any fill."
 			>
 				<Example
 					flush
@@ -171,7 +171,7 @@ export function ButtonPage() {
 			<Section
 				id="floating"
 				title="Over a picture"
-				description="The floating variant is for a control over a photo, a video or a scene. It is solid by default. A region that sets data-floating=&quot;glass&quot;, or a preset that sets --theme-floating-glass to 1, makes it glass: a blurred tint with no outline, whose label holds 4.5:1 over any picture because the tint is mixed for black and for white, not because of the blur. Tab to one: on glass, focus fills the button instead of ringing it."
+				description='The floating variant sits over a photo, a video or a scene. data-floating="glass" on the region swaps its solid fill for a blurred tint.'
 			>
 				<Example
 					flush
@@ -198,8 +198,8 @@ export function ButtonPage() {
 			</Section>
 
 			<Section
-				title="In a panel"
-				description="Among compact fields in a tool panel, a field button wears the field's inset fill and corner, so a picker or an add action reads as one of the row's controls."
+				title="In a tool panel"
+				description="The field variant takes the inset fill and corner of the compact fields beside it."
 			>
 				<Example
 					code={`<div data-density="compact" className="sable-frame sable-frame-tool overflow-hidden w-64 bg-panel">
@@ -268,7 +268,7 @@ export function ButtonPage() {
 
 			<Section
 				title="Optical alignment"
-				description="A ghost or link button carries padding you can't see, so at the end or start of a row its label sits inset from the edge everything else lines up on. bleed pulls the box out by exactly its own padding: the label lands on the edge and the hover fill runs past it. Filled and outlined buttons ignore it — their edge is what aligns. SectionHeader, PageHeader and CardAction do this for their outermost ghost action on their own."
+				description="A ghost button's padding is invisible, so its label looks inset. Set bleed to put the label on the edge and let the hover fill run past it."
 			>
 				<Example
 					code={`<Stack gap={1.5}>
@@ -290,7 +290,7 @@ export function ButtonPage() {
 
 			<Section
 				title="Main action with options"
-				description="The main action as its own button, and a separate icon button beside it for the variations. Two honest buttons, each with one job."
+				description="The main action as its own button, and an icon button beside it for the variations."
 			>
 				<Example
 					code={`<Button>Deploy</Button>
@@ -317,7 +317,7 @@ export function ButtonPage() {
 
 			<Section
 				title="Copy"
-				description="Copying is behavior, not a kind of button: the ordinary icon button with useCopy. Both glyphs stay mounted in a motion-icon-swap cell, so the copy mark visibly turns into a check, and a polite status line says Copied to a screen reader."
+				description="An ordinary icon button with useCopy. The icon turns into a check, and a status line says Copied to a screen reader."
 			>
 				<Example
 					code={`const { copy, copied } = useCopy(address)
@@ -336,7 +336,7 @@ export function ButtonPage() {
 
 			<Section
 				title="Loading"
-				description="Shows a spinner and blocks a second click. With no icon and no loadingLabel the spinner lays over the label, which fades out in place, so the button keeps its width; with an icon it takes the icon's slot. A loadingLabel changes the text, and the width with it."
+				description="Shows a spinner, blocks a second click and keeps the button's width. A loadingLabel changes the text."
 			>
 				<Example
 					code={`<Button loading>Save changes</Button>
@@ -349,7 +349,7 @@ export function ButtonPage() {
 
 			<Section
 				title="An async action"
-				description="Return a promise from onClick and the button shows loading until it settles, ignoring presses meanwhile, from the first click on. It keeps focus throughout, so a sheet the action opens can return focus to it."
+				description="Return a promise from onClick and the button shows loading until it settles, keeping focus throughout."
 			>
 				<Example
 					code={`<Button onClick={() => addToCart(product)}>Add to cart</Button>`}

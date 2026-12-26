@@ -160,7 +160,7 @@ export function ColorSection() {
 		[settledLook, base, themeId, paint, neutralOptions],
 	)
 
-	const pull = look.harmony == null ? "Theme" : look.harmony === 0 ? "Own hues" : `${look.harmony}%`
+	const pull = look.harmony == null ? "Preset" : look.harmony === 0 ? "Own hues" : `${look.harmony}%`
 	// Without a brand the tones are the preset's own; the scheme has nothing to build from.
 	const tones = hasBrand ? (PALETTES.find((option) => option.value === look.palette)?.label ?? "Brand only") : "Preset"
 	const neutrals = neutralOptions.find((option) => option.value === look.neutrals)?.label ?? "Preset"
@@ -176,7 +176,7 @@ export function ColorSection() {
 					<HueStrip hue={look.brand ? null : look.hue} onChange={(hue) => setLook({ hue, brand: null })} />
 				</div>
 			</PropertyRow>
-						<PropertyRow label="Primary action">
+			<PropertyRow label="Primary action">
 				<Segmented
 					size="sm"
 					fill={false}
@@ -193,12 +193,12 @@ export function ColorSection() {
 
 			<div className="mt-1 flex flex-col">
 				{/* The families (bg-blue-500 …) and how far the brand pulls them. */}
-				<PropertyGroup label="Color palette" summary={<><Swatches colors={colors} tokens={FAMILY_TOKENS} className="h-3 w-16" />{pull === "Theme" ? null : <span>{pull} pull</span>}</>}>
+				<PropertyGroup label="Palette" summary={<><Swatches colors={colors} tokens={FAMILY_TOKENS} className="h-3 w-16" />{look.harmony == null ? null : <span>{pull} pull</span>}</>}>
 					<Swatches colors={colors} tokens={FAMILY_TOKENS} className="h-5" />
 					<LookSlider
 						label="Pull to brand"
 						value={look.harmony == null ? null : look.harmony / 2}
-						valueText={(value) => (value == null ? "Theme" : value === 0 ? "Own hues" : `${Math.round(value * 2)}%`)}
+						valueText={(value) => (value == null ? "Preset" : value === 0 ? "Own hues" : `${Math.round(value * 2)}%`)}
 						onChange={(value) => setLook({ harmony: value == null ? null : Math.round(value * 2) })}
 					/>
 					<span className="flex justify-between text-ui-micro text-muted-foreground" aria-hidden>

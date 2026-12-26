@@ -25,10 +25,7 @@ export function ThemeSelectorPage() {
 				lede={ledeFor(themeSelectorMeta)}
 			/>
 
-			<Section
-				title="Cards"
-				description="The full theme choice for a settings or onboarding page."
-			>
+			<Section title="Basic" description="The full theme choice, for a settings or onboarding page.">
 				<Example>
 					<div className="w-full max-w-3xl">
 						<ThemeSelector
@@ -41,32 +38,23 @@ export function ThemeSelectorPage() {
 				</Example>
 			</Section>
 
-			<Section
-				title="Narrow container"
-				description="The cards stack on their own in a narrow column."
-			>
+			<Section title="List" description="Compact rows for a popover or a docked panel.">
 				<Example>
-					<div className="w-full max-w-xs">
-						<ThemeSelector value={localThemeId} onValueChange={setLocalThemeId} />
-					</div>
-				</Example>
-			</Section>
-
-			<Section
-				title="List"
-				description="Compact rows for a popover or a docked panel, each with a small tile of the theme."
-			>
-				<Example>
-					<div
-						data-density="compact"
-						className="sable-frame sable-surface sable-surface-popover sable-frame-popover w-64"
-					>
+					<div data-density="compact" className="w-64">
 						<ThemeSelector
 							layout="list"
 							value={localThemeId}
 							onValueChange={setLocalThemeId}
 							mode={mode}
 						/>
+					</div>
+				</Example>
+			</Section>
+
+			<Section title="Narrow container" description="The cards stack in a narrow column.">
+				<Example>
+					<div className="w-full max-w-xs">
+						<ThemeSelector value={localThemeId} onValueChange={setLocalThemeId} mode={mode} />
 					</div>
 				</Example>
 			</Section>

@@ -180,9 +180,9 @@ export function CharacterPad({
 				backgroundPosition: "8px 8px",
 			}}
 		>
-			{/* Axis guides */}
-			<span aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-border" />
-			<span aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 w-px bg-border" />
+			{/* Axis guides, stopping short of the words at their ends. */}
+			<span aria-hidden className="pointer-events-none absolute inset-x-12 top-1/2 h-px bg-border" />
+			<span aria-hidden className="pointer-events-none absolute inset-y-8 left-1/2 w-px bg-border" />
 			<span aria-hidden className="absolute top-2 left-1/2 -translate-x-1/2 text-caption text-muted-foreground">Airy</span>
 			<span aria-hidden className="absolute bottom-2 left-1/2 -translate-x-1/2 text-caption text-muted-foreground">Compact</span>
 			<span aria-hidden className="absolute top-1/2 left-2 -translate-y-1/2 text-caption text-muted-foreground">Quiet</span>
@@ -469,8 +469,6 @@ export function PalettePreview() {
 	)
 }
 
-/* ── Section reset ────────────────────────────────────────────────────────── */
-
 /* ── Select ───────────────────────────────────────────────────────────────── */
 
 /**
@@ -735,7 +733,7 @@ export function BrandColorInput({
 				spellCheck={false}
 				aria-label="Brand color hex"
 				aria-invalid={!valid}
-				placeholder={fallback ? `${fallback} · preset` : "Preset"}
+				placeholder={fallback ?? "Preset"}
 				className={cn("min-w-0 flex-1 text-mono-caption", size === "md" && "h-8 px-2.5")}
 			/>
 		</div>

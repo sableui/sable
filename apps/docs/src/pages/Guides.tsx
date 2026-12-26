@@ -1,6 +1,6 @@
 import { CodeBlock } from "@sableui/react"
 import { PageHeader } from "../components/docs-ui"
-import { Markdown } from "../components/Markdown"
+import { Markdown, Prose } from "../components/Markdown"
 import BRIEF_TEMPLATE from "../generated/guides/brief-template.md?raw"
 import COLOR_MODE from "../generated/guides/color-mode.md?raw"
 import CONVERTING from "../generated/guides/converting-an-app.md?raw"
@@ -29,10 +29,10 @@ pnpm exec sable brief --template
 export function CreativeBriefPage() {
 	return <>
 		<PageHeader title="Creative brief" lede="The record of how your product should look, and why. Pick one of three directions and your agent writes it from your choice, or write it yourself first. Twelve questions, three of them required." />
-		<p className="text-body-md text-muted-foreground max-w-(--measure-prose)">Know what you want to say? Go straight to <a className="text-foreground underline underline-offset-2" href="#the-template">the template</a>.</p>
+		<Prose>Know what you want to say? Go straight to [the template](#the-template).</Prose>
 		<Markdown source={CREATIVE_BRIEF} skipTitle base="/llms/tasks/writing-a-creative-brief.md" />
 		{/* Through the same renderer, so its heading matches the guide's above. */}
-		<div className="mt-12 grid gap-4">
+		<div className="mt-14 grid gap-4">
 			<Markdown source={TEMPLATE_INTRO} />
 			<CodeBlock wrap highlight={false} filename="design/brief.md" copyLabel="Copy the brief template" code={BRIEF_TEMPLATE.trimEnd()} />
 		</div>
@@ -48,14 +48,14 @@ export function DecidingTheDetailsPage() {
 
 export function NextjsPage() {
 	return <>
-		<PageHeader title="Next.js" lede="Set up Sable in the Next.js App Router: what sable init does, the providers file and layout it prints, and colour mode before first paint." />
+		<PageHeader title="Next.js" lede="Set up Sable in the Next.js App Router: what sable init does, the providers file and layout it prints, and color mode before first paint." />
 		<Markdown source={NEXTJS} skipTitle base="/llms/tasks/nextjs.md" />
 	</>
 }
 
 export function ColorModePage() {
 	return <>
-		<PageHeader title="Colour mode and themes" lede="Light, dark and system, a dark default, and the stylesheet every alternate theme needs." />
+		<PageHeader title="Color mode and themes" lede="Light, dark and system, a dark default, and the stylesheet every alternate theme needs." />
 		<Markdown source={COLOR_MODE} skipTitle base="/llms/tasks/color-mode.md" />
 	</>
 }

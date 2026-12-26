@@ -42,10 +42,7 @@ export function ToolCallPage() {
 		<>
 			<PageHeader eyebrow="Components" title="Tool Call" lede={ledeFor(toolCallMeta)} />
 
-			<Section
-				title="Settling"
-				description="The spinner gives way to the outcome in place. That swap is the only motion in the row."
-			>
+			<Section title="Basic" description="The spinner gives way to the outcome in place.">
 				<Example>
 					<Settling />
 				</Example>
@@ -53,7 +50,7 @@ export function ToolCallPage() {
 
 			<Section
 				title="Statuses"
-				description="Five states, each with its own glyph and word. A failure also shows its message under the row."
+				description="Five states, each with its own icon and word. A failure also shows its message."
 			>
 				<Example>
 					<Stack gap={2} className="w-full max-w-lg">
@@ -72,7 +69,7 @@ export function ToolCallPage() {
 
 			<Section
 				title="Details"
-				description="Input and output open from the row. Objects show as formatted JSON; a string shows as it is."
+				description="Input and output open from the row, as formatted JSON or plain text."
 			>
 				<Example>
 					<div className="w-full max-w-lg">
@@ -90,7 +87,7 @@ export function ToolCallPage() {
 
 			<Section
 				title="Rendered result"
-				description="Pass children when the result is something to look at rather than data to inspect."
+				description="Pass children when the result is something to look at."
 			>
 				<Example>
 					<div className="w-full max-w-lg">

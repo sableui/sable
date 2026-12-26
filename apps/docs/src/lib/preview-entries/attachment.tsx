@@ -10,12 +10,12 @@ const entry: PreviewEntry = {
 		<Attachment
 			{...as<ComponentProps<typeof Attachment>>(values)}
 			name="cover.png"
-			meta="2.4 MB · PNG"
+			meta="2.4 MB PNG"
 			thumbnail={values.variant === "media" ? THUMBNAIL : undefined}
 		/>
 	),
 	snippet: (values) =>
-		`<Attachment${attrs(attachmentMeta, values, ["variant", "status"])} name="cover.png" meta="2.4 MB · PNG"${
+		`<Attachment${attrs(attachmentMeta, values, ["variant", "status"])} name="cover.png" meta="2.4 MB PNG"${
 			values.variant === "media" ? " thumbnail={url}" : ""
 		} />`,
 }

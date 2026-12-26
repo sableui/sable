@@ -7,7 +7,7 @@ import {
 	colorFieldMeta,
 } from "@sableui/react"
 import { useState } from "react"
-import { MetaFooter, PageHeader, Section, ledeFor } from "../../components/docs-ui"
+import { Example, MetaFooter, PageHeader, Section, ledeFor } from "../../components/docs-ui"
 
 /*
  * The one page where literal colour is the subject, not a token violation.
@@ -78,10 +78,12 @@ export function ColorFieldPage() {
 			<PageHeader eyebrow="Components" title="Color Field" lede={ledeFor(colorFieldMeta)} />
 
 			<Section
-				title="Live preview"
-				description="Transparent, with alpha, and with a palette of named presets. The row underneath shows the chosen values — the same strings a form submits when the field has a name."
+				title="Basic"
+				description="Transparent, with alpha, and with a palette of named presets. The bar at the foot shows the values a form would submit."
 			>
-				<ColorFieldDemo />
+				<Example>
+					<ColorFieldDemo />
+				</Example>
 			</Section>
 
 			<MetaFooter meta={colorFieldMeta} />

@@ -34,7 +34,7 @@ const SURFACES: { surface: TopBarSurface; label: string }[] = [
 function DemoBar({ surface, name, search = false }: { surface?: TopBarSurface; name: string; search?: boolean }) {
 	const [current, setCurrent] = useState("Payments")
 	return (
-		<div className="overflow-hidden rounded-lg border border-border">
+		<div className="overflow-hidden rounded-lg">
 			<TopBar
 				className="!static"
 				visibility="always"
@@ -77,18 +77,7 @@ export function TopBarPage() {
 		<>
 			<PageHeader eyebrow="Components" title="Top Bar" lede={ledeFor(topBarMeta)} />
 
-			<Section
-				title="In an app"
-				description="Areas across the top, the current area's pages down a Sidebar. Open it to scroll: the rail sticks below the bar."
-			>
-				<PreviewCard
-					href="/preview/top-bar-app"
-					title="Ledger"
-					caption="TopBar from lg up; AppHeader and BottomNav below it"
-				/>
-			</Section>
-
-			<Section title="Brand, nav and actions" description="The current link's fill glides when the page changes.">
+			<Section title="Basic" description="The current link's fill glides when the page changes.">
 				<Example className="!block">
 					<DemoBar name="Ledger" />
 				</Example>
@@ -96,7 +85,7 @@ export function TopBarPage() {
 
 			<Section
 				title="Surfaces"
-				description="Links, ghost buttons and the search trigger ink against the surface. Ink stays dark in both modes; brand uses the theme's primary."
+				description="Links, buttons and the search trigger take their color from the surface. Ink stays dark in both modes."
 			>
 				<Example className="!block">
 					<Stack gap={4}>
@@ -107,9 +96,20 @@ export function TopBarPage() {
 				</Example>
 			</Section>
 
-			<Section title="On a phone" description="The nav and search are desktop parts. BottomNav carries the destinations below lg.">
+			<Section
+				title="In an app"
+				description="Areas across the top, and the current area's pages down a Sidebar."
+			>
+				<PreviewCard
+					href="/preview/top-bar-app"
+					title="Ledger"
+					caption="TopBar from lg up; AppHeader and BottomNav below it"
+				/>
+			</Section>
+
+			<Section title="On a phone" description="BottomNav carries the destinations below lg.">
 				<p className="max-w-(--measure-prose) text-body-md text-muted-foreground">
-					By default the bar hides below lg, and <InlineCode>{"<AppHeader>"}</InlineCode> takes its place in the
+					The bar hides below lg, and <InlineCode>{"<AppHeader>"}</InlineCode> takes its place in the
 					same header slot. Set <InlineCode>visibility="always"</InlineCode> to keep one bar at every width: it
 					shows the brand and actions on a phone. Pair either with{" "}
 					<InlineCode>{"<BottomNav>"}</InlineCode>.

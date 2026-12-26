@@ -40,6 +40,9 @@ const GITHUB = sampleDays("2026-01-01", 292, 3, 0.5)
 const CODEX = sampleDays("2026-03-01", 233, 11, 0.85)
 const HABIT = sampleDays("2026-07-01", 110, 5, 0.6).map((d) => ({ ...d, value: d.value > 0 ? 1 : 0 }))
 
+const formatDay = (day: string) =>
+	new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" })
+
 export function ActivityHeatmapPage() {
 	const [day, setDay] = useState<string | null>(null)
 	return (
@@ -48,7 +51,10 @@ export function ActivityHeatmapPage() {
 
 			<ComponentPlayground meta={activityHeatmapMeta} />
 
-			<Section title="Contributions" description="The one-line case: days in, levels by quartile, a rolling year ending today. The success tone gives the GitHub look.">
+			<Section
+				title="Contributions"
+				description="A rolling year ending today, with levels by quartile. The success tone gives the GitHub look."
+			>
 				<Example>
 					<ActivityHeatmap
 						label="Contributions in the last year"
@@ -60,7 +66,10 @@ export function ActivityHeatmapPage() {
 				</Example>
 			</Section>
 
-			<Section title="Two sources, in a card" description="mergeActivity tags each day with its source, or both. Two levels give flat category colours; the stat row beside it is yours to compose.">
+			<Section
+				title="Two sources, in a card"
+				description="Tag each day with its source, or both, using mergeActivity. Two levels give flat category colors."
+			>
 				<Example>
 					<Card className="w-full">
 						<CardHeader>
@@ -85,7 +94,7 @@ export function ActivityHeatmapPage() {
 
 			<Section
 				title="On a narrow screen"
-				description="Below the smallest cell size the weeks scroll sideways, opening on the latest. The weekday labels sit outside the scroller: pinned inside it, over the cells, the weeks slid under them on a phone — the bug that brought this component into the library."
+				description="Below the smallest cell size the weeks scroll sideways, opening on the latest. The weekday labels stay put."
 			>
 				<Example>
 					<div className="w-full max-w-xs">
@@ -94,7 +103,10 @@ export function ActivityHeatmapPage() {
 				</Example>
 			</Section>
 
-			<Section title="A habit, with a marked day" description="renderCell draws over a cell's fill — here a mark on the start of each month. Two levels: done or not.">
+			<Section
+				title="A habit, with a marked day"
+				description="Use renderCell to draw over a cell's fill. Here it flags the first of each month."
+			>
 				<Example>
 					<div className="w-full max-w-md">
 						<ActivityHeatmap
@@ -106,13 +118,16 @@ export function ActivityHeatmapPage() {
 							legend={false}
 							data={HABIT}
 							unit={{ one: "run", other: "runs" }}
-							renderCell={(d) => (d.date.endsWith("-01") ? <Icon name="sparkles" className="text-xs text-foreground" /> : null)}
+							renderCell={(d) => (d.date.endsWith("-01") ? <Icon name="flag" className="text-xs text-foreground" /> : null)}
 						/>
 					</div>
 				</Example>
 			</Section>
 
-			<Section title="Selecting a day" description="With onSelectDate, a click or Enter picks a day — to filter a feed below, as GitHub does.">
+			<Section
+				title="Selecting a day"
+				description="With onSelectDate, a click or Enter picks a day, for example to filter a list below."
+			>
 				<Example>
 					<div className="flex w-full flex-col gap-3">
 						<ActivityHeatmap
@@ -123,7 +138,7 @@ export function ActivityHeatmapPage() {
 							selectedDate={day}
 							onSelectDate={setDay}
 						/>
-						<p className="text-body-sm text-muted-foreground">{day ? `Showing orders for ${day}` : "Pick a day to see its orders."}</p>
+						<p className="text-body-sm text-muted-foreground">{day ? `Orders for ${formatDay(day)}` : "Pick a day to see its orders."}</p>
 					</div>
 				</Example>
 			</Section>

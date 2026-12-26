@@ -20,8 +20,8 @@ function InteractiveArea() {
 				index="date"
 				series={DEVICES}
 				indexFormatter={shortDate}
+				curve="linear"
 				stacked
-				gradient
 				className="h-72"
 			/>
 		</div>
@@ -34,16 +34,19 @@ export function AreaChartPage() {
 			<PageHeader eyebrow="Components" title="Area Chart" lede={ledeFor(areaChartMeta)} />
 			<ComponentPlayground meta={areaChartMeta} />
 
-			<Section title="Default" description="One series, smooth. The line draws on and the fill rises as the chart scrolls into view.">
+			<Section title="Basic" description="One series, joined with straight lines so each value reads exactly.">
 				<Example replayable>
-					<AreaChart label="Desktop visitors" data={VISITORS} index="month" series={[DEVICES[0]]} indexFormatter={shortMonth} />
+					<AreaChart label="Desktop visitors" data={VISITORS} index="month" series={[DEVICES[0]]} indexFormatter={shortMonth} curve="linear" />
 				</Example>
 			</Section>
 
-			<Section title="Curves" description="Linear joins points with straight lines; step holds each value until the next.">
+			<Section
+				title="Curves"
+				description="Smooth suits an average or a general trend. Step holds each value until the next."
+			>
 				<Example replayable>
 					<div className="grid w-full gap-6 md:grid-cols-2">
-						<AreaChart label="Desktop visitors, linear" data={VISITORS} index="month" series={[DEVICES[0]]} indexFormatter={shortMonth} curve="linear" />
+						<AreaChart label="Desktop visitors, smooth" data={VISITORS} index="month" series={[DEVICES[0]]} indexFormatter={shortMonth} curve="smooth" />
 						<AreaChart label="Desktop visitors, step" data={VISITORS} index="month" series={[DEVICES[0]]} indexFormatter={shortMonth} curve="step" />
 					</div>
 				</Example>
@@ -51,23 +54,29 @@ export function AreaChartPage() {
 
 			<Section title="Stacked" description="A total and its parts. Two or more series get a legend.">
 				<Example replayable>
-					<AreaChart label="Visitors by device" data={VISITORS} index="month" series={DEVICES} indexFormatter={shortMonth} stacked tooltip={{ indicator: "dot", showTotal: true }} />
+					<AreaChart label="Visitors by device" data={VISITORS} index="month" series={DEVICES} indexFormatter={shortMonth} curve="linear" stacked tooltip={{ indicator: "dot", showTotal: true }} />
 				</Example>
 			</Section>
 
 			<Section title="Stacked to 100%" description="Each month as a whole, to compare shares rather than totals.">
 				<Example replayable>
-					<AreaChart label="Share of visitors by device" data={VISITORS} index="month" series={DEVICES} indexFormatter={shortMonth} stacked="expand" yAxis tooltip={{ indicator: "line" }} />
+					<AreaChart label="Share of visitors by device" data={VISITORS} index="month" series={DEVICES} indexFormatter={shortMonth} curve="linear" stacked="expand" yAxis tooltip={{ indicator: "line" }} />
 				</Example>
 			</Section>
 
-			<Section title="Gradient" description="A fade from the series colour, for a lighter fill on landing pages and decks.">
+			<Section
+				title="Gradient"
+				description="A fade from the series color, for a lighter fill on landing pages and decks."
+			>
 				<Example replayable>
 					<AreaChart label="Visitors by device" data={VISITORS} index="month" series={DEVICES} indexFormatter={shortMonth} gradient />
 				</Example>
 			</Section>
 
-			<Section title="A forecast" description="Missing values break a line, so a forecast is a second, dashed series that starts where the first one stops. An auto domain fits the axis to the price, and a reference line marks today.">
+			<Section
+				title="A forecast"
+				description="A second, dashed series starts where the first one stops. An auto domain fits the axis to the price, and a reference line marks today."
+			>
 				<Example replayable>
 					<AreaChart
 						label="Price with a forecast"
@@ -77,8 +86,8 @@ export function AreaChartPage() {
 							{ key: "price", label: "Price" },
 							{ key: "forecast", label: "Forecast", dashed: true },
 						]}
+						curve="linear"
 						domain="auto"
-						gradient
 						yAxis
 						yAxisSide="right"
 						yAxisWidth={48}
@@ -91,7 +100,7 @@ export function AreaChartPage() {
 
 			<Section title="Axes and icons" description="A value axis for reading numbers off, and icons in the legend and tooltip.">
 				<Example replayable>
-					<AreaChart label="Visitors by device" data={VISITORS} index="month" series={DEVICES_WITH_ICONS} indexFormatter={shortMonth} yAxis stacked />
+					<AreaChart label="Visitors by device" data={VISITORS} index="month" series={DEVICES_WITH_ICONS} indexFormatter={shortMonth} curve="linear" yAxis stacked />
 				</Example>
 			</Section>
 

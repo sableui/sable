@@ -22,7 +22,7 @@ export function BarChartPage() {
 			<PageHeader eyebrow="Components" title="Bar Chart" lede={ledeFor(barChartMeta)} />
 			<ComponentPlayground meta={barChartMeta} />
 
-			<Section title="Default" description="Bars rise from the baseline in sequence as the chart scrolls into view.">
+			<Section title="Basic" description="Bars rise from the baseline in sequence as the chart scrolls into view.">
 				<Example replayable>
 					<BarChart label="Desktop visitors" data={VISITORS} index="month" series={[DEVICES[0]]} indexFormatter={shortMonth} />
 				</Example>
@@ -58,13 +58,13 @@ export function BarChartPage() {
 				</Example>
 			</Section>
 
-			<Section title="Colour by category" description="One series, each bar its own tone.">
+			<Section title="Color by category" description="One series, each bar its own tone.">
 				<Example replayable>
 					<BarChart label="Visitors by browser" data={BROWSERS} index="browser" series={[{ key: "visitors", label: "Visitors" }]} colorBy="index" />
 				</Example>
 			</Section>
 
-			<Section title="Active" description="A row can start highlighted — the tooltip is open before anyone hovers.">
+			<Section title="Active" description="A row can start highlighted, with its tooltip open.">
 				<Example replayable>
 					<BarChart label="Visitors by browser" data={BROWSERS} index="browser" series={[{ key: "visitors", label: "Visitors" }]} defaultActiveIndex={1} />
 				</Example>
@@ -76,7 +76,10 @@ export function BarChartPage() {
 				</Example>
 			</Section>
 
-			<Section title="Tooltip" description="Row markers (dot, line, dashed, none), no heading, a formatted heading, values in units, and a total.">
+			<Section
+				title="Tooltip"
+				description="Line, dashed or no markers, a formatted heading or none, values in units, and a total."
+			>
 				<Example replayable>
 					<Grid cols={{ base: 1, md: 2 }} gap={3} className="w-full">
 						<BarChart label="Visitors by device, line indicator" data={VISITORS} index="month" series={DEVICES} indexFormatter={shortMonth} stacked tooltip={{ indicator: "line" }} defaultActiveIndex={2} legend={false} />
@@ -93,7 +96,10 @@ export function BarChartPage() {
 				</Example>
 			</Section>
 
-			<Section title="Subtle motion" description='motion="subtle" keeps the answers and drops the flourish: no arrival, new data swaps in place, and the hover dim and gliding cursor still respond.'>
+			<Section
+				title="Subtle motion"
+				description='Set motion="subtle" to drop the arrival and swap new data in place. Hover still responds.'
+			>
 				<Example replayable code={'<BarChart label="Daily visitors" data={daily} index="date" series={series} motion="subtle" />'}>
 					<InteractiveBar motion="subtle" />
 				</Example>

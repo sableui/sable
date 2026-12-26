@@ -36,22 +36,31 @@ import {
 import { type CSSProperties, useEffect, useState } from "react"
 import { Example, PageHeader, Section } from "../components/docs-ui"
 import { useCustomizer } from "../customizer/CustomizerProvider"
+import { useMeasured } from "../customizer/Readouts"
 import type { Motion } from "../customizer/look"
 
 const DURATIONS = [
-	["instant", "75ms", "Checkbox tick, tab swap"],
-	["fast", "150ms", "Hover, press, every exit"],
-	["base", "200ms", "Menus and popovers, the default"],
-	["slow", "300ms", "Dialogs, sheets, larger surfaces"],
-	["slower", "500ms", "Progress, value changes"],
+	["instant", "75ms", "Checkbox ticks and tab changes"],
+	["fast", "150ms", "Hover, press and every exit"],
+	["base", "200ms", "The default, menus and popovers"],
+	["slow", "300ms", "Dialogs, sheets and larger surfaces"],
+	["slower", "500ms", "Progress and value changes"],
 ] as const
+
+/** The same steps as the page's own tokens resolve them, so Speed above shows here. */
+const DURATION_ROWS = DURATIONS.map(([name]) => ({
+	label: name,
+	short: name,
+	token: `--motion-duration-${name}`,
+	kind: "time" as const,
+}))
 
 const EASINGS = [
 	["ease-standard", "The default"],
-	["ease-decelerate", "Entrances: fast in, soft settle"],
+	["ease-decelerate", "Entrances"],
 	["ease-emphasized", "Large surfaces"],
 	["ease-spring", "A gentle pop"],
-	["ease-bounce", "A playful pop, used sparingly"],
+	["ease-bounce", "A playful pop, for rare use"],
 ] as const
 
 /** The site-wide level. System follows the reader's reduce-motion setting. */
@@ -64,9 +73,9 @@ const POLICIES: { value: MotionPolicy; label: string }[] = [
 
 /** What the resolved level means, said once under the control. */
 const LEVEL_NOTES: Record<MotionLevel, string> = {
-	full: "Everything plays, flourishes included.",
-	subtle: "Feedback, overlays, disclosure and loaders play; glides, ticks, shakes and staggers resolve at once.",
-	off: "Nothing moves. Every state still changes.",
+	full: "Everything plays.",
+	subtle: "Essential motion plays.",
+	off: "Nothing moves, and every state still changes.",
 }
 
 /** The two kinds of motion, for the reference beside the side-by-side demo. */
@@ -74,12 +83,12 @@ const KINDS = [
 	{
 		title: "Essential",
 		level: "Plays at Full and Subtle",
-		items: ["Colour and focus feedback", "A press", "An overlay arriving", "A panel opening", "Loaders", "Chart hover"],
+		items: ["Color and focus feedback", "A press", "An overlay arriving", "A panel opening", "Loaders", "Chart hover"],
 	},
 	{
 		title: "Expressive",
 		level: "Plays at Full only",
-		items: ["An indicator gliding between options", "Rolling numbers", "A tick drawing in", "A shake on a wrong answer", "Staggers and scroll reveals", "Charts rising, springs overshooting"],
+		items: ["An indicator gliding between options", "Rolling numbers", "A tick drawing in", "A shake on a wrong answer", "Staggers and scroll reveals", "Charts rising"],
 	},
 ] as const
 
@@ -113,12 +122,15 @@ function useDemoRun() {
 /** A dot that travels across a track with a chosen easing and duration. */
 function TrackRow({
 	name,
+	value,
 	note,
 	run,
 	easing = "ease-standard",
 	duration = "slower",
 }: {
 	name: string
+	/** The token's own figure, for a duration. */
+	value?: string
 	note: string
 	/** 0 = not played yet. Re-keyed by the caller, so each run starts at rest. */
 	run: number
@@ -135,10 +147,11 @@ function TrackRow({
 	return (
 		// One unit, label over its own track, so the note reads against the curve
 		// it describes rather than from the far side of the page.
-		<div className="flex w-full max-w-xl flex-col gap-1.5">
-			<div className="flex items-baseline justify-between gap-4">
-				<code className="text-mono-sm text-foreground">{name}</code>
-				<span className="text-body-sm text-muted-foreground">{note}</span>
+		<div className="flex w-full max-w-xl flex-col gap-2">
+			<div className="flex items-baseline gap-3">
+				<code className="text-mono-caption text-foreground">{name}</code>
+				{value ? <span className="text-num-sm text-muted-foreground">{value}</span> : null}
+				<span className="ms-auto text-end text-body-sm text-muted-foreground">{note}</span>
 			</div>
 			<div className="relative h-7 w-full rounded-full bg-muted">
 				{/* The lane is the track minus one dot, so translating the full lane
@@ -196,8 +209,8 @@ function LevelDemo({ title, note }: { title: string; note: string }) {
 	const { shake, shakeProps } = useShake()
 	const [error, setError] = useState<string | null>(null)
 	return (
-		<Card className="grid content-start gap-5 p-5">
-			<div className="grid gap-1">
+		<div className="grid min-w-0 content-start gap-6">
+			<div>
 				<p className="text-title-sm">{title}</p>
 				<p className="text-body-sm text-muted-foreground">{note}</p>
 			</div>
@@ -236,7 +249,7 @@ function LevelDemo({ title, note }: { title: string; note: string }) {
 					<Input defaultValue="000000" inputMode="numeric" onChange={() => setError(null)} />
 				</Field>
 			</div>
-		</Card>
+		</div>
 	)
 }
 
@@ -247,6 +260,7 @@ export function MotionPage() {
 	const { look, setLook } = useCustomizer()
 	const [progress, setProgress] = useState(40)
 	const durations = useDemoRun()
+	const measured = useMeasured(DURATION_ROWS)
 	const easings = useDemoRun()
 	// Re-keying a Reveal remounts it hidden, so it plays again even in view.
 	const [drawRun, setDrawRun] = useState(0)
@@ -267,18 +281,17 @@ export function MotionPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Foundations"
 				title="Motion"
-				lede="Motion shows where something came from, what responded, and that work is happening. It stays quiet, comes in three levels, and one switch turns it all off."
+				lede="Motion shows where something came from, what responded, and that work is happening. It comes in three levels."
 			/>
 
 			<Section
-				title="Control"
-				description="Three levels for the whole site: Full, Subtle (essential motion only), or Off. System follows your device's reduce-motion setting. Speed rescales every duration at once, the same setting as Customize → Motion."
+				title="Level and speed"
+				description="These change the whole site. System follows your device's reduced motion setting."
 			>
-				<Example className="flex-col items-start gap-5" motionControl={false}>
+				<Example className="flex-col items-start gap-6" motionControl={false}>
 					<div className="grid gap-2">
-						<span id="motion-policy-label" className="text-label-md text-muted-foreground">Motion</span>
+						<span id="motion-policy-label" className="text-label-md text-muted-foreground">Level</span>
 						{/* "reduced" is a synonym for off; another caller may have set it. */}
 						<ToggleGroup appearance="segmented" aria-labelledby="motion-policy-label" value={[policy === "reduced" ? "off" : policy]} onValueChange={(values) => { if (values[0]) setPolicy(values[0] as MotionPolicy) }}>
 							{POLICIES.map((p) => <Toggle key={p.value} value={p.value}>{p.label}</Toggle>)}
@@ -291,50 +304,55 @@ export function MotionPage() {
 						</ToggleGroup>
 					</div>
 					<p role="status" className="text-body-sm text-muted-foreground max-w-(--measure-prose)">
-						Motion is <strong className="text-foreground">{POLICIES.find((p) => p.value === level)?.label.toLowerCase()}</strong>
-						{policy === "system" ? <> — your system {prefersReducedMotion ? "asks for reduced motion" : "allows motion"}</> : null}. {LEVEL_NOTES[level]}
+						{policy === "system"
+							? `Your device ${prefersReducedMotion ? "asks for reduced motion" : "allows motion"}, so motion is ${level}. `
+							: null}
+						{LEVEL_NOTES[level]}
 					</p>
 				</Example>
 			</Section>
 
 			<Section
 				title="Essential and expressive"
-				description="Essential motion answers you: a press, a state that changed, a surface that arrived. Expressive motion narrates: an indicator gliding to the new tab, a tick drawing in, a wrong code shaking, words arriving one by one. Subtle keeps the first and drops the second. Both halves below are the same components; try each."
+				description="Essential motion gives feedback. Expressive motion adds character. Subtle keeps the first and drops the second. Try the same components at each level."
 			>
 				<Example className="items-stretch" motionControl={false} onReplay={() => setLevelRun((run) => run + 1)}>
-					<div className="grid w-full gap-4 md:grid-cols-2">
-						<LevelDemo key={`full-${levelRun}`} title="Full" note="Both kinds play." />
+					<div className="grid w-full gap-12 md:grid-cols-2">
+						<LevelDemo key={`full-${levelRun}`} title="Full" note="Essential and expressive" />
 						<MotionScope level="subtle">
-							<LevelDemo key={`subtle-${levelRun}`} title="Subtle" note={'Inside <MotionScope level="subtle">.'} />
+							<LevelDemo key={`subtle-${levelRun}`} title="Subtle" note="Essential only" />
 						</MotionScope>
 					</div>
 				</Example>
-				<Grid cols={{ base: 1, md: 2 }} gap={2}>
+				<Grid cols={{ base: 1, md: 2 }} gap={3} className="my-4">
 					{KINDS.map((kind) => (
-						<div key={kind.title} className="rounded-xl border border-border p-5">
-							<p className="text-title-sm">{kind.title}</p>
-							<p className="text-body-sm text-muted-foreground mb-3">{kind.level}</p>
-							<ul className="text-body-sm text-muted-foreground grid gap-1.5">
+						<div key={kind.title} className="grid content-start gap-3">
+							<div>
+								<h3 className="text-title-sm">{kind.title}</h3>
+								<p className="text-body-sm text-muted-foreground">{kind.level}</p>
+							</div>
+							<ul className="sable-list">
 								{kind.items.map((item) => <li key={item}>{item}</li>)}
 							</ul>
 						</div>
 					))}
 				</Grid>
-				<p className="text-body-md text-muted-foreground max-w-(--measure-prose)">
-					Set a level for the whole app, or turn one region down. A scope can only lower motion, never raise it past
-					what the reader asked for. Every preview on the component pages carries the same control, beside its copy
-					button.
+				<p className="text-body-md text-muted-foreground">
+					Set a level for the whole app, or lower it in one region. A region can never raise it past what the reader
+					asked for.
 				</p>
 				<CodeBlock code={LEVEL_CODE} />
 			</Section>
 
-			<Section title="Durations" description="Small things move fast; big things take a little longer.">
-				<Example className="flex-col items-center gap-5" onReplay={durations.replay}>
-					<div ref={durations.ref} className="grid w-full max-w-xl gap-5">
-						{DURATIONS.map(([name, value, note]) => (
+			<Section title="Durations" description="Small things move fast. Large ones take a little longer.">
+				<Example className="flex-col items-center" onReplay={durations.replay}>
+					<div ref={durations.ref} className="grid w-full max-w-xl gap-6">
+						{DURATIONS.map(([name, authored, note], i) => (
 							<TrackRow
 								key={`${name}-${durations.run}`}
-								name={`${name} · ${value}`}
+								name={name}
+								// Zero when motion is off: show what the step is when it runs.
+								value={measured[i] ? `${measured[i]}ms` : authored}
 								note={note}
 								run={durations.run}
 								duration={name}
@@ -345,8 +363,8 @@ export function MotionPage() {
 			</Section>
 
 			<Section title="Easings" description="The same distance and duration, five curves.">
-				<Example className="flex-col items-center gap-5" onReplay={easings.replay}>
-					<div ref={easings.ref} className="grid w-full max-w-xl gap-5">
+				<Example className="flex-col items-center" onReplay={easings.replay}>
+					<div ref={easings.ref} className="grid w-full max-w-xl gap-6">
 						{EASINGS.map(([name, note]) => (
 							<TrackRow key={`${name}-${easings.run}`} name={name} note={note} run={easings.run} easing={name} />
 						))}
@@ -356,7 +374,7 @@ export function MotionPage() {
 
 			<Section
 				title="Recipes"
-				description="A handful of named behaviors, shared by every component."
+				description="Behaviors every component shares."
 			>
 				{/* Disclosure on its own row: opening it only grows the frame downward.
 				    Beside the other buttons in a centred row, the row re-centred as the
@@ -365,18 +383,18 @@ export function MotionPage() {
 					<div className="flex flex-wrap items-center justify-center gap-4">
 						<Button>Press me</Button>
 						<Popover>
-							<PopoverTrigger render={<Button variant="secondary">Pop open</Button>} />
+							<PopoverTrigger render={<Button variant="secondary">Open popover</Button>} />
 							<PopoverContent>
-								<PopoverTitle>Gentle spring on open</PopoverTitle>
+								<PopoverTitle>A gentle spring</PopoverTitle>
 								<PopoverDescription>
-									Scales in from where it was opened, and closes cleanly.
+									It grows from the button that opened it.
 								</PopoverDescription>
 							</PopoverContent>
 						</Popover>
 					</div>
 					<Collapsible className="grid justify-items-center">
 						<CollapsibleTrigger
-							render={<Button variant="outline">Disclosure</Button>}
+							render={<Button variant="outline">Show details</Button>}
 						/>
 						<CollapsiblePanel>
 							<p className="text-body-sm text-muted-foreground pt-3">
@@ -442,23 +460,31 @@ export function MotionPage() {
 
 			<Section
 				title="Loaders"
-				description="Show that work is happening. They hold still when motion is off."
+				description="They hold still when motion is off."
 			>
-				<Example className="gap-8">
+				<Example className="gap-6 sm:gap-8">
 					<div className="flex flex-col items-center gap-2">
-						<Spinner className="size-6 text-foreground" />
+						<span className="flex h-6 items-center">
+							<Spinner className="size-6 text-foreground" />
+						</span>
 						<span className="text-label-md text-muted-foreground">Spinner</span>
 					</div>
 					<div className="flex flex-col items-center gap-2">
-						<Spinner appearance="dots" className="text-foreground" />
+						<span className="flex h-6 items-center">
+							<Spinner appearance="dots" className="text-foreground" />
+						</span>
 						<span className="text-label-md text-muted-foreground">Dots</span>
 					</div>
-					<div className="flex w-40 flex-col items-center gap-2">
-						<Skeleton className="h-5 w-full" />
+					<div className="flex w-20 flex-col items-center gap-2 sm:w-40">
+						<span className="flex h-6 w-full items-center">
+							<Skeleton className="h-5 w-full" />
+						</span>
 						<span className="text-label-md text-muted-foreground">Shimmer</span>
 					</div>
 					<div className="flex flex-col items-center gap-2">
-						<StatusDot tone="3" pulse />
+						<span className="flex h-6 items-center">
+							<StatusDot tone="3" pulse />
+						</span>
 						<span className="text-label-md text-muted-foreground">Ping</span>
 					</div>
 				</Example>
@@ -489,33 +515,27 @@ export function MotionPage() {
 			>
 				<Example className="items-stretch" onReplay={() => setRevealRun((run) => run + 1)}>
 					<Reveal key={revealRun} className="w-full">
-						<Card className="p-6">
-							<TextReveal
-								as="p"
-								className="text-heading-3"
-								text="Permanent by design."
-							/>
-							<p className="text-body-md text-muted-foreground mt-2">
-								This block fades up on scroll-in; the heading staggers word by word.
-							</p>
-						</Card>
+						<TextReveal as="p" className="text-heading-3" text="Your workspace is ready." />
+						<p className="mt-2 text-body-md text-muted-foreground">
+							The block fades up, and the heading arrives word by word.
+						</p>
 					</Reveal>
 				</Example>
 			</Section>
 
 			<Section
 				title="Presence"
-				description="Content animates out fully before it is removed. Removal still changes layout, so reserve the space it leaves (as here) or collapse it with Collapsible."
+				description="Content finishes its exit before it is removed. Reserve the space it leaves, as here, or collapse it with Collapsible."
 			>
 				<Example onReplay={presence.replay}>
 					{/* The reserved slot: a fixed height the card fits inside, so the
 					    frame does not snap shut when the card unmounts after its exit. */}
 					<div ref={presence.ref} className="grid h-28 w-full max-w-sm place-items-center">
 						<Presence show={showPresence}>
-							<Card className="w-full p-5">
-								<p className="text-title-sm">I animate in and out.</p>
-								<p className="text-body-sm text-muted-foreground mt-1">
-									The exit plays all the way through.
+							<Card className="w-full p-4">
+								<p className="text-title-sm">Changes saved</p>
+								<p className="text-body-sm text-muted-foreground">
+									Everyone on the team can see them.
 								</p>
 							</Card>
 						</Presence>
@@ -525,7 +545,7 @@ export function MotionPage() {
 
 			<Section
 				title="Page loader"
-				description="A branded splash: the mark breathes and a thin bar shimmers."
+				description="A full-screen loader with a breathing mark and a thin moving bar."
 			>
 				<div className="relative h-72 overflow-hidden rounded-xl border border-border">
 					<PageLoader fullscreen={false} label="Loading Studio" />
@@ -534,7 +554,7 @@ export function MotionPage() {
 
 			<Section
 				title="Splash transition"
-				description="The splash holds while the app loads, then fades away to reveal it."
+				description="The loader holds while the app loads, then fades to show it."
 			>
 				<Example flush onReplay={splash.replay}>
 					<div ref={splash.ref} className="dark relative h-80 overflow-hidden bg-background text-foreground">
@@ -542,7 +562,6 @@ export function MotionPage() {
 					</div>
 				</Example>
 			</Section>
-
 		</>
 	)
 }

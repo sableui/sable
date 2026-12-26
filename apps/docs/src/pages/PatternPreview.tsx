@@ -1,3 +1,4 @@
+import { Button, EmptyState } from "@sableui/react"
 import { type ComponentType, Suspense } from "react"
 import patterns from "../generated/catalog-patterns.json"
 import { PreviewSkeleton } from "../components/RouteSkeleton"
@@ -47,9 +48,13 @@ export function PatternPreview({ slug }: { slug: string }) {
 	const Preview = previews[slug]
 	if (!Preview) {
 		return (
-			<div className="flex min-h-dvh items-center justify-center text-body-md text-muted-foreground">
-				Unknown pattern: {slug}
-			</div>
+			<EmptyState
+				size="lg"
+				className="min-h-dvh"
+				title="Page not found"
+				description="This preview doesn't exist."
+				action={<Button render={<a href="/patterns" />}>View page shells</Button>}
+			/>
 		)
 	}
 	return (

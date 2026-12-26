@@ -33,10 +33,7 @@ export function ProgressPage() {
 				</Example>
 			</Section>
 
-			<Section
-				title="Indeterminate"
-				description="When you don't. The bar pulses."
-			>
+			<Section title="Indeterminate" description="When you don't. The bar pulses.">
 				<Example code={'<Progress aria-label="Preparing export" />'}>
 					<div className="w-full max-w-sm">
 						<Progress aria-label="Preparing export" />

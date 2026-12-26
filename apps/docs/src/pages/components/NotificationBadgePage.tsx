@@ -1,4 +1,4 @@
-import { Button, Icon, NotificationBadge, notificationBadgeMeta, Row } from "@sableui/react"
+import { Button, Icon, NotificationBadge, notificationBadgeMeta } from "@sableui/react"
 import {
 	ComponentPlayground,
 	Example,
@@ -39,10 +39,7 @@ export function NotificationBadgePage() {
 				</Example>
 			</Section>
 
-			<Section
-				title="Overlay"
-				description="Pinned to the corner of the control it belongs to."
-			>
+			<Section title="On a button" description="Pinned to the corner of the control it belongs to.">
 				<Example
 					code={`<Button variant="secondary" size="icon" aria-label="Notifications, 5 unread" className="relative">
 	<Icon name="bell" />
@@ -74,15 +71,12 @@ export function NotificationBadgePage() {
 				</Example>
 			</Section>
 
-			<Section
-				title="Empty"
-				description="At zero, nothing shows."
-			>
+			<Section title="At zero" description="Nothing shows.">
 				<Example>
-					<Row gap={2} className="text-body-sm text-muted-foreground">
-						<NotificationBadge count={0} />
-						<span>(nothing rendered)</span>
-					</Row>
+					<Button variant="secondary" size="icon" aria-label="Notifications" className="relative">
+						<Icon name="bell" />
+						<NotificationBadge count={0} overlay />
+					</Button>
 				</Example>
 			</Section>
 

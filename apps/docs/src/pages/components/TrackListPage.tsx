@@ -64,8 +64,8 @@ export function TrackListPage() {
 			<PageHeader eyebrow="Components" title="Track List" lede={ledeFor(trackListMeta)} />
 
 			<Section
-				title="An album"
-				description="Point at a number to play. Tab reaches the list once; Up and Down move, Enter plays, Right goes to a row's controls."
+				title="Basic"
+				description="Point at a number to play. Up and Down move, Enter plays, and Right goes to a row's controls."
 			>
 				<Example
 					code={`<TrackList label="Album tracks">
@@ -97,8 +97,8 @@ export function TrackListPage() {
 			</Section>
 
 			<Section
-				title="A playlist, with selection"
-				description="Covers in place of numbers, and play on the cover. A click selects, Ctrl or Command adds, Shift takes the range; a double-click or Enter plays."
+				title="With selection"
+				description="A click selects, Ctrl or Command adds, and Shift takes the range. A double-click or Enter plays."
 			>
 				<Example
 					code={`<TrackList label="Playlist tracks" selectedKeys={selected} onSelectedKeysChange={setSelected}>

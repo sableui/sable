@@ -45,7 +45,7 @@ export class LookRecovery extends Component<{ children: ReactNode }, { error: un
 				size="lg"
 				className="min-h-dvh"
 				title="Sable's docs didn't start"
-				description="Your saved Customize look has been cleared. Reloading usually fixes this; if it doesn't, Sable may have been updated since you opened this tab."
+				description="Your saved look was cleared. Reload to try again."
 				action={<Button onClick={() => window.location.reload()}>Reload</Button>}
 			/>
 		)

@@ -3,7 +3,9 @@ import {
 	appHeaderMeta,
 	Avatar,
 	Button,
+	Entity,
 	Icon,
+	IconTile,
 	NotificationBadge,
 } from "@sableui/react"
 import {
@@ -29,11 +31,10 @@ export function AppHeaderPage() {
 
 			<Section
 				title="Mobile only"
-				description="App Header disappears at the lg breakpoint. These demos force it visible."
+				description="App Header disappears at the lg breakpoint, along with anything placed in it."
 			>
 				<p className="max-w-(--measure-prose) text-body-md text-muted-foreground">
-					A brand, nav or search placed here is gone on a laptop. For a product with its navigation across the
-					top, pass <InlineCode>{"<TopBar>"}</InlineCode> to AppShell's header slot beside this one. See{" "}
+					For navigation across the top of a desktop product, pass <InlineCode>{"<TopBar>"}</InlineCode> to AppShell's header slot beside this one. See{" "}
 					<a href="/top-bar" className="text-foreground underline underline-offset-4">
 						Top Bar
 					</a>
@@ -45,8 +46,8 @@ export function AppHeaderPage() {
 				title="Contextual header"
 				description="Back button on the left, title centered, actions on the right."
 			>
-				<Example className="!block">
-					<div className="overflow-hidden rounded-lg border border-border">
+				<Example flush>
+					<div>
 						<AppHeader
 							className={DEMO_OVERRIDES}
 							leading={
@@ -61,8 +62,9 @@ export function AppHeaderPage() {
 								</Button>
 							}
 						/>
-						<div className="p-4 text-body-sm text-muted-foreground">
-							Screen content scrolls beneath the sticky header.
+						<div className="p-2">
+							<Entity leading={<Avatar fallback="MO" alt="" />} title="Mo Ortiz commented on Launch plan" subtitle="10 minutes ago" />
+							<Entity leading={<Avatar fallback="AC" alt="" />} title="Ana Chen shared Q4 roadmap" subtitle="Yesterday" />
 						</div>
 					</div>
 				</Example>
@@ -72,8 +74,8 @@ export function AppHeaderPage() {
 				title="Brand header"
 				description="Brand wordmark with account actions, for top-level screens."
 			>
-				<Example className="!block">
-					<div className="overflow-hidden rounded-lg border border-border">
+				<Example flush>
+					<div>
 						<AppHeader
 							className={DEMO_OVERRIDES}
 							title="Studio"
@@ -91,8 +93,9 @@ export function AppHeaderPage() {
 								</>
 							}
 						/>
-						<div className="p-4 text-body-sm text-muted-foreground">
-							The title column stays centered regardless of side content.
+						<div className="p-2">
+							<Entity leading={<IconTile icon="folder" />} title="Launch plan" subtitle="Edited today" />
+							<Entity leading={<IconTile icon="folder" />} title="Q4 roadmap" subtitle="Edited last week" />
 						</div>
 					</div>
 				</Example>

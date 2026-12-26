@@ -60,7 +60,7 @@ const people = NAMES.map((name, i) => ({
 	email: `${name.split(" ")[0].toLowerCase()}@${COMPANIES[i % COMPANIES.length].toLowerCase().replace(/[^a-z]/g, "")}.com`,
 	company: COMPANIES[i % COMPANIES.length],
 	stage: STAGES[i % STAGES.length],
-	value: 4000 + ((i * 3791) % 46000),
+	value: 2500 + ((i * 7919 + 3100) % 460) * 100,
 }))
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 })
@@ -85,7 +85,7 @@ export function InsetFramePreview() {
 							<span className="text-title-sm">Relay</span>
 						</Row>
 					}
-					actions={<Avatar variant="art" size="sm" fallback="AL" alt="Ada Lovelace" />}
+					actions={<Avatar variant="art" size="sm" fallback="NO" alt="Nadia Osei" />}
 				/>
 			}
 			bottomNav={
@@ -121,9 +121,9 @@ export function InsetFramePreview() {
 					</SidebarNav>
 					<SidebarFooter>
 						<Entity
-							className="[--entity-py:0]"
-							leading={<Avatar variant="art" size="sm" fallback="AL" alt="" />}
-							title="Ada Lovelace"
+							className="[--entity-px:0] [--entity-py:0]"
+							leading={<Avatar variant="art" size="sm" fallback="NO" alt="" />}
+							title="Nadia Osei"
 							subtitle="Relay Inc."
 							action={
 								<OverflowMenu label="Account" size="icon-sm">
@@ -141,7 +141,6 @@ export function InsetFramePreview() {
 			<Page max="wide" gap={4} className="py-6">
 				<PageHeader
 					title="People"
-					description={`${people.length} people across ${COMPANIES.length} companies.`}
 					actions={
 						<Row gap={2}>
 							<Button variant="outline">
@@ -171,7 +170,7 @@ export function InsetFramePreview() {
 									<TableRow key={person.id}>
 										<TableCell>
 											<Entity
-												className="[--entity-py:0]"
+												className="[--entity-px:0] [--entity-py:0]"
 												leading={<Avatar variant="art" size="sm" fallback={person.initials} alt="" />}
 												title={person.name}
 												subtitle={person.email}

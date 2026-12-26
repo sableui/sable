@@ -26,8 +26,22 @@ function titleOf(item: PatternItem): string {
 	return title.charAt(0).toUpperCase() + title.slice(1)
 }
 
+/**
+ * Captions for the shells whose catalog summary opens in the library's own
+ * terms. Anything not listed keeps its summary's opening clause.
+ */
+const CAPTIONS: Record<string, string> = {
+	BrandLandingPage: "Landing page led by the brand",
+	ChatPanel: "Full-height conversation",
+	DashboardPage: "App home with charts and a working list",
+	FlowPage: "Task with several steps",
+	LandingPage: "Landing page for a developer product",
+	TrackerPage: "Issue tracker with a details panel",
+}
+
 /** The summary's opening clause: "Centered auth card: a form-width…" → "Centered auth card" */
 function captionOf(item: PatternItem): string {
+	if (CAPTIONS[item.name]) return CAPTIONS[item.name]
 	const clause = item.summary.split(/: | — /)[0].replace(/\.$/, "")
 	return clause.charAt(0).toUpperCase() + clause.slice(1)
 }
@@ -36,9 +50,8 @@ export function PatternsPage() {
 	return (
 		<>
 			<PageHeader
-				eyebrow="Components"
 				title="Page shells"
-				lede="Ready-made layouts for common pages, to use when one fits your product's structure. Open one to see it full size."
+				lede="Ready-made layouts for common pages. Open one to see it full size."
 			/>
 
 			<Grid cols={{ base: 1, sm: 2 }} gap={[5, 3]}>

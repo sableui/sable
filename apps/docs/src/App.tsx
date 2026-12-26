@@ -126,7 +126,7 @@ const areas: NavArea[] = [
 					},
 					{ slug: "deciding-the-details", label: "Deciding the details", keywords: ["design decisions", "judgment", "senior", "button order", "alignment", "labels", "fit", "imagery", "review"] },
 					{ slug: "nextjs", label: "Next.js", keywords: ["next", "next.js", "nextjs", "app router", "ssr", "server components", "use client", "layout"] },
-					{ slug: "color-mode", label: "Colour mode and themes", keywords: ["dark mode", "light mode", "color mode", "colour mode", "dark default", "theme switcher", "themes.css", "data-sable-theme", "flash"] },
+					{ slug: "color-mode", label: "Color mode and themes", keywords: ["dark mode", "light mode", "color mode", "colour mode", "dark default", "theme switcher", "themes.css", "data-sable-theme", "flash"] },
 					{ slug: "converting-an-app", label: "Migrate an app", keywords: ["migrate", "migration", "convert", "existing app", "adopt"] },
 					{ slug: "migrating-from-shadcn", label: "Migrate from shadcn/ui", keywords: ["shadcn", "radix", "asChild", "migrate", "migration"] },
 					{ slug: "troubleshooting", label: "Troubleshooting", keywords: ["unstyled", "no icons", "icons missing", "blank page", "invalid hook call", "wrong theme", "fonts", "doctor", "broken"] },
@@ -200,7 +200,7 @@ const areas: NavArea[] = [
 					},
 					{
 						slug: "grid",
-						label: "Grid & Layout",
+						label: "Grid & layout",
 						keywords: ["columns", "region", "gutter", "page inset", "stack"],
 					},
 					{
