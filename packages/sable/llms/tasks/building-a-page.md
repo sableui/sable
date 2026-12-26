@@ -55,8 +55,8 @@ selected one open beside the list is [building-a-tool.md](./building-a-tool.md).
 - **Never a global `max-width`.** Width is chosen per route by what the person
   does there (below). A form region is narrow because a 700px text input is
   harder to use, not more generous.
-- **Measure ≠ width.** Cap prose line length in `ch` (`--measure-prose`)
-  independently of the region's layout width.
+- Set the width for sustained reading with `--measure-prose`. Labels and
+  short summaries can use the region's available width.
 - **The 12-column grid lives *inside* a region**, for genuinely multi-column
   content. A column span is not a page width.
 - **Chrome is off the grid.** `Sidebar` and rails are fixed-width, outside the
@@ -113,6 +113,9 @@ Pick each route's `max` by what the person mainly does on it:
   components be; never pad or nudge them to pin text to lines.
 
 ## Typography: pick the tier by ROLE, not by size
+
+For reading width, font choice, and checks on a rendered screen, see
+[Typesetting a screen](./typesetting-a-screen.md).
 
 | tier | for | not |
 |---|---|---|

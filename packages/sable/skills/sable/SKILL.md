@@ -15,12 +15,81 @@ context. `sable docs <name> --detail brief` prints a guide's **core** and when t
 each later section; `--section "<heading>"` prints that section. A guide named here
 means its core; a name in quotes is a section.
 
-## UI copy
+## Interface defaults
 
-- **Cut redundant text first:** copy that repeats a heading, field label or button.
-  Keep what people need to choose, understand a consequence, or recover from an error.
-- **Use plain language,** in words familiar to the people doing the task. Name the
-  action on a button. When something goes wrong, say what happened and what to do next.
+Apply these when writing or reviewing UI across a product.
+
+### UI copy
+
+- Cut text the person can act without. State each fact once per page. Keep what
+  helps someone decide, understand a consequence, or recover from an error.
+- Use plain, literal words customers know. Use one term per concept across
+  screens. Omit internal names, technical jargon, slogans, cute headings, and
+  phrasing that defines something by rejecting an alternative.
+- Give each input one associated label. Reserve a sublabel for an error code.
+  Explain a validation failure when it occurs and say how to fix it. Put
+  optional explanations in tooltips people can open by keyboard or touch.
+- Label buttons with the exact action, such as “Create project.” Use sentence
+  case. Omit eyebrow labels, zero-padded numbering, and all-caps styling.
+  Separate adjacent facts with spacing or columns. Omit separator characters
+  such as dots and pipes between labels.
+
+### Less UI
+
+- Keep only the elements needed for the task. Remove counts, timestamps, KPI
+  tiles, and share bars unless someone can act on them.
+- Use as few borders as possible. Group content with spacing. Never nest
+  borders or use a colored left border as an accent.
+- Reserve badges for exceptions people need to notice. Show routine metadata
+  as plain text. Use color only to convey meaning. Omit glows, gradients,
+  pulsing dots, and decorative icons. Choose icons by meaning. Never use
+  `IconSparkles`.
+- Hide sections that do not apply. Show an empty state with an action only
+  when the person can add the missing data.
+
+### Layout
+
+- Give each view one clear focal point. Group related items closely, leave
+  larger gaps between groups, and put each control beside what it changes.
+- Use the shared page container. Give labels, controls, and summaries its
+  available width before wrapping or truncating. Align edges and give
+  sibling controls the same size.
+- Check that the main content is visible before scrolling on a 14-inch laptop.
+  Check narrow widths too.
+- Reserve space for loading, hover, and selection so content stays in place.
+  Keep font weight unchanged on selection.
+
+### Typography
+
+- Choose a Sable type tier for each role. Keep the semantic heading order.
+  Use spacing to show which paragraph belongs to which heading.
+- Judge type with real content at its rendered size. Read a paragraph, inspect
+  the smallest control label, and check wrapping at narrow widths and 200% zoom.
+- For sustained reading, use the shared prose measure. When choosing a face
+  or diagnosing hierarchy, wrapping, figures, or font loading, use
+  `sable docs typesetting-a-screen`.
+
+### Behavior
+
+- When a row has a primary action, make the full row clickable and give it a
+  cue visible before hover. Keep any secondary controls independently operable.
+- Lead with a summary. Cap long lists with “Show more.”
+- Use one loading skeleton shaped like the final content. Keep it in place
+  until the result is known, then show the content or the applicable empty state.
+- Use one filled button for the view’s primary action. Keep one modal open at
+  a time. Handle a related choice inline or as a step in the same dialog.
+- Store active tabs and filters in the URL so links and refreshes restore the view.
+
+### Consistency
+
+- Reuse the existing component. Apply shared changes to every sibling page
+  that uses the same pattern.
+- Use recognizable logos for brands, dependencies, and integrations where
+  possible. Give each logo an accessible name.
+- Reserve monospace for literal machine text such as code, commands, and IDs,
+  and for existing button and badge themes. Use body type for menu and dropdown options.
+- Draw charts with straight segments and square marks. Always render isolated
+  data points, including a series with a single observation.
 
 ## Route the request
 

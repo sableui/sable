@@ -1868,6 +1868,7 @@ const REQUIRED_TASKS = [
 	"reviewing-a-design.md",
 	"learning-from-builds.md",
 	"building-a-page.md",
+	"typesetting-a-screen.md",
 	"building-a-tool.md",
 	"building-an-expressive-surface.md",
 	"adding-a-component.md",

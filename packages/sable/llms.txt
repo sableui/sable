@@ -200,6 +200,7 @@ Design and build:
 - [llms/tasks/designing-a-surface.md](./llms/tasks/designing-a-surface.md) — brief, art direction, content-led composition, purposeful behavior
 - [llms/tasks/choosing-a-component.md](./llms/tasks/choosing-a-component.md) — look-alike components that do different jobs, and how to pick
 - [llms/tasks/building-a-page.md](./llms/tasks/building-a-page.md) — page register: patterns, regions, type tiers, colour by role
+- [llms/tasks/typesetting-a-screen.md](./llms/tasks/typesetting-a-screen.md) — check type hierarchy, reading width, line breaks, font choice and loading
 - [llms/tasks/building-a-tool.md](./llms/tasks/building-a-tool.md) — workspace register: the shell, what to use instead of what, the traps
 - [llms/tasks/building-an-expressive-surface.md](./llms/tasks/building-an-expressive-surface.md) — games, consumer and playful surfaces: what motion, colour and art to turn up, with which parts, and where to stop
 - [llms/tasks/building-a-chat.md](./llms/tasks/building-a-chat.md) — a real chat on any streaming source: who owns what, the turn lifecycle mapped to props, every failure state, a11y, safe Markdown

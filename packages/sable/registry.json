@@ -33369,7 +33369,7 @@
       ],
       "rules": [
         {
-          "rule": "One paired utility per text node. Compose it with a color and margin only.",
+          "rule": "Use one paired utility per text node. Keep its size, weight, line height and tracking together.",
           "why": "Each utility is a tuned set of size, weight, leading and tracking. Splitting it into text-* + font-* + tracking-* breaks the tuning and every theme override of it.",
           "enforcedBy": "sable-lint: decomposed-type"
         },
@@ -33485,7 +33485,7 @@
         {
           "never": "Uppercase in product chrome: nav and menu group labels, page eyebrows, table headers, section titles.",
           "instead": "Sentence-case text-caption or text-label-md in muted-foreground; hierarchy from size, weight and space.",
-          "why": "Tracked capitals spread across a UI read as shouting and slow word recognition. The eyebrow tier (text-overline, or Label `eyebrow`) is an editorial accent: at most one per marketing view. text-label-xs is a sentence-case label, not an eyebrow."
+          "why": "A clear heading names the section once. Sentence case preserves familiar word shapes and lets repeated controls stay visually secondary."
         },
         {
           "never": "Display tiers inside product UI, or two display sizes in one view.",
@@ -33499,7 +33499,7 @@
             "small-reading-text"
           ],
           "instead": "Start-aligned and ragged at body-md; body-xs only for dense data.",
-          "why": "Justification opens rivers on the web, which has no hyphenation control; 12px prose fails people with low vision."
+          "why": "On narrow lines, justification can leave distracting gaps between words. Start alignment keeps word spacing even in either reading direction. The body tier gives paragraphs a readable size and line height."
         },
         {
           "never": "Changing the root font-size (html { font-size: 14px }) to make a product denser.",
