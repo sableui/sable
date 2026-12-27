@@ -159,6 +159,8 @@ function AreaSwitcher({
 			{areas.map((area) => (
 				<Pill
 					key={area.id}
+					// The drawer's top-level switch: the size that shares a row height with controls.
+					size="lg"
 					selected={area.id === activeArea}
 					onClick={() => onSelect(area.home)}
 				>
@@ -225,6 +227,7 @@ function DocsNav({
 	onOpenSearch,
 	activeVariant = "content",
 	showSearch = true,
+	size = "md",
 }: {
 	sections: NavSection[]
 	current: string
@@ -233,6 +236,8 @@ function DocsNav({
 	activeVariant?: SideNavActiveVariant
 	/** The desktop header carries search; the mobile drawer keeps its own. */
 	showSearch?: boolean
+	/** The phone drawer takes `lg`: 16px rows at a touch height. The desktop rail stays `md`. */
+	size?: "md" | "lg"
 }) {
 	// A long area (Components) folds by section. One section has nothing to fold.
 	const collapsible = sections.length > 1
@@ -277,11 +282,11 @@ function DocsNav({
 				// The drawer's own trigger. Its ⌘K listener and the top bar's are both
 				// mounted while the drawer is open; the first claims the keystroke, so
 				// it fires once.
-				<CommandMenuTrigger size="sm" onOpen={onOpenSearch} />
+				<CommandMenuTrigger size={size === "lg" ? "md" : "sm"} onOpen={onOpenSearch} />
 			) : null}
 			{/* gap-6 separates plain groups. Folding groups sit close: a closed one
 			    is a single row, and its label's own top padding spaces an open one. */}
-			<SideNav className={collapsible ? "gap-1" : "gap-6"} activeVariant={activeVariant}>
+			<SideNav size={size} className={collapsible ? "gap-1" : "gap-6"} activeVariant={activeVariant}>
 				{sections.map((section) => (
 					<SideNavGroup
 						key={section.title}
@@ -541,6 +546,7 @@ export function DocsShell({
 										}}
 									/>
 									<DocsNav
+										size="lg"
 										sections={sections}
 										current={current}
 										onSelect={(slug) => {

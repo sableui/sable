@@ -138,6 +138,10 @@ export function SideNavGroup({
 	children,
 	...props
 }: SideNavGroupProps) {
+	// The label steps up with the rows: a 12px caption over 16px rows reads as
+	// a different list, and its 30px button is under a phone's touch floor.
+	const { size } = useContext(SideNavContext)
+	const labelType = size === "lg" ? "text-body-sm" : "text-caption"
 	if (collapsible && label) {
 		return (
 			<Collapsible
@@ -149,7 +153,7 @@ export function SideNavGroup({
 				// vanishing in one step when the panel unmounts.
 				render={<div className={cn("flex flex-col", className)} {...props} />}
 			>
-				<CollapsibleTrigger className="flex w-full items-center justify-between gap-2 rounded-[var(--nav-item-radius,var(--radius-sm))] mt-1.5 px-3 py-1.5 text-start text-caption text-muted-foreground motion-interactive hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+				<CollapsibleTrigger className={cn("flex w-full items-center justify-between gap-2 rounded-[var(--nav-item-radius,var(--radius-sm))] mt-1.5 px-3 text-start text-muted-foreground motion-interactive hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", size === "lg" ? "py-2" : "py-1.5", labelType)}>
 					<span title={typeof label === "string" ? label : undefined} className="min-w-0 truncate">{label}</span>
 					<CollapsibleIndicator direction="end" className="shrink-0" />
 				</CollapsibleTrigger>
@@ -160,7 +164,7 @@ export function SideNavGroup({
 	return (
 		<div className={cn("flex flex-col gap-0.5", className)} {...props}>
 			{label ? (
-				<div className="px-3 pt-3 pb-1 text-caption text-muted-foreground">
+				<div className={cn("px-3 pt-3 pb-1 text-muted-foreground", labelType)}>
 					{label}
 				</div>
 			) : null}

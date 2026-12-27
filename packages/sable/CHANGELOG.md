@@ -33,6 +33,7 @@
 
 ### Fixes
 
+- **SideNav group labels follow the nav's size.** At `size="lg"` a group label is 13px with a 36px button, where it stayed a 12px caption over 15px rows.
 - `Fieldset` `disabled` sets the native attribute, so a plain `Button` inside turns off too.
 - `text-display-4xl` is never smaller than `text-display-3xl`. On narrow screens it was.
 - `BarChart` value labels on negative bars no longer print over the axis labels, in columns
