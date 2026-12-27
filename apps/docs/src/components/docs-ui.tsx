@@ -158,7 +158,7 @@ function PageActions({ href }: { href: string }) {
 	const claudeMark = brandIconSet({ name: "claude", variant: "brands", title: "" })
 	return (
 		<ButtonGroup aria-label="Page actions">
-			<Button variant="outline" size="sm" iconStart={<Icon name={copied ? "check" : "copy"} />} onClick={copy}>
+			<Button variant="secondary" size="sm" iconStart={<Icon name={copied ? "check" : "copy"} />} onClick={copy}>
 				{/* Both labels share one grid cell, so the button keeps the width of
 				    the longer one: swapped in place, "Copied" shrank it by 20px and
 				    slid the menu button beside it under the pointer. */}
@@ -168,7 +168,7 @@ function PageActions({ href }: { href: string }) {
 				</span>
 			</Button>
 			<Menu>
-				<MenuTrigger render={<Button variant="outline" size="icon-sm" aria-label="More page actions" />}>
+				<MenuTrigger render={<Button variant="secondary" size="icon-sm" aria-label="More page actions" />}>
 					<Icon name="chevron-down" />
 				</MenuTrigger>
 				<MenuContent align="end" className="w-80">

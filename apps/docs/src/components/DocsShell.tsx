@@ -8,7 +8,6 @@ import {
 	CommandMenuTrigger,
 	cn,
 	Icon,
-	Pill,
 	Region,
 	Sheet,
 	SheetContent,
@@ -145,7 +144,11 @@ function TopBar({
 	)
 }
 
-/** The area nav for the mobile drawer, where the top bar is not rendered. */
+/**
+ * The area nav for the mobile drawer, where the top bar is not rendered: the
+ * same three destinations, as a list. The current area is marked by its ink,
+ * not a fill, so the one filled row in the drawer is the current page.
+ */
 function AreaSwitcher({
 	areas,
 	activeArea,
@@ -156,21 +159,25 @@ function AreaSwitcher({
 	onSelect: (home: string) => void
 }) {
 	return (
-		<nav aria-label="Sections" className="mb-4 flex flex-wrap gap-2">
+		<SideNav aria-label="Sections" size="lg" className={cn(DRAWER_OUTSET, "mb-4 border-b border-hairline pb-4")}>
 			{areas.map((area) => (
-				<Pill
+				<SideNavItem
 					key={area.id}
-					// The drawer's top-level switch: the size that shares a row height with controls.
-					size="lg"
-					selected={area.id === activeArea}
+					label={area.label}
+					aria-current={area.id === activeArea ? "true" : undefined}
+					className={cn("font-medium", area.id !== activeArea && "text-muted-foreground")}
 					onClick={() => onSelect(area.home)}
-				>
-					{area.label}
-				</Pill>
+				/>
 			))}
-		</nav>
+		</SideNav>
 	)
 }
+
+/**
+ * A row's fill runs past the drawer's text edge by the row's own inset, so the
+ * row labels, the group labels and the search field share one left edge.
+ */
+const DRAWER_OUTSET = "-mx-3"
 
 /** Opens the Customize panel. `onOpen` marks an explicit open, which moves focus into the panel. */
 function CustomizeToggle({ compact = false, onOpen }: { compact?: boolean; onOpen: () => void }) {
@@ -297,7 +304,7 @@ function DocsNav({
 			) : null}
 			{/* gap-6 separates plain groups. Folding groups sit close: a closed one
 			    is a single row, and its label's own top padding spaces an open one. */}
-			<SideNav size={size} className={collapsible ? "gap-1" : "gap-6"} activeVariant={activeVariant}>
+			<SideNav size={size} className={cn(collapsible ? "gap-1" : "gap-6", size === "lg" && DRAWER_OUTSET)} activeVariant={activeVariant}>
 				{sections.map((section) => (
 					<SideNavGroup
 						key={section.title}
