@@ -121,6 +121,12 @@ const ADVANCED_BODY = "[--panel-inset:--spacing(3)] [&>section]:pb-1"
  * domain with the ladder it resolves to beneath it, the way a design tool's
  * inspector reads. Mode, reset and export sit in a footer both views share.
  */
+/**
+ * The header and footer bars' padding. The desktop panel is tight tool chrome;
+ * the phone sheet lines its bars up with the sections' 16px edge.
+ */
+const BAR_PAD = { panel: "p-2", sheet: "px-4 py-2" } as const
+
 export function Inspector({
 	className,
 	onClose,
@@ -439,7 +445,7 @@ export function Inspector({
 			    reachable by Tab, not read by a screen reader. */}
 			<div inert={pendingPreset ? true : undefined} className="contents">
 			{view === "tune" ? (
-				<header className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline p-2">
+				<header className={cn("flex shrink-0 items-center justify-between gap-2 border-b border-hairline", BAR_PAD[floating ? "panel" : "sheet"])}>
 					{/* The mode switch IS the title: it names what you are looking at and
 					    shows the way back, where a lone "Advanced" button only showed the way in. */}
 					<Segmented
@@ -457,14 +463,14 @@ export function Inspector({
 						    would open on Sable for anyone else; Export shares it as a file. */}
 						{sharable ? (
 							<ChromeTip label={share.copied ? "Link copied" : "Copy a link to this look"}>
-								<Button variant="ghost" size="icon-sm" aria-label={share.copied ? "Link copied" : "Copy a link to this look"} onClick={share.copy}>
+								<Button variant="ghost" size={floating ? "icon-sm" : "icon"} aria-label={share.copied ? "Link copied" : "Copy a link to this look"} onClick={share.copy}>
 									<Icon name={share.copied ? "check" : "share"} />
 								</Button>
 							</ChromeTip>
 						) : null}
 						{onClose ? (
 							<ChromeTip label="Close">
-								<Button variant="ghost" size="icon-sm" aria-label="Close customize" onClick={onClose}>
+								<Button variant="ghost" size={floating ? "icon-sm" : "icon"} aria-label="Close customize" onClick={onClose}>
 									<Icon name="xmark" />
 								</Button>
 							</ChromeTip>
@@ -474,7 +480,7 @@ export function Inspector({
 			) : (
 				// A view inside the panel, not a panel of its own: the only way out is
 				// back, so it has no close and no share of its own.
-				<header className="flex shrink-0 items-center gap-1 border-b border-hairline p-2">
+				<header className={cn("flex shrink-0 items-center gap-1 border-b border-hairline", BAR_PAD[floating ? "panel" : "sheet"])}>
 					<Button variant="ghost" size="icon-sm" aria-label="Back" onClick={() => setView("tune")}>
 						<Icon name="arrow-left" />
 					</Button>
@@ -503,14 +509,14 @@ export function Inspector({
 			{/* What applies to the whole look, pinned where it is always in reach:
 			    the page's mode, starting over, and taking the look away. */}
 			{view === "tune" ? (
-				<footer className="flex shrink-0 items-center justify-between gap-2 border-t border-hairline p-2">
-					<Segmented label="Color mode" size="sm" fill={false} value={preference} onChange={setPreference} options={MODES} />
+				<footer className={cn("flex shrink-0 items-center justify-between gap-2 border-t border-hairline", BAR_PAD[floating ? "panel" : "sheet"])}>
+					<Segmented label="Color mode" size={floating ? "sm" : "md"} fill={false} value={preference} onChange={setPreference} options={MODES} />
 					<div className="flex items-center gap-1">
 						{/* Reset all needs no confirm: Ctrl/Cmd+Z brings the cleared look back. */}
-						<Button variant="ghost" size="sm" onClick={doReset} disabled={!isCustomized}>
+						<Button variant="ghost" size={floating ? "sm" : "md"} onClick={doReset} disabled={!isCustomized}>
 							Reset all
 						</Button>
-						<Button size="sm" onClick={() => setView("export")}>
+						<Button size={floating ? "sm" : "md"} onClick={() => setView("export")}>
 							Export
 						</Button>
 					</div>

@@ -659,6 +659,9 @@ function Redirect({ to }: { to: string }) {
 	return null
 }
 
+/** Pages that are a grid of tiles, not a read: they keep the wide pane. */
+const GALLERY_PAGES = new Set(["blocks", "patterns", "icons"])
+
 export function App() {
 	const slug = useRoute()
 	const previousSlug = useRef(slug)
@@ -681,7 +684,8 @@ export function App() {
 		return () => observer.disconnect()
 	}, [slug])
 	// Layout width is fluid within the available pane; prose caps itself.
-	const width = "var(--docs-column)"
+	const gallery = GALLERY_PAGES.has(slug)
+	const width = gallery ? "var(--docs-wide)" : "var(--docs-column)"
 	if (slug === "introduction") {
 		const Home = pages.introduction
 		// The same shell as every docs page, so the header never jumps. While
@@ -763,7 +767,7 @@ export function App() {
 		)
 	}
 	return (
-		<DocsShell areas={areas} current={slug} max={width}>
+		<DocsShell areas={areas} current={slug} max={width} gallery={gallery}>
 			<RouteBoundary slug={slug} fallback={<DocPageSkeleton />}>
 				<Page />
 			</RouteBoundary>

@@ -41,7 +41,7 @@ import { hasPreview, PREVIEW_LOADERS } from "../lib/previews"
 import type { PreviewSlug } from "../lib/preview-index"
 import site from "../site-meta.json"
 import { CurrentRouteContext, PageTrailContext, hrefFor } from "../lib/router"
-import { codeSpans } from "./Markdown"
+import { codeSpans, slugifyHeading } from "./Markdown"
 import { PreviewMotionMenu, PreviewMotionScope, PreviewReplayButton, usePreviewMotion } from "./preview-motion"
 import { ReadingTable } from "./ReadingTable"
 
@@ -84,7 +84,7 @@ export function PageHeader({
 				// `_p`, not `>p`: the header nests its description beside the title.
 				// The title's row is one control tall with or without actions, so it
 				// sits at the same height on the pages that have none.
-				className="mb-12 gap-2 pb-0 [&_h1]:flex [&_h1]:min-h-(--control-md) [&_h1]:items-center [&_p]:max-w-(--measure-prose) [&_p]:text-body-md"
+				className="mb-12 gap-3 pb-0 [&_h1]:flex [&_h1]:min-h-(--control-md) [&_h1]:items-center sm:[&_h1]:text-heading-1 [&_p]:max-w-(--measure-prose) [&_p]:text-body-lg"
 			/>
 		</>
 	)
@@ -231,18 +231,20 @@ export function Section({
 	children?: ReactNode
 }) {
 	return (
-		<section id={id} className="mt-14 scroll-mt-24 first:mt-0">
+		<section id={id ?? slugifyHeading(title)} data-toc={title} className="mt-14 scroll-mt-24 first:mt-0">
 			{/* Sable's own SectionHeader, dogfooded; the docs set the measure and a
 			    reading-size description. Its tier is the guides' h2 too (Markdown). */}
 			<SectionHeader
 				title={title}
 				description={typeof description === "string" ? codeSpans(description) : description}
-				className="max-w-(--measure-prose) [&_p]:text-body-md"
+				// The line under a section's heading is the section's first paragraph,
+				// so it reads in the body colour like the paragraphs after it.
+				className="max-w-(--measure-prose) [&_p]:text-body-md [&_p]:text-foreground"
 			/>
 			{/* Stacked with one gap, so consecutive examples never touch. Example
 			    applies its className to the stage INSIDE its frame, so a margin
 			    passed to it spaced the content, not the boxes. */}
-			{children ? <div className="docs-section-body mt-6 grid min-w-0 gap-4">{children}</div> : null}
+			{children ? <div className="docs-section-body mt-4 grid min-w-0 gap-4">{children}</div> : null}
 		</section>
 	)
 }

@@ -155,6 +155,14 @@ type Block =
 	| { kind: "table"; head: string[]; rows: string[][] }
 	| { kind: "quote"; text: string }
 
+/** A heading's words without its markup, for a contents list. */
+function plainText(text: string): string {
+	return text
+		.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+		.replace(/[`*_]/g, "")
+		.trim()
+}
+
 export function slugifyHeading(text: string): string {
 	return text
 		.toLowerCase()
@@ -305,6 +313,7 @@ function Block({ block, index, base }: { block: Block; index: number; base?: str
 			return (
 				<Tag
 					id={block.id}
+					data-toc={block.level === 2 ? plainText(block.text) : undefined}
 					className={cn(
 						HEADING_CLASS[block.level],
 						// The scroll offset clears the sticky top bar, so an anchored

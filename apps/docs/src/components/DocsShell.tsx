@@ -1,3 +1,4 @@
+import { OnThisPage } from "./OnThisPage"
 import {
 	AppHeader,
 	AppShell,
@@ -220,6 +221,9 @@ function revealCurrentRow(nav: HTMLElement) {
  * `SideNav` / `SideNavGroup` / `SideNavItem` (the grouped sub-nav primitive). Used
  * inside the desktop `Sidebar` rail and the mobile drawer alike.
  */
+/** The most pages an area can hold and still show every section open on the rail. */
+const EXPANDED_LIMIT = 30
+
 function DocsNav({
 	sections,
 	current,
@@ -244,15 +248,22 @@ function DocsNav({
 	// One section open at a time by default: the one holding the current page,
 	// which on an area's home is its first. A reader may open more by hand.
 	const currentSection = sections.find((section) => section.items.some((item) => item.slug === current))?.title ?? sections[0]?.title
-	const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set(currentSection ? [currentSection] : []))
+	// A short area (Docs: about twenty pages) shows its whole map on the desktop
+	// rail. A long one (Components) would run thousands of pixels, and the phone
+	// drawer is short, so those keep one section open at a time.
+	const expanded = size === "md" && sections.reduce((count, section) => count + section.items.length, 0) <= EXPANDED_LIMIT
+	const [open, setOpen] = useState<ReadonlySet<string>>(
+		() => new Set(expanded ? sections.map((section) => section.title) : currentSection ? [currentSection] : []),
+	)
 	// Arriving in another section (a link, search, back) folds the rest and
 	// opens that one, so the rail always shows where you are and stays short.
 	const lastSection = useRef(currentSection)
 	useEffect(() => {
 		if (lastSection.current === currentSection) return
 		lastSection.current = currentSection
-		setOpen(new Set(currentSection ? [currentSection] : []))
-	}, [currentSection])
+		if (expanded) setOpen((prev) => (currentSection && !prev.has(currentSection) ? new Set(prev).add(currentSection) : prev))
+		else setOpen(new Set(currentSection ? [currentSection] : []))
+	}, [currentSection, expanded])
 	const toggle = (title: string, next: boolean) =>
 		setOpen((prev) => {
 			const set = new Set(prev)
@@ -322,6 +333,7 @@ export function DocsShell({
 	current,
 	max = "content",
 	bare = false,
+	gallery = false,
 	title,
 	children,
 }: {
@@ -333,6 +345,8 @@ export function DocsShell({
 	 * and entrance.
 	 */
 	bare?: boolean
+	/** A gallery page: the wide pane, with no reading column and no section rail. */
+	gallery?: boolean
 	/** Document title; defaults to the route's h1 followed by "— Sable". */
 	title?: string
 	/**
@@ -376,6 +390,8 @@ export function DocsShell({
 		return () => root.removeAttribute("data-docs-shell")
 	}, [])
 	const routeContent = useRef<HTMLDivElement>(null)
+	// A reading page: one text column with its sections in a rail beside it.
+	const reading = !bare && !gallery && max !== "full"
 	const previousRoute = useRef(current)
 	useEffect(() => {
 		const changed = previousRoute.current !== current
@@ -388,6 +404,8 @@ export function DocsShell({
 			document.title = title ?? `${heading.textContent?.trim()} — Sable`
 			if (changed) {
 				heading.tabIndex = -1
+				// Focus lands here for screen readers; a title is not a control, so it takes no ring.
+				heading.style.outline = "none"
 				heading.focus({ preventScroll: true })
 			}
 			return true
@@ -579,6 +597,8 @@ export function DocsShell({
 				<Sidebar surface="page" className="lg:top-[var(--nav-height,56px)] lg:h-[calc(100vh-var(--nav-height,56px))]">
 					<SidebarNav>
 						<DocsNav
+							// A new area starts from its own open sections.
+							key={activeArea.id}
 							sections={sections}
 							current={current}
 							onSelect={navigate}
@@ -624,10 +644,18 @@ export function DocsShell({
 				) : (
 					<Region max={max} className="box-border py-10 lg:py-14">
 						{/* Re-keyed per route so each navigation plays a soft entrance. */}
-						<div key={current} ref={routeContent} className="animate-fade-up">
-							<CurrentRouteContext.Provider value={current}>
-								<PageTrailContext.Provider value={trail}>{children}</PageTrailContext.Provider>
-							</CurrentRouteContext.Provider>
+						{/* The rail gives way to the Customize panel: both will not fit beside the text. */}
+						<div className={reading && !customizer.open ? "xl:grid xl:grid-cols-[minmax(0,var(--docs-text))_15rem] xl:gap-12" : undefined}>
+							<div key={current} ref={routeContent} className={cn("min-w-0 animate-fade-up", reading && "docs-reading")}>
+								<CurrentRouteContext.Provider value={current}>
+									<PageTrailContext.Provider value={trail}>{children}</PageTrailContext.Provider>
+								</CurrentRouteContext.Provider>
+							</div>
+							{reading && !customizer.open ? (
+								<div className="sticky top-[calc(var(--nav-height,56px)+--spacing(10))] hidden self-start overflow-y-auto scrollbar-quiet xl:block xl:max-h-[calc(100dvh-var(--nav-height,56px)---spacing(20))]">
+									<OnThisPage key={current} container={routeContent} />
+								</div>
+							) : null}
 						</div>
 					</Region>
 				)}
@@ -657,7 +685,10 @@ export function DocsShell({
 					defaultSnapPoint={0.5}
 					modal={false}
 				>
-					<SheetContent side="bottom" className="h-dvh max-h-none gap-0 p-0">
+					{/* The sheet keeps its own height, grip and snap padding: zeroing them hid
+					    the grip and left a blank strip under the footer. Only the sides go
+					    flush, since the panel's bars and rules run edge to edge. */}
+					<SheetContent side="bottom" className="gap-2 px-0 [--sheet-p:--spacing(3)]">
 						<SheetTitle className="sr-only">Customize</SheetTitle>
 						{customizer.open ? (
 							<Suspense fallback={null}>

@@ -9,7 +9,16 @@
 /* Examples and tables fill the available pane. Prose keeps its separate
    --measure-prose cap; the reading measure does not constrain the whole app. */
 :root {
-	--docs-column: 80rem;
+	/* A reading page is one column: text, code and tables share its width, with
+	   the page's sections in a rail beside it. A gallery (blocks, patterns,
+	   icons) takes the wide pane instead. */
+	--docs-text: 45rem;
+	/* The text, a 3rem gap, the 15rem rail, and the page's own side padding. */
+	--docs-column: 67rem;
+	--docs-wide: 80rem;
+	/* Sable's own measure, kept for the demos: the reading column widens it for
+	   the docs' text, and a component shown inside a demo still gets the default. */
+	--docs-measure-default: var(--measure-prose);
 
 	/* Syntax colours for sugar-high, bound to Sable's tone tokens rather than a
 	   fixed palette: code re-colours with the theme, light/dark, and the
@@ -27,6 +36,15 @@
 }
 
 @layer components {
+	.docs-reading {
+		max-inline-size: var(--docs-text);
+		--measure-prose: var(--docs-text);
+	}
+
+	.docs-reading [data-docs-example] {
+		--measure-prose: var(--docs-measure-default);
+	}
+
 	/* Editorial children have their own width roles. These direct-child rules
 	   leave code blocks, tables, galleries and live examples at the layout width,
 	   and never reach into the components demonstrated inside those examples. */
