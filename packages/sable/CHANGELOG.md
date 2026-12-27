@@ -1,6 +1,6 @@
 # What's new
 
-## Unreleased
+## 0.35.0
 
 ### Breaking, or visible after upgrading
 
