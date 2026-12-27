@@ -16,7 +16,7 @@
  * before export and after import).
  */
 
-import { GAMUT_SAFETY, NEUTRAL_TOKENS, type Oklch, type ResolvedTheme, formatOklch as formatRaw, hexToOklch, hueDelta, isNeutral, maxChroma, mix, toGamut } from "./color"
+import { GAMUT_SAFETY, NEUTRAL_TOKENS, type Oklch, type ResolvedTheme, formatOklch as formatRaw, hexToOklch, hueDelta, isNeutral, maxChroma, mix, parseColor, toGamut } from "./color"
 import { STATUS_FILLS, fitFillToInk, inkFor, inkPolarity, labelContrast, markFor } from "@sableui/react/presets"
 import { chartPalette } from "./chart-palette"
 import { type FontEntry, findFont, googleFontsUrl, stackFor } from "./fonts"
@@ -1030,7 +1030,40 @@ export function lookDecls(look: Look, base: ThemeBase): LookDecls {
 	const harmony = look.harmony != null ? [`--theme-palette-harmony: ${round(look.harmony / 100, 0.01)};`] : []
 	const root = [...shapeDecls(look, base), ...harmony, ...light, ...shadowDecls(look, base, "light")]
 	const dark = [...darkCovering(light, colorDecls(look, base, "dark"), base), ...shadowDecls(look, base, "dark")]
-	return { root, dark }
+	return { root: [...root, ...legible(root, [])], dark: [...dark, ...legible(root, dark)] }
+}
+
+/** Below this a label cannot be read on its fill at all; a fitted pair sits well above it. */
+const UNREADABLE = 3
+
+/**
+ * The last check on what is about to be written: every fill the look sets
+ * keeps a label that can be read on it, in the mode it lands in.
+ *
+ * Each pair is fitted where it is made, but the two halves reach a mode by
+ * different routes. The light block applies in dark mode too, and darkCovering
+ * can only cover a token whose dark value it was able to read: where the
+ * browser reported a colour in a form the parser did not take, the light fill
+ * stayed under the dark label (a black primary under a near-black label, in
+ * one browser only). So the pairs are measured as they resolve, `under` first
+ * and `block` over it, and a label that cannot be read is replaced with the
+ * ink that can. Returns the declarations to add to `block`.
+ */
+function legible(under: readonly string[], block: readonly string[]): string[] {
+	const values = new Map<string, Oklch>()
+	for (const decl of [...under, ...block]) {
+		const colon = decl.indexOf(":")
+		const parsed = parseColor(decl.slice(colon + 1).replace(/;\s*$/, ""))
+		if (parsed && [parsed.l, parsed.c, parsed.h].every(Number.isFinite)) values.set(decl.slice(0, colon).trim(), parsed)
+	}
+	const out: string[] = []
+	for (const [token, fill] of values) {
+		const ink = values.get(`${token}-foreground`)
+		if (!ink || fill.a < 0.999) continue
+		if (labelContrast(ink, fill).ratio >= UNREADABLE) continue
+		out.push(`${token}-foreground: ${formatOklch(inkOn(fill))};`)
+	}
+	return out
 }
 
 /**

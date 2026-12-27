@@ -40,7 +40,20 @@ function labToLch(L: number, a: number, b: number, alpha: number): Oklch {
 	return { l: L, c, h, a: alpha }
 }
 
-const num = (s: string) => (s.trim().endsWith("%") ? Number.parseFloat(s) / 100 : Number.parseFloat(s))
+/**
+ * One component of a computed colour. `none` (a powerless hue, a missing
+ * channel) is 0, as the colour spec reads it; anything else unreadable is 0
+ * too, so a NaN never reaches the page as a colour.
+ */
+const num = (s: string) => {
+	const n = s.trim().endsWith("%") ? Number.parseFloat(s) / 100 : Number.parseFloat(s)
+	return Number.isFinite(n) ? n : 0
+}
+/** A number as browsers serialise them: signed, with an optional exponent (WebKit writes `1e-05`, and negatives for out-of-gamut channels). */
+const N = "(-?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[-+]?\\d+)?|none)"
+const ALPHA = "(?:\\s*[,/]\\s*([^\\s)]+))?"
+const RGB = new RegExp(`^rgba?\\(\\s*${N}[\\s,]+${N}[\\s,]+${N}${ALPHA}\\s*\\)$`, "i")
+const SRGB = new RegExp(`^color\\(\\s*srgb\\s+${N}\\s+${N}\\s+${N}${ALPHA}\\s*\\)$`, "i")
 
 /** Parse a computed color string (oklch / oklab / rgb / color(srgb)). */
 export function parseColor(value: string): Oklch | null {
@@ -48,18 +61,18 @@ export function parseColor(value: string): Oklch | null {
 	let m = v.match(/^oklch\(\s*([^\s]+)\s+([^\s]+)\s+([^\s/)]+)(?:\s*\/\s*([^\s)]+))?\s*\)$/i)
 	if (m) {
 		const l = num(m[1]) > 1.5 ? num(m[1]) / 100 : num(m[1])
-		return { l, c: Number.parseFloat(m[2]) || 0, h: Number.parseFloat(m[3]) || 0, a: m[4] ? num(m[4]) : 1 }
+		return { l, c: num(m[2]), h: num(m[3]), a: m[4] ? num(m[4]) : 1 }
 	}
 	m = v.match(/^oklab\(\s*([^\s]+)\s+([^\s]+)\s+([^\s/)]+)(?:\s*\/\s*([^\s)]+))?\s*\)$/i)
-	if (m) return labToLch(num(m[1]) > 1.5 ? num(m[1]) / 100 : num(m[1]), Number.parseFloat(m[2]), Number.parseFloat(m[3]), m[4] ? num(m[4]) : 1)
-	m = v.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.%]+))?\s*\)$/i)
+	if (m) return labToLch(num(m[1]) > 1.5 ? num(m[1]) / 100 : num(m[1]), num(m[2]), num(m[3]), m[4] ? num(m[4]) : 1)
+	m = v.match(RGB)
 	if (m) {
-		const [r, g, b] = [m[1], m[2], m[3]].map((x) => srgbToLinear(Number(x) / 255))
+		const [r, g, b] = [m[1], m[2], m[3]].map((x) => srgbToLinear(Math.min(1, Math.max(0, num(x) / 255))))
 		return labToLch(...linearRgbToOklab(r, g, b), m[4] ? num(m[4]) : 1)
 	}
-	m = v.match(/^color\(\s*srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.%]+))?\s*\)$/i)
+	m = v.match(SRGB)
 	if (m) {
-		const [r, g, b] = [m[1], m[2], m[3]].map((x) => srgbToLinear(Number(x)))
+		const [r, g, b] = [m[1], m[2], m[3]].map((x) => srgbToLinear(Math.min(1, Math.max(0, num(x)))))
 		return labToLch(...linearRgbToOklab(r, g, b), m[4] ? num(m[4]) : 1)
 	}
 	return null

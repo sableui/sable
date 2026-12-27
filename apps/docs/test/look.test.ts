@@ -14,6 +14,8 @@ import {
 	sanitizeLook,
 	toCss,
 } from "../src/customizer/look"
+import { type Oklch, parseColor } from "../src/customizer/color"
+import { labelContrast } from "@sableui/react/presets"
 
 /*
  * The look arrives from outside: a share link anyone can edit, and a stored
@@ -168,5 +170,51 @@ describe("export coverage", () => {
 		// Under a preset at --type-base 14, a 14px body is written as 16px.
 		const decls = lookDecls({ ...DEFAULT_LOOK, typeBase: 14 }, { ...BASE, rhythm: { ...DEFAULT_RHYTHM, typeBase: 14 } }).root
 		expect(decls).toContain("--type-body-md-size: 16px;")
+	})
+})
+
+/*
+ * The colours a preset resolves to are read from the browser, and a browser
+ * may report one in a form the parser does not take. The look must still
+ * leave every fill with a label that can be read on it, in both modes.
+ */
+describe("labels stay readable on their fills", () => {
+	const grey = (l: number): Oklch => ({ l, c: 0.003, h: 264, a: 1 })
+	const light = { background: grey(1), foreground: grey(0.15), primary: grey(0.15), "primary-foreground": grey(0.985) }
+	const dark = { background: grey(0.15), foreground: grey(0.972), primary: grey(0.972), "primary-foreground": grey(0.15) }
+	const withColors = (darkTokens: Record<string, Oklch>): ThemeBase => ({ ...BASE, colors: { light, dark: darkTokens } as ThemeBase["colors"] })
+
+	/** A block's colours as they resolve: `under` first, `block` over it. */
+	const resolved = (under: string[], block: string[]) => {
+		const out = new Map<string, Oklch>()
+		for (const decl of [...under, ...block]) {
+			const colon = decl.indexOf(":")
+			const parsed = parseColor(decl.slice(colon + 1).replace(/;\s*$/, ""))
+			if (parsed) out.set(decl.slice(0, colon), parsed)
+		}
+		return out
+	}
+	const ratio = (colors: Map<string, Oklch>, token: string) => labelContrast(colors.get(`${token}-foreground`) as Oklch, colors.get(token) as Oklch).ratio
+
+	it("keeps the primary's label readable in dark mode when a dark colour could not be read", () => {
+		// Dark `foreground` and `primary` are missing, as when their computed values did not parse.
+		const { "primary-foreground": ink, background } = dark
+		const decls = lookDecls({ ...DEFAULT_LOOK, primary: "neutral" }, withColors({ background, "primary-foreground": ink }))
+		expect(ratio(resolved(decls.root, decls.dark), "--primary")).toBeGreaterThanOrEqual(3)
+		expect(ratio(resolved(decls.root, []), "--primary")).toBeGreaterThanOrEqual(3)
+	})
+
+	it("leaves a readable pair as it was fitted", () => {
+		const decls = lookDecls({ ...DEFAULT_LOOK, primary: "neutral" }, withColors(dark))
+		expect(decls.dark.filter((decl) => decl.startsWith("--primary-foreground:"))).toHaveLength(1)
+	})
+
+	it("reads the colour forms browsers report", () => {
+		expect(parseColor("oklch(0.972 0 none)")).toMatchObject({ l: 0.972, c: 0, h: 0 })
+		expect(parseColor("color(srgb 1e-05 0.5 -0.01)")?.l).toBeGreaterThan(0)
+		expect(parseColor("color(srgb 0.04 0.043 0.047 / 0.5)")?.a).toBe(0.5)
+		expect(parseColor("rgb(10, 11, 12)")?.l).toBeCloseTo(0.15, 1)
+		const lab = parseColor("oklab(0.5 none 0.1)") as Oklch
+		expect([lab.l, lab.c, lab.h].every(Number.isFinite)).toBe(true)
 	})
 })
