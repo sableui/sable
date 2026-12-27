@@ -36,8 +36,12 @@
 }
 
 @layer components {
+	/* Centred in whatever room it has: beside the rail the track is exactly its
+	   width, and where there is no rail (a tablet, Customize open) the spare
+	   room splits evenly instead of pooling on the right. */
 	.docs-reading {
 		max-inline-size: var(--docs-text);
+		margin-inline: auto;
 		--measure-prose: var(--docs-text);
 	}
 
