@@ -129,3 +129,31 @@
 html[data-intro] {
 	overflow: hidden;
 }
+
+/* A Customize change restyles every element on the page, because the look's
+   tokens live on :root. While the panel is open, a section that is off
+   screen sits that out: the browser skips its style, layout and paint until
+   it scrolls near. The size is always declared, so the browser already
+   remembers each section's real height when the panel opens and nothing
+   moves. */
+.docs-reading section[data-toc] {
+	contain-intrinsic-size: auto 30rem;
+}
+
+html[data-customize-open] .docs-reading section[data-toc] {
+	content-visibility: auto;
+	/* Skipping a section's contents also clips its paint to its box. The margin
+	   lets a focus ring or shadow at the section's edge through. */
+	overflow-clip-margin: 1rem;
+}
+
+/* The panel's own sections scroll inside it; the ones out of view skip the same work. */
+[data-canvas-chrome] section {
+	content-visibility: auto;
+	contain-intrinsic-size: auto 18rem;
+}
+
+/* See GESTURE_ATTR in customizer/apply.ts. */
+html[data-look-gesture] :where(*, *::before, *::after) {
+	transition: none !important;
+}

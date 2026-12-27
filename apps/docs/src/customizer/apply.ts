@@ -17,6 +17,10 @@ import type { LookDecls } from "./look"
  *   reader. During a continuous change (a drag, a scrub, a held arrow key) they
  *   wait until the value settles: they are informational, and the controls
  *   themselves never wait.
+ * - While a gesture runs, the page's transitions are off (GESTURE_ATTR): each
+ *   step otherwise starts a transition on every element whose colour or size
+ *   moved, and the page is restyled again for every frame those run. Measured
+ *   on a guide page, that was about 30% of each drag frame.
  * - Anything that watches <head> for theme changes (GradientArt, the iPhone
  *   preview bridge) hears about a CSSOM write through a comment node, at most
  *   every SIGNAL_MS while a drag runs and once when it settles.
@@ -24,6 +28,8 @@ import type { LookDecls } from "./look"
 
 export const LOOK_STYLE_ID = "sable-docs-look"
 const SELECTORS = [":root:root:root", ":root:root:root.dark"] as const
+/** On <html> while a drag, a scrub or a held key is changing the look (app.css turns transitions off under it). */
+export const GESTURE_ATTR = "data-look-gesture"
 /** Changes closer together than this are one continuous gesture. */
 const SETTLE_MS = 120
 /** How often a running gesture tells theme watchers (GradientArt) to repaint. */
@@ -39,6 +45,17 @@ let lastSignal = Number.NEGATIVE_INFINITY
 let settleTimer = 0
 let marker: Comment | null = null
 let revision = 0
+/*
+ * A restyle of the whole page can take longer than a frame: several frames on
+ * a phone. Written every frame, those restyles run back to back and the main
+ * thread never comes up for air, so the control under the finger stops
+ * following it. When a write's frame runs over PACE_OVER, the next write waits
+ * as long as that one took (up to PACE_MAX): the thumb and the panel keep
+ * moving in between, and the page catches up at the rate the device can hold.
+ */
+const PACE_OVER = 24
+const PACE_MAX = 240
+let resumeAt = 0
 
 /*
  * A pointer held down is a gesture in progress, however slowly the frames
@@ -54,6 +71,7 @@ if (typeof window !== "undefined") {
 		if (!pointerHeld) return
 		pointerHeld = false
 		if (performance.now() - lastWrite < SETTLE_MS * 4) settle()
+		else document.documentElement.removeAttribute(GESTURE_ATTR)
 	}
 	window.addEventListener("pointerup", release, { capture: true, passive: true })
 	window.addEventListener("pointercancel", release, { capture: true, passive: true })
@@ -91,6 +109,12 @@ function rules(): [CSSStyleRule, CSSStyleRule] {
 
 function flush() {
 	writeFrame = 0
+	// Pacing (see PACE_OVER): during a drag, hold the next restyle until the
+	// page has had as long to itself as the last one took.
+	if (pointerHeld && pending && performance.now() < resumeAt) {
+		writeFrame = requestAnimationFrame(flush)
+		return
+	}
 	const next = pending
 	pending = null
 	if (!next) return
@@ -114,7 +138,16 @@ function flush() {
 		}
 		;(applied as [Block, Block])[i] = block
 	})
-	if (changed) afterWrite()
+	if (changed) {
+		afterWrite()
+		// The restyle this write causes runs after this callback, in the same
+		// frame; the next frame's start is when it finished.
+		const wrote = performance.now()
+		requestAnimationFrame(() => {
+			const cost = performance.now() - wrote
+			resumeAt = cost > PACE_OVER ? performance.now() + Math.min(cost, PACE_MAX) : 0
+		})
+	}
 }
 
 /** Apply the look's declarations: coalesced to one CSSOM write per animation frame. */
@@ -144,6 +177,11 @@ function signal() {
 function settle() {
 	window.clearTimeout(settleTimer)
 	settleTimer = 0
+	// A frame later, so the last step lands before transitions come back and
+	// does not animate from the value before it.
+	requestAnimationFrame(() => {
+		if (!pointerHeld) document.documentElement.removeAttribute(GESTURE_ATTR)
+	})
 	signal()
 	for (const reader of readers) queued.add(reader)
 	scheduleProbes()
@@ -161,6 +199,7 @@ function afterWrite() {
 		runProbes([...readers])
 		return
 	}
+	document.documentElement.setAttribute(GESTURE_ATTR, "")
 	if (now - lastSignal >= SIGNAL_MS) signal()
 	// Released (or a burst of keys ended): settle once things go quiet.
 	if (!pointerHeld) settleTimer = window.setTimeout(settle, SETTLE_MS)

@@ -389,6 +389,11 @@ export function DocsShell({
 		root.toggleAttribute("data-docs-shell", true)
 		return () => root.removeAttribute("data-docs-shell")
 	}, [])
+	// app.css lets off-screen sections skip a look change while the panel is open.
+	useLayoutEffect(() => {
+		document.documentElement.toggleAttribute("data-customize-open", customizer.open)
+		return () => document.documentElement.removeAttribute("data-customize-open")
+	}, [customizer.open])
 	const routeContent = useRef<HTMLDivElement>(null)
 	// A reading page: one text column with its sections in a rail beside it.
 	const reading = !bare && !gallery && max !== "full"
