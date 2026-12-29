@@ -79,7 +79,7 @@ import { PanelSection, PropertyGroup, PropertyRow, ScrubField, Select, SelectCon
   <PropertyGroup label="Tones" summary="Brand only">
     <PropertyRow label="Scheme">
       <Select value="brand">
-        <SelectTrigger size="xs" />
+        <SelectTrigger aria-label="Scheme" size="xs" />
         <SelectContent>
           <SelectItem value="brand">Brand only</SelectItem>
           <SelectItem value="harmonize">Harmonize</SelectItem>
@@ -104,7 +104,7 @@ import { PanelSection, PropertyPair, ScrubField, Select, SelectContent, SelectIt
   <PropertyPair>
     <ScrubField label="Opacity" value={100} min={0} max={100} suffix="%" />
     <Select value="normal">
-      <SelectTrigger size="xs" />
+      <SelectTrigger aria-label="Blend mode" size="xs" />
       <SelectContent>
         <SelectItem value="normal">Normal</SelectItem>
         <SelectItem value="multiply">Multiply</SelectItem>
@@ -125,7 +125,7 @@ import { PanelSection, PropertyRow, Select, SelectContent, SelectItem, SelectTri
   </PropertyRow>
   <PropertyRow label="Direction">
     <Select value="both">
-      <SelectTrigger size="xs" />
+      <SelectTrigger aria-label="Direction" size="xs" />
       <SelectContent>
         <SelectItem value="both">Both</SelectItem>
         <SelectItem value="horizontal">Horizontal</SelectItem>

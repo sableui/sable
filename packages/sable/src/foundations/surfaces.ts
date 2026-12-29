@@ -100,6 +100,34 @@ const surfaces: Foundation = {
 	],
 	details: [
 		{
+			lintId: "floating-surface",
+			title: "Use a floating surface for a popup",
+			why: "A menu needs to stand out from the card under it. The popover colors and a lighter edge preserve that distinction.",
+			before: "className=\"bg-card shadow-lg\"",
+			after: "className=\"bg-popover text-popover-foreground shadow-lg\"",
+		},
+		{
+			lintId: "surface-hover",
+			title: "Let hover follow the surface",
+			why: "A fixed hover color can match the background of a selected row. A relative fill stays visible on different surfaces.",
+			before: "className=\"hover:bg-muted\"",
+			after: "className=\"sable-surface-interactive\"",
+		},
+		{
+			lintId: "hand-derived-surface",
+			title: "Use a shared surface recipe",
+			why: "The well utility adjusts a recessed area to the surrounding surface. A fixed color mixture only accounts for one background.",
+			before: "style={{ background: \"color-mix(in srgb, var(--foreground) 6%, transparent)\" }}",
+			after: "className=\"sable-well\"",
+		},
+		{
+			lintId: "raw-z-index",
+			title: "Use named layers for overlays",
+			why: "A menu needs a predictable position relative to navigation and notifications. Keep small, local stacking values inside the component.",
+			before: "className=\"fixed z-50\"",
+			after: "className=\"fixed z-(--z-overlay)\"",
+		},
+		{
 			title: "A menu inside a dialog",
 			before: '<DialogContent className="bg-card">…</DialogContent>',
 			after: `<DialogContent>

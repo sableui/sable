@@ -14,7 +14,6 @@ import {
 	SheetTitle,
 	SheetTrigger,
 	Sidebar,
-	SidebarNav,
 	SideNav,
 	type SideNavActiveVariant,
 	SideNavGroup,
@@ -126,6 +125,7 @@ function TopBar({
 								key={area.id}
 								href={hrefFor(area.home)}
 								active={area.id === activeArea}
+								aria-current={area.id === activeArea ? "true" : undefined}
 								onClick={(event) => {
 									if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
 									event.preventDefault()
@@ -304,7 +304,7 @@ function DocsNav({
 			) : null}
 			{/* gap-6 separates plain groups. Folding groups sit close: a closed one
 			    is a single row, and its label's own top padding spaces an open one. */}
-			<SideNav size={size} className={cn(collapsible ? "gap-1" : "gap-6", size === "lg" && DRAWER_OUTSET)} activeVariant={activeVariant}>
+			<SideNav aria-label="Documentation" size={size} className={cn(collapsible ? "gap-1" : "gap-6", size === "lg" && DRAWER_OUTSET)} activeVariant={activeVariant}>
 				{sections.map((section) => (
 					<SideNavGroup
 						key={section.title}
@@ -316,6 +316,7 @@ function DocsNav({
 						{section.items.map((item) => (
 							<SideNavItem
 								key={item.slug}
+								className="scroll-my-1"
 								label={item.label}
 								active={current === item.slug}
 								// A real link: crawlable, middle-clickable, copyable. The click
@@ -567,6 +568,7 @@ export function DocsShell({
 									showCloseButton={false}
 									className="w-[320px] overflow-y-auto p-4 scrollbar-quiet"
 								>
+									<SheetTitle className="sr-only">Documentation navigation</SheetTitle>
 									<AreaSwitcher
 										areas={areas}
 										activeArea={bare ? "" : activeArea.id}
@@ -607,7 +609,7 @@ export function DocsShell({
 				// Meridian) is for a full-height rail, and starting it under the
 				// full-width top bar read as a pasted-on column.
 				<Sidebar surface="page" className="lg:top-[var(--nav-height,56px)] lg:h-[calc(100vh-var(--nav-height,56px))]">
-					<SidebarNav>
+					<div className="flex flex-1 flex-col overflow-y-auto overscroll-contain px-3 py-4 scrollbar-quiet">
 						<DocsNav
 							// A new area starts from its own open sections.
 							key={activeArea.id}
@@ -618,7 +620,7 @@ export function DocsShell({
 							showSearch={false}
 							activeVariant="content"
 						/>
-					</SidebarNav>
+					</div>
 				</Sidebar>
 			)}
 			overlays={

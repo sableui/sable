@@ -228,7 +228,7 @@ export const workspaceMeta: ComponentMeta = {
   <PanelGroup>
     <Panel label="Sources" width={240}>
       <PanelSection title="Sources">
-        <PropertyRow label="Filter"><Input placeholder="Search" /></PropertyRow>
+        <PropertyRow label="Filter"><Input aria-label="Filter" placeholder="Search" /></PropertyRow>
       </PanelSection>
     </Panel>
     <WorkspaceCanvas className="overflow-y-auto scrollbar-quiet">
@@ -254,7 +254,7 @@ export const workspaceMeta: ComponentMeta = {
       <PanelGroup>
         <Panel label="Navigation" width={220} narrow="hidden">
           <PanelSection title="Workspace">
-            <PropertyRow label="Team"><Input defaultValue="Studio" /></PropertyRow>
+            <PropertyRow label="Team"><Input aria-label="Team" defaultValue="Studio" /></PropertyRow>
           </PanelSection>
         </Panel>
         <WorkspaceCanvas className="flex flex-col">
@@ -277,7 +277,7 @@ export const workspaceMeta: ComponentMeta = {
           onOpenChange={(open) => !open && setSelected(null)}
         >
           <PanelSection title={selected ?? ""}>
-            <PropertyRow label="Status"><Input defaultValue="In progress" /></PropertyRow>
+            <PropertyRow label="Status"><Input aria-label="Status" defaultValue="In progress" /></PropertyRow>
           </PanelSection>
         </Panel>
       </PanelGroup>

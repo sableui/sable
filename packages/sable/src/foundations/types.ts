@@ -65,6 +65,8 @@ export interface FoundationNoGo {
 
 /** A small, measurable detail, shown as before/after code. */
 export interface FoundationDetail {
+	/** Stable anchor for a before/after pair verified against sable-lint. */
+	lintId?: string
 	title: string
 	before: string
 	after: string

@@ -3842,3 +3842,11 @@ html[data-sable-sheet-open-left][dir="rtl"] {
 	--motion-ease-spring: var(--motion-ease-decelerate) !important;
 	--motion-ease-bounce: var(--motion-ease-decelerate) !important;
 }
+
+/* Preserve the phone focus size even when a compact workspace, preset or
+   screen scale reduces the paired type tier. */
+@media (width < 40rem) and (pointer: coarse) {
+	:is(input, textarea).sable-field-text {
+		font-size: max(16px, calc(var(--type-body-lg-size, 1.0625rem) * var(--type-base, 16) / 16 * var(--screen-scale, 1)));
+	}
+}

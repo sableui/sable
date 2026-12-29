@@ -45,3 +45,5 @@ jobs:
         run: pnpm package:check
       - name: build docs (integration gate)
         run: pnpm docs:build
+      - name: verify navigation, mobile layout and loading in Chromium
+        run: PUPPETEER_EXECUTABLE_PATH="$(command -v google-chrome)" pnpm docs:verify-guardrails

@@ -1,3 +1,6 @@
+import { GuardrailSection } from "../../components/GuardrailSection"
+import { SettingsNav } from "./examples/SettingsNav"
+import settingsCode from "./examples/SettingsNav.tsx?raw"
 import {
 	Icon,
 	SideNav,
@@ -22,23 +25,9 @@ export function SideNavPage() {
 		<>
 			<PageHeader title="Side nav" lede={ledeFor(sideNavMeta)} />
 
-			<Section title="Basic" description="A light vertical nav that lives inside the page.">
-				<Example
-					code={`<div className="w-full max-w-60">
-  <SideNav aria-label="Settings">
-    <SideNavItem icon={<Icon name="user" />} label="Profile" active />
-    <SideNavItem icon={<Icon name="lock" />} label="Security" />
-    <SideNavItem icon={<Icon name="bell" />} label="Notifications" />
-  </SideNav>
-</div>`}
-				>
-					<div className="w-full max-w-60">
-						<SideNav aria-label="Settings">
-							<SideNavItem icon={<Icon name="user" />} label="Profile" active />
-							<SideNavItem icon={<Icon name="lock" />} label="Security" />
-							<SideNavItem icon={<Icon name="bell" />} label="Notifications" />
-						</SideNav>
-					</div>
+			<Section title="Basic" description="Name each group of links. Select a page to change the current item.">
+				<Example code={settingsCode}>
+					<SettingsNav />
 				</Example>
 			</Section>
 
@@ -92,6 +81,7 @@ export function SideNavPage() {
 				</Example>
 			</Section>
 
+			<GuardrailSection page="side-nav" />
 			<MetaFooter meta={sideNavMeta} />
 		</>
 	)

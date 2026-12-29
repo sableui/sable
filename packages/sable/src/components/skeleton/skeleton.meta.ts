@@ -16,7 +16,7 @@ export const skeletonMeta: ComponentMeta = {
 		bestPractices: [
 			{
 				guidance: "do",
-				description: "Match the approximate size and rhythm of the eventual content.",
+				description: "Keep table rows, feed thumbnails, card proportions and detail labels in place while their values load.",
 			},
 			{
 				guidance: "do",
@@ -82,6 +82,18 @@ export const skeletonMeta: ComponentMeta = {
 		{
 			label: "Shapes",
 			code: '<Skeleton className="h-4 w-40" /><Skeleton className="size-10 rounded-full" /><Skeleton className="h-40 w-full" />',
+		},
+		{
+			label: "Table row",
+			code: '<TableRow aria-busy="true"><TableCell><Skeleton className="h-4 w-3/4" /></TableCell><TableCell><Skeleton className="h-4 w-1/2" /></TableCell></TableRow>',
+		},
+		{
+			label: "Card cover",
+			code: '<Card aria-busy="true"><AspectBox ratio={16 / 9}><Skeleton className="size-full" /></AspectBox></Card>',
+		},
+		{
+			label: "Detail value",
+			code: '<dl aria-busy={loading}><dt>Published</dt><dd className="flex min-h-6 items-center">{loading ? <Skeleton className="h-3 w-16" /> : date}</dd></dl>',
 		},
 		{
 			label: "Post-card composition",

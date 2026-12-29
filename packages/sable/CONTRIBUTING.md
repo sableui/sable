@@ -4,6 +4,8 @@ Rules for changing **this package**. Building an app *with* Sable? Read [`AGENTS
 
 The checks are the specification. Every rule below names the gate that enforces it; when prose and a gate disagree, the gate wins and the prose is the bug.
 
+Run `pnpm docs:verify-guardrails` after `pnpm build` and `pnpm docs:build` to check the built pages in Chromium. The checks cover keyboard navigation, mobile fields, pending actions and reserved layout during loading. Screenshots go to `.evidence/guardrails`.
+
 ## The six hard rules
 
 > **These are enforced, not honor-system.** `pnpm design-lint` (`scripts/design-lint.mjs`, also a CI gate) fails the build on the drift below. A genuine rare exception needs an *auditable* comment that **requires** a reason: `// design-lint-disable-next-line <ruleId> -- <why>` (also `-line`, and block `disable`/`enable`). A disable with no reason is itself an error. Full table: `DESIGN.md → Enforcement`.

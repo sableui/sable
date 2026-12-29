@@ -105,6 +105,41 @@ const spacing: Foundation = {
 	],
 	details: [
 		{
+			lintId: "viewport-height",
+			title: "Keep bottom actions in view",
+			why: "On a phone, browser controls can cover the bottom of a 100vh layout. Use the dynamic viewport height and let long pages grow.",
+			before: '<main className="min-h-screen">{children}</main>',
+			after: '<main className="min-h-dvh">{children}</main>',
+		},
+		{
+			lintId: "unreserved-image",
+			title: "Reserve space for images",
+			why: "Give the browser the image dimensions before it loads. For a cropped image, use an AspectBox or an aspect ratio on the wrapper.",
+			before: '<img src={cover} alt="Studio entrance" />',
+			after: '<AspectBox ratio={4 / 3}>\n  <img src={cover} alt="Studio entrance"\n    className="size-full object-cover" />\n</AspectBox>',
+		},
+		{
+			lintId: "control-height-override",
+			title: "Choose a control size",
+			why: "Changing height alone leaves the padding and icon at their original size. The size prop adjusts them together.",
+			before: "<Input aria-label=\"Width\"\n  className=\"h-(--control-xs)\" />",
+			after: "<Input aria-label=\"Width\" size=\"xs\" />",
+		},
+		{
+			lintId: "raw-control-height",
+			title: "Size controls with the density scale",
+			why: "A fixed pixel height stays the same in a compact panel. The control token follows the surrounding density.",
+			before: "className=\"h-[40px]\"",
+			after: "className=\"h-(--control-md)\"",
+		},
+		{
+			lintId: "table-edge-padding",
+			title: "Let the table set its outside edges",
+			why: "A flush CardContent sets the table’s first and last cell insets to match the card. Extra cell padding throws off that alignment.",
+			before: "<TableCell className=\"ps-6\">Ada</TableCell>",
+			after: "<TableCell>Ada</TableCell>",
+		},
+		{
 			title: "A dense region in one attribute",
 			before: '<div className="[&_button]:h-8 [&_input]:h-8">…</div>',
 			after: '<Density value="compact">…</Density>',

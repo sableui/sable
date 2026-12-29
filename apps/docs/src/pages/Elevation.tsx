@@ -1,3 +1,4 @@
+import { GuardrailSection } from "../components/GuardrailSection"
 import {
 	Button,
 	cn,
@@ -180,6 +181,7 @@ export function ElevationPage() {
 					</TableBody>
 				</Table>
 			</Section>
+			<GuardrailSection page="elevation" />
 		</>
 	)
 }

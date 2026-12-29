@@ -128,6 +128,285 @@ export function attrSpan(attrs, name) {
  * comes through whole. Callers then look at the CLASSES inside it, which is the
  * only part of the expression these rules judge.
  */
+// For range comparisons, use the first position after the tag, excluding example templates.
+function* markupTags(text, tags) {
+	for (const tag of openingTags(text, tags)) yield { ...tag, end: tag.end + 1 }
+}
+
+// Read only the outer props. A nested icon's className or aria-label does
+// not belong to its button. Keep expressions intact for classTokens and
+// matching dynamic id/htmlFor pairs. Never evaluate application code.
+function tagProps(attrs) {
+	const props = new Map()
+	const attr = /\s*(?:([\w:-]+)\s*(=)?|(?=\{))/y
+	let i = 0
+	while (i < attrs.length) {
+		attr.lastIndex = i
+		const m = attr.exec(attrs)
+		if (!m) break
+		i = attr.lastIndex
+		if (m[1] && !m[2]) {
+			props.set(m[1], "")
+			continue
+		}
+		while (/\s/.test(attrs[i])) i++
+		const start = i
+		let depth = 0
+		let quote = ""
+		for (; i < attrs.length; i++) {
+			const c = attrs[i]
+			if (quote) {
+				if (c === "\\") i++
+				else if (c === quote) quote = ""
+			} else if (/["'`]/.test(c)) quote = c
+			else if (c === "{") depth++
+			else if (c === "}") depth--
+			else if (!depth && /\s/.test(c)) break
+			if (!depth && !quote && /[}"'`]/.test(c)) {
+				i++
+				break
+			}
+		}
+		const raw = attrs.slice(start, i)
+		if (m[1]) props.set(m[1], raw)
+		else if (/^\{\s*\.\.\./.test(raw)) props.set("...", raw)
+	}
+	return props
+}
+
+function propValue(raw = "") {
+	const value = raw.replace(/^\{([\s\S]*)\}$/, "$1").trim()
+	if (/^(?:null|undefined|false)$/.test(value)) return ""
+	return value.replace(/^(["'`])([\s\S]*)\1$/, "$2").trim()
+}
+
+function hasName(props) {
+	return props.has("...") || propValue(props.get("aria-label")) || propValue(props.get("aria-labelledby"))
+}
+
+// A label may follow its control. Record explicit associations first and
+// delimit wrapping labels so one Field never labels its next sibling.
+function unlabeledFields(text) {
+	const ids = new Set()
+	const wrappers = []
+	for (const m of markupTags(text, /^(?:Field|Label|label|PropertyRow)$/)) {
+		const props = tagProps(m.attrs)
+		const end = /\/\s*$/.test(m.attrs) ? -1 : text.indexOf(`</${m.tag}>`, m.end)
+		if (/^label$/i.test(m.tag) && !hasName(props) && !props.has("children")) {
+			if (end < 0 || !text.slice(m.end, end).replace(/<[^>]*>/g, "").trim()) continue
+		}
+		const target = propValue(props.get("htmlFor") ?? props.get("for"))
+		if (target) ids.add(target)
+		if (target || m.tag === "PropertyRow" || end < 0) continue
+		if (m.tag === "Field" && !propValue(props.get("label")) && !props.has("...")) continue
+		wrappers.push([m.end, end])
+	}
+	const out = []
+	for (const m of markupTags(text, /^(?:input|textarea|select|Input|Textarea|SearchInput|NumberField|OtpField|ComboboxInput|ComboboxChips|SelectTrigger)$/)) {
+		// A bare type argument such as Promise<Input> has no JSX attributes.
+		if (!m.attrs && /[\w.$]/.test(text[m.index - 1] ?? "")) continue
+		const props = tagProps(m.attrs)
+		if (/^input$/i.test(m.tag) && /^(hidden|button|reset|submit|image)$/i.test(propValue(props.get("type")))) continue
+		if (props.has("hidden") && props.get("hidden") !== "{false}") continue
+		if (hasName(props) || ids.has(propValue(props.get("id")))) continue
+		if (wrappers.some(([start, end]) => m.index >= start && m.index < end)) continue
+		out.push({ index: m.index, match: `<${m.tag}> needs a label` })
+	}
+	return out
+}
+
+function unnamedIconButtons(text) {
+	const out = []
+	for (const m of markupTags(text, /^(?:Button|button|IosIconButton|IconButton)$/)) {
+		const props = tagProps(m.attrs)
+		if (hasName(props) || props.has("children")) continue
+		const end = /\/\s*$/.test(m.attrs) ? m.end : text.indexOf(`</${m.tag}>`, m.end)
+		if (end < 0) continue
+		const body = text.slice(m.end, end).trim()
+		const iconSize = /^icon(?:-xs|-sm)?$/.test(propValue(props.get("size"))) || m.tag.endsWith("IconButton")
+		const iconOnly = /^<(?:Icon|svg|[\w.]+Icon)\b[^>]*(?:\/>|>[\s\S]*<\/(?:Icon|svg|[\w.]+Icon)>)$/.test(body)
+		// A third-party glyph such as <Plus /> is only identifiable in an icon size.
+		const glyph = iconSize && /^<[A-Z][\w.]*\b[^>]*\/>$/.test(body)
+		if (body && !iconOnly && !glyph) continue
+		if (!iconOnly && !iconSize && !props.has("iconStart") && !props.has("iconEnd")) continue
+		if (/<title\b|\baria-label(?:ledby)?\s*=|^<Icon\b[^>]*\btitle\s*=/.test(body)) continue
+		out.push({ index: m.index, match: `<${m.tag}> needs an action name` })
+	}
+	return out
+}
+
+function disabledZoom(text) {
+	const out = []
+	for (const m of markupTags(text, /^meta$/i)) {
+		const props = tagProps(m.attrs.toLowerCase())
+		if (propValue(props.get("name")).toLowerCase() !== "viewport") continue
+		const content = propValue(props.get("content"))
+		for (const part of content.split(/[,;]/)) {
+			const setting = /^\s*(user-scalable|maximum-scale)\s*=\s*(\S+)\s*$/i.exec(part)
+			if (!setting) continue
+			const value = setting[2]
+			const blocked = setting[1].toLowerCase() === "user-scalable"
+				? /^(?:no|0|false)$/i.test(value)
+				: Number(value) > 0 && Number(value) <= 1
+			if (blocked) {
+				out.push({ index: m.index, match: part.trim() })
+				break
+			}
+		}
+	}
+	return out
+}
+
+// Only report literal destinations. A named fragment, router expression, or
+// deliberately handled action is not a placeholder. openingTags also sees
+// anchors passed through a component's render prop.
+function placeholderLinks(text) {
+	const hits = []
+	for (const m of markupTags(text, /^(?:a|area|Link)$/)) {
+		const props = tagProps(m.attrs)
+		if (props.has("...") || props.has("onClick") || props.has("onclick") || props.has("onPress")) continue
+		const raw = props.get("href") ?? (m.tag === "Link" ? props.get("to") : undefined)
+		if (raw == null) continue
+		const value = raw.replace(/^\{\s*([\s\S]*?)\s*\}$/, "$1")
+		if (/^(["'\x60])\s*#?\s*\1$/.test(value) || value === "#") {
+			hits.push({ index: m.index, match: "<" + m.tag + "> has an empty destination" })
+		}
+	}
+	return hits
+}
+
+// Only compare adjacent landmark siblings in source. A single navigation
+// landmark can be unnamed. Separate routes and conditional menus need DOM checks.
+function ambiguousNavigation(text) {
+	const hits = []
+	let previous
+	for (const m of markupTags(text, /^(?:nav|SideNav|SidebarNav)$/)) {
+		const props = tagProps(m.attrs)
+		const close = "</" + m.tag + ">"
+		const selfClosing = /\/\s*$/.test(m.attrs)
+		const end = selfClosing ? m.end : text.indexOf(close, m.end)
+		if (end === -1) continue
+		const named = hasName(props)
+		if (previous && m.index >= previous.end && !text.slice(previous.end, m.index).trim() && (!named || !previous.named)) {
+			hits.push({ index: !previous.named ? previous.index : m.index, match: "Unlabeled navigation beside another navigation" })
+		}
+		previous = { index: m.index, end: selfClosing ? end : end + close.length, named }
+	}
+	return hits
+}
+
+function multipleCurrentPages(text) {
+	const hits = []
+	for (const m of markupTags(text, /^(?:nav|SideNav|SidebarNav)$/)) {
+		const end = text.indexOf("</" + m.tag + ">", m.end)
+		if (end < 0 || /\/\s*$/.test(m.attrs)) continue
+		const body = text.slice(m.end, end)
+		if (/<(?:nav|SideNav|SidebarNav)\b|\?[^?]*:/.test(body)) continue
+		let current = false
+		for (const item of markupTags(body, /^(?:a|Link|SideNavItem|SidebarItem)$/)) {
+			const props = tagProps(item.attrs)
+			const active = /^(?:SideNavItem|SidebarItem)$/.test(item.tag) &&
+				(props.get("active") === "" || props.get("active") === "{true}")
+			if (!active && propValue(props.get("aria-current")) !== "page") continue
+			if (current) hits.push({ index: m.end + item.index, match: "Multiple current pages in one navigation" })
+			current = true
+		}
+	}
+	return hits
+}
+
+function removedFocus(text) {
+	const hits = []
+	for (const m of markupTags(text, /^(?:a|button|input|textarea|select|summary|Button|Input|Textarea|SelectTrigger|SideNavItem|SidebarItem|Pill|SearchInput)$/)) {
+		const props = tagProps(m.attrs)
+		const classes = props.get("className") ?? props.get("class") ?? ""
+		const reset = /(?:^|[\s"'\x60])(?:focus(?:-visible)?:)?!?(?:outline-(?:none|hidden|0)|ring-0)!?(?=[\s"'\x60]|$)/.exec(classes)
+		const style = props.get("style") ?? ""
+		if (!reset && !/\boutline\s*:\s*["']?(?:none|0)\b/.test(style)) continue
+		if (/\bfocus(?:-visible)?:(?:ring(?:-inset)?(?:-[1-9]\d*|-\[[^\]]+\])?(?=[\s"'!\x60]|$)|outline(?:-[1-9]\d*|-\[[^\]]+\])?(?=[\s"'!\x60]|$)|shadow-(?!none)|border-|bg-|underline)/.test(classes)) continue
+		// A composite control can put the ring on its child or group shell.
+		const end = text.indexOf("</" + m.tag + ">", m.end)
+		if (/\bgroup\b/.test(classes) && end >= 0 && /\bgroup-focus(?:-visible)?:ring/.test(text.slice(m.end, end))) continue
+		if (props.has("...") || props.has("disabled") && props.get("disabled") === "") continue
+		hits.push({ index: m.index, match: "<" + m.tag + "> removes the focus indicator" })
+	}
+	return hits
+}
+
+function manualButtonSpinner(text) {
+	const hits = []
+	for (const m of markupTags(text, /^Button$/)) {
+		const props = tagProps(m.attrs)
+		const end = /\/\s*$/.test(m.attrs) ? m.end : text.indexOf("</Button>", m.end)
+		const body = end < 0 ? "" : text.slice(m.end, end)
+		const icon = ["iconStart", "iconEnd", "children"].some(k => /<Spinner\b/.test(props.get(k) ?? ""))
+		// Only direct children and simple conditional children. A nested
+		// status, illustration or preview can have its own activity state.
+		if (icon || /^[^<]*<Spinner\b/.test(body)) {
+			hits.push({ index: m.index, match: "Spinner inside Button" })
+		}
+	}
+	return hits
+}
+
+function reservesMediaSpace(props) {
+	const style = props.get("style") ?? ""
+	const tokens = classTokens(props.get("className") ?? props.get("class") ?? "").map(t => t.base)
+	if (tokens.some(c => /^(?:aspect-(?!auto)|size-(?!auto|full|0$))/.test(c)) || /(?:aspectRatio|aspect-ratio)\s*:(?!\s*["']?auto\b)/.test(style)) return true
+	const dimension = (name, prefix) => {
+		const value = propValue(props.get(name))
+		// A block can take its parent's width. Percentage height alone
+		// cannot reserve a row when the parent is sized by its content.
+		return (value && !/^(?:0|auto)$/.test(value)) ||
+			tokens.some(c => c.startsWith(prefix) && !/-(?:auto|0)$/.test(c) && !(name === "height" && c === "h-full")) ||
+			new RegExp("\\b" + name + "\\s*:(?!\\s*[\"']?(?:auto|0)\\b)").test(style)
+	}
+	return dimension("width", "w-") && dimension("height", "h-")
+}
+
+function unreservedImages(text) {
+	if (!text.includes("<img")) return []
+	const hits = []
+	// A media slot can reserve the space, including across a map() or picture.
+	const slots = []
+	for (const m of markupTags(text, /^(?:AspectBox|Carousel)$/)) {
+		if (/\/\s*$/.test(m.attrs)) continue
+		const end = text.indexOf("</" + m.tag + ">", m.end)
+		const slide = tagProps(m.attrs).get("slideClassName")
+		if (m.tag === "AspectBox" || (slide && reservesMediaSpace(new Map([["className", slide]])))) {
+			slots.push([m.end, end])
+		}
+	}
+	let previous
+	for (const tag of markupTags(text, /^[A-Za-z][\w.]*$/)) {
+		const parent = previous
+		previous = tag
+		if (tag.tag !== "img") continue
+		if (slots.some(([start, end]) => tag.index >= start && tag.index < end)) continue
+		const props = tagProps(tag.attrs)
+		if (props.has("...") || props.has("hidden") || reservesMediaSpace(props)) continue
+		// Positioned backgrounds do not contribute to flow or move siblings.
+		if (classTokens(props.get("className") ?? props.get("class") ?? "").some(t => /^(absolute|fixed)$/.test(t.raw))) continue
+		if (parent && !/\/\s*$/.test(parent.attrs) && !text.slice(parent.end, tag.index).trim() &&
+			reservesMediaSpace(tagProps(parent.attrs))) continue
+		hits.push({ index: tag.index, match: "<img> has no reserved space" })
+	}
+	return hits
+}
+
+function overridesFontSize({ raw, base }) {
+	// Descendant variants such as [&_svg]:text-xs size a child, not the control.
+	if (/(?:\[&[^\]]*\]|\*{1,2}):/.test(raw)) return false
+	if (/^\[font-size:/.test(base)) return true
+	if (!base.startsWith("text-")) return false
+	const value = base.slice(5).replace(/!$/, "")
+	// Check arbitrary lengths separately so a slash in calc() isn't a leading modifier.
+	if (/^(?:\[length:[^\]]+\]|\(length:[^)]+\)|\[[\d.]+(?:px|r?em|%|vw|vh|pt|ch)\])(?:\/.+)?$/.test(value)) return true
+	const size = value.split("/", 1)[0]
+	return /^(?:xs|sm|base|lg|xl|[2-9]xl|caption|overline)$/.test(size)
+		|| /^(?:body|label|title|mono|display|ui|heading)-(?:\d*xl|xs|sm|md|lg|[1-4]|caption|body|section|micro|num)$/.test(size)
+}
+
 function classNameOf(attrs) {
 	return attrSource(attrs, "className")
 }
@@ -861,6 +1140,91 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 		/\b(hover|focus-visible|sable-highlighted|sable-selected|data-\[highlighted\]|data-\[selected\]|data-\[checked\]|aria-selected|aria-\[selected=true\]):bg-(background|card|popover|muted|secondary|accent|panel-raised|panel|canvas)\b(?:\/(?:\d+|\[[^\]]+\]))?(?![\w-])/g
 
 	return [
+		{
+			id: "unnamed-navigation",
+			scope: "consumer", since: "0.36.0", file: true, code: true,
+			why: "Name adjacent navigation landmarks with aria-label or aria-labelledby. Different sets of links need distinguishable names.",
+			scan: text => ambiguousNavigation(maskMarkupTemplates(text)),
+		},
+		{
+			id: "multiple-current-pages",
+			scope: "consumer", since: "0.36.0", file: true, code: true,
+			why: "Mark only the current page in each navigation. Derive the active item from the route.",
+			scan: text => multipleCurrentPages(maskMarkupTemplates(text)),
+		},
+		{
+			id: "placeholder-link",
+			scope: "consumer", since: "0.36.0", file: true, code: true,
+			why: "Use a real destination or named fragment. Use Button for an action that does not navigate.",
+			scan: text => placeholderLinks(maskMarkupTemplates(text)),
+		},
+		{
+			id: "removed-focus-indicator",
+			scope: "consumer", since: "0.36.0", file: true, code: true,
+			why: "Keep a visible keyboard focus indicator. Preserve the default outline or supply a focus-visible ring and check its edges in the browser.",
+			scan: text => removedFocus(maskMarkupTemplates(text)),
+		},
+		{
+			id: "manual-button-spinner",
+			scope: "consumer", since: "0.36.0", file: true, code: true,
+			why: "Use Button loading and an optional loadingLabel. A spinner alone cannot block repeat activation or set aria-busy.",
+			scan: text => manualButtonSpinner(maskMarkupTemplates(text)),
+		},
+		{
+			id: "unreserved-image",
+			scope: "consumer", since: "0.36.0", file: true, code: true,
+			why: "Reserve image space with width and height, CSS dimensions, an aspect ratio or an AspectBox so late images do not move surrounding content.",
+			scan: text => unreservedImages(maskMarkupTemplates(text)),
+		},
+		{
+			id: "unlabeled-field",
+			scope: "consumer",
+			since: "0.36.0",
+			file: true,
+			code: true,
+			why: 'Give the control a persistent label. Wrap it in <Field label="Email"> or connect Label htmlFor to its id. If a visible label is impractical, use aria-label or aria-labelledby. A placeholder disappears as soon as someone types.',
+			scan: text => unlabeledFields(maskMarkupTemplates(text)),
+		},
+		{
+			id: "unnamed-icon-button",
+			scope: "consumer",
+			since: "0.36.0",
+			file: true,
+			code: true,
+			why: 'Name the action on an icon-only button with aria-label, aria-labelledby or visually hidden text. For example, use aria-label="Close" on a close button.',
+			scan: text => unnamedIconButtons(maskMarkupTemplates(text)),
+		},
+		{
+			id: "disabled-zoom",
+			scope: "both",
+			since: "0.36.0",
+			file: true,
+			code: true,
+			why: 'Let people zoom to read. Remove user-scalable=no or a maximum-scale limit of 1 or less from the viewport. Keep width=device-width, initial-scale=1.',
+			scan: text => disabledZoom(maskMarkupTemplates(text)),
+		},
+		{
+			id: "component-font-size",
+			// Sable's own components can assign a role-specific tier to a
+			// composed control (e.g. a sortable DataTable header).
+			scope: "consumer",
+			since: "0.36.0",
+			file: true,
+			code: true,
+			why: "Let the component choose its text size for density and mobile use. Remove the font-size override and use the component’s size prop where available.",
+			scan(text) {
+				const out = []
+				const sized = /^(?:Button|Pill|Badge|Input|Textarea|SearchInput|NumberField|SelectTrigger|ComboboxInput)$/
+				for (const m of openingTags(text, sized)) {
+					const props = tagProps(m.attrs)
+					const classes = [props.get("className"), props.get("inputClassName")].filter(Boolean)
+					const hit = classes.flatMap(classTokens).find(overridesFontSize)
+					const inline = /(?:^|[{,;])\s*(?:fontSize|["']?font-size["']?)\s*:/.test(props.get("style") ?? "")
+					if (hit || inline) out.push({ index: m.index, match: `<${m.tag}> overrides ${hit?.raw ?? "fontSize"}` })
+				}
+				return out
+			},
+		},
 		{
 			id: "inline-color",
 			scope: "both",
@@ -1711,6 +2075,7 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 		},
 		{
 			id: "control-height-override",
+			file: true,
 			/* Fields and buttons own their height through `size` (the control
 			 * ladder). Squeezing one with a height class gives a control that looks
 			 * like the ladder but isn't on it: ColorField shrank an Input this way and
@@ -1721,10 +2086,11 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 			since: "0.1.0",
 			why:
 				"A control-height class passed to a sized component (h-(--control-*) on Input, Button, SelectTrigger or ComboboxInput). These components take their height from `size` — Button: xs | sm | md | cta | icon-*; Input, SelectTrigger, ComboboxInput: md | xs. Use the size prop; if no size fits, that is a gap in the component, not a className.",
-			find(line) {
+			scan(text) {
 				const out = []
-				for (const m of line.matchAll(/<(Input|Button|SelectTrigger|ComboboxInput)\b[^>]*?\bh-\(--control-[a-z]+\)/g)) {
-					out.push({ match: `<${m[1]} … h-(--control-…)` })
+				for (const m of openingTags(text, /^(?:Input|Button|SelectTrigger|ComboboxInput)$/)) {
+					const hit = classTokens(classNameOf(m.attrs)).find(({ base }) => /^h-\(--control-[a-z]+\)!?$/.test(base))
+					if (hit) out.push({ index: m.index, match: `<${m.tag}> overrides ${hit.raw}` })
 				}
 				return out
 			},
@@ -2065,6 +2431,8 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 				"`h-screen` / `min-h-screen` / `100vh` is the tallest the viewport ever gets. On a phone that is the height with the browser's toolbar hidden, so on load the layout overflows by the toolbar and a bar pinned to the bottom sits underneath it. Use `h-dvh` for an app shell or a full-screen overlay (it follows the toolbar), and `min-h-svh` for a page section or hero (the smallest viewport, which never overflows and does not resize mid-scroll). Not flagged behind a `lg:` or wider breakpoint, where there is no collapsing toolbar.",
 			find(line) {
 				const out = []
+				for (const m of line.matchAll(/\b(?:min-?|max-?)?height\s*:\s*["\x27]?100vh\b/gi)) out.push({ match: m[0] })
+				if (/supports-\[height:100[ds]vh\]:(?:min-|max-)?h-[ds]vh/.test(line)) return out
 				for (const m of line.matchAll(/(?<![\w:-])((?:(?:sm|md):)?(?:min-|max-)?h-screen|(?:(?:sm|md):)?(?:min-|max-)?h-\[[^\]\s]*100vh[^\]\s]*\])(?![\w-])/g)) out.push({ match: m[1] })
 				return out
 			},
@@ -2217,6 +2585,7 @@ export function parseDirectives(lines) {
  */
 export function stripComments(src) {
 	return src
+		.replace(/<!--[\s\S]*?-->/g, m => m.replace(/[^\n]/g, " "))
 		.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "))
 		.replace(/(^|[^:])\/\/[^\n]*/gm, (m, p) => p + " ".repeat(m.length - p.length))
 }

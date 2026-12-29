@@ -75,4 +75,58 @@ Raise by transience — how much a surface floats over content — not by import
 
 DialogContent and MenuContent both supply bg-popover and border-border-floating. The dialog uses shadow-lg over its scrim. The menu uses shadow-md around its own edge. Check that edge where the two fills meet in light and dark mode.
 
+## Lint examples
+
+### `floating-surface`
+
+**Use a floating surface for a popup**
+
+```tsx
+// before
+className="bg-card shadow-lg"
+// after
+className="bg-popover text-popover-foreground shadow-lg"
+```
+
+A menu needs to stand out from the card under it. The popover colors and a lighter edge preserve that distinction.
+
+### `surface-hover`
+
+**Let hover follow the surface**
+
+```tsx
+// before
+className="hover:bg-muted"
+// after
+className="sable-surface-interactive"
+```
+
+A fixed hover color can match the background of a selected row. A relative fill stays visible on different surfaces.
+
+### `hand-derived-surface`
+
+**Use a shared surface recipe**
+
+```tsx
+// before
+style={{ background: "color-mix(in srgb, var(--foreground) 6%, transparent)" }}
+// after
+className="sable-well"
+```
+
+The well utility adjusts a recessed area to the surrounding surface. A fixed color mixture only accounts for one background.
+
+### `raw-z-index`
+
+**Use named layers for overlays**
+
+```tsx
+// before
+className="fixed z-50"
+// after
+className="fixed z-(--z-overlay)"
+```
+
+A menu needs a predictable position relative to navigation and notifications. Keep small, local stacking values inside the component.
+
 **Related:** `sable docs shape` · `sable docs token-intent`

@@ -140,6 +140,7 @@ const areas: NavArea[] = [
 			{
 				title: "Foundations",
 				items: [
+					{ slug: "guardrails", label: "Guardrails", keywords: ["lint", "rules", "checks", "standards"] },
 					{
 						slug: "themes",
 						label: "Presets",
@@ -297,6 +298,7 @@ const pages: Record<string, ComponentType> = {
 	elevation: page(() => import("./pages/Elevation"), "ElevationPage"),
 	shape: page(() => import("./pages/FoundationPages"), "ShapePage"),
 	scrolling: page(() => import("./pages/FoundationPages"), "ScrollingPage"),
+	guardrails: page(() => import("./pages/Guardrails"), "GuardrailsPage"),
 	accessibility: page(() => import("./pages/FoundationPages"), "AccessibilityPage"),
 	button: page(() => import("./pages/components/ButtonPage"), "ButtonPage"),
 	"button-group": page(() => import("./pages/components/ButtonGroupPage"), "ButtonGroupPage"),

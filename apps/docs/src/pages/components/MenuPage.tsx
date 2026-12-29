@@ -1,3 +1,4 @@
+import { GuardrailSection } from "../../components/GuardrailSection"
 import {
 	Button,
 	Icon,
@@ -168,6 +169,7 @@ export function MenuPage() {
 				</Example>
 			</Section>
 
+			<GuardrailSection page="menu" />
 			<MetaFooter meta={menuMeta} />
 		</>
 	)

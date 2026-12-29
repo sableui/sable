@@ -45,7 +45,7 @@ export function Textarea({
 			ref={ref as unknown as Ref<HTMLInputElement>}
 			render={<textarea />}
 			className={cn(
-				"flex min-h-20 w-full px-(--field-px) py-3 text-foreground",
+				"sable-field-text flex min-h-20 w-full px-(--field-px) py-3 text-foreground",
 				FIELD_PX.md,
 				// The shell Input wears too — lib/field-shell. Hand-copied, this had
 				// already lost the invalid ring Input shows on focus.

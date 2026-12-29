@@ -240,6 +240,10 @@ function llmsCraftReview() {
 	return `${out.join("\n").replace(/\n{3,}/g, "\n\n").trim()}\n`
 }
 
+const lintExamples = foundations.flatMap(f =>
+	f.details.filter(d => d.lintId).map(d => ({ ...d, foundation: f.slug })),
+)
+
 function renderFoundationMd(f) {
 	const out = [`# ${f.title}`, "", f.summary, "", `**${f.headline}**`, ""]
 	for (const v of f.vocabularies) {
@@ -257,10 +261,21 @@ function renderFoundationMd(f) {
 	for (const n of f.noGos) {
 		out.push(`- **Never:** ${n.never} **Instead:** ${n.instead} ${n.why}${gateNote(n)}`)
 	}
-	if (f.details.length) {
-		out.push("", "## Details", "")
-		for (const d of f.details) {
-			out.push(`### ${d.title}`, "", "```tsx", `// before`, d.before, `// after`, d.after, "```", "", d.why, "")
+	if (f.slug === "guardrails") {
+		out.push("", `## ${lintExamples.length} worked examples`, "")
+		for (const { lintId, title, foundation } of lintExamples) {
+			const link = foundation === f.slug ? `#${lintId}` : `./${foundation}.md#${lintId}`
+			out.push(`- [\`${lintId}\`](${link}) — ${title} · \`sable docs ${foundation}\``)
+		}
+	}
+	for (const checked of [false, true]) {
+		const details = f.details.filter(d => Boolean(d.lintId) === checked)
+		if (!details.length) continue
+		out.push("", checked ? "## Lint examples" : "## Details", "")
+		for (const d of details) {
+			if (d.lintId) out.push(`### \`${d.lintId}\``, "", `**${d.title}**`)
+			else out.push(`### ${d.title}`)
+			out.push("", "```tsx", "// before", d.before, "// after", d.after, "```", "", d.why, "")
 		}
 	}
 	if (f.related.length) out.push("", `**Related:** ${f.related.map((r) => `\`${r.includes(" ") ? r : `sable docs ${r}`}\``).join(" · ")}`)
@@ -1425,6 +1440,22 @@ const REGISTRY_TOKENS = JSON.parse(readFileSync(REGISTRY_PATH, "utf8")).tokens
 	REGISTRY_TOKENS.density = readContractArray(contractSrc, "DENSITY_TOKENS")
 
 	const contractMotion = new Set(readContractArray(contractSrc, "MOTION_TOKENS"))
+	// Run the examples with the same vocabulary the consumer CLI uses.
+	const { makeRules, lintText, typeUtilityNames } = await import("./lint-rules.mjs")
+	const catalog = JSON.parse(readFileSync(REGISTRY_PATH, "utf8"))
+	const consumer = makeRules({
+		semanticTokens: new Set([...semantic, ...REGISTRY_TOKENS.derived]),
+		motionTokens: contractMotion,
+		typeUtilities: typeUtilityNames(catalog),
+		iconContract: catalog.iconContract,
+	}).filter(rule => rule.scope !== "package")
+	const remaining = new Set(consumer.map(rule => rule.id))
+	for (const { lintId: id, before, after } of lintExamples) {
+		if (!remaining.delete(id)) contractErrors.push("Guardrails: duplicate or unknown rule " + id)
+		const hits = new Set(lintText(before, consumer).map(hit => hit.ruleId))
+		if (hits.size !== 1 || !hits.has(id)) contractErrors.push("Guardrails: expected " + id + ", got " + [...hits].join(", "))
+		for (const hit of lintText(after, consumer)) contractErrors.push("Guardrails: the fix for " + id + " violates " + hit.ruleId)
+	}
 	const registryMotion = new Set(motionNamesFromRegistry(REGISTRY_TOKENS.motion))
 	for (const name of contractMotion) {
 		if (!registryMotion.has(name)) {
@@ -2062,6 +2093,7 @@ registry.foundations = foundations.map((f) => ({
 	vocabularies: f.vocabularies,
 	rules: f.rules,
 	noGos: f.noGos,
+	details: f.details,
 }))
 registry.themes = {
 	default: "sable",

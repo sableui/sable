@@ -1,5 +1,14 @@
 # What's new
 
+## 0.36.0
+
+### Guardrails and accessible loading states
+
+- Ten new app checks cover field and icon button names, zoom restrictions, keyboard focus, placeholder links, navigation names and current pages, control text size, manual button spinners and image dimensions. The existing viewport check now catches inline heights. The default scan includes root HTML files.
+- A Button rendered as a link blocks repeat activation while busy or disabled. Pass loadingLabel in both states to reserve enough width for either label. Busy buttons keep keyboard focus.
+- Editable fields keep a 16px minimum on phones, including compact panels.
+- Foundations now includes a searchable Guardrails index. The examples live with their topics, including keyboard navigation, visible Input labels and matching loading states for tables, feeds, cards and details.
+
 ## 0.35.0
 
 ### Breaking, or visible after upgrading

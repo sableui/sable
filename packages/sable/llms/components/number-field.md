@@ -67,9 +67,9 @@ Use NumberField for numeric values that benefit from validation, min/max bounds,
 ### Bounded
 
 ```tsx
-import { NumberField } from "@sableui/react"
+import { Field, NumberField } from "@sableui/react"
 
-<NumberField defaultValue={1} min={0} max={99} />
+<Field label="Quantity"><NumberField defaultValue={1} min={0} max={99} /></Field>
 ```
 
 ### In a field
@@ -85,7 +85,7 @@ import { Field, NumberField } from "@sableui/react"
 ```tsx
 import { NumberField } from "@sableui/react"
 
-<NumberField defaultValue={9.99} format={{ style: "currency", currency: "USD" }} />
+<NumberField aria-label="Price" defaultValue={9.99} format={{ style: "currency", currency: "USD" }} />
 ```
 
 ### One large amount

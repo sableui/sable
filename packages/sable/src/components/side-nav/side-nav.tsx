@@ -220,7 +220,7 @@ export function SideNavItem({
 		props: {
 			...props,
 			"data-active": active ? "" : undefined,
-			"aria-current": active ? "page" : undefined,
+			"aria-current": props["aria-current"] ?? (active ? "page" : undefined),
 			className: cn(
 				sideNavItemVariants({
 					size: resolvedSize,

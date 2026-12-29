@@ -154,7 +154,7 @@ export const inputMeta: ComponentMeta = {
 		size: ["md", "sm", "xs"],
 	},
 	examples: [
-		{ label: "Default", code: '<Input placeholder="Search posts" />' },
+		{ label: "Default", code: '<Field label="Display name"><Input placeholder="Nova Reed" /></Field>' },
 		{
 			label: "With a label",
 			code: '<Field label="Email"><Input type="email" placeholder="you@example.com" /></Field>',
@@ -173,12 +173,12 @@ export const inputMeta: ComponentMeta = {
 		},
 		{
 			label: "Invalid",
-			code: '<Input aria-invalid defaultValue="not-an-email" />',
+			code: '<Field label="Email" error="Enter a valid email address."><Input type="email" defaultValue="not-an-email" /></Field>',
 		},
 		{
 			label: "File",
-			code: '<Input type="file" accept="image/*" />',
+			code: '<Field label="Photo"><Input type="file" accept="image/*" /></Field>',
 		},
-		{ label: "Disabled", code: '<Input disabled placeholder="Disabled" />' },
+		{ label: "Disabled", code: '<Field label="Referral code"><Input disabled /></Field>' },
 	],
 }

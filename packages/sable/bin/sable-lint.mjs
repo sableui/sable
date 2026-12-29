@@ -2,7 +2,7 @@
 /**
  * sable-lint — run Sable's design contract against YOUR app.
  *
- *   npx sable-lint                        # lints ./src
+ *   npx sable-lint                        # lints ./src and root HTML
  *   npx sable-lint app components         # lints those directories instead
  *   npx sable-lint --ignore 'src/data/**' # skip paths (repeatable)
  *   npx sable-lint --rules                # list the rules and exit
@@ -73,7 +73,7 @@ if (args.includes("--help") || args.includes("-h")) {
 		[
 			"sable-lint — run Sable's design contract against your app.",
 			"",
-			"  sable-lint [dir...]        lint these directories (default: src)",
+			"  sable-lint [path...]       lint files or directories (default: src and root HTML)",
 			"  sable-lint --ignore <glob> skip matching paths (repeatable)",
 			"  sable-lint --rules         list the rules",
 			"  sable-lint --since <ver>   what the contract added since that version",
@@ -139,7 +139,9 @@ const ignoreRes = ignores.filter(Boolean).map(ignoreGlob)
 const isIgnored = (rel) => ignoreRes.some((re) => re.test(rel))
 
 const targets = args.filter((a, i) => !a.startsWith("-") && args[i - 1] !== "--ignore")
-const dirs = (targets.length ? targets : ["src"]).map((d) => resolve(CWD, d))
+const entries = targets.length ? targets : readdirSync(CWD).filter(name => /\.html?$/i.test(name))
+if (!targets.length && (!entries.length || existsSync(resolve(CWD, "src")))) entries.unshift("src")
+const dirs = entries.map(d => resolve(CWD, d))
 const missing = dirs.filter((d) => !existsSync(d))
 if (missing.length) {
 	if (JSON_OUT) {
@@ -189,10 +191,12 @@ const filesIn = (target) => (statSync(target).isFile() ? (LINTABLE.test(target) 
 // Read first, lint second: a few rules ask something only the whole set of
 // files answers (is the solid icon set composed anywhere?).
 const sources = []
+const seen = new Set()
 for (const dir of dirs) {
 	for (const file of filesIn(dir)) {
 		const rel = relative(CWD, file).split(sep).join("/")
-		if (isIgnored(rel)) continue
+		if (isIgnored(rel) || seen.has(rel)) continue
+		seen.add(rel)
 		sources.push({ rel, text: readFileSync(file, "utf8") })
 	}
 }

@@ -172,7 +172,7 @@ export const buttonMeta: ComponentMeta = {
 		{
 			name: "loadingLabel",
 			type: "ReactNode",
-			description: "Optional text shown in place of children while loading, with the spinner beside it. The width follows the new text, so prefer no loadingLabel where the row must not move.",
+			description: "Text beside the spinner. Pass it in both states so the button reserves the wider label before the request starts.",
 		},
 		{
 			name: "iconStart",

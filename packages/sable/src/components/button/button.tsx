@@ -6,6 +6,7 @@ import {
 	type KeyboardEvent,
 	type MouseEvent,
 	type ReactNode,
+	type SyntheticEvent,
 	useContext,
 	useRef,
 	useState,
@@ -151,6 +152,11 @@ export function Button({
 	const pendingRef = useRef(false)
 	const busy = loading || pending
 	const refusing = () => busy || pendingRef.current || (!isNativeButton && disabled === true)
+	// Stop composed child handlers before a router or anchor can activate.
+	const blockActivation = (event: SyntheticEvent) => {
+		event.preventDefault()
+		event.stopPropagation()
+	}
 	const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
 		if (refusing()) {
 			// Keyboard activation still reaches a button with aria-disabled (the
@@ -194,10 +200,9 @@ export function Button({
 	// adding one beside the label widened the button the instant it went busy —
 	// the whole row shifted under the pointer that had just pressed it. Instead
 	// the spinner lays over the label, which stays in place (and in the
-	// accessible name) at opacity 0, so the width never changes. With an icon
-	// slot or a loadingLabel the spinner keeps its old place: there it replaces
-	// a glyph of its own size, or the label was asked to change anyway.
-	const overlay = busy && !iconOnly && hasLabel && iconStart == null && loadingLabel == null && badge == null
+	// accessible name) at opacity 0, so the width never changes. An existing icon gives
+	// the spinner a slot. An explicit loadingLabel reserves both widths.
+	const overlay = busy && !iconOnly && hasLabel && iconStart == null && iconEnd == null && loadingLabel == null && badge == null
 	// The spinner takes the icon slot's size and an icon-weight ring, so it
 	// reads as the icon it replaced rather than a heavier foreign object.
 	// motion-appear: it fades (and, at full motion, grows) in where it mounts
@@ -208,17 +213,30 @@ export function Button({
 			thickness={2}
 		/>
 	)
-	const start = busy ? spinner : iconStart
-	const inner =
-		busy && iconOnly ? (
-			spinner
-		) : (
-			<>
-				{start}
-				{trimLabel(busy && !overlay ? (loadingLabel ?? children) : children)}
-				{iconEnd}
-			</>
+	const label = trimLabel(children)
+	let inner: ReactNode = <>{iconStart}{label}{iconEnd}</>
+	if (busy && iconOnly) {
+		inner = spinner
+	} else if (!iconOnly && loadingLabel != null) {
+		// Reserve the larger state before the request starts. A placeholder
+		// occupies the spinner slot without mounting an idle live region.
+		const row = "col-start-1 row-start-1 inline-flex items-center justify-center gap-(--control-gap)"
+		inner = (
+			<span className="inline-grid">
+				<span aria-hidden={busy || undefined} className={cn(row, busy && "invisible")}>
+					{iconStart}{label}{iconEnd}
+				</span>
+				<span aria-hidden={!busy || undefined} className={cn(row, !busy && "invisible")}>
+					{busy ? spinner : <span className="size-(--button-icon)" />}
+					{trimLabel(loadingLabel)}
+				</span>
+			</span>
 		)
+	} else if (busy && (iconStart || iconEnd)) {
+		inner = <>{iconStart ? spinner : null}{label}{iconStart ? iconEnd : spinner}</>
+	} else if (busy) {
+		inner = <>{spinner}{label}</>
+	}
 	// The badge anchors to the content box (the glyph, on an icon-only size),
 	// not to the button's rounded edge, so it sits on the icon's corner at every
 	// control height.
@@ -234,7 +252,7 @@ export function Button({
 	const optical = cn(
 		// An overlaid spinner is not a leading glyph: trimming the padding for it
 		// changed the width by 2px, the exact shift the overlay exists to avoid.
-		start && hasLabel && !iconOnly && !overlay ? OPTICAL_START : null,
+		iconStart && hasLabel && !iconOnly ? OPTICAL_START : null,
 		iconEnd && hasLabel && !iconOnly ? OPTICAL_END : null,
 	)
 	// Only a borderless button can bleed, and not one stretched across a stacked
@@ -269,6 +287,13 @@ export function Button({
 				className,
 			),
 			children: content,
+			...(!isNativeButton && (busy || disabled) ? {
+				onClickCapture: blockActivation,
+				onAuxClickCapture: blockActivation,
+				onKeyDownCapture(event: KeyboardEvent) {
+					if (event.key === "Enter" || event.key === " ") blockActivation(event)
+				},
+			} : null),
 			onClick: handleClick,
 			onKeyDown: handleKeyDown,
 			// Read by a ButtonGroup, which draws the seam between a bordered pair

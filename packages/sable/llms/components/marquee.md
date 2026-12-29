@@ -48,7 +48,7 @@ Use Marquee for decorative or ambient continuous content where motion supports t
 ```tsx
 import { Marquee } from "@sableui/react"
 
-<Marquee>{logos.map((l) => <img key={l.id} src={l.src} alt={l.name} className="h-8" />)}</Marquee>
+<Marquee>{logos.map((l) => <img key={l.id} src={l.src} alt={l.name} className="h-8 w-24 object-contain" />)}</Marquee>
 ```
 
 ### Reverse, faster

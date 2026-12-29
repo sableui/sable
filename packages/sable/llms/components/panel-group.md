@@ -134,7 +134,7 @@ function Body() {
         onOpenChange={(open) => !open && setSelected(null)}
       >
         <PanelSection title={selected ?? ""}>
-          <PropertyRow label="Status"><Input defaultValue="In progress" /></PropertyRow>
+          <PropertyRow label="Status"><Input aria-label="Status" defaultValue="In progress" /></PropertyRow>
         </PanelSection>
       </Panel>
     </PanelGroup>

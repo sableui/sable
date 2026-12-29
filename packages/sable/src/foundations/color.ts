@@ -106,6 +106,48 @@ const color: Foundation = {
 	],
 	details: [
 		{
+			lintId: "inline-color",
+			title: "Keep literal colors in the theme",
+			why: "A color pasted into a screen stays fixed when the theme changes. Give it a role so every preset can supply its own value.",
+			before: "<p style={{ color: \"#334155\" }}>Inbox</p>",
+			after: "<p className=\"text-foreground\">Inbox</p>",
+		},
+		{
+			lintId: "palette-ref",
+			title: "Choose a color by its purpose",
+			why: "A numbered shade has no information about the surface beneath it. Semantic colors can adjust when someone switches modes.",
+			before: "<span className=\"text-zinc-500\">Draft</span>",
+			after: "<span className=\"text-muted-foreground\">Draft</span>",
+		},
+		{
+			lintId: "raw-black-white",
+			title: "Use theme colors for surfaces and text",
+			why: "Hard-coded black and white can leave a bright panel in a dark interface. Pair each surface with its intended text color.",
+			before: "className=\"bg-white text-black\"",
+			after: "className=\"bg-card text-card-foreground\"",
+		},
+		{
+			lintId: "tailwind-color-alias",
+			title: "Read the active theme in CSS",
+			why: "A generated color alias can retain the default theme’s value inside a different preset. Read the semantic property directly.",
+			before: "color: var(--color-foreground);",
+			after: "color: var(--foreground);",
+		},
+		{
+			lintId: "highlight-as-ink",
+			title: "Pair a highlight with its text color",
+			why: "A highlight is a background. Its matching foreground keeps text readable across pale and saturated presets.",
+			before: "className=\"text-highlight\"",
+			after: "className=\"bg-highlight text-highlight-foreground\"",
+		},
+		{
+			lintId: "unknown-token",
+			title: "Check color token names",
+			why: "A typo in a tone, overlay or highlight utility can leave it without a generated style. Check the name against the installed token list.",
+			before: "className=\"bg-highlighte\"",
+			after: "className=\"bg-highlight\"",
+		},
+		{
 			title: "A category tag beside status",
 			before: '<Badge tone="red">Marketing</Badge>',
 			after: '<Badge tone="purple">Marketing</Badge>',

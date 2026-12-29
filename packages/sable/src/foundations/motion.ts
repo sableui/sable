@@ -166,6 +166,48 @@ const motion: Foundation = {
 	],
 	details: [
 		{
+			lintId: "static-interactive",
+			title: "Give interactive states a transition",
+			why: "The interaction recipe smooths color changes on hover and focus and follows the reduced-motion setting.",
+			before: "<a href=\"/help\" className=\"hover:text-foreground\">\n  Help\n</a>",
+			after: "<a href=\"/help\" className=\"motion-interactive hover:text-foreground\">\n  Help\n</a>",
+		},
+		{
+			lintId: "transition-all",
+			title: "Animate only the properties that change",
+			why: "A transition on every property can animate layout changes by accident. Limit the effect to the properties you intend to move.",
+			before: "className=\"transition-all\"",
+			after: "className=\"transition-opacity duration-(--motion-duration-fast)\"",
+		},
+		{
+			lintId: "builtin-animate",
+			title: "Keep loading animations responsive to user preferences",
+			why: "Sable’s loader recipes stop when motion is disabled. A generic animation can keep running.",
+			before: "className=\"animate-spin\"",
+			after: "className=\"motion-spin\"",
+		},
+		{
+			lintId: "raw-duration",
+			title: "Use a shared duration",
+			why: "A literal duration ignores the app’s motion scale. A duration token gets shorter when motion is reduced.",
+			before: "className=\"duration-150\"",
+			after: "className=\"duration-(--motion-duration-fast)\"",
+		},
+		{
+			lintId: "unknown-motion",
+			title: "Use a duration or easing the theme defines",
+			why: "An unknown duration can leave a transition with no timing. Choose one of the installed motion tokens.",
+			before: "className=\"duration-(--motion-duration-quick)\"",
+			after: "className=\"duration-(--motion-duration-fast)\"",
+		},
+		{
+			lintId: "transition-colors",
+			title: "Use the shared color transition",
+			before: '<button className="transition-colors sable-surface-interactive">',
+			after: '<button className="motion-interactive sable-surface-interactive">',
+			why: "The shared transition follows the app’s reduced motion setting.",
+		},
+		{
 			title: "Hover that respects the kill switch",
 			before: '<button className="transition-colors duration-150 sable-surface-interactive">',
 			after: '<button className="motion-interactive sable-surface-interactive">',

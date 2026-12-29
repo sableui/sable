@@ -307,7 +307,7 @@ export function ComboboxInput({
 		<Base.InputGroup className="relative inline-flex w-full items-center">
 			<Base.Input
 				className={cn(
-					"flex w-full text-foreground motion-interactive",
+					"sable-field-text flex w-full text-foreground motion-interactive",
 					size === "xs" && cn("h-(--control-xs) ps-1.5", FIELD_SHELL.xs),
 					size === "sm" && cn("h-(--control-sm) ps-(--field-px)", FIELD_SHELL.sm),
 					size === "md" && cn("h-(--control-md) ps-(--field-px)", FIELD_SHELL.md),
@@ -430,7 +430,7 @@ export function ComboboxChips<Item = unknown>({
 				</Base.Value>
 				<Base.Input
 					className={cn(
-						"min-w-24 flex-1 bg-transparent text-foreground outline-none",
+						"sable-field-text min-w-24 flex-1 bg-transparent text-foreground outline-none",
 						xs ? "h-5 px-1 text-ui-md" : size === "sm" ? "h-6 px-1.5 text-body-md" : "h-7 px-1.5 text-body-md",
 						"placeholder:text-muted-foreground",
 						"disabled:cursor-not-allowed",

@@ -173,6 +173,27 @@ const typography: Foundation = {
 	],
 	details: [
 		{
+			lintId: "decomposed-type",
+			title: "Choose a type style by role",
+			why: "A paired type style sets size, weight, line height and letter spacing together. It also follows changes to the preset.",
+			before: "<p className=\"text-sm font-medium\">Owner</p>",
+			after: "<p className=\"text-label-md\">Owner</p>",
+		},
+		{
+			lintId: "component-font-size",
+			title: "Let controls set their own text size",
+			why: "A fixed size can make a field hard to read on a phone. Use the component’s size option so the text follows the control and its density.",
+			before: "<Button className=\"text-[13px]\">\n  Export\n</Button>",
+			after: "<Button size=\"sm\">Export</Button>",
+		},
+		{
+			lintId: "text-opacity",
+			title: "Secondary text without opacity",
+			before: '<p className="text-foreground/60">Updated 2m ago</p>',
+			after: '<p className="text-caption text-muted-foreground">Updated 2m ago</p>',
+			why: "The muted foreground color is tested against each surface. Fading text makes its contrast depend on the background.",
+		},
+		{
 			title: "Steady numbers",
 			before: '<span className="text-body-md">{price}</span>',
 			after: '<span className="text-num-md">{price}</span>',
@@ -195,12 +216,6 @@ const typography: Foundation = {
 			before: '<h2 className="text-2xl font-semibold">Ship faster with fewer review rounds</h2>',
 			after: '<h2 className="text-heading-2">Ship faster with fewer review rounds</h2>',
 			why: "The heading tiers balance their own lines, so a two-line heading does not end on a single orphaned word.",
-		},
-		{
-			title: "Secondary text without opacity",
-			before: '<p className="text-foreground/60">Updated 2m ago</p>',
-			after: '<p className="text-caption text-muted-foreground">Updated 2m ago</p>',
-			why: "muted-foreground is contrast-tested on every surface; a 60% alpha is not.",
 		},
 	],
 	related: ["typesetting-a-screen", "spacing", "accessibility", "sable token typography", "sable token typographyOverrides"],

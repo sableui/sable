@@ -50,6 +50,14 @@ const scrolling: Foundation = {
 	],
 	details: [
 		{
+			lintId: "hand-written-fade",
+			title: "Show a fade only where more content exists",
+			why: "A fixed mask can hide the last item after you reach the end. Scroller updates each edge as the content moves.",
+			before: "<div className=\"mask-linear-180\">{rows}</div>",
+			after: "<Scroller label=\"History\" className=\"max-h-64\">\n  {rows}\n</Scroller>",
+		},
+		{
+			lintId: "unmanaged-overflow",
 			title: "A scrolling panel",
 			before: '<div className="overflow-y-auto">',
 			after: '<div className="overflow-y-auto scrollbar-quiet" ref={useScrollActivity()}>',

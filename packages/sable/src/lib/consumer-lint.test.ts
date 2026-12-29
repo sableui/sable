@@ -73,6 +73,151 @@ function lint(source: string, args: string[] = []) {
 }
 
 describe("sable-lint bin", () => {
+	it("checks root HTML by default and accepts individual entry points", () => {
+		const root = mkdtempSync(join(tmpdir(), "sable-viewport-"))
+		try {
+			writeFileSync(join(root, "index.html"), '<meta name="viewport" content="user-scalable=no">')
+			const run = (...args: string[]) => execFileSync(process.execPath, [BIN, ...args], {
+				cwd: root, encoding: "utf8", stdio: "pipe",
+			})
+			expect(() => run()).toThrow(/disabled-zoom/)
+			mkdirSync(join(root, "src"))
+			expect(() => run()).toThrow(/disabled-zoom/)
+			expect(run("src")).toContain("0 files clean")
+			expect(() => run("index.html")).toThrow(/index\.html:1/)
+			expect(run("--ignore", "index.html")).toContain("0 files clean")
+			writeFileSync(join(root, "index.html"), '<meta name="viewport" content="initial-scale=1">')
+			expect(run(".", "index.html")).toContain("1 files clean")
+		} finally {
+			rmSync(root, { recursive: true, force: true })
+		}
+	})
+
+	it("flags zoom restrictions only on active viewport metadata", () => {
+		const r = lint(`<META CONTENT='width=device-width, maximum-scale = 1.0' NAME="VIEWPORT">
+<meta
+	name={"viewport"}
+	content={"width=device-width, user-scalable=0"}
+/>
+<meta name="viewport" content="USER-SCALABLE=NO, maximum-scale=1" />`)
+		expect(r.out).toContain("disabled-zoom")
+		expect(r.out).toContain("3 violation(s)")
+		expect(r.out).toContain("sample.tsx:2")
+		expect(lint(`<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=10">
+<meta name="description" content="user-scalable=no">
+<!-- <meta name="viewport" content="maximum-scale=1"> -->
+<meta name="viewport" content={viewport} />`).code).toBe(0)
+	})
+
+	it("reports fields with only a placeholder, an empty name or an unmatched id", () => {
+		const r = lint(`<Field label="Price"><NumberField /></Field>
+<Input
+	onChange={(event) => setValue(event.target.value)}
+	placeholder="Email"
+/>
+<Textarea aria-label="  " />
+<SearchInput id="search" />
+<Field label=""><input type="text" /></Field>
+<textarea aria-describedby="hint"></textarea>
+<label for="empty"></label><input id="empty" />`)
+		expect(r.out).toContain("unlabeled-field")
+		expect(r.out).toContain("6 violation(s)")
+		expect(r.out).toContain("sample.tsx:2")
+	})
+
+	it("recognizes Field, native wrapping and explicit labels in either order", () => {
+		expect(lint(`<Field label={title}><div><Input placeholder="Name" /></div></Field>
+<Field label="City"><Combobox><ComboboxInput /></Combobox></Field>
+<Label htmlFor={id}>Name</Label><Input id={id} />
+<textarea id="notes" /><label for="notes">Notes</label>
+<label>Email <input type="email" /></label>
+<Input aria-label={name} /><SearchInput aria-labelledby="heading" />
+<input type="hidden" /><Input {...fieldProps} />
+type Deferred = Promise<Input>
+// design-lint-disable-next-line unlabeled-field -- labeled by the host application
+<Input />`).code).toBe(0)
+	})
+
+	it("flags unnamed icon buttons, including native SVG and icon props", () => {
+		const r = lint(`<Button size="icon"><Icon name="plus" /></Button>
+<Button size="icon-sm" aria-label=""><Plus /></Button>
+<Button iconStart={<Icon name="bell" />} />
+<button><svg viewBox="0 0 16 16"><path /></svg></button>
+<IosIconButton><Icon name="plus" /></IosIconButton>`)
+		expect(r.out).toContain("unnamed-icon-button")
+		expect(r.out).toContain("5 violation(s)")
+	})
+
+	it("allows named buttons, text children and unresolvable props", () => {
+		expect(lint(`<Button size="icon" aria-label="Add"><Icon name="plus" /></Button>
+<Button size="icon-sm" aria-labelledby={labelId}><Plus /></Button>
+<Button iconStart={<Icon name="plus" />}>Add</Button>
+<button><svg /><span className="sr-only">Close</span></button>
+<Button size="icon"><Icon name="plus" title="Add" /></Button>
+<Button size="icon-xs" {...props} />`).code).toBe(0)
+	})
+
+	it("rejects explicit component text sizes including variants, tiers and inline styles", () => {
+		const r = lint(`<Button className="text-[13px]">Save</Button>
+<Pill className={cn("w-full", slim && "md:text-sm/5")}>Small</Pill>
+<Badge className="text-label-lg">Sale</Badge>
+<Input aria-label="Email" className="max-sm:text-[0.75rem]!" />
+<SearchInput aria-label="Search" inputClassName="text-base" />
+<Textarea aria-label="Notes" style={{ fontSize: 12 }} />`)
+		expect(r.out).toContain("component-font-size")
+		expect(r.out).toContain("6 violation(s)")
+		expect(r.out).toContain("md:text-sm/5")
+	})
+
+	it("allows text color, layout and icon sizing on either side of a component's props", () => {
+		expect(lint(`<Button iconStart={<Icon name="plus" className="text-sm" />}
+	className={cn("text-muted-foreground", "text-center", "w-full")}>Add</Button>
+<Pill className="text-[color:var(--brand)]">One</Pill>
+<Button className="[&_svg]:text-xs" size="sm">Done</Button>
+<Input className="font-mono text-foreground" aria-label="Hex" />`).code).toBe(0)
+	})
+
+	it.each([
+		["placeholder-link", '<Button render={<a href="#" />}>Pricing</Button>', '<a href="#details">Details</a><Link to={url}>Home</Link><a href="#" onClick={go}>Top</a>'],
+		["placeholder-link", '<Link to={""}>Plans</Link>', '<a href="/">Home</a>'],
+		["unnamed-navigation", '<nav><a href="/a">A</a></nav>\n<SideNav aria-label="Settings"></SideNav>', '<nav>One</nav>'],
+		["unnamed-navigation", '<SideNav></SideNav><SidebarNav></SidebarNav>', '<nav aria-labelledby="section">One</nav><nav aria-label="Page">Two</nav>'],
+		["unnamed-navigation", '<SideNav /><nav>Links</nav>', '<SideNav aria-label="Account" /><SidebarNav aria-labelledby="settings" />'],
+		["multiple-current-pages", '<SideNav><SideNavItem active label="A" /><SideNavItem active={true} label="B" /></SideNav>', '<SideNav><SideNavItem active={path === url} label="A" /><SideNavItem active={other} label="B" /></SideNav>'],
+		["multiple-current-pages", '<nav><a aria-current="page">A</a><a aria-current="page">B</a></nav>', '<nav aria-label="One"><a aria-current="page">A</a></nav><nav aria-label="Two"><a aria-current="page">B</a></nav>'],
+		["removed-focus-indicator", '<a href="/help" className="motion-interactive focus-visible:outline-none">Help</a>', '<a href="/help" className="motion-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Help</a>'],
+		["removed-focus-indicator", '<Button className="focus-visible:ring-0">Go</Button>', '<Button>Go</Button>'],
+		["manual-button-spinner", '<Button>\n{saving && <Spinner />} Save</Button>', '<Button loading={saving}>Save</Button><Spinner />'],
+		["manual-button-spinner", '<Button iconStart={<Spinner size="sm" />}>Save</Button>', '<InlineStatus icon={<Spinner />}>Working</InlineStatus>'],
+		["viewport-height", '<main className="min-h-screen" />', '<main className="min-h-dvh lg:h-screen" />'],
+		["viewport-height", '<section style={{ height: "100vh" }} />', '<div className="h-screen supports-[height:100dvh]:h-dvh" />'],
+		["unreserved-image", '<img src={hero} alt="River" />', '<AspectBox ratio={4/3}><img src={hero} alt="River" /></AspectBox>'],
+		["unreserved-image", '<img width="640" src={photo} />', '<img width={640} height={480} src={photo} /><img className="aspect-video w-full" src={photo} />'],
+		["unreserved-image", '<img style={{ width: "100%", height: "auto" }} src={photo} />', '<img className="w-full h-48 object-cover" src={photo} />'],
+		["unreserved-image", '<AspectBox></AspectBox><img src={photo} className="w-full h-auto" />', '<img style={{ aspectRatio: "4/3" }} src={photo} /><img {...imageProps} />'],
+	])("catches %s without rejecting a valid alternative (%#)", (id, before, after) => {
+		expect(lint(before).out).toContain(id)
+		expect(lint(after).code).toBe(0)
+	})
+
+	it("keeps published component examples compatible with the accessibility and sizing rules", async () => {
+		const path = join(PKG_ROOT, "scripts", "lint-rules.mjs")
+		const { makeRules, lintText } = await import(/* @vite-ignore */ path)
+		const ids = [
+			"unlabeled-field", "unnamed-icon-button", "disabled-zoom", "component-font-size",
+			"placeholder-link", "multiple-current-pages", "unnamed-navigation", "removed-focus-indicator",
+			"manual-button-spinner", "viewport-height", "unreserved-image",
+		]
+		const rules = makeRules({ semanticTokens: new Set(), motionTokens: new Set() })
+			.filter((rule: { id: string }) => ids.includes(rule.id))
+		expect(rules).toHaveLength(ids.length)
+		for (const component of registry.components) {
+			for (const example of component.examples ?? []) {
+				expect(lintText(example.code, rules), component.name + " / " + example.label).toEqual([])
+			}
+		}
+	})
+
 	it("keeps semantic focus ink at its tested opacity", () => {
 		const faded = lint('export const A = () => <button className="motion-interactive focus-visible:ring-2 focus-visible:ring-ring/40">Open</button>')
 		expect(faded.code).toBe(1)

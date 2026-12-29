@@ -39,7 +39,7 @@ function PanelSectionDemo() {
 				</PropertyRow>
 				<PropertyRow label="Blend">
 					<Select defaultValue="normal">
-						<SelectTrigger size="xs" className="w-28" />
+						<SelectTrigger aria-label="Blend mode" size="xs" className="w-28" />
 						<SelectContent>
 							<SelectItem value="normal">Normal</SelectItem>
 							<SelectItem value="multiply">Multiply</SelectItem>

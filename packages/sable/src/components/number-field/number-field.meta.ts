@@ -182,14 +182,14 @@ export const numberFieldMeta: ComponentMeta = {
 		size: ["md", "sm", "xs"],
 	},
 	examples: [
-		{ label: "Bounded", code: "<NumberField defaultValue={1} min={0} max={99} />" },
+		{ label: "Bounded", code: '<Field label="Quantity"><NumberField defaultValue={1} min={0} max={99} /></Field>' },
 		{
 			label: "In a field",
 			code: '<Field label="Quantity"><NumberField min={1} defaultValue={1} /></Field>',
 		},
 		{
 			label: "Currency",
-			code: '<NumberField defaultValue={9.99} format={{ style: "currency", currency: "USD" }} />',
+			code: '<NumberField aria-label="Price" defaultValue={9.99} format={{ style: "currency", currency: "USD" }} />',
 		},
 		{
 			label: "One large amount",

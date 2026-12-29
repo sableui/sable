@@ -71,4 +71,84 @@ Red beside a status column reads as a failure. Purple classifies without claimin
 
 Under a colored primary the heading looked like a link. Ink is the heading color in every theme.
 
+## Lint examples
+
+### `inline-color`
+
+**Keep literal colors in the theme**
+
+```tsx
+// before
+<p style={{ color: "#334155" }}>Inbox</p>
+// after
+<p className="text-foreground">Inbox</p>
+```
+
+A color pasted into a screen stays fixed when the theme changes. Give it a role so every preset can supply its own value.
+
+### `palette-ref`
+
+**Choose a color by its purpose**
+
+```tsx
+// before
+<span className="text-zinc-500">Draft</span>
+// after
+<span className="text-muted-foreground">Draft</span>
+```
+
+A numbered shade has no information about the surface beneath it. Semantic colors can adjust when someone switches modes.
+
+### `raw-black-white`
+
+**Use theme colors for surfaces and text**
+
+```tsx
+// before
+className="bg-white text-black"
+// after
+className="bg-card text-card-foreground"
+```
+
+Hard-coded black and white can leave a bright panel in a dark interface. Pair each surface with its intended text color.
+
+### `tailwind-color-alias`
+
+**Read the active theme in CSS**
+
+```tsx
+// before
+color: var(--color-foreground);
+// after
+color: var(--foreground);
+```
+
+A generated color alias can retain the default theme’s value inside a different preset. Read the semantic property directly.
+
+### `highlight-as-ink`
+
+**Pair a highlight with its text color**
+
+```tsx
+// before
+className="text-highlight"
+// after
+className="bg-highlight text-highlight-foreground"
+```
+
+A highlight is a background. Its matching foreground keeps text readable across pale and saturated presets.
+
+### `unknown-token`
+
+**Check color token names**
+
+```tsx
+// before
+className="bg-highlighte"
+// after
+className="bg-highlight"
+```
+
+A typo in a tone, overlay or highlight utility can leave it without a generated style. Check the name against the installed token list.
+
 **Related:** `sable docs token-intent` · `sable docs surfaces` · `sable docs accessibility` · `sable docs color-mode` · `sable token palette`

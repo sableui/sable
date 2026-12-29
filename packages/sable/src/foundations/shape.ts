@@ -106,6 +106,20 @@ const shape: Foundation = {
 	],
 	details: [
 		{
+			lintId: "component-restyle",
+			title: "Use a variant for the control’s appearance",
+			why: "A custom fill can conflict with hover, focus and disabled states. The variant defines those states together.",
+			before: "<Button className=\"bg-secondary\">\n  Cancel\n</Button>",
+			after: "<Button variant=\"secondary\">Cancel</Button>",
+		},
+		{
+			lintId: "popup-separator-bleed",
+			title: "Match separators to popup padding",
+			why: "A fixed negative margin leaves a gap when the menu’s padding changes. The menu separator already follows the popup inset.",
+			before: "<Separator className=\"-mx-1\" />",
+			after: "<MenuSeparator />",
+		},
+		{
 			title: "Crisp selected outlines on dark surfaces",
 			before: '<button className="rounded-lg border border-foreground">',
 			after: '<button className="rounded-lg ring-[1.5px] ring-foreground ring-inset">',

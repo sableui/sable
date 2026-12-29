@@ -165,11 +165,11 @@ export const searchInputMeta: ComponentMeta = {
 	examples: [
 		{
 			label: "Controlled",
-			code: 'const [q, setQ] = useState("")\n<SearchInput value={q} onValueChange={setQ} placeholder="Search posts" />',
+			code: 'const [q, setQ] = useState("")\n<SearchInput aria-label="Search posts" value={q} onValueChange={setQ} placeholder="Search posts" />',
 		},
 		{
 			label: "With onClear",
-			code: '<SearchInput value={q} onValueChange={setQ} onClear={() => console.log("cleared")} />',
+			code: '<SearchInput aria-label="Search posts" value={q} onValueChange={setQ} onClear={() => console.log("cleared")} />',
 		},
 		{
 			label: "Uncontrolled, sized as a whole",
@@ -177,7 +177,7 @@ export const searchInputMeta: ComponentMeta = {
 		},
 		{
 			label: "Highlighting matches in the results",
-			code: 'const [q, setQ] = useState("")\nconst results = useMatchHighlight<HTMLUListElement>(q, { selector: "[data-title]" })\nconst shown = posts.filter((post) => post.title.toLowerCase().includes(q.trim().toLowerCase()))\n\n<SearchInput value={q} onValueChange={setQ} placeholder="Search posts" />\n<ul ref={results}>\n\t{shown.map((post) => (\n\t\t<li key={post.id}><span data-title>{post.title}</span></li>\n\t))}\n</ul>',
+			code: 'const [q, setQ] = useState("")\nconst results = useMatchHighlight<HTMLUListElement>(q, { selector: "[data-title]" })\nconst shown = posts.filter((post) => post.title.toLowerCase().includes(q.trim().toLowerCase()))\n\n<SearchInput aria-label="Search posts" value={q} onValueChange={setQ} placeholder="Search posts" />\n<ul ref={results}>\n\t{shown.map((post) => (\n\t\t<li key={post.id}><span data-title>{post.title}</span></li>\n\t))}\n</ul>',
 		},
 		{
 			label: "Filters with search",
@@ -189,7 +189,7 @@ export const searchInputMeta: ComponentMeta = {
 		},
 		{
 			label: "Disabled",
-			code: '<SearchInput disabled placeholder="Search" />',
+			code: '<SearchInput aria-label="Search" disabled placeholder="Search" />',
 		},
 	],
 }

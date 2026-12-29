@@ -99,7 +99,7 @@ Use Dialog for focused decisions, short modal forms, confirmations, and content 
 ```tsx
 import { Button, Dialog, DialogContent, DialogTrigger } from "@sableui/react"
 
-<Dialog><DialogTrigger render={<Button variant="secondary">View full size</Button>} /><DialogContent size="fullscreen" aria-label="Studio, 2026"><img src={url} alt="Studio, 2026" className="max-h-full max-w-full object-contain p-8" /></DialogContent></Dialog>
+<Dialog><DialogTrigger render={<Button variant="secondary">View full size</Button>} /><DialogContent size="fullscreen" aria-label="Studio, 2026"><img src={url} alt="Studio, 2026" width={1600} height={1200} className="max-h-full max-w-full object-contain p-8" /></DialogContent></Dialog>
 ```
 
 ### Fullscreen gallery
@@ -107,7 +107,7 @@ import { Button, Dialog, DialogContent, DialogTrigger } from "@sableui/react"
 ```tsx
 import { Button, Carousel, Dialog, DialogContent, DialogTrigger } from "@sableui/react"
 
-<Dialog><DialogTrigger render={<Button>Open gallery</Button>} /><DialogContent size="fullscreen" aria-label="Gallery"><Carousel loop dots counter label="Gallery" className="w-full max-w-4xl px-8">{images.map((src) => <img key={src} src={src} alt="" className="size-full object-contain" />)}</Carousel></DialogContent></Dialog>
+<Dialog><DialogTrigger render={<Button>Open gallery</Button>} /><DialogContent size="fullscreen" aria-label="Gallery"><Carousel loop dots counter label="Gallery" slideClassName="aspect-video" className="w-full max-w-4xl px-8">{images.map((src) => <img key={src} src={src} alt="" className="size-full object-contain" />)}</Carousel></DialogContent></Dialog>
 ```
 
 ### Basic

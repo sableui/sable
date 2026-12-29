@@ -155,4 +155,88 @@ data-[starting-style]: enter 200ms decelerate · data-[ending-style]: exit 150ms
 
 motion-pop and motion-slide-* already do this; dismissing feels responsive instead of sluggish.
 
+## Lint examples
+
+### `static-interactive`
+
+**Give interactive states a transition**
+
+```tsx
+// before
+<a href="/help" className="hover:text-foreground">
+  Help
+</a>
+// after
+<a href="/help" className="motion-interactive hover:text-foreground">
+  Help
+</a>
+```
+
+The interaction recipe smooths color changes on hover and focus and follows the reduced-motion setting.
+
+### `transition-all`
+
+**Animate only the properties that change**
+
+```tsx
+// before
+className="transition-all"
+// after
+className="transition-opacity duration-(--motion-duration-fast)"
+```
+
+A transition on every property can animate layout changes by accident. Limit the effect to the properties you intend to move.
+
+### `builtin-animate`
+
+**Keep loading animations responsive to user preferences**
+
+```tsx
+// before
+className="animate-spin"
+// after
+className="motion-spin"
+```
+
+Sable’s loader recipes stop when motion is disabled. A generic animation can keep running.
+
+### `raw-duration`
+
+**Use a shared duration**
+
+```tsx
+// before
+className="duration-150"
+// after
+className="duration-(--motion-duration-fast)"
+```
+
+A literal duration ignores the app’s motion scale. A duration token gets shorter when motion is reduced.
+
+### `unknown-motion`
+
+**Use a duration or easing the theme defines**
+
+```tsx
+// before
+className="duration-(--motion-duration-quick)"
+// after
+className="duration-(--motion-duration-fast)"
+```
+
+An unknown duration can leave a transition with no timing. Choose one of the installed motion tokens.
+
+### `transition-colors`
+
+**Use the shared color transition**
+
+```tsx
+// before
+<button className="transition-colors sable-surface-interactive">
+// after
+<button className="motion-interactive sable-surface-interactive">
+```
+
+The shared transition follows the app’s reduced motion setting.
+
 **Related:** `sable docs accessibility` · `sable docs reviewing-motion` · `sable token motion`

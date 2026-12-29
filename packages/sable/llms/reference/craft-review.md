@@ -189,3 +189,13 @@ Keep it to what a person would notice, at most five, each with what was built, w
 - Never: Blocking paste, or type="number" for codes and card numbers. Instead: type="text" inputMode="numeric" with the right autocomplete.
 - Never: forced-color-adjust: none to 'fix' high-contrast mode. Instead: Let the system colors apply; verify the result.
 - Never: outline: none without a replacement that survives forced colors. Instead: focus-visible:outline-hidden with focus-visible:ring-2 ring-ring. outline-hidden is a transparent outline that forced colors paint; a ring alone is a box-shadow, which they drop.
+
+## Guardrails
+
+`sable docs guardrails` has the reasons and the vocabulary.
+
+**Judged on the rendered screen**
+
+- Run `pnpm exec sable-lint` from your app.
+- Check the rendered interface too.
+- Never: Suppress a check without a reason. Instead: Document an exception on the preceding line with `// design-lint-disable-next-line <rule-id> -- <reason>`.

@@ -50,39 +50,39 @@ Use Textarea for multi-line freeform text entry such as notes, descriptions, or 
 ### Default
 
 ```tsx
-import { Textarea } from "@sableui/react"
+import { Field, Textarea } from "@sableui/react"
 
-<Textarea placeholder="Write a caption…" />
+<Field label="Caption"><Textarea placeholder="Write a caption…" /></Field>
 ```
 
 ### With rows
 
 ```tsx
-import { Textarea } from "@sableui/react"
+import { Field, Textarea } from "@sableui/react"
 
-<Textarea rows={6} placeholder="Tell your team what this project is for…" />
+<Field label="Project description"><Textarea rows={6} placeholder="Tell your team what this project is for…" /></Field>
 ```
 
 ### Auto-resize
 
 ```tsx
-import { Textarea } from "@sableui/react"
+import { Field, Textarea } from "@sableui/react"
 
-<Textarea autoResize placeholder="Grows as you type…" />
+<Field label="Notes"><Textarea autoResize placeholder="Grows as you type…" /></Field>
 ```
 
 ### Invalid
 
 ```tsx
-import { Textarea } from "@sableui/react"
+import { Field, Textarea } from "@sableui/react"
 
-<Textarea aria-invalid defaultValue="Too long" />
+<Field label="Notes"><Textarea aria-invalid defaultValue="Too long" /></Field>
 ```
 
 ### Disabled
 
 ```tsx
-import { Textarea } from "@sableui/react"
+import { Field, Textarea } from "@sableui/react"
 
-<Textarea disabled defaultValue="Notes lock once the invoice is sent." />
+<Field label="Notes"><Textarea disabled defaultValue="Notes lock once the invoice is sent." /></Field>
 ```

@@ -222,7 +222,7 @@ export function ScrubField({
 					onFocusProp?.(e)
 				}}
 				style={{ ...style, width: `${Math.max(display.length, 2) + 0.5}ch` }}
-				className="min-w-0 shrink-0 bg-transparent text-ui-num text-foreground outline-none"
+				className="sable-field-text min-w-0 shrink-0 bg-transparent text-ui-num text-foreground outline-none"
 			/>
 
 			{name ? <input type="hidden" name={name} form={form} disabled={disabled} value={value.toFixed(decimals)} /> : null}
