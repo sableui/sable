@@ -55,7 +55,7 @@ import { PageLoader } from "@sableui/react"
 ```tsx
 import { PageLoader } from "@sableui/react"
 
-<PageLoader label="Loading"><img src="/logo.svg" alt="" className="h-10 w-auto" /></PageLoader>
+<PageLoader label="Loading"><img src="/logo.svg" alt="" className="size-10 object-contain" /></PageLoader>
 ```
 
 ### Contained (fills parent)

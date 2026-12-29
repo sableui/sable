@@ -8215,7 +8215,39 @@ The wrapper is exactly one line of the adjacent text tall, so the dot centers on
 
 The heading tiers balance their own lines, so a two-line heading does not end on a single orphaned word.
 
-### Secondary text without opacity
+## Lint examples
+
+### `decomposed-type`
+
+**Choose a type style by role**
+
+```tsx
+// before
+<p className="text-sm font-medium">Owner</p>
+// after
+<p className="text-label-md">Owner</p>
+```
+
+A paired type style sets size, weight, line height and letter spacing together. It also follows changes to the preset.
+
+### `component-font-size`
+
+**Let controls set their own text size**
+
+```tsx
+// before
+<Button className="text-[13px]">
+  Export
+</Button>
+// after
+<Button size="sm">Export</Button>
+```
+
+A fixed size can make a field hard to read on a phone. Use the component’s size option so the text follows the control and its density.
+
+### `text-opacity`
+
+**Secondary text without opacity**
 
 ```tsx
 // before
@@ -8224,7 +8256,7 @@ The heading tiers balance their own lines, so a two-line heading does not end on
 <p className="text-caption text-muted-foreground">Updated 2m ago</p>
 ```
 
-muted-foreground is contrast-tested on every surface; a 60% alpha is not.
+The muted foreground color is tested against each surface. Fading text makes its contrast depend on the background.
 
 **Related:** `sable docs typesetting-a-screen` · `sable docs spacing` · `sable docs accessibility` · `sable token typography` · `sable token typographyOverrides`
 
@@ -8302,6 +8334,86 @@ Red beside a status column reads as a failure. Purple classifies without claimin
 ```
 
 Under a colored primary the heading looked like a link. Ink is the heading color in every theme.
+
+## Lint examples
+
+### `inline-color`
+
+**Keep literal colors in the theme**
+
+```tsx
+// before
+<p style={{ color: "#334155" }}>Inbox</p>
+// after
+<p className="text-foreground">Inbox</p>
+```
+
+A color pasted into a screen stays fixed when the theme changes. Give it a role so every preset can supply its own value.
+
+### `palette-ref`
+
+**Choose a color by its purpose**
+
+```tsx
+// before
+<span className="text-zinc-500">Draft</span>
+// after
+<span className="text-muted-foreground">Draft</span>
+```
+
+A numbered shade has no information about the surface beneath it. Semantic colors can adjust when someone switches modes.
+
+### `raw-black-white`
+
+**Use theme colors for surfaces and text**
+
+```tsx
+// before
+className="bg-white text-black"
+// after
+className="bg-card text-card-foreground"
+```
+
+Hard-coded black and white can leave a bright panel in a dark interface. Pair each surface with its intended text color.
+
+### `tailwind-color-alias`
+
+**Read the active theme in CSS**
+
+```tsx
+// before
+color: var(--color-foreground);
+// after
+color: var(--foreground);
+```
+
+A generated color alias can retain the default theme’s value inside a different preset. Read the semantic property directly.
+
+### `highlight-as-ink`
+
+**Pair a highlight with its text color**
+
+```tsx
+// before
+className="text-highlight"
+// after
+className="bg-highlight text-highlight-foreground"
+```
+
+A highlight is a background. Its matching foreground keeps text readable across pale and saturated presets.
+
+### `unknown-token`
+
+**Check color token names**
+
+```tsx
+// before
+className="bg-highlighte"
+// after
+className="bg-highlight"
+```
+
+A typo in a tone, overlay or highlight utility can leave it without a generated style. Check the name against the installed token list.
 
 **Related:** `sable docs token-intent` · `sable docs surfaces` · `sable docs accessibility` · `sable docs color-mode` · `sable token palette`
 
@@ -8388,6 +8500,77 @@ Every control, menu and popup inside retunes, including portaled overlays.
 
 Spacing steps do the work of every divider, with less ink. Stack's numeric gap counts --rhythm-unit — one baseline step — so it follows the type and the density control like every other spacing value.
 
+## Lint examples
+
+### `viewport-height`
+
+**Keep bottom actions in view**
+
+```tsx
+// before
+<main className="min-h-screen">{children}</main>
+// after
+<main className="min-h-dvh">{children}</main>
+```
+
+On a phone, browser controls can cover the bottom of a 100vh layout. Use the dynamic viewport height and let long pages grow.
+
+### `unreserved-image`
+
+**Reserve space for images**
+
+```tsx
+// before
+<img src={cover} alt="Studio entrance" />
+// after
+<AspectBox ratio={4 / 3}>
+  <img src={cover} alt="Studio entrance"
+    className="size-full object-cover" />
+</AspectBox>
+```
+
+Give the browser the image dimensions before it loads. For a cropped image, use an AspectBox or an aspect ratio on the wrapper.
+
+### `control-height-override`
+
+**Choose a control size**
+
+```tsx
+// before
+<Input aria-label="Width"
+  className="h-(--control-xs)" />
+// after
+<Input aria-label="Width" size="xs" />
+```
+
+Changing height alone leaves the padding and icon at their original size. The size prop adjusts them together.
+
+### `raw-control-height`
+
+**Size controls with the density scale**
+
+```tsx
+// before
+className="h-[40px]"
+// after
+className="h-(--control-md)"
+```
+
+A fixed pixel height stays the same in a compact panel. The control token follows the surrounding density.
+
+### `table-edge-padding`
+
+**Let the table set its outside edges**
+
+```tsx
+// before
+<TableCell className="ps-6">Ada</TableCell>
+// after
+<TableCell>Ada</TableCell>
+```
+
+A flush CardContent sets the table’s first and last cell insets to match the card. Extra cell padding throws off that alignment.
+
 **Related:** `sable docs shape` · `sable docs typography` · `sable docs building-a-tool` · `sable token layout`
 
 ---
@@ -8465,6 +8648,36 @@ A 1px high-contrast border on a rounded corner snaps unevenly at fractional devi
 ```
 
 12px outer − 4px inset − the popup's 1px border = 7px rows at the default ladder (the border is part of the distance from the outer curve), and the utilities keep the subtraction right when a preset or the customizer rescales the radius or the density.
+
+## Lint examples
+
+### `component-restyle`
+
+**Use a variant for the control’s appearance**
+
+```tsx
+// before
+<Button className="bg-secondary">
+  Cancel
+</Button>
+// after
+<Button variant="secondary">Cancel</Button>
+```
+
+A custom fill can conflict with hover, focus and disabled states. The variant defines those states together.
+
+### `popup-separator-bleed`
+
+**Match separators to popup padding**
+
+```tsx
+// before
+<Separator className="-mx-1" />
+// after
+<MenuSeparator />
+```
+
+A fixed negative margin leaves a gap when the menu’s padding changes. The menu separator already follows the popup inset.
 
 **Related:** `sable docs surfaces` · `sable docs spacing` · `sable token radii`
 
@@ -8546,6 +8759,60 @@ Raise by transience — how much a surface floats over content — not by import
 ```
 
 DialogContent and MenuContent both supply bg-popover and border-border-floating. The dialog uses shadow-lg over its scrim. The menu uses shadow-md around its own edge. Check that edge where the two fills meet in light and dark mode.
+
+## Lint examples
+
+### `floating-surface`
+
+**Use a floating surface for a popup**
+
+```tsx
+// before
+className="bg-card shadow-lg"
+// after
+className="bg-popover text-popover-foreground shadow-lg"
+```
+
+A menu needs to stand out from the card under it. The popover colors and a lighter edge preserve that distinction.
+
+### `surface-hover`
+
+**Let hover follow the surface**
+
+```tsx
+// before
+className="hover:bg-muted"
+// after
+className="sable-surface-interactive"
+```
+
+A fixed hover color can match the background of a selected row. A relative fill stays visible on different surfaces.
+
+### `hand-derived-surface`
+
+**Use a shared surface recipe**
+
+```tsx
+// before
+style={{ background: "color-mix(in srgb, var(--foreground) 6%, transparent)" }}
+// after
+className="sable-well"
+```
+
+The well utility adjusts a recessed area to the surrounding surface. A fixed color mixture only accounts for one background.
+
+### `raw-z-index`
+
+**Use named layers for overlays**
+
+```tsx
+// before
+className="fixed z-50"
+// after
+className="fixed z-(--z-overlay)"
+```
+
+A menu needs a predictable position relative to navigation and notifications. Keep small, local stacking values inside the component.
 
 **Related:** `sable docs shape` · `sable docs token-intent`
 
@@ -8708,6 +8975,90 @@ data-[starting-style]: enter 200ms decelerate · data-[ending-style]: exit 150ms
 
 motion-pop and motion-slide-* already do this; dismissing feels responsive instead of sluggish.
 
+## Lint examples
+
+### `static-interactive`
+
+**Give interactive states a transition**
+
+```tsx
+// before
+<a href="/help" className="hover:text-foreground">
+  Help
+</a>
+// after
+<a href="/help" className="motion-interactive hover:text-foreground">
+  Help
+</a>
+```
+
+The interaction recipe smooths color changes on hover and focus and follows the reduced-motion setting.
+
+### `transition-all`
+
+**Animate only the properties that change**
+
+```tsx
+// before
+className="transition-all"
+// after
+className="transition-opacity duration-(--motion-duration-fast)"
+```
+
+A transition on every property can animate layout changes by accident. Limit the effect to the properties you intend to move.
+
+### `builtin-animate`
+
+**Keep loading animations responsive to user preferences**
+
+```tsx
+// before
+className="animate-spin"
+// after
+className="motion-spin"
+```
+
+Sable’s loader recipes stop when motion is disabled. A generic animation can keep running.
+
+### `raw-duration`
+
+**Use a shared duration**
+
+```tsx
+// before
+className="duration-150"
+// after
+className="duration-(--motion-duration-fast)"
+```
+
+A literal duration ignores the app’s motion scale. A duration token gets shorter when motion is reduced.
+
+### `unknown-motion`
+
+**Use a duration or easing the theme defines**
+
+```tsx
+// before
+className="duration-(--motion-duration-quick)"
+// after
+className="duration-(--motion-duration-fast)"
+```
+
+An unknown duration can leave a transition with no timing. Choose one of the installed motion tokens.
+
+### `transition-colors`
+
+**Use the shared color transition**
+
+```tsx
+// before
+<button className="transition-colors sable-surface-interactive">
+// after
+<button className="motion-interactive sable-surface-interactive">
+```
+
+The shared transition follows the app’s reduced motion setting.
+
 **Related:** `sable docs accessibility` · `sable docs reviewing-motion` · `sable token motion`
 
 ---
@@ -8739,9 +9090,26 @@ Every scroll container declares a policy. Vertical regions get a quiet bar that 
 - **Never:** scrollbar-hidden on a vertical list with no fade or paging. **Instead:** scrollbar-quiet. It leaves the reader with no sense of position and nothing to discover.
 - **Never:** A styled ::-webkit-scrollbar written per component. **Instead:** The scrollbar-quiet utility. Chromium ignores ::-webkit-scrollbar once scrollbar-width is set; the utility handles both engines.
 
-## Details
+## Lint examples
 
-### A scrolling panel
+### `hand-written-fade`
+
+**Show a fade only where more content exists**
+
+```tsx
+// before
+<div className="mask-linear-180">{rows}</div>
+// after
+<Scroller label="History" className="max-h-64">
+  {rows}
+</Scroller>
+```
+
+A fixed mask can hide the last item after you reach the end. Scroller updates each edge as the content moves.
+
+### `unmanaged-overflow`
+
+**A scrolling panel**
 
 ```tsx
 // before
@@ -8796,17 +9164,6 @@ Sable's components ship accessible behavior from Base UI. These rules cover what
 
 ## Details
 
-### An icon-only button
-
-```tsx
-// before
-<Button size="icon"><Icon name="xmark" /></Button>
-// after
-<Button size="icon" aria-label="Close"><Icon name="xmark" /></Button>
-```
-
-Without a name, a screen reader announces only 'button'.
-
 ### A status that announces
 
 ```tsx
@@ -8818,7 +9175,286 @@ Without a name, a screen reader announces only 'button'.
 
 The region is in the accessibility tree before its text changes, so the change is announced.
 
+## Lint examples
+
+### `placeholder-link`
+
+**Give links a destination**
+
+```tsx
+// before
+<a href="#">Privacy</a>
+// after
+<a href="/privacy">Privacy</a>
+```
+
+An empty link can reload the page or jump to the top. Link to the destination or use Button to perform an action.
+
+### `removed-focus-indicator`
+
+**Keep keyboard focus visible**
+
+```tsx
+// before
+<a href="/help" className="outline-none">Help</a>
+// after
+<a href="/help" className="motion-interactive focus-visible:ring-2 focus-visible:ring-ring">Help</a>
+```
+
+Tab to the first and last items in a scrolling area. If an edge cuts off the focus ring, leave space for it or use an inset ring.
+
+### `unnamed-navigation`
+
+**Name navigation landmarks**
+
+```tsx
+// before
+<nav>{sections}</nav>
+<SideNav>{items}</SideNav>
+// after
+<nav aria-label="Sections">{sections}</nav>
+<SideNav aria-label="Settings">{items}</SideNav>
+```
+
+People using a screen reader can jump straight to the right set of links when each navigation landmark has a descriptive name.
+
+### `multiple-current-pages`
+
+**Mark the current page in each navigation**
+
+```tsx
+// before
+<SideNav aria-label="Settings">
+  <SideNavItem label="Profile" active />
+  <SideNavItem label="Security" active />
+</SideNav>
+// after
+<SideNav aria-label="Settings">
+  {pages.map(page => (
+    <SideNavItem key={page.href} label={page.title}
+      active={pathname === page.href}
+      render={<a href={page.href} />} />
+  ))}
+</SideNav>
+```
+
+SideNavItem sets aria-current when active. Derive the active item from the route so it stays correct on direct entry and after Back.
+
+### `unlabeled-field`
+
+**Give each field a label**
+
+```tsx
+// before
+<Input placeholder="Display name" />
+// after
+<Field label="Display name">
+  <Input placeholder="Nova Reed" />
+</Field>
+```
+
+A placeholder disappears when you type. A linked label stays visible and lets you click the text to focus the field.
+
+### `unnamed-icon-button`
+
+**An icon-only button**
+
+```tsx
+// before
+<Button size="icon"><Icon name="xmark" /></Button>
+// after
+<Button size="icon" aria-label="Close"><Icon name="xmark" /></Button>
+```
+
+Without a name, a screen reader announces only 'button'.
+
+### `disabled-zoom`
+
+**Let people zoom in**
+
+```tsx
+// before
+<meta name="viewport"
+  content="initial-scale=1, user-scalable=no">
+// after
+<meta name="viewport"
+  content="width=device-width, initial-scale=1">
+```
+
+A viewport that caps zoom at the starting scale can keep someone from enlarging small text. Set the initial scale and leave zoom available.
+
+### `clickable-static`
+
+**Make actions work from the keyboard**
+
+```tsx
+// before
+<div onClick={save}>Save</div>
+// after
+<Button onClick={save}>Save</Button>
+```
+
+A click handler on a div gives keyboard users no way to reach the action. Button handles focus, Enter and Space.
+
+### `faded-focus-ring`
+
+**Keep the focus ring at full contrast**
+
+```tsx
+// before
+className="ring-2 ring-ring/40"
+// after
+className="ring-2 ring-ring"
+```
+
+A translucent ring can disappear against its background. The theme sets the focus color for both light and dark surfaces.
+
 **Related:** `sable docs typography` · `sable docs motion` · `sable component <Name> --a11y`
+
+---
+
+# Guardrails
+
+Look up a lint rule and find the example in its topic.
+
+**Index of app checks and component examples**
+
+## Rules
+
+1. **Run `pnpm exec sable-lint` from your app.** It scans src and root HTML files by default. Pass files or directories to choose another scope. Use `pnpm exec sable-lint --rules` to see the checks in your installed version.
+2. **Check the rendered interface too.** Source checks can miss values supplied at runtime. Test keyboard access, accessible names, zoom and reduced motion in the browser.
+
+## Never
+
+- **Never:** Suppress a check without a reason. **Instead:** Document an exception on the preceding line with `// design-lint-disable-next-line <rule-id> -- <reason>`. The linter rejects a missing reason.
+
+## 42 worked examples
+
+- [`decomposed-type`](./llms/foundations/typography.md#decomposed-type) — Choose a type style by role · `sable docs typography`
+- [`component-font-size`](./llms/foundations/typography.md#component-font-size) — Let controls set their own text size · `sable docs typography`
+- [`text-opacity`](./llms/foundations/typography.md#text-opacity) — Secondary text without opacity · `sable docs typography`
+- [`inline-color`](./llms/foundations/color.md#inline-color) — Keep literal colors in the theme · `sable docs color`
+- [`palette-ref`](./llms/foundations/color.md#palette-ref) — Choose a color by its purpose · `sable docs color`
+- [`raw-black-white`](./llms/foundations/color.md#raw-black-white) — Use theme colors for surfaces and text · `sable docs color`
+- [`tailwind-color-alias`](./llms/foundations/color.md#tailwind-color-alias) — Read the active theme in CSS · `sable docs color`
+- [`highlight-as-ink`](./llms/foundations/color.md#highlight-as-ink) — Pair a highlight with its text color · `sable docs color`
+- [`unknown-token`](./llms/foundations/color.md#unknown-token) — Check color token names · `sable docs color`
+- [`viewport-height`](./llms/foundations/spacing.md#viewport-height) — Keep bottom actions in view · `sable docs spacing`
+- [`unreserved-image`](./llms/foundations/spacing.md#unreserved-image) — Reserve space for images · `sable docs spacing`
+- [`control-height-override`](./llms/foundations/spacing.md#control-height-override) — Choose a control size · `sable docs spacing`
+- [`raw-control-height`](./llms/foundations/spacing.md#raw-control-height) — Size controls with the density scale · `sable docs spacing`
+- [`table-edge-padding`](./llms/foundations/spacing.md#table-edge-padding) — Let the table set its outside edges · `sable docs spacing`
+- [`component-restyle`](./llms/foundations/shape.md#component-restyle) — Use a variant for the control’s appearance · `sable docs shape`
+- [`popup-separator-bleed`](./llms/foundations/shape.md#popup-separator-bleed) — Match separators to popup padding · `sable docs shape`
+- [`floating-surface`](./llms/foundations/surfaces.md#floating-surface) — Use a floating surface for a popup · `sable docs surfaces`
+- [`surface-hover`](./llms/foundations/surfaces.md#surface-hover) — Let hover follow the surface · `sable docs surfaces`
+- [`hand-derived-surface`](./llms/foundations/surfaces.md#hand-derived-surface) — Use a shared surface recipe · `sable docs surfaces`
+- [`raw-z-index`](./llms/foundations/surfaces.md#raw-z-index) — Use named layers for overlays · `sable docs surfaces`
+- [`static-interactive`](./llms/foundations/motion.md#static-interactive) — Give interactive states a transition · `sable docs motion`
+- [`transition-all`](./llms/foundations/motion.md#transition-all) — Animate only the properties that change · `sable docs motion`
+- [`builtin-animate`](./llms/foundations/motion.md#builtin-animate) — Keep loading animations responsive to user preferences · `sable docs motion`
+- [`raw-duration`](./llms/foundations/motion.md#raw-duration) — Use a shared duration · `sable docs motion`
+- [`unknown-motion`](./llms/foundations/motion.md#unknown-motion) — Use a duration or easing the theme defines · `sable docs motion`
+- [`transition-colors`](./llms/foundations/motion.md#transition-colors) — Use the shared color transition · `sable docs motion`
+- [`hand-written-fade`](./llms/foundations/scrolling.md#hand-written-fade) — Show a fade only where more content exists · `sable docs scrolling`
+- [`unmanaged-overflow`](./llms/foundations/scrolling.md#unmanaged-overflow) — A scrolling panel · `sable docs scrolling`
+- [`placeholder-link`](./llms/foundations/accessibility.md#placeholder-link) — Give links a destination · `sable docs accessibility`
+- [`removed-focus-indicator`](./llms/foundations/accessibility.md#removed-focus-indicator) — Keep keyboard focus visible · `sable docs accessibility`
+- [`unnamed-navigation`](./llms/foundations/accessibility.md#unnamed-navigation) — Name navigation landmarks · `sable docs accessibility`
+- [`multiple-current-pages`](./llms/foundations/accessibility.md#multiple-current-pages) — Mark the current page in each navigation · `sable docs accessibility`
+- [`unlabeled-field`](./llms/foundations/accessibility.md#unlabeled-field) — Give each field a label · `sable docs accessibility`
+- [`unnamed-icon-button`](./llms/foundations/accessibility.md#unnamed-icon-button) — An icon-only button · `sable docs accessibility`
+- [`disabled-zoom`](./llms/foundations/accessibility.md#disabled-zoom) — Let people zoom in · `sable docs accessibility`
+- [`clickable-static`](./llms/foundations/accessibility.md#clickable-static) — Make actions work from the keyboard · `sable docs accessibility`
+- [`faded-focus-ring`](./llms/foundations/accessibility.md#faded-focus-ring) — Keep the focus ring at full contrast · `sable docs accessibility`
+- [`manual-button-spinner`](#manual-button-spinner) — Use the button’s loading state · `sable docs guardrails`
+- [`hand-rolled-control`](#hand-rolled-control) — Use the control with built-in behavior · `sable docs guardrails`
+- [`lookalike-control`](#lookalike-control) — Use Button for a link styled as an action · `sable docs guardrails`
+- [`destructive-item-ink`](#destructive-item-ink) — Mark destructive menu actions with a variant · `sable docs guardrails`
+- [`native-ui-import`](#native-ui-import) — Use Sable’s iOS adapter · `sable docs guardrails`
+
+## Lint examples
+
+### `manual-button-spinner`
+
+**Use the button’s loading state**
+
+```tsx
+// before
+<Button onClick={save}>
+  {saving && <Spinner />} Save
+</Button>
+// after
+<Button onClick={save} loading={saving}
+  loadingLabel="Saving">Save</Button>
+```
+
+A spinner alone leaves the action enabled. The loading prop sets aria-busy and prevents another activation. Supply loadingLabel in both states to keep the width steady.
+
+### `hand-rolled-control`
+
+**Use the control with built-in behavior**
+
+```tsx
+// before
+<button role="switch" aria-checked={on}
+  onClick={() => setOn(!on)}>Alerts</button>
+// after
+<Field label="Alerts">
+  <Switch checked={on} onCheckedChange={setOn} />
+</Field>
+```
+
+Switch already handles keyboard input, focus and checked state. Setting a role alone leaves that work to the app.
+
+### `lookalike-control`
+
+**Use Button for a link styled as an action**
+
+```tsx
+// before
+<a href="/plans" className="bg-primary">
+  View plans
+</a>
+// after
+<Button render={<a href="/plans" />}>
+  View plans
+</Button>
+```
+
+A link with a button fill can miss the control’s focus and sizing rules. The render prop keeps the link destination and the button styling.
+
+### `destructive-item-ink`
+
+**Mark destructive menu actions with a variant**
+
+```tsx
+// before
+<MenuItem className="text-destructive">
+  Delete
+</MenuItem>
+// after
+<MenuItem variant="destructive">
+  Delete
+</MenuItem>
+```
+
+The destructive variant keeps the text and highlighted row legible when the pointer or keyboard moves over the action.
+
+### `native-ui-import`
+
+**Use Sable’s iOS adapter**
+
+```tsx
+// before
+import { Navbar } from "konsta/react"
+// after
+import { IosNavbar } from "@sableui/react/ios"
+```
+
+The adapter supplies navigation and system controls for iOS prototypes. Use the regular Sable library for the rest of the screen.
+
+**Related:** `sable docs auditing-an-app`
 
 ---
 
@@ -21592,7 +22228,7 @@ import { Browser, Region } from "@sableui/react"
 
 <Region max="wide">
   <Browser url="studio.example">
-    <img src="/screenshots/editor.png" alt="The editor" />
+    <img src="/screenshots/editor.png" alt="The editor" width={1440} height={900} />
   </Browser>
 </Region>
 
@@ -21782,7 +22418,7 @@ Use Button when the user commits an action, submits a form, opens UI, or confirm
 | loading | boolean | false | Show a Spinner while an action is in flight and refuse presses. The spinner takes the iconStart slot when there is one; otherwise it lays over the label, which fades out in place, so the button keeps its width. Sets aria-busy and aria-disabled, never the native disabled: disabling the focused button sent focus to <body>, so a sheet the action opened had nowhere to return it. |
 | onClick | (event: MouseEvent<HTMLButtonElement>) => unknown | — | May return a promise: the button shows `loading` until it settles and ignores further presses meanwhile, from the first click on. Prefer it to a `busy` flag in state, which takes effect a render late (three fast clicks ran three times). |
 | badge | ReactNode | — | A corner indicator (usually <NotificationBadge dot /> or a count) overlaid on the top-end corner of the glyph. For icon-only sizes; never hand-position a badge over a Button with absolute offsets. |
-| loadingLabel | ReactNode | — | Optional text shown in place of children while loading, with the spinner beside it. The width follows the new text, so prefer no loadingLabel where the row must not move. |
+| loadingLabel | ReactNode | — | Text beside the spinner. Pass it in both states so the button reserves the wider label before the request starts. |
 | iconStart | ReactNode | — | Icon before the label. The button takes one 2px step off its start padding so icon + label read as centered. Replaced by the spinner while loading. |
 | iconEnd | ReactNode | — | Icon after the label (disclosure, external link, next). Same optical correction on the end side. |
 | bleed | "start" \| "end" \| "both" \| "none" | — | Optical alignment for a borderless button (ghost, link, on-color-ghost): a negative inline margin of exactly its own padding on that side — --button-px, or the icon side's optical padding when an icon sits there; an icon-only size bleeds by its inset to the glyph — so the label (or glyph) lands on the content edge. Hit area and hover/focus fill keep their full size. Logical sides, so it mirrors in RTL. A no-op on variants with a visible edge (primary, secondary, outline, destructive, floating, field, on-color, on-color-outline): a filled button aligns its edge, not its label. Unset, a borderless button renders data-bleed="auto" and SectionHeader, PageHeader and CardAction bleed it when it is their outermost child; none opts out. |
@@ -23553,7 +24189,7 @@ Use Combobox when users choose from a list that benefits from typing, filtering,
 ```tsx
 import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from "@sableui/react"
 
-<Combobox items={fruits}><ComboboxInput placeholder="Search fruit…" /><ComboboxContent><ComboboxEmpty>No matches.</ComboboxEmpty><ComboboxList>{(item) => (<ComboboxItem key={item} value={item}>{item}</ComboboxItem>)}</ComboboxList></ComboboxContent></Combobox>
+<Combobox items={fruits}><ComboboxInput aria-label="Search fruit" placeholder="Search fruit…" /><ComboboxContent><ComboboxEmpty>No matches.</ComboboxEmpty><ComboboxList>{(item) => (<ComboboxItem key={item} value={item}>{item}</ComboboxItem>)}</ComboboxList></ComboboxContent></Combobox>
 ```
 
 ### Controlled value
@@ -23561,7 +24197,7 @@ import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, 
 ```tsx
 import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxList } from "@sableui/react"
 
-<Combobox items={fruits} value={value} onValueChange={setValue}><ComboboxInput /><ComboboxContent><ComboboxList>{(item) => (<ComboboxItem key={item} value={item}>{item}</ComboboxItem>)}</ComboboxList></ComboboxContent></Combobox>
+<Combobox items={fruits} value={value} onValueChange={setValue}><ComboboxInput aria-label="Fruit" /><ComboboxContent><ComboboxList>{(item) => (<ComboboxItem key={item} value={item}>{item}</ComboboxItem>)}</ComboboxList></ComboboxContent></Combobox>
 ```
 
 ### Multiple selection
@@ -23569,7 +24205,7 @@ import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxList } 
 ```tsx
 import { Combobox, ComboboxChips, ComboboxContent, ComboboxEmpty, ComboboxItem, ComboboxList } from "@sableui/react"
 
-<Combobox multiple items={tags} value={value} onValueChange={setValue}><ComboboxChips placeholder="Add tags…" /><ComboboxContent><ComboboxEmpty>No matching tags.</ComboboxEmpty><ComboboxList>{(item) => (<ComboboxItem key={item} value={item}>{item}</ComboboxItem>)}</ComboboxList></ComboboxContent></Combobox>
+<Combobox multiple items={tags} value={value} onValueChange={setValue}><ComboboxChips aria-label="Add tags" placeholder="Add tags…" /><ComboboxContent><ComboboxEmpty>No matching tags.</ComboboxEmpty><ComboboxList>{(item) => (<ComboboxItem key={item} value={item}>{item}</ComboboxItem>)}</ComboboxList></ComboboxContent></Combobox>
 ```
 
 ### Async search (server results)
@@ -23577,7 +24213,7 @@ import { Combobox, ComboboxChips, ComboboxContent, ComboboxEmpty, ComboboxItem, 
 ```tsx
 import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from "@sableui/react"
 
-<Combobox items={results} filter={null} itemToStringLabel={(person) => person.name} value={person} onValueChange={setPerson} onInputValueChange={setQuery}><ComboboxInput placeholder="Search people…" /><ComboboxContent><ComboboxEmpty>{searching ? "Searching…" : query ? "No one matches." : "Type a name to search."}</ComboboxEmpty><ComboboxList>{(item) => (<ComboboxItem key={item.id} value={item}>{item.name}</ComboboxItem>)}</ComboboxList></ComboboxContent></Combobox>
+<Combobox items={results} filter={null} itemToStringLabel={(person) => person.name} value={person} onValueChange={setPerson} onInputValueChange={setQuery}><ComboboxInput aria-label="Search people" placeholder="Search people…" /><ComboboxContent><ComboboxEmpty>{searching ? "Searching…" : query ? "No one matches." : "Type a name to search."}</ComboboxEmpty><ComboboxList>{(item) => (<ComboboxItem key={item.id} value={item}>{item.name}</ComboboxItem>)}</ComboboxList></ComboboxContent></Combobox>
 ```
 
 ### Virtualized (long list)
@@ -23585,7 +24221,7 @@ import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, 
 ```tsx
 import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxVirtualList } from "@sableui/react"
 
-<Combobox virtualized items={districts} value={district} onValueChange={setDistrict}><ComboboxInput placeholder="Search districts…" /><ComboboxContent scroll={false}><ComboboxEmpty>No district matches.</ComboboxEmpty><ComboboxVirtualList itemHeight={32}>{(item) => item.label}</ComboboxVirtualList></ComboboxContent></Combobox>
+<Combobox virtualized items={districts} value={district} onValueChange={setDistrict}><ComboboxInput aria-label="Search districts" placeholder="Search districts…" /><ComboboxContent scroll={false}><ComboboxEmpty>No district matches.</ComboboxEmpty><ComboboxVirtualList itemHeight={32}>{(item) => item.label}</ComboboxVirtualList></ComboboxContent></Combobox>
 ```
 
 ### Inside Field
@@ -24885,7 +25521,7 @@ Use Dialog for focused decisions, short modal forms, confirmations, and content 
 ```tsx
 import { Button, Dialog, DialogContent, DialogTrigger } from "@sableui/react"
 
-<Dialog><DialogTrigger render={<Button variant="secondary">View full size</Button>} /><DialogContent size="fullscreen" aria-label="Studio, 2026"><img src={url} alt="Studio, 2026" className="max-h-full max-w-full object-contain p-8" /></DialogContent></Dialog>
+<Dialog><DialogTrigger render={<Button variant="secondary">View full size</Button>} /><DialogContent size="fullscreen" aria-label="Studio, 2026"><img src={url} alt="Studio, 2026" width={1600} height={1200} className="max-h-full max-w-full object-contain p-8" /></DialogContent></Dialog>
 ```
 
 ### Fullscreen gallery
@@ -24893,7 +25529,7 @@ import { Button, Dialog, DialogContent, DialogTrigger } from "@sableui/react"
 ```tsx
 import { Button, Carousel, Dialog, DialogContent, DialogTrigger } from "@sableui/react"
 
-<Dialog><DialogTrigger render={<Button>Open gallery</Button>} /><DialogContent size="fullscreen" aria-label="Gallery"><Carousel loop dots counter label="Gallery" className="w-full max-w-4xl px-8">{images.map((src) => <img key={src} src={src} alt="" className="size-full object-contain" />)}</Carousel></DialogContent></Dialog>
+<Dialog><DialogTrigger render={<Button>Open gallery</Button>} /><DialogContent size="fullscreen" aria-label="Gallery"><Carousel loop dots counter label="Gallery" slideClassName="aspect-video" className="w-full max-w-4xl px-8">{images.map((src) => <img key={src} src={src} alt="" className="size-full object-contain" />)}</Carousel></DialogContent></Dialog>
 ```
 
 ### Basic
@@ -26689,9 +27325,9 @@ Use Input for short freeform text, search, email, password, file, and native inp
 ### Default
 
 ```tsx
-import { Input } from "@sableui/react"
+import { Field, Input } from "@sableui/react"
 
-<Input placeholder="Search posts" />
+<Field label="Display name"><Input placeholder="Nova Reed" /></Field>
 ```
 
 ### With a label
@@ -26729,25 +27365,25 @@ import { Field, Input } from "@sableui/react"
 ### Invalid
 
 ```tsx
-import { Input } from "@sableui/react"
+import { Field, Input } from "@sableui/react"
 
-<Input aria-invalid defaultValue="not-an-email" />
+<Field label="Email" error="Enter a valid email address."><Input type="email" defaultValue="not-an-email" /></Field>
 ```
 
 ### File
 
 ```tsx
-import { Input } from "@sableui/react"
+import { Field, Input } from "@sableui/react"
 
-<Input type="file" accept="image/*" />
+<Field label="Photo"><Input type="file" accept="image/*" /></Field>
 ```
 
 ### Disabled
 
 ```tsx
-import { Input } from "@sableui/react"
+import { Field, Input } from "@sableui/react"
 
-<Input disabled placeholder="Disabled" />
+<Field label="Referral code"><Input disabled /></Field>
 ```
 
 ---
@@ -27603,7 +28239,7 @@ Use Marquee for decorative or ambient continuous content where motion supports t
 ```tsx
 import { Marquee } from "@sableui/react"
 
-<Marquee>{logos.map((l) => <img key={l.id} src={l.src} alt={l.name} className="h-8" />)}</Marquee>
+<Marquee>{logos.map((l) => <img key={l.id} src={l.src} alt={l.name} className="h-8 w-24 object-contain" />)}</Marquee>
 ```
 
 ### Reverse, faster
@@ -29179,9 +29815,9 @@ Use NumberField for numeric values that benefit from validation, min/max bounds,
 ### Bounded
 
 ```tsx
-import { NumberField } from "@sableui/react"
+import { Field, NumberField } from "@sableui/react"
 
-<NumberField defaultValue={1} min={0} max={99} />
+<Field label="Quantity"><NumberField defaultValue={1} min={0} max={99} /></Field>
 ```
 
 ### In a field
@@ -29197,7 +29833,7 @@ import { Field, NumberField } from "@sableui/react"
 ```tsx
 import { NumberField } from "@sableui/react"
 
-<NumberField defaultValue={9.99} format={{ style: "currency", currency: "USD" }} />
+<NumberField aria-label="Price" defaultValue={9.99} format={{ style: "currency", currency: "USD" }} />
 ```
 
 ### One large amount
@@ -29672,7 +30308,7 @@ import { PageLoader } from "@sableui/react"
 ```tsx
 import { PageLoader } from "@sableui/react"
 
-<PageLoader label="Loading"><img src="/logo.svg" alt="" className="h-10 w-auto" /></PageLoader>
+<PageLoader label="Loading"><img src="/logo.svg" alt="" className="size-10 object-contain" /></PageLoader>
 ```
 
 ### Contained (fills parent)
@@ -29931,7 +30567,7 @@ function Body() {
         onOpenChange={(open) => !open && setSelected(null)}
       >
         <PanelSection title={selected ?? ""}>
-          <PropertyRow label="Status"><Input defaultValue="In progress" /></PropertyRow>
+          <PropertyRow label="Status"><Input aria-label="Status" defaultValue="In progress" /></PropertyRow>
         </PanelSection>
       </Panel>
     </PanelGroup>
@@ -30038,7 +30674,7 @@ import { PanelSection, PropertyGroup, PropertyRow, ScrubField, Select, SelectCon
   <PropertyGroup label="Tones" summary="Brand only">
     <PropertyRow label="Scheme">
       <Select value="brand">
-        <SelectTrigger size="xs" />
+        <SelectTrigger aria-label="Scheme" size="xs" />
         <SelectContent>
           <SelectItem value="brand">Brand only</SelectItem>
           <SelectItem value="harmonize">Harmonize</SelectItem>
@@ -30063,7 +30699,7 @@ import { PanelSection, PropertyPair, ScrubField, Select, SelectContent, SelectIt
   <PropertyPair>
     <ScrubField label="Opacity" value={100} min={0} max={100} suffix="%" />
     <Select value="normal">
-      <SelectTrigger size="xs" />
+      <SelectTrigger aria-label="Blend mode" size="xs" />
       <SelectContent>
         <SelectItem value="normal">Normal</SelectItem>
         <SelectItem value="multiply">Multiply</SelectItem>
@@ -30084,7 +30720,7 @@ import { PanelSection, PropertyRow, Select, SelectContent, SelectItem, SelectTri
   </PropertyRow>
   <PropertyRow label="Direction">
     <Select value="both">
-      <SelectTrigger size="xs" />
+      <SelectTrigger aria-label="Direction" size="xs" />
       <SelectContent>
         <SelectItem value="both">Both</SelectItem>
         <SelectItem value="horizontal">Horizontal</SelectItem>
@@ -30177,7 +30813,7 @@ import { Phone } from "@sableui/react"
 // Phone is DECORATIVE framing for a mobile screenshot on a marketing surface.
 
 <Phone>
-  <img src="/screenshots/mobile.png" alt="The mobile app" />
+  <img src="/screenshots/mobile.png" alt="The mobile app" width={390} height={844} />
 </Phone>
 
 // ✗ Using it to test responsive layout. The frame is a fixed aspect box, not a
@@ -31887,7 +32523,7 @@ Use SearchInput for text queries that filter or search a known content set.
 import { SearchInput } from "@sableui/react"
 
 const [q, setQ] = useState("")
-<SearchInput value={q} onValueChange={setQ} placeholder="Search posts" />
+<SearchInput aria-label="Search posts" value={q} onValueChange={setQ} placeholder="Search posts" />
 ```
 
 ### With onClear
@@ -31895,7 +32531,7 @@ const [q, setQ] = useState("")
 ```tsx
 import { SearchInput } from "@sableui/react"
 
-<SearchInput value={q} onValueChange={setQ} onClear={() => console.log("cleared")} />
+<SearchInput aria-label="Search posts" value={q} onValueChange={setQ} onClear={() => console.log("cleared")} />
 ```
 
 ### Uncontrolled, sized as a whole
@@ -31915,7 +32551,7 @@ const [q, setQ] = useState("")
 const results = useMatchHighlight<HTMLUListElement>(q, { selector: "[data-title]" })
 const shown = posts.filter((post) => post.title.toLowerCase().includes(q.trim().toLowerCase()))
 
-<SearchInput value={q} onValueChange={setQ} placeholder="Search posts" />
+<SearchInput aria-label="Search posts" value={q} onValueChange={setQ} placeholder="Search posts" />
 <ul ref={results}>
 	{shown.map((post) => (
 		<li key={post.id}><span data-title>{post.title}</span></li>
@@ -31958,7 +32594,7 @@ import { SearchInput, Stack } from "@sableui/react"
 ```tsx
 import { SearchInput } from "@sableui/react"
 
-<SearchInput disabled placeholder="Search" />
+<SearchInput aria-label="Search" disabled placeholder="Search" />
 ```
 
 ---
@@ -32423,7 +33059,7 @@ Use Select when users choose one value from a known, finite set. Use Combobox fo
 ```tsx
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@sableui/react"
 
-<Select value={value} onValueChange={setValue}><SelectTrigger placeholder="Choose a font" /><SelectContent><SelectItem value="sans">Sans-serif</SelectItem><SelectItem value="serif">Serif</SelectItem><SelectItem value="mono">Monospace</SelectItem></SelectContent></Select>
+<Select value={value} onValueChange={setValue}><SelectTrigger aria-label="Font" placeholder="Choose a font" /><SelectContent><SelectItem value="sans">Sans-serif</SelectItem><SelectItem value="serif">Serif</SelectItem><SelectItem value="mono">Monospace</SelectItem></SelectContent></Select>
 ```
 
 ### Grouped
@@ -32447,7 +33083,7 @@ import { Field, Select, SelectContent, SelectItem, SelectTrigger } from "@sableu
 ```tsx
 import { Badge, Select, SelectContent, SelectItem, SelectTrigger } from "@sableui/react"
 
-<Select defaultValue="business" items={[{ value: "business", label: "Business" }, { value: "studio", label: "Studio" }]}><SelectTrigger /><SelectContent><SelectItem value="business" label="Business"><span className="flex items-center gap-2"><Badge tone="1">Business</Badge><span>Business plan</span></span></SelectItem><SelectItem value="studio" label="Studio"><span className="flex items-center gap-2"><Badge tone="2">Studio</Badge><span>Studio</span></span></SelectItem></SelectContent></Select>
+<Select defaultValue="business" items={[{ value: "business", label: "Business" }, { value: "studio", label: "Studio" }]}><SelectTrigger aria-label="Plan" /><SelectContent><SelectItem value="business" label="Business"><span className="flex items-center gap-2"><Badge tone="1">Business</Badge><span>Business plan</span></span></SelectItem><SelectItem value="studio" label="Studio"><span className="flex items-center gap-2"><Badge tone="2">Studio</Badge><span>Studio</span></span></SelectItem></SelectContent></Select>
 ```
 
 ---
@@ -33125,7 +33761,7 @@ Use Skeleton to reserve space and hint at the shape of content while data is loa
 
 ### Best practices
 
-- Do: Match the approximate size and rhythm of the eventual content.
+- Do: Keep table rows, feed thumbnails, card proportions and detail labels in place while their values load.
 - Do: Use it for content regions where layout stability matters during loading.
 - Don't: Do not leave Skeleton visible after an error or empty state; switch to EmptyState (tone='destructive' for an error). → use **EmptyState**
 - Don't: Do not use a skeleton whose shape differs from the content that replaces it. A mismatched placeholder causes a visible jump, which is worse than a brief spinner.
@@ -33164,6 +33800,30 @@ Use Skeleton to reserve space and hint at the shape of content while data is loa
 import { Skeleton } from "@sableui/react"
 
 <Skeleton className="h-4 w-40" /><Skeleton className="size-10 rounded-full" /><Skeleton className="h-40 w-full" />
+```
+
+### Table row
+
+```tsx
+import { Skeleton, TableCell, TableRow } from "@sableui/react"
+
+<TableRow aria-busy="true"><TableCell><Skeleton className="h-4 w-3/4" /></TableCell><TableCell><Skeleton className="h-4 w-1/2" /></TableCell></TableRow>
+```
+
+### Card cover
+
+```tsx
+import { AspectBox, Card, Skeleton } from "@sableui/react"
+
+<Card aria-busy="true"><AspectBox ratio={16 / 9}><Skeleton className="size-full" /></AspectBox></Card>
+```
+
+### Detail value
+
+```tsx
+import { Skeleton } from "@sableui/react"
+
+<dl aria-busy={loading}><dt>Published</dt><dd className="flex min-h-6 items-center">{loading ? <Skeleton className="h-3 w-16" /> : date}</dd></dl>
 ```
 
 ### Post-card composition
@@ -34557,41 +35217,41 @@ Use Textarea for multi-line freeform text entry such as notes, descriptions, or 
 ### Default
 
 ```tsx
-import { Textarea } from "@sableui/react"
+import { Field, Textarea } from "@sableui/react"
 
-<Textarea placeholder="Write a caption…" />
+<Field label="Caption"><Textarea placeholder="Write a caption…" /></Field>
 ```
 
 ### With rows
 
 ```tsx
-import { Textarea } from "@sableui/react"
+import { Field, Textarea } from "@sableui/react"
 
-<Textarea rows={6} placeholder="Tell your team what this project is for…" />
+<Field label="Project description"><Textarea rows={6} placeholder="Tell your team what this project is for…" /></Field>
 ```
 
 ### Auto-resize
 
 ```tsx
-import { Textarea } from "@sableui/react"
+import { Field, Textarea } from "@sableui/react"
 
-<Textarea autoResize placeholder="Grows as you type…" />
+<Field label="Notes"><Textarea autoResize placeholder="Grows as you type…" /></Field>
 ```
 
 ### Invalid
 
 ```tsx
-import { Textarea } from "@sableui/react"
+import { Field, Textarea } from "@sableui/react"
 
-<Textarea aria-invalid defaultValue="Too long" />
+<Field label="Notes"><Textarea aria-invalid defaultValue="Too long" /></Field>
 ```
 
 ### Disabled
 
 ```tsx
-import { Textarea } from "@sableui/react"
+import { Field, Textarea } from "@sableui/react"
 
-<Textarea disabled defaultValue="Notes lock once the invoice is sent." />
+<Field label="Notes"><Textarea disabled defaultValue="Notes lock once the invoice is sent." /></Field>
 ```
 
 ---
@@ -36666,7 +37326,7 @@ import { Input, Panel, PanelGroup, PanelSection, PropertyRow, StatusBar, Workspa
   <PanelGroup>
     <Panel label="Sources" width={240}>
       <PanelSection title="Sources">
-        <PropertyRow label="Filter"><Input placeholder="Search" /></PropertyRow>
+        <PropertyRow label="Filter"><Input aria-label="Filter" placeholder="Search" /></PropertyRow>
       </PanelSection>
     </Panel>
     <WorkspaceCanvas className="overflow-y-auto scrollbar-quiet">
@@ -36696,7 +37356,7 @@ function Tracker() {
       <PanelGroup>
         <Panel label="Navigation" width={220} narrow="hidden">
           <PanelSection title="Workspace">
-            <PropertyRow label="Team"><Input defaultValue="Studio" /></PropertyRow>
+            <PropertyRow label="Team"><Input aria-label="Team" defaultValue="Studio" /></PropertyRow>
           </PanelSection>
         </Panel>
         <WorkspaceCanvas className="flex flex-col">
@@ -36719,7 +37379,7 @@ function Tracker() {
           onOpenChange={(open) => !open && setSelected(null)}
         >
           <PanelSection title={selected ?? ""}>
-            <PropertyRow label="Status"><Input defaultValue="In progress" /></PropertyRow>
+            <PropertyRow label="Status"><Input aria-label="Status" defaultValue="In progress" /></PropertyRow>
           </PanelSection>
         </Panel>
       </PanelGroup>
@@ -37738,3 +38398,13 @@ Keep it to what a person would notice, at most five, each with what was built, w
 - Never: Blocking paste, or type="number" for codes and card numbers. Instead: type="text" inputMode="numeric" with the right autocomplete.
 - Never: forced-color-adjust: none to 'fix' high-contrast mode. Instead: Let the system colors apply; verify the result.
 - Never: outline: none without a replacement that survives forced colors. Instead: focus-visible:outline-hidden with focus-visible:ring-2 ring-ring. outline-hidden is a transparent outline that forced colors paint; a ring alone is a box-shadow, which they drop.
+
+## Guardrails
+
+`sable docs guardrails` has the reasons and the vocabulary.
+
+**Judged on the rendered screen**
+
+- Run `pnpm exec sable-lint` from your app.
+- Check the rendered interface too.
+- Never: Suppress a check without a reason. Instead: Document an exception on the preceding line with `// design-lint-disable-next-line <rule-id> -- <reason>`.

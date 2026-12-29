@@ -37,6 +37,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { makeRules } from "../../../packages/sable/scripts/lint-rules.mjs"
 import { instructionsBlock } from "../../../packages/sable/scripts/agent-setup.mjs"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -80,6 +81,10 @@ json("catalog-summary.json", {
 	})),
 })
 json("catalog-patterns.json", registry.patterns.items)
+// Keep coverage complete as new checks ship. A worked example replaces its summary.
+const illustrated = new Set(registry.foundations.flatMap(f => f.details?.map(d => d.lintId) ?? []))
+const consumerRules = makeRules({ semanticTokens: new Set(), motionTokens: new Set() }).filter(rule => rule.scope !== "package")
+json("guardrail-notes.json", consumerRules.filter(rule => !illustrated.has(rule.id)).map(({ id, why }) => ({ id, why })))
 const colorTokens = [...registry.tokens.semantic, ...registry.tokens.derived]
 json("text-contrast-pairs.json", colorTokens
 	.filter(({ name }) => name === "foreground" || name.endsWith("-foreground") || name.endsWith("-text"))

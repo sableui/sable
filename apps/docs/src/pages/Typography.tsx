@@ -1,3 +1,4 @@
+import { GuardrailSection } from "../components/GuardrailSection"
 import { CodeBlock, useSableTheme } from "@sableui/react"
 import { useLayoutEffect, useRef, useState } from "react"
 import { Example, PageHeader, Section } from "../components/docs-ui"
@@ -251,6 +252,7 @@ export function TypographyPage() {
 					</div>
 				</Example>
 			</Section>
+			<GuardrailSection page="typography" />
 		</>
 	)
 }

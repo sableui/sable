@@ -2129,6 +2129,7 @@
 	"export:./foundations#FoundationVocabulary": true,
 	"export:./foundations#accessibility": true,
 	"export:./foundations#color": true,
+	"export:./foundations#guardrails": true,
 	"export:./foundations#motion": true,
 	"export:./foundations#scrolling": true,
 	"export:./foundations#shape": true,

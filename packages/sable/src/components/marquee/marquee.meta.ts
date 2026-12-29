@@ -104,7 +104,7 @@ export const marqueeMeta: ComponentMeta = {
 	examples: [
 		{
 			label: "Logo row",
-			code: "<Marquee>{logos.map((l) => <img key={l.id} src={l.src} alt={l.name} className=\"h-8\" />)}</Marquee>",
+			code: "<Marquee>{logos.map((l) => <img key={l.id} src={l.src} alt={l.name} className=\"h-8 w-24 object-contain\" />)}</Marquee>",
 		},
 		{
 			label: "Reverse, faster",

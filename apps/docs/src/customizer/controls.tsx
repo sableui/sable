@@ -734,7 +734,7 @@ export function BrandColorInput({
 				aria-label="Brand color hex"
 				aria-invalid={!valid}
 				placeholder={fallback ?? "Preset"}
-				className={cn("min-w-0 flex-1 text-mono-caption", size === "md" && "h-8 px-2.5")}
+				className={cn("min-w-0 flex-1 font-mono", size === "md" && "h-8 px-2.5")}
 			/>
 		</div>
 	)

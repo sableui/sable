@@ -1,3 +1,4 @@
+import { GuardrailSection } from "../components/GuardrailSection"
 import { Code, Icon, Stack, useSableTheme } from "@sableui/react"
 import { type RefObject, useLayoutEffect, useRef, useState } from "react"
 import { PageHeader, Section } from "../components/docs-ui"
@@ -118,6 +119,7 @@ export function DimensionsPage() {
 					</p>
 				</div>
 			</Section>
+			<GuardrailSection page="dimensions" />
 		</>
 	)
 }

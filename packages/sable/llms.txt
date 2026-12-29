@@ -344,7 +344,7 @@ export function Providers({ children }: { children: ReactNode }) {
 <!-- generated:catalog:start (build-registry.mjs — do not hand-edit) -->
 ## Catalog
 
-### Foundations (8) — the rules for type, color, space, shape, surfaces, motion, scrolling and accessibility (registry.json → foundations; `sable docs <slug>`)
+### Foundations (9) — the rules for type, color, space, shape, surfaces, motion, scrolling and accessibility (registry.json → foundations; `sable docs <slug>`)
 
 - **Typography** — 8 families · 8 everyday tiers · 2 text colors · 1 utility per text node. Type is a closed vocabulary of paired utilities. → [`llms/foundations/typography.md`](./llms/foundations/typography.md)
 - **Color** — 1 brand color · neutrals for most of the screen · status hues for status only · every color a role or a step. Tokens say which color a thing takes. → [`llms/foundations/color.md`](./llms/foundations/color.md)
@@ -354,6 +354,7 @@ export function Providers({ children }: { children: ReactNode }) {
 - **Motion** — 4 slots · 3 speeds · 2 levels · enter-only overshoot · 1 kill switch. Motion explains a change: where something came from, what responded, and that work is happening. → [`llms/foundations/motion.md`](./llms/foundations/motion.md)
 - **Scrolling** — 2 policies · vertical gets a bar · horizontal gets a fade. Every scroll container declares a policy. → [`llms/foundations/scrolling.md`](./llms/foundations/scrolling.md)
 - **Accessibility** — WCAG AA · 44px touch targets · visible focus · reduced motion · logical properties. Sable's components ship accessible behavior from Base UI. → [`llms/foundations/accessibility.md`](./llms/foundations/accessibility.md)
+- **Guardrails** — Index of app checks and component examples. Look up a lint rule and find the example in its topic. → [`llms/foundations/guardrails.md`](./llms/foundations/guardrails.md)
 
 ### Patterns (10) — canonical page shells, copy as route starting points (registry.json → patterns; importable from `@sableui/react/patterns`)
 

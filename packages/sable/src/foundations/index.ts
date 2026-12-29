@@ -1,5 +1,6 @@
 import accessibility from "./accessibility"
 import color from "./color"
+import guardrails from "./guardrails"
 import motion from "./motion"
 import scrolling from "./scrolling"
 import shape from "./shape"
@@ -27,10 +28,11 @@ export const FOUNDATIONS = [
 	motion,
 	scrolling,
 	accessibility,
+	guardrails,
 ] as const satisfies readonly Foundation[]
 
 export const FOUNDATIONS_BY_SLUG: Record<string, Foundation> = Object.fromEntries(
 	FOUNDATIONS.map((foundation) => [foundation.slug, foundation]),
 )
 
-export { accessibility, color, motion, scrolling, shape, spacing, surfaces, typography }
+export { accessibility, color, guardrails, motion, scrolling, shape, spacing, surfaces, typography }

@@ -75,7 +75,7 @@ export const browserMeta: ComponentMeta = {
 
 <Region max="wide">
   <Browser url="studio.example">
-    <img src="/screenshots/editor.png" alt="The editor" />
+    <img src="/screenshots/editor.png" alt="The editor" width={1440} height={900} />
   </Browser>
 </Region>
 

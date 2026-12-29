@@ -51,7 +51,7 @@ export function ComboboxPage() {
 				<Example>
 					<div className="w-72">
 						<Combobox items={FRUITS}>
-							<ComboboxInput placeholder="Search fruit…" />
+							<ComboboxInput aria-label="Fruit" placeholder="Search fruit…" />
 							<ComboboxContent>
 								<ComboboxEmpty>No fruit matches your search.</ComboboxEmpty>
 								<ComboboxList>
@@ -79,7 +79,7 @@ export function ComboboxPage() {
 							value={tags}
 							onValueChange={setTags}
 						>
-							<ComboboxChips placeholder="Add tags…" />
+							<ComboboxChips aria-label="Tags" placeholder="Add tags…" />
 							<ComboboxContent>
 								<ComboboxEmpty>No matching tags.</ComboboxEmpty>
 								<ComboboxList>
@@ -107,7 +107,7 @@ export function ComboboxPage() {
 							value={city}
 							onValueChange={setCity}
 						>
-							<ComboboxInput placeholder="Search 2,000 districts…" />
+							<ComboboxInput aria-label="District" placeholder="Search 2,000 districts…" />
 							<ComboboxContent scroll={false}>
 								<ComboboxEmpty>No district matches.</ComboboxEmpty>
 								<ComboboxVirtualList itemHeight={32}>

@@ -68,9 +68,9 @@ Use Input for short freeform text, search, email, password, file, and native inp
 ### Default
 
 ```tsx
-import { Input } from "@sableui/react"
+import { Field, Input } from "@sableui/react"
 
-<Input placeholder="Search posts" />
+<Field label="Display name"><Input placeholder="Nova Reed" /></Field>
 ```
 
 ### With a label
@@ -108,23 +108,23 @@ import { Field, Input } from "@sableui/react"
 ### Invalid
 
 ```tsx
-import { Input } from "@sableui/react"
+import { Field, Input } from "@sableui/react"
 
-<Input aria-invalid defaultValue="not-an-email" />
+<Field label="Email" error="Enter a valid email address."><Input type="email" defaultValue="not-an-email" /></Field>
 ```
 
 ### File
 
 ```tsx
-import { Input } from "@sableui/react"
+import { Field, Input } from "@sableui/react"
 
-<Input type="file" accept="image/*" />
+<Field label="Photo"><Input type="file" accept="image/*" /></Field>
 ```
 
 ### Disabled
 
 ```tsx
-import { Input } from "@sableui/react"
+import { Field, Input } from "@sableui/react"
 
-<Input disabled placeholder="Disabled" />
+<Field label="Referral code"><Input disabled /></Field>
 ```

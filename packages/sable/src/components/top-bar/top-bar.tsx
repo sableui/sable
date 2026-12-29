@@ -290,7 +290,7 @@ export function TopBarLink({ active, render, className, ...props }: TopBarLinkPr
 		props: {
 			...props,
 			"data-active": active ? "" : undefined,
-			"aria-current": active ? "page" : props["aria-current"],
+			"aria-current": props["aria-current"] ?? (active ? "page" : undefined),
 			className: cn(
 				// `relative`: the link paints above the gliding fill.
 				"relative inline-flex h-(--control-sm) shrink-0 items-center gap-(--control-gap) whitespace-nowrap px-3 text-label-lg text-muted-foreground sable-surface-interactive motion-interactive",

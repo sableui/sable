@@ -157,7 +157,7 @@ export function SearchInput({
 				onChange={(event) => change(event.target.value)}
 				placeholder={placeholder}
 				className={cn(
-					"flex w-full text-foreground",
+					"sable-field-text flex w-full text-foreground",
 					// The shell Input and CommandMenuTrigger wear too — lib/field-shell.
 					// xs layers the inset tool-panel surface over it, as Input xs does.
 					FIELD_SHELL,

@@ -68,7 +68,7 @@ Use SearchInput for text queries that filter or search a known content set.
 import { SearchInput } from "@sableui/react"
 
 const [q, setQ] = useState("")
-<SearchInput value={q} onValueChange={setQ} placeholder="Search posts" />
+<SearchInput aria-label="Search posts" value={q} onValueChange={setQ} placeholder="Search posts" />
 ```
 
 ### With onClear
@@ -76,7 +76,7 @@ const [q, setQ] = useState("")
 ```tsx
 import { SearchInput } from "@sableui/react"
 
-<SearchInput value={q} onValueChange={setQ} onClear={() => console.log("cleared")} />
+<SearchInput aria-label="Search posts" value={q} onValueChange={setQ} onClear={() => console.log("cleared")} />
 ```
 
 ### Uncontrolled, sized as a whole
@@ -96,7 +96,7 @@ const [q, setQ] = useState("")
 const results = useMatchHighlight<HTMLUListElement>(q, { selector: "[data-title]" })
 const shown = posts.filter((post) => post.title.toLowerCase().includes(q.trim().toLowerCase()))
 
-<SearchInput value={q} onValueChange={setQ} placeholder="Search posts" />
+<SearchInput aria-label="Search posts" value={q} onValueChange={setQ} placeholder="Search posts" />
 <ul ref={results}>
 	{shown.map((post) => (
 		<li key={post.id}><span data-title>{post.title}</span></li>
@@ -139,5 +139,5 @@ import { SearchInput, Stack } from "@sableui/react"
 ```tsx
 import { SearchInput } from "@sableui/react"
 
-<SearchInput disabled placeholder="Search" />
+<SearchInput aria-label="Search" disabled placeholder="Search" />
 ```

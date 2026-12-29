@@ -1,7 +1,7 @@
 {
   "$schema": "https://sable.design/registry.schema.json",
   "name": "@sableui/react",
-  "version": "0.35.0",
+  "version": "0.36.0",
   "description": "Themeable React components, semantic tokens, layout patterns, presets, and package-owned agent skills. Default theme: Sable.",
   "engine": {
     "behavior": "@base-ui/react",
@@ -2306,6 +2306,46 @@
       {
         "id": "art-scope",
         "fails-on": "An art region around interface. The region is for one drawn object (a turntable, an illustration, a board); around a screen's structure, or most of the app, it only turns the surface rules off. Move the attribute to the drawing. A product that really is one drawing, such as a full-screen game, disables this rule there with the reason."
+      },
+      {
+        "id": "unnamed-navigation",
+        "fails-on": "Name adjacent navigation landmarks with aria-label or aria-labelledby. Different sets of links need distinguishable names."
+      },
+      {
+        "id": "multiple-current-pages",
+        "fails-on": "Mark only the current page in each navigation. Derive the active item from the route."
+      },
+      {
+        "id": "placeholder-link",
+        "fails-on": "Use a real destination or named fragment. Use Button for an action that does not navigate."
+      },
+      {
+        "id": "removed-focus-indicator",
+        "fails-on": "Keep a visible keyboard focus indicator. Preserve the default outline or supply a focus-visible ring and check its edges in the browser."
+      },
+      {
+        "id": "manual-button-spinner",
+        "fails-on": "Use Button loading and an optional loadingLabel. A spinner alone cannot block repeat activation or set aria-busy."
+      },
+      {
+        "id": "unreserved-image",
+        "fails-on": "Reserve image space with width and height, CSS dimensions, an aspect ratio or an AspectBox so late images do not move surrounding content."
+      },
+      {
+        "id": "unlabeled-field",
+        "fails-on": "Give the control a persistent label. Wrap it in <Field label=\"Email\"> or connect Label htmlFor to its id. If a visible label is impractical, use aria-label or aria-labelledby. A placeholder disappears as soon as someone types."
+      },
+      {
+        "id": "unnamed-icon-button",
+        "fails-on": "Name the action on an icon-only button with aria-label, aria-labelledby or visually hidden text. For example, use aria-label=\"Close\" on a close button."
+      },
+      {
+        "id": "disabled-zoom",
+        "fails-on": "Let people zoom to read. Remove user-scalable=no or a maximum-scale limit of 1 or less from the viewport. Keep width=device-width, initial-scale=1."
+      },
+      {
+        "id": "component-font-size",
+        "fails-on": "Let the component choose its text size for density and mobile use. Remove the font-size override and use the component’s size prop where available."
       }
     ],
     "escapeHatch": {
@@ -6872,7 +6912,7 @@
         },
         {
           "label": "Mockup, not chrome",
-          "code": "// Browser is DECORATIVE framing for a screenshot or a demo — it belongs on a\n// marketing page, never around your actual app.\n\n<Region max=\"wide\">\n  <Browser url=\"studio.example\">\n    <img src=\"/screenshots/editor.png\" alt=\"The editor\" />\n  </Browser>\n</Region>\n\n// ✗ Wrapping live UI in it. The frame implies \"this is a picture of software\";\n//   putting real controls inside makes users hunt for a browser that isn't there.\n// ✗ Using it to fake a URL bar for credibility. Show the real product.",
+          "code": "// Browser is DECORATIVE framing for a screenshot or a demo — it belongs on a\n// marketing page, never around your actual app.\n\n<Region max=\"wide\">\n  <Browser url=\"studio.example\">\n    <img src=\"/screenshots/editor.png\" alt=\"The editor\" width={1440} height={900} />\n  </Browser>\n</Region>\n\n// ✗ Wrapping live UI in it. The frame implies \"this is a picture of software\";\n//   putting real controls inside makes users hunt for a browser that isn't there.\n// ✗ Using it to fake a URL bar for credibility. Show the real product.",
           "imports": "import { Browser, Region } from \"@sableui/react\""
         }
       ]
@@ -7253,7 +7293,7 @@
         {
           "name": "loadingLabel",
           "type": "ReactNode",
-          "description": "Optional text shown in place of children while loading, with the spinner beside it. The width follows the new text, so prefer no loadingLabel where the row must not move."
+          "description": "Text beside the spinner. Pass it in both states so the button reserves the wider label before the request starts."
         },
         {
           "name": "iconStart",
@@ -10293,27 +10333,27 @@
       "examples": [
         {
           "label": "Basic",
-          "code": "<Combobox items={fruits}><ComboboxInput placeholder=\"Search fruit…\" /><ComboboxContent><ComboboxEmpty>No matches.</ComboboxEmpty><ComboboxList>{(item) => (<ComboboxItem key={item} value={item}>{item}</ComboboxItem>)}</ComboboxList></ComboboxContent></Combobox>",
+          "code": "<Combobox items={fruits}><ComboboxInput aria-label=\"Search fruit\" placeholder=\"Search fruit…\" /><ComboboxContent><ComboboxEmpty>No matches.</ComboboxEmpty><ComboboxList>{(item) => (<ComboboxItem key={item} value={item}>{item}</ComboboxItem>)}</ComboboxList></ComboboxContent></Combobox>",
           "imports": "import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from \"@sableui/react\""
         },
         {
           "label": "Controlled value",
-          "code": "<Combobox items={fruits} value={value} onValueChange={setValue}><ComboboxInput /><ComboboxContent><ComboboxList>{(item) => (<ComboboxItem key={item} value={item}>{item}</ComboboxItem>)}</ComboboxList></ComboboxContent></Combobox>",
+          "code": "<Combobox items={fruits} value={value} onValueChange={setValue}><ComboboxInput aria-label=\"Fruit\" /><ComboboxContent><ComboboxList>{(item) => (<ComboboxItem key={item} value={item}>{item}</ComboboxItem>)}</ComboboxList></ComboboxContent></Combobox>",
           "imports": "import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxList } from \"@sableui/react\""
         },
         {
           "label": "Multiple selection",
-          "code": "<Combobox multiple items={tags} value={value} onValueChange={setValue}><ComboboxChips placeholder=\"Add tags…\" /><ComboboxContent><ComboboxEmpty>No matching tags.</ComboboxEmpty><ComboboxList>{(item) => (<ComboboxItem key={item} value={item}>{item}</ComboboxItem>)}</ComboboxList></ComboboxContent></Combobox>",
+          "code": "<Combobox multiple items={tags} value={value} onValueChange={setValue}><ComboboxChips aria-label=\"Add tags\" placeholder=\"Add tags…\" /><ComboboxContent><ComboboxEmpty>No matching tags.</ComboboxEmpty><ComboboxList>{(item) => (<ComboboxItem key={item} value={item}>{item}</ComboboxItem>)}</ComboboxList></ComboboxContent></Combobox>",
           "imports": "import { Combobox, ComboboxChips, ComboboxContent, ComboboxEmpty, ComboboxItem, ComboboxList } from \"@sableui/react\""
         },
         {
           "label": "Async search (server results)",
-          "code": "<Combobox items={results} filter={null} itemToStringLabel={(person) => person.name} value={person} onValueChange={setPerson} onInputValueChange={setQuery}><ComboboxInput placeholder=\"Search people…\" /><ComboboxContent><ComboboxEmpty>{searching ? \"Searching…\" : query ? \"No one matches.\" : \"Type a name to search.\"}</ComboboxEmpty><ComboboxList>{(item) => (<ComboboxItem key={item.id} value={item}>{item.name}</ComboboxItem>)}</ComboboxList></ComboboxContent></Combobox>",
+          "code": "<Combobox items={results} filter={null} itemToStringLabel={(person) => person.name} value={person} onValueChange={setPerson} onInputValueChange={setQuery}><ComboboxInput aria-label=\"Search people\" placeholder=\"Search people…\" /><ComboboxContent><ComboboxEmpty>{searching ? \"Searching…\" : query ? \"No one matches.\" : \"Type a name to search.\"}</ComboboxEmpty><ComboboxList>{(item) => (<ComboboxItem key={item.id} value={item}>{item.name}</ComboboxItem>)}</ComboboxList></ComboboxContent></Combobox>",
           "imports": "import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from \"@sableui/react\""
         },
         {
           "label": "Virtualized (long list)",
-          "code": "<Combobox virtualized items={districts} value={district} onValueChange={setDistrict}><ComboboxInput placeholder=\"Search districts…\" /><ComboboxContent scroll={false}><ComboboxEmpty>No district matches.</ComboboxEmpty><ComboboxVirtualList itemHeight={32}>{(item) => item.label}</ComboboxVirtualList></ComboboxContent></Combobox>",
+          "code": "<Combobox virtualized items={districts} value={district} onValueChange={setDistrict}><ComboboxInput aria-label=\"Search districts\" placeholder=\"Search districts…\" /><ComboboxContent scroll={false}><ComboboxEmpty>No district matches.</ComboboxEmpty><ComboboxVirtualList itemHeight={32}>{(item) => item.label}</ComboboxVirtualList></ComboboxContent></Combobox>",
           "imports": "import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxVirtualList } from \"@sableui/react\""
         },
         {
@@ -12702,12 +12742,12 @@
       "examples": [
         {
           "label": "Fullscreen media",
-          "code": "<Dialog><DialogTrigger render={<Button variant=\"secondary\">View full size</Button>} /><DialogContent size=\"fullscreen\" aria-label=\"Studio, 2026\"><img src={url} alt=\"Studio, 2026\" className=\"max-h-full max-w-full object-contain p-8\" /></DialogContent></Dialog>",
+          "code": "<Dialog><DialogTrigger render={<Button variant=\"secondary\">View full size</Button>} /><DialogContent size=\"fullscreen\" aria-label=\"Studio, 2026\"><img src={url} alt=\"Studio, 2026\" width={1600} height={1200} className=\"max-h-full max-w-full object-contain p-8\" /></DialogContent></Dialog>",
           "imports": "import { Button, Dialog, DialogContent, DialogTrigger } from \"@sableui/react\""
         },
         {
           "label": "Fullscreen gallery",
-          "code": "<Dialog><DialogTrigger render={<Button>Open gallery</Button>} /><DialogContent size=\"fullscreen\" aria-label=\"Gallery\"><Carousel loop dots counter label=\"Gallery\" className=\"w-full max-w-4xl px-8\">{images.map((src) => <img key={src} src={src} alt=\"\" className=\"size-full object-contain\" />)}</Carousel></DialogContent></Dialog>",
+          "code": "<Dialog><DialogTrigger render={<Button>Open gallery</Button>} /><DialogContent size=\"fullscreen\" aria-label=\"Gallery\"><Carousel loop dots counter label=\"Gallery\" slideClassName=\"aspect-video\" className=\"w-full max-w-4xl px-8\">{images.map((src) => <img key={src} src={src} alt=\"\" className=\"size-full object-contain\" />)}</Carousel></DialogContent></Dialog>",
           "imports": "import { Button, Carousel, Dialog, DialogContent, DialogTrigger } from \"@sableui/react\""
         },
         {
@@ -15510,8 +15550,8 @@
       "examples": [
         {
           "label": "Default",
-          "code": "<Input placeholder=\"Search posts\" />",
-          "imports": "import { Input } from \"@sableui/react\""
+          "code": "<Field label=\"Display name\"><Input placeholder=\"Nova Reed\" /></Field>",
+          "imports": "import { Field, Input } from \"@sableui/react\""
         },
         {
           "label": "With a label",
@@ -15535,18 +15575,18 @@
         },
         {
           "label": "Invalid",
-          "code": "<Input aria-invalid defaultValue=\"not-an-email\" />",
-          "imports": "import { Input } from \"@sableui/react\""
+          "code": "<Field label=\"Email\" error=\"Enter a valid email address.\"><Input type=\"email\" defaultValue=\"not-an-email\" /></Field>",
+          "imports": "import { Field, Input } from \"@sableui/react\""
         },
         {
           "label": "File",
-          "code": "<Input type=\"file\" accept=\"image/*\" />",
-          "imports": "import { Input } from \"@sableui/react\""
+          "code": "<Field label=\"Photo\"><Input type=\"file\" accept=\"image/*\" /></Field>",
+          "imports": "import { Field, Input } from \"@sableui/react\""
         },
         {
           "label": "Disabled",
-          "code": "<Input disabled placeholder=\"Disabled\" />",
-          "imports": "import { Input } from \"@sableui/react\""
+          "code": "<Field label=\"Referral code\"><Input disabled /></Field>",
+          "imports": "import { Field, Input } from \"@sableui/react\""
         }
       ]
     },
@@ -17219,7 +17259,7 @@
       "examples": [
         {
           "label": "Logo row",
-          "code": "<Marquee>{logos.map((l) => <img key={l.id} src={l.src} alt={l.name} className=\"h-8\" />)}</Marquee>",
+          "code": "<Marquee>{logos.map((l) => <img key={l.id} src={l.src} alt={l.name} className=\"h-8 w-24 object-contain\" />)}</Marquee>",
           "imports": "import { Marquee } from \"@sableui/react\""
         },
         {
@@ -19756,8 +19796,8 @@
       "examples": [
         {
           "label": "Bounded",
-          "code": "<NumberField defaultValue={1} min={0} max={99} />",
-          "imports": "import { NumberField } from \"@sableui/react\""
+          "code": "<Field label=\"Quantity\"><NumberField defaultValue={1} min={0} max={99} /></Field>",
+          "imports": "import { Field, NumberField } from \"@sableui/react\""
         },
         {
           "label": "In a field",
@@ -19766,7 +19806,7 @@
         },
         {
           "label": "Currency",
-          "code": "<NumberField defaultValue={9.99} format={{ style: \"currency\", currency: \"USD\" }} />",
+          "code": "<NumberField aria-label=\"Price\" defaultValue={9.99} format={{ style: \"currency\", currency: \"USD\" }} />",
           "imports": "import { NumberField } from \"@sableui/react\""
         },
         {
@@ -20514,7 +20554,7 @@
         },
         {
           "label": "With a logo",
-          "code": "<PageLoader label=\"Loading\"><img src=\"/logo.svg\" alt=\"\" className=\"h-10 w-auto\" /></PageLoader>",
+          "code": "<PageLoader label=\"Loading\"><img src=\"/logo.svg\" alt=\"\" className=\"size-10 object-contain\" /></PageLoader>",
           "imports": "import { PageLoader } from \"@sableui/react\""
         },
         {
@@ -20869,7 +20909,7 @@
         },
         {
           "label": "Inspector that becomes a sheet on phones",
-          "code": "function Body() {\n  const [selected, setSelected] = useState<string | null>(null)\n  return (\n    <PanelGroup>\n      <Panel label=\"Issues\">\n        <div className=\"p-2\">\n          <Button size=\"xs\" variant=\"ghost\" onClick={() => setSelected(\"AES-104\")}>AES-104 Refine product page</Button>\n        </div>\n      </Panel>\n      <Panel\n        label=\"Issue details\"\n        width={320}\n        narrow=\"sheet\"\n        open={selected !== null}\n        onOpenChange={(open) => !open && setSelected(null)}\n      >\n        <PanelSection title={selected ?? \"\"}>\n          <PropertyRow label=\"Status\"><Input defaultValue=\"In progress\" /></PropertyRow>\n        </PanelSection>\n      </Panel>\n    </PanelGroup>\n  )\n}",
+          "code": "function Body() {\n  const [selected, setSelected] = useState<string | null>(null)\n  return (\n    <PanelGroup>\n      <Panel label=\"Issues\">\n        <div className=\"p-2\">\n          <Button size=\"xs\" variant=\"ghost\" onClick={() => setSelected(\"AES-104\")}>AES-104 Refine product page</Button>\n        </div>\n      </Panel>\n      <Panel\n        label=\"Issue details\"\n        width={320}\n        narrow=\"sheet\"\n        open={selected !== null}\n        onOpenChange={(open) => !open && setSelected(null)}\n      >\n        <PanelSection title={selected ?? \"\"}>\n          <PropertyRow label=\"Status\"><Input aria-label=\"Status\" defaultValue=\"In progress\" /></PropertyRow>\n        </PanelSection>\n      </Panel>\n    </PanelGroup>\n  )\n}",
           "imports": "import { Button, Input, Panel, PanelGroup, PanelSection, PropertyRow } from \"@sableui/react\""
         },
         {
@@ -21038,17 +21078,17 @@
       "examples": [
         {
           "label": "Groups that fold behind their value",
-          "code": "<PanelSection title=\"Color\">\n  <PropertyGroup label=\"Tones\" summary=\"Brand only\">\n    <PropertyRow label=\"Scheme\">\n      <Select value=\"brand\">\n        <SelectTrigger size=\"xs\" />\n        <SelectContent>\n          <SelectItem value=\"brand\">Brand only</SelectItem>\n          <SelectItem value=\"harmonize\">Harmonize</SelectItem>\n        </SelectContent>\n      </Select>\n    </PropertyRow>\n  </PropertyGroup>\n  <PropertyGroup label=\"Grid\" summary=\"8px\">\n    <PropertyRow label=\"Size\">\n      <ScrubField label=\"Grid size\" value={8} min={1} max={64} suffix=\"px\" />\n    </PropertyRow>\n  </PropertyGroup>\n</PanelSection>",
+          "code": "<PanelSection title=\"Color\">\n  <PropertyGroup label=\"Tones\" summary=\"Brand only\">\n    <PropertyRow label=\"Scheme\">\n      <Select value=\"brand\">\n        <SelectTrigger aria-label=\"Scheme\" size=\"xs\" />\n        <SelectContent>\n          <SelectItem value=\"brand\">Brand only</SelectItem>\n          <SelectItem value=\"harmonize\">Harmonize</SelectItem>\n        </SelectContent>\n      </Select>\n    </PropertyRow>\n  </PropertyGroup>\n  <PropertyGroup label=\"Grid\" summary=\"8px\">\n    <PropertyRow label=\"Size\">\n      <ScrubField label=\"Grid size\" value={8} min={1} max={64} suffix=\"px\" />\n    </PropertyRow>\n  </PropertyGroup>\n</PanelSection>",
           "imports": "import { PanelSection, PropertyGroup, PropertyRow, ScrubField, Select, SelectContent, SelectItem, SelectTrigger } from \"@sableui/react\""
         },
         {
           "label": "Blending section, 2-up",
-          "code": "<PanelSection title=\"Blending\">\n  <PropertyPair>\n    <ScrubField label=\"Opacity\" value={100} min={0} max={100} suffix=\"%\" />\n    <Select value=\"normal\">\n      <SelectTrigger size=\"xs\" />\n      <SelectContent>\n        <SelectItem value=\"normal\">Normal</SelectItem>\n        <SelectItem value=\"multiply\">Multiply</SelectItem>\n      </SelectContent>\n    </Select>\n  </PropertyPair>\n</PanelSection>",
+          "code": "<PanelSection title=\"Blending\">\n  <PropertyPair>\n    <ScrubField label=\"Opacity\" value={100} min={0} max={100} suffix=\"%\" />\n    <Select value=\"normal\">\n      <SelectTrigger aria-label=\"Blend mode\" size=\"xs\" />\n      <SelectContent>\n        <SelectItem value=\"normal\">Normal</SelectItem>\n        <SelectItem value=\"multiply\">Multiply</SelectItem>\n      </SelectContent>\n    </Select>\n  </PropertyPair>\n</PanelSection>",
           "imports": "import { PanelSection, PropertyPair, ScrubField, Select, SelectContent, SelectItem, SelectTrigger } from \"@sableui/react\""
         },
         {
           "label": "Rows with a stacked slider",
-          "code": "<PanelSection title=\"Parameters\">\n  <PropertyRow label=\"Block size\" hint=\"Block edge length in reference pixels.\" stacked>\n    <Slider value={32} min={4} max={256} />\n  </PropertyRow>\n  <PropertyRow label=\"Direction\">\n    <Select value=\"both\">\n      <SelectTrigger size=\"xs\" />\n      <SelectContent>\n        <SelectItem value=\"both\">Both</SelectItem>\n        <SelectItem value=\"horizontal\">Horizontal</SelectItem>\n      </SelectContent>\n    </Select>\n  </PropertyRow>\n  <PropertyRow label=\"Reverse\">\n    <Switch checked={false} />\n  </PropertyRow>\n</PanelSection>",
+          "code": "<PanelSection title=\"Parameters\">\n  <PropertyRow label=\"Block size\" hint=\"Block edge length in reference pixels.\" stacked>\n    <Slider value={32} min={4} max={256} />\n  </PropertyRow>\n  <PropertyRow label=\"Direction\">\n    <Select value=\"both\">\n      <SelectTrigger aria-label=\"Direction\" size=\"xs\" />\n      <SelectContent>\n        <SelectItem value=\"both\">Both</SelectItem>\n        <SelectItem value=\"horizontal\">Horizontal</SelectItem>\n      </SelectContent>\n    </Select>\n  </PropertyRow>\n  <PropertyRow label=\"Reverse\">\n    <Switch checked={false} />\n  </PropertyRow>\n</PanelSection>",
           "imports": "import { PanelSection, PropertyRow, Select, SelectContent, SelectItem, SelectTrigger, Slider, Switch } from \"@sableui/react\""
         },
         {
@@ -21137,7 +21177,7 @@
         },
         {
           "label": "Mockup, not a responsive preview",
-          "code": "// Phone is DECORATIVE framing for a mobile screenshot on a marketing surface.\n\n<Phone>\n  <img src=\"/screenshots/mobile.png\" alt=\"The mobile app\" />\n</Phone>\n\n// ✗ Using it to test responsive layout. The frame is a fixed aspect box, not a\n//   viewport — media queries inside it key off the real window, so what you see\n//   is not what a phone renders. Resize the browser, or use device emulation.\n// ✗ Wrapping live, interactive app UI (forms, buttons that act). Same as Browser: the frame says \"picture of\n//   software\", so real controls inside it read as a screenshot that moves. Static composed content is fine.\n//   The exception is a clickable iOS prototype: PhoneFrame (@sableui/react/ios/preview)\n//   frames a whole phone-sized document in an iframe, where the frame is the device.",
+          "code": "// Phone is DECORATIVE framing for a mobile screenshot on a marketing surface.\n\n<Phone>\n  <img src=\"/screenshots/mobile.png\" alt=\"The mobile app\" width={390} height={844} />\n</Phone>\n\n// ✗ Using it to test responsive layout. The frame is a fixed aspect box, not a\n//   viewport — media queries inside it key off the real window, so what you see\n//   is not what a phone renders. Resize the browser, or use device emulation.\n// ✗ Wrapping live, interactive app UI (forms, buttons that act). Same as Browser: the frame says \"picture of\n//   software\", so real controls inside it read as a screenshot that moves. Static composed content is fine.\n//   The exception is a clickable iOS prototype: PhoneFrame (@sableui/react/ios/preview)\n//   frames a whole phone-sized document in an iframe, where the frame is the device.",
           "imports": "import { Phone } from \"@sableui/react\""
         }
       ]
@@ -24138,12 +24178,12 @@
       "examples": [
         {
           "label": "Controlled",
-          "code": "const [q, setQ] = useState(\"\")\n<SearchInput value={q} onValueChange={setQ} placeholder=\"Search posts\" />",
+          "code": "const [q, setQ] = useState(\"\")\n<SearchInput aria-label=\"Search posts\" value={q} onValueChange={setQ} placeholder=\"Search posts\" />",
           "imports": "import { SearchInput } from \"@sableui/react\""
         },
         {
           "label": "With onClear",
-          "code": "<SearchInput value={q} onValueChange={setQ} onClear={() => console.log(\"cleared\")} />",
+          "code": "<SearchInput aria-label=\"Search posts\" value={q} onValueChange={setQ} onClear={() => console.log(\"cleared\")} />",
           "imports": "import { SearchInput } from \"@sableui/react\""
         },
         {
@@ -24153,7 +24193,7 @@
         },
         {
           "label": "Highlighting matches in the results",
-          "code": "const [q, setQ] = useState(\"\")\nconst results = useMatchHighlight<HTMLUListElement>(q, { selector: \"[data-title]\" })\nconst shown = posts.filter((post) => post.title.toLowerCase().includes(q.trim().toLowerCase()))\n\n<SearchInput value={q} onValueChange={setQ} placeholder=\"Search posts\" />\n<ul ref={results}>\n\t{shown.map((post) => (\n\t\t<li key={post.id}><span data-title>{post.title}</span></li>\n\t))}\n</ul>",
+          "code": "const [q, setQ] = useState(\"\")\nconst results = useMatchHighlight<HTMLUListElement>(q, { selector: \"[data-title]\" })\nconst shown = posts.filter((post) => post.title.toLowerCase().includes(q.trim().toLowerCase()))\n\n<SearchInput aria-label=\"Search posts\" value={q} onValueChange={setQ} placeholder=\"Search posts\" />\n<ul ref={results}>\n\t{shown.map((post) => (\n\t\t<li key={post.id}><span data-title>{post.title}</span></li>\n\t))}\n</ul>",
           "imports": "import { SearchInput, useMatchHighlight } from \"@sableui/react\""
         },
         {
@@ -24168,7 +24208,7 @@
         },
         {
           "label": "Disabled",
-          "code": "<SearchInput disabled placeholder=\"Search\" />",
+          "code": "<SearchInput aria-label=\"Search\" disabled placeholder=\"Search\" />",
           "imports": "import { SearchInput } from \"@sableui/react\""
         }
       ]
@@ -24917,7 +24957,7 @@
       "examples": [
         {
           "label": "Basic (controlled)",
-          "code": "<Select value={value} onValueChange={setValue}><SelectTrigger placeholder=\"Choose a font\" /><SelectContent><SelectItem value=\"sans\">Sans-serif</SelectItem><SelectItem value=\"serif\">Serif</SelectItem><SelectItem value=\"mono\">Monospace</SelectItem></SelectContent></Select>",
+          "code": "<Select value={value} onValueChange={setValue}><SelectTrigger aria-label=\"Font\" placeholder=\"Choose a font\" /><SelectContent><SelectItem value=\"sans\">Sans-serif</SelectItem><SelectItem value=\"serif\">Serif</SelectItem><SelectItem value=\"mono\">Monospace</SelectItem></SelectContent></Select>",
           "imports": "import { Select, SelectContent, SelectItem, SelectTrigger } from \"@sableui/react\""
         },
         {
@@ -24932,7 +24972,7 @@
         },
         {
           "label": "Rich item labels",
-          "code": "<Select defaultValue=\"business\" items={[{ value: \"business\", label: \"Business\" }, { value: \"studio\", label: \"Studio\" }]}><SelectTrigger /><SelectContent><SelectItem value=\"business\" label=\"Business\"><span className=\"flex items-center gap-2\"><Badge tone=\"1\">Business</Badge><span>Business plan</span></span></SelectItem><SelectItem value=\"studio\" label=\"Studio\"><span className=\"flex items-center gap-2\"><Badge tone=\"2\">Studio</Badge><span>Studio</span></span></SelectItem></SelectContent></Select>",
+          "code": "<Select defaultValue=\"business\" items={[{ value: \"business\", label: \"Business\" }, { value: \"studio\", label: \"Studio\" }]}><SelectTrigger aria-label=\"Plan\" /><SelectContent><SelectItem value=\"business\" label=\"Business\"><span className=\"flex items-center gap-2\"><Badge tone=\"1\">Business</Badge><span>Business plan</span></span></SelectItem><SelectItem value=\"studio\" label=\"Studio\"><span className=\"flex items-center gap-2\"><Badge tone=\"2\">Studio</Badge><span>Studio</span></span></SelectItem></SelectContent></Select>",
           "imports": "import { Badge, Select, SelectContent, SelectItem, SelectTrigger } from \"@sableui/react\""
         }
       ]
@@ -26018,7 +26058,7 @@
         "bestPractices": [
           {
             "guidance": "do",
-            "description": "Match the approximate size and rhythm of the eventual content."
+            "description": "Keep table rows, feed thumbnails, card proportions and detail labels in place while their values load."
           },
           {
             "guidance": "do",
@@ -26087,6 +26127,21 @@
         {
           "label": "Shapes",
           "code": "<Skeleton className=\"h-4 w-40\" /><Skeleton className=\"size-10 rounded-full\" /><Skeleton className=\"h-40 w-full\" />",
+          "imports": "import { Skeleton } from \"@sableui/react\""
+        },
+        {
+          "label": "Table row",
+          "code": "<TableRow aria-busy=\"true\"><TableCell><Skeleton className=\"h-4 w-3/4\" /></TableCell><TableCell><Skeleton className=\"h-4 w-1/2\" /></TableCell></TableRow>",
+          "imports": "import { Skeleton, TableCell, TableRow } from \"@sableui/react\""
+        },
+        {
+          "label": "Card cover",
+          "code": "<Card aria-busy=\"true\"><AspectBox ratio={16 / 9}><Skeleton className=\"size-full\" /></AspectBox></Card>",
+          "imports": "import { AspectBox, Card, Skeleton } from \"@sableui/react\""
+        },
+        {
+          "label": "Detail value",
+          "code": "<dl aria-busy={loading}><dt>Published</dt><dd className=\"flex min-h-6 items-center\">{loading ? <Skeleton className=\"h-3 w-16\" /> : date}</dd></dl>",
           "imports": "import { Skeleton } from \"@sableui/react\""
         },
         {
@@ -28393,28 +28448,28 @@
       "examples": [
         {
           "label": "Default",
-          "code": "<Textarea placeholder=\"Write a caption…\" />",
-          "imports": "import { Textarea } from \"@sableui/react\""
+          "code": "<Field label=\"Caption\"><Textarea placeholder=\"Write a caption…\" /></Field>",
+          "imports": "import { Field, Textarea } from \"@sableui/react\""
         },
         {
           "label": "With rows",
-          "code": "<Textarea rows={6} placeholder=\"Tell your team what this project is for…\" />",
-          "imports": "import { Textarea } from \"@sableui/react\""
+          "code": "<Field label=\"Project description\"><Textarea rows={6} placeholder=\"Tell your team what this project is for…\" /></Field>",
+          "imports": "import { Field, Textarea } from \"@sableui/react\""
         },
         {
           "label": "Auto-resize",
-          "code": "<Textarea autoResize placeholder=\"Grows as you type…\" />",
-          "imports": "import { Textarea } from \"@sableui/react\""
+          "code": "<Field label=\"Notes\"><Textarea autoResize placeholder=\"Grows as you type…\" /></Field>",
+          "imports": "import { Field, Textarea } from \"@sableui/react\""
         },
         {
           "label": "Invalid",
-          "code": "<Textarea aria-invalid defaultValue=\"Too long\" />",
-          "imports": "import { Textarea } from \"@sableui/react\""
+          "code": "<Field label=\"Notes\"><Textarea aria-invalid defaultValue=\"Too long\" /></Field>",
+          "imports": "import { Field, Textarea } from \"@sableui/react\""
         },
         {
           "label": "Disabled",
-          "code": "<Textarea disabled defaultValue=\"Notes lock once the invoice is sent.\" />",
-          "imports": "import { Textarea } from \"@sableui/react\""
+          "code": "<Field label=\"Notes\"><Textarea disabled defaultValue=\"Notes lock once the invoice is sent.\" /></Field>",
+          "imports": "import { Field, Textarea } from \"@sableui/react\""
         }
       ]
     },
@@ -31560,12 +31615,12 @@
         },
         {
           "label": "Console shell (no canvas)",
-          "code": "<Workspace statusBar={<StatusBar><span>Connected</span></StatusBar>}>\n  <PanelGroup>\n    <Panel label=\"Sources\" width={240}>\n      <PanelSection title=\"Sources\">\n        <PropertyRow label=\"Filter\"><Input placeholder=\"Search\" /></PropertyRow>\n      </PanelSection>\n    </Panel>\n    <WorkspaceCanvas className=\"overflow-y-auto scrollbar-quiet\">\n      <div className=\"p-3 text-ui-num text-muted-foreground\">log output…</div>\n    </WorkspaceCanvas>\n  </PanelGroup>\n</Workspace>",
+          "code": "<Workspace statusBar={<StatusBar><span>Connected</span></StatusBar>}>\n  <PanelGroup>\n    <Panel label=\"Sources\" width={240}>\n      <PanelSection title=\"Sources\">\n        <PropertyRow label=\"Filter\"><Input aria-label=\"Filter\" placeholder=\"Search\" /></PropertyRow>\n      </PanelSection>\n    </Panel>\n    <WorkspaceCanvas className=\"overflow-y-auto scrollbar-quiet\">\n      <div className=\"p-3 text-ui-num text-muted-foreground\">log output…</div>\n    </WorkspaceCanvas>\n  </PanelGroup>\n</Workspace>",
           "imports": "import { Input, Panel, PanelGroup, PanelSection, PropertyRow, StatusBar, Workspace, WorkspaceCanvas } from \"@sableui/react\""
         },
         {
           "label": "Issue tracker: column bar, docked inspector, phone sheet",
-          "code": "function Tracker() {\n  const [selected, setSelected] = useState<string | null>(\"AES-104\")\n  return (\n    <Workspace\n      bottomNav={\n        <BottomNav>\n          <BottomNavItem showLabel label=\"Issues\" icon={<Icon name=\"list\" />} active />\n          <BottomNavItem showLabel label=\"Inbox\" icon={<Icon name=\"inbox\" />} />\n        </BottomNav>\n      }\n      statusBar={<StatusBar><span>12 issues</span></StatusBar>}\n    >\n      <PanelGroup>\n        <Panel label=\"Navigation\" width={220} narrow=\"hidden\">\n          <PanelSection title=\"Workspace\">\n            <PropertyRow label=\"Team\"><Input defaultValue=\"Studio\" /></PropertyRow>\n          </PanelSection>\n        </Panel>\n        <WorkspaceCanvas className=\"flex flex-col\">\n          <WorkspaceBar>\n            <Breadcrumbs>\n              <BreadcrumbItem><BreadcrumbLink href=\"#\">Studio</BreadcrumbLink></BreadcrumbItem>\n              <BreadcrumbSeparator />\n              <BreadcrumbItem><BreadcrumbPage>Digital flagship</BreadcrumbPage></BreadcrumbItem>\n            </Breadcrumbs>\n          </WorkspaceBar>\n          <div className=\"min-h-0 flex-1 overflow-y-auto scrollbar-quiet\">\n            <Button size=\"xs\" variant=\"ghost\" onClick={() => setSelected(\"AES-104\")}>AES-104 Refine product page</Button>\n          </div>\n        </WorkspaceCanvas>\n        <Panel\n          label=\"Issue details\"\n          width={320}\n          narrow=\"sheet\"\n          open={selected !== null}\n          onOpenChange={(open) => !open && setSelected(null)}\n        >\n          <PanelSection title={selected ?? \"\"}>\n            <PropertyRow label=\"Status\"><Input defaultValue=\"In progress\" /></PropertyRow>\n          </PanelSection>\n        </Panel>\n      </PanelGroup>\n    </Workspace>\n  )\n}",
+          "code": "function Tracker() {\n  const [selected, setSelected] = useState<string | null>(\"AES-104\")\n  return (\n    <Workspace\n      bottomNav={\n        <BottomNav>\n          <BottomNavItem showLabel label=\"Issues\" icon={<Icon name=\"list\" />} active />\n          <BottomNavItem showLabel label=\"Inbox\" icon={<Icon name=\"inbox\" />} />\n        </BottomNav>\n      }\n      statusBar={<StatusBar><span>12 issues</span></StatusBar>}\n    >\n      <PanelGroup>\n        <Panel label=\"Navigation\" width={220} narrow=\"hidden\">\n          <PanelSection title=\"Workspace\">\n            <PropertyRow label=\"Team\"><Input aria-label=\"Team\" defaultValue=\"Studio\" /></PropertyRow>\n          </PanelSection>\n        </Panel>\n        <WorkspaceCanvas className=\"flex flex-col\">\n          <WorkspaceBar>\n            <Breadcrumbs>\n              <BreadcrumbItem><BreadcrumbLink href=\"#\">Studio</BreadcrumbLink></BreadcrumbItem>\n              <BreadcrumbSeparator />\n              <BreadcrumbItem><BreadcrumbPage>Digital flagship</BreadcrumbPage></BreadcrumbItem>\n            </Breadcrumbs>\n          </WorkspaceBar>\n          <div className=\"min-h-0 flex-1 overflow-y-auto scrollbar-quiet\">\n            <Button size=\"xs\" variant=\"ghost\" onClick={() => setSelected(\"AES-104\")}>AES-104 Refine product page</Button>\n          </div>\n        </WorkspaceCanvas>\n        <Panel\n          label=\"Issue details\"\n          width={320}\n          narrow=\"sheet\"\n          open={selected !== null}\n          onOpenChange={(open) => !open && setSelected(null)}\n        >\n          <PanelSection title={selected ?? \"\"}>\n            <PropertyRow label=\"Status\"><Input aria-label=\"Status\" defaultValue=\"In progress\" /></PropertyRow>\n          </PanelSection>\n        </Panel>\n      </PanelGroup>\n    </Workspace>\n  )\n}",
           "imports": "import { BottomNav, BottomNavItem, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, Breadcrumbs, BreadcrumbSeparator, Button, Icon, Input, Panel, PanelGroup, PanelSection, PropertyRow, StatusBar, Workspace, WorkspaceBar, WorkspaceCanvas } from \"@sableui/react\""
         },
         {
@@ -33532,6 +33587,53 @@
           "instead": "The theme's sans, mono and optional display; font-variant-numeric and font-weight.",
           "why": "Raw axis tags silently do nothing on a fallback font, and every theme declares a fallback stack."
         }
+      ],
+      "details": [
+        {
+          "lintId": "decomposed-type",
+          "title": "Choose a type style by role",
+          "why": "A paired type style sets size, weight, line height and letter spacing together. It also follows changes to the preset.",
+          "before": "<p className=\"text-sm font-medium\">Owner</p>",
+          "after": "<p className=\"text-label-md\">Owner</p>"
+        },
+        {
+          "lintId": "component-font-size",
+          "title": "Let controls set their own text size",
+          "why": "A fixed size can make a field hard to read on a phone. Use the component’s size option so the text follows the control and its density.",
+          "before": "<Button className=\"text-[13px]\">\n  Export\n</Button>",
+          "after": "<Button size=\"sm\">Export</Button>"
+        },
+        {
+          "lintId": "text-opacity",
+          "title": "Secondary text without opacity",
+          "before": "<p className=\"text-foreground/60\">Updated 2m ago</p>",
+          "after": "<p className=\"text-caption text-muted-foreground\">Updated 2m ago</p>",
+          "why": "The muted foreground color is tested against each surface. Fading text makes its contrast depend on the background."
+        },
+        {
+          "title": "Steady numbers",
+          "before": "<span className=\"text-body-md\">{price}</span>",
+          "after": "<span className=\"text-num-md\">{price}</span>",
+          "why": "Number tiers set tabular figures at the body size, so a ticking value stops nudging its neighbors sideways and still reads as part of the line."
+        },
+        {
+          "title": "Optically centered labels",
+          "before": "<button className=\"h-(--control-md) px-4 items-center\">Save</button>",
+          "after": "<Button>Save</Button>  {/* label wrapped in .sable-label-trim */}",
+          "why": "text-box: trim-both cap alphabetic centers the cap-height band the eye reads, not the line box. Measured: Helvetica otherwise sits a full 1px high on a 40px control."
+        },
+        {
+          "title": "A marker centered on its line",
+          "before": "<span className=\"mt-[5px] size-2 rounded-full bg-primary\" />",
+          "after": "<span className=\"flex h-[1lh] items-center\"><span className=\"size-[0.5em] rounded-full bg-primary\" /></span>",
+          "why": "The wrapper is exactly one line of the adjacent text tall, so the dot centers on the first line whatever the tier; em sizing keeps it in proportion when the type scales. Stepper indicator=\"dot\" is built this way."
+        },
+        {
+          "title": "Balanced headings",
+          "before": "<h2 className=\"text-2xl font-semibold\">Ship faster with fewer review rounds</h2>",
+          "after": "<h2 className=\"text-heading-2\">Ship faster with fewer review rounds</h2>",
+          "why": "The heading tiers balance their own lines, so a two-line heading does not end on a single orphaned word."
+        }
       ]
     },
     {
@@ -33678,6 +33780,62 @@
           "never": "Lowering a tone's chroma in dark mode to calm it.",
           "instead": "Keep the hue and chroma and move the lightness; use the -mark token on bars, dots and washes.",
           "why": "A desaturated status color on a dark surface turns to mud. The contrast gates already hold the pairs that carry text."
+        }
+      ],
+      "details": [
+        {
+          "lintId": "inline-color",
+          "title": "Keep literal colors in the theme",
+          "why": "A color pasted into a screen stays fixed when the theme changes. Give it a role so every preset can supply its own value.",
+          "before": "<p style={{ color: \"#334155\" }}>Inbox</p>",
+          "after": "<p className=\"text-foreground\">Inbox</p>"
+        },
+        {
+          "lintId": "palette-ref",
+          "title": "Choose a color by its purpose",
+          "why": "A numbered shade has no information about the surface beneath it. Semantic colors can adjust when someone switches modes.",
+          "before": "<span className=\"text-zinc-500\">Draft</span>",
+          "after": "<span className=\"text-muted-foreground\">Draft</span>"
+        },
+        {
+          "lintId": "raw-black-white",
+          "title": "Use theme colors for surfaces and text",
+          "why": "Hard-coded black and white can leave a bright panel in a dark interface. Pair each surface with its intended text color.",
+          "before": "className=\"bg-white text-black\"",
+          "after": "className=\"bg-card text-card-foreground\""
+        },
+        {
+          "lintId": "tailwind-color-alias",
+          "title": "Read the active theme in CSS",
+          "why": "A generated color alias can retain the default theme’s value inside a different preset. Read the semantic property directly.",
+          "before": "color: var(--color-foreground);",
+          "after": "color: var(--foreground);"
+        },
+        {
+          "lintId": "highlight-as-ink",
+          "title": "Pair a highlight with its text color",
+          "why": "A highlight is a background. Its matching foreground keeps text readable across pale and saturated presets.",
+          "before": "className=\"text-highlight\"",
+          "after": "className=\"bg-highlight text-highlight-foreground\""
+        },
+        {
+          "lintId": "unknown-token",
+          "title": "Check color token names",
+          "why": "A typo in a tone, overlay or highlight utility can leave it without a generated style. Check the name against the installed token list.",
+          "before": "className=\"bg-highlighte\"",
+          "after": "className=\"bg-highlight\""
+        },
+        {
+          "title": "A category tag beside status",
+          "before": "<Badge tone=\"red\">Marketing</Badge>",
+          "after": "<Badge tone=\"purple\">Marketing</Badge>",
+          "why": "Red beside a status column reads as a failure. Purple classifies without claiming an outcome."
+        },
+        {
+          "title": "A section heading",
+          "before": "<h2 className=\"text-heading-2 text-primary\">Usage</h2>",
+          "after": "<h2 className=\"text-heading-2 text-foreground\">Usage</h2>",
+          "why": "Under a colored primary the heading looked like a link. Ink is the heading color in every theme."
         }
       ]
     },
@@ -33839,6 +33997,55 @@
           "instead": "padding-inline and max-width with wrapping.",
           "why": "German and Finnish run 30–50% longer."
         }
+      ],
+      "details": [
+        {
+          "lintId": "viewport-height",
+          "title": "Keep bottom actions in view",
+          "why": "On a phone, browser controls can cover the bottom of a 100vh layout. Use the dynamic viewport height and let long pages grow.",
+          "before": "<main className=\"min-h-screen\">{children}</main>",
+          "after": "<main className=\"min-h-dvh\">{children}</main>"
+        },
+        {
+          "lintId": "unreserved-image",
+          "title": "Reserve space for images",
+          "why": "Give the browser the image dimensions before it loads. For a cropped image, use an AspectBox or an aspect ratio on the wrapper.",
+          "before": "<img src={cover} alt=\"Studio entrance\" />",
+          "after": "<AspectBox ratio={4 / 3}>\n  <img src={cover} alt=\"Studio entrance\"\n    className=\"size-full object-cover\" />\n</AspectBox>"
+        },
+        {
+          "lintId": "control-height-override",
+          "title": "Choose a control size",
+          "why": "Changing height alone leaves the padding and icon at their original size. The size prop adjusts them together.",
+          "before": "<Input aria-label=\"Width\"\n  className=\"h-(--control-xs)\" />",
+          "after": "<Input aria-label=\"Width\" size=\"xs\" />"
+        },
+        {
+          "lintId": "raw-control-height",
+          "title": "Size controls with the density scale",
+          "why": "A fixed pixel height stays the same in a compact panel. The control token follows the surrounding density.",
+          "before": "className=\"h-[40px]\"",
+          "after": "className=\"h-(--control-md)\""
+        },
+        {
+          "lintId": "table-edge-padding",
+          "title": "Let the table set its outside edges",
+          "why": "A flush CardContent sets the table’s first and last cell insets to match the card. Extra cell padding throws off that alignment.",
+          "before": "<TableCell className=\"ps-6\">Ada</TableCell>",
+          "after": "<TableCell>Ada</TableCell>"
+        },
+        {
+          "title": "A dense region in one attribute",
+          "before": "<div className=\"[&_button]:h-8 [&_input]:h-8\">…</div>",
+          "after": "<Density value=\"compact\">…</Density>",
+          "why": "Every control, menu and popup inside retunes, including portaled overlays."
+        },
+        {
+          "title": "Grouping by space",
+          "before": "<Separator /> between every field",
+          "after": "<Stack gap={3}> between groups (24px), <Stack gap={1}> inside a group (8px)",
+          "why": "Spacing steps do the work of every divider, with less ink. Stack's numeric gap counts --rhythm-unit — one baseline step — so it follows the type and the density control like every other spacing value."
+        }
       ]
     },
     {
@@ -33991,6 +34198,34 @@
           "never": "border-2 for emphasis or focus.",
           "instead": "ring-2 ring-ring for focus; a tonal fill for emphasis.",
           "why": "A thick border shifts layout and competes with the focus ring."
+        }
+      ],
+      "details": [
+        {
+          "lintId": "component-restyle",
+          "title": "Use a variant for the control’s appearance",
+          "why": "A custom fill can conflict with hover, focus and disabled states. The variant defines those states together.",
+          "before": "<Button className=\"bg-secondary\">\n  Cancel\n</Button>",
+          "after": "<Button variant=\"secondary\">Cancel</Button>"
+        },
+        {
+          "lintId": "popup-separator-bleed",
+          "title": "Match separators to popup padding",
+          "why": "A fixed negative margin leaves a gap when the menu’s padding changes. The menu separator already follows the popup inset.",
+          "before": "<Separator className=\"-mx-1\" />",
+          "after": "<MenuSeparator />"
+        },
+        {
+          "title": "Crisp selected outlines on dark surfaces",
+          "before": "<button className=\"rounded-lg border border-foreground\">",
+          "after": "<button className=\"rounded-lg ring-[1.5px] ring-foreground ring-inset\">",
+          "why": "A 1px high-contrast border on a rounded corner snaps unevenly at fractional device-pixel ratios (Windows 125%/150%) and reads as jagged, worst light-on-dark. A box-shadow ring is anti-aliased instead, and inset keeps it from changing the element's size. Keep hairline borders for low-contrast chrome, where the snapping is invisible."
+        },
+        {
+          "title": "Concentric menu items",
+          "before": "<div className=\"rounded-md p-1\"><div className=\"rounded-md\">Item</div></div>",
+          "after": "<div className=\"rounded-md popup-inset\"><div className=\"rounded-popup-item\">Item</div></div>",
+          "why": "12px outer − 4px inset − the popup's 1px border = 7px rows at the default ladder (the border is part of the distance from the outer curve), and the utilities keep the subtraction right when a preset or the customizer rescales the radius or the density."
         }
       ]
     },
@@ -34150,6 +34385,42 @@
           "never": "bg-card on a popover, or bg-popover on a resting card.",
           "instead": "Match the token to the role.",
           "why": "Swapping them is how floating surfaces melt into the surface beneath."
+        }
+      ],
+      "details": [
+        {
+          "lintId": "floating-surface",
+          "title": "Use a floating surface for a popup",
+          "why": "A menu needs to stand out from the card under it. The popover colors and a lighter edge preserve that distinction.",
+          "before": "className=\"bg-card shadow-lg\"",
+          "after": "className=\"bg-popover text-popover-foreground shadow-lg\""
+        },
+        {
+          "lintId": "surface-hover",
+          "title": "Let hover follow the surface",
+          "why": "A fixed hover color can match the background of a selected row. A relative fill stays visible on different surfaces.",
+          "before": "className=\"hover:bg-muted\"",
+          "after": "className=\"sable-surface-interactive\""
+        },
+        {
+          "lintId": "hand-derived-surface",
+          "title": "Use a shared surface recipe",
+          "why": "The well utility adjusts a recessed area to the surrounding surface. A fixed color mixture only accounts for one background.",
+          "before": "style={{ background: \"color-mix(in srgb, var(--foreground) 6%, transparent)\" }}",
+          "after": "className=\"sable-well\""
+        },
+        {
+          "lintId": "raw-z-index",
+          "title": "Use named layers for overlays",
+          "why": "A menu needs a predictable position relative to navigation and notifications. Keep small, local stacking values inside the component.",
+          "before": "className=\"fixed z-50\"",
+          "after": "className=\"fixed z-(--z-overlay)\""
+        },
+        {
+          "title": "A menu inside a dialog",
+          "before": "<DialogContent className=\"bg-card\">…</DialogContent>",
+          "after": "<DialogContent>\n  <DialogTitle>Project settings</DialogTitle>\n  <Menu>\n    <MenuTrigger render={<Button variant=\"secondary\">Actions</Button>} />\n    <MenuContent>\n      <MenuItem onClick={renameProject}>Rename project</MenuItem>\n    </MenuContent>\n  </Menu>\n</DialogContent>",
+          "why": "DialogContent and MenuContent both supply bg-popover and border-border-floating. The dialog uses shadow-lg over its scrim. The menu uses shadow-md around its own edge. Check that edge where the two fills meet in light and dark mode."
         }
       ]
     },
@@ -34460,6 +34731,80 @@
           "instead": "src/motion (WAAPI, IntersectionObserver, View Transitions).",
           "why": "Sable's motion layer is zero-dependency; drag, FLIP and velocity springs belong in an optional adapter."
         }
+      ],
+      "details": [
+        {
+          "lintId": "static-interactive",
+          "title": "Give interactive states a transition",
+          "why": "The interaction recipe smooths color changes on hover and focus and follows the reduced-motion setting.",
+          "before": "<a href=\"/help\" className=\"hover:text-foreground\">\n  Help\n</a>",
+          "after": "<a href=\"/help\" className=\"motion-interactive hover:text-foreground\">\n  Help\n</a>"
+        },
+        {
+          "lintId": "transition-all",
+          "title": "Animate only the properties that change",
+          "why": "A transition on every property can animate layout changes by accident. Limit the effect to the properties you intend to move.",
+          "before": "className=\"transition-all\"",
+          "after": "className=\"transition-opacity duration-(--motion-duration-fast)\""
+        },
+        {
+          "lintId": "builtin-animate",
+          "title": "Keep loading animations responsive to user preferences",
+          "why": "Sable’s loader recipes stop when motion is disabled. A generic animation can keep running.",
+          "before": "className=\"animate-spin\"",
+          "after": "className=\"motion-spin\""
+        },
+        {
+          "lintId": "raw-duration",
+          "title": "Use a shared duration",
+          "why": "A literal duration ignores the app’s motion scale. A duration token gets shorter when motion is reduced.",
+          "before": "className=\"duration-150\"",
+          "after": "className=\"duration-(--motion-duration-fast)\""
+        },
+        {
+          "lintId": "unknown-motion",
+          "title": "Use a duration or easing the theme defines",
+          "why": "An unknown duration can leave a transition with no timing. Choose one of the installed motion tokens.",
+          "before": "className=\"duration-(--motion-duration-quick)\"",
+          "after": "className=\"duration-(--motion-duration-fast)\""
+        },
+        {
+          "lintId": "transition-colors",
+          "title": "Use the shared color transition",
+          "before": "<button className=\"transition-colors sable-surface-interactive\">",
+          "after": "<button className=\"motion-interactive sable-surface-interactive\">",
+          "why": "The shared transition follows the app’s reduced motion setting."
+        },
+        {
+          "title": "Hover that respects the kill switch",
+          "before": "<button className=\"transition-colors duration-150 sable-surface-interactive\">",
+          "after": "<button className=\"motion-interactive sable-surface-interactive\">",
+          "why": "Same feel, but reduced motion now resolves it instantly."
+        },
+        {
+          "title": "A selection that travels",
+          "before": "<Tab className=\"data-[active]:border-b-2 data-[active]:border-foreground\" />",
+          "after": "<Tabs.Indicator className=\"motion-glide left-(--active-tab-left) w-(--active-tab-width)\" />",
+          "why": "The underline used to vanish under one tab and appear under the next. Now it slides, and Tabs renders it for you."
+        },
+        {
+          "title": "A value that rolls",
+          "before": "<span>{total}</span>",
+          "after": "<NumberTicker value={total} format={{ style: \"currency\", currency: \"USD\" }} />",
+          "why": "The digits that changed roll; the ones that did not stay still, so the eye goes straight to the difference."
+        },
+        {
+          "title": "A glyph that lands",
+          "before": "<Icon name=\"heart\" variant={liked ? \"solid\" : \"regular\"} />",
+          "after": "<LikeButton count={likes} defaultPressed={liked} />",
+          "why": "The heart used to swap fill in one frame. Now it blooms past its size and settles while a ring and dots burst from it, and the count rolls: the same state, told as an event."
+        },
+        {
+          "title": "Faster exits",
+          "before": "transition: opacity 200ms ease-in-out;  /* in and out */",
+          "after": "data-[starting-style]: enter 200ms decelerate · data-[ending-style]: exit 150ms standard",
+          "why": "motion-pop and motion-slide-* already do this; dismissing feels responsive instead of sluggish."
+        }
       ]
     },
     {
@@ -34524,6 +34869,22 @@
           "never": "A styled ::-webkit-scrollbar written per component.",
           "instead": "The scrollbar-quiet utility.",
           "why": "Chromium ignores ::-webkit-scrollbar once scrollbar-width is set; the utility handles both engines."
+        }
+      ],
+      "details": [
+        {
+          "lintId": "hand-written-fade",
+          "title": "Show a fade only where more content exists",
+          "why": "A fixed mask can hide the last item after you reach the end. Scroller updates each edge as the content moves.",
+          "before": "<div className=\"mask-linear-180\">{rows}</div>",
+          "after": "<Scroller label=\"History\" className=\"max-h-64\">\n  {rows}\n</Scroller>"
+        },
+        {
+          "lintId": "unmanaged-overflow",
+          "title": "A scrolling panel",
+          "before": "<div className=\"overflow-y-auto\">",
+          "after": "<div className=\"overflow-y-auto scrollbar-quiet\" ref={useScrollActivity()}>",
+          "why": "No bar at rest; it appears while scrolling, hovered or focused, and fades a beat after. Content cut off at the edge is what says the region scrolls."
         }
       ]
     },
@@ -34643,6 +35004,139 @@
           "never": "outline: none without a replacement that survives forced colors.",
           "instead": "focus-visible:outline-hidden with focus-visible:ring-2 ring-ring. outline-hidden is a transparent outline that forced colors paint; a ring alone is a box-shadow, which they drop.",
           "why": "Keyboard users lose their place. styles.css restores an outline on :focus-visible under forced colors as a backstop, but a custom focus treatment in an app should not depend on it."
+        }
+      ],
+      "details": [
+        {
+          "lintId": "placeholder-link",
+          "title": "Give links a destination",
+          "why": "An empty link can reload the page or jump to the top. Link to the destination or use Button to perform an action.",
+          "before": "<a href=\"#\">Privacy</a>",
+          "after": "<a href=\"/privacy\">Privacy</a>"
+        },
+        {
+          "lintId": "removed-focus-indicator",
+          "title": "Keep keyboard focus visible",
+          "why": "Tab to the first and last items in a scrolling area. If an edge cuts off the focus ring, leave space for it or use an inset ring.",
+          "before": "<a href=\"/help\" className=\"outline-none\">Help</a>",
+          "after": "<a href=\"/help\" className=\"motion-interactive focus-visible:ring-2 focus-visible:ring-ring\">Help</a>"
+        },
+        {
+          "lintId": "unnamed-navigation",
+          "title": "Name navigation landmarks",
+          "why": "People using a screen reader can jump straight to the right set of links when each navigation landmark has a descriptive name.",
+          "before": "<nav>{sections}</nav>\n<SideNav>{items}</SideNav>",
+          "after": "<nav aria-label=\"Sections\">{sections}</nav>\n<SideNav aria-label=\"Settings\">{items}</SideNav>"
+        },
+        {
+          "lintId": "multiple-current-pages",
+          "title": "Mark the current page in each navigation",
+          "why": "SideNavItem sets aria-current when active. Derive the active item from the route so it stays correct on direct entry and after Back.",
+          "before": "<SideNav aria-label=\"Settings\">\n  <SideNavItem label=\"Profile\" active />\n  <SideNavItem label=\"Security\" active />\n</SideNav>",
+          "after": "<SideNav aria-label=\"Settings\">\n  {pages.map(page => (\n    <SideNavItem key={page.href} label={page.title}\n      active={pathname === page.href}\n      render={<a href={page.href} />} />\n  ))}\n</SideNav>"
+        },
+        {
+          "lintId": "unlabeled-field",
+          "title": "Give each field a label",
+          "why": "A placeholder disappears when you type. A linked label stays visible and lets you click the text to focus the field.",
+          "before": "<Input placeholder=\"Display name\" />",
+          "after": "<Field label=\"Display name\">\n  <Input placeholder=\"Nova Reed\" />\n</Field>"
+        },
+        {
+          "lintId": "unnamed-icon-button",
+          "title": "An icon-only button",
+          "before": "<Button size=\"icon\"><Icon name=\"xmark\" /></Button>",
+          "after": "<Button size=\"icon\" aria-label=\"Close\"><Icon name=\"xmark\" /></Button>",
+          "why": "Without a name, a screen reader announces only 'button'."
+        },
+        {
+          "lintId": "disabled-zoom",
+          "title": "Let people zoom in",
+          "why": "A viewport that caps zoom at the starting scale can keep someone from enlarging small text. Set the initial scale and leave zoom available.",
+          "before": "<meta name=\"viewport\"\n  content=\"initial-scale=1, user-scalable=no\">",
+          "after": "<meta name=\"viewport\"\n  content=\"width=device-width, initial-scale=1\">"
+        },
+        {
+          "lintId": "clickable-static",
+          "title": "Make actions work from the keyboard",
+          "why": "A click handler on a div gives keyboard users no way to reach the action. Button handles focus, Enter and Space.",
+          "before": "<div onClick={save}>Save</div>",
+          "after": "<Button onClick={save}>Save</Button>"
+        },
+        {
+          "lintId": "faded-focus-ring",
+          "title": "Keep the focus ring at full contrast",
+          "why": "A translucent ring can disappear against its background. The theme sets the focus color for both light and dark surfaces.",
+          "before": "className=\"ring-2 ring-ring/40\"",
+          "after": "className=\"ring-2 ring-ring\""
+        },
+        {
+          "title": "A status that announces",
+          "before": "{saved && <p role=\"status\">Saved</p>}",
+          "after": "<p role=\"status\">{saved ? \"Saved\" : \"\"}</p>",
+          "why": "The region is in the accessibility tree before its text changes, so the change is announced."
+        }
+      ]
+    },
+    {
+      "slug": "guardrails",
+      "title": "Guardrails",
+      "summary": "Look up a lint rule and find the example in its topic.",
+      "headline": "Index of app checks and component examples",
+      "retrieve": "sable docs guardrails",
+      "vocabularies": [],
+      "rules": [
+        {
+          "rule": "Run `pnpm exec sable-lint` from your app.",
+          "why": "It scans src and root HTML files by default. Pass files or directories to choose another scope. Use `pnpm exec sable-lint --rules` to see the checks in your installed version."
+        },
+        {
+          "rule": "Check the rendered interface too.",
+          "why": "Source checks can miss values supplied at runtime. Test keyboard access, accessible names, zoom and reduced motion in the browser."
+        }
+      ],
+      "noGos": [
+        {
+          "never": "Suppress a check without a reason.",
+          "instead": "Document an exception on the preceding line with `// design-lint-disable-next-line <rule-id> -- <reason>`.",
+          "why": "The linter rejects a missing reason."
+        }
+      ],
+      "details": [
+        {
+          "lintId": "manual-button-spinner",
+          "title": "Use the button’s loading state",
+          "why": "A spinner alone leaves the action enabled. The loading prop sets aria-busy and prevents another activation. Supply loadingLabel in both states to keep the width steady.",
+          "before": "<Button onClick={save}>\n  {saving && <Spinner />} Save\n</Button>",
+          "after": "<Button onClick={save} loading={saving}\n  loadingLabel=\"Saving\">Save</Button>"
+        },
+        {
+          "lintId": "hand-rolled-control",
+          "title": "Use the control with built-in behavior",
+          "why": "Switch already handles keyboard input, focus and checked state. Setting a role alone leaves that work to the app.",
+          "before": "<button role=\"switch\" aria-checked={on}\n  onClick={() => setOn(!on)}>Alerts</button>",
+          "after": "<Field label=\"Alerts\">\n  <Switch checked={on} onCheckedChange={setOn} />\n</Field>"
+        },
+        {
+          "lintId": "lookalike-control",
+          "title": "Use Button for a link styled as an action",
+          "why": "A link with a button fill can miss the control’s focus and sizing rules. The render prop keeps the link destination and the button styling.",
+          "before": "<a href=\"/plans\" className=\"bg-primary\">\n  View plans\n</a>",
+          "after": "<Button render={<a href=\"/plans\" />}>\n  View plans\n</Button>"
+        },
+        {
+          "lintId": "destructive-item-ink",
+          "title": "Mark destructive menu actions with a variant",
+          "why": "The destructive variant keeps the text and highlighted row legible when the pointer or keyboard moves over the action.",
+          "before": "<MenuItem className=\"text-destructive\">\n  Delete\n</MenuItem>",
+          "after": "<MenuItem variant=\"destructive\">\n  Delete\n</MenuItem>"
+        },
+        {
+          "lintId": "native-ui-import",
+          "title": "Use Sable’s iOS adapter",
+          "why": "The adapter supplies navigation and system controls for iOS prototypes. Use the regular Sable library for the rest of the screen.",
+          "before": "import { Navbar } from \"konsta/react\"",
+          "after": "import { IosNavbar } from \"@sableui/react/ios\""
         }
       ]
     }

@@ -1,3 +1,4 @@
+import { GuardrailSection } from "../components/GuardrailSection"
 import { Button, Field, Grid, Input, Scroller, useScrollActivity } from "@sableui/react"
 import { FOUNDATIONS_BY_SLUG } from "@sableui/react/foundations"
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react"
@@ -15,6 +16,7 @@ function FoundationPage({ slug, lede, children }: { slug: string; lede: string; 
 		<>
 			<PageHeader title={foundation.title} lede={lede} />
 			{children}
+			<GuardrailSection page={slug} />
 		</>
 	)
 }

@@ -78,7 +78,7 @@ export const pageLoaderMeta: ComponentMeta = {
 		{ label: "Default", code: "<PageLoader label=\"Loading Studio\" />" },
 		{
 			label: "With a logo",
-			code: '<PageLoader label="Loading"><img src="/logo.svg" alt="" className="h-10 w-auto" /></PageLoader>',
+			code: '<PageLoader label="Loading"><img src="/logo.svg" alt="" className="size-10 object-contain" /></PageLoader>',
 		},
 		{
 			label: "Contained (fills parent)",

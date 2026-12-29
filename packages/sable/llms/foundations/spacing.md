@@ -79,4 +79,75 @@ Every control, menu and popup inside retunes, including portaled overlays.
 
 Spacing steps do the work of every divider, with less ink. Stack's numeric gap counts --rhythm-unit — one baseline step — so it follows the type and the density control like every other spacing value.
 
+## Lint examples
+
+### `viewport-height`
+
+**Keep bottom actions in view**
+
+```tsx
+// before
+<main className="min-h-screen">{children}</main>
+// after
+<main className="min-h-dvh">{children}</main>
+```
+
+On a phone, browser controls can cover the bottom of a 100vh layout. Use the dynamic viewport height and let long pages grow.
+
+### `unreserved-image`
+
+**Reserve space for images**
+
+```tsx
+// before
+<img src={cover} alt="Studio entrance" />
+// after
+<AspectBox ratio={4 / 3}>
+  <img src={cover} alt="Studio entrance"
+    className="size-full object-cover" />
+</AspectBox>
+```
+
+Give the browser the image dimensions before it loads. For a cropped image, use an AspectBox or an aspect ratio on the wrapper.
+
+### `control-height-override`
+
+**Choose a control size**
+
+```tsx
+// before
+<Input aria-label="Width"
+  className="h-(--control-xs)" />
+// after
+<Input aria-label="Width" size="xs" />
+```
+
+Changing height alone leaves the padding and icon at their original size. The size prop adjusts them together.
+
+### `raw-control-height`
+
+**Size controls with the density scale**
+
+```tsx
+// before
+className="h-[40px]"
+// after
+className="h-(--control-md)"
+```
+
+A fixed pixel height stays the same in a compact panel. The control token follows the surrounding density.
+
+### `table-edge-padding`
+
+**Let the table set its outside edges**
+
+```tsx
+// before
+<TableCell className="ps-6">Ada</TableCell>
+// after
+<TableCell>Ada</TableCell>
+```
+
+A flush CardContent sets the table’s first and last cell insets to match the card. Extra cell padding throws off that alignment.
+
 **Related:** `sable docs shape` · `sable docs typography` · `sable docs building-a-tool` · `sable token layout`

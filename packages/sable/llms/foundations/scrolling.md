@@ -25,9 +25,26 @@ Every scroll container declares a policy. Vertical regions get a quiet bar that 
 - **Never:** scrollbar-hidden on a vertical list with no fade or paging. **Instead:** scrollbar-quiet. It leaves the reader with no sense of position and nothing to discover.
 - **Never:** A styled ::-webkit-scrollbar written per component. **Instead:** The scrollbar-quiet utility. Chromium ignores ::-webkit-scrollbar once scrollbar-width is set; the utility handles both engines.
 
-## Details
+## Lint examples
 
-### A scrolling panel
+### `hand-written-fade`
+
+**Show a fade only where more content exists**
+
+```tsx
+// before
+<div className="mask-linear-180">{rows}</div>
+// after
+<Scroller label="History" className="max-h-64">
+  {rows}
+</Scroller>
+```
+
+A fixed mask can hide the last item after you reach the end. Scroller updates each edge as the content moves.
+
+### `unmanaged-overflow`
+
+**A scrolling panel**
 
 ```tsx
 // before

@@ -1,3 +1,6 @@
+import { GuardrailSection } from "../../components/GuardrailSection"
+import { SaveExample } from "./examples/SaveExample"
+import saveCode from "./examples/SaveExample.tsx?raw"
 import {
 	Button,
 	buttonMeta,
@@ -347,6 +350,12 @@ export function ButtonPage() {
 				</Example>
 			</Section>
 
+			<Section title="Prevent repeated actions" description="Save changes to see both actions hold their width. The link works again when the save finishes.">
+				<Example code={saveCode}>
+					<SaveExample />
+				</Example>
+			</Section>
+
 			<Section
 				title="An async action"
 				description="Return a promise from onClick and the button shows loading until it settles, keeping focus throughout."
@@ -358,6 +367,7 @@ export function ButtonPage() {
 				</Example>
 			</Section>
 
+			<GuardrailSection page="button" />
 			<MetaFooter meta={buttonMeta} />
 		</>
 	)

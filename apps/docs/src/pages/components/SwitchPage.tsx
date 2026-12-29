@@ -1,3 +1,4 @@
+import { GuardrailSection } from "../../components/GuardrailSection"
 import { Field, Switch, switchMeta } from "@sableui/react"
 import {
 	Example,
@@ -38,6 +39,7 @@ export function SwitchPage() {
 				</Example>
 			</Section>
 
+			<GuardrailSection page="switch" />
 			<MetaFooter meta={switchMeta} />
 		</>
 	)

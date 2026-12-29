@@ -32,7 +32,7 @@ describe("Input — mobile type floor", () => {
 		)
 	})
 
-	it("leaves the compact register alone — the page tiers are clamped there anyway", () => {
+	it("keeps the compact tier while opting into the phone text minimum", () => {
 		renderWithProviders(
 			<Density value="compact">
 				<Input placeholder="Email" />
@@ -40,6 +40,7 @@ describe("Input — mobile type floor", () => {
 		)
 		const input = screen.getByPlaceholderText("Email")
 		expect(input.className).toContain("text-ui-md")
+		expect(input.className).toContain("sable-field-text")
 		expect(input.className).not.toContain("max-sm:")
 	})
 })

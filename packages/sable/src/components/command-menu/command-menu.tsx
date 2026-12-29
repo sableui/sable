@@ -652,7 +652,7 @@ function CommandMenuBody({
 						// The row draws the focus ring. Important under forced colors only,
 						// to beat the global :focus-visible outline in styles.css, which
 						// would draw a second one inside the row's.
-						`w-full border-0 bg-transparent ${tier.body} text-foreground outline-none forced-colors:outline-none! placeholder:text-muted-foreground`,
+						`sable-field-text w-full border-0 bg-transparent ${tier.body} text-foreground outline-none forced-colors:outline-none! placeholder:text-muted-foreground`,
 						inputProps?.className,
 					)}
 				/>

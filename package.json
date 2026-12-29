@@ -7,7 +7,7 @@
 		"build": "pnpm --filter @sableui/react build",
 		"typecheck": "pnpm -r typecheck",
 		"design-lint": "pnpm --filter @sableui/react design-lint && pnpm app-lint",
-		"app-lint": "node packages/sable/bin/sable-lint.mjs apps/docs/src apps/docs/native",
+		"app-lint": "node packages/sable/bin/sable-lint.mjs apps/docs/src apps/docs/native apps/docs/index.html",
 		"registry:check": "pnpm --filter @sableui/react build:registry:check",
 		"breaking:check": "node packages/sable/scripts/check-breaking.mjs",
 		"test": "pnpm --filter @sableui/react test:run",
@@ -19,6 +19,7 @@
 		"public:check": "node scripts/check-public-release.mjs",
 		"public:inventory": "node scripts/public-inventory.mjs",
 		"public:export": "node scripts/public-export.mjs",
+		"docs:verify-guardrails": "node apps/docs/scripts/verify-guardrails.mjs",
 		"docs:verify-presets": "node apps/docs/scripts/verify-presets.mjs",
 		"ios:check": "node scripts/verify-ios-target.mjs",
 		"ios:evidence": "node scripts/verify-ios-prototype.mjs && node scripts/verify-ios-canvas.mjs"

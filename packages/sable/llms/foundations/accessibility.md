@@ -38,17 +38,6 @@ Sable's components ship accessible behavior from Base UI. These rules cover what
 
 ## Details
 
-### An icon-only button
-
-```tsx
-// before
-<Button size="icon"><Icon name="xmark" /></Button>
-// after
-<Button size="icon" aria-label="Close"><Icon name="xmark" /></Button>
-```
-
-Without a name, a screen reader announces only 'button'.
-
 ### A status that announces
 
 ```tsx
@@ -59,5 +48,139 @@ Without a name, a screen reader announces only 'button'.
 ```
 
 The region is in the accessibility tree before its text changes, so the change is announced.
+
+## Lint examples
+
+### `placeholder-link`
+
+**Give links a destination**
+
+```tsx
+// before
+<a href="#">Privacy</a>
+// after
+<a href="/privacy">Privacy</a>
+```
+
+An empty link can reload the page or jump to the top. Link to the destination or use Button to perform an action.
+
+### `removed-focus-indicator`
+
+**Keep keyboard focus visible**
+
+```tsx
+// before
+<a href="/help" className="outline-none">Help</a>
+// after
+<a href="/help" className="motion-interactive focus-visible:ring-2 focus-visible:ring-ring">Help</a>
+```
+
+Tab to the first and last items in a scrolling area. If an edge cuts off the focus ring, leave space for it or use an inset ring.
+
+### `unnamed-navigation`
+
+**Name navigation landmarks**
+
+```tsx
+// before
+<nav>{sections}</nav>
+<SideNav>{items}</SideNav>
+// after
+<nav aria-label="Sections">{sections}</nav>
+<SideNav aria-label="Settings">{items}</SideNav>
+```
+
+People using a screen reader can jump straight to the right set of links when each navigation landmark has a descriptive name.
+
+### `multiple-current-pages`
+
+**Mark the current page in each navigation**
+
+```tsx
+// before
+<SideNav aria-label="Settings">
+  <SideNavItem label="Profile" active />
+  <SideNavItem label="Security" active />
+</SideNav>
+// after
+<SideNav aria-label="Settings">
+  {pages.map(page => (
+    <SideNavItem key={page.href} label={page.title}
+      active={pathname === page.href}
+      render={<a href={page.href} />} />
+  ))}
+</SideNav>
+```
+
+SideNavItem sets aria-current when active. Derive the active item from the route so it stays correct on direct entry and after Back.
+
+### `unlabeled-field`
+
+**Give each field a label**
+
+```tsx
+// before
+<Input placeholder="Display name" />
+// after
+<Field label="Display name">
+  <Input placeholder="Nova Reed" />
+</Field>
+```
+
+A placeholder disappears when you type. A linked label stays visible and lets you click the text to focus the field.
+
+### `unnamed-icon-button`
+
+**An icon-only button**
+
+```tsx
+// before
+<Button size="icon"><Icon name="xmark" /></Button>
+// after
+<Button size="icon" aria-label="Close"><Icon name="xmark" /></Button>
+```
+
+Without a name, a screen reader announces only 'button'.
+
+### `disabled-zoom`
+
+**Let people zoom in**
+
+```tsx
+// before
+<meta name="viewport"
+  content="initial-scale=1, user-scalable=no">
+// after
+<meta name="viewport"
+  content="width=device-width, initial-scale=1">
+```
+
+A viewport that caps zoom at the starting scale can keep someone from enlarging small text. Set the initial scale and leave zoom available.
+
+### `clickable-static`
+
+**Make actions work from the keyboard**
+
+```tsx
+// before
+<div onClick={save}>Save</div>
+// after
+<Button onClick={save}>Save</Button>
+```
+
+A click handler on a div gives keyboard users no way to reach the action. Button handles focus, Enter and Space.
+
+### `faded-focus-ring`
+
+**Keep the focus ring at full contrast**
+
+```tsx
+// before
+className="ring-2 ring-ring/40"
+// after
+className="ring-2 ring-ring"
+```
+
+A translucent ring can disappear against its background. The theme sets the focus color for both light and dark surfaces.
 
 **Related:** `sable docs typography` · `sable docs motion` · `sable component <Name> --a11y`

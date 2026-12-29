@@ -72,4 +72,34 @@ A 1px high-contrast border on a rounded corner snaps unevenly at fractional devi
 
 12px outer − 4px inset − the popup's 1px border = 7px rows at the default ladder (the border is part of the distance from the outer curve), and the utilities keep the subtraction right when a preset or the customizer rescales the radius or the density.
 
+## Lint examples
+
+### `component-restyle`
+
+**Use a variant for the control’s appearance**
+
+```tsx
+// before
+<Button className="bg-secondary">
+  Cancel
+</Button>
+// after
+<Button variant="secondary">Cancel</Button>
+```
+
+A custom fill can conflict with hover, focus and disabled states. The variant defines those states together.
+
+### `popup-separator-bleed`
+
+**Match separators to popup padding**
+
+```tsx
+// before
+<Separator className="-mx-1" />
+// after
+<MenuSeparator />
+```
+
+A fixed negative margin leaves a gap when the menu’s padding changes. The menu separator already follows the popup inset.
+
 **Related:** `sable docs surfaces` · `sable docs spacing` · `sable token radii`

@@ -99,23 +99,23 @@ export const textareaMeta: ComponentMeta = {
 	examples: [
 		{
 			label: "Default",
-			code: '<Textarea placeholder="Write a caption…" />',
+			code: '<Field label="Caption"><Textarea placeholder="Write a caption…" /></Field>',
 		},
 		{
 			label: "With rows",
-			code: '<Textarea rows={6} placeholder="Tell your team what this project is for…" />',
+			code: '<Field label="Project description"><Textarea rows={6} placeholder="Tell your team what this project is for…" /></Field>',
 		},
 		{
 			label: "Auto-resize",
-			code: '<Textarea autoResize placeholder="Grows as you type…" />',
+			code: '<Field label="Notes"><Textarea autoResize placeholder="Grows as you type…" /></Field>',
 		},
 		{
 			label: "Invalid",
-			code: '<Textarea aria-invalid defaultValue="Too long" />',
+			code: '<Field label="Notes"><Textarea aria-invalid defaultValue="Too long" /></Field>',
 		},
 		{
 			label: "Disabled",
-			code: '<Textarea disabled defaultValue="Notes lock once the invoice is sent." />',
+			code: '<Field label="Notes"><Textarea disabled defaultValue="Notes lock once the invoice is sent." /></Field>',
 		},
 	],
 }

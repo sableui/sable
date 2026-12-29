@@ -249,7 +249,7 @@ export function NumberField({
 					placeholder={placeholder}
 					{...(inputMode ? { inputMode } : null)}
 					className={cn(
-						"w-full min-w-0 bg-transparent tabular-nums outline-none",
+						"sable-field-text w-full min-w-0 bg-transparent tabular-nums outline-none",
 						// Centred between two steppers; left-aligned without them, on
 						// Input's px-3 text column so a stack of fields shares one edge.
 						steppers ? "px-2 text-center" : cn(rung.text, "text-left"),

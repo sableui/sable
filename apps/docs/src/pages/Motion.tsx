@@ -1,3 +1,4 @@
+import { GuardrailSection } from "../components/GuardrailSection"
 import {
 	Button,
 	Card,
@@ -560,6 +561,7 @@ export function MotionPage() {
 					</div>
 				</Example>
 			</Section>
+			<GuardrailSection page="motion" />
 		</>
 	)
 }

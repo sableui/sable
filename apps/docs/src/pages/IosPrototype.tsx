@@ -1,3 +1,4 @@
+import { GuardrailSection } from "../components/GuardrailSection"
 import { CodeBlock } from "@sableui/react"
 import { PageHeader, Section } from "../components/docs-ui"
 import { Prose, TEXT_LINK } from "../components/Markdown"
@@ -44,6 +45,7 @@ export function IosPrototypePage() {
 					className="h-[min(56rem,max(28rem,calc(100dvh-var(--nav-height,56px)-6rem)))]"
 				/>
 			</div>
+			<GuardrailSection page="ios-prototype" />
 		</>
 	)
 }

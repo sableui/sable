@@ -119,7 +119,39 @@ The wrapper is exactly one line of the adjacent text tall, so the dot centers on
 
 The heading tiers balance their own lines, so a two-line heading does not end on a single orphaned word.
 
-### Secondary text without opacity
+## Lint examples
+
+### `decomposed-type`
+
+**Choose a type style by role**
+
+```tsx
+// before
+<p className="text-sm font-medium">Owner</p>
+// after
+<p className="text-label-md">Owner</p>
+```
+
+A paired type style sets size, weight, line height and letter spacing together. It also follows changes to the preset.
+
+### `component-font-size`
+
+**Let controls set their own text size**
+
+```tsx
+// before
+<Button className="text-[13px]">
+  Export
+</Button>
+// after
+<Button size="sm">Export</Button>
+```
+
+A fixed size can make a field hard to read on a phone. Use the component’s size option so the text follows the control and its density.
+
+### `text-opacity`
+
+**Secondary text without opacity**
 
 ```tsx
 // before
@@ -128,6 +160,6 @@ The heading tiers balance their own lines, so a two-line heading does not end on
 <p className="text-caption text-muted-foreground">Updated 2m ago</p>
 ```
 
-muted-foreground is contrast-tested on every surface; a 60% alpha is not.
+The muted foreground color is tested against each surface. Fading text makes its contrast depend on the background.
 
 **Related:** `sable docs typesetting-a-screen` · `sable docs spacing` · `sable docs accessibility` · `sable token typography` · `sable token typographyOverrides`

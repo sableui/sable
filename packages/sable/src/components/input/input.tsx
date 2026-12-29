@@ -78,7 +78,7 @@ export function Input({ className, type, size = "md", ref, ...props }: InputProp
 			ref={ref}
 			type={type ?? "text"}
 			className={cn(
-				"flex w-full text-foreground",
+				"sable-field-text flex w-full text-foreground",
 				FIELD_SHELL,
 				FIELD_INVALID,
 				size === "xs" && cn("h-(--control-xs) px-1.5", FIELD_SHELL_XS),

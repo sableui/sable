@@ -41,7 +41,8 @@ describe("Button", () => {
 		)
 		const btn = screen.getByRole("button")
 		expect(btn).toHaveTextContent("Saving…")
-		expect(btn).not.toHaveTextContent("Save")
+		expect(btn).toHaveAccessibleName(/Saving…/)
+		expect(btn).not.toHaveAccessibleName(/Save/)
 	})
 
 	it("does not fire onClick while loading", async () => {
@@ -134,6 +135,27 @@ describe("Button", () => {
 		expect(link).toHaveAttribute("aria-disabled", "true")
 		expect(link).toHaveAttribute("aria-busy", "true")
 		expect(link).not.toHaveAttribute("disabled")
+	})
+
+	it.each(["loading", "disabled"] as const)("blocks keyboard and click activation on a %s link", async state => {
+		const user = userEvent.setup()
+		const onClick = vi.fn()
+		const onLinkClick = vi.fn()
+		const render = <a href="#export" onClick={onLinkClick} />
+		const { rerender } = renderWithProviders(
+			<Button render={render} onClick={onClick} {...{ [state]: true }}>Export</Button>,
+		)
+		const link = screen.getByRole("link")
+		link.focus()
+		await user.keyboard("{Enter}{Enter}")
+		expect(link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))).toBe(false)
+		expect(link.dispatchEvent(new MouseEvent("auxclick", { bubbles: true, cancelable: true }))).toBe(false)
+		expect(onLinkClick).not.toHaveBeenCalled()
+		expect(onClick).not.toHaveBeenCalled()
+		rerender(<Button render={render} onClick={onClick}>Export</Button>)
+		await user.click(screen.getByRole("link"))
+		expect(onLinkClick).toHaveBeenCalledTimes(1)
+		expect(onClick).toHaveBeenCalledTimes(1)
 	})
 
 	it("places iconStart and iconEnd around the label with optical padding", () => {

@@ -12,7 +12,7 @@ Use Skeleton to reserve space and hint at the shape of content while data is loa
 
 ### Best practices
 
-- Do: Match the approximate size and rhythm of the eventual content.
+- Do: Keep table rows, feed thumbnails, card proportions and detail labels in place while their values load.
 - Do: Use it for content regions where layout stability matters during loading.
 - Don't: Do not leave Skeleton visible after an error or empty state; switch to EmptyState (tone='destructive' for an error). → use **EmptyState**
 - Don't: Do not use a skeleton whose shape differs from the content that replaces it. A mismatched placeholder causes a visible jump, which is worse than a brief spinner.
@@ -51,6 +51,30 @@ Use Skeleton to reserve space and hint at the shape of content while data is loa
 import { Skeleton } from "@sableui/react"
 
 <Skeleton className="h-4 w-40" /><Skeleton className="size-10 rounded-full" /><Skeleton className="h-40 w-full" />
+```
+
+### Table row
+
+```tsx
+import { Skeleton, TableCell, TableRow } from "@sableui/react"
+
+<TableRow aria-busy="true"><TableCell><Skeleton className="h-4 w-3/4" /></TableCell><TableCell><Skeleton className="h-4 w-1/2" /></TableCell></TableRow>
+```
+
+### Card cover
+
+```tsx
+import { AspectBox, Card, Skeleton } from "@sableui/react"
+
+<Card aria-busy="true"><AspectBox ratio={16 / 9}><Skeleton className="size-full" /></AspectBox></Card>
+```
+
+### Detail value
+
+```tsx
+import { Skeleton } from "@sableui/react"
+
+<dl aria-busy={loading}><dt>Published</dt><dd className="flex min-h-6 items-center">{loading ? <Skeleton className="h-3 w-16" /> : date}</dd></dl>
 ```
 
 ### Post-card composition

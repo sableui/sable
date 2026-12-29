@@ -76,7 +76,7 @@ export const phoneMeta: ComponentMeta = {
 			code: `// Phone is DECORATIVE framing for a mobile screenshot on a marketing surface.
 
 <Phone>
-  <img src="/screenshots/mobile.png" alt="The mobile app" />
+  <img src="/screenshots/mobile.png" alt="The mobile app" width={390} height={844} />
 </Phone>
 
 // ✗ Using it to test responsive layout. The frame is a fixed aspect box, not a

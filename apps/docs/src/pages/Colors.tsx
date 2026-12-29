@@ -1,3 +1,4 @@
+import { GuardrailSection } from "../components/GuardrailSection"
 import {
 	APP_SHELL_TOKENS,
 	BRAND_TEXT_TOKENS,
@@ -296,6 +297,7 @@ export function ColorsPage() {
 				</div>
 				<Prose>{"Use a step as a utility, such as `bg-blue-100` with `text-blue-800`, or as a variable, such as `var(--teal-500)`. A preset sets how far the colors lean with `--theme-palette-harmony`, from 0 to 1."}</Prose>
 			</Section>
+			<GuardrailSection page="colors" />
 		</>
 	)
 }
