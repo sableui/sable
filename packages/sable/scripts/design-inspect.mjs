@@ -21,6 +21,7 @@
  * drives it. Without either, `--probe` prints it for any browser tool to
  * evaluate, and `--report` formats what came back.
  */
+import { CONTROL_CHECKS, inspectControls } from "./control-review.mjs"
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { homedir } from "node:os"
@@ -89,6 +90,7 @@ export const INSPECT_OBSERVATIONS = [
  * Notion, which all break them somewhere for a reason they could name.
  */
 export const INSPECT_FINISH = [
+	...CONTROL_CHECKS,
 	{ id: "near-miss-baseline", title: "Text side by side that nearly lines up", why: "A reader compares neighbors along a line, so a small step looks like a slip where a shared baseline or a clear offset looks chosen.", question: "Is this intended? If the two belong together, can they share a first baseline?" },
 	{ id: "uneven-heading-gap", title: "Headings of one level with several slightly different gaps below", why: "The first section teaches the spacing, and values this close do not read as separate levels.", question: "Is this intended? If the content below changes kind, which gap goes with which kind?" },
 	{ id: "near-edge", title: "Text that starts a few pixels off a shared edge", why: "The eye follows a long edge and notices a small step on it.", question: "Is this intended? If not, can the text sit on the edge and any highlight or padding hang outside it?" },
@@ -461,7 +463,7 @@ export function measureFocus(all, limits = FINISH_LIMITS) {
 /* ── The probe. Runs in the page; must stay self-contained: no closures, no
  * imports. It reads layout and computed style, and changes nothing. The finish
  * maths and its limits arrive as arguments (PROBE_SOURCE). ───────────────── */
-export function probe(measureFinish, FINISH) {
+export function probe(measureFinish, inspectControls, FINISH) {
 	const LIMIT = 6
 	const doc = document
 	const view = { width: window.innerWidth, height: window.innerHeight }
@@ -1785,8 +1787,10 @@ export function probe(measureFinish, FINISH) {
 		}
 	}
 
+	for (const finding of inspectControls()) add(finding.check, finding.el, finding.detail)
 	return {
 		url: location.href,
+		controls: true,
 		viewport: view,
 		mode: doc.documentElement.classList.contains("dark") ? "dark" : "light",
 		findings,
@@ -1806,7 +1810,7 @@ export function probe(measureFinish, FINISH) {
 }
 
 /** The probe as an expression any browser tool can evaluate. */
-export const PROBE_SOURCE = `(${probe.toString()})(${measureFinish.toString()}, ${JSON.stringify(FINISH_LIMITS)})`
+export const PROBE_SOURCE = `(${probe.toString()})(${measureFinish.toString()}, ${inspectControls.toString()}, ${JSON.stringify(FINISH_LIMITS)})`
 
 /* ── Accepted findings: what the brief or the user asked for on purpose. ──── */
 const ACCEPT_FILE = join(".sable", "inspect.json")
@@ -1832,6 +1836,47 @@ export const DEFAULT_WIDTHS = [1280, 390, 1920, 2560]
 export const heightFor = (width) => (width < 600 ? 844 : width >= 2400 ? 1440 : width >= 1800 ? 1080 : 800)
 
 export const isSize = (value) => Number.isInteger(value) && value >= 240 && value <= 4000
+
+// Read only the rules available to the page. Follow local imports and nested
+// layers (including Tailwind utilities) without fetching other stylesheets.
+function widthQueries() {
+	const queries = new Set()
+	const visited = new Set()
+	let unreadable = 0
+	function visit(group) {
+		if (visited.has(group)) return
+		visited.add(group)
+		if (group.media?.mediaText) queries.add(group.media.mediaText)
+		let rules
+		try { rules = group.cssRules } catch { unreadable++; return }
+		for (const rule of rules ?? []) {
+			if (rule.media?.mediaText) queries.add(rule.media.mediaText)
+			if (rule.styleSheet) visit(rule.styleSheet)
+			if (rule.cssRules?.length) visit(rule)
+		}
+	}
+	for (const sheet of [...document.styleSheets, ...document.adoptedStyleSheets]) if (!sheet.disabled) visit(sheet)
+	return { queries: [...queries], unreadable }
+}
+
+/** Both integer widths around a change. The first width on the new side of
+ * max-width: 700px is 701, while for width >= 700px it is 700. Media queries
+ * use the browser's initial font size (16px in our clean browser contexts). */
+export function planEdges({ queries, unreadable }, widths) {
+	const min = Math.min(...widths), max = Math.max(...widths)
+	const changes = new Set()
+	for (const query of queries) {
+		for (const [, legacy, range, value, unit] of query.matchAll(/\(\s*(?:(min|max)-width\s*:|width\s*(>=?|<=?))\s*(\d*\.?\d+)(px|r?em)\s*\)/gi)) {
+			const px = Number(value) * (unit.toLowerCase() === "px" ? 1 : 16)
+			const first = legacy?.toLowerCase() === "max" || range === ">" || range === "<=" ? Math.floor(px) + 1 : Math.ceil(px)
+			if (first > min && first <= max && (!widths.includes(first - 1) || !widths.includes(first))) changes.add(first)
+		}
+	}
+	// Bound the number of extra page loads even on a large utility stylesheet.
+	const sorted = [...changes].sort((a, b) => a - b)
+	const added = [...new Set(sorted.slice(0, 6).flatMap((w) => [w - 1, w]))].filter((w) => !widths.includes(w))
+	return { added, skipped: sorted.slice(6), unreadable }
+}
 
 /**
  * The window sizes this product runs at, from `widths` and optional `heights`
@@ -1889,6 +1934,7 @@ export function summarize(results, accepted = []) {
 	}
 	// The probe alone cannot press Tab, and a report from an older probe has no finish pass.
 	const unmeasured = [
+		...(results.some((result) => result.finish) && !results.some((result) => result.controls) ? CONTROL_CHECKS.map((check) => check.id) : []),
 		...(results.some((result) => result.finish) ? [] : INSPECT_FINISH.map((check) => check.id).filter((id) => id !== "inconsistent-focus")),
 		...(results.some((result) => result.focus) ? [] : ["inconsistent-focus"]),
 	].filter((id) => !byCheck.has(id))
@@ -2126,7 +2172,7 @@ export async function openBrowser(root) {
 		const module = await import(`file://${pathname}`)
 		const api = module.default ?? module
 		if (name.startsWith("puppeteer")) {
-			const { browser, note } = await launchWithFallback(name, (options) => api.launch({ headless: true, args: LAUNCH_ARGS, ...options }))
+			const { browser, note } = await launchWithFallback(name, (options) => api.launch({ headless: process.env.SABLE_HEADLESS === "shell" ? "shell" : true, args: LAUNCH_ARGS, ...options }))
 			return {
 				name,
 				note,
@@ -2365,10 +2411,12 @@ async function accentShare(browser, page) {
  * greyscale, and the first width after three presses of Tab (the focus ring).
  * A `browser` from openBrowser is used and left open, for a caller with many pages.
  */
-export async function inspectUrl(root, url, { widths = DEFAULT_WIDTHS, heights = [], mode, grayscale, captures, fits = false, browser: open } = {}) {
+export async function inspectUrl(root, url, { widths = DEFAULT_WIDTHS, heights = [], mode, grayscale, captures, fits = false, edges = false, browser: open } = {}) {
 	let browser = open ?? (await openBrowser(root))
 	const results = []
 	const saved = []
+	const planned = [...widths]
+	let edgePlan
 	const modes = mode === "both" ? ["light", "dark"] : [mode]
 	const dir = captures ? resolve(root, captures) : null
 	if (dir) mkdirSync(dir, { recursive: true })
@@ -2378,7 +2426,7 @@ export async function inspectUrl(root, url, { widths = DEFAULT_WIDTHS, heights =
 	}
 	try {
 		for (const each of modes) {
-			for (const [i, width] of widths.entries()) {
+			for (const [i, width] of planned.entries()) {
 				const page = await browser.page({ width, height: heights[i] ?? heightFor(width), mode: each })
 				if (fits) await page.before(`Object.defineProperty(window, Symbol.for("sable.inspect.fits"), { value: true })`)
 				await page.goto(url)
@@ -2387,13 +2435,18 @@ export async function inspectUrl(root, url, { widths = DEFAULT_WIDTHS, heights =
 				// switch eases every colour, so nothing is read or shot until both are done.
 				await page.evaluate(WALK_SOURCE)
 				await settle(page)
+				if (edges && !edgePlan) {
+					edgePlan = planEdges(await page.evaluate(`(${widthQueries.toString()})()`), widths)
+					planned.push(...edgePlan.added)
+				}
 				const result = await page.evaluate(PROBE_SOURCE)
 				const accent = await accentShare(browser, page)
 				if (accent !== null) result.stats.accentShare = accent
 				results.push(result)
 				const first = i === 0
 				if (dir) {
-					const stem = `${width}-${result.mode}`
+					const size = widths.indexOf(width) === widths.lastIndexOf(width) ? width : `${width}x${heights[i] ?? heightFor(width)}`
+					const stem = `${size}-${result.mode}`
 					await save(page, `${stem}.png`, `${width}px, ${result.mode}, full page`)
 					if (first) {
 						await page.evaluate(GREY_SOURCE)
@@ -2439,7 +2492,7 @@ export async function inspectUrl(root, url, { widths = DEFAULT_WIDTHS, heights =
 		if (!open) await browser.close()
 	}
 	if (dir) writeFileSync(join(dir, "captures.json"), `${JSON.stringify({ url, captures: saved }, null, "\t")}\n`)
-	return Object.assign(results, { captures: saved, browser: browser.note })
+	return Object.assign(results, { captures: saved, browser: browser.note, ...(edgePlan ? { edges: edgePlan } : {}) })
 }
 
 /** What to do with a capture set: the part of a review no check can do. */
@@ -2490,7 +2543,7 @@ function recordRun(root, url, summary) {
 /* ── CLI ─────────────────────────────────────────────────────────────────── */
 const FLAGS = {
 	values: ["--report", "--widths", "--mode", "--grayscale", "--captures", "--accept", "--reason"],
-	switches: ["--probe", "--fits", "--list", "--json"],
+	switches: ["--probe", "--fits", "--edges", "--list", "--json"],
 	suggestions: ["sable inspect --help"],
 }
 
@@ -2520,13 +2573,14 @@ async function main() {
 				...INSPECT_BREAKAGE.map((check) => `  ${check.id.padEnd(22)}${"breakage".padEnd(12)}${check.title}`),
 				"",
 				"Composition, as observations with a question to answer:",
-				...INSPECT_OBSERVATIONS.map((check) => `  ${check.id.padEnd(22)}${check.title}`),
+				...INSPECT_OBSERVATIONS.map((check) => `  ${check.id.padEnd(24)}${check.title}`),
 				"",
 				"Finish, as observations with a question to answer:",
-				...INSPECT_FINISH.map((check) => `  ${check.id.padEnd(22)}${check.title}`),
+				...INSPECT_FINISH.map((check) => `  ${check.id.padEnd(24)}${check.title}`),
 				"",
 				"Add --captures <dir> to save the set a visual review needs: each width full page, grayscale,",
 				"and the focus ring. --mode both when the product ships light and dark.",
+				"Add --edges to check both sides of up to six CSS width breakpoints within the selected range.",
 				"",
 				"A desktop app, TV or kiosk declares its window sizes once in .sable/inspect.json:",
 				'{ "widths": [1440, 1024], "heights": [900, 700] }. Without it: 1280, 390, 1920 and 2560 wide.',
@@ -2554,7 +2608,7 @@ async function main() {
 		if (!/^(?:https?|file|data|about):/i.test(url)) throw Object.assign(new Error(`"${url}" is not an address. Start it with http://.`), { suggestions: ["sable inspect http://localhost:5173"] })
 		const mode = flags.get("--mode")
 		if (mode !== undefined && mode !== "light" && mode !== "dark" && mode !== "both") throw Object.assign(new Error("--mode is light, dark or both."), { code: "ERR_BAD_FLAG" })
-		results = await inspectUrl(root, url, { widths, heights: declared?.heights, mode, grayscale: flags.get("--grayscale"), captures: flags.get("--captures"), fits: flags.has("--fits") }).catch((error) => {
+		results = await inspectUrl(root, url, { widths, heights: declared?.heights, mode, grayscale: flags.get("--grayscale"), captures: flags.get("--captures"), fits: flags.has("--fits"), edges: flags.has("--edges") }).catch((error) => {
 			if (!/ERR_CONNECTION_REFUSED/.test(error.message)) throw error
 			throw Object.assign(new Error(`Nothing is answering at ${url}.`), { suggestions: ["Start the app, or pass the address it is running at"] })
 		})
@@ -2562,6 +2616,14 @@ async function main() {
 		else if (!flags.has("--widths")) sizes = `Sizes: the default ${DEFAULT_WIDTHS.map((width) => `${width}x${heightFor(width)}`).join(", ")}. If this product does not run at those (a desktop app, TV or kiosk), declare its own once in .sable/inspect.json: { "widths": [1440, 1024] }.`
 	}
 	const summary = summarize(results, readAccepted(root))
+	if (results.edges) {
+		summary.edges = results.edges
+		const { added, skipped, unreadable } = results.edges
+		const notes = [added.length ? `Added widths around CSS breakpoints: ${added.join(", ")}px.` : "No additional CSS breakpoint widths found in range."]
+		if (skipped.length) notes.push(`Limit reached. Also check around ${skipped.join(", ")}px with --widths.`)
+		if (unreadable) notes.push(`${unreadable} stylesheet(s) could not be read.`)
+		sizes = [sizes, ...notes].filter(Boolean).join(" ")
+	}
 	if (!flags.has("--report")) recordRun(root, url, summary)
 	if (sizes) summary.sizes = sizes
 	if (results.browser) summary.browser = results.browser

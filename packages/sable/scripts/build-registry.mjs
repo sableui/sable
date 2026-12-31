@@ -2114,6 +2114,7 @@ registry.consume.designWorkflow = {
 	skill: "sable init (or sable setup --agent in an app wired by hand); modes build, inspire, audit, polish, fix; package-owned skills/sable/SKILL.md",
 	presets: "sable docs using-presets; sable preset --check <path> --json; sable preset --css <path>",
 	assets: "sable docs creating-design-assets",
+	previewAssets: "sable assets <file-or-folder> --json",
 	journey: "sable docs reviewing-a-journey",
 	realData: "sable docs testing-with-real-data",
 	stability: "sable docs layout-stability",

@@ -124,8 +124,8 @@ export const COMMANDS: Command[] = [
 		name: "grade",
 		run: "pnpm exec sable grade src --json",
 		does: "What lint can't see: invented components and props, Radix idioms, off-contract icons, adoption.",
-		when: "To measure a build, or to compare two.",
-		keywords: ["score", "hallucinated", "adoption", "inventory"],
+		when: "Use `--review design/review.json --strict` to check the cited evidence. A reviewer judges the design.",
+		keywords: ["score", "hallucinated", "adoption", "inventory", "evidence"],
 	},
 	{
 		name: "brief",
@@ -135,17 +135,24 @@ export const COMMANDS: Command[] = [
 		keywords: ["creative brief", "direction", "art direction", "template", "questions"],
 	},
 	{
+		name: "assets",
+		run: "pnpm exec sable assets public/media",
+		does: "Previews local images and fonts together. Checks responsive crops, contrast over imagery and font fallback.",
+		when: "Before choosing a layout, open the preview sheet. On one image, use `--keep` to mark the subject and `--text-box` to check the space for copy.",
+		keywords: ["image", "media", "crop", "contrast", "font", "fallback", "preview"],
+	},
+	{
 		name: "inspect",
 		run: "pnpm exec sable inspect http://localhost:5173",
 		does: "Measures the rendered page at 1280, 390, 1920 and 2560px: overflow, contrast, touch targets, focus, and small decisions that disagree. `--captures` saves the pictures a review needs.",
-		when: "After a build, on every route.",
-		keywords: ["measure", "overflow", "contrast", "responsive", "screenshot", "review"],
+		when: "After a build, on every route. Add `--edges` to check both sides of CSS breakpoints.",
+		keywords: ["measure", "overflow", "contrast", "responsive", "screenshot", "review", "breakpoints"],
 	},
 	{
 		name: "capture",
 		run: "pnpm exec sable capture --serve dist",
 		does: "Photographs every screen and state listed in `design/captures.json`, at laptop, phone and large sizes in light and dark, with contact sheets. Names any picture that may be wrong.",
-		when: "Before each review round. `--template` prints a starter list; `--only` retakes one screen.",
+		when: "Start with `--template`. Use `--strict` to verify a visible result for each required interaction. Retake one screen with `--only`.",
 		keywords: ["screenshot", "review", "contact sheet", "states", "dark mode"],
 	},
 	{

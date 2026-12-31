@@ -364,6 +364,7 @@ const COMMANDS = [
 		flags: [
 			{ name: "--list", value: null, describe: "List the checks and the foundation each comes from." },
 			{ name: "--widths", value: "px,px", describe: "Viewport widths to measure at. Default: the widths in .sable/inspect.json, else 1280,390,1920,2560." },
+			{ name: "--edges", value: null, describe: "Also measure both sides of up to six CSS width breakpoints within the selected range. Uses readable stylesheets on the first view and simple px, em and rem media queries." },
 			{ name: "--fits", value: null, describe: "Treat the page as a screen that fits the window: report a page that scrolls, and anything the window or a clipping box cuts. A screen that always should says so itself, with data-sable-fits." },
 			{ name: "--mode", value: "light|dark|both", describe: "Color mode to measure in; both when the product ships light and dark. Default: as served." },
 			{ name: "--captures", value: "dir", describe: "Also save the capture set a visual review needs: each width and mode full page, the first width in grayscale and after three presses of Tab. Lists them with what to judge in each." },
@@ -382,6 +383,26 @@ const COMMANDS = [
 		returns: ["inspect", "inspect.checks", "inspect.probe", "inspect.accepted"],
 	},
 	{
+		name: "assets",
+		summary: "Preview local images and fonts in a contact sheet. Check responsive cover crops, text contrast over an image and font fallback for your own words.",
+		arg: { name: "file-or-folder", required: true },
+		flags: [
+			{ name: "--list", value: null, describe: "List supported files and bytes only. No browser or output files." },
+			{ name: "--frames", value: "WxH,WxH", describe: "One to four image frame sizes in CSS pixels. Default: 1280x600,768x512,390x520." },
+			{ name: "--keep", value: "L,T,R,B", describe: "The subject to preserve in one image, in percentages of the original. Reports object-position per frame and any unavoidable clipping." },
+			{ name: "--text-box", value: "L,T,R,B", describe: "Measure contrast in this rectangle on each cropped frame. Coordinates are percentages of the frame." },
+			{ name: "--ink", value: "RRGGBB", describe: "Text color for --text-box. Defaults to checking both black and white." },
+			{ name: "--sample", value: "text", describe: "Render these words in each font and report which fonts the browser used." },
+			{ name: "--out", value: "dir", describe: "Write sheet.png and assets.json to a fresh review folder here. Default: .sable/captures/assets." },
+		],
+		notes: [
+			"Use local JPEG, PNG, WebP, AVIF, GIF, SVG, WOFF2, WOFF, TTF or OTF files. One folder level, 16 files, 16 MiB each, 64 MiB total. Uses the browser from sable inspect. Keep private previews local.",
+			"Boxes are left,top,right,bottom measured from the upper left, each from 0 to 100. Example: sable assets hero.jpg --keep 60,10,85,70 --text-box 5,20,40,50 --ink ffffff",
+			"Check the final page separately. CSS effects, transparency, animation and text wrapping can change the result.",
+		],
+		returns: ["assets.list", "assets.review"],
+	},
+	{
 		name: "capture",
 		summary: "Photograph every screen and state a review needs: list them once in design/captures.json, with the steps that reach an open dialog, a later step of a flow or a refused form, and this takes each at laptop, phone and large-monitor width, in light and dark, with contact sheets and an index. Reports a picture that may be wrong (a chart that has not drawn, the wrong color mode) as suspect and a step that did not work as failed.",
 		arg: { name: "file", required: false },
@@ -396,12 +417,13 @@ const COMMANDS = [
 			{ name: "--jobs", value: "n", describe: "Pages open at once. Default: 2, or 4 with --serve. Drops to 1 by itself when the server drops requests." },
 			{ name: "--record", value: "name|/path", describe: "Film one screen as it loads and runs its steps, instead of photographing the set: every frame, a strip, how much each frame changed, anything that changed and changed back, and the longest frame. A path needs no captures file." },
 			{ name: "--motion", value: null, describe: "Leave animation on. Off by default: the page is asked for reduced motion, and what still moves is finished before the picture." },
-			{ name: "--strict", value: null, describe: "Exit 1 for a suspect picture too. A failed one always does." },
+			{ name: "--strict", value: null, describe: "Check every requiredStates screen at its planned sizes and modes. End interactive recipes with waitFor on one visible result. Missing results or suspect captures exit 1." },
 		],
 		notes: [
 			"The file: design/captures.json, or a .mjs with a default export when a step needs code: async (page, { size, width, mode }) => {}, where page is the Puppeteer or Playwright page.",
 			"A screen: name, path, and optionally steps, note, widths, modes, fullPage, motion, storage. The file takes the same defaults, plus base, serve, out, scale and timeout (ms a step may take; 5000).",
 			'A step does one thing: click, hover, scrollTo or waitFor a target; { "type": "text", "into": target }; { "press": "Mod+k" }; { "wait": 500 }. A target is { "role": "button", "name": "Save" }, { "text": "Save" } or { "selector": ".row" }, with "nth" for a later match. "on": "mobile" runs a step at that size only.',
+			'With --strict, list requiredStates by screen name. The final waitFor matches exact text or names, ignoring case and whitespace. Use a specific selector such as "#edit:focus" to check keyboard return. Run a partial retake or --record separately without --strict.',
 			"Saved as <name>-<desktop|mobile>-<light|dark>.png, the whole page, or one window when a dialog or menu is open. captures.json lists them.",
 			"Color mode is set through the preference SableThemeProvider stores, whatever the key. Another stored preference is found where it can be, and otherwise named in storage: { \"my-key\": \"{mode}\" }.",
 			"A page has 20 seconds to load and a step written as code 30 (or timeout, when longer). After that the report says what it was waiting for.",
@@ -531,6 +553,7 @@ const ERROR_CODES = [
 	{ code: "ERR_CAPTURE", when: "sable capture stopped for a reason with no code of its own." },
 	{ code: "ERR_CAPTURE_CONFIG", when: "The captures file is missing, or names a screen, step or size that cannot be used." },
 	{ code: "ERR_CAPTURE_BASE", when: "Nothing is answering at the address to photograph." },
+	{ code: "ERR_ASSETS", when: "The asset selection, crop or preview could not be processed." },
 	{ code: "ERR_LESSON_INVALID", when: "A design lesson is missing required observations or evidence." },
 	{ code: "ERR_LESSON_EXISTS", when: "Recording a design lesson would overwrite an existing lesson." },
 	{ code: "ERR_UNKNOWN_LESSON", when: "No packaged or local design lesson has the requested id." },
@@ -2533,7 +2556,7 @@ const PATTERN_IS_AN_EXAMPLE = [
  * that reads "✓" as "done" skips exactly these.
  */
 const MANUAL_REVIEW = [
-	{ step: "Measure the rendered design", how: "sable inspect <url> --captures .sable/review on every route (--mode both when it ships light and dark), at the default sizes: a laptop, a phone, and large windows of 1920 and 2560px. It measures what lint cannot see (line length, baselines, gaps, edges, font sizes and weights, color share, overflow, large type cut by its box), checks a screen marked data-sable-fits for scrolling, asks about layouts that often read as generic, and saves the captures the next steps need (each width, grayscale, focus ring). sable capture photographs the rest of the set: every screen, open dialog and later step, in both modes, with a contact sheet; sable capture --record films a load or an interaction. Fix what it reports as broken; answer each observation by fixing the screen or saying why it is intended (--accept keeps what the user's direction calls for)." },
+	{ step: "Measure the rendered design", how: "Run sable inspect <url> --captures .sable/review/<route> with a separate folder per route and round. Use --mode both for light and dark, and --edges for responsive layouts. Look at each width, grayscale and the focus ring. For interactive states, start with sable capture --template. List requiredStates, end each interaction with waitFor on its visible result and run sable capture --strict. Film motion separately with sable capture --record <screen>. Fix breakage and explain any observation you keep. See sable docs reviewing-a-design." },
 	{ step: "Finish it", how: "sable docs finishing-a-design --detail brief — first, at 390px, whether each main screen shows what the person came for and lets them act on it; then a pass over spacing, alignment and type on the rendered screen at desktop and at 390px: one gap per relationship, shared baselines, exact edges, one dominant size, weight used sparingly, lede in proportion, no stranded last lines. Fix each at its source (a spacing step, a tier, the preset), not with a nudge." },
 	{ step: "Have it judged", how: "sable docs design-critique — by a reviewer that did not build the page, given only the captures (a large window and the hover, focus, open and error states among them, and a recording wherever something moves), the direction's seven lines, the decisions already recorded in the brief, that guide, sable docs deciding-the-details and sable docs craft-review. It returns a verdict and findings. Fix, recapture, and send the new captures to a fresh reviewer until the verdict is \"holds up\", for as many rounds as the review depth chosen for this project allows (quick 1, standard up to 3, thorough up to 7; standard when none was chosen). \"Holds up, if these are fixed\" is not a pass while any is blocking: fix them and have a fresh reviewer check those fixes. \"Tidy and anyone's\" sends the build back to its direction. No command scores how a screen looks, and a quiet report is not approval." },
 	{ step: "Use it", how: "sable docs reviewing-a-journey and sable docs testing-with-real-data — operate the primary task and its recovery path by keyboard and by touch through loading, empty, error and success, with the realistic worst case for every value: the long and the two-letter name, the missing field, a count of one, the empty and the huge list, at its real container width." },
@@ -2952,6 +2975,7 @@ const HANDLERS = {
 	learn: cmdLearn,
 	atlas: () => cmdDesignTool("design-atlas.mjs"),
 	inspect: () => cmdDesignTool("design-inspect.mjs"),
+	assets: () => cmdDesignTool("design-assets.mjs"),
 	capture: () => cmdDesignTool("design-capture.mjs"),
 	prefer: () => cmdDesignTool("design-preferences.mjs"),
 	explore: () => cmdDesignTool("design-directions.mjs"),

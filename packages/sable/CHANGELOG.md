@@ -1,5 +1,18 @@
 # What's new
 
+## 0.37.0
+
+### Asset previews and design checks
+
+- `sable assets <file-or-folder>` previews local images and fonts. Mark a subject with `--keep` to compare responsive crops, use `--text-box` to measure contrast over a photo, or try real copy with `--sample` to find font fallback. Use `--list` for file sizes without a browser.
+- `sable inspect --edges` checks both sides of CSS width breakpoints. New checks flag inconsistent icon meanings, misaligned controls and delete actions that look like close buttons.
+- The Sable skill now checks actual copy and imagery before layout decisions and calls for testing interactive states by keyboard and touch.
+
+### Updating existing design reviews
+
+- Run `sable capture --template` and `sable grade --template` to see how to declare `requiredStates`. For strict captures, verify the expected state is visible before the screenshot.
+- Reviews must cite each required state in the interaction assessment, compare the same state across screen sizes and cite reduced-motion evidence. Reusing one screenshot for different states or sizes fails verification. See `sable docs reviewing-a-design --section "Interactive state coverage"`.
+
 ## 0.36.0
 
 ### Guardrails and accessible loading states

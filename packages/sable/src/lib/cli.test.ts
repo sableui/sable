@@ -497,6 +497,7 @@ describe("global flags", () => {
 		prefer: ["prefer", "--list"],
 		explore: ["explore", "--template"],
 		inspect: ["inspect", "--list"],
+		assets: ["assets", "media", "--list"],
 	}
 
 	it("has an invocation for every command in the manifest", () => {

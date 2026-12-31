@@ -29,6 +29,38 @@ actionable. For an exact reference reconstruction, preserve its imagery roles an
 framing; report unavailable source assets or substitutions. Atlas captures are
 study evidence, not a product asset library.
 
+## Preview local images and fonts
+
+Start with `sable assets public/media --list` for filenames and bytes in one
+folder. Drop `--list` to preview up to 16 files together in Chromium. Open
+`sheet.png` and compare the images at the sizes their containers will have.
+Use a single file for a closer check.
+
+```sh
+sable assets public/hero.jpg --frames 1280x600,390x520 --keep 62,29,90,52 --text-box 6,5,38,20
+sable assets public/body.woff2 --sample "Café · Orders 123 · 東京" --json
+```
+
+Both rectangles use left, top, right and bottom percentages from the upper left.
+
+- Mark what must stay visible with `--keep` on the **original image**. Include
+  room around the subject. Compare the centered crop with the suggested CSS
+  `object-position` for `object-fit: cover`. If every position clips the subject,
+  change the frame or supply a different image for that width.
+- Mark the intended text area with `--text-box` on **each resulting frame**.
+  Check where it crosses the subject. The report tests black and white or a
+  supplied color such as `--ink 162a32`. It gives the lowest contrast and counts
+  pixels below 4.5:1 and 3:1. Run widths separately if the text moves. Check
+  transparent areas, overlays, wrapping and actual glyph placement on the page.
+- Use real words, punctuation, numerals and languages with `--sample`. Check
+  which fonts Chromium used. A fallback can be deliberate. Missing measurements
+  leave coverage unknown. Verify the app loads the right weights and styles.
+
+Each preview saves `sheet.png` and `assets.json` together in a new folder under
+`.sable/captures/assets/` or `--out <dir>`. Keep private material local. If using
+the asset plan, record the delivered file's bytes in `actualBytes` and the preview
+in `verification`. Reserve `reviewedCaptures` for the rendered product.
+
 ## Produce the right material
 
 - Use provided assets when they fit the brief and permitted usage. Record their

@@ -48,7 +48,7 @@ describe("TableRow", () => {
 })
 
 describe("Table density", () => {
-	const css = readFileSync(join(import.meta.dirname, "..", "..", "styles.css"), "utf8")
+	const css = readFileSync(join(import.meta.dirname, "..", "..", "styles.css"), "utf8").replaceAll("\r\n", "\n")
 	const block = (selector: string) => {
 		const start = css.indexOf(`${selector} {`)
 		return css.slice(start, css.indexOf("\n}", start))

@@ -28,9 +28,9 @@ an example they supplied leads where it differs.
 - Use plain, literal words customers know. Use one term per concept across
   screens. Omit internal names, technical jargon, slogans, cute headings, and
   phrasing that defines something by rejecting an alternative.
-- Give each input one associated label. Reserve a sublabel for an error code.
-  Explain a validation failure when it occurs and say how to fix it. Put
-  optional explanations in tooltips people can open by keyboard or touch.
+- Give each input an associated label. Keep required formats, limits and
+  consequences visible before the action. On failure say what was saved,
+  what is still unknown and how to recover. Claim success only after confirmation.
 - Label buttons with the exact action, such as “Create project.” Use sentence
   case. Omit zero-padded numbering and all-caps styling. In product UI, omit
   eyebrow labels. On a marketing page an eyebrow is an accent to use
@@ -79,7 +79,8 @@ an example they supplied leads where it differs.
 
 - When a row has a primary action, make the full row clickable and give it a
   cue visible before hover. Keep any secondary controls independently operable.
-- Lead with a summary. Cap long lists with “Show more.”
+- Lead with the next decision. A summary helps someone comparing results.
+  In a working queue, keep the next item and its actions in reach.
 - Use one loading skeleton shaped like the final content. Keep it in place
   until the result is known, then show the content or the applicable empty state.
 - Use one filled button for the view’s primary action. Keep one modal open at
@@ -201,8 +202,13 @@ for an empty one.
    sign-up); `building-a-page` or `building-a-tool` for the mechanics; and
    `deciding-the-details`.
 2. **Finish the builder's part of the brief:** scope, the seven lines, and the screens
-   table, where every screen and its phone layout says what the signature idea does
-   there. Label invented content.
+   table. For a public page, draft the opening with the real subject, one useful
+   fact and the next step. For a tool, identify the item being changed and where
+   the result will appear. Try both widths with the real words and assets before
+   committing to the layout. For local images or fonts, view the sheet from
+   `sable assets <file-or-folder>`. Check the subject, text area and real words
+   (`creating-design-assets`, "Preview local images and fonts"). Label sample
+   data and keep claims verifiable.
 3. **Search, then compose.** `sable search "<need>"` for each recognizable element
    before you write it, then `sable component <Name> --props`. Design the one to
    three signature surfaces first (`designing-a-surface`), and read a guide's later
@@ -228,6 +234,17 @@ for an empty one.
    `choosing-motion`, and the foundations your screens lean on
    (`typography|color|spacing|shape|surfaces|motion|scrolling|accessibility`).
    `AGENTS.md` is reference, not required reading.
+
+## Review controls in each state
+
+- Within a surface, give each icon-only action one meaning. Repeating the same
+  action on different items is fine. Closing must never look like deleting.
+  Use a distinct removal symbol or visible destructive verb.
+- Share text edges and action centers across the header, fields and list rows
+  that form a column. Allow 1 CSS pixel for rounding. Check actual glyphs.
+- Name the required states, including populated, editing and expanded views
+  when present. End each interactive recipe with `waitFor` on its visible
+  result. See `sable docs reviewing-a-design --section "Interactive state coverage"`.
 
 ## Fix: the short path
 
@@ -277,13 +294,14 @@ problems after every automated check has passed.
    instead of suppressing them. Act on its notes too (unused CSS, app-built parts
    Sable already ships, rebuilt parts, a colour-modes warning). Run the
    project's own build and type checks.
-2. **Measure.** `sable inspect <url> --captures .sable/review` on every route
-   (`--mode both` when it ships light and dark). It measures what lint cannot
-   see and saves the captures the next steps need: each width full page,
-   greyscale, and the focus ring (Sable draws it; never add a global
-   `:focus-visible` rule). The default widths are 1280, 390, 1920 and 2560. Take open
-   menus, dialogs and later steps with `sable capture`, and film what moves or loads
-   with `sable capture --record <screen>`. Fix what it reports as broken. Each
+2. **Measure.** Run `sable inspect <url> --captures .sable/review/<route>` with
+   a separate folder per route and round. Add `--mode both` for light and dark
+   and `--edges` where layouts change at breakpoints. The default widths are
+   1280, 390, 1920 and 2560. Inspect the full pages, greyscale and focus ring
+   (Sable draws it, so avoid a global `:focus-visible` rule). Use
+   `sable capture --strict` with `requiredStates` for interactive views. Review
+   each image and cite each state in the interaction review. Film changes and
+   loads separately with `sable capture --record <screen>`. Fix breakage. Each
    observation is a question: fix the screen, or say why it is intended.
 3. **Finish.** `finishing-a-design`, its core: first whether each main screen is
    useful at 390px (can the person see what they came for, and act on it), then

@@ -23,7 +23,7 @@ export const EXAMPLE_ARTIFACTS = [
 		path: "captures/example-wide.png",
 		sha256: "replace-with-review.artifactHashes-after-inspecting-the-file",
 		viewport: { width: 1440, height: 900 },
-		state: "dashboard, loaded",
+		state: "dashboard-loaded",
 		colorMode: "light",
 		motion: "full",
 	},
@@ -41,6 +41,7 @@ export function reviewTemplate() {
 		schemaVersion: 1,
 		build: { name: "", brief: "", revision: "", sourceHash: "" },
 		reviewer: { name: "", method: "agent" },
+		requiredStates: [EXAMPLE_ARTIFACTS[0].state],
 		artifacts: EXAMPLE_ARTIFACTS.map((artifact) => structuredClone(artifact)),
 		dimensions: DIMENSIONS.map((id) => ({ id, status: "untested", observation: "", evidence: [] })),
 		checks: CHECKS.map((id) => ({ id, status: "untested", observation: "", evidence: [] })),
@@ -52,7 +53,7 @@ export function reviewTemplate() {
 const filled = (value) => typeof value === "string" && value.trim().length > 0
 const object = (value) => value !== null && typeof value === "object" && !Array.isArray(value)
 
-export function assessReview(review, { baseDir, sourceHash }) {
+export function assessReview(review, { baseDir, sourceHash, sizes }) {
 	const limitations = "Validates recorded evidence and review completeness. It does not inspect images or certify visual quality."
 	if (review == null) return { status: "unreviewed", issues: ["No review supplied. Use sable grade --template."], limitations }
 	const issues = []
@@ -100,9 +101,6 @@ export function assessReview(review, { baseDir, sourceHash }) {
 	}
 	const validArtifacts = [...byId.values()].filter((artifact) => artifact.valid)
 	const screenshots = validArtifacts.filter((artifact) => artifact.kind === "screenshot")
-	if (!screenshots.some((artifact) => artifact.viewport.width >= 1024)) issue("Include a wide screenshot (viewport width >= 1024).")
-	if (!screenshots.some((artifact) => artifact.viewport.width <= 480)) issue("Include a narrow screenshot (viewport width <= 480).")
-	if (!validArtifacts.some((artifact) => artifact.motion === "reduced")) issue("Include evidence captured with reduced motion.")
 
 	function evidence(ids, label) {
 		if (!Array.isArray(ids) || !ids.length) { issue(`${label}: reference at least one artifact.`); return }
@@ -124,6 +122,52 @@ export function assessReview(review, { baseDir, sourceHash }) {
 	}
 	observations(review.dimensions, DIMENSIONS, ["pass", "revise", "untested"], "Dimension")
 	observations(review.checks, CHECKS, ["pass", "fail", "untested"], "Check")
+	// The presence of a file alone says nothing about which claim it supports.
+	function citations(entries, id) {
+		const refs = Array.isArray(entries) && entries.find((entry) => entry?.id === id)?.evidence
+		return new Set(Array.isArray(refs) ? refs : [])
+	}
+	const reduced = citations(review.checks, "reduced-motion")
+	if (!validArtifacts.some((a) => reduced.has(a.id) && a.motion === "reduced" && a.kind !== "report"))
+		issue("The reduced-motion check must cite a screenshot or recording captured with reduced motion.")
+	const states = review.requiredStates
+	const interaction = citations(review.dimensions, "interaction")
+	if (!Array.isArray(states) || !states.length || !states.every(filled) || new Set(states.map((s) => s.trim())).size !== states.length) {
+		issue("requiredStates must list distinct states to review, including populated, editing and expanded views wherever present.")
+	} else {
+		const responsive = citations(review.dimensions, "responsive")
+		const compared = screenshots.filter((shot) => responsive.has(shot.id) && states.includes(shot.state))
+		if (sizes) {
+			const covers = (state) => sizes.widths.every((width, i) => compared.some((shot) =>
+				shot.state === state && shot.viewport.width === width && (!sizes.heights[i] || shot.viewport.height === sizes.heights[i])))
+			if (!states.some(covers)) issue("Responsive review must cite the same required state at each window declared in .sable/inspect.json.")
+		} else {
+			const wide = compared.filter((shot) => shot.viewport.width >= 1024)
+			const narrow = compared.filter((shot) => shot.viewport.width <= 480)
+			if (!wide.some((a) => narrow.some((b) => a.state === b.state)))
+				issue("Responsive review must cite distinct wide (>= 1024px) and narrow (<= 480px) screenshots of the same required state.")
+		}
+		const viewportByHash = new Map()
+		for (const shot of compared) {
+			const { width, height } = shot.viewport
+			const viewport = `${width}x${height}`
+			const previous = viewportByHash.get(shot.sha256)
+			if (previous && previous !== viewport) issue(`Responsive review needs distinct images for ${previous} and ${viewport}. The same file bytes were cited for both.`)
+			viewportByHash.set(shot.sha256, viewport)
+		}
+		const used = new Map()
+		for (const state of states) {
+			const views = screenshots.filter((shot) => shot.state === state)
+			if (!views.length) { issue("Missing screenshot for required state: " + state + "."); continue }
+			const cited = views.filter((shot) => interaction.has(shot.id))
+			if (!cited.length) { issue("Interaction review must cite a screenshot for state: " + state + "."); continue }
+			for (const shot of cited) {
+				if (used.has(shot.sha256) && used.get(shot.sha256) !== state)
+					issue("States " + used.get(shot.sha256) + " and " + state + " use the same image. Capture each state separately.")
+				used.set(shot.sha256, state)
+			}
+		}
+	}
 	if (!Array.isArray(review.iterations)) issue("iterations must be an array; use [] if no revision was needed.")
 	else for (const [index, iteration] of review.iterations.entries()) {
 		if (!filled(iteration?.defect) || !filled(iteration?.action)) issue(`Iteration ${index + 1}: describe the defect and action.`)

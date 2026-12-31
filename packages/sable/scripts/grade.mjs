@@ -864,12 +864,16 @@ const penalties = {
 const deduction = Math.min(60, Object.values(penalties).reduce((a, b) => a + b, 0))
 const score = Math.max(0, Math.min(100, Math.round(100 - deduction)))
 let reviewDocument = null
+let reviewSizes = null
 const reviewPath = flags.get("review")
 if (reviewPath) {
 	try { reviewDocument = JSON.parse(readFileSync(resolve(CWD, reviewPath), "utf8")) }
 	catch (error) { abort(`Cannot read review ${reviewPath}: ${error.message}`) }
+	// Use the same supported windows as inspect and capture, including kiosks.
+	const { readSizes } = await import("./design-inspect.mjs")
+	try { reviewSizes = readSizes(CWD) } catch (error) { abort(error.message) }
 }
-const review = assessReview(reviewDocument, { baseDir: reviewPath ? dirname(resolve(CWD, reviewPath)) : CWD, sourceHash })
+const review = assessReview(reviewDocument, { baseDir: reviewPath ? dirname(resolve(CWD, reviewPath)) : CWD, sourceHash, sizes: reviewSizes })
 const clean = !Object.values(counts).some(Boolean)
 let appDeps = null
 try {

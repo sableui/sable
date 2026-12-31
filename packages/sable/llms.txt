@@ -214,7 +214,7 @@ Presets, taste and assets:
 - [llms/tasks/using-presets.md](./llms/tasks/using-presets.md) — validate, compile and apply a portable preset, in a new build or an existing app
 - [llms/tasks/creating-a-preset.md](./llms/tasks/creating-a-preset.md) — the `inspire` mode: turn references into a reusable preset
 - [llms/tasks/developing-taste.md](./llms/tasks/developing-taste.md) — references, rendered directions, scoped judgment
-- [llms/tasks/creating-design-assets.md](./llms/tasks/creating-design-assets.md) — imagery, illustration and type that carry the design
+- [llms/tasks/creating-design-assets.md](./llms/tasks/creating-design-assets.md) — plan imagery and type, then preview crops, contrast and font fallback with `sable assets <file-or-folder>`
 
 Motion:
 
