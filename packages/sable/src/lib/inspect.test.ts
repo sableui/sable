@@ -3,9 +3,11 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
+import { renderToStaticMarkup } from "react-dom/server"
+import { reiconIconSet } from "../icon-sets/reicon"
 import { afterAll, describe, expect, it } from "vitest"
 // @ts-expect-error — a plain .mjs script, shipped as-is.
-import { DEFAULT_WIDTHS, FINISH_LIMITS, INSPECT_BREAKAGE, INSPECT_CHECKS, INSPECT_FINISH, INSPECT_IDS, INSPECT_OBSERVATIONS, PROBE_SOURCE, accept, browserCommand, heightFor, inspectUrl, installedBrowsers, launchWithFallback, measureFinish, measureFocus, openBrowser, readAccepted, readSizes, render, renderCaptures, resolveLibrary, summarize } from "../../scripts/design-inspect.mjs"
+import { DEFAULT_WIDTHS, FINISH_LIMITS, INSPECT_BREAKAGE, INSPECT_CHECKS, INSPECT_FINISH, INSPECT_IDS, INSPECT_OBSERVATIONS, PROBE_SOURCE, accept, browserCommand, heightFor, inspectUrl, installedBrowsers, launchWithFallback, measureFinish, measureFocus, openBrowser, planEdges, readAccepted, readSizes, render, renderCaptures, resolveLibrary, summarize } from "../../scripts/design-inspect.mjs"
 import { FOUNDATIONS } from "../foundations"
 
 const PKG_ROOT = resolve(__dirname, "..", "..")
@@ -199,10 +201,17 @@ describe("sable inspect: finding a browser library", () => {
 		const help = spawnSync(process.execPath, [join(PKG_ROOT, "bin", "sable.mjs"), "inspect", "--help"], { encoding: "utf8" }).stdout
 		expect(help).toContain("PUPPETEER_EXECUTABLE_PATH")
 		expect(help).toContain(".sable/inspect.json")
+		expect(help).toContain("--edges")
 	}, 30_000)
 })
 
 describe("sable inspect: colour modes and sizes", () => {
+	it("bounds the extra views and respects the requested range and inclusive CSS limits", () => {
+		const queries = ["(max-width: 399px)", "(min-width: 40em)", "(width < 40rem)", "(max-width: 720px)", "(width > 720px)", "(width >= 899.75px)", "(min-height: 768px)", "(width <= 1200px)"]
+		expect(planEdges({ queries, unreadable: 1 }, [400, 640, 1200])).toEqual({ added: [639, 720, 721, 899, 900], unreadable: 1, skipped: [] })
+		const many = Array.from({ length: 8 }, (_, i) => `(min-width: ${500 + 10 * i}px)`)
+		expect(planEdges({ queries: many, unreadable: 0 }, [320, 1440]).skipped).toEqual([560, 570])
+	})
 	const faint = (mode: string, detail: string, width = 1280) => page({ mode, viewport: { width, height: 800 }, findings: [{ check: "faint-structure", selector: "div.panel", text: "", detail }], counts: { "faint-structure": 1 } })
 
 	it("names the mode of every finding when both were measured, and only then", () => {
@@ -285,6 +294,79 @@ const probe = async (body: string, widths = [1280]) => {
 }
 
 describe.skipIf(!browser)("sable inspect: on a rendered page", { timeout: 60_000 }, () => {
+	it("keeps separate captures for windows with the same width and different heights", async () => {
+		const dir = mkdtempSync(join(tmpdir(), "sable-windows-"))
+		try {
+			const results = await inspectUrl(dir, "data:text/html,<h1>Orders</h1>", { widths: [800, 800], heights: [600, 900], captures: "shots", browser })
+			const pages = results.captures.filter((c: { what: string }) => c.what.includes("full page"))
+			expect(pages.map((c: { file: string }) => readFileSync(join(dir, c.file)).readUInt32BE(20))).toEqual([600, 900])
+		} finally {
+			rmSync(dir, { recursive: true, force: true })
+		}
+	})
+
+	it("finds overflow confined to a breakpoint in a nested CSS layer", async () => {
+		const html = '<style>@layer app { @media (width >= 48rem) { main { width: 820px } } }</style><body style="margin:0"><main>Orders</main>'
+		const widths = [390, 1280]
+		const results = await inspectUrl(REPO_ROOT, "data:text/html," + encodeURIComponent(html), { widths, edges: true, browser })
+		expect(widths).toEqual([390, 1280])
+		expect(results.edges.added).toEqual([767, 768])
+		const overflow = summarize(results).broken.find((entry: { id: string }) => entry.id === "page-overflow")
+		expect(overflow.items.map((item: { width: number }) => item.width)).toEqual([768])
+	})
+	it("checks the visible sheet, including icons on unrelated buttons and a drifting header action", async () => {
+		const sheet = (editing: boolean, offset: number) => {
+			const symbol = (line: string) => `<svg aria-hidden="true" width="16" height="16"><path d="${line}"/></svg>`
+			const close = symbol("M2 2L14 14M2 14L14 2")
+			const trash = symbol("M2 4H14L12 14H4Z")
+			const button = (name: string, icon: string) => `<button aria-label="${name}">${icon}</button>`
+			return `<style>button{width:44px;height:44px;padding:0;border:none}ol{margin:0;padding:0}li,header{display:flex;justify-content:flex-end}</style>
+				<section role="dialog" aria-label="Trip">
+					<header style="padding-right:${offset}px">${button("Close itinerary", close)}</header>
+					<ol>${["A", "B", "C"].map((name) => `<li>${button("Remove " + name, editing ? close : trash)}</li>`).join("")}</ol>
+				</section>`
+		}
+		const checks = ["control-column", "icon-meaning", "destructive-affordance"]
+		const before = await probe(sheet(true, 12), [390])
+		expect(before.ids).toEqual(expect.arrayContaining(checks))
+		const after = await probe(sheet(false, 1), [390])
+		expect(after.ids.filter((id: string) => checks.includes(id))).toEqual([])
+	})
+	it("compares a field above the list with the labels below when the row action repeats", async () => {
+		const remove = '<button aria-label="Remove record"><svg width="16" height="16"><path d="M2 4H14L12 14H4Z"/></svg></button>'
+		const row = `<li><strong>Record</strong>${remove}</li>`
+		const result = await probe(`<style>ol{margin:0;padding:0}li,header{display:flex;align-items:center;justify-content:space-between}strong{margin-left:50px}</style>
+			<section aria-label="Records"><header><span>Origin</span><button style="width:65%">Chosen record</button>${remove}</header>
+			<ol>${row}${row}</ol></section>`, [390])
+		expect(render(result.summary)).toContain("Field label, value and row title")
+	})
+	it("distinguishes different icon meanings even without a destructive action", async () => {
+		const icon = '<svg width="18" height="18"><path d="M0 0L18 18"/></svg>'
+		const button = (name: string) => `<button aria-label="${name}">${icon}</button>`
+		const different = await probe(button("Edit name") + button("Share file"))
+		expect(different.ids).toContain("icon-meaning")
+		expect(different.ids).not.toContain("destructive-affordance")
+		const scoped = await probe(`<div role="dialog">${button("Edit name")}</div><div role="dialog">${button("Share file")}</div><div hidden>${button("Delete file")}</div>`)
+		expect(scoped.ids).not.toContain("icon-meaning")
+	})
+	it("flags an unlabeled dismissal symbol for removal even without a close button", async () => {
+		const result = await probe('<button aria-label="Remove saved item">×</button><button>Delete item</button>')
+		expect(result.ids).toContain("destructive-affordance")
+		expect(result.ids).not.toContain("icon-meaning")
+	})
+	it("recognizes Sable's own dismissal icon with a screen-reader label and respects visible text", async () => {
+		const icon = renderToStaticMarkup(reiconIconSet({ name: "xmark", variant: "regular" }))
+		const hidden = '<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Remove order</span>'
+		expect((await probe(`<button>${icon}${hidden}</button>`)).ids).toContain("destructive-affordance")
+		const labelled = `<button>${icon}<span>Remove order</span></button>`
+		const absent = `<button aria-label="Remove order"><span hidden>${icon}</span></button>`
+		expect((await probe(labelled + absent)).ids).not.toContain("destructive-affordance")
+	})
+	it("checks declared text edges to one pixel within each region", async () => {
+		const item = (x: number) => `<div style="margin-left:${x}px" data-sable-column="label">Item</div>`
+		expect((await probe(item(5) + item(7))).ids).toContain("control-column")
+		expect((await probe(item(5) + item(6) + '<aside>' + item(32) + '</aside>')).ids).not.toContain("control-column")
+	})
 	const metric = (label: string, value: string) => `<div class="card" style="flex:1"><p>${label}</p><p class="big">${value}</p></div>`
 
 	it("finds a page wider than its viewport, and not a table that scrolls inside its own box", async () => {
@@ -518,11 +600,12 @@ describe("sable inspect: finish, from measurements", () => {
 	})
 
 	it("says what it could not measure instead of calling it clear", () => {
-		const bare = summarize([page({ finish: true })])
+		const bare = summarize([page({ finish: true, controls: true })])
 		expect(bare.unmeasured).toEqual(["inconsistent-focus"])
 		expect(bare.clear).not.toContain("inconsistent-focus")
 		expect(render(bare)).toContain("Not measured this time: inconsistent-focus")
-		expect(summarize([page({ finish: true, focus: [] })]).unmeasured).toEqual([])
+		expect(summarize([page({ finish: true, focus: [] })]).unmeasured).toEqual(["icon-meaning", "control-column", "destructive-affordance"])
+		expect(summarize([page({ finish: true, controls: true, focus: [] })]).unmeasured).toEqual([])
 		expect(summarize([page()]).unmeasured).toHaveLength(INSPECT_FINISH.length)
 	})
 

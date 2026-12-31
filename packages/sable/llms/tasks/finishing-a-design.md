@@ -278,7 +278,8 @@ action in the top bar); the one action of a flow pinned to the foot; controls in
 row at one height, 40 to 44px; and long names wrapped to a second line instead of cut.
 A row that loses a column moves its value under the name.
 
-**Look at the widths between, too.** 768 and 1024 are where a two-column
-layout is at its narrowest: names crushed to one letter and columns that
-should have stacked pass every overflow check. Capture them
-(`sable capture --widths 768,1024`) and look.
+**Check where the layout changes.** Run `sable inspect <url> --edges --captures .sable/review/<route>`.
+Compare both sides of each change. A name can wrap to one letter per line
+without overflowing. Check reading order, the subject of each crop and the
+action beside its result. For container queries or layouts driven by script,
+use `--widths` with the widths you observed on either side of the change.

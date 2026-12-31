@@ -44,7 +44,10 @@ later section matters; `--section "<heading>"` prints that section.
 3. Put a downloaded preset in `.sable/presets/<id>.json` in the target project.
    Ask the agent to build your idea using that exact file. Read
    [using-presets.md](./using-presets.md) for validation, CSS, and fonts.
-4. Build from Sable's installed components, patterns, utilities, and tokens.
+4. For local images or fonts, open the sheet from `sable assets <file-or-folder>`.
+   Check crops, contrast over imagery and font fallback with the real content
+   ([creating-design-assets.md](./creating-design-assets.md)).
+5. Build from Sable's installed components, patterns, utilities, and tokens.
    Inspect and operate the real result, then repair observed problems.
 
 Examples in Codex:
@@ -131,6 +134,13 @@ and tell them when you deliver: what you
 built, that it follows their direction, and what the foundation would do
 instead. Offer the alternative; never apply it without a yes. With no direction on
 a point, follow the rule and report nothing.
+
+Use `sable inspect <url> --edges` to check both sides of responsive layout
+changes. For a flow, start with `sable capture --template`. Name the required
+states and end each interaction with a visible outcome, such as the changed
+order total. Run `sable capture --strict`, then inspect the images. See
+[reviewing a design](./reviewing-a-design.md) for keyboard return, open
+overlays and how to cite the evidence with `sable grade --review`.
 
 The reuse inventory lists the Sable components, parts and token groups used, and the
 reason for each app-owned UI or CSS addition. Inspect source ownership for it: valid

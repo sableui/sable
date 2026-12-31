@@ -23,7 +23,7 @@ export const reiconSolidIconSet: IconSet = ({ name, variant, ...props }: IconRen
 	if (variant !== "solid") return null
 	const markup = SOLID[name]
 	if (!markup) return null
-	return renderReiconGlyph(markup, props)
+	return renderReiconGlyph(markup, { ...props, name })
 }
 
 /** The names this set draws — useful for a coverage assertion. */

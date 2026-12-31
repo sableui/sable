@@ -32,10 +32,12 @@ function completeReview(dir: string) {
 	const template = run(dir, ["--template"]).data
 	const report = run(dir, ["Surface.tsx"]).data
 	template.build = { name: "Field notes", brief: "A quiet, legible editorial archive.", sourceHash: report.sourceHash }
+	template.requiredStates = ["archive"]
 	template.reviewer = { name: "Fixture reviewer", method: "agent" }
-	for (const name of ["wide.png", "narrow.png", "reduced.png"]) {
+	for (const name of ["narrow.png", "reduced.png"]) {
 		writeFileSync(join(dir, name), Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l9sAAAAASUVORK5CYII=", "base64"))
 	}
+	writeFileSync(join(dir, "wide.png"), Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4AWJiYGBgAAAAAP//XRcpzQAAAAZJREFUAwAADwADJDd96QAAAABJRU5ErkJggg==", "base64"))
 	template.artifacts = [
 		{ id: "wide", path: "wide.png", kind: "screenshot", viewport: { width: 1440, height: 900 }, state: "archive", colorMode: "light", motion: "full" },
 		{ id: "narrow", path: "narrow.png", kind: "screenshot", viewport: { width: 390, height: 844 }, state: "archive", colorMode: "light", motion: "full" },
@@ -55,6 +57,70 @@ afterEach(() => {
 })
 
 describe("static contract and design review remain separate", () => {
+	it("requires comparable screenshots and cites the actual reduced-motion capture", () => {
+		const dir = makeFixture()
+		const review = completeReview(dir)
+		const check = () => {
+			writeFileSync(join(dir, "review.json"), JSON.stringify(review))
+			return run(dir, ["Surface.tsx", "--review", "review.json", "--strict"]).data.review.issues.join(" ")
+		}
+		const responsive = review.dimensions.find((e: { id: string }) => e.id === "responsive")
+		const reduced = review.checks.find((e: { id: string }) => e.id === "reduced-motion")
+		responsive.evidence = ["wide"]
+		reduced.evidence = ["narrow"]
+		expect(check()).toMatch(/reduced-motion.*Responsive review/)
+		responsive.evidence.push("narrow")
+		reduced.evidence = ["reduced"]
+		expect(check()).toBe("")
+		review.artifacts[1].state = "different-route"
+		expect(check()).toContain("same required state")
+		review.artifacts[1].state = "archive"
+		writeFileSync(join(dir, "narrow.png"), readFileSync(join(dir, "wide.png")))
+		review.artifacts[1].sha256 = review.artifacts[0].sha256
+		expect(check()).toContain("distinct images")
+		review.artifacts[2].kind = "report"
+		expect(check()).toContain("reduced-motion")
+	})
+
+	it("uses declared desktop and kiosk windows instead of requiring a fictitious phone view", () => {
+		const dir = makeFixture()
+		const review = completeReview(dir)
+		mkdirSync(join(dir, ".sable"))
+		const declare = (heights: number[]) => writeFileSync(join(dir, ".sable", "inspect.json"), JSON.stringify({ widths: [1440], heights }))
+		review.artifacts = [review.artifacts[0]]
+		review.artifacts[0].motion = "reduced"
+		for (const entry of [...review.dimensions, ...review.checks]) entry.evidence = ["wide"]
+		writeFileSync(join(dir, "review.json"), JSON.stringify(review))
+		const check = () => run(dir, ["Surface.tsx", "--review", "review.json", "--strict"])
+		declare([720])
+		expect(check().data.review.issues.join(" ")).toContain(".sable/inspect.json")
+		declare([900])
+		expect(check().exitCode).toBe(0)
+	})
+
+	it("rejects missing, uncited and relabeled state captures in strict reviews", () => {
+		const dir = makeFixture()
+		const review = completeReview(dir)
+		const check = () => {
+			writeFileSync(join(dir, "review.json"), JSON.stringify(review))
+			return run(dir, ["Surface.tsx", "--review", "review.json", "--strict"])
+		}
+		review.requiredStates = ["archive", "editing"]
+		expect(check().data.review.issues.join(" ")).toContain("Missing screenshot for required state: editing")
+		const shot = { ...review.artifacts[0], id: "edit", path: "edit.png", state: "editing" }
+		review.artifacts.push(shot)
+		writeFileSync(join(dir, shot.path), readFileSync(join(dir, "wide.png")))
+		expect(check().data.review.issues.join(" ")).toContain("Interaction review must cite")
+		review.dimensions.find((entry: { id: string }) => entry.id === "interaction").evidence.push(shot.id)
+		expect(check().data.review.issues.join(" ")).toContain("use the same image")
+		const different = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64")
+		writeFileSync(join(dir, shot.path), different)
+		shot.sha256 = createHash("sha256").update(different).digest("hex")
+		expect(check().exitCode).toBe(0)
+		delete review.requiredStates
+		expect(check().exitCode).toBe(1)
+	})
+
 	it.each(["", " \n\t\r\n "])("rejects empty source content instead of returning a passing score", (contents) => {
 		const dir = makeFixture()
 		writeFileSync(join(dir, "Surface.tsx"), contents)

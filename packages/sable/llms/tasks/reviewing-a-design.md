@@ -8,10 +8,79 @@ runs on the same captures.
 `sable grade` checks source; it cannot see a screen, operate a flow, or judge taste.
 Its pattern similarity is descriptive. Original composition is not a defect.
 
+## Interactive state coverage
+
+Inventory the states before writing steps. Include the populated list, its
+editor and the expanded menu if the feature has them. Put the same names in
+`requiredStates` in the capture recipe and the grade review. A static page can
+list one state. For example, `["list", "editing", "expanded"]` needs three
+named screens. Use test data and a trusted app. Choose a result that would
+be absent if the action failed. A different screenshot alone proves little.
+
+Start with `sable capture --template`. In a required screen with steps, the
+last step for each size must be a `waitFor` on one visible result. For example,
+if Edit is the first tab stop, test keyboard entry and return in one flow.
+
+```json
+[
+  { "press": "Tab" },
+  { "waitFor": "#edit:focus" },
+  { "press": "Enter" },
+  { "waitFor": "dialog[open]" },
+  { "press": "Escape" },
+  { "waitFor": "#edit:focus" }
+]
+```
+
+For a save, check the updated value or confirmed status. A button labelled
+“Save” can be present through a failed attempt. Verify the affected record
+after reopening when persistence matters. Keep destructive actions in a
+disposable fixture.
+
+`sable capture --strict` checks that the final target is visible in the
+viewport and checks it again when taking the picture. The final text or
+name must match exactly apart from case and whitespace. Scope the selector
+or give `nth` for repeated matches. A static route can omit steps. A phone
+capture uses emulated taps for clicks and field activation.
+
+Missing required screens, sizes or modes, failed steps and suspect captures
+fail the run. Run partial retakes and `--record` separately without `--strict`.
+Set `SABLE_HEADLESS=shell` to use Puppeteer's headless shell. `sable inspect
+--probe` runs the control checks on the current state. Neither tool discovers
+states or judges whether a chosen result proves the action worked.
+
+- **icon-meaning** compares the rendered symbols and accessible action verbs
+  of icon-only controls within a surface. Repeated removal of different
+  items is one action. Use `data-sable-intent` on the button for a localized
+  or domain-specific action, for example `remove`, `dismiss` or `edit`.
+- **destructive-affordance** flags a dismissal symbol used for removal. Make
+  the destructive action visible through a distinct icon or a clear label.
+- **control-column** compares trailing actions in sibling rows and nearby
+  header controls. To declare additional columns, give the aligned elements
+  the same `data-sable-column` name. The default is the inline start edge.
+  Use `data-sable-align="center"` for icon centers. A spread above one CSS
+  pixel needs review. `data-sable-surface` bounds independent groups.
+
+For `sable grade --review review.json --strict`, include a distinct screenshot
+for each required state, set its `state` to the exact name and cite the
+screenshot ID in the `interaction` dimension's evidence. Cite the same required
+state at both widths under `responsive` and cite a reduced-motion screenshot
+or recording under the `reduced-motion` check. Reusing an image under a new
+filename does not count as a different state or viewport. The reviewer judges
+whether the states cover the flow and the labels predict the actions.
+
+After inspecting each image, use the matching entry in the output
+`captures.json`. Copy `screen` to `state`, `mode` to `colorMode`, and the
+requested `width` and `height` to `viewport`. Copy `motion` and `sha256`.
+Resolve `file` from the capture folder and make the artifact path relative
+to the review file. A full-page image can be taller than the requested window.
+
 ## Capture a reviewable build
 
 Save the surface brief, then capture the rendered route at a desktop width of at
-least 1024px and a mobile width of at most 480px. Record the actual viewport,
+least 1024px and a mobile width of at most 480px. When the product declares
+its own windows in `.sable/inspect.json`, cite the same required state at
+each declared width and any paired height instead. Record the actual viewport,
 route/state, supported color mode, and motion setting with each artifact. Inspect
 the whole route as well as its first viewport. Ensure fonts and media have loaded.
 Charts and other arrival motion draw when they scroll into view, so a full-page
@@ -35,7 +104,7 @@ pnpm exec sable grade src --json
 pnpm exec sable grade --template > design/review.json
 ```
 
-The first command reports `sourceHash`. Copy it into `build.sourceHash` in the
+The first command reports `data.sourceHash`. Copy it into `build.sourceHash` in the
 review template for the source you captured. Source changes invalidate that record;
 re-capture affected states and update the hash after a repair. Artifact paths are
 relative to the review JSON. The fingerprint covers all non-test files in the
@@ -51,7 +120,7 @@ hashes retain their exact bytes. Before/after iteration records must reference
 distinct capture files; assigning a second artifact ID to one file is insufficient.
 
 Each artifact also requires a `sha256` hash of its inspected bytes. Running the
-grader with `--review` reports `review.artifactHashes` for the current files. Copy
+grader with `--review <file> --json` reports `data.review.artifactHashes` for the current files. Copy
 those values into artifact records only after inspecting the corresponding files;
 replacing a capture at the same path then makes the review incomplete. Neither
 the source fingerprint nor an artifact hash proves someone inspected the screen.
@@ -66,8 +135,8 @@ validation. Each artifact record has these fields:
 | `kind` | `screenshot`, `recording`, or `report` (a written observation, such as a keyboard walkthrough). |
 | `path` | The capture file, relative to the review JSON. It must exist and be non-empty. |
 | `sha256` | The file's hash, copied from `review.artifactHashes` after you inspect the file. |
-| `state` | The route and state captured, such as "checkout, payment error". |
-| `viewport` | `{ width, height }` in pixels. Screenshots and recordings only. You need one at 1024 wide or more and one at 480 wide or less. |
+| `state` | The screen name in the capture recipe, such as `checkout-payment-error`. |
+| `viewport` | `{ width, height }` in CSS pixels. Screenshots and recordings only. Use the supported windows above. |
 | `colorMode` | `light` or `dark`. Screenshots and recordings only. |
 | `motion` | `full` or `reduced`. Screenshots and recordings only. At least one artifact must be captured with reduced motion. |
 
@@ -148,6 +217,15 @@ Use opaque `focus-visible:ring-ring` or `ring-sidebar-ring`; reducing the ring t
 `faded-focus-ring` rule catches those classes. A token contrast report establishes
 the tested pairs, not the entire rendered product's accessibility.
 
+For a responsive layout, add `--edges` to inspect both sides of up to six
+CSS width breakpoints between the smallest and largest requested widths.
+For example, `sable inspect <url> --widths 320,1280 --edges` can expose a
+sidebar that squeezes the content at 768px. It reads simple px, em and rem
+media queries from accessible stylesheets in the first view. The report
+lists extra widths, skipped breakpoints and unreadable stylesheet counts.
+Use explicit widths for container queries, script-driven layout changes
+or stylesheets the browser cannot read.
+
 Measure each captured route with `sable inspect <url>` (add `--mode dark` for
 the other colour mode, `--grayscale <file.png>` for a greyscale capture). It
 reports suggestions from the typography and colour foundations: fix the ones
@@ -163,7 +241,7 @@ on the rendered screen" lines and write one observation per line, naming the
 capture. The builder of a page sees what was intended, so the stronger review
 is a second agent given only the capture files and the checklist. Hover and
 open states and other routes are not captured there. List them in
-`design/captures.json` and take them with `sable capture`.
+`design/captures.json` and take them with `sable capture --strict`.
 
 Run the greyscale check on each captured route: set `filter: grayscale(1)` on
 `<html>` (DevTools, or the rendering emulation of the capture tool) and look

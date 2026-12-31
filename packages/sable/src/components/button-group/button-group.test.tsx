@@ -51,7 +51,7 @@ describe("ButtonGroup", () => {
 
 	/* The joins themselves, read from the stylesheet that ships them. */
 	const join = (() => {
-		const css = readFileSync(resolve(__dirname, "../../styles.css"), "utf8")
+		const css = readFileSync(resolve(__dirname, "../../styles.css"), "utf8").replaceAll("\r\n", "\n")
 		const start = css.indexOf("@utility button-group-join")
 		return css.slice(start, css.indexOf("\n}\n", start))
 	})()

@@ -45,7 +45,31 @@ Look at each screen three ways: at full size; small, as a thumbnail or a
 full-page strip; and in greyscale (`sable inspect --captures` saves these).
 Most of what follows is visible in the thumbnail.
 
+### Check the meaning and alignment of actions
+
+Before operating the controls, predict what each icon does. Within a surface,
+the same icon-only control should have the same effect on each item. Can you
+tell which action closes, which changes a value, and which deletes data?
+Flag a dismissal symbol used for deletion, even when the accessible name is
+correct. Follow the text edges and action centers from the header to the last
+row. Check that intentionally shared columns align within one CSS pixel.
+
+Repeat this check in each populated, editing and expanded state the flow has.
+List any missing view and withhold a verdict on it. The rendered checks are
+`icon-meaning`, `destructive-affordance` and `control-column`.
+
 ## 1. The verdict, first
+
+Look at the first viewport at phone and desktop widths before reading the
+builder's explanation. Record what you can tell from the screen alone.
+
+- On a public page, what is offered, which visible fact supports it, and
+  what would you do next? On the next scroll, which new question is answered?
+  Keep price conditions and disclosures where the visitor makes the choice.
+- In a tool, predict what will change, then check the result. After filtering
+  a list, do the count, total and selected item still describe the visible
+  records? After cancelling an edit, are the original values, focus and scroll
+  position restored? Request the missing state if a still cannot show the result.
 
 Before any detail, answer in one line each:
 
@@ -156,9 +180,10 @@ with each other.
   peers should be one style. Two faces should never meet at one size. A size
   used once needs a reason. Each difference you cannot explain is a finding,
   with the sizes to merge named.
-- Put the capture next to a capture of one of the direction's named
-  references, when one is available, at the same width. Name the first three
-  places the eye says "less finished", and measure each.
+- Compare the weakest view with a named reference at the same width and
+  task stage when available. Identify the difference that affects the task,
+  measure it when possible, and recheck that view after the change. Preserve
+  differences the brief calls for.
 - Hover, focus, selected, empty, loading and error states are designed, not
   left at whatever came out.
 - Both colour modes hold the same hierarchy.

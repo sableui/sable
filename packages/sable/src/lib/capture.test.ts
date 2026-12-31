@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process"
+import { createHash } from "node:crypto"
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { createServer } from "node:http"
 import type { AddressInfo } from "node:net"
@@ -16,11 +17,32 @@ const ids = (config: unknown, options = {}) => planCaptures(config, options).sho
 const screens = [{ name: "home", path: "/" }, { name: "orders", path: "/orders" }]
 
 describe("sable capture: the list", () => {
+	it("requires a recipe for each declared state and allows only non-strict partial retakes", () => {
+		const requiredStates = ["home", "orders"]
+		expect(() => planCaptures({ screens }, { strict: true })).toThrow("--strict needs requiredStates")
+		expect(() => planCaptures({ screens: [screens[0]], requiredStates })).toThrow("Missing required states: orders")
+		expect(() => planCaptures({ screens, requiredStates: ["home", "home"] })).toThrow("distinct screen names")
+		expect(() => planCaptures({ screens, requiredStates }, { only: ["home"], strict: true })).toThrow("Missing required states: orders")
+		expect(planCaptures({ screens, requiredStates }, { only: ["home"] }).shots).toHaveLength(6)
+		expect(planCaptures({ screens, requiredStates }, { strict: true }).shots).toHaveLength(12)
+	})
+
 	it("names each picture for its screen, size and mode, and lets a screen override", () => {
 		expect(ids({ screens: [screens[0]] })).toEqual(["home-desktop-light", "home-desktop-dark", "home-mobile-light", "home-mobile-dark", "home-desktop-1920-light", "home-desktop-2560-light"])
 		expect(planCaptures({ screens: [screens[0]] }).sizes.map((size: { height: number }) => size.height)).toEqual([900, 844, 1080, 1440])
 		expect(ids({ widths: [1920], screens: [screens[0]] })).toEqual(["home-desktop-light", "home-desktop-dark"])
 		expect(ids({ widths: [1440, 390], modes: ["dark"], screens: [screens[0], { ...screens[1], widths: [390], modes: ["light"] }] })).toEqual(["home-desktop-dark", "home-mobile-dark", "orders-mobile-light"])
+	})
+	it("checks coverage and the final result at each required size, without changing partial retakes", () => {
+		const config = { screens, requiredStates: ["orders"], widths: [1200, 390] }
+		expect(() => planCaptures(config, { strict: true, widths: [390] })).toThrow("Missing required capture: orders-desktop")
+		expect(() => planCaptures(config, { strict: true, mode: "light" })).toThrow("Missing required capture: orders-desktop-dark")
+		expect(() => parseOptions(["--record", "/orders", "--strict"])).toThrow("Run --record separately")
+		const steps = [{ click: "#open" }, { waitFor: "#editor", on: "desktop" }]
+		const editing = { ...config, screens: [{ ...screens[1], steps }] }
+		expect(() => planCaptures(editing, { strict: true })).toThrow(/orders.*mobile.*waitFor/)
+		expect(ids(editing, { widths: [390] })).toHaveLength(2)
+		expect(planCaptures(TEMPLATE, { strict: true }).shots).toHaveLength(22)
 	})
 	it("keeps a file name when only one screen, mode or width is retaken", () => {
 		const config = { widths: [1440, 1024, 390], screens }
@@ -94,6 +116,39 @@ const APP = `<!doctype html><meta name="viewport" content="width=device-width"><
 </script>`
 
 describe.skipIf(!hasBrowser)("sable capture: in a browser", () => {
+	it("requires a visible, unambiguous result and checks it again when the still is taken", async () => {
+		const root = mkdtempSync(join(tmpdir(), "sable-checkpoint-"))
+		mkdirSync(join(root, "dist"))
+		writeFileSync(join(root, "dist", "index.html"), `<!doctype html><meta name="viewport" content="width=device-width">
+			<style>body{height:1600px} @media(min-height:1000px){#transient{display:none}}</style>
+			<button id="edit" onpointerdown="this.dataset.pointer=event.pointerType" onclick="document.querySelector('dialog').showModal()">Edit</button>
+			<dialog><button autofocus>Cancel</button></dialog>
+			<p>Not saved</p><p style="opacity:0">Saved</p><p id="transient">Small window</p>
+			<div inert id="inert">Hidden editor</div><span id="covered">Retry</span>
+			<div style="position:absolute;inset:0;background:white"></div>
+			<script>document.querySelector('#covered + div').style.inset = document.querySelector('#covered').offsetTop + 'px 0 auto 0'
+				document.querySelector('#covered + div').style.height = '30px'</script>
+			<div id="offscreen" style="margin-top:1200px">Done</div>`)
+		const check = (name: string, waitFor: unknown) => ({ name, path: "/", steps: [{ waitFor }] })
+		const cases = [
+			{ name: "return-focus", path: "/", steps: [{ click: "#edit" }, { waitFor: "dialog[open]" }, { press: "Escape" }, { waitFor: "#edit[data-pointer=touch]:focus" }] },
+			check("wrong-copy", { text: "Saved" }), check("ambiguous", "p"), check("inert", "#inert"),
+			check("covered", "#covered"), check("offscreen", "#offscreen"), check("resized", "#transient"),
+		]
+		try {
+			const config = { serve: "dist", widths: [390], modes: ["light"], screens: cases, requiredStates: cases.map((s) => s.name), timeout: 700 }
+			const result = await capture(root, config, { strict: true })
+			expect(result.failed.map((f: { screen: string }) => f.screen)).toEqual(cases.slice(1).map((s) => s.name))
+			expect(result.failed[1].reason).toContain("visible matches")
+			expect(result.failed.at(-1).reason).toContain("At capture")
+			const [shot] = result.captures
+			expect(shot).toMatchObject({ screen: "return-focus", width: 390, height: 844, motion: "reduced", mode: "light" })
+			expect(shot.sha256).toBe(createHash("sha256").update(readFileSync(join(root, shot.file))).digest("hex"))
+		} finally {
+			rmSync(root, { recursive: true, force: true })
+		}
+	}, 90_000)
+
 	it("reaches states in the right mode, reports what is doubtful, and carries on past a step that fails", async () => {
 		const root = mkdtempSync(join(tmpdir(), "sable-capture-"))
 		mkdirSync(join(root, "dist"))
@@ -162,7 +217,7 @@ describe.skipIf(!hasBrowser)("sable capture: in a browser", () => {
 			expect(renderRecordings({ recordings })).toContain("Possible flicker: 1. at ")
 			expect((await record(root, config, "fade")).recordings[0].flickers).toEqual([])
 			// A path on its own needs no entry in the file.
-			expect((await record(root, { serve: "dist", out: "shots" }, "/other", { mode: "light" })).recordings[0]).toMatchObject({ id: "other-desktop-light" })
+			expect((await record(root, { ...config, requiredStates: ["swap", "fade"] }, "/other", { mode: "light" })).recordings[0]).toMatchObject({ id: "other-desktop-light" })
 		} finally {
 			rmSync(root, { recursive: true, force: true })
 		}

@@ -134,7 +134,17 @@ export function Code() { return <OtpField length={6} groupSize={3} onValueComple
 	assert(existsSync(join(consumer, ".agents/skills/sable/agents/openai.yaml")), "Agent setup did not install the packaged metadata.")
 	assert(existsSync(join(consumer, ".claude/skills/sable/SKILL.md")), "Claude setup entry is missing.")
 	assert(readFileSync(join(consumer, ".agents/skills/sable/SKILL.md"), "utf8").includes("skills/sable/SKILL.md"), "The installed entry does not resolve the package workflow.")
-	for (const args of [["preset", "--template"], ["docs", "building-with-sable"], ["docs", "auditing-an-app"], ["manifest"], ["component", "Button"], ["pattern", "SettingsPage", "--skeleton"], ["block", "SignInBlock", "--skeleton"], ["grade", "--template"], ["learn", "--list"], ["atlas", "--check"], ["prefer", "--template"], ["explore", "--template"]]) {
+	write("asset.svg", '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"/>')
+	const inventory = JSON.parse(execFileSync(process.execPath, [cli, "assets", "asset.svg", "--list", "--json"], { cwd: consumer, encoding: "utf8" }))
+	assert(inventory.type === "assets.list" && inventory.data.items[0]?.file === "asset.svg", "Packed asset inventory missed the local image.")
+	for (const args of [
+		["preset", "--template"], ["docs", "building-with-sable"], ["docs", "auditing-an-app"], ["manifest"],
+		["docs", "creating-design-assets", "--section", "Preview local images and fonts"],
+		["component", "Button"], ["pattern", "SettingsPage", "--skeleton"], ["block", "SignInBlock", "--skeleton"],
+		["docs", "reviewing-a-design", "--section", "Interactive state coverage"],
+		["inspect", "--list"], ["capture", "--template"], ["grade", "--template"],
+		["learn", "--list"], ["atlas", "--check"], ["prefer", "--template"], ["explore", "--template"],
+	]) {
 		const output = execFileSync(process.execPath, [cli, ...args, "--json"], { cwd: consumer, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] })
 		assert(JSON.parse(output).type, `Missing CLI envelope: ${args.join(" ")}`)
 	}

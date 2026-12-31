@@ -23,6 +23,8 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 import { parseArgs } from "./cli-args.mjs"
 import { MODE_SOURCE, SETTLE_SOURCE, WALK_SOURCE, heightFor, isSize, openBrowser, readSizes } from "./design-inspect.mjs"
 
+import { CONTROL_SOURCE } from "./control-review.mjs"
+
 const DEFAULT_OUT = join(".sable", "captures")
 const DEFAULT_FILES = ["design/captures.json", "design/captures.mjs", "design/captures.js"]
 const MODES = ["light", "dark"]
@@ -35,6 +37,7 @@ export const TEMPLATE = {
 	base: "http://localhost:5173",
 	out: ".sable/captures",
 	modes: ["light", "dark"],
+	requiredStates: ["home", "orders-empty", "orders-new", "orders-search"],
 	screens: [
 		{ name: "home", path: "/" },
 		{ name: "orders-empty", path: "/orders?data=empty", note: "Nothing ordered yet" },
@@ -48,7 +51,7 @@ export const TEMPLATE = {
 			name: "orders-search",
 			path: "/orders",
 			modes: ["light"],
-			steps: [{ type: "Oru", into: { role: "searchbox", name: "Search orders" } }, { press: "Enter" }, { hover: { selector: "tbody tr" } }],
+			steps: [{ type: "Oru", into: { role: "searchbox", name: "Search orders" } }, { press: "Enter" }, { waitFor: { text: "Oru" } }],
 		},
 	],
 }
@@ -56,7 +59,7 @@ export const TEMPLATE = {
 /* ── The file: what to photograph. ───────────────────────────────────────── */
 
 const configError = (message, suggestions = ["sable capture --template"]) => Object.assign(new Error(message), { code: "ERR_CAPTURE_CONFIG", suggestions })
-const FILE_KEYS = ["base", "serve", "out", "widths", "modes", "fullPage", "motion", "scale", "storage", "timeout", "screens"]
+const FILE_KEYS = ["base", "serve", "out", "widths", "modes", "fullPage", "motion", "scale", "storage", "timeout", "screens", "requiredStates"]
 const SCREEN_KEYS = ["name", "path", "note", "steps", "widths", "modes", "fullPage", "motion", "storage"]
 const ACTIONS = ["click", "hover", "scrollTo", "type", "press", "waitFor", "wait"]
 const TARGET_KEYS = ["role", "name", "text", "selector", "nth"]
@@ -111,7 +114,7 @@ const checkModes = (modes, where) => {
 }
 
 /** Validate the file and list every picture it asks for. */
-export function planCaptures(config, { only, widths, mode, declared } = {}) {
+export function planCaptures(config, { only, widths, mode, declared, strict = false } = {}) {
 	if (!config || typeof config !== "object" || Array.isArray(config)) throw configError("A captures file holds one object with a list of screens.")
 	onlyKeys(config, FILE_KEYS, "The captures file")
 	if (!Array.isArray(config.screens) || !config.screens.length) throw configError("The captures file needs a list of screens.")
@@ -137,12 +140,40 @@ export function planCaptures(config, { only, widths, mode, declared } = {}) {
 			if (step.on !== undefined && !sizes.some((size) => size.name === step.on)) throw configError(`${where}, step ${n + 1}: "on" is one of ${sizes.map((size) => size.name).join(", ")}.`)
 		}
 		const own = widths ?? screen.widths ?? fileWidths
+		if (!Array.isArray(own) || !own.length) throw configError(`${where}: widths must be a non-empty list.`)
 		const modes = checkModes(screen.modes ?? fileModes, where)
 		for (const entry of own) {
 			const size = sizeOf(entry)
 			// The large sizes are there for the layout, which is the same in both modes, so by default they are taken in one.
 			const once = own === DEFAULT_WIDTHS && size.width >= LARGE
 			for (const each of mode ? [mode] : once ? modes.slice(0, 1) : modes) shots.push({ id: `${screen.name}-${size.name}-${each}`, screen, size, mode: each })
+		}
+	}
+	// Keep the state inventory independent of the steps, so removing a broken
+	// recipe or reviewing just the default screen cannot silently pass.
+	if (strict && config.requiredStates === undefined) throw configError("--strict needs requiredStates. List each state of the flow, including the populated, editing and expanded views where applicable.")
+	if (config.requiredStates !== undefined) {
+		const required = config.requiredStates
+		if (!Array.isArray(required) || !required.length || required.some((name) => typeof name !== "string" || !name.trim()) || new Set(required).size !== required.length)
+			throw configError("requiredStates needs distinct screen names.")
+		const missing = required.filter((name) => !shots.some((shot) => shot.screen.name === name) || (strict && only?.length && !only.includes(name)))
+		if (missing.length) throw configError("Missing required states: " + missing.join(", ") + ". Add their screens and steps, or retake a subset without --strict.")
+		if (strict) {
+			// Derive coverage from the file before applying CLI overrides. A phone
+			// retake must not count as the whole review of a responsive flow.
+			if (widths || mode) {
+				const selected = new Set(shots.map((shot) => shot.id))
+				const omitted = planCaptures(config, { declared }).shots.filter((shot) => required.includes(shot.screen.name) && !selected.has(shot.id))
+				if (omitted.length) throw configError(`Missing required capture: ${omitted[0].id}. Retake a subset without --strict.`)
+			}
+			for (const shot of shots) {
+				const { screen, size } = shot
+				if (!required.includes(screen.name) || !screen.steps?.length) continue
+				const last = screen.steps.findLast((step) => !step.on || step.on === size.name)
+				if (!last?.waitFor)
+					throw configError(`Screen "${screen.name}" at ${size.name}: end the steps with waitFor on a visible result unique to this state.`)
+				shot.checkpoint = last
+			}
 		}
 	}
 	if (only?.length) {
@@ -275,10 +306,25 @@ const STORE_SOURCE = (key, value) => `(() => { const key = ${JSON.stringify(key)
  * person reads them: exact first, then the start, then anywhere, ignoring case.
  * What sits behind an open dialog is inert or aria-hidden, so it is skipped.
  */
-const LOCATE_SOURCE = (target, { point = true } = {}) => `((target, point) => {
+const LOCATE_SOURCE = (target, { point = true, checkpoint = false } = {}) => `((target, point, checkpoint) => {
 	const clean = (text) => (text ?? "").replace(/\\s+/g, " ").trim()
 	const shown = (el) => { const s = getComputedStyle(el); return el.getClientRects().length > 0 && s.visibility !== "hidden" }
 	const reachable = (el) => !el.closest("[inert], [aria-hidden='true']")
+	// A final result must be visible without scrolling the page for the test.
+	// Sample several points so a sticky header covering one edge is harmless.
+	const exposed = (el) => {
+		if (!reachable(el) || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false
+		for (const r of el.getClientRects()) {
+			const left = Math.max(0, r.left), right = Math.min(innerWidth, r.right)
+			const top = Math.max(0, r.top), bottom = Math.min(innerHeight, r.bottom)
+			if (right - left <= 1 || bottom - top <= 1) continue
+			for (const x of [0.5, 0.15, 0.85]) for (const y of [0.5, 0.15, 0.85]) {
+				const hit = document.elementFromPoint(left + (right - left) * x, top + (bottom - top) * y)
+				if (el.contains(hit)) return true
+			}
+		}
+		return false
+	}
 	const IMPLICIT = {
 		button: "button, summary, input:is([type=button], [type=submit], [type=reset])", link: "a[href]", checkbox: "input[type=checkbox]", radio: "input[type=radio]", slider: "input[type=range]",
 		textbox: "textarea, input:not([type]), input:is([type=text], [type=email], [type=password], [type=tel], [type=url], [type=search]), [contenteditable='true']", searchbox: "input[type=search]", spinbutton: "input[type=number]", combobox: "select", option: "option",
@@ -292,6 +338,7 @@ const LOCATE_SOURCE = (target, { point = true } = {}) => `((target, point) => {
 	const wanted = (value, list, of) => {
 		const want = clean(value).toLowerCase()
 		const named = list.map((el) => [el, of(el).toLowerCase()])
+		if (checkpoint) return named.filter(([, name]) => name === want).map(([el]) => el)
 		for (const test of [(name) => name === want, (name) => name.startsWith(want), (name) => name.includes(want)]) { const hits = named.filter(([, name]) => test(name)); if (hits.length) return hits.map(([el]) => el) }
 		return []
 	}
@@ -311,6 +358,15 @@ const LOCATE_SOURCE = (target, { point = true } = {}) => `((target, point) => {
 			found = wanted(target.text, all.filter((el) => ![...el.children].some((child) => all.includes(child))), (el) => clean(el.innerText))
 		}
 	} catch (error) { return { problem: error.message, fatal: true } }
+	if (checkpoint) {
+		if (target.nth !== undefined) {
+			const match = found[target.nth - 1]
+			if (!match || !exposed(match)) return { problem: "the requested match is missing or not visible in the viewport" }
+		} else {
+			found = found.filter(exposed)
+			if (found.length > 1) return { problem: found.length + " visible matches. Use a more specific result or nth" }
+		}
+	}
 	const el = found[(target.nth ?? 1) - 1]
 	if (!el) return { problem: found.length ? "only " + found.length + " matched" : "nothing on the screen matched", seen: [...new Set(seen)].slice(0, 8).map((name) => name.slice(0, 40)) }
 	if (!point) return { ok: true }
@@ -328,7 +384,7 @@ const LOCATE_SOURCE = (target, { point = true } = {}) => `((target, point) => {
 	const top = document.elementFromPoint(x, y)
 	const covered = !top || !(press.contains(top) || top.contains(press) || top.closest("label") === press.closest("label") && press.closest("label"))
 	return { ok: true, x, y, box: [before.left, before.top, before.width, before.height].map(Math.round).join(), covered: covered ? "<" + (top?.tagName.toLowerCase() ?? "nothing") + "> " + clean(top?.innerText).slice(0, 40) : null }
-})(${JSON.stringify(target)}, ${point})`
+})(${JSON.stringify(target)}, ${point}, ${checkpoint})`
 
 /** Empty the focused field, so typing replaces what it held, as a person would by selecting it. */
 const SELECT_ALL_SOURCE = `(() => {
@@ -518,7 +574,7 @@ async function find(page, value, timeout, options) {
 			if (/context|navigat|detached/i.test(String(error.message))) return { problem: "the page was still changing" }
 			throw error
 		})
-		if (last.fatal) break
+		if (last.fatal || (!last.ok && timeout === 0)) break
 		// Uncovered, and in the same place twice: a sheet still sliding in is pressed where it lands.
 		if (last.ok && (options?.point === false || (!last.covered && last.box === box))) return last
 		box = last.box
@@ -531,6 +587,7 @@ async function find(page, value, timeout, options) {
 
 async function runStep(page, step, shot, timeout) {
 	const { mouse, keyboard } = page.raw
+	const activate = (x, y) => shot.size.touch ? page.raw.touchscreen.tap(x, y) : mouse.click(x, y)
 	if (typeof step === "function") {
 		// It may wait for a signal the page never gives, and nothing else would end it.
 		const limit = Math.max(FUNCTION_LIMIT, timeout)
@@ -544,19 +601,19 @@ async function runStep(page, step, shot, timeout) {
 	}
 	if (step.click !== undefined) {
 		const { x, y } = await find(page, step.click, timeout)
-		return mouse.click(x, y)
+		return activate(x, y)
 	}
 	if (step.hover !== undefined) {
 		const { x, y } = await find(page, step.hover, timeout)
 		return mouse.move(x, y)
 	}
 	if (step.scrollTo !== undefined) return find(page, step.scrollTo, timeout)
-	if (step.waitFor !== undefined) return find(page, step.waitFor, timeout, { point: false })
+	if (step.waitFor !== undefined) return find(page, step.waitFor, timeout, { point: false, checkpoint: step === shot.checkpoint })
 	if (step.wait !== undefined) return pause(step.wait)
 	if (step.type !== undefined) {
 		if (step.into !== undefined) {
 			const { x, y } = await find(page, step.into, timeout)
-			await mouse.click(x, y)
+			await activate(x, y)
 		}
 		if (!(await page.evaluate(SELECT_ALL_SOURCE))) throw new StepError('no field has focus. Add "into".')
 		return keyboard.type(step.type)
@@ -690,7 +747,8 @@ async function reach(run, shot, { page, quiet, say }, { at = {}, reloaded = () =
 			await page.evaluate(SETTLE_SOURCE)
 		} catch (error) {
 			const picture = await page.frame().catch(() => null)
-			throw Object.assign(new StepError(`step ${i + 1}, ${describeStep(step)}: ${error.message.split("\n")[0]}`), { picture })
+			const hint = step === shot.checkpoint ? " Expected one visible result with an exact match." : ""
+			throw Object.assign(new StepError(`step ${i + 1}, ${describeStep(step)}: ${error.message.split("\n")[0]}${hint}`), { picture })
 		}
 	}
 	at.doing = "taking the picture"
@@ -726,6 +784,14 @@ async function photograph(run, shot, opened, at) {
 				;({ shot: picture, steady } = await steadyShot(page, take, !motion))
 			}
 			const drawn = await page.evaluate(DRAWN_SOURCE)
+			// A transient confirmation can disappear between the wait and the still.
+			if (shot.checkpoint) {
+				try {
+					await find(page, shot.checkpoint.waitFor, 0, { point: false, checkpoint: true })
+				} catch (error) {
+					throw Object.assign(new StepError(`At capture, ${describeStep(shot.checkpoint)}: ${error.message}`), { picture })
+				}
+			}
 			const read = await run.lab.evaluate(READ_SOURCE(picture.toString("base64"), native ? [] : drawn.boxes, size.width, size.touch ? 360 : 680))
 			const suspect = [...drawn.problems, ...read.empty.map((what) => `${what} is one flat color`)]
 			if (read.blank) suspect.push("the whole picture is one flat color")
@@ -741,9 +807,12 @@ async function photograph(run, shot, opened, at) {
 				await pause(400)
 			}
 		}
+		// Measure the state reached by the steps, including portaled surfaces.
+		// Design findings are stable across retries. Attach them after browser retries.
+		result.controls = await page.evaluate(CONTROL_SOURCE)
 		if (!result.steady && !motion) say("still changing when it was taken")
 		if (result.sideways > 0) say(`the page scrolls sideways by ${result.sideways}px`)
-		return { ...result, notes, full, strained: open.strained() }
+		return { ...result, notes, full, motion: motion ? "full" : "reduced", strained: open.strained() }
 	} catch (error) {
 		return { failed: error instanceof StepError ? error.message : `the browser said: ${error.message.split("\n")[0]}`, picture: error.picture ?? null, notes, strained: open.strained() }
 	}
@@ -866,7 +935,7 @@ export async function capture(root, config, options = {}) {
 		if (existsSync(refused)) for (const file of readdirSync(refused)) if (file.endsWith(".png")) rmSync(join(refused, file), { force: true })
 		for (const { id, screen, size, mode } of plan.shots) {
 			const file = `${id}.png`
-			const { failed: reason, picture, read, suspect, notes, full } = results.get(id)
+			const { failed: reason, picture, read, suspect, notes, full, motion } = results.get(id)
 			if (reason) {
 				// The last run's picture would pass for this one, so it goes.
 				rmSync(join(dir, file), { force: true })
@@ -877,15 +946,20 @@ export async function capture(root, config, options = {}) {
 				failed.push({ file, screen: screen.name, size: size.name, mode, reason, ...(picture ? { stoppedAt: shown(`failed/${file}`) } : {}), notes })
 				continue
 			}
-			const hash = createHash("sha1").update(picture).digest("hex")
-			const twin = hashes.get(hash)
-			if (twin && screen.steps?.length) suspect.push(`the same picture as ${twin}, so its steps may have changed nothing`)
-			else if (!twin) hashes.set(hash, id)
+			for (const { check, detail } of results.get(id).controls) suspect.push(check + ": " + detail)
+			const sha256 = createHash("sha256").update(picture).digest("hex")
+			const twin = hashes.get(sha256)
+			if (twin && (screen.steps?.length || config.requiredStates?.includes(screen.name))) suspect.push(`the same picture as ${twin}, so its steps may have changed nothing`)
+			else if (!twin) hashes.set(sha256, id)
 			const before = existsSync(join(dir, file)) ? readFileSync(join(dir, file)) : null
 			const changed = before ? !before.equals(picture) && (await run.lab.evaluate(DIFFER_SOURCE(before.toString("base64"), picture.toString("base64"))).catch(() => true)) : null
 			writeFileSync(join(dir, file), picture)
 			writeFileSync(join(dir, "thumbs", `${id}.webp`), Buffer.from(read.thumb, "base64"))
-			taken.push({ file, screen: screen.name, path: screen.path, size: size.name, width: size.width, mode, what: `${screen.name}${screen.note ? ` (${screen.note})` : ""}, ${size.width}px, ${mode}, ${full ? "full page" : "one window"}`, ...(screen.note ? { note: screen.note } : {}), changed, ...(suspect.length ? { suspect } : {}), ...(notes.length ? { notes } : {}) })
+			taken.push({
+				file, screen: screen.name, path: screen.path, size: size.name, width: size.width, height: size.height, mode, motion, sha256,
+				what: `${screen.name}${screen.note ? ` (${screen.note})` : ""}, ${size.width}px, ${mode}, ${full ? "full page" : "one window"}`,
+				...(screen.note ? { note: screen.note } : {}), changed, ...(suspect.length ? { suspect } : {}), ...(notes.length ? { notes } : {}),
+			})
 		}
 		// A retake of one screen keeps the rest of the set in the index.
 		const now = new Set(plan.shots.map((shot) => shot.id))
@@ -908,7 +982,7 @@ export function renderRun(result) {
 	const again = result.captures.filter((entry) => entry.changed !== null)
 	const lines = [`sable capture: ${result.captures.length} captured, ${suspect.length} suspect, ${result.failed.length} failed, in ${result.seconds}s.`]
 	if (result.failed.length) lines.push("", "Failed. No picture was kept:", ...result.failed.flatMap((entry) => [`  ${entry.file.replace(/\.png$/, "")}: ${entry.reason}`, ...(entry.stoppedAt ? [`    where it stopped: ${entry.stoppedAt}`] : [])]))
-	if (suspect.length) lines.push("", "Suspect. Saved after a second try, so look before anyone reviews them:", ...suspect.map((entry) => `  ${entry.file}: ${entry.suspect.join("; ")}`))
+	if (suspect.length) lines.push("", "Suspect. Check these captures before review:", ...suspect.map((entry) => `  ${entry.file}: ${entry.suspect.join("; ")}`))
 	if (result.slowed) lines.push("", `The server dropped requests with ${result.jobs} pages open, so the rest were taken one at a time and ${result.slowed.retaken.length} again. Next time: --jobs 1.`)
 	const notes = new Map()
 	for (const entry of [...result.captures, ...result.failed]) for (const note of entry.notes ?? []) notes.set(note, [...(notes.get(note) ?? []), `${entry.screen} ${entry.size} ${entry.mode}`])
@@ -986,7 +1060,7 @@ export async function record(root, config, name, options = {}) {
 	name = name.replace(/^[A-Z]:\/(?:Program Files\/)?Git(?=\/)/i, "")
 	// A path on its own needs no captures file: sable capture --record / --base http://localhost:5173
 	const adHoc = /^(\/|https?:)/i.test(name)
-	const file = adHoc ? { ...config, screens: [{ name: (name.replace(/^https?:\/\/[^/]+/i, "").replace(/[^\w]+/g, "-").replace(/^-+|-+$/g, "") || "page").slice(0, 60), path: name }] } : config
+	const file = adHoc ? { ...config, requiredStates: undefined, screens: [{ name: (name.replace(/^https?:\/\/[^/]+/i, "").replace(/[^\w]+/g, "-").replace(/^-+|-+$/g, "") || "page").slice(0, 60), path: name }] } : config
 	const plan = planCaptures(file, { only: adHoc ? undefined : [name], widths: options.widths, mode: options.mode, declared: declaredSizes(root, file) })
 	// One film unless sizes were asked for: it is watched, and more of them are not watched better.
 	const shots = options.widths ? plan.shots.filter((shot) => shot.mode === plan.shots[0].mode) : plan.shots.slice(0, 1)
@@ -1137,7 +1211,8 @@ export function parseOptions(argv) {
 	const jobs = flags.has("--jobs") ? Number(flags.get("--jobs")) : undefined
 	if (jobs !== undefined && !(Number.isInteger(jobs) && jobs >= 1 && jobs <= 16)) throw bad("--jobs is a whole number from 1 to 16.")
 	if (flags.has("--base") && flags.has("--serve")) throw bad("Pass --base or --serve, not both.")
-	return { flags, file: positional[0], options: { base: flags.get("--base"), serve: flags.get("--serve"), out: flags.get("--out"), only, mode: mode === "both" ? undefined : mode, widths, jobs, motion: flags.has("--motion"), record: flags.get("--record") } }
+	if (flags.has("--strict") && flags.has("--record")) throw bad("--strict checks the full set of stills. Run --record separately for motion.")
+	return { flags, file: positional[0], options: { base: flags.get("--base"), serve: flags.get("--serve"), out: flags.get("--out"), only, mode: mode === "both" ? undefined : mode, widths, jobs, strict: flags.has("--strict"), motion: flags.has("--motion"), record: flags.get("--record") } }
 }
 
 async function main() {

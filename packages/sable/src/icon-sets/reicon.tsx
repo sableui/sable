@@ -40,11 +40,12 @@ function htmlOf(markup: string) {
  * the same element. No inline `color`: a `text-*` utility on the icon governs
  * its ink, and `currentColor` inherits everywhere a tint was not intended.
  */
-export function renderReiconGlyph(markup: string, { spin, className, title }: Omit<IconRenderProps, "name" | "variant">) {
+export function renderReiconGlyph(markup: string, { name, spin, className, title }: Omit<IconRenderProps, "name" | "variant"> & { name?: string }) {
 	const a11y = title ? { role: "img" as const, "aria-label": title } : { "aria-hidden": true as const }
 	return (
 		<svg
 			xmlns="http://www.w3.org/2000/svg"
+			data-icon={name}
 			viewBox="0 0 24 24"
 			// Sized in em, so the surrounding text size sizes the glyph.
 			width="1em"
@@ -78,7 +79,7 @@ export const reiconIconSet: IconSet = ({ name, variant, ...props }: IconRenderPr
 	// null, not an empty element: that's the signal `composeIconSets` falls
 	// through on, and an empty fragment here would win and render nothing.
 	if (!markup) return null
-	return renderReiconGlyph(markup, props)
+	return renderReiconGlyph(markup, { ...props, name })
 }
 
 /** The semantic names this adapter maps — useful for a coverage assertion. */

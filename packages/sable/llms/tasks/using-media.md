@@ -26,7 +26,8 @@ decoration is where generated-looking pages come from.
 
 When the person supplied pictures, study what they make possible in layout before
 placing any ([setting-a-direction.md](./setting-a-direction.md), "Study what was
-supplied"). Then decide the **posture** for the whole product:
+supplied"). For local files, compare the sheet from `sable assets <folder>`
+and test important crops with `--keep`. Then decide how much space media needs.
 
 - **Media leads.** Pictures take most of the first screen. Type gets smaller and
   quieter, chrome recedes, colour comes from the imagery and little else.
