@@ -168,8 +168,8 @@ const FONT_LINKS = [
  */
 export function fontsCheck({ css, source, html, deps }) {
 	if (/--font-sans\s*:/.test(css)) return { status: "pass", name: "fonts", detail: "The app sets its own --font-sans; load the files for the fonts it names." }
-	const text = [css, source, html, Object.keys(deps ?? {}).join(" ")].join("\n")
-	const missing = [!/figtree/i.test(text) && "Figtree", !/dm[\s_+-]?mono/i.test(text) && "DM Mono"].filter(Boolean)
+	const inputs = [css, source, html, ...Object.keys(deps ?? {})]
+	const missing = [!inputs.some(text => /figtree/i.test(text)) && "Figtree", !inputs.some(text => /dm[\s_+-]?mono/i.test(text)) && "DM Mono"].filter(Boolean)
 	if (!missing.length) return { status: "pass", name: "fonts", detail: "Figtree and DM Mono are loaded." }
 	return {
 		status: "warn",
@@ -190,8 +190,7 @@ export function fontsCheck({ css, source, html, deps }) {
  * `export const viewport`. Returns nothing when there is nothing to say.
  */
 export function viewportCheck({ css, source, html, framework }) {
-	const text = [html, source].join("\n")
-	const tags = [...text.matchAll(/<meta\b[^>]*\bname=["']viewport["'][^>]*>/gi)].map((m) => m[0])
+	const tags = [html, source].flatMap(text => [...(text ?? "").matchAll(/<meta\b[^>]*\bname=["']viewport["'][^>]*>/gi)].map((m) => m[0]))
 	const exported = /export\s+const\s+viewport\b[^=]*=\s*\{[^}]*\}/.exec(source)?.[0] ?? ""
 	const declared = [...tags, exported].join("\n")
 	const next = framework?.id === "next"
@@ -202,7 +201,7 @@ export function viewportCheck({ css, source, html, framework }) {
 			detail: "The viewport declaration locks zoom (user-scalable=no or maximum-scale=1), which takes zoom away from people who need it.",
 			fix: "Remove it. Sable's fields keep 16px text on touch, so iOS does not zoom the page on focus.",
 		}
-	const safeArea = /<(?:SafeArea|BottomNav|IosTabbar|NativeApp)\b|safe-area-inset/.test([source, css].join("\n"))
+	const safeArea = [source, css].some(text => /<(?:SafeArea|BottomNav|IosTabbar|NativeApp)\b|safe-area-inset/.test(text))
 	if (!safeArea) return null
 	if (/viewport-fit\s*=\s*cover|viewportFit\s*:\s*["']cover["']/i.test(declared)) return { status: "pass", name: "viewport", detail: "The viewport covers the safe areas, so their insets are real." }
 	if (!declared && !next && !html) return null

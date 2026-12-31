@@ -9,7 +9,8 @@
  * :root with nothing for dark — so dark mode rendered Sable's dark palette under
  * the app's light accents, and nobody had a control to see it.
  *
- * Everything here is a note for the reuse inventory except `modes`, which grade
+ * Image sizing informs the unreserved-image rule. The other checks are notes
+ * for the reuse inventory except `modes`, which grade
  * reports as a warning: a half-themed palette is a defect a user sees the moment
  * they switch modes, while a fixed height or a reached-in selector can be a
  * deliberate choice. Lexical, like the rest of grade; it parses enough CSS to
@@ -51,6 +52,54 @@ export function cssRules(css) {
 
 const declarations = (body) =>
 	[...body.matchAll(/(?:^|;|\})\s*(--[\w-]+|[a-z-]+)\s*:\s*([^;{}]+)/g)].map((m) => ({ prop: m[1], value: m[2].trim(), offset: m.index + m[0].indexOf(m[1]) }))
+
+// Only use unconditional rules whose entire selector we can match against
+// the markup. A size on a hover state, a different parent or one breakpoint
+// does not establish space on initial render.
+export function imageSpaceFacts(sources) {
+	if (!sources.some(s => s.text.includes("<img"))) return {}
+	const stylesheets = sources.filter(s => /\.(?:css|scss)$/.test(s.rel) && !/\.module\.(?:css|scss)$/.test(s.rel)).map(s => s.text)
+	const rules = []
+	for (const css of stylesheets) for (const { selector, body, context } of cssRules(css)) {
+		if (context.some(at => !/^@layer\b/.test(at))) continue
+		const props = declarations(body).filter(d => /^(?:width|height|aspect-ratio|position)$/.test(d.prop))
+		if (!props.length) continue
+		const plain = selector.replace(/:is\(\s*(?:[a-z]+\s*,\s*)*img\s*(?:,\s*[a-z]+\s*)*\)/g, "img")
+		if (/[()]/.test(plain)) continue
+		for (const one of plain.split(",")) {
+			const parts = one.trim().replace(/\s*>\s*/g, ">").split(/(>|\s+)/)
+			if (!parts.every((part, i) => i % 2 || /^(?:[a-z][\w-]*)?(?:\.[\w-]+)*$/.test(part) && part)) continue
+			const chain = parts.map((part, i) => {
+				if (i % 2) return part
+				const [tag, ...classes] = part.split(".")
+				return { tag, classes }
+			}).reverse()
+			rules.push({ chain, props, specificity: [one.split(".").length - 1, chain.filter(p => p.tag).length] })
+		}
+	}
+	rules.sort((a, b) => a.specificity[0] - b.specificity[0] || a.specificity[1] - b.specificity[1])
+	const matches = (node, part) => (!part.tag || part.tag === node.tag) && part.classes.every(c => node.classes.has(c))
+	const applies = (node, chain) => {
+		if (!matches(node, chain[0])) return false
+		for (let i = 1; i < chain.length; i += 2) {
+			node = node.parent
+			while (node && !matches(node, chain[i + 1])) {
+				if (chain[i] === ">") return false
+				node = node.parent
+			}
+			if (!node) return false
+		}
+		return true
+	}
+	return { imageStyle(node) {
+		const style = new Map()
+		for (const rule of rules) {
+			if (!applies(node, rule.chain)) continue
+			for (const { prop, value } of rule.props) style.set(prop, value.replace(/\s*!important\s*$/, ""))
+		}
+		return style
+	} }
+}
 
 const lineOf = (text, index) => text.slice(0, index).split("\n").length
 

@@ -210,7 +210,21 @@ describe("sable inspect: colour modes and sizes", () => {
 		const queries = ["(max-width: 399px)", "(min-width: 40em)", "(width < 40rem)", "(max-width: 720px)", "(width > 720px)", "(width >= 899.75px)", "(min-height: 768px)", "(width <= 1200px)"]
 		expect(planEdges({ queries, unreadable: 1 }, [400, 640, 1200])).toEqual({ added: [639, 720, 721, 899, 900], unreadable: 1, skipped: [] })
 		const many = Array.from({ length: 8 }, (_, i) => `(min-width: ${500 + 10 * i}px)`)
-		expect(planEdges({ queries: many, unreadable: 0 }, [320, 1440]).skipped).toEqual([560, 570])
+		const spread = planEdges({ queries: many, unreadable: 0 }, [320, 1440])
+		expect(spread.added).toHaveLength(12)
+		expect(spread.added).toEqual(expect.arrayContaining([499, 500, 569, 570]))
+		expect(spread.skipped).toHaveLength(2)
+	})
+
+	it("spreads a crowded set across the range and reports only genuinely uncovered boundaries", () => {
+		const queries = [420, 500, 501, 541, 560, 600, 760, 800, 1024, 1440, 1536, 1800, 2000].map(w => `(min-width: ${w}px)`)
+		const edges = planEdges({ queries, unreadable: 0 }, [390, 1440, 2560])
+		expect(edges.added).toEqual(expect.arrayContaining([419, 420, 1023, 1024, 1999, 2000]))
+		expect(edges.added.length).toBeLessThanOrEqual(12)
+		expect(edges.added).not.toContain(1440)
+		expect(planEdges({ queries: [...queries].reverse(), unreadable: 0 }, [390, 1440, 2560])).toEqual(edges)
+		const close = planEdges({ queries: [500,501,502,700,900,1100,1300].map(w => `(min-width: ${w}px)`), unreadable: 0 }, [390, 1440])
+		expect(close.skipped).toEqual([])
 	})
 	const faint = (mode: string, detail: string, width = 1280) => page({ mode, viewport: { width, height: 800 }, findings: [{ check: "faint-structure", selector: "div.panel", text: "", detail }], counts: { "faint-structure": 1 } })
 
@@ -428,6 +442,12 @@ describe.skipIf(!browser)("sable inspect: on a rendered page", { timeout: 60_000
 		const row = (value: string) => `<h1>Deal</h1><div style="display:flex;align-items:center;gap:8px"><span style="font-size:12px">Owner</span><div style="font-size:16px">${value}</div></div>`
 		expect((await probe(row(`<span style="font-size:12px">Priya</span>`))).ids).not.toContain("shared-baseline")
 		expect((await probe(row(`<span style="font-size:24px;line-height:32px">Priya</span>`))).ids).toContain("shared-baseline")
+	})
+
+	it("compares visible titles without counting a fully transparent carousel slide", async () => {
+		const slide = (opacity: number) => `<h1 style="font-size:48px">North</h1><div style="opacity:${opacity}"><div><span style="font-size:47px">South</span></div></div><p>Map</p>`
+		expect((await probe(slide(0))).ids).not.toContain("no-lead")
+		expect((await probe(slide(1))).ids).toContain("no-lead")
 	})
 
 	it("sees metric cards, and leaves one divided strip alone", async () => {

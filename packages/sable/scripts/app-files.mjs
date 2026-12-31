@@ -98,6 +98,22 @@ export function isIgnored(root, rel) {
 	return parts.some((_, i) => ignored(rules, resolve(root, parts.slice(0, i + 1).join("/")), i < parts.length - 1 || rel.endsWith("/")))
 }
 
+/**
+ * Lint and grade include markup, assets and nested packages in a named target.
+ * Apply ignore rules before reading any bytes, including in a repository copy.
+ * An explicitly named file remains inspectable even when its folder is ignored.
+ */
+export function* projectFiles(dir, skip, inherited = rulesAbove(dir)) {
+	const rules = [...inherited, ...ignoreRules(dir)]
+	for (const entry of readdirSync(dir, { withFileTypes: true })) {
+		if (skip.has(entry.name)) continue
+		const full = join(dir, entry.name)
+		if (ignored(rules, full, entry.isDirectory())) continue
+		if (entry.isDirectory()) yield* projectFiles(full, skip, rules)
+		else if (entry.isFile()) yield full
+	}
+}
+
 /** Is this folder inside a git repository? */
 export function inRepository(root) {
 	for (let dir = resolve(root); ; dir = dirname(dir)) {

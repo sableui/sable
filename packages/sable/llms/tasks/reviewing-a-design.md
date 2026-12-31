@@ -219,6 +219,8 @@ the tested pairs, not the entire rendered product's accessibility.
 
 For a responsive layout, add `--edges` to inspect both sides of up to six
 CSS width breakpoints between the smallest and largest requested widths.
+When there are more than six, Sable samples both ends first, then the widest
+gaps. Add widths around any skipped breakpoint that matters to the layout.
 For example, `sable inspect <url> --widths 320,1280 --edges` can expose a
 sidebar that squeezes the content at 768px. It reads simple px, em and rem
 media queries from accessible stylesheets in the first view. The report

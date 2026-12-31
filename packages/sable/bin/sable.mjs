@@ -49,7 +49,7 @@ import { patchChecks } from "../scripts/patches.mjs"
 import { gapChecks, readGaps } from "../scripts/gaps.mjs"
 import { browserCommand, readRuns, resolveLibrary } from "../scripts/design-inspect.mjs"
 import { APP_TOKEN, artSummary, appTokenUse, materialReport, materialSummary } from "../scripts/app-extensions.mjs"
-import { appFiles, appStylesheets, SKIP_DIRS } from "../scripts/app-files.mjs"
+import { appFiles, appStylesheets } from "../scripts/app-files.mjs"
 import { presetDriftChecks } from "../scripts/preset-drift.mjs"
 import { breakingNotes, changelogBreaking, updateCheck, updateSummary } from "../scripts/update-check.mjs"
 import { sourcesCheck } from "../scripts/sources.mjs"
@@ -364,7 +364,7 @@ const COMMANDS = [
 		flags: [
 			{ name: "--list", value: null, describe: "List the checks and the foundation each comes from." },
 			{ name: "--widths", value: "px,px", describe: "Viewport widths to measure at. Default: the widths in .sable/inspect.json, else 1280,390,1920,2560." },
-			{ name: "--edges", value: null, describe: "Also measure both sides of up to six CSS width breakpoints within the selected range. Uses readable stylesheets on the first view and simple px, em and rem media queries." },
+			{ name: "--edges", value: null, describe: "Measure both sides of up to six CSS width breakpoints spread across the selected range. Uses readable stylesheets on the first view and simple px, em and rem media queries." },
 			{ name: "--fits", value: null, describe: "Treat the page as a screen that fits the window: report a page that scrolls, and anything the window or a clipping box cuts. A screen that always should says so itself, with data-sable-fits." },
 			{ name: "--mode", value: "light|dark|both", describe: "Color mode to measure in; both when the product ships light and dark. Default: as served." },
 			{ name: "--captures", value: "dir", describe: "Also save the capture set a visual review needs: each width and mode full page, the first width in grayscale and after three presses of Tab. Lists them with what to judge in each." },
@@ -2451,31 +2451,8 @@ function doctorLines(checks, indent = "  ") {
 }
 
 function collectSources(match, limit = 4000) {
-	const out = []
-	const walk = (dir) => {
-		if (out.length >= limit) return
-		let entries
-		try {
-			entries = readdirSync(dir)
-		} catch {
-			return
-		}
-		for (const name of entries) {
-			if (SKIP_DIRS.has(name)) continue
-			const full = join(dir, name)
-			let st
-			try {
-				st = statSync(full)
-			} catch {
-				continue
-			}
-			// A dot folder holds a tool's files or a copy someone parked, never the app.
-			if (st.isDirectory()) name.startsWith(".") || walk(full)
-			else if (match.test(name)) out.push({ path: full, text: readFileSync(full, "utf8") })
-		}
-	}
-	walk(CWD)
-	return out
+	return appFiles(CWD, (name) => match.test(name)).slice(0, limit)
+		.map((path) => ({ path, text: readFileSync(path, "utf8") }))
 }
 
 
