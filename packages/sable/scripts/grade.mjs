@@ -31,10 +31,11 @@
 
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs"
 import { createHash } from "node:crypto"
-import { dirname, extname, join, relative, resolve } from "node:path"
+import { basename, dirname, extname, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { appColorFacts, compositionNotes, iconSetFacts, iconSuggestions, ignoreGlob, lintText, makeRules, partMirrors, surfaceInventory, typeUtilityNames } from "./lint-rules.mjs"
-import { cssNotes, modeCoverage } from "./app-css.mjs"
+import { cssNotes, imageSpaceFacts, modeCoverage } from "./app-css.mjs"
+import { projectFiles } from "./app-files.mjs"
 import { appTokenFacts, artProject, artReport, artSummary, cssWithoutArt, materialReport, materialSummary, mentionsArt, projectSources, withoutArt } from "./app-extensions.mjs"
 import { labelContrastScanner, statusTextDrift } from "./label-contrast.mjs"
 import { skeletonize } from "./skeleton.mjs"
@@ -405,13 +406,13 @@ const isPassthrough = (p) => p.startsWith("data-") || p.startsWith("aria-") || p
 
 const SKIP = new Set(["node_modules", ".next", ".nuxt", "dist", "build", "out", "coverage", ".git", ".turbo"])
 const CODE = /\.(tsx|ts|jsx|js|css|scss|html)$/
-function* walk(dir, includeAssets = false) {
+function* walk(dir) {
 	for (const name of readdirSync(dir)) {
 		if (SKIP.has(name)) continue
 		const full = join(dir, name)
 		const st = statSync(full)
-		if (st.isDirectory()) yield* walk(full, includeAssets)
-		else if ((includeAssets || CODE.test(name)) && !/\.(test|spec)\./.test(name)) yield full
+		if (st.isDirectory()) yield* walk(full)
+		else if (CODE.test(name) && !/\.(test|spec)\./.test(name)) yield full
 	}
 }
 
@@ -419,8 +420,10 @@ const snapshotFiles = []
 for (const t of targets) {
 	const abs = resolve(CWD, t)
 	if (!existsSync(abs)) abort(`Not found: ${t}`)
-	if (statSync(abs).isDirectory()) snapshotFiles.push(...walk(abs, true))
-	else snapshotFiles.push(abs)
+	if (!statSync(abs).isDirectory()) snapshotFiles.push(abs)
+	else for (const file of projectFiles(abs, SKIP)) {
+		if (!/\.(test|spec)\./.test(basename(file))) snapshotFiles.push(file)
+	}
 }
 snapshotFiles.splice(0, snapshotFiles.length, ...new Set(snapshotFiles.sort()))
 /* --ignore takes the same globs sable-lint does, so the grade judges the same
@@ -444,7 +447,7 @@ function fingerprintBytes(file) {
 // fingerprint dist; contributors fingerprint src (which their bundler uses).
 const runtimeRoot = join(PKG_ROOT, existsSync(join(PKG_ROOT, "src")) ? "src" : "dist")
 const packageFingerprint = createHash("sha256")
-const packageFiles = [join(PKG_ROOT, "registry.json"), join(HERE, "lint-rules.mjs"), join(HERE, "app-extensions.mjs"), ...(existsSync(runtimeRoot) ? walk(runtimeRoot) : [])].sort()
+const packageFiles = [join(PKG_ROOT, "registry.json"), join(HERE, "lint-rules.mjs"), join(HERE, "app-css.mjs"), join(HERE, "app-extensions.mjs"), ...(existsSync(runtimeRoot) ? walk(runtimeRoot) : [])].sort()
 for (const file of packageFiles) packageFingerprint.update(relative(PKG_ROOT, file).replaceAll("\\", "/")).update("\0").update(fingerprintBytes(file)).update("\0")
 const packageHash = packageFingerprint.digest("hex")
 const fingerprint = createHash("sha256")
@@ -524,14 +527,14 @@ function attrsOf(source, from) {
 }
 
 const APP_TEXTS = files.map((file) => readFileSync(file, "utf8"))
-const APP_FACTS = { ...iconSetFacts(APP_TEXTS), ...appColorFacts(APP_TEXTS), ...appTokenFacts(APP_TEXTS) }
+const own = files.map((file, i) => ({ rel: relative(CWD, file).replaceAll("\\", "/"), text: APP_TEXTS[i] }))
+const APP_FACTS = { ...iconSetFacts(APP_TEXTS), ...appColorFacts(APP_TEXTS), ...appTokenFacts(APP_TEXTS), ...imageSpaceFacts(own) }
 /* App-owned art (app-extensions.mjs): drawn objects, reported on their own and
    left out of the inventories below. `relaxed` is what lint would have said
    about them, so the exemption is a number someone can question. */
 const ART_PARTS = { names: new Map(), problems: new Map() }
 const artNamesFor = (rel) => (ART_PARTS.problems.has(rel) ? null : ART_PARTS.names)
 const ART = (() => {
-	const own = files.map((file, i) => ({ rel: relative(CWD, file).replaceAll("\\", "/"), text: APP_TEXTS[i] }))
 	const all = own.some((s) => mentionsArt(s.text)) ? projectSources(targets.map((t) => resolve(CWD, t)), CWD, /\.(?:tsx|jsx)$/) : own
 	Object.assign(ART_PARTS, artProject([...new Map([...all, ...own].map((s) => [s.rel, s])).values()]))
 	return { ...artReport(own, all), relaxed: 0 }
@@ -886,7 +889,7 @@ const exitCode = flags.has("strict") && (!clean || review.status !== "review-rec
 const result = {
 	version: REGISTRY.version,
 	sourceHash,
-	fingerprint: { algorithm: "sha256", files: snapshotFiles.length, packageHash, coverage: "All non-test files in supplied targets, plus Sable runtime sources, registry, and lint contract. Known text formats normalize CRLF to LF; binary assets retain their bytes. Pass public/ for external asset directories; remote resources are not covered." },
+	fingerprint: { algorithm: "sha256", files: snapshotFiles.length, packageHash, coverage: "Non-test files in supplied targets outside git-ignored paths, plus Sable runtime sources, registry, and lint contract. Known text formats normalize CRLF to LF; binary assets retain their bytes. Pass public/ for external asset directories; remote resources are not covered." },
 	files: files.length,
 	ignored: { globs: ignores, files: ignoredFiles.length },
 	loc,

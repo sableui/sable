@@ -1,0 +1,2 @@
+# Vite strips script shebangs only when the first line ends with LF.
+packages/sable/scripts/*.mjs text eol=lf

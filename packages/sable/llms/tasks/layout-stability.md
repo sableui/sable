@@ -43,6 +43,12 @@ appearing, a response landing a second after the click.
    findings by cause: twelve shifted rows on six pages are often one avatar
    without a size.
 
+For an `unreserved-image` warning, include the relevant stylesheets in the
+paths you grade. Sable checks the image and its parent against simple CSS
+selectors. A percentage height depends on the container, and styles passed
+through a component may be invisible to the check. Delay the image request
+and compare the space before and after it loads at each affected width.
+
 With browser tooling, record the load:
 
 ```js

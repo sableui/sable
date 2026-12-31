@@ -349,22 +349,44 @@ function manualButtonSpinner(text) {
 	return hits
 }
 
-function reservesMediaSpace(props) {
+function reservesMediaSpace({ props, classes }, css = new Map(), image = false) {
+	// The browser uses the intrinsic pair as an aspect ratio, including when
+	// responsive CSS sets one axis to auto or both axes to percentages.
+	if (image && ["width", "height"].every(key => {
+		const size = propValue(props.get(key))
+		return size && !/^(?:0|auto)$/.test(size) && !size.includes("%")
+	})) return true
 	const style = props.get("style") ?? ""
-	const tokens = classTokens(props.get("className") ?? props.get("class") ?? "").map(t => t.base)
-	if (tokens.some(c => /^(?:aspect-(?!auto)|size-(?!auto|full|0$))/.test(c)) || /(?:aspectRatio|aspect-ratio)\s*:(?!\s*["']?auto\b)/.test(style)) return true
+	const tokens = [...classes]
+	const valueOf = (key) => {
+		const name = key === "aspect-ratio" ? "(?:aspectRatio|aspect-ratio)" : key
+		return new RegExp("(?:^|[\\s{;,\"'])" + name + "[\"']?\\s*:\\s*[\"']?([^\"';,}]+)").exec(style)?.[1].trim() ?? css.get(key)
+	}
+	if (image && (tokens.includes("absolute") || tokens.includes("fixed") || /^(absolute|fixed)$/.test(valueOf("position")))) return true
+	const ratio = valueOf("aspect-ratio")
+	if (tokens.some(c => /^(?:aspect-(?!auto)|size-(?!auto|full|0$))/.test(c)) || ratio && !/^(?:auto|0|none|initial|unset|inherit)$/.test(ratio)) return true
 	const dimension = (name, prefix) => {
-		const value = propValue(props.get(name))
+		const value = valueOf(name) ?? propValue(props.get(name))
 		// A block can take its parent's width. Percentage height alone
 		// cannot reserve a row when the parent is sized by its content.
-		return (value && !/^(?:0|auto)$/.test(value)) ||
-			tokens.some(c => c.startsWith(prefix) && !/-(?:auto|0)$/.test(c) && !(name === "height" && c === "h-full")) ||
-			new RegExp("\\b" + name + "\\s*:(?!\\s*[\"']?(?:auto|0)\\b)").test(style)
+		return (value && !/^(?:0(?:[a-z%]+)?|auto|none|inherit|initial|unset|(?:max|min|fit)-content)$/.test(value) && !(name === "height" && value.includes("%"))) ||
+			tokens.some(c => c.startsWith(prefix) && !/-(?:auto|0)$/.test(c) && !(name === "height" && c === "h-full"))
 	}
 	return dimension("width", "w-") && dimension("height", "h-")
 }
 
-function unreservedImages(text) {
+// Keep only guaranteed class names. A conditional suffix may add classes,
+// but a size on just one arm of a conditional cannot cover both images.
+function mediaClasses(props) {
+	const raw = (props.get("className") ?? props.get("class") ?? "").replace(/^\{([\s\S]*)\}$/, "$1").trim()
+	const literal = /^(["'`])([^"'`]*?)\1$/.exec(raw)
+	const prefix = /^(["'])([^"']+)\1\s*\+\s*([\s\S]*)$/.exec(raw)
+	const separated = prefix && (/\s$/.test(prefix[2]) || /^\([^?]*\?\s*["'](?:\s[^"']*)?["']\s*:\s*["'](?:\s[^"']*)?["']\s*\)$/.test(prefix[3]))
+	const names = literal?.[2] ?? (separated ? prefix[2] : "")
+	return new Set(names.split(/\s+/).filter(Boolean))
+}
+
+function unreservedImages(text, imageStyle) {
 	if (!text.includes("<img")) return []
 	const hits = []
 	// A media slot can reserve the space, including across a map() or picture.
@@ -373,23 +395,28 @@ function unreservedImages(text) {
 		if (/\/\s*$/.test(m.attrs)) continue
 		const end = text.indexOf("</" + m.tag + ">", m.end)
 		const slide = tagProps(m.attrs).get("slideClassName")
-		if (m.tag === "AspectBox" || (slide && reservesMediaSpace(new Map([["className", slide]])))) {
+		const props = new Map([["className", slide]])
+		if (m.tag === "AspectBox" || (slide && reservesMediaSpace({ props, classes: mediaClasses(props) }))) {
 			slots.push([m.end, end])
 		}
 	}
-	let previous
+	const stack = []
+	let last = 0
 	for (const tag of markupTags(text, /^[A-Za-z][\w.]*$/)) {
-		const parent = previous
-		previous = tag
+		for (const close of text.slice(last, tag.index).matchAll(/<\/([\w.]+)\s*>/g)) {
+			const index = stack.findLastIndex(node => node.tag === close[1])
+			if (index !== -1) stack.length = index
+		}
+		last = tag.end
+		const parent = stack.at(-1)
+		const props = tagProps(tag.attrs)
+		const node = { tag: tag.tag, props, classes: mediaClasses(props), parent }
+		if (!/\/\s*$/.test(tag.attrs) && !/^(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/.test(tag.tag)) stack.push(node)
 		if (tag.tag !== "img") continue
 		if (slots.some(([start, end]) => tag.index >= start && tag.index < end)) continue
-		const props = tagProps(tag.attrs)
-		if (props.has("...") || props.has("hidden") || reservesMediaSpace(props)) continue
-		// Positioned backgrounds do not contribute to flow or move siblings.
-		if (classTokens(props.get("className") ?? props.get("class") ?? "").some(t => /^(absolute|fixed)$/.test(t.raw))) continue
-		if (parent && !/\/\s*$/.test(parent.attrs) && !text.slice(parent.end, tag.index).trim() &&
-			reservesMediaSpace(tagProps(parent.attrs))) continue
-		hits.push({ index: tag.index, match: "<img> has no reserved space" })
+		if (props.has("...") || props.has("hidden") || reservesMediaSpace(node, imageStyle?.(node), true)) continue
+		if (parent && reservesMediaSpace(parent, imageStyle?.(parent))) continue
+		hits.push({ index: tag.index, match: "Could not verify reserved space for <img>" })
 	}
 	return hits
 }
@@ -1174,7 +1201,7 @@ export function makeRules({ semanticTokens, motionTokens, typeUtilities = new Se
 			id: "unreserved-image",
 			scope: "consumer", since: "0.36.0", file: true, code: true,
 			why: "Reserve image space with width and height, CSS dimensions, an aspect ratio or an AspectBox so late images do not move surrounding content.",
-			scan: text => unreservedImages(maskMarkupTemplates(text)),
+			scan: (text, ctx) => unreservedImages(maskMarkupTemplates(text), ctx?.imageStyle),
 		},
 		{
 			id: "unlabeled-field",

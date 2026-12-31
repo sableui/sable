@@ -5149,6 +5149,12 @@ appearing, a response landing a second after the click.
    findings by cause: twelve shifted rows on six pages are often one avatar
    without a size.
 
+For an `unreserved-image` warning, include the relevant stylesheets in the
+paths you grade. Sable checks the image and its parent against simple CSS
+selectors. A percentage height depends on the container, and styles passed
+through a component may be invisible to the check. Delay the image request
+and compare the space before and after it loads at each affected width.
+
 With browser tooling, record the load:
 
 ```js
@@ -6204,6 +6210,8 @@ the tested pairs, not the entire rendered product's accessibility.
 
 For a responsive layout, add `--edges` to inspect both sides of up to six
 CSS width breakpoints between the smallest and largest requested widths.
+When there are more than six, Sable samples both ends first, then the widest
+gaps. Add widths around any skipped breakpoint that matters to the layout.
 For example, `sable inspect <url> --widths 320,1280 --edges` can expose a
 sidebar that squeezes the content at 768px. It reads simple px, em and rem
 media queries from accessible stylesheets in the first view. The report

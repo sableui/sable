@@ -764,6 +764,30 @@ describe("package guides", () => {
 })
 
 describe("sable check", () => {
+	it("keeps src/builds in the wiring check while skipping ignored copies at the root", () => {
+		const root = project()
+		try {
+			writeFileSync(join(root, ".gitignore"), "/builds/\n")
+			mkdirSync(join(root, "builds"))
+			mkdirSync(join(root, "src/builds"))
+			writeFileSync(join(root, "builds/index.html"), '<meta name="viewport" content="user-scalable=no">')
+			writeFileSync(join(root, "builds/old.js"), "export const viewport = { maximumScale: 1 }")
+			writeFileSync(join(root, "builds/old.css"), ".old { padding: env(safe-area-inset-top) }")
+			writeFileSync(join(root, "builds/old.jsx"), "const old = <img src={oldPhoto} />")
+			writeFileSync(join(root, "index.html"), '<meta name="viewport" content="viewport-fit=cover">')
+			const wiring = () => JSON.parse(runIn(root, ["doctor", "--json"]).out).data.checks
+			expect(wiring()).not.toContainEqual(expect.objectContaining({ name: "viewport" }))
+			for (const mode of ["lint", "grade"]) {
+				const result = (path: string) => JSON.parse(runIn(root, [mode, path, "--json"]).out).data
+				const count = (path: string) => mode === "lint" ? result(path).violations.length : result(path).counts.contract
+				expect(count(".")).toBe(0)
+				expect(count("builds/old.jsx")).toBe(1)
+			}
+			writeFileSync(join(root, "src/builds/Live.tsx"), "export const Live = () => <SafeArea />")
+			expect(wiring()).toContainEqual(expect.objectContaining({ name: "viewport", status: "pass" }))
+		} finally { rmSync(root, { recursive: true, force: true }) }
+	}, 60_000)
+
 	it("passes a wired, clean project and still lists the manual review", () => {
 		const root = project()
 		try {
@@ -827,6 +851,40 @@ describe("sable check", () => {
 			expect(text).toContain("src/app.css:1,2,3")
 			expect(text).not.toContain("[gap:")
 			expect(text).not.toContain(".proof")
+		} finally {
+			rmSync(root, { recursive: true, force: true })
+		}
+	}, 60_000)
+
+	it("matches image sizing to the right class, element and parent in lint and grade", () => {
+		const root = project(`export const App = () => <>
+			<img className={'layer' + (wide ? ' wide' : '')} src={photo} />
+			<div className="frame"><img src={a} /><img src={b} /></div>
+			<div className="tile"><picture><img src={c} /></picture></div>
+			<div className="slot"><img src={d} /></div>
+			<img className="maybe" src={e} />
+			<div className="frame"><span><img src={f} /></span></div>
+			<img className={wide ? 'layer' : 'small'} src={g} />
+			<img className="stretch" src={h} />
+			<img className="natural" style={{ height: "auto" }} src={i} />
+			<img className="stretch" width="88" height="44" src={j} />
+			<img className="natural" width={88} height={44} style={{ height: "auto" }} src={k} />
+		</>`)
+		try {
+			writeFileSync(join(root, "src", "media.css"), `
+				.layer { position: absolute }
+				.frame > img { position: fixed }
+				.tile img, .natural { width: 100%; height: 64px }
+				.slot { aspect-ratio: 5 / 7 }
+				@media (min-width: 600px) { .maybe { aspect-ratio: 2 } }
+				.stretch { width: 100%; height: 100% }
+			`)
+			for (const target of ["src", "src/App.tsx"]) {
+				const { data } = JSON.parse(runIn(root, ["lint", target, "--json"]).out)
+				expect(data.violations.map((v: { ruleId: string; line: number }) => [v.ruleId, v.line]))
+					.toEqual([6, 7, 8, 9, 10].map(line => ["unreserved-image", line]))
+			}
+			expect(JSON.parse(runIn(root, ["grade", "src", "--json"]).out).data.counts.contract).toBe(5)
 		} finally {
 			rmSync(root, { recursive: true, force: true })
 		}

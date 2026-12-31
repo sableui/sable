@@ -962,6 +962,8 @@ export function probe(measureFinish, inspectControls, FINISH) {
 		const rect = el.getBoundingClientRect()
 		// Under 2px is sr-only text.
 		if (rect.width < 2 || rect.height < 2) return false
+		// A visible child can sit inside a fully transparent carousel slide.
+		if (el.checkVisibility?.({ opacityProperty: true }) === false) return false
 		const style = getComputedStyle(el)
 		return style.visibility !== "hidden" && Number(style.opacity) > 0.05
 	}
@@ -1872,10 +1874,21 @@ export function planEdges({ queries, unreadable }, widths) {
 			if (first > min && first <= max && (!widths.includes(first - 1) || !widths.includes(first))) changes.add(first)
 		}
 	}
-	// Bound the number of extra page loads even on a large utility stylesheet.
+	// Cover both ends, then fill the widest gaps in CSS pixels. Taking the
+	// first six changes can spend the entire budget on phone layouts.
 	const sorted = [...changes].sort((a, b) => a - b)
-	const added = [...new Set(sorted.slice(0, 6).flatMap((w) => [w - 1, w]))].filter((w) => !widths.includes(w))
-	return { added, skipped: sorted.slice(6), unreadable }
+	const chosen = sorted.length <= 6 ? sorted : [sorted[0], sorted.at(-1)]
+	while (chosen.length < Math.min(6, sorted.length)) {
+		let best, gap = 0
+		for (const width of sorted) {
+			const distance = Math.min(...chosen.map((other) => Math.abs(other - width)))
+			if (distance > gap) { best = width; gap = distance }
+		}
+		chosen.push(best)
+	}
+	const added = [...new Set(chosen.sort((a, b) => a - b).flatMap((w) => [w - 1, w]))].filter((w) => !widths.includes(w))
+	const covered = new Set([...widths, ...added])
+	return { added, skipped: sorted.filter((w) => !covered.has(w - 1) || !covered.has(w)), unreadable }
 }
 
 /**

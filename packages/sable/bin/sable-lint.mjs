@@ -27,7 +27,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { dirname, join, relative, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url"
 import { appTokenFacts, artProject, artReport, mentionsArt, projectSources } from "../scripts/app-extensions.mjs"
-import { projectRoots, SKIP_DIRS as SHARED_SKIP_DIRS } from "../scripts/app-files.mjs"
+import { projectFiles, SKIP_DIRS as SHARED_SKIP_DIRS } from "../scripts/app-files.mjs"
+import { imageSpaceFacts } from "../scripts/app-css.mjs"
 import { appColorFacts, iconSetFacts, ignoreGlob, lintText, makeRules, report, typeUtilityNames } from "../scripts/lint-rules.mjs"
 import { labelContrastScanner, statusTextDrift } from "../scripts/label-contrast.mjs"
 
@@ -161,11 +162,7 @@ if (missing.length) {
 /* ── Walk. Skips the usual build/vendor noise and non-source files. ────────── */
 const SKIP_DIRS = new Set([...SHARED_SKIP_DIRS, ".svelte-kit"])
 function* walk(dir) {
-	for (const name of readdirSync(dir)) {
-		if (SKIP_DIRS.has(name)) continue
-		const full = join(dir, name)
-		const st = statSync(full)
-		if (st.isDirectory()) yield* walk(full)
+	for (const full of projectFiles(dir, SKIP_DIRS)) {
 		// Markup and stylesheets count. Restricting this to .ts/.tsx/.js/.jsx was a
 		// hole big enough to drive an app through: a converting agent's `index.html`
 		// carried `bg-zinc-950 text-zinc-100` on <body> while this tool reported
@@ -173,9 +170,9 @@ function* walk(dir) {
 		// string into a .tsx, where it produced three violations. The gap landed
 		// hardest on converting-an-app.md, which is largely about migrating an app's
 		// CSS and told you to grep it by hand.
-		else if (
-			/\.(ts|tsx|js|jsx|html|htm|css|scss|vue|svelte|astro|mdx)$/.test(name) &&
-			!/\.(test|spec)\.[jt]sx?$/.test(name)
+		if (
+			/\.(ts|tsx|js|jsx|html|htm|css|scss|vue|svelte|astro|mdx)$/.test(full) &&
+			!/\.(test|spec)\.[jt]sx?$/.test(full)
 		)
 			yield full
 	}
@@ -210,12 +207,16 @@ const project = sources.some((s) => mentionsArt(s.text)) ? projectSources(dirs, 
 const overreach = project.length ? artReport(sources, project).overreach : null
 // So is whether a file of parts belongs to a region: the region is in another file.
 const parts = artProject([...new Map([...project, ...(project.length ? sources : [])].map((s) => [s.rel, s])).values()])
-let found = lintAll({ ...iconSetFacts(texts), ...appColorFacts(texts), ...appTokenFacts(texts) })
+const lintWith = (all) => {
+	const context = all.map(s => s.text)
+	return lintAll({ ...iconSetFacts(texts), ...appColorFacts(context), ...appTokenFacts(context), ...imageSpaceFacts(all) })
+}
+let found = lintWith(sources)
 // A name the app defines is only known from its stylesheets, and `sable lint
 // src/app.tsx` reads none. Before calling a utility unknown, read the app's own.
-if (found.some((v) => v.ruleId === "unknown-color-utility" || v.ruleId === "unknown-type-utility" || (v.ruleId === "palette-ref" && v.match.startsWith("--app-")))) {
-	const css = projectRoots(dirs).flatMap((root) => [...walk(root)].filter((f) => /\.(css|scss)$/.test(f)).map((f) => readFileSync(f, "utf8")))
-	if (css.length) found = lintAll({ ...iconSetFacts(texts), ...appColorFacts([...texts, ...css]), ...appTokenFacts([...texts, ...css]) })
+if (found.some((v) => v.ruleId === "unreserved-image" || v.ruleId === "unknown-color-utility" || v.ruleId === "unknown-type-utility" || (v.ruleId === "palette-ref" && v.match.startsWith("--app-")))) {
+	const css = projectSources(dirs, CWD, /\.(?:css|scss)$/).filter(s => !seen.has(s.rel) && !isIgnored(s.rel))
+	if (css.length) found = lintWith([...sources, ...css])
 }
 violations.push(...found)
 

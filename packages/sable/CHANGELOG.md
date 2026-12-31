@@ -1,5 +1,14 @@
 # What's new
 
+## 0.37.1
+
+### More reliable checks on existing apps
+
+- `sable check` and `doctor` respect project ignores when reading source files, so archived builds no longer overwhelm the checks.
+- `sable inspect` skips fully transparent slides and their children when deciding which heading leads the page.
+- `sable lint` and `grade` recognize image dimensions, aspect ratios and positioned images in matching CSS rules. Conditional styles alone still prompt a check.
+- `sable inspect --edges` samples both ends of the breakpoint range and fills the widest gaps. It still reports which widths it skipped.
+
 ## 0.37.0
 
 ### Asset previews and design checks

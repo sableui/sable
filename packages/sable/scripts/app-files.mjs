@@ -6,7 +6,7 @@
  * folder. The commands that read or write app files share this one answer.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
-import { dirname, join, relative, resolve } from "node:path"
+import { dirname, isAbsolute, join, relative, resolve } from "node:path"
 
 /**
  * Dependencies and build output. `.sable` holds Sable's own records (presets,
@@ -98,6 +98,22 @@ export function isIgnored(root, rel) {
 	return parts.some((_, i) => ignored(rules, resolve(root, parts.slice(0, i + 1).join("/")), i < parts.length - 1 || rel.endsWith("/")))
 }
 
+/**
+ * Lint and grade include markup, assets and nested packages in a named target.
+ * Apply ignore rules before reading any bytes, including in a repository copy.
+ * An explicitly named file remains inspectable even when its folder is ignored.
+ */
+export function* projectFiles(dir, skip, inherited = rulesAbove(dir)) {
+	const rules = [...inherited, ...ignoreRules(dir)]
+	for (const entry of readdirSync(dir, { withFileTypes: true })) {
+		if (skip.has(entry.name)) continue
+		const full = join(dir, entry.name)
+		if (ignored(rules, full, entry.isDirectory())) continue
+		if (entry.isDirectory()) yield* projectFiles(full, skip, rules)
+		else if (entry.isFile()) yield full
+	}
+}
+
 /** Is this folder inside a git repository? */
 export function inRepository(root) {
 	for (let dir = resolve(root); ; dir = dirname(dir)) {
@@ -179,15 +195,27 @@ function entryStylesheets(root) {
  */
 export function appStylesheets(root, files) {
 	const byPath = new Map(files.map((file) => [resolve(file.path), file]))
+	// appFiles skips reference folders. Follow an explicit local import into
+	// one of them without scanning every preview, export and archived build.
+	const lookup = (path) => {
+		if (byPath.has(path)) return byPath.get(path)
+		const rel = posix(relative(root, path))
+		if (isAbsolute(rel) || rel.startsWith("../") || isAppPath(rel) || !/\.s?css$/.test(rel)) return
+		if (rel.split("/").some(part => part.startsWith(".") || SKIP_DIRS.has(part))) return
+		if (!existsSync(path) || !statSync(path).isFile()) return
+		const file = { path, text: readFileSync(path, "utf8") }
+		byPath.set(path, file)
+		return file
+	}
 	const order = [...entryStylesheets(root), ...STYLESHEETS.map((file) => join(root, file)), ...[...byPath.keys()].filter((path) => isAppPath(relative(root, path)))]
 	const out = new Set()
-	const queue = order.map((path) => byPath.get(resolve(path))).filter(Boolean)
+	const queue = order.map((path) => lookup(resolve(path))).filter(Boolean)
 	// Growing while it is read: what an import reaches goes to the end.
 	for (const file of queue) {
 		if (out.has(file)) continue
 		out.add(file)
 		for (const [, spec] of file.text.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/@import\s+(?:url\(\s*)?["'](\.[^"']+)["']/g)) {
-			const next = byPath.get(resolve(dirname(file.path), spec))
+			const next = lookup(resolve(dirname(file.path), spec))
 			if (next) queue.push(next)
 		}
 	}
