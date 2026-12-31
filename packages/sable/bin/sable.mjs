@@ -1986,7 +1986,7 @@ function doctorReport() {
 	const allCss = collectSources(/\.(css|scss)$/)
 	const css = appStylesheets(CWD, allCss)
 	const withoutComments = text => text.replace(/\/\*[\s\S]*?\*\//g, "")
-	const cssByPath = new Map(allCss.map(file => [file.path, file]))
+	const cssByPath = new Map(css.map(file => [file.path, file]))
 	const expandCss = (file, seen = new Set()) => {
 		if (seen.has(file.path)) return ""
 		const next = new Set(seen).add(file.path)

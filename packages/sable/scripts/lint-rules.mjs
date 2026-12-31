@@ -395,7 +395,8 @@ function unreservedImages(text, imageStyle) {
 		if (/\/\s*$/.test(m.attrs)) continue
 		const end = text.indexOf("</" + m.tag + ">", m.end)
 		const slide = tagProps(m.attrs).get("slideClassName")
-		if (m.tag === "AspectBox" || (slide && reservesMediaSpace(new Map([["className", slide]])))) {
+		const props = new Map([["className", slide]])
+		if (m.tag === "AspectBox" || (slide && reservesMediaSpace({ props, classes: mediaClasses(props) }))) {
 			slots.push([m.end, end])
 		}
 	}

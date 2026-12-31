@@ -16,7 +16,7 @@ import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
-import { appStylesheets, inRepository, isIgnored, SKIP_DIRS } from "./app-files.mjs"
+import { appFiles, appStylesheets, inRepository, isIgnored } from "./app-files.mjs"
 import { SOURCES_MARKER, sourcesCss } from "./sources.mjs"
 
 const read = (file) => (existsSync(file) ? readFileSync(file, "utf8") : null)
@@ -650,22 +650,7 @@ export function fixWiring({ root, pkgRoot, report, framework, dryRun = false, in
 
 /** The app's own stylesheets, relative to its root, the one its entry loads first. */
 function stylesheets(root) {
-	const files = []
-	const walk = (dir) => {
-		let entries
-		try {
-			entries = readdirSync(dir, { withFileTypes: true })
-		} catch {
-			return
-		}
-		for (const entry of entries) {
-			if (SKIP_DIRS.has(entry.name) || (entry.isDirectory() && entry.name.startsWith("."))) continue
-			const full = join(dir, entry.name)
-			if (entry.isDirectory()) walk(full)
-			else if (/\.css$/.test(entry.name)) files.push({ path: full, text: read(full) ?? "" })
-		}
-	}
-	walk(root)
+	const files = appFiles(root, name => /\.css$/.test(name)).map(path => ({ path, text: read(path) ?? "" }))
 	return appStylesheets(root, files).map((file) => posix(relative(root, file.path)))
 }
 
