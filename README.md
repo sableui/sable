@@ -47,7 +47,9 @@ values and design guidance; the product brief determines content and behavior.
 Canvas imports and downloads the same portable preset format.
 [The workflow guide](packages/sable/llms/tasks/building-with-sable.md) connects
 inspiration, presets, the component library, and rendered review. Upgrade with
-`pnpm exec sable upgrade`, which updates the package and refreshes the skill.
+`pnpm exec sable upgrade` or accept the offer after `pnpm exec sable check`.
+For daily GitHub pull requests, run `pnpm exec sable setup --auto-update` and
+follow the [automatic update guide](packages/sable/llms/tasks/upgrading-sable.md#automatic-updates-on-github).
 
 ## Develop this repo
 

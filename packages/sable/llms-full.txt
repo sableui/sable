@@ -7497,9 +7497,15 @@ pnpm exec sable upgrade --check   # is there a newer release? installs nothing
 pnpm exec sable upgrade
 ```
 
-When `sable doctor` or `sable check` warns that a newer Sable is out, tell the
-user what it lists and offer the upgrade. Do not upgrade unasked: a release can
-change how things render, and that is theirs to accept.
+In a terminal, `sable check` offers a newer release after its report. Enter or
+Y installs the version shown, runs the upgrade steps below and repeats the same
+check with the new CLI. N keeps the current version. Use `--no-prompt` for a
+report only. JSON, pipes, Stop hooks and CI never prompt. The background
+lookup runs at most daily outside CI. `SABLE_NO_UPDATE_CHECK=1` disables it.
+An explicit `sable upgrade --check` always asks npm immediately.
+
+When an agent sees the warning, tell the user what changed and offer the
+upgrade. Only install with their approval.
 
 `sable upgrade` does four things: it updates the package, prints the changelog's
 breaking and migration entries between the two versions, runs `sable migrate`
@@ -7519,6 +7525,49 @@ and the instructions block. Then:
 
 If the package was updated another way, run `sable migrate --from <old version>`,
 and `sable setup --agent --update` when `init` was skipped too.
+
+## Automatic updates on GitHub
+
+Run once in the app that uses the npm package. The app needs a committed
+lockfile at the repository root.
+
+```sh
+pnpm exec sable setup --auto-update --dry-run
+pnpm exec sable setup --auto-update
+```
+
+1. Review and commit `.github/workflows/sable-update.yml` to the default branch.
+   Setup detects pnpm, npm, Yarn or Bun. In a workspace, run from the app
+   directory and use `--root ../..` if Git cannot identify the repository root.
+   The workflow checks that app. Setup preserves any existing edits.
+2. In GitHub, allow Actions to create pull requests. Enable squash merging
+   and auto-merge. Branch rules and required reviews still apply. When
+   repository settings prevent a merge, review the PR manually.
+3. For deployment workflows triggered by a push to the default branch, or
+   automatic PR checks that need a separate GitHub identity, configure the
+   repository secret `SABLE_UPDATE_TOKEN`. Use a fine-grained token scoped to
+   this repository with Contents and Pull requests read/write permissions.
+   Without it, the workflow uses GitHub's built-in token. Pushes made with
+   that token do not start other Actions workflows and PR checks may require
+   approval. See [GitHub's token behavior](https://docs.github.com/en/actions/concepts/security/github_token).
+4. Check the commands in the verification job. The default scripts are
+   `typecheck` (also accepts `type-check` or `check:types`), `test:ci` (or
+   `test:run` or `test`), and `build`. Missing scripts block automatic merging.
+   Adapt these commands for your app, including any visual checks you need.
+5. Run **Update Sable** from the Actions tab to check now. It also runs daily
+   at 06:17 UTC. Delete the workflow or disable it in Actions to opt out.
+
+The workflow updates tracked files on a dedicated branch and opens a PR. It
+installs from the proposed lockfile in a fresh job, checks the installed
+version and remaining migrations, and runs Sable and the app's checks at the
+proposed commit. Only a passing update without breaking notes, versioned
+migrations, a major version change or missing release history qualifies for
+automatic merging. Review other updates on the PR. Setup and verification run
+with read-only repository permissions. Only the PR and merge jobs can write.
+
+An app's deployment stays with its existing pipeline. To adopt a new Canvas
+preset, save the exported file, validate it and regenerate its CSS as described
+in [using-presets.md](./llms/tasks/using-presets.md). Upgrading preserves the app's theme.
 
 ## The skill entries
 
@@ -8770,7 +8819,7 @@ Each step is 4px apart, so common insets land on a real step. Themes and the cus
 
 ## Rules
 
-1. **Use the theme radius for spacing and nesting. Sable smooths the painted corners automatically.** Where CSS corner-shape is available, rounded rectangles and squares use squircle corners with twice the nominal radius. Capsules use a gentler curve to keep their round ends. Circles stay round and a zero radius stays square. Other browsers keep the original radii.
+1. **Use the theme radius for spacing and nesting. Sable smooths the painted corners automatically.** Set --theme-corner-smoothing from 0 for standard round corners to 1 (the default) for squircles. At 1, rounded squares and rectangles use twice the nominal radius. Capsules use a gentler curve. Circles stay round and a zero radius stays square. Browsers without CSS corner-shape keep the original radii.
 2. **Nested corners are concentric: inner radius = outer radius − inset. Write it as rounded-concentric-<outer>/<inset>, not a hardcoded step.** A 12px popover with 4px padding takes 8px items. The utility computes the subtraction from the live tokens, so the pair stays concentric when a theme or the customizer rescales the radius ladder; a hardcoded rounded-sm drifts.
 3. **A list of rows inside a rounded popup uses popup-inset on the popup, rounded-popup-item on the rows and popup-bleed on a separator.** All three derive from the popup's radius: the inset grows to a third of it (never below --spacing(1), so density moves it too), the rows take what is left after the inset and the 1px border, and a separator bleeds by exactly the inset. A rounder look gets more room instead of rows that round into pills; the default ladder lands on a 4px inset and 7px rows. *Enforced by sable-lint: popup-separator-bleed.*
 4. **A Button, Pill or Badge gets its look from a variant, never from override classes.** border, bg, rounded, ring and shadow classes on a component fight the variant's own hover, selected and focus states, and give one call site a look no other site can ask for. Use the variant that exists (Button variant="floating" over content, "on-color" on a fill; Pill appearance="outline"; Badge appearance and tone) or add one to the component. *Enforced by sable-lint: component-restyle.*

@@ -1022,6 +1022,42 @@ describe("sable check", () => {
 		}
 	}, 60_000)
 
+	it("installs the opt-in workflow once, preserves edits, and gates the exact tested head", () => {
+		const root = project()
+		try {
+			writeFileSync(join(root, "pnpm-lock.yaml"), "")
+			const file = join(root, ".github", "workflows", "sable-update.yml")
+			const setup = (...args: string[]) => runIn(root, ["setup", "--auto-update", "--json", ...args])
+			expect(JSON.parse(setup("--dry-run").out).data.dryRun).toBe(true)
+			expect(existsSync(file)).toBe(false)
+			expect(JSON.parse(setup().out).type).toBe("setup.auto-update")
+			const yaml = readFileSync(file, "utf8")
+			expect(yaml).not.toContain("@@")
+			for (const step of ["cron:", "pnpm install --frozen-lockfile", "pnpm exec sable upgrade --check --json", "upgrade --to", "gh pr create", "ref: ${{ needs.propose.outputs.head }}", "migrate --from", "pnpm exec sable check", "run_script typecheck", "run_script test:ci", "run_script build", "needs.verify.outputs.eligible == 'true'", "--match-head-commit"])
+				expect(yaml).toContain(step)
+			expect(JSON.parse(setup().out).data.status).toBe("Already installed")
+			writeFileSync(file, "# customized")
+			expect(setup().code).toBe(1)
+			expect(readFileSync(file, "utf8")).toBe("# customized")
+		} finally {
+			rmSync(root, { recursive: true, force: true })
+		}
+	})
+
+	it("requires a lockfile, rejects local installs, and pins upgrades to stable versions", () => {
+		const root = project()
+		try {
+			expect(runIn(root, ["setup", "--auto-update"]).code).toBe(1)
+			expect(runIn(root, ["upgrade", "--to", "latest", "--dry-run"]).code).toBe(1)
+			writeFileSync(join(root, "pnpm-lock.yaml"), "")
+			expect(runIn(root, ["upgrade", "--to", "0.39.0", "--dry-run"]).out).toContain("pnpm add @sableui/react@0.39.0")
+			writeFileSync(join(root, "package.json"), JSON.stringify({ dependencies: { "@sableui/react": "workspace:*" } }))
+			expect(runIn(root, ["setup", "--auto-update"]).code).toBe(1)
+		} finally {
+			rmSync(root, { recursive: true, force: true })
+		}
+	})
+
 	it("upgrade plans the package update, then hands over to init, and leaves a local copy alone", () => {
 		const root = project()
 		try {

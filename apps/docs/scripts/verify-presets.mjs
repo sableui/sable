@@ -36,7 +36,7 @@ const readTokens = () => page.evaluate(() => {
 	document.documentElement.appendChild(probe)
 	const duration = Number.parseFloat(getComputedStyle(probe).transitionDuration)
 	probe.remove()
-	return { background: style.getPropertyValue("--background").trim(), primary: style.getPropertyValue("--primary").trim(), radius: style.getPropertyValue("--theme-radius-md").trim(), spacing: style.getPropertyValue("--spacing").trim(), weight: style.getPropertyValue("--type-heading-weight").trim(), leading: style.getPropertyValue("--leading-scale").trim(), font: style.getPropertyValue("--font-sans").trim(), motion: Number.parseFloat(style.getPropertyValue("--motion-scale")), duration, chrome: panel ? getComputedStyle(panel).getPropertyValue("--font-sans").trim() : "" }
+	return { smoothing: style.getPropertyValue("--theme-corner-smoothing").trim(), background: style.getPropertyValue("--background").trim(), primary: style.getPropertyValue("--primary").trim(), radius: style.getPropertyValue("--theme-radius-md").trim(), spacing: style.getPropertyValue("--spacing").trim(), weight: style.getPropertyValue("--type-heading-weight").trim(), leading: style.getPropertyValue("--leading-scale").trim(), font: style.getPropertyValue("--font-sans").trim(), motion: Number.parseFloat(style.getPropertyValue("--motion-scale")), duration, chrome: panel ? getComputedStyle(panel).getPropertyValue("--font-sans").trim() : "" }
 })
 /**
  * The rendered canvas, not a hand-picked token list: computed type, spacing,
@@ -45,7 +45,7 @@ const readTokens = () => page.evaluate(() => {
  * Airy leading changed ~1,500 line heights while every listed token matched).
  */
 const readRendered = () => page.evaluate(() => {
-	const props = ["line-height", "font-size", "font-weight", "font-family", "letter-spacing", "border-top-left-radius", "padding-top", "padding-left", "row-gap", "color", "background-color", "box-shadow"]
+	const props = ["line-height", "font-size", "font-weight", "font-family", "letter-spacing", "border-top-left-radius", "corner-shape", "padding-top", "padding-left", "row-gap", "color", "background-color", "box-shadow"]
 	return Array.from(document.querySelectorAll('[role="tabpanel"] *')).slice(0, 2500).map(element => {
 		const style = getComputedStyle(element)
 		return props.map(name => style.getPropertyValue(name)).join("|")
@@ -63,6 +63,18 @@ try {
 	await page.goto(`${url}/customize?theme=prism&mode=dark`, { waitUntil: "networkidle0" })
 	await page.waitForSelector('aside[aria-label="Customize"]')
 	await page.evaluate(() => document.fonts.ready)
+	const smoothingThumb = () => page.$('::-p-aria(Corner smoothing[role="slider"])')
+	const smoothing = await smoothingThumb()
+	assert(smoothing, "Missing corner smoothing control")
+	assert.equal(await smoothing.evaluate(el => el.getAttribute("aria-valuenow")), "100")
+	await smoothing.focus()
+	await page.keyboard.press("Home")
+	await page.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue("--theme-corner-smoothing").trim() === "0")
+	for (let i = 0; i < 5; i++) await page.keyboard.press("PageUp")
+	await page.waitForFunction(() => Number(getComputedStyle(document.documentElement).getPropertyValue("--theme-corner-smoothing")) === 0.5)
+	await page.keyboard.press("Delete")
+	await page.waitForFunction(() => !getComputedStyle(document.documentElement).getPropertyValue("--theme-corner-smoothing").trim())
+	await page.keyboard.press("Home")
 	const character = await page.$('::-p-aria(Character[role="slider"])')
 	await character.focus()
 	await page.keyboard.press("ArrowRight")
@@ -73,13 +85,15 @@ try {
 	await page.keyboard.up("Shift")
 	await page.waitForFunction(() => localStorage.getItem("sable-docs-look"))
 	await click("Relaxed")
+	await page.waitForFunction(() => Number(getComputedStyle(document.documentElement).getPropertyValue("--motion-scale")) === 1.4)
 	const starting = await readTokens()
+	assert.equal(starting.smoothing, "0")
 	const startingRendered = await readRendered()
 	assert(startingRendered.length > 1000, "Canvas did not render")
 	await click("Export")
 	await enter("Preset name", "Prism personal")
 	await enter("Design notes (optional)", "Compact technical composition with clear product hierarchy and restrained motion.")
-	await click("Download preset")
+	await click("Download")
 	const downloaded = resolve(scratch, "prism-personal.json")
 	await page.waitForFunction(() => document.querySelector('aside[aria-label="Customize"] [role="status"]')?.textContent?.includes("Downloaded prism-personal"))
 	for (let i = 0; i < 30 && !existsSync(downloaded); i++) await new Promise(done => setTimeout(done, 100))
@@ -88,6 +102,7 @@ try {
 	const check = JSON.parse(execFileSync(process.execPath, [cli, "preset", "--check", downloaded, "--json"], { cwd: root, encoding: "utf8" }))
 	assert(check.data.valid, "Canvas exported an invalid preset")
 	assert.equal(record.tokens.dark.primary, starting.primary)
+	for (const mode of ["light", "dark"]) assert.equal(record.tokens[mode]["theme-corner-smoothing"], starting.smoothing)
 	assert.equal(record.tokens.dark["theme-radius-md"], starting.radius)
 	assert.equal(record.fonts.sans, starting.font)
 	assert.equal(record.tokens.dark.spacing, starting.spacing)
@@ -100,7 +115,7 @@ try {
 	// OS reduced motion pins --motion-scale to 0 on the page; the export must
 	// still carry the look's own speed (Relaxed), not freeze the app's motion.
 	await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }])
-	await click("Download preset")
+	await click("Download")
 	await page.waitForFunction(() => document.querySelector('aside[aria-label="Customize"] [role="status"]')?.textContent?.includes("Downloaded prism-personal"))
 	await new Promise(done => setTimeout(done, 300))
 	const reduced = JSON.parse(readFileSync(downloaded, "utf8"))
@@ -123,9 +138,10 @@ try {
 	const importedDiffs = renderedDiffs(startingRendered, await readRendered())
 	assert.equal(importedDiffs.length, 0, `Imported preset renders ${importedDiffs.length} canvas elements differently from the look it was exported from`)
 	await page.reload({ waitUntil: "networkidle0" })
+	assert.equal(await (await smoothingThumb()).evaluate(el => el.getAttribute("aria-valuenow")), "0", "Preset smoothing did not survive reload")
 	assert.equal(await page.evaluate(() => document.documentElement.getAttribute("data-sable-theme")), "prism-personal", "Imported preset did not survive reload")
 	await click("Export")
-	await click("Download preset")
+	await click("Download")
 	await page.waitForFunction(() => document.querySelector('aside[aria-label="Customize"] [role="status"]')?.textContent?.includes("Downloaded prism-personal"))
 	await new Promise(done => setTimeout(done, 300))
 	assert.equal(JSON.parse(readFileSync(downloaded, "utf8")).revision, 2, "Edited preset revision did not advance")
@@ -145,7 +161,7 @@ try {
 	await page.goto(`${url}/build-with-sable`, { waitUntil: "networkidle0" })
 	assert(await page.evaluate(() => document.querySelector("h1")?.textContent === "Build with Sable"), "Workflow guide does not render")
 	assert.deepEqual(errors, [], "Browser reported errors")
-	writeFileSync(resolve(output, "result.json"), JSON.stringify({ passed: true, checkedAt: new Date().toISOString(), checks: ["customized export", "CLI validation", "snapshot preserves preview", "rendered canvas parity after import", "Airy leading exported", "reduced-motion export keeps the motion scale", "import and inspector isolation", "reload persistence", "revision", "invalid import recovery", "both modes", "mobile overflow", "workflow guide"], errors }, null, 2))
+	writeFileSync(resolve(output, "result.json"), JSON.stringify({ passed: true, checkedAt: new Date().toISOString(), checks: ["customized export", "corner smoothing reset and persistence", "CLI validation", "snapshot preserves preview", "rendered canvas parity after import", "Airy leading exported", "reduced-motion export keeps the motion scale", "import and inspector isolation", "reload persistence", "revision", "invalid import recovery", "both modes", "mobile overflow", "workflow guide"], errors }, null, 2))
 	console.log("Preset workflow passes: Canvas export/import, CLI validation, preview parity, persistence, revision, invalid input recovery, mobile layout, and the workflow guide.")
 } finally {
 	await browser.close()

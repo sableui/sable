@@ -159,6 +159,7 @@ const CHROME_RESET = `
 }
 [data-canvas-chrome] {
 	--spacing: 0.25rem; --baseline-step: 0.25rem; --leading-scale: 1;
+	--theme-corner-smoothing: 1;
 	--theme-radius-xs: 4px; --theme-radius-sm: 8px; --theme-radius-md: 12px; --theme-radius-lg: 16px; --theme-radius-xl: 20px;
 	--font-sans: "Figtree", "Figtree Fallback", system-ui, sans-serif; --font-mono: "DM Mono", "DM Mono Fallback", ui-monospace, monospace; --font-display: var(--font-sans);
 	--type-title-sm-size: 0.875rem; --type-title-lg-size: 1rem; --type-body-sm-size: 0.8125rem; --type-body-md-size: 0.9375rem;
@@ -311,6 +312,8 @@ function readThemeBase(themeId: string): ThemeBase {
 	if (sheet) sheet.disabled = true
 	const computed = getComputedStyle(document.documentElement)
 	const read = (name: string) => computed.getPropertyValue(name).trim()
+	const smoothingToken = Number(read("--theme-corner-smoothing") || "1")
+	const smoothing = Number.isFinite(smoothingToken) ? Math.round(100 * Math.max(0, Math.min(1, smoothingToken))) : 100
 	const radius: Record<string, string> = {}
 	for (const step of RADIUS_STEPS) radius[step] = read(`--theme-radius-${step}`)
 	const control: Record<string, string> = {}
@@ -333,10 +336,10 @@ function readThemeBase(themeId: string): ThemeBase {
 	const motionBaseMs = (Number.parseFloat(getComputedStyle(probe).transitionDuration) || 0.2) * 1000
 	probe.remove()
 	if (sheet) sheet.disabled = false
-	return { radius, control, typeSize, colors, rootPx, motionBaseMs, shadows, rhythm }
+	return { radius, smoothing, control, typeSize, colors, rootPx, motionBaseMs, shadows, rhythm }
 }
 
-const EMPTY_BASE: ThemeBase = { radius: {}, typeSize: {}, control: {}, colors: null, rootPx: 16, motionBaseMs: 200, shadows: null, rhythm: DEFAULT_RHYTHM }
+const EMPTY_BASE: ThemeBase = { radius: {}, smoothing: 100, typeSize: {}, control: {}, colors: null, rootPx: 16, motionBaseMs: 200, shadows: null, rhythm: DEFAULT_RHYTHM }
 
 export function CustomizerProvider({ children }: { children: ReactNode }) {
 	const { themeId, setThemeId, setPreference, presets } = useTheme()

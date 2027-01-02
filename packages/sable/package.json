@@ -1,6 +1,6 @@
 {
 	"name": "@sableui/react",
-	"version": "0.38.0",
+	"version": "0.39.0",
 	"description": "Sable: themeable React components, layout patterns, and tools for coding agents.",
 	"type": "module",
 	"sideEffects": [
@@ -155,6 +155,8 @@
 		"scripts/patches.mjs",
 		"scripts/gaps.mjs",
 		"scripts/update-check.mjs",
+		"scripts/auto-update.mjs",
+		"scripts/sable-update.yml",
 		"scripts/preset-drift.mjs",
 		"scripts/sources.mjs",
 		"scripts/wiring.mjs",

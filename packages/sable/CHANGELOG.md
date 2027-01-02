@@ -1,5 +1,13 @@
 # What's new
 
+## 0.39.0
+
+### Corner smoothing and app updates
+
+- **Adjust corner smoothing in Canvas.** Use Simple → Shape or Advanced → Corners. The setting ranges from 0% for circular arcs to 100% for the current Sable curves. Saved looks, share links and exported presets carry the setting. Apps can set `--theme-corner-smoothing` from 0 to 1.
+- **Update from the terminal after `sable check`.** Accept the prompt to install the offered release, update app code and agent instructions, and repeat the same checks. Use `--no-prompt` to keep the report unattended.
+- **Opt in to daily upgrade pull requests with `sable setup --auto-update`.** The generated GitHub Actions workflow checks the proposed commit and leaves changes that need review open. See `sable docs upgrading-sable` for setup and permissions.
+
 ## 0.38.0
 
 ### Smoother corners and balanced pill labels

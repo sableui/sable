@@ -50,6 +50,8 @@ export interface Look {
 	airy: number | null
 	/** Corners, 0 (square) – 100 (very round). null = the preset's ladder. */
 	corners: number | null
+	/** 0 = circular arcs, 100 = full smoothing. Independent of radius. */
+	smoothing: number | null
 	/** Depth, 0 (flat) – 100 (lifted). null = the preset's shadows as shipped. */
 	depth: number | null
 	/** The shape of a shadow: the preset's own, or a recipe (see shadow.ts). */
@@ -114,6 +116,7 @@ export const DEFAULT_LOOK: Look = {
 	bold: null,
 	airy: null,
 	corners: null,
+	smoothing: null,
 	depth: null,
 	shadows: "theme",
 	statusLean: null,
@@ -195,6 +198,7 @@ const presetTypeSize = (base: ThemeBase, tier: string): string | undefined =>
 /** The active preset's own values, read before any override applies. */
 export interface ThemeBase {
 	radius: Record<string, string>
+	smoothing: number
 	typeSize: Record<string, string>
 	control: Record<string, string>
 	colors: ResolvedTheme | null
@@ -800,17 +804,6 @@ const RADIUS_CEILING: Record<(typeof RADIUS_STEPS)[number], string> = {
 	xl: "28px",
 }
 
-/**
- * One step's radius in px at a Corners setting — the same curve shapeDecls
- * writes as CSS, so the slider's preview shows what the page will get.
- */
-export function cornerRadius(step: (typeof RADIUS_STEPS)[number], presetPx: number, corners: number): number {
-	const t = corners / 100
-	if (t <= 0.5) return presetPx * (t / 0.5)
-	const ceiling = Number.parseFloat(RADIUS_CEILING[step])
-	return Math.min(presetPx + (ceiling - presetPx) * ((t - 0.5) / 0.5), ceiling)
-}
-
 /** Sable's own radius ladder, for sizing a preset that ships square. */
 const SQUARE_LADDER: Record<(typeof RADIUS_STEPS)[number], number> = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20 }
 
@@ -851,9 +844,9 @@ function rhythmDecls(look: Look, base: ThemeBase, decls: readonly string[]): str
 	return []
 }
 
-/** Mode-independent declarations: shape, scale, weight, type, motion. */
-function shapeDecls(look: Look, base: ThemeBase): string[] {
-	const out: string[] = []
+/** The canvas and the isolated shape preview use the same radius overrides. */
+export function radiusValues(look: Look, base: ThemeBase): Record<string, string> {
+	const out: Record<string, string> = {}
 
 	if (look.radiusBase != null) {
 		const md = toPx(base.radius.md, base.rootPx)
@@ -861,13 +854,13 @@ function shapeDecls(look: Look, base: ThemeBase): string[] {
 			const f = look.radiusBase / md
 			for (const step of RADIUS_STEPS) {
 				const value = base.radius[step]
-				if (value) out.push(`--theme-radius-${step}: min(${scaleLength(value, f)}, ${RADIUS_CEILING[step]});`)
+				if (value) out[step] = `min(${scaleLength(value, f)}, ${RADIUS_CEILING[step]})`
 			}
 		} else {
 			// A square preset (Meridian) has no ladder to scale, so an exact medium
 			// radius sets Sable's own ladder in proportion to it.
 			const f = look.radiusBase / 12
-			for (const step of RADIUS_STEPS) out.push(`--theme-radius-${step}: min(${round(SQUARE_LADDER[step] * f, 0.5)}px, ${RADIUS_CEILING[step]});`)
+			for (const step of RADIUS_STEPS) out[step] = `min(${round(SQUARE_LADDER[step] * f, 0.5)}px, ${RADIUS_CEILING[step]})`
 		}
 	} else if (look.corners != null) {
 		// The round end tops out where nesting still works. A row inside a
@@ -885,13 +878,20 @@ function shapeDecls(look: Look, base: ThemeBase): string[] {
 			if (!raw) continue
 			// calc() rejects a unitless 0 beside a length.
 			const value = raw.trim() === "0" ? "0px" : raw
-			if (t <= 0.5) out.push(`--theme-radius-${step}: ${scaleLength(value, t / 0.5)};`)
+			if (t <= 0.5) out[step] = scaleLength(value, t / 0.5)
 			else {
 				const k = ((t - 0.5) / 0.5).toFixed(3)
-				out.push(`--theme-radius-${step}: min(calc(${value} + (${RADIUS_CEILING[step]} - ${value}) * ${k}), ${RADIUS_CEILING[step]});`)
+				out[step] = `min(calc(${value} + (${RADIUS_CEILING[step]} - ${value}) * ${k}), ${RADIUS_CEILING[step]})`
 			}
 		}
 	}
+	return out
+}
+
+/** Mode-independent declarations: shape, scale, weight, type, motion. */
+function shapeDecls(look: Look, base: ThemeBase): string[] {
+	const out = Object.entries(radiusValues(look, base)).map(([step, value]) => `--theme-radius-${step}: ${value};`)
+	if (look.smoothing != null) out.push(`--theme-corner-smoothing: ${look.smoothing / 100};`)
 	// Fields: the theme's field pair, which every text field reads through its shell.
 	if (look.fields === "filled") out.push("--theme-field: var(--muted);", "--theme-field-border: transparent;")
 	if (look.fields === "outline") out.push("--theme-field: var(--card);", "--theme-field-border: var(--input);")
@@ -1136,6 +1136,7 @@ export const NUMERIC_RANGES: Record<NumericKey, readonly [number, number]> = {
 	bold: [0, 100],
 	airy: [0, 100],
 	corners: [0, 100],
+	smoothing: [0, 100],
 	depth: [0, 100],
 	statusLean: [0, 100],
 	harmony: [0, 200],

@@ -100,7 +100,7 @@ export const INTERNAL_UTILITIES: readonly string[] = [
 	// Paint the existing radius ladder documented in foundations/shape.
 	// The derived radii belong to the component that measures the surface.
 	"rounded-*", "rounded-xs", "rounded-sm", "rounded-md", "rounded-lg", "rounded-xl",
-	"rounded-surface-*", "rounded-button",
+	"rounded-surface-*", "rounded-button", "sable-smooth-corners",
 ]
 
 export const UTILITY_DOCS: UtilityDoc[] = [

@@ -40,6 +40,18 @@ describe("surface contrast", () => {
 })
 
 describe("portable Sable presets", () => {
+	it("accepts optional corner smoothing from round to fully smoothed", () => {
+		const preset = fixture()
+		for (const value of ["0", "0.35", "1"]) {
+			preset.tokens.shared["theme-corner-smoothing"] = value
+			expect(presetCss(parsePreset(preset))).toContain(`--theme-corner-smoothing: ${value};`)
+		}
+		for (const value of ["-1", "2", "50%", "sharp"]) {
+			preset.tokens.shared["theme-corner-smoothing"] = value
+			expect(validatePreset(preset).join(" ")).toContain("theme-corner-smoothing")
+		}
+	})
+
 	it("keeps nominal durations connected to the live motion policy without scaling references twice", () => {
 		const preset = fixture()
 		preset.tokens.shared["motion-duration-enter"] = "240ms"
