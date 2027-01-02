@@ -11,9 +11,15 @@ pnpm exec sable upgrade --check   # is there a newer release? installs nothing
 pnpm exec sable upgrade
 ```
 
-When `sable doctor` or `sable check` warns that a newer Sable is out, tell the
-user what it lists and offer the upgrade. Do not upgrade unasked: a release can
-change how things render, and that is theirs to accept.
+In a terminal, `sable check` offers a newer release after its report. Enter or
+Y installs the version shown, runs the upgrade steps below and repeats the same
+check with the new CLI. N keeps the current version. Use `--no-prompt` for a
+report only. JSON, pipes, Stop hooks and CI never prompt. The background
+lookup runs at most daily outside CI. `SABLE_NO_UPDATE_CHECK=1` disables it.
+An explicit `sable upgrade --check` always asks npm immediately.
+
+When an agent sees the warning, tell the user what changed and offer the
+upgrade. Only install with their approval.
 
 `sable upgrade` does four things: it updates the package, prints the changelog's
 breaking and migration entries between the two versions, runs `sable migrate`
@@ -33,6 +39,49 @@ and the instructions block. Then:
 
 If the package was updated another way, run `sable migrate --from <old version>`,
 and `sable setup --agent --update` when `init` was skipped too.
+
+## Automatic updates on GitHub
+
+Run once in the app that uses the npm package. The app needs a committed
+lockfile at the repository root.
+
+```sh
+pnpm exec sable setup --auto-update --dry-run
+pnpm exec sable setup --auto-update
+```
+
+1. Review and commit `.github/workflows/sable-update.yml` to the default branch.
+   Setup detects pnpm, npm, Yarn or Bun. In a workspace, run from the app
+   directory and use `--root ../..` if Git cannot identify the repository root.
+   The workflow checks that app. Setup preserves any existing edits.
+2. In GitHub, allow Actions to create pull requests. Enable squash merging
+   and auto-merge. Branch rules and required reviews still apply. When
+   repository settings prevent a merge, review the PR manually.
+3. For deployment workflows triggered by a push to the default branch, or
+   automatic PR checks that need a separate GitHub identity, configure the
+   repository secret `SABLE_UPDATE_TOKEN`. Use a fine-grained token scoped to
+   this repository with Contents and Pull requests read/write permissions.
+   Without it, the workflow uses GitHub's built-in token. Pushes made with
+   that token do not start other Actions workflows and PR checks may require
+   approval. See [GitHub's token behavior](https://docs.github.com/en/actions/concepts/security/github_token).
+4. Check the commands in the verification job. The default scripts are
+   `typecheck` (also accepts `type-check` or `check:types`), `test:ci` (or
+   `test:run` or `test`), and `build`. Missing scripts block automatic merging.
+   Adapt these commands for your app, including any visual checks you need.
+5. Run **Update Sable** from the Actions tab to check now. It also runs daily
+   at 06:17 UTC. Delete the workflow or disable it in Actions to opt out.
+
+The workflow updates tracked files on a dedicated branch and opens a PR. It
+installs from the proposed lockfile in a fresh job, checks the installed
+version and remaining migrations, and runs Sable and the app's checks at the
+proposed commit. Only a passing update without breaking notes, versioned
+migrations, a major version change or missing release history qualifies for
+automatic merging. Review other updates on the PR. Setup and verification run
+with read-only repository permissions. Only the PR and merge jobs can write.
+
+An app's deployment stays with its existing pipeline. To adopt a new Canvas
+preset, save the exported file, validate it and regenerate its CSS as described
+in [using-presets.md](./using-presets.md). Upgrading preserves the app's theme.
 
 ## The skill entries
 

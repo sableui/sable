@@ -1,0 +1,189 @@
+# Installed by sable setup --auto-update. Only the read-only jobs execute app code.
+name: Update Sable
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: sable-update
+  cancel-in-progress: false
+env:
+  APP: @@APP@@
+  BASE: ${{ github.event.repository.default_branch }}
+
+jobs:
+  prepare:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      from: ${{ steps.version.outputs.from }}
+      to: ${{ steps.version.outputs.to }}
+      upgraded: ${{ steps.upgrade.outcome }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+@@SETUP@@
+      - id: version
+        name: Check npm for a newer release
+        shell: bash
+        run: |
+          cd -- "$APP"
+          report=$(@@CLI@@ upgrade --check --json)
+          jq -e '.type == "upgrade.check" and (.data.behind | type == "boolean")' <<< "$report"
+          if jq -e '.data.behind' <<< "$report"; then
+            for pair in from:installed to:latest; do
+              version=$(jq -er --arg key "${pair#*:}" '.data[$key]' <<< "$report")
+              [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+              echo "${pair%:*}=$version" >> "$GITHUB_OUTPUT"
+            done
+          fi
+      - id: upgrade
+        name: Install the checked version and migrate the app
+        if: steps.version.outputs.to
+        continue-on-error: true
+        env:
+          TO: ${{ steps.version.outputs.to }}
+        run: |
+          cd -- "$APP"
+          @@CLI@@ upgrade --to "$TO" --no-hook
+      - name: Collect tracked changes for review, even if setup needs help
+        if: steps.version.outputs.to
+        run: |
+          git diff --binary HEAD -- . ':!.github/workflows' > "$RUNNER_TEMP/sable.patch"
+          test -s "$RUNNER_TEMP/sable.patch"
+      - uses: actions/upload-artifact@v7
+        if: steps.version.outputs.to
+        with:
+          name: sable-patch
+          path: ${{ runner.temp }}/sable.patch
+          retention-days: 1
+          overwrite: true
+
+  propose:
+    needs: prepare
+    if: needs.prepare.outputs.to
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      head: ${{ steps.pr.outputs.head }}
+      number: ${{ steps.pr.outputs.number }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.SABLE_UPDATE_TOKEN || github.token }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: sable-patch
+          path: ${{ runner.temp }}/patch
+      - id: pr
+        name: Open or reuse the pull request without overwriting edits
+        shell: bash
+        env:
+          TO: ${{ needs.prepare.outputs.to }}
+          FROM: ${{ needs.prepare.outputs.from }}
+          GH_TOKEN: ${{ secrets.SABLE_UPDATE_TOKEN || github.token }}
+        run: |
+          [[ "$TO" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$FROM" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          branch="sable/upgrade-$TO"
+          git apply --cached --exclude='.github/workflows/*' "$RUNNER_TEMP/patch/sable.patch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update @sableui/react from $FROM to $TO"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            git fetch origin "refs/heads/$branch"
+            if ! git diff --quiet HEAD FETCH_HEAD; then
+              echo "The update branch differs from this proposal. Review the existing branch."
+              exit 1
+            fi
+            head=$(git rev-parse FETCH_HEAD)
+          else
+            git push origin "HEAD:refs/heads/$branch"
+            head=$(git rev-parse HEAD)
+          fi
+          number=$(gh pr list --base "$BASE" --head "$branch" --state open --json number --jq '.[0].number // empty')
+          if [[ -z "$number" ]]; then
+            link="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            url=$(gh pr create --base "$BASE" --head "$branch" --title "Update Sable to $TO" \
+              --body "Updates @sableui/react from $FROM to $TO. See [verification and release notes]($link). Breaking changes, migrations and failed checks need review.")
+            number=${url##*/}
+          fi
+          [[ "$number" =~ ^[0-9]+$ ]]
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+  verify:
+    needs: [prepare, propose]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      eligible: ${{ steps.notes.outputs.eligible }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.propose.outputs.head }}
+          persist-credentials: false
+@@SETUP@@
+      - id: notes
+        name: Check versions and reserve breaking changes for review
+        shell: bash
+        env:
+          FROM: ${{ needs.prepare.outputs.from }}
+          TO: ${{ needs.prepare.outputs.to }}
+        run: |
+          cd -- "$APP"
+          notes=$(@@CLI@@ upgrade --since "$FROM" --json)
+          jq -e --arg from "$FROM" --arg to "$TO" '.data.from == $from and .data.to == $to' <<< "$notes"
+          jq -r '.data | .reasons[]?, .entries[]?.text' <<< "$notes" >> "$GITHUB_STEP_SUMMARY"
+          if jq -e '.data.autoMerge == true and .data.entries == [] and .data.reasons == []' <<< "$notes"; then
+            echo 'eligible=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'Manual review required.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Check migrations, Sable, types, tests and build
+        shell: bash
+        env:
+          FROM: ${{ needs.prepare.outputs.from }}
+          UPGRADED: ${{ needs.prepare.outputs.upgraded }}
+        run: |
+          cd -- "$APP"
+          @@CLI@@ migrate --from "$FROM" --dry-run --json | jq -e '.data.findings == [] and .data.changes == []'
+          @@CLI@@ check
+          run_script() {
+            for script in "$@"; do
+              if jq -e --arg script "$script" '.scripts[$script]' package.json >/dev/null; then
+                @@PM@@ run "$script"
+                return
+              fi
+            done
+            echo "Missing verification script. Configure one of $* in package.json."
+            exit 1
+          }
+          run_script typecheck type-check check:types
+          run_script test:ci test:run test
+          run_script build
+          test "$UPGRADED" = success
+
+  merge:
+    needs: [prepare, propose, verify]
+    if: needs.prepare.outputs.upgraded == 'success' && needs.verify.outputs.eligible == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Merge only the verified commit, subject to repository rules
+        env:
+          GH_TOKEN: ${{ secrets.SABLE_UPDATE_TOKEN || github.token }}
+          PR: ${{ needs.propose.outputs.number }}
+          HEAD_SHA: ${{ needs.propose.outputs.head }}
+        run: |
+          current=$(gh api "repos/$GITHUB_REPOSITORY/commits/$BASE" --jq .sha)
+          test "$current" = "$GITHUB_SHA"
+          gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --auto --squash --match-head-commit "$HEAD_SHA"

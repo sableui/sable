@@ -11,6 +11,7 @@ import {
 	encodeLook,
 	lookDecls,
 	lookFromParams,
+	lookToParams,
 	sanitizeLook,
 	toCss,
 } from "../src/customizer/look"
@@ -25,6 +26,7 @@ import { labelContrast } from "@sableui/react/presets"
  */
 
 const BASE: ThemeBase = {
+	smoothing: 100,
 	radius: { xs: "4px", sm: "8px", md: "12px", lg: "16px", xl: "20px" },
 	typeSize: { "body-md": "0.9375rem", "heading-1": "2.25rem", "title-lg": "1rem" },
 	control: { xs: "28px", sm: "32px", md: "40px", cta: "44px", lg: "48px" },
@@ -60,6 +62,23 @@ function expectValid(look: Look) {
 	expect(css).not.toContain("display:none")
 	expect(css.match(/\{/g)?.length ?? 0).toBe(css.match(/\}/g)?.length ?? 0)
 }
+
+describe("corner smoothing", () => {
+	it.each([0, 35, 100])("keeps %i%% through storage, share links and CSS export without changing radius", (smoothing) => {
+		const look = { ...DEFAULT_LOOK, smoothing }
+		expect(decodeLook(encodeLook(look))).toEqual(look)
+		expect(lookFromParams(new URLSearchParams(lookToParams(look)))).toEqual(look)
+		const css = toCss(look, BASE, "sable")
+		expect(css).toContain(`--theme-corner-smoothing: ${smoothing / 100};`)
+		expect(css).not.toContain("--theme-radius-")
+	})
+
+	it("inherits the preset unless overridden and clamps values from links", () => {
+		expect(toCss(DEFAULT_LOOK, BASE, "sable")).not.toContain("--theme-corner-smoothing")
+		expect(lookFromParams(new URLSearchParams("smoothing=-1")).smoothing).toBe(0)
+		expect(lookFromParams(new URLSearchParams("smoothing=101")).smoothing).toBe(100)
+	})
+})
 
 describe("sanitizeLook", () => {
 	it("passes a valid look through unchanged", () => {

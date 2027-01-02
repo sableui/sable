@@ -129,6 +129,16 @@ async function verifyCorners(page) {
 		check(child, 9999, "superellipse(1)")
 		child.className = "sable-pill rounded-full"
 		check(child, 9999, "superellipse(1.16)")
+		probe.style.setProperty("--theme-corner-smoothing", "0.5")
+		check(probe, smooth ? 24 : 16, "superellipse(1.5)")
+		check(child, 9999, "superellipse(1.08)")
+		child.className = "rounded-full"
+		check(child, 9999, "superellipse(1)")
+		probe.style.setProperty("--theme-corner-smoothing", "0")
+		check(probe, 16, "superellipse(1)")
+		child.className = "sable-pill rounded-full"
+		check(child, 9999, "superellipse(1)")
+		probe.style.removeProperty("--theme-corner-smoothing")
 		probe.style.setProperty("--theme-radius-lg", "0px")
 		check(probe, 0, "superellipse(2)")
 		probe.remove()

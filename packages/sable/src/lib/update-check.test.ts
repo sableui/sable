@@ -1,9 +1,10 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { PassThrough } from "node:stream"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 // @ts-expect-error Plain JS tool shipped with the CLI.
-import { breakingNotes, changelogBreaking, changelogHeadlines, updateCheck, updateCheckDisabled, updateSummary } from "../../scripts/update-check.mjs"
+import { canOfferUpgrade, confirmUpgrade, upgradeNotes, breakingNotes, changelogBreaking, changelogHeadlines, updateCheck, updateCheckDisabled, updateSummary } from "../../scripts/update-check.mjs"
 
 const CHANGELOG = [
 	"# What's new",
@@ -42,6 +43,36 @@ beforeEach(() => {
 	cacheFile = join(dir, "cache.json")
 })
 afterEach(() => rmSync(dir, { recursive: true, force: true }))
+
+describe("update offers", () => {
+	const update = { installed: "0.26.0", latest: "0.28.0", behind: true, headlines: [] }
+	it("only prompts in a human terminal for a stable newer release", () => {
+		const terminal = { tty: true, json: false, flags: new Set(), env: {} }
+		expect(canOfferUpgrade(update, terminal)).toBe(true)
+		for (const options of [{ tty: false }, { json: true }, { flags: new Set(["stop-hook"]) }, { flags: new Set(["no-prompt"]) }, { env: { CI: "true" } }])
+			expect(canOfferUpgrade(update, { ...terminal, ...options })).toBe(false)
+		for (const other of [null, { ...update, behind: false }, { ...update, latest: "1.0.0-beta" }])
+			expect(canOfferUpgrade(other, terminal)).toBe(false)
+	})
+
+	it.each([["yes", true], ["Y", true], ["", true], ["n", false], ["typo", false]] as const)("handles %j at the prompt", async (answer, accepted) => {
+		const input = new PassThrough()
+		const output = new PassThrough()
+		const result = confirmUpgrade(update, input, output)
+		input.end(answer + "\n")
+		expect(await result).toBe(accepted)
+		expect(output.read().toString()).toContain("0.26.0 → 0.28.0")
+	})
+
+	it("reserves missing history, major releases, migration steps and breaking notes for review", () => {
+		const notes = (log = CHANGELOG, to = "0.28.0", steps: unknown[] = []) => upgradeNotes(log, "0.26.0", to, steps)
+		expect(notes().autoMerge).toBe(true)
+		expect(notes("", "0.28.0").autoMerge).toBe(false)
+		expect(notes(CHANGELOG + "\n## 1.0.0\n", "1.0.0").autoMerge).toBe(false)
+		expect(notes(CHANGELOG, "0.28.0", [{ version: "0.27.0", summary: "New defaults" }]).autoMerge).toBe(false)
+		expect(notes(CHANGELOG.replace("A second thing", "Breaking: removed a prop")).autoMerge).toBe(false)
+	})
+})
 
 describe("update check", () => {
 	it("reads every bullet's lead from a changelog, joined across a line break", () => {

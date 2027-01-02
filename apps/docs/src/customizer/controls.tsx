@@ -26,7 +26,7 @@ import {
 	TooltipTrigger,
 	cn,
 } from "@sableui/react"
-import { type KeyboardEvent, type PointerEvent, type ReactElement, type ReactNode, useEffect, useMemo, useRef, useState } from "react"
+import { type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactElement, type ReactNode, useEffect, useMemo, useRef, useState } from "react"
 import { useTheme } from "../theme"
 import { formatOklch } from "./color"
 import { useLiveColors } from "./apply"
@@ -310,28 +310,37 @@ export function HueStrip({
  */
 export function ShapePreview({
 	radius,
+	smoothing,
 	shadow,
 }: {
-	/** Radius per step in px. */
-	radius: Record<"xs" | "sm" | "md" | "lg", number>
+	radius: Record<string, string>
+	smoothing: number
 	/** box-shadow per preview step, for the current mode. */
 	shadow: { sm: string; md: string; xl: string } | null
 }) {
-	const r = (step: keyof typeof radius) => `${Math.round(radius[step])}px`
+	const corners = {
+		"--theme-corner-smoothing": smoothing / 100,
+		"--theme-radius-lg": radius.lg,
+		"--theme-radius-md": radius.md,
+		"--theme-radius-sm": radius.sm,
+		"--theme-radius-xs": radius.xs,
+	} as CSSProperties
 	return (
 		<div className="flex h-24 items-center justify-center gap-4 overflow-hidden rounded-md sable-well px-4" aria-hidden>
-			<span className="flex h-14 w-20 flex-col justify-end gap-1.5 bg-popover p-2" style={{ borderRadius: r("lg"), boxShadow: shadow?.sm }}>
-				<span className="h-1 w-10 rounded-full bg-hairline-strong" />
-				<span className="h-3 w-8 bg-foreground" style={{ borderRadius: r("xs") }} />
-			</span>
-			<span className="grid h-16 w-14 content-start gap-1.5 bg-popover p-2" style={{ borderRadius: r("md"), boxShadow: shadow?.md }}>
-				<span className="h-1 w-8 rounded-full bg-hairline-strong" />
-				<span className="h-1 w-6 rounded-full bg-hairline-strong" />
-				<span className="h-1 w-7 rounded-full bg-hairline-strong" />
-			</span>
-			<span className="flex h-8 w-20 items-center gap-1.5 bg-popover px-2" style={{ borderRadius: r("sm"), boxShadow: shadow?.xl }}>
-				<span className="size-2 rounded-full bg-foreground" />
-				<span className="h-1 w-10 rounded-full bg-hairline-strong" />
+			<span className="contents" style={corners}>
+				<span className="flex h-14 w-20 flex-col justify-end gap-1.5 rounded-lg bg-popover p-2" style={{ boxShadow: shadow?.sm }}>
+					<span className="h-1 w-10 rounded-full bg-hairline-strong" />
+					<span className="h-3 w-8 rounded-xs bg-foreground" />
+				</span>
+				<span className="grid h-16 w-14 content-start gap-1.5 rounded-md bg-popover p-2" style={{ boxShadow: shadow?.md }}>
+					<span className="h-1 w-8 rounded-full bg-hairline-strong" />
+					<span className="h-1 w-6 rounded-full bg-hairline-strong" />
+					<span className="h-1 w-7 rounded-full bg-hairline-strong" />
+				</span>
+				<span className="flex h-8 w-20 items-center gap-1.5 rounded-sm bg-popover px-2" style={{ boxShadow: shadow?.xl }}>
+					<span className="size-2 rounded-full bg-foreground" />
+					<span className="h-1 w-10 rounded-full bg-hairline-strong" />
+				</span>
 			</span>
 		</div>
 	)
@@ -348,9 +357,11 @@ export function LookSlider({
 	value,
 	onChange,
 	valueText,
+	presetValue = 50,
 }: {
 	label: string
 	value: number | null
+	presetValue?: number
 	onChange: (value: number | null) => void
 	valueText: (value: number | null) => string
 }) {
@@ -361,7 +372,7 @@ export function LookSlider({
 				<span className={cn("text-ui-md", value == null ? "text-muted-foreground" : "text-foreground")}>{text}</span>
 			</PropertyRow>
 			<SliderRoot
-				value={value ?? 50}
+				value={value ?? presetValue}
 				min={0}
 				max={100}
 				onValueChange={(next) => onChange(Array.isArray(next) ? next[0] : (next as number))}

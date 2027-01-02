@@ -30,11 +30,11 @@ export const NEUTRALS_TINTED: readonly { value: Neutrals; label: string }[] = [.
 export const SECTION_FIELDS = {
 	color: ["hue", "brand", "primary", "palette", "neutrals", "harmony", "statusLean"],
 	character: ["bold", "airy", "typeBase", "typeRatio", "controlBase", "spacingBase"],
-	shape: ["corners", "depth", "buttons", "fields", "shadows", "radiusBase", "shadowAngle", "shadowDistance", "shadowBlur", "shadowOpacity"],
+	shape: ["corners", "smoothing", "depth", "buttons", "fields", "shadows", "radiusBase", "shadowAngle", "shadowDistance", "shadowBlur", "shadowOpacity"],
 	typography: ["sans", "display", "mono"],
 	advancedTypography: ["sans", "display", "mono", "typeBase", "typeRatio", "bold"],
 	layout: ["controlBase", "spacingBase"],
-	corners: ["corners", "radiusBase", "buttons"],
+	corners: ["corners", "smoothing", "radiusBase", "buttons"],
 	shadow: ["depth", "shadows", "shadowAngle", "shadowDistance", "shadowBlur", "shadowOpacity"],
 	motion: ["motion", "motionBase"],
 } as const satisfies Record<string, readonly (keyof Look)[]>

@@ -40,7 +40,7 @@ export const PRESET_TOKEN_NAMES: readonly string[] = [...new Set([
 	...BRAND_TEXT_TOKENS.map(name => `theme-${name}`),
 	// The control shape: optional — a preset without it keeps the theme's. The hook
 	// rather than `button-radius` alone, which a density scope sets for itself.
-	"theme-button-radius",
+	"theme-button-radius", "theme-corner-smoothing",
 	// Art direction: optional hooks — a preset without them paints the default art.
 	...ART_TOKENS.map(name => `theme-${name}`),
 	...PALETTE_TOKENS.map(name => `theme-${name}`),
@@ -221,6 +221,8 @@ export function validatePreset(raw: unknown): string[] {
 		for (const [name, value] of Object.entries(values)) {
 			if (!tokenNames.has(name)) issues.push(`Unknown Sable token in ${group}: ${name}. Use names without the -- prefix.`)
 			if (!text(value) || !safeCss(value)) issues.push(`Unsafe or empty CSS value for ${group}.${name}.`)
+			else if (name === "theme-corner-smoothing" && (!/^(?:\d*\.)?\d+$/.test(value.trim()) || Number(value) > 1))
+				issues.push(`${group}.${name} must be a number between 0 and 1.`)
 		}
 	}
 	for (const mode of ["light", "dark"] as const) {

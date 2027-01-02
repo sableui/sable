@@ -191,6 +191,11 @@ how upgrades preserve local edits are in
 [AGENTS.md → The Sable agent skill](./AGENTS.md#the-sable-agent-skill); the
 workflow is [building-with-sable.md](./llms/tasks/building-with-sable.md).
 
+In a terminal, `pnpm exec sable check` offers available updates. Use
+`--no-prompt` for a report only. To opt in to daily upgrade pull requests,
+run `pnpm exec sable setup --auto-update` and commit the generated workflow.
+[Set up GitHub permissions, checks and deployment](./llms/tasks/upgrading-sable.md#automatic-updates-on-github).
+
 To look Sable up before installing it, or if you prefer MCP, add the hosted
 server: `claude mcp add --transport http sable https://www.sableui.com/api/mcp`
 (Cursor, VS Code and Codex take the same URL). Its three tools, `search`, `get`

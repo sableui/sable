@@ -25,12 +25,14 @@ const INSTALL = "pnpm add @sableui/react\npnpm exec sable init"
 function agentMessage(preset: SablePreset) {
 	const path = `.sable/presets/${preset.id}.json`
 	const fonts = [...new Set(Object.values(preset.fonts).filter(Boolean).map(firstFamily))].join(", ")
+	const hasSmoothing = Object.values(preset.tokens).some(tokens => tokens["theme-corner-smoothing"] != null)
 	const fence = "```"
 	return [
 		`Apply this Sable preset (${preset.label}, revision ${preset.revision}) to this project's app:`,
 		"",
 		"0. If the project does not use Sable yet, install it first: `pnpm add @sableui/react`, then `pnpm exec sable init` from the app root (it wires the CSS, fonts and providers, then runs `sable doctor`). Never run bare `npx sable` before the install.",
 		`1. Save it as ${path} (replace an earlier revision with the same ID) and run \`sable preset --check ${path}\`. Report contrast findings; don't change the preset's colors to clear them.`,
+		...(hasSmoothing ? ["   If the installed CLI reports an unknown `theme-corner-smoothing` token, run `pnpm exec sable upgrade --check`. Report the required update and rerun preset validation after upgrading. Keep the smoothing setting intact."] : []),
 		`2. Generate its CSS with \`sable preset --css ${path}\` into a stylesheet imported after Sable's, replacing the CSS of any earlier revision.`,
 		`3. Load its fonts (${fonts}) the way the app loads fonts now, and drop the previous theme's fonts if nothing else uses them.`,
 		`4. Make it the app's theme: register it in SableThemeProvider with \`customThemes={[presetManifest(parsePreset(record))]}\`, \`defaultThemeId="${preset.id}"\` and \`defaultPreference="${preset.defaultMode}"\`, replacing the current default theme. \`sable docs using-presets\` has the full wiring.`,
@@ -65,7 +67,7 @@ const CHANGE_NAMES: [keys: (keyof Look)[], name: string][] = [
 	[["palette", "harmony", "statusLean"], "tones"],
 	[["neutrals"], "neutrals"],
 	[["bold", "airy", "typeBase", "typeRatio", "controlBase", "spacingBase"], "character and density"],
-	[["corners", "radiusBase", "buttons"], "corners"],
+	[["corners", "smoothing", "radiusBase", "buttons"], "corners"],
 	[["depth", "shadows", "shadowAngle", "shadowDistance", "shadowBlur", "shadowOpacity"], "shadows"],
 	[["fields"], "fields"],
 	[["sans", "display", "mono"], "type"],

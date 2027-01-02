@@ -17,7 +17,7 @@
  *   - it is skipped in CI, and wherever SABLE_NO_UPDATE_CHECK or the common
  *     NO_UPDATE_NOTIFIER is set;
  *   - offline or slow, it gives up after a few seconds and says nothing;
- *   - it only ever warns. Upgrading stays a person's decision.
+ *   - lookups never install anything. Interactive check asks before upgrading.
  */
 import { spawnSync } from "node:child_process"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
@@ -82,7 +82,7 @@ export function changelogBreaking(text, { after, through } = {}) {
 			const underBreaking = /^(?:Breaking|Migration)/i.test(part)
 			for (const bullet of part.split(/\n(?=- )/)) {
 				if (!bullet.startsWith("- ")) continue
-				if (!underBreaking && !/\bBreaking\b|\bMigrat(?:ion|e)\b/.test(bullet)) continue
+				if (!underBreaking && !/\bBreaking\b|\bMigrat(?:ion|e)\b|\b(?:breaking|migration):/.test(bullet)) continue
 				out.push({ version, text: bullet.slice(2).replace(/\s+/g, " ").trim() })
 			}
 		}
@@ -90,7 +90,22 @@ export function changelogBreaking(text, { after, through } = {}) {
 	return out
 }
 
-/** The entries as text for a terminal: one paragraph each, under its version. */
+/** Use both sources. A migration can require review even if the changelog omits it. */
+export function upgradeNotes(log, from, to, migrations) {
+	const entries = changelogBreaking(log, { after: from, through: to })
+	const reasons = []
+	const headings = new Set([...log.matchAll(/^## (\d+\.\d+\.\d+)(?=\s|$)/gm)].map(match => match[1]))
+	if (![from, to].every(v => headings.has(v)) || compareVersions(from, to) >= 0)
+		reasons.push("The changelog does not cover this upgrade.")
+	if (from.split(".")[0] !== to.split(".")[0]) reasons.push("Major version change.")
+	if (entries.length) reasons.push("Breaking or migration notes.")
+	for (const change of migrations) {
+		if (compareVersions(change.version, from) > 0 && compareVersions(change.version, to) <= 0)
+			reasons.push(`${change.version} ${change.summary}`)
+	}
+	return { from, to, entries, reasons, autoMerge: !reasons.length }
+}
+
 export function breakingNotes(entries, { from, to }) {
 	if (!entries.length) return `No breaking or migration entries between ${from} and ${to}.`
 	return [
@@ -146,7 +161,11 @@ export function updateCheck({ installed, env = process.env, now = Date.now(), ca
 	const age = cache ? now - cache.checked : Infinity
 	if (!cache || age < 0 || age > (cache.latest ? DAY : HOUR)) {
 		const found = lookup(installed)
-		cache = { checked: now, latest: found?.latest ?? null, headlines: found?.changelog ? changelogHeadlines(found.changelog) : [] }
+		cache = {
+			checked: now, latest: found?.latest ?? null, headlines: found?.changelog ? changelogHeadlines(found.changelog) : [],
+			releases: found?.changelog?.match(/^## \d+\.\d+\.\d+/gm)?.map(h => h.slice(3)) ?? [],
+			breaks: found?.changelog ? changelogBreaking(found.changelog).map(item => item.version) : [],
+		}
 		try {
 			writeFileSync(cacheFile, JSON.stringify(cache))
 		} catch {
@@ -156,10 +175,31 @@ export function updateCheck({ installed, env = process.env, now = Date.now(), ca
 	if (!cache.latest) return null
 	const behind = compareVersions(installed, cache.latest) < 0
 	const since = behind ? (cache.headlines ?? []).filter((h) => compareVersions(h.version, installed) > 0 && compareVersions(h.version, cache.latest) <= 0) : []
-	return { installed, latest: cache.latest, behind, headlines: since.slice(0, MAX_HEADLINES), more: Math.max(0, since.length - MAX_HEADLINES) }
+	const breaking = cache.releases?.includes(installed) && cache.releases.includes(cache.latest)
+		? cache.breaks.some(version => compareVersions(version, installed) > 0 && compareVersions(version, cache.latest) <= 0)
+		: null
+	return { installed, latest: cache.latest, behind, breaking, headlines: since.slice(0, MAX_HEADLINES), more: Math.max(0, since.length - MAX_HEADLINES) }
 }
 
-/** One line of what changed, for a doctor detail or the upgrade --check text. */
+/** Only an interactive check can offer an install. The registry version will
+ * be passed to the package manager, so require a stable numeric release. */
+export function canOfferUpgrade(update, { tty, json, flags, env = process.env }) {
+	return Boolean(tty && !json && !flags.has("stop-hook") && !flags.has("no-prompt") &&
+		!updateCheckDisabled(env) && update?.behind && /^\d+\.\d+\.\d+$/.test(update.latest))
+}
+
+export async function confirmUpgrade(update, input = process.stdin, output = process.stdout) {
+	const { createInterface } = await import("node:readline/promises")
+	const rl = createInterface({ input, output })
+	try {
+		const warning = update.breaking == null ? "Release notes unavailable." : update.breaking ? "Breaking changes or migrations listed. Review before updating." : "No breaking changes listed."
+		const answer = await rl.question(`\nSable ${update.installed} → ${update.latest}.${updateSummary(update)}\n${warning}\nInstall this release, migrate the app, refresh setup and rerun checks? [Y/n] `)
+		return /^(y|yes)?$/i.test(answer.trim())
+	} finally {
+		rl.close()
+	}
+}
+
 export function updateSummary(u) {
 	if (!u.headlines.length) return ""
 	return ` Since ${u.installed}: ${u.headlines.map((h) => `${h.lead} (${h.version})`).join(" | ")}${u.more ? ` | … ${u.more} more` : ""}.`

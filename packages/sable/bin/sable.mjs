@@ -51,9 +51,10 @@ import { browserCommand, readRuns, resolveLibrary } from "../scripts/design-insp
 import { APP_TOKEN, artSummary, appTokenUse, materialReport, materialSummary } from "../scripts/app-extensions.mjs"
 import { appFiles, appStylesheets } from "../scripts/app-files.mjs"
 import { presetDriftChecks } from "../scripts/preset-drift.mjs"
-import { breakingNotes, changelogBreaking, updateCheck, updateSummary } from "../scripts/update-check.mjs"
+import { breakingNotes, canOfferUpgrade, changelogBreaking, confirmUpgrade, updateCheck, updateSummary, upgradeNotes } from "../scripts/update-check.mjs"
 import { sourcesCheck } from "../scripts/sources.mjs"
-import { migrationChecks, runMigrations } from "../scripts/migrations.mjs"
+import { installAutoUpdate, LOCAL_SPEC } from "../scripts/auto-update.mjs"
+import { MIGRATIONS, migrationChecks, runMigrations } from "../scripts/migrations.mjs"
 import { detectFramework, detectPackageManager, fixWiring, fontsCheck, ignoreRunFiles, installCommand, providerSnippet, starterCssChecks, tailwindBuildCheck, viewportCheck } from "../scripts/wiring.mjs"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -154,10 +155,11 @@ const COMMANDS = [
 	},
 	{
 		name: "setup",
-		summary: "Install package-backed skill entry files for coding agents, plus a short managed block in AGENTS.md / CLAUDE.md that sends every UI request through the skill, preserving local edits.",
+		summary: "Install the coding agent skill and project instructions, or opt in to daily Sable upgrade pull requests on GitHub.",
 		arg: null,
 		flags: [
-			{ name: "--agent", value: null, describe: "Install skill entry files. Required." },
+			{ name: "--agent", value: null, describe: "Install skill entry files." },
+			{ name: "--auto-update", value: null, describe: "Install a daily GitHub Actions workflow that proposes upgrades and merges verified, non-breaking releases." },
 			{ name: "--target", value: "all|codex|claude|cursor", describe: "Host discovery directories. Default all; Codex and Cursor share .agents." },
 			{ name: "--root", value: "dir", describe: "Write the entries in this ancestor instead, e.g. the repository root when Sable belongs to one workspace package. Run setup in that package." },
 			{ name: "--update", value: null, describe: "Refresh unchanged managed entries after a package upgrade." },
@@ -165,7 +167,7 @@ const COMMANDS = [
 			{ name: "--hook", value: null, describe: "Also add a Claude Code Stop hook that runs `sable check` to .claude/settings.json (Claude targets only). Without it, setup prints the hook and writes nothing there." },
 			{ name: "--no-instructions", value: null, describe: "Skip the managed Sable block in AGENTS.md / CLAUDE.md. Without that block an agent uses the skill only when a request names it." },
 		],
-		returns: ["setup.agent"],
+		returns: ["setup.agent", "setup.auto-update"],
 	},
 	{
 		name: "manifest",
@@ -193,6 +195,7 @@ const COMMANDS = [
 			{ name: "--review", value: "review.json", describe: "Also require recorded review evidence (as sable grade --review)." },
 			{ name: "--icons", value: "icons.json", describe: "Icon names the app adds, as for sable grade --icons." },
 			{ name: "--root", value: "dir", describe: "Check this project directory instead of the current one. Under --stop-hook it is relative to $CLAUDE_PROJECT_DIR." },
+			{ name: "--no-prompt", value: null, describe: "Report available upgrades without prompting in a terminal." },
 			{ name: "--stop-hook", value: null, describe: "Agent Stop-hook mode: checks the project at $CLAUDE_PROJECT_DIR (plus --root); on failure prints the summary to stderr and exits 2, so the agent keeps working instead of ending its turn." },
 		],
 		returns: ["check"],
@@ -333,6 +336,7 @@ const COMMANDS = [
 		arg: null,
 		flags: [
 			{ name: "--check", value: null, describe: "Ask npm whether a newer release is out and what changed, and install nothing." },
+			{ name: "--to", value: "version", describe: "Install this exact release instead of latest." },
 			{ name: "--since", value: "version", describe: "Print the changelog's breaking and migration entries after that version, up to the installed one, and install nothing. upgrade prints them itself after an install." },
 			{ name: "--dry-run", value: null, describe: "Print the update command and preview init's changes without installing or writing anything." },
 			{ name: "--no-install", value: null, describe: "Skip the package update (you updated it yourself); just run the installed version's migrate and init." },
@@ -1951,7 +1955,7 @@ function cmdDocs() {
  * package's classes, or `data-sable-theme` set with no theme CSS imported, which
  * renders the default theme and looks like the switcher is broken.
  */
-function doctorReport() {
+function doctorReport(onUpdate) {
 	const checks = []
 	const add = (status, name, detail, fix) => checks.push({ status, name, detail, ...(fix ? { fix } : {}) })
 
@@ -2125,6 +2129,7 @@ function doctorReport() {
 	const declaredSable = pkg ? { ...pkg.dependencies, ...pkg.devDependencies }["@sableui/react"] : null
 	if (declaredSable && !LOCAL_SPEC.test(String(declaredSable))) {
 		const update = updateCheck({ installed: R.version })
+		if (update?.behind) onUpdate?.(update)
 		if (update?.behind)
 			add("warn", "update", `${update.installed} installed; ${update.latest} is out.${updateSummary(update)}`, "sable upgrade updates the package and re-runs init. Offer it to the user rather than upgrading unasked: a release can change how things render. SABLE_NO_UPDATE_CHECK=1 turns this check off.")
 		else if (update) add("pass", "update", `${update.installed} is the latest release.`)
@@ -2362,9 +2367,6 @@ function cmdMigrate() {
 	ok("migrate", result, () => migrateLines(result))
 }
 
-/** A tarball, link or workspace copy: not something "latest" can replace. */
-const LOCAL_SPEC = /^(?:file:|link:|workspace:|portal:|\.{0,2}\/)/
-
 function cmdUpgrade() {
 	/* --check: ask now, whatever the cache or the off switch says, and change
 	 * nothing. The explicit form of what doctor does once a day. */
@@ -2379,8 +2381,8 @@ function cmdUpgrade() {
 	if (flags.has("since")) {
 		const since = String(flags.get("since"))
 		if (!/^\d+\.\d+\.\d+/.test(since)) fail("ERR_USAGE", "sable upgrade --since takes the version the app was on, e.g. --since 0.24.0.", ["sable upgrade --since 0.24.0"])
-		const entries = changelogBreaking(readFileSync(join(PKG_ROOT, "CHANGELOG.md"), "utf8"), { after: since, through: R.version })
-		ok("upgrade.notes", { from: since, to: R.version, entries }, breakingNotes(entries, { from: since, to: R.version }))
+		const notes = upgradeNotes(readFileSync(join(PKG_ROOT, "CHANGELOG.md"), "utf8"), since, R.version, MIGRATIONS)
+		ok("upgrade.notes", notes, breakingNotes(notes.entries, notes))
 	}
 	let pkg
 	try {
@@ -2393,7 +2395,9 @@ function cmdUpgrade() {
 	const pm = detectPackageManager(CWD)
 	const dryRun = flags.has("dry-run")
 	const local = LOCAL_SPEC.test(String(spec))
-	const install = installCommand(pm, ["@sableui/react@latest"], { dev: !pkg.dependencies?.["@sableui/react"] })
+	const requested = flags.get("to")
+	if (requested != null && !/^\d+\.\d+\.\d+$/.test(requested)) fail("ERR_BAD_ARGUMENT", "--to needs a stable version such as 0.39.0.")
+	const install = installCommand(pm, [`@sableui/react@${requested ?? "latest"}`], { dev: !pkg.dependencies?.["@sableui/react"] })
 	const say = (line) => { if (!JSON_OUT) process.stdout.write(`${line}\n`) }
 
 	if (flags.has("no-install")) say("sable upgrade — skipping the package update (--no-install).")
@@ -2430,17 +2434,20 @@ function cmdUpgrade() {
 	/* Then fix what those entries broke, with the new package's list: only it
 	 * knows its own breaks. A dry run has not installed it, so it can preview
 	 * only what this version already knows. */
+	let migrationFailed = false
 	if (!flags.has("no-migrate") && existsSync(join(root, "scripts", "migrations.mjs"))) {
 		const args = [bin, "migrate", ...(to !== R.version ? ["--from", R.version] : []), ...(dryRun ? ["--dry-run"] : [])]
 		// stdout belongs to init's document under --json, so the report goes to stderr.
 		const m = spawnSync(process.execPath, args, { cwd: CWD, stdio: JSON_OUT ? ["ignore", 2, "inherit"] : "inherit" })
-		if (m.status !== 0) process.stderr.write("[sable] sable migrate did not finish; run it again on its own.\n")
+		migrationFailed = m.status !== 0
+		if (migrationFailed) process.stderr.write("[sable] sable migrate did not finish; run it again on its own.\n")
 		say("")
 	}
 	const passed = ["dry-run", "hook", "no-hook", "no-instructions", "json"].filter((f) => flags.has(f)).map((f) => `--${f}`)
 	const r = spawnSync(process.execPath, [bin, "init", ...passed], { cwd: CWD, stdio: "inherit" })
-	logInvocation(r.status ?? 1)
-	process.exit(r.status ?? 1)
+	const code = migrationFailed ? 1 : (r.status ?? 1)
+	logInvocation(code)
+	process.exit(code)
 }
 
 function doctorLines(checks, indent = "  ") {
@@ -2562,7 +2569,8 @@ function renderedReport(paths) {
 	return { status: pages.every((page) => page.stale) ? "stale" : "measured", pages }
 }
 
-function cmdCheck() {
+async function cmdCheck() {
+	const initialCwd = CWD
 	/* Where to check. A Stop hook's command must carry no shell syntax — Claude
 	 * Code runs it under Git Bash, or PowerShell 5.1 where neither `&&` nor
 	 * "${VAR}" works — so it cannot `cd` first. Instead the hook runs from
@@ -2589,7 +2597,8 @@ function cmdCheck() {
 	const ignore = ignoreGlobs.flatMap((g) => ["--ignore", g])
 	const checks = []
 
-	const doctor = doctorReport()
+	let available
+	const doctor = doctorReport(update => { available = update })
 	const doctorFailures = doctor.checks.filter((c) => c.status === "fail")
 	checks.push({
 		name: "doctor",
@@ -2836,6 +2845,17 @@ function cmdCheck() {
 
 	if (JSON_OUT) process.stdout.write(`${JSON.stringify({ type: "check", data }, null, DENSE ? 0 : 1)}\n`)
 	else process.stdout.write(`${summaryText()}\n${adoptionText()}${rebuiltText()}${inventoryText()}${ownText()}${manualText()}\n`)
+	if (canOfferUpgrade(available, { tty: process.stdin.isTTY && process.stdout.isTTY, json: JSON_OUT, flags }) && await confirmUpgrade(available)) {
+		const result = spawnSync(process.execPath, [join(PKG_ROOT, "bin/sable.mjs"), "upgrade", "--to", available.latest, "--no-hook"], { cwd: CWD, stdio: "inherit" })
+		if (result.status !== 0) fail("ERR_UPGRADE", "The upgrade did not finish cleanly. Review the report and run sable check again.")
+		// Resolve again after the install. --root was relative to the original cwd.
+		const installed = createRequire(join(CWD, "package.json")).resolve("@sableui/react/registry.json")
+		const next = spawnSync(process.execPath, [join(dirname(installed), "bin/sable.mjs"), ...argv, "--no-prompt"], {
+			cwd: initialCwd, stdio: "inherit", env: { ...process.env, SABLE_NO_UPDATE_CHECK: "1" },
+		})
+		logInvocation(next.status ?? 1)
+		process.exit(next.status ?? 1)
+	}
 	logInvocation(failed.length ? 1 : 0, failed.length ? "ERR_CHECK_FAILED" : undefined)
 	process.exit(failed.length ? 1 : 0)
 }
@@ -2882,7 +2902,17 @@ function instructionsText(data) {
 }
 
 function cmdSetup() {
-	if (!flags.has("agent") || rest.length) fail("ERR_BAD_ARGUMENT", "Use sable setup --agent from your project root.", ["sable setup --agent --dry-run"])
+	if (flags.has("auto-update")) {
+		if (rest.length || ["agent", "target", "hook", "no-instructions", "update"].some(name => flags.has(name)))
+			fail("ERR_BAD_ARGUMENT", "Run sable setup --auto-update separately from --agent.")
+		try {
+			const data = installAutoUpdate({ project: CWD, root: flags.get("root"), dryRun: flags.has("dry-run") })
+			ok("setup.auto-update", data, `${data.status} ${data.file}\n${data.next}`)
+		} catch (error) {
+			fail("ERR_BAD_ARGUMENT", error.message, ["sable docs upgrading-sable"])
+		}
+	}
+	if (!flags.has("agent") || rest.length) fail("ERR_BAD_ARGUMENT", "Choose sable setup --agent or sable setup --auto-update.", ["sable setup --agent --dry-run"])
 	const root = flags.get("root")
 	if (root === true) fail("ERR_BAD_ARGUMENT", "--root needs a directory.", ["pnpm --filter <package> exec sable setup --agent --root ../.."])
 	const target = flags.get("target") ?? "all"
@@ -2979,4 +3009,4 @@ if (!handler)
 		"sable manifest — the full command list",
 	])
 
-handler()
+await handler()

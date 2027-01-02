@@ -20,7 +20,7 @@ import {
 } from "./controls"
 import { FontPicker } from "./FontPicker"
 import { ANCHOR_ROWS, AnchorCaption, AnchorField, CONTROL_ROWS, MOTION_ROWS, MeasuredLadder, RADIUS_ROWS, SPACING_ROWS, SectionReset, ShadowSteps, TYPE_ROWS, useMeasured } from "./Readouts"
-import { DEFAULT_LOOK, DEFAULT_STATUS_LEAN, type Look, brandFor, cornerRadius, presetTypeRatio, shadowLadder, toPx } from "./look"
+import { DEFAULT_LOOK, DEFAULT_STATUS_LEAN, type Look, brandFor, presetTypeRatio, radiusValues, shadowLadder } from "./look"
 import { NEUTRALS, NEUTRALS_TINTED, PALETTES, SECTION_FIELDS } from "./options"
 import { definingDrop, describeStep, formatShadow, ladderAngle } from "./shadow"
 import { oklchToHex } from "./color"
@@ -191,14 +191,21 @@ export function Inspector({
 	const topDrop = ladder ? definingDrop(ladder) : null
 	const lightLadder = shadowLadder(look, base, "light") ?? base.shadows?.light
 	const lightTop = lightLadder ? definingDrop(lightLadder) : null
-	// The preview's radii: the preset's ladder through the same curve look.ts
-	// writes, ceilings included (0 until measured).
-	const radius = Object.fromEntries(
-		(["xs", "sm", "md", "lg"] as const).map((step) => {
-			const preset = toPx(base.radius[step], base.rootPx) ?? 0
-			return [step, cornerRadius(step, preset, look.corners ?? 50)]
-		}),
-	) as Record<"xs" | "sm" | "md" | "lg", number>
+	const smoothing = look.smoothing ?? base.smoothing
+	const smoothingSlider = (
+		<>
+			<LookSlider
+				label="Corner smoothing"
+				value={look.smoothing}
+				presetValue={base.smoothing}
+				valueText={() => `${smoothing}%`}
+				onChange={(smoothing) => setLook({ smoothing })}
+			/>
+			<p className="text-caption text-muted-foreground supports-[corner-shape:superellipse(2)]:hidden">
+				This browser can save corner smoothing but can’t preview it.
+			</p>
+		</>
+	)
 	const shadowSteps = ladder
 		? (
 				[
@@ -271,11 +278,12 @@ export function Inspector({
 				/>
 			</Section>
 			<Section title="Shape" fields={SECTION_FIELDS.shape}>
-				<ShapePreview radius={radius} shadow={shadowPreview} />
+				<ShapePreview radius={{ ...base.radius, ...radiusValues(look, base) }} smoothing={smoothing} shadow={shadowPreview} />
 				{/* Each slider is a gesture over its whole domain; it hands that domain
 				    back from any exact numbers set in Advanced. The light angle is not
 				    part of depth, so it stays. */}
 				<LookSlider label="Corners" value={look.corners} valueText={cornersText} onChange={(corners) => setLook({ corners, radiusBase: null })} />
+				{smoothingSlider}
 				<LookSlider
 					label="Depth"
 					value={look.depth}
@@ -360,6 +368,7 @@ export function Inspector({
 					<AnchorField label="Medium radius" prefix="R" min={0} max={18} value={look.radiusBase} measured={live[3]} onChange={(radiusBase) => setLook({ radiusBase })} />
 					<ChromeSelect label="Button shape" value={look.buttons} onChange={(buttons) => setLook({ buttons })} options={BUTTONS} />
 				</PropertyPair>
+				{smoothingSlider}
 				<MeasuredLadder rows={RADIUS_ROWS} />
 			</Section>
 			<Section title="Shadow" fields={SECTION_FIELDS.shadow}>
