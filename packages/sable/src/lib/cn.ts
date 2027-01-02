@@ -58,6 +58,7 @@ const twMerge = extendTailwindMerge<"ds-typography" | "ds-concentric">({
 	extend: {
 		classGroups: {
 			"ds-typography": [{ text: dsTypographyTokens }],
+			rounded: ["rounded-button", { "rounded-surface": [validators.isAny] }],
 			// `rounded-concentric-<outer>/<inset>` (styles.css) is a border-radius.
 			// Unregistered, tailwind-merge kept it AND a component's own
 			// `rounded-sm`, so which radius won depended on stylesheet order — a

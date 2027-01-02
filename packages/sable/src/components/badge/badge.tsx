@@ -50,10 +50,23 @@ export function Badge({
 	return (
 		<span
 			data-palette={isPaletteColor(tone) ? tone : undefined}
-			className={cn(badgeVariants({ appearance, tone, size }), "max-w-full shrink-0 [&_svg]:shrink-0", className)}
+			className={cn(
+				badgeVariants({ appearance, tone, size }),
+				"max-w-full shrink-0 [&_svg]:shrink-0",
+				(dot || icon) && "sable-pill-start",
+				dot && (size === "sm" ? "[--pill-icon:--spacing(1.5)]" : "[--pill-icon:--spacing(2)]"),
+				className,
+			)}
 			{...props}
 		>
-			{dot ? <StatusDot tone={tone} pulse={pulse} size={size === "sm" ? "sm" : "md"} /> : icon}
+			{dot ? (
+				<StatusDot
+					tone={tone}
+					pulse={pulse}
+					size={size === "sm" ? "sm" : "md"}
+					className={appearance === "plain" ? undefined : "size-(--pill-icon) *:size-full"}
+				/>
+			) : icon}
 			{trimLabel(children, LABEL_TRUNCATE)}
 		</span>
 	)

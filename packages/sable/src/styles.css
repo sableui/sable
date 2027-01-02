@@ -662,21 +662,18 @@
 }
 
 /* ==========================================================================
-   Padding that follows the corner.
+   Field padding that follows the corner.
 
    Text beside a round end needs more room than beside a square one, and the
    room grows with the control: a preset that rounded its fields fully got 12px
    beside a 20px curve, and display type in a pill ran into both ends. So a
    control whose corner is a round end pads by at least
      max(control height x --round-inset, --round-inset-type)
-   and never by less than its own step. A square or gently rounded control keeps
-   its step, and so does every bundled theme at every rung: this only ever adds,
-   and only where a preset or an app went rounder or larger. A button's label is
-   centred, so its corner caps the padding directly. A field's value starts at
+   and never by less than its own step. A field's value starts at
    the curve, so it gets half a step more, eased in once the corner passes 0.4 of
    the height. `--round-inset-type` is in em: it follows whatever type the control
    is given, even with the height set by hand. Written where they are read:
-   lib/field-shell (fields, Toggle) and Button.
+   lib/field-shell (fields and Toggle).
    ========================================================================== */
 :root,
 [data-sable-theme],
@@ -691,6 +688,156 @@
    all; registered, `0` is 0px and anything unreadable is the default corner. */
 @property --field-radius { syntax: "<length-percentage>"; inherits: false; initial-value: 8px; }
 @property --button-corner { syntax: "<length-percentage>"; inherits: false; initial-value: 9999px; }
+
+/* Smooth only the painted corner. Spacing, nested radii and text insets use
+   the original theme lengths. A squircle needs roughly twice the run along
+   each edge to look as round as a quarter circle. */
+@supports (corner-shape: squircle) {
+	:root, :host {
+		--sable-corner-scale: 2;
+		--sable-corner-shape: squircle;
+		--sable-pill-curve: 1.16;
+	}
+}
+
+/* Extend the five finite Tailwind steps. Keep this multiplier local to
+   the element so a circular avatar inside a rounded card stays circular.
+   The separate radius declaration follows Tailwind's own one-property
+   utility in the cascade. */
+@property --sable-step-scale { syntax: "<number>"; inherits: false; initial-value: 1; }
+@utility rounded-* {
+	@supports (corner-shape: squircle) {
+		border-radius: calc(--value(--radius-*) * var(--sable-step-scale, 1));
+	}
+}
+@utility rounded-xs {
+	--sable-step-scale: var(--sable-corner-scale, 1);
+	corner-shape: var(--sable-corner-shape, round);
+}
+@utility rounded-sm {
+	--sable-step-scale: var(--sable-corner-scale, 1);
+	corner-shape: var(--sable-corner-shape, round);
+}
+@utility rounded-md {
+	--sable-step-scale: var(--sable-corner-scale, 1);
+	corner-shape: var(--sable-corner-shape, round);
+}
+@utility rounded-lg {
+	--sable-step-scale: var(--sable-corner-scale, 1);
+	corner-shape: var(--sable-corner-shape, round);
+}
+@utility rounded-xl {
+	--sable-step-scale: var(--sable-corner-scale, 1);
+	corner-shape: var(--sable-corner-shape, round);
+}
+
+/* A clipped layer that follows its parent also needs the parent's curve. */
+@layer components {
+	.rounded-\[inherit\], .rounded-t-\[inherit\] { corner-shape: inherit; }
+	.sable-capsule { corner-shape: superellipse(var(--sable-pill-curve, 1)); }
+}
+
+/* A radius derived from a local measurement, such as a panel field. */
+@utility rounded-surface-* {
+	--sable-step-scale: var(--sable-corner-scale, 1);
+	border-radius: calc(--value([*]) * var(--sable-step-scale, 1));
+	corner-shape: var(--sable-corner-shape, round);
+}
+
+/* Pill ends have no room to double their radius. Ease the curve as the
+   theme corner approaches half the control height. Icon-only circles
+   keep a circular outline. A joined button can square either side. */
+@utility rounded-button {
+	--button-corner: var(--button-radius, 9999px);
+	--button-start: calc(var(--button-radius-s, var(--button-corner)) * var(--sable-step-scale, 1));
+	--button-end: calc(var(--button-radius-e, var(--button-corner)) * var(--sable-step-scale, 1));
+	border-start-start-radius: var(--button-start);
+	border-end-start-radius: var(--button-start);
+	border-start-end-radius: var(--button-end);
+	border-end-end-radius: var(--button-end);
+	@supports (corner-shape: superellipse(1.16)) and (width: calc(1px * (1px / 1px))) {
+		--sable-step-scale: var(--sable-corner-scale, 1);
+		/* From a quarter-height corner (2) to a half-height end (1). */
+		--corner-curve: calc(3 - 4 * var(--button-corner) / var(--pill-height, var(--control-sm)));
+		corner-shape: superellipse(clamp(var(--button-curve, var(--sable-pill-curve, 1)), var(--corner-curve), 2));
+	}
+}
+
+/* A pill has two independent ends. Its painted radius cannot exceed half
+   its height, even when the theme requests a 9999px corner. The icon inset
+   is measured from the outer edge, so the border already supplies part of it.
+   Resolve em on the pill before the icon inherits it. */
+@property --pill-icon { syntax: "<length>"; inherits: true; initial-value: 0px; }
+
+@layer components {
+	.sable-pill {
+		corner-shape: superellipse(var(--sable-pill-curve, 1));
+		--pill-border: 0px;
+		--pill-icon: 1em;
+		--pill-gap: --spacing(1);
+		--pill-optical-shift: calc(var(--pill-icon) / 8);
+		--pill-radius: calc(var(--pill-height) / 2);
+		--pill-text-pad: calc(var(--pill-px) + 0.21 * var(--pill-radius));
+		--pill-icon-pad: max(0px, (var(--pill-height) - var(--pill-icon)) / 2 - var(--pill-border));
+		height: var(--pill-height);
+	}
+
+	/* A button with an alternate loading label measures both rows. Each
+	   has its own icons, but shares the button's dimensions. */
+	.sable-pill, .sable-pill-row {
+		--pill-ps: var(--pill-text-pad);
+		--pill-pe: var(--pill-text-pad);
+		padding-inline: var(--pill-ps) var(--pill-pe);
+	}
+
+	/* Buttons, pill tabs and navigation entries share the theme's corner.
+	   Badges and chips always have fully round ends. */
+	.sable-pill.sable-button-shape {
+		--pill-gap: var(--control-gap);
+		--pill-radius: min(var(--button-corner), var(--pill-height) / 2);
+	}
+
+	/* Explicit slots also cover wrapped artwork and loading spinners. Plain
+	   SVG children occur in composed triggers, toolbar buttons and chips. */
+	:is(.sable-pill, .sable-pill-row):is(.sable-pill-start, :has(> svg:first-child)) {
+		--pill-ps: var(--pill-icon-pad);
+	}
+	:is(.sable-pill, .sable-pill-row):is(.sable-pill-end, :has(> svg:last-child)) {
+		--pill-pe: var(--pill-icon-pad);
+	}
+	/* With room to spare, balance a single icon on the opposite side.
+	   The spacer starts at zero and cancels its own gap, so a snug pill
+	   keeps its natural width. Leave a slight shift away from the icon
+	   for its visual weight. The label splits the remaining space. */
+	:is(.sable-pill, .sable-pill-row, .sable-pill-content) {
+		gap: var(--pill-gap);
+
+		& > :is(.sable-label-trim, .sable-pill-label) {
+			margin-inline: auto;
+		}
+		&:has(> :is(.sable-label-trim, .sable-pill-label)) {
+			&:is(.sable-pill-start, .sable-pill-end, :has(> svg:first-child, > svg:last-child))::before {
+				content: "";
+				flex: 1 0 0px;
+				margin-inline-start: calc(-1 * var(--pill-gap));
+				max-inline-size: max(0px,
+					var(--pill-icon-pad) + var(--pill-icon) + var(--pill-gap)
+					- var(--pill-text-pad) - 2 * var(--pill-optical-shift)
+				);
+			}
+			&:is(.sable-pill-start, :has(> svg:first-child)) {
+				&::before { order: 1; }
+				/* Two icons already balance each other. */
+				&:is(.sable-pill-end, :has(> svg:last-child))::before { content: none; }
+			}
+		}
+	}
+	.sable-pill > svg {
+		width: var(--pill-icon);
+		height: var(--pill-icon);
+		flex-shrink: 0;
+	}
+}
 
 /* ==========================================================================
    Floating controls — what a control over a picture, a video or a scene is made
@@ -1425,29 +1572,6 @@
 	.sable-label-trim {
 		text-box: trim-both cap alphabetic;
 	}
-	/* Retire the legacy hand-tuned nudge wherever the metric-derived fix applies.
-	   Marked controls keep their em correction as a fallback for browsers with no
-	   `text-box`; here it would double-correct, so it goes back to symmetric.
-
-	   Symmetric, NOT zero. `padding-block: 0` was the first version of this rule
-	   and it collapsed every Pill in the system to a 7.5px sliver the moment
-	   Chrome shipped `text-box` — the trimmed label box is cap height, so with no
-	   padding the pill is exactly as tall as its capitals and the fill stops
-	   short of the descenders. The legacy `pt-[0.23em] pb-[0.1em]` was doing two
-	   jobs at once: correcting the optical centre AND providing the pill's actual
-	   vertical breathing room. `text-box` replaces the first job only.
-
-	   0.4em restores the pre-`text-box` height: the untrimmed line box (1.2em)
-	   plus the legacy 0.33em of padding is 1.53em, and the trimmed cap box plus
-	   2 × 0.4em lands on the same place. It is a constant rather than a
-	   font-derived value on purpose — now that the content box is cap height, a
-	   fixed padding is what makes the space around the capitals identical across
-	   every theme's typeface, which is the whole reason for trimming. */
-	.sable-optical-pad {
-		/* A component may ask for more room (Badge does: a status label reads
-		   cramped at the 0.4em a Pill wants). */
-		padding-block: var(--sable-optical-pad, 0.4em);
-	}
 }
 
 /* ==========================================================================
@@ -1653,6 +1777,13 @@
    state only; put controls on Button or ToggleGroup `variant="floating"`, which
    carry the states too. */
 @utility sable-floating {
+	&.sable-pill {
+		--pill-height: calc(1lh + --spacing(2) + 2px);
+		--pill-px: --spacing(3);
+		--pill-border: 1px;
+		display: inline-flex;
+		align-items: center;
+	}
 	border: 1px solid var(--floating-edge);
 	background-color: var(--floating);
 	color: var(--floating-foreground);
@@ -1674,7 +1805,10 @@
 	padding: max(--spacing(1), calc(var(--radius-md) / 3));
 }
 @utility rounded-popup-item {
-	border-radius: max(0px, calc(var(--radius-md) - max(--spacing(1), calc(var(--radius-md) / 3)) - 1px));
+	--popup-item-radius: max(0px, calc(var(--radius-md) - max(--spacing(1), calc(var(--radius-md) / 3)) - 1px));
+	--sable-step-scale: var(--sable-corner-scale, 1);
+	border-radius: calc(var(--popup-item-radius) * var(--sable-step-scale, 1));
+	corner-shape: var(--sable-corner-shape, round);
 }
 /* A rule (separator) that runs edge to edge through the popup padding. It
    bleeds by exactly popup-inset, so it reaches both edges at every radius; a
@@ -1693,9 +1827,11 @@
 @utility button-group-join {
 	& > [data-variant] ~ [data-variant] {
 		--button-radius-s: 0px;
+		--pill-ps: var(--pill-px);
 	}
 	& > [data-variant]:has(~ [data-variant]) {
 		--button-radius-e: 0px;
+		--pill-pe: var(--pill-px);
 	}
 	& > [data-variant] ~ [data-variant="outline"] {
 		margin-inline-start: -1px;
@@ -1726,7 +1862,9 @@
 	);
 	padding: var(--sable-frame-padding);
 	border: var(--sable-frame-border-width) solid var(--sable-frame-edge);
-	border-radius: var(--sable-frame-radius);
+	--sable-step-scale: var(--sable-corner-scale, 1);
+	border-radius: calc(var(--sable-frame-radius) * var(--sable-step-scale, 1));
+	corner-shape: var(--sable-corner-shape, round);
 }
 /* The same geometry and elevation as the Menu / Select / Combobox popups, so a
    list hosted in a frame floats beside a menu as its equal: popup-inset's
@@ -1774,21 +1912,26 @@
 	--sable-frame-padding: --spacing(--value(number));
 }
 @utility sable-frame-inner {
-	border-radius: var(--sable-frame-inner-radius, var(--radius-sm));
+	--sable-step-scale: var(--sable-corner-scale, 1);
+	border-radius: calc(var(--sable-frame-inner-radius, var(--radius-sm)) * var(--sable-step-scale, 1));
+	corner-shape: var(--sable-corner-shape, round);
 }
 /* Floored at radius-xs, not zero: an inset at or past the outer radius left a
    1-2px sliver (the docs' composer measured 2px, Toast's close 1.5px) that is
    neither square nor round and reads as a mistake. A square theme's xs is 0,
    so it still goes square. */
 @utility rounded-concentric-* {
-	border-radius: max(
+	--concentric-radius: max(
 		var(--radius-xs),
 		calc(--value(--radius-*, [*]) - --modifier(--spacing-*, [*]))
 	);
-	border-radius: max(
+	--concentric-radius: max(
 		var(--radius-xs),
 		calc(--value(--radius-*, [*]) - --spacing(--modifier(number)))
 	);
+	--sable-step-scale: var(--sable-corner-scale, 1);
+	border-radius: calc(var(--concentric-radius) * var(--sable-step-scale, 1));
+	corner-shape: var(--sable-corner-shape, round);
 }
 
 /* ==========================================================================
@@ -1956,7 +2099,8 @@ html[data-sable-sheet-open-left][dir="rtl"] {
 		/* 1, not 0: a positioned sibling later in source (a cover in an
 		   AspectBox) would otherwise paint over the overlay and eat its clicks. */
 		z-index: 1;
-		border-radius: var(--stretched-link-radius, 0);
+		border-radius: calc(var(--stretched-link-radius, 0px) * var(--sable-corner-scale, 1));
+		corner-shape: var(--sable-corner-shape, round);
 	}
 
 	&:focus-visible {

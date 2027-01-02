@@ -533,7 +533,7 @@ export function ActivityHeatmap({
 														aria-describedby={`${uid}-level-${day.level}`}
 														aria-selected={selectable ? n === selected : undefined}
 														className={cn(
-															"relative size-(--heat-cell) rounded-[min(var(--radius-xs),calc(var(--heat-cell)/4))] p-0 outline-offset-1 outline-ring",
+															"relative size-(--heat-cell) rounded-surface-[min(var(--radius-xs),calc(var(--heat-cell)/4))] p-0 outline-offset-1 outline-ring",
 															"focus-visible:outline-2 data-active:outline-2 aria-selected:outline-2 aria-selected:outline-foreground",
 															"[[data-reveal=out]_&]:opacity-0",
 															// Forced colours flatten every fill to one system colour, so the

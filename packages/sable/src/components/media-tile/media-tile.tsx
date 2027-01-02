@@ -223,7 +223,7 @@ export function MediaTile({
 				ratio={ratio}
 				data-slot="media-tile-cover"
 				// Drawn first, read last: see "Tab order" above.
-				className="order-first rounded-(--media-tile-radius)"
+				className="order-first rounded-surface-(--media-tile-radius)"
 			>
 				<MediaImage
 					src={src}

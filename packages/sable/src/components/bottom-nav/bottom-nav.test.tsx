@@ -21,10 +21,10 @@ describe("BottomNavItem badge", () => {
 	})
 
 	it("takes the small count unless the caller sets a size", () => {
-		expect(badgeOf(<NotificationBadge count={2} />).firstChild).toHaveClass("h-4")
+		expect(badgeOf(<NotificationBadge count={2} />).firstChild).toHaveClass("[--pill-height:--spacing(4)]")
 	})
 
 	it("keeps a size the caller sets", () => {
-		expect(badgeOf(<NotificationBadge count={2} size="lg" />).firstChild).toHaveClass("h-5")
+		expect(badgeOf(<NotificationBadge count={2} size="lg" />).firstChild).toHaveClass("[--pill-height:--spacing(5)]")
 	})
 })

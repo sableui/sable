@@ -351,7 +351,13 @@ The same 4px scale governs **sizes**, so controls, icons, and avatars all land o
 
 **Borderless controls need roughly twice the clearance of bordered ones.** A bordered control declares where it ends; a borderless one has nothing but the gap to say so, and two ghost buttons 12px apart read as one wide target. Budget around 24px between adjacent borderless controls where 12px would be right for bordered ones.
 
-**Align optically when geometric centering looks wrong.** A trailing icon makes symmetric padding look lopsided — take about 2px off the icon side (`padding-inline-end: 14px` against a `16px` start). A play triangle needs roughly `translateX(2px)` to sit centered in a circle, because its visual mass is left of its bounding box. Where the glyph itself is the problem, fix it in the SVG rather than papering over it with wrapper margin, or every consumer inherits the correction.
+**Center icons in the round ends of pills.** Measure each side independently. An icon starts `(height - icon size) / 2` from the outside edge, including any border. A text side gets its normal padding plus `0.21 * radius`. Use the visible radius, capped at half the height. A square join adds nothing.
+
+The shared `sable-pill` styles read `--pill-height`, `--pill-icon`, `--pill-gap`, `--pill-px` and `--pill-border`. Button supplies the control height, `--button-icon` and `--button-px` for its size. A 40px button with an 18px icon and a 16px spacing step has an 11px icon inset and 20.2px text padding.
+
+When a pill has extra width, center its label visually. A single icon adds weight on one side, so `--pill-optical-shift` moves the label away from it by an eighth of the icon width. Use only the space available after the icon gap and text padding. This also applies when a longer loading label determines the width.
+
+**Adjust the artwork when the glyph itself looks off center.** A play triangle needs roughly `translateX(2px)` to sit centered in a circle, because its visual mass is left of its bounding box. Where the glyph itself is the problem, fix it in the SVG rather than papering over it with wrapper margin, or every consumer inherits the correction.
 
 **Widths** are fluid (see Grid & layout); the only fixed caps are opt-in — `--measure-prose` (a ≈66-character reading column) and the named region caps. Control/field max-widths are set per context, never page-global.
 

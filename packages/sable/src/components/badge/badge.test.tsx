@@ -7,7 +7,7 @@ describe("Badge", () => {
 		render(<Badge>Draft</Badge>)
 		const badge = screen.getByText("Draft").closest(".rounded-full") as HTMLElement
 		expect(badge.className).toContain("bg-secondary")
-		expect(badge.className).toContain("px-2.5")
+		expect(badge).toHaveClass("sable-pill", "[--pill-px:--spacing(2.5)]", "[--pill-border:1px]")
 	})
 
 	it("sets appearance and tone independently", () => {
@@ -37,7 +37,7 @@ describe("Badge", () => {
 		expect(soft.className).toContain("bg-palette-wash")
 		expect(soft.className).not.toContain("bg-secondary")
 		const solid = screen.getByText("Launch").closest(".rounded-full") as HTMLElement
-		expect(solid.className).toContain("bg-palette-solid")
+		expect(solid).toHaveClass("bg-palette-solid", "sable-pill-start", "[--pill-icon:--spacing(2)]")
 		expect(solid.querySelector("[aria-hidden]")?.className).toContain("bg-palette-dot")
 	})
 
@@ -49,7 +49,7 @@ describe("Badge", () => {
 	it("is a padding-free status line with plain and dot", () => {
 		const { container } = render(<Badge appearance="plain" tone="success" dot>Ready</Badge>)
 		const badge = container.firstElementChild as HTMLElement
-		expect(badge.className).not.toContain("px-2.5")
+		expect(badge).not.toHaveClass("sable-pill")
 		// The dot takes the badge's tone, and replaces any icon.
 		expect(badge.querySelector(".bg-success-mark")).not.toBeNull()
 	})

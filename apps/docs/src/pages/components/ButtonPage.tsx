@@ -188,7 +188,7 @@ export function ButtonPage() {
 						{(["solid", "glass"] as const).map((material) => (
 							<div key={material} data-floating={material} className="relative flex min-h-72 flex-wrap items-end gap-2 p-4">
 								<img src="/media/photos/ridge-first-light.jpg" alt="" className="absolute inset-0 size-full object-cover" />
-								<span className="sable-floating absolute start-4 top-4 rounded-full px-3 py-1 text-label-md capitalize">{material}</span>
+								<span className="sable-floating sable-pill absolute start-4 top-4 rounded-full text-label-md capitalize">{material}</span>
 								<Button variant="floating" size="icon" className="relative" aria-label="Previous photo">
 									<Icon name="chevron-left" />
 								</Button>

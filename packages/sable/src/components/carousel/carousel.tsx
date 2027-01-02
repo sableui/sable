@@ -528,7 +528,7 @@ export function Carousel({
 					// bleed); the radius grows by the same amount to stay concentric.
 					style={{ "--carousel-bleed": `min(0.25rem, calc(${gap} / 2))` } as CSSProperties}
 					className={cn(
-						"-m-(--carousel-bleed) overflow-hidden rounded-[calc(var(--radius-lg)+var(--carousel-bleed))] p-(--carousel-bleed) outline-none motion-interactive focus-visible:ring-2 focus-visible:ring-ring",
+						"-m-(--carousel-bleed) overflow-hidden rounded-surface-[calc(var(--radius-lg)+var(--carousel-bleed))] p-(--carousel-bleed) outline-none motion-interactive focus-visible:ring-2 focus-visible:ring-ring",
 						draggable && count > perView && "touch-pan-y",
 						drag ? "cursor-grabbing" : draggable && count > perView && "cursor-grab",
 					)}

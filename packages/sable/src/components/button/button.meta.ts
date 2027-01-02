@@ -177,18 +177,18 @@ export const buttonMeta: ComponentMeta = {
 		{
 			name: "iconStart",
 			type: "ReactNode",
-			description: "Icon before the label. The button takes one 2px step off its start padding so icon + label read as centered. Replaced by the spinner while loading.",
+			description: "Centers the icon in the round start of the button. The spinner takes its place while loading.",
 		},
 		{
 			name: "iconEnd",
 			type: "ReactNode",
-			description: "Icon after the label (disclosure, external link, next). Same optical correction on the end side.",
+			description: "Centers the icon in the round end of the button, after the label.",
 		},
 		{
 			name: "bleed",
 			type: '"start" | "end" | "both" | "none"',
 			description:
-				"Optical alignment for a borderless button (ghost, link, on-color-ghost): a negative inline margin of exactly its own padding on that side — --button-px, or the icon side's optical padding when an icon sits there; an icon-only size bleeds by its inset to the glyph — so the label (or glyph) lands on the content edge. Hit area and hover/focus fill keep their full size. Logical sides, so it mirrors in RTL. A no-op on variants with a visible edge (primary, secondary, outline, destructive, floating, field, on-color, on-color-outline): a filled button aligns its edge, not its label. Unset, a borderless button renders data-bleed=\"auto\" and SectionHeader, PageHeader and CardAction bleed it when it is their outermost child; none opts out.",
+				"Optical alignment for a borderless button (ghost, link, on-color-ghost): a negative inline margin of the actual text or icon inset on that side so the label (or glyph) lands on the content edge. Hit area and hover/focus fill keep their full size. Logical sides, so it mirrors in RTL. A no-op on variants with a visible edge (primary, secondary, outline, destructive, floating, field, on-color, on-color-outline): a filled button aligns its edge, not its label. Unset, a borderless button renders data-bleed=\"auto\" and SectionHeader, PageHeader and CardAction bleed it when it is their outermost child; none opts out.",
 		},
 	],
 	variants: {

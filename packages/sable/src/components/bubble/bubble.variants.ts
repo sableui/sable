@@ -136,7 +136,7 @@ export const bubbleReactionsVariants = cva(
  * separating ring, so they overlap as cut-outs of the chip in every state.
  */
 export const bubbleReactionVariants = cva(
-	"bg-(--reaction-fill) hover:bg-(--reaction-fill) [--avatar-group-ring:var(--reaction-fill)]",
+	"[--pill-gap:--spacing(1.5)] [--pill-px:--spacing(2.5)] bg-(--reaction-fill) hover:bg-(--reaction-fill) [--avatar-group-ring:var(--reaction-fill)]",
 	{
 		variants: {
 			/** The bubble the chip stands on. */
@@ -148,8 +148,6 @@ export const bubbleReactionVariants = cva(
 				primary: "text-primary-foreground hover:text-primary-foreground [--reaction-base:var(--primary)]",
 			},
 			active: { true: "", false: "" },
-			/** Avatars end the chip, so it closes tighter around them than around a count. */
-			faces: { true: "gap-1.5 ps-2 pe-1", false: "gap-1.5 px-2.5" },
 		},
 		compoundVariants: [
 			{

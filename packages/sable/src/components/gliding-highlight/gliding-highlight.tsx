@@ -82,13 +82,13 @@ export function GlidingHighlight({
 			className={cn("relative [&>*:not([data-highlight-glide])]:relative", className)}
 			{...props}
 		>
-			{/* The `sable-frame-inner` radius, written as a `rounded-[…]` so cn()
+			{/* The `sable-frame-inner` radius, written as a `rounded-surface-[…]` so cn()
 			    lets a `rounded-*` / `rounded-concentric-*` in highlightClassName
 			    replace it: inside a `sable-frame` the highlight nests concentrically,
 			    anywhere else it falls back to radius-sm. */}
 			<HighlightGlide
 				className={cn(
-					"rounded-[var(--sable-frame-inner-radius,var(--radius-sm))] bg-accent",
+					"rounded-surface-[var(--sable-frame-inner-radius,var(--radius-sm))] bg-accent",
 					highlightClassName,
 				)}
 			/>

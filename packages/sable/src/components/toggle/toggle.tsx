@@ -8,6 +8,7 @@ import { FIELD_PX } from "../../lib/field-shell"
 import { FLOATING_OPTION_FOCUS, FLOATING_SURFACE } from "../../lib/floating"
 import { HighlightGlide } from "../../lib/highlight-glide"
 import { SEGMENTED_INNER_RADIUS, SEGMENTED_ITEM, SEGMENTED_TRACK } from "../../lib/segmented"
+import { trimLabel } from "../../lib/trim-label"
 import { type MotionLevel, motionAttribute } from "../../motion/MotionProvider"
 
 /** How a ToggleGroup draws its toggles. */
@@ -74,7 +75,7 @@ export type ToggleSize = "sm" | "md"
 const ToggleSizeContext = createContext<ToggleSize>("sm")
 
 /** A segmented option at `md`: the control height less the track's border and inset (1px + 2px, twice). */
-const SEGMENTED_MD = "h-[calc(var(--control-md)-6px)] min-w-[calc(var(--control-md)-6px)] px-3"
+const SEGMENTED_MD = "[--pill-height:calc(var(--control-md)-6px)] min-w-(--pill-height) [--pill-px:--spacing(3)]"
 
 /**
  * Toggle — themed wrapper over Base UI's Toggle (a two-state, pressed-or-not
@@ -130,7 +131,11 @@ export function Toggle({ className, size: ownSize, variant: ownVariant, leading,
 		<BaseToggle
 			className={cn(
 				appearance === "segmented"
-					? cn(SEGMENTED_ITEM, "cursor-pointer whitespace-nowrap px-2 text-label-md data-[pressed]:hover:text-accent-foreground", size === "md" && SEGMENTED_MD)
+					? cn(
+							SEGMENTED_ITEM,
+							"sable-pill sable-button-shape cursor-pointer whitespace-nowrap text-label-md data-[pressed]:hover:text-accent-foreground",
+							size === "md" ? SEGMENTED_MD : "[--pill-px:--spacing(2)]",
+						)
 					: appearance === "tiles"
 						? TILE
 						: list
@@ -151,7 +156,7 @@ export function Toggle({ className, size: ownSize, variant: ownVariant, leading,
 				FORCED_PRESSED,
 				"disabled:pointer-events-none disabled:opacity-50",
 				// An icon beside a label is spaced like Button's; without it they touched.
-				!list && "gap-(--control-gap)",
+				!list && appearance !== "segmented" && "gap-(--control-gap)",
 				"[&_svg]:shrink-0",
 				// A tile's caption and figure are one unit, set closer than an icon and label.
 				appearance === "tiles" && "gap-1",
@@ -171,7 +176,9 @@ export function Toggle({ className, size: ownSize, variant: ownVariant, leading,
 			}}
 		>
 			{leading}
-			{list ? <span className="min-w-0 flex-1 break-words">{children}</span> : children}
+			{list ? (
+				<span className="min-w-0 flex-1 break-words">{children}</span>
+			) : appearance === "segmented" ? trimLabel(children) : children}
 			{/* Layout drops this space; a screen reader needs it to say "Cars 24", not "Cars24". */}
 			{trailing != null && trailing !== false ? " " : null}
 			{trailing != null && trailing !== false ? (

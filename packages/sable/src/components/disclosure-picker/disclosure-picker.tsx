@@ -253,7 +253,7 @@ export function DisclosurePicker({
 				className={cn(
 					// Breathing room when the row scrolls itself into view.
 					"scroll-my-3",
-					size === "xs" ? "rounded-[var(--panel-field-radius,var(--radius-xs))]" : "rounded-sm",
+					size === "xs" ? "rounded-surface-[var(--panel-field-radius,var(--radius-xs))]" : "rounded-sm",
 					// Open, the row and its list share one recessed well.
 					open && "sable-well",
 					className,

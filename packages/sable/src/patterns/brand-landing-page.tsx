@@ -172,7 +172,7 @@ export function BrandLandingPage() {
 					    accessibility tree; the copy around it carries its meaning. */}
 					<div aria-hidden inert className="mt-14 sm:mt-20">
 						<GradientArt seed="cove-harbour" className="flex h-112 justify-center rounded-xl px-4 pt-10 sm:h-144 sm:pt-16">
-							<div className="w-full max-w-2xl rounded-t-lg bg-popover p-6 text-popover-foreground shadow-lg sm:p-10">
+							<div className="w-full max-w-2xl rounded-lg rounded-b-none bg-popover p-6 text-popover-foreground shadow-lg sm:p-10">
 								<p className="text-body-sm text-muted-foreground">Payment to Fielddesk</p>
 								<p className="mt-1 text-num-2xl">$240,000.00</p>
 								<ol className="mt-8 flex flex-col gap-6 border-t border-border pt-8">

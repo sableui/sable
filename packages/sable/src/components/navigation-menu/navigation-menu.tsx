@@ -6,6 +6,7 @@ import { Icon } from "../../icon"
 import { cn } from "../../lib/cn"
 import { useAnchoredDensity, useTypeTier } from "../../lib/density"
 import { withPortalThemeScope } from "../../lib/portal-theme-scope"
+import { trimLabel } from "../../lib/trim-label"
 
 /**
  * NavigationMenu — a site header's primary nav over Base UI's NavigationMenu
@@ -121,7 +122,7 @@ NavigationMenuItem.displayName = "NavigationMenuItem"
  * theme's button shape, as Tabs' pill variant does.
  */
 const BAR_ENTRY =
-	"inline-flex h-(--control-sm) select-none items-center gap-1 rounded-[var(--button-radius,9999px)] px-3 text-muted-foreground outline-none sable-surface-interactive motion-interactive focus-visible:ring-2 focus-visible:ring-ring data-popup-open:text-foreground"
+	"sable-pill sable-button-shape [--pill-height:var(--control-sm)] [--pill-px:--spacing(3)] inline-flex select-none items-center [--pill-gap:--spacing(1)] rounded-button text-muted-foreground outline-none sable-surface-interactive motion-interactive focus-visible:ring-2 focus-visible:ring-ring data-popup-open:text-foreground"
 
 type TriggerProps = Omit<ComponentProps<typeof Base.Trigger>, "className"> & { className?: string }
 
@@ -129,10 +130,10 @@ type TriggerProps = Omit<ComponentProps<typeof Base.Trigger>, "className"> & { c
 export function NavigationMenuTrigger({ className, children, ...props }: TriggerProps) {
 	const tier = useTypeTier()
 	return (
-		<Base.Trigger className={cn(BAR_ENTRY, tier.control, className)} {...props}>
-			{children}
+		<Base.Trigger className={cn(BAR_ENTRY, "sable-pill-end [--pill-icon:0.875em]", tier.control, className)} {...props}>
+			{typeof children === "function" ? children : trimLabel(children)}
 			<Base.Icon className="flex transition-[rotate] duration-(--motion-duration-fast) ease-standard data-popup-open:rotate-180">
-				<Icon name="chevron-down" className="text-[0.875em]" />
+				<Icon name="chevron-down" className="size-(--pill-icon)" />
 			</Base.Icon>
 		</Base.Trigger>
 	)
@@ -188,7 +189,7 @@ export function NavigationMenuLink({ className, description, children, ...props 
 	if (!inPanel) {
 		return (
 			<Base.Link className={cn(BAR_ENTRY, tier.control, className)} {...props}>
-				{children as ReactNode}
+				{trimLabel(children as ReactNode)}
 			</Base.Link>
 		)
 	}

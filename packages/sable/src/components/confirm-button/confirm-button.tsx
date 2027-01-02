@@ -65,12 +65,6 @@ export interface ConfirmButtonProps
 }
 
 /*
- * Button's optical start padding (button.tsx): one 2px step off the icon side,
- * because an icon's ink does not fill its box the way a label's does.
- */
-const OPTICAL_START = "[--button-ps:calc(var(--button-px)-(--spacing(0.5)))] ps-(--button-ps)"
-
-/*
  * A second press this soon after arming is a double-click, not a decision.
  * Without the guard a habitual double-click armed and confirmed in one gesture,
  * which is the exact accident the two steps exist to prevent. Short enough that
@@ -225,9 +219,8 @@ export function ConfirmButton({
 					// its new size, so it is clipped to the button rather than painting
 					// past its fill. A ring is a box-shadow and is not clipped.
 					"relative overflow-clip motion-size",
-					// The icon lives inside the measured span (below), not in Button's
-					// iconStart slot, so Button's optical start padding is restated.
-					icon != null && OPTICAL_START,
+					// The icon is inside the measured span, outside Button's iconStart slot.
+					icon != null && "sable-pill-start",
 					className,
 				)}
 				onClick={handleClick}
@@ -242,10 +235,14 @@ export function ConfirmButton({
 				    its spinner over it. */}
 				<span
 					ref={autoSize.innerRef}
-					className="inline-flex w-max items-center gap-(--control-gap) transition-opacity duration-(--motion-duration-fast) ease-standard"
+					className={cn(
+						"sable-pill-content inline-flex w-max items-center transition-opacity duration-(--motion-duration-fast) ease-standard",
+						icon != null && "sable-pill-start",
+						(stacked || callerSized) && "grow",
+					)}
 				>
 					{icon}
-					<span className="inline-grid overflow-x-clip">
+					<span className="sable-pill-label inline-grid overflow-x-clip">
 						<ConfirmLabel active={!armed}>{children}</ConfirmLabel>
 						<ConfirmLabel active={armed}>{prompt}</ConfirmLabel>
 					</span>
@@ -259,7 +256,7 @@ export function ConfirmButton({
 					<span
 						aria-hidden="true"
 						data-slot="confirm-countdown"
-						className="pointer-events-none absolute inset-x-(--button-px) bottom-1 h-0.5 origin-left rounded-full bg-current opacity-40 transition-[scale] ease-linear scale-x-0 starting:scale-x-100 rtl:origin-right"
+						className="pointer-events-none absolute start-(--button-ps) end-(--button-pe) bottom-1 h-0.5 origin-left rounded-full bg-current opacity-40 transition-[scale] ease-linear scale-x-0 starting:scale-x-100 rtl:origin-right"
 						style={{
 							transitionDuration: `calc(${timeout}ms * var(--motion-scale, 1) * var(--motion-expressive, 1))`,
 						}}

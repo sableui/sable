@@ -8,12 +8,9 @@ import { FLOATING_STATES, FLOATING_SURFACE } from "../../lib/floating"
  *
  * Corner radius reads `--button-radius` (a dedicated, OPTIONAL, mode-independent CSS
  * var — not part of the `RADIUS_TOKENS` contract in `themes/_contract.ts`), falling
- * back to `9999px` (full pill) when a theme doesn't set it. This is deliberate: unlike
- * `--theme-radius-full` (which every theme MUST define and which other rounded-full
- * components render from a Tailwind static utility that never actually reads a CSS
- * var), a theme wanting square/flat buttons needs a way to say so WITHOUT changing
- * what "full" means everywhere else `rounded-full` is used (avatars, pills, badges,
- * dots, …). Meridian uses square buttons. Themes can set `--theme-button-radius`
+ * back to `9999px` (full pill) when a theme doesn't set it. A theme can set
+ * square buttons independently of circles, dots and avatars.
+ * Themes can set `--theme-button-radius`
  * plus `--button-radius` to preserve their shape across nested density scopes
  * (mode-independent — same rule as `--theme-radius-*`).
  *
@@ -29,13 +26,16 @@ import { FLOATING_STATES, FLOATING_SURFACE } from "../../lib/floating"
 const ON_COLOR_FOCUS =
 	"focus-visible:ring-0 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
 
+// The same side values drive padding and the optional negative bleed margins.
+const LABELLED = "sable-pill sable-button-shape [--pill-px:var(--button-px)] [--pill-icon:var(--button-icon)] [--button-ps:var(--pill-ps)] [--button-pe:var(--pill-pe)]"
+
 /*
  * No type utility here — `button.tsx` appends `useTypeTier().action`, so a
  * button's label follows the register exactly as its height already does. Baked
  * in, a 32px compact button carried 15px page-register text.
  */
 export const buttonVariants = cva(
-	"inline-flex items-center justify-center gap-(--control-gap) whitespace-nowrap [--button-corner:var(--button-radius,9999px)] rounded-s-[var(--button-radius-s,var(--button-radius,9999px))] rounded-e-[var(--button-radius-e,var(--button-radius,9999px))] motion-interactive motion-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:shrink-0 [&_svg]:size-(--button-icon)",
+	"inline-flex items-center justify-center whitespace-nowrap rounded-button motion-interactive motion-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:shrink-0 [&_svg]:size-(--button-icon)",
 	{
 		variants: {
 			variant: {
@@ -60,7 +60,7 @@ export const buttonVariants = cva(
 				ghost:
 					"bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground",
 				outline:
-					"border border-input bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground",
+					"border [--pill-border:1px] border-input bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground",
 				destructive:
 					"bg-destructive text-destructive-foreground hover:bg-destructive/90",
 				link: "bg-transparent text-foreground underline-offset-4 hover:underline",
@@ -77,7 +77,7 @@ export const buttonVariants = cva(
 				 * region) for a control over photography or a scene. See
 				 * lib/floating and styles.css → "Floating controls".
 				 */
-				floating: `${FLOATING_SURFACE} ${FLOATING_STATES}`,
+				floating: `${FLOATING_SURFACE} ${FLOATING_STATES} [--pill-border:1px]`,
 				/*
 				 * A button docked in a panel among compact fields — a picker that
 				 * opens a popover, "Add fill", a swatch's trigger. It wears the xs
@@ -87,7 +87,7 @@ export const buttonVariants = cva(
 				 * or ghost there read as page buttons dropped into tool chrome.
 				 */
 				field:
-					"rounded-[var(--panel-field-radius,var(--radius-xs))] bg-panel-field text-panel-foreground hover:bg-panel-field-hover",
+					"[--button-corner:0px] rounded-surface-[var(--panel-field-radius,var(--radius-xs))] bg-panel-field text-panel-foreground hover:bg-panel-field-hover",
 				/*
 				 * On-colour tiers — for a button sitting ON a coloured fill (a tone
 				 * band, a solid Banner, a brand panel, a dark section in a light
@@ -129,7 +129,7 @@ export const buttonVariants = cva(
 				// design-lint-disable-next-line inline-color -- derives a contrast ink FROM currentColor (relative colour syntax); no literal colour is introduced
 				"on-color": `${ON_COLOR_FOCUS} bg-current *:text-[color:var(--on-color-fill,oklch(from_currentColor_calc((0.565_-_l)*1000)_0_0))] hover:bg-[color:color-mix(in_oklab,currentColor_75%,oklch(from_currentColor_calc((l_-_0.565)*1000)_0_0))]`,
 				// design-lint-disable-next-line inline-color -- the hover wash is derived FROM currentColor (relative colour syntax); no literal colour
-				"on-color-outline": `${ON_COLOR_FOCUS} border border-current/50 bg-transparent hover:border-current hover:bg-[color:oklch(from_currentColor_calc((0.565_-_l)*1000)_0_0_/_0.12)]`,
+				"on-color-outline": `${ON_COLOR_FOCUS} border [--pill-border:1px] border-current/50 bg-transparent hover:border-current hover:bg-[color:oklch(from_currentColor_calc((0.565_-_l)*1000)_0_0_/_0.12)]`,
 				// design-lint-disable-next-line inline-color -- the hover wash is derived FROM currentColor (relative colour syntax); no literal colour
 				"on-color-ghost": `${ON_COLOR_FOCUS} bg-transparent hover:bg-[color:oklch(from_currentColor_calc((0.565_-_l)*1000)_0_0_/_0.12)]`,
 			},
@@ -153,28 +153,17 @@ export const buttonVariants = cva(
 				 * small beside its word. One size per step keeps glyph and label at
 				 * matching weight; icon-only sizes run a step larger again.
 				 */
-				/*
-				 * --button-px: the inline padding, named so `bleed` can pull the box
-				 * outward by exactly this much and land the label on the edge. The
-				 * padding READS it, so the two cannot drift; to retune a button's
-				 * padding set the var (`[--button-px:--spacing(2)]`), not px-*.
-				 * From `sm` up it grows with a round corner when the control or its
-				 * type is set larger than the rung (styles.css → "Padding that
-				 * follows the corner"); at the rung's own sizes it is the step.
-				 * `--button-corner` is the radius registered as one length, so a
-				 * bare `0` or a radius per corner cannot void the padding.
-				 * Icon-only sizes have no padding — the glyph is centred in a
-				 * square — so theirs is the inset from the box edge to the glyph's.
-				 */
-				xs: "h-(--control-xs) px-(--button-px) [--button-px:--spacing(2)] [--button-icon:0.875rem]",
-				sm: "h-(--control-sm) px-(--button-px) [--button-px:max(--spacing(3),min(var(--button-corner),max(var(--control-sm)*var(--round-inset),var(--round-inset-type))))] [--button-icon:1rem]",
-				md: "h-(--control-md) px-(--button-px) [--button-px:max(--spacing(4),min(var(--button-corner),max(var(--control-md)*var(--round-inset),var(--round-inset-type))))] [--button-icon:1.125rem]",
-				cta: "h-(--control-cta) px-(--button-px) [--button-px:max(--spacing(5),min(var(--button-corner),max(var(--control-cta)*var(--round-inset),var(--round-inset-type))))] [--button-icon:1.25rem]",
-				icon: "h-(--control-md) w-(--control-md) [--button-icon:1.25rem] [--button-px:calc((var(--control-md)-var(--button-icon))/2)]",
+				// --button-px is the normal text inset before the radius correction.
+				// Icon-only sizes stay square and bleed by the inset to the glyph.
+				xs: `${LABELLED} [--pill-height:var(--control-xs)] [--button-px:--spacing(2)] [--button-icon:0.875rem]`,
+				sm: `${LABELLED} [--pill-height:var(--control-sm)] [--button-px:--spacing(3)] [--button-icon:1rem]`,
+				md: `${LABELLED} [--pill-height:var(--control-md)] [--button-px:--spacing(4)] [--button-icon:1.125rem]`,
+				cta: `${LABELLED} [--pill-height:var(--control-cta)] [--button-px:--spacing(5)] [--button-icon:1.25rem]`,
+				icon: "[--button-curve:1] h-(--control-md) w-(--control-md) [--button-icon:1.25rem] [--button-px:calc((var(--control-md)-var(--button-icon))/2)]",
 				"icon-sm":
-					"h-(--control-sm) w-(--control-sm) [--button-icon:1.125rem] [--button-px:calc((var(--control-sm)-var(--button-icon))/2)]",
+					"[--button-curve:1] h-(--control-sm) w-(--control-sm) [--button-icon:1.125rem] [--button-px:calc((var(--control-sm)-var(--button-icon))/2)]",
 				"icon-xs":
-					"h-(--control-xs) w-(--control-xs) p-0 [--button-icon:1rem] [--button-px:calc((var(--control-xs)-var(--button-icon))/2)]",
+					"[--button-curve:1] h-(--control-xs) w-(--control-xs) p-0 [--button-icon:1rem] [--button-px:calc((var(--control-xs)-var(--button-icon))/2)]",
 			},
 		},
 		defaultVariants: {

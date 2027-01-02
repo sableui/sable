@@ -1075,7 +1075,9 @@ export function probe(measureFinish, inspectControls, FINISH) {
 			const rect = el.getBoundingClientRect()
 			const style = getComputedStyle(el)
 			if (rect.height < 24 || rect.height > 80 || rect.width < rect.height * 1.6) continue
-			if (parseFloat(style.borderTopLeftRadius) < rect.height / 2 - 1 || parseFloat(style.borderBottomRightRadius) < rect.height / 2 - 1) continue
+			// A squircle uses a longer CSS radius to draw the same visual corner.
+			const scale = parseFloat(style.getPropertyValue("--sable-step-scale")) || 1
+			if (parseFloat(style.borderTopLeftRadius) / scale < rect.height / 2 - 1 || parseFloat(style.borderBottomRightRadius) / scale < rect.height / 2 - 1) continue
 			// Only an end a person can see: a fill, or an edge.
 			if (rgba(style.backgroundColor)[3] < 0.06 && style.backgroundImage === "none" && !edged(style)) continue
 			const parts = []

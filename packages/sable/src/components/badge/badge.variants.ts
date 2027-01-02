@@ -107,32 +107,35 @@ const MATRIX: Record<BadgeAppearance, Record<BadgeTone, string>> = {
 }
 
 export const badgeVariants = cva(
-	"sable-optical-pad [--sable-optical-pad:0.6em] inline-flex w-fit items-center whitespace-nowrap rounded-full",
+	"inline-flex w-fit items-center whitespace-nowrap rounded-full",
 	{
 		variants: {
 			// Every drawn appearance carries a 1px border — transparent unless it is
 			// the outline — so soft, solid and outline badges are one height in a
 			// mixed row (outline alone was a pixel taller).
 			appearance: {
-				soft: "gap-1 border border-transparent",
-				outline: "gap-1",
-				solid: "gap-1 border border-transparent",
-				overlay: "gap-1 border border-transparent",
+				soft: "border border-transparent",
+				outline: "",
+				solid: "border border-transparent",
+				overlay: "border border-transparent",
 				plain: "gap-1.5",
 			},
 			tone: { neutral: "", "1": "", "2": "", "3": "", info: "", success: "", warning: "", destructive: "", red: "", orange: "", yellow: "", green: "", teal: "", blue: "", purple: "", pink: "" },
 			size: {
-				sm: "text-label-sm",
-				md: "text-label-md",
+				sm: "text-label-sm [--pill-px:--spacing(2)]",
+				md: "text-label-md [--pill-px:--spacing(2.5)]",
 			},
 		},
 		compoundVariants: [
 			...BADGE_APPEARANCES.flatMap((appearance) =>
 				BADGE_TONES.map((tone) => ({ appearance, tone, className: MATRIX[appearance][tone] })),
 			),
-			// Padding belongs to the drawn appearances; a plain status line has none.
-			{ appearance: ["soft", "outline", "solid", "overlay"], size: "sm", className: "px-2 pt-[0.2em] pb-[0.08em]" },
-			{ appearance: ["soft", "outline", "solid", "overlay"], size: "md", className: "px-2.5 pt-[0.23em] pb-[0.1em]" },
+			// Keep the trimmed cap height, 0.6em above and below it, and both
+			// borders. Adding a glyph or a remove button no longer changes height.
+			{
+				appearance: ["soft", "outline", "solid", "overlay"],
+				className: "sable-pill [--pill-height:calc(1cap+1.2em+2px)] [--pill-border:1px]",
+			},
 		],
 		defaultVariants: {
 			appearance: "soft",

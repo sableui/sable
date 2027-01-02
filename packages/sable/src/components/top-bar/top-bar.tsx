@@ -109,7 +109,7 @@ const SURFACE: Record<TopBarSurface, { root: string; row: string }> = {
 	},
 }
 
-const ITEM_RADIUS = "rounded-[var(--nav-item-radius,var(--radius-sm))]"
+const ITEM_RADIUS = "rounded-surface-[var(--nav-item-radius,var(--radius-sm))]"
 
 /**
  * TopBar: the desktop top bar, for a product whose primary navigation runs

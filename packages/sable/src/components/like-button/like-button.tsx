@@ -116,7 +116,7 @@ export function LikeButton({
 			{...props}
 			variant={variant}
 			size={shown === undefined ? ICON_SIZE[size] : size}
-			className={cn("tabular-nums", className)}
+			className={cn("tabular-nums", shown !== undefined && "sable-pill-start", className)}
 			aria-pressed={pressed}
 			data-pressed={pressed ? "" : undefined}
 			onClick={(event) => {
@@ -153,7 +153,7 @@ export function LikeButton({
 					<Burst trigger={likes} motion={motion} className="[--burst-size:calc(var(--button-icon)*2.25)]" />
 				</span>
 			</span>
-			{shown === undefined ? null : <NumberTicker value={shown} format={format} motion={motion} />}
+			{shown === undefined ? null : <NumberTicker value={shown} format={format} motion={motion} className="sable-pill-label" />}
 		</Button>
 	)
 }

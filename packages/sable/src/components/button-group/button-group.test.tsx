@@ -31,8 +31,7 @@ describe("ButtonGroup", () => {
 		// And Button reads them, per side, before the theme's shape.
 		render(<Button>Go</Button>)
 		const button = screen.getByRole("button", { name: "Go" }).className
-		expect(button).toContain("rounded-s-[var(--button-radius-s,var(--button-radius,9999px))]")
-		expect(button).toContain("rounded-e-[var(--button-radius-e,var(--button-radius,9999px))]")
+		expect(button).toContain("rounded-button")
 	})
 
 	it("collapses a bordered seam and draws one between filled buttons", () => {

@@ -1,5 +1,12 @@
 # What's new
 
+## 0.38.0
+
+### Smoother corners and balanced pill labels
+
+- Rounded surfaces and squares use smoother squircle corners in supporting browsers. Pill ends use a gentler curve. Circular controls, dots and avatars keep their shape.
+- Pill buttons, tags and chips center icons in their round ends. Each text edge adds 21% of the visible radius to its usual padding. Both insets follow size and density changes. Wider pills balance the label against the visual weight of a single icon.
+
 ## 0.37.1
 
 ### More reliable checks on existing apps

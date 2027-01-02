@@ -113,7 +113,7 @@ const INDICATOR =
 const INDICATOR_UNDERLINE =
 	"bottom-0 h-0.5 bg-foreground [[data-workspace-bar]_&]:-bottom-px data-[orientation=vertical]:top-0 data-[orientation=vertical]:bottom-auto data-[orientation=vertical]:left-auto data-[orientation=vertical]:-end-px data-[orientation=vertical]:h-(--active-tab-height) data-[orientation=vertical]:w-0.5 data-[orientation=vertical]:translate-x-0 data-[orientation=vertical]:translate-y-(--active-tab-top)"
 const INDICATOR_PILL =
-	"top-0 h-(--active-tab-height) translate-y-(--active-tab-top) rounded-[var(--button-radius,9999px)] bg-muted"
+	"top-0 h-(--active-tab-height) translate-y-(--active-tab-top) rounded-button bg-muted"
 
 /**
  * A horizontal list scrolls rather than running off a phone: six tabs at 375px
@@ -239,7 +239,7 @@ export function TabsTrigger({ className, children, ...props }: TriggerProps) {
 					? // On the control ladder like the pill variant (it was py-2 plus
 					// the label's line, ~36px — no rung).
 					"inline-flex h-(--control-md) items-center gap-(--control-gap) border-b-2 border-transparent px-3 data-[active]:border-foreground [[data-workspace-bar]_&]:-mb-px [[data-workspace-bar]_&]:h-full data-[orientation=vertical]:-me-px data-[orientation=vertical]:border-b-0 data-[orientation=vertical]:border-e-2"
-					: "inline-flex h-(--control-sm) items-center gap-(--control-gap) rounded-[var(--button-radius,9999px)] px-3 data-[active]:bg-muted",
+					: "sable-pill sable-button-shape [--pill-height:var(--control-sm)] [--pill-px:--spacing(3)] inline-flex items-center rounded-button data-[active]:bg-muted",
 				className,
 			)}
 			{...props}

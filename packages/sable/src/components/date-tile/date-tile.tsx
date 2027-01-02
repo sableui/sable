@@ -31,7 +31,7 @@ export function DateTile({ date, locale, className, ...props }: DateTileProps) {
 		<time
 			dateTime={isoDay(date)}
 			className={cn(
-				"grid h-fit w-14 shrink-0 overflow-hidden rounded-[min(var(--radius-md),--spacing(3))] bg-muted text-center text-foreground",
+				"grid h-fit w-14 shrink-0 overflow-hidden rounded-surface-[min(var(--radius-md),--spacing(3))] bg-muted text-center text-foreground",
 				className,
 			)}
 			{...props}

@@ -117,7 +117,7 @@ describe("controls that adopted it", () => {
 		// still trimmed so it centres optically where text-box exists.
 		const { container } = render(<Pill>Draft</Pill>)
 		const pill = container.firstElementChild!
-		expect(pill.className).toContain("h-(--control-xs)")
+		expect(pill.className).toContain("[--pill-height:var(--control-xs)]")
 		expect(pill.className).not.toContain("pt-[0.23em]")
 		expect(pill.querySelector(".sable-label-trim")?.textContent).toBe("Draft")
 	})

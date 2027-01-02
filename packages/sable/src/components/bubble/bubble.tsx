@@ -290,12 +290,14 @@ export function BubbleReaction({
 			data-motion={motionAttribute(motion)}
 			className={cn(
 				tier.secondary,
-				surface && bubbleReactionVariants({ surface, active, faces }),
+				"sable-pill-start [--pill-icon:--spacing(5)]",
+				shown === undefined && "sable-pill-end",
+				surface && bubbleReactionVariants({ surface, active }),
 				className,
 			)}
 			{...props}
 		>
-			<span className="relative inline-flex">
+			<span className="relative inline-flex size-(--pill-icon) items-center justify-center">
 				<span
 					key={shots}
 					aria-hidden="true"
@@ -321,7 +323,7 @@ export function BubbleReaction({
 				</AvatarGroup>
 			) : null}
 			{shown === undefined ? null : (
-				<NumberTicker value={shown} motion={motion} className="text-caption tabular-nums" />
+				<NumberTicker value={shown} motion={motion} className="sable-pill-label text-caption tabular-nums" />
 			)}
 		</Pill>
 	)
@@ -371,7 +373,7 @@ export function BubbleReactionAdd({
 						appearance="ghost"
 						size="sm"
 						aria-label={label}
-						className={cn("text-muted-foreground", className)}
+						className={cn("[--pill-icon:--spacing(4)] text-muted-foreground", className)}
 						{...props}
 					/>
 				}

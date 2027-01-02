@@ -126,7 +126,7 @@ export function Attachment({
 					// ring-inset: the card clips its overflow (for the thumbnail and the
 					// corner), so an outward ring on this full-bleed button was clipped
 					// away entirely and keyboard focus showed nothing.
-					className="absolute inset-0 z-0 cursor-pointer rounded-[var(--attachment-radius,var(--radius-md))] motion-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+					className="absolute inset-0 z-0 cursor-pointer rounded-surface-[var(--attachment-radius,var(--radius-md))] motion-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
 				>
 					<span className="sr-only">{openLabel ?? `Open ${name}`}</span>
 				</button>

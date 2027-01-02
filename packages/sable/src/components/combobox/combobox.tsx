@@ -402,20 +402,17 @@ export function ComboboxChips<Item = unknown>({
 									<Base.Chip
 										key={`${label}-${index}`}
 										render={<Badge appearance="soft" size="sm" />}
-										className="gap-0.5 pe-0.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+										className="sable-pill-end [--pill-icon:min(--spacing(5),var(--pill-height)-2px)] [--pill-gap:--spacing(0.5)] outline-none focus-visible:ring-2 focus-visible:ring-ring"
 									>
 										{label}
-										{/* Drawn to the chip, not the control ladder: an icon-xs
-										    button (28px) swelled the chip into a 34px pill whose
-										    curve crowded the label, and its padded glyph left far
-										    more room after the label than before it. The pointer
-										    target keeps the ladder floor through hitTargetMin. */}
+										{/* Centre the remove control as one icon. Its hit target
+										    can extend beyond the visible circle. */}
 										<Base.ChipRemove
 											render={
 												<Button
 													variant="ghost"
 													size="icon-xs"
-													className={cn("-my-1 size-5 [--button-icon:0.875rem]", hitTargetMin)}
+													className={cn("size-(--pill-icon) [--button-icon:0.875rem]", hitTargetMin)}
 												/>
 											}
 											aria-label={removeLabel(label)}

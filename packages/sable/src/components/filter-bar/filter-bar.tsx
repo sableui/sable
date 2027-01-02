@@ -495,6 +495,7 @@ export function FilterBar<View extends string = string>({
 									return (
 										<Pill
 											key={filter.id}
+											className="[--pill-icon:var(--text-xs)]"
 											aria-label={removeLabel(text)}
 											onClick={() => {
 												setFilter(filter.id, [])
@@ -502,7 +503,7 @@ export function FilterBar<View extends string = string>({
 											}}
 										>
 											{text}
-											<Icon name="xmark" className="text-xs text-muted-foreground" />
+											<Icon name="xmark" className="text-muted-foreground" />
 										</Pill>
 									)
 								})}
