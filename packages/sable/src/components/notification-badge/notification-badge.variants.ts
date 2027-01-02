@@ -35,7 +35,7 @@ export const notificationDotVariants = cva("inline-block rounded-full", {
 })
 
 export const notificationCountVariants = cva(
-	"inline-flex items-center justify-center rounded-full px-1 text-label-xs",
+	"inline-flex items-center justify-center rounded-full sable-pill [--pill-px:--spacing(1)] text-label-xs",
 	{
 		variants: {
 			tone: {
@@ -45,9 +45,9 @@ export const notificationCountVariants = cva(
 				neutral: "bg-secondary text-secondary-foreground",
 			},
 			size: {
-				sm: "h-4 min-w-4",
-				md: "h-4.5 min-w-4.5",
-				lg: "h-5 min-w-5",
+				sm: "[--pill-height:--spacing(4)] min-w-(--pill-height)",
+				md: "[--pill-height:--spacing(4.5)] min-w-(--pill-height)",
+				lg: "[--pill-height:--spacing(5)] min-w-(--pill-height)",
 			},
 			overlay: {
 				true: "absolute -end-0.5 -top-0.5",

@@ -16,7 +16,7 @@ import { cva } from "class-variance-authority"
  * has to stay recognisable as the thing it was.
  */
 export const attachmentVariants = cva(
-	"group/attachment relative isolate overflow-hidden rounded-[var(--attachment-radius,var(--radius-md))] border text-start motion-interactive",
+	"group/attachment relative isolate overflow-hidden rounded-surface-[var(--attachment-radius,var(--radius-md))] border text-start motion-interactive",
 	{
 		variants: {
 			variant: {
@@ -51,7 +51,7 @@ export const attachmentMediaVariants = cva(
 			variant: {
 				// Concentric with the card: its radius less the inset. The tile sits right
 				// at the edge, so it follows the curve rather than a floor (4px minimum).
-				card: "size-10 rounded-[max(--spacing(1),calc(var(--attachment-radius,var(--radius-md))-max(--spacing(2),calc(var(--attachment-radius,var(--radius-md))/2))))]",
+				card: "size-10 rounded-surface-[max(--spacing(1),calc(var(--attachment-radius,var(--radius-md))-max(--spacing(2),calc(var(--attachment-radius,var(--radius-md))/2))))]",
 				media: "size-full rounded-none",
 			},
 		},

@@ -168,19 +168,12 @@ describe("Button", () => {
 		const kids = Array.from(btn.children)
 		expect(kids[0]).toBe(screen.getByTestId("start"))
 		expect(kids[kids.length - 1]).toBe(screen.getByTestId("end"))
-		// Each icon side comes in one 2px step under the size's --button-px, and
-		// names that side's padding so a bleed there moves by the same amount.
-		expect(btn).toHaveClass(
-			"[--button-ps:calc(var(--button-px)-(--spacing(0.5)))]",
-			"ps-(--button-ps)",
-			"[--button-pe:calc(var(--button-px)-(--spacing(0.5)))]",
-			"pe-(--button-pe)",
-		)
+		expect(btn).toHaveClass("sable-pill", "sable-pill-start", "sable-pill-end", "[--pill-icon:var(--button-icon)]")
 	})
 
 	it("leaves an icon-only button square (no optical padding without a label)", () => {
 		renderWithProviders(<Button size="icon" aria-label="Add" iconStart={<svg />} />)
-		expect(screen.getByRole("button", { name: "Add" })).not.toHaveClass("ps-(--button-ps)")
+		expect(screen.getByRole("button", { name: "Add" })).not.toHaveClass("sable-pill")
 	})
 
 	it("replaces iconStart with the spinner while loading", () => {
@@ -210,6 +203,7 @@ describe("Button", () => {
 			</Button>,
 		)
 		expect(screen.getByRole("button")).not.toHaveClass("[&>:not([role=status])]:opacity-0")
+		expect(screen.getByRole("button")).toHaveClass("sable-pill-start")
 		expect(screen.getByRole("status")).not.toHaveClass("absolute")
 		expect(screen.getByRole("status")).toHaveClass("motion-appear")
 	})
@@ -397,22 +391,22 @@ describe("Button field variant", () => {
 		expect(cls).toContain("bg-panel-field")
 		expect(cls).toContain("hover:bg-panel-field-hover")
 		// The field's corner replaces the pill; cn() must drop the base radius.
-		expect(cls).toContain("rounded-[var(--panel-field-radius,var(--radius-xs))]")
-		expect(cls).not.toContain("rounded-s-[var(--button-radius-s")
-		expect(cls).not.toContain("rounded-e-[var(--button-radius-e")
+		expect(cls).toContain("rounded-surface-[var(--panel-field-radius,var(--radius-xs))]")
+		expect(cls).not.toContain("rounded-button")
 	})
 
 	describe("bleed", () => {
-		// The padding READS --button-px, so a bleed of --button-px is always
-		// exactly the padding — at every size, in any density scope.
 		it.each([
-			["xs", "[--button-px:--spacing(2)]"],
-			["sm", "[--button-px:max(--spacing(3),min(var(--button-corner),max(var(--control-sm)*var(--round-inset),var(--round-inset-type))))]"],
-			["md", "[--button-px:max(--spacing(4),min(var(--button-corner),max(var(--control-md)*var(--round-inset),var(--round-inset-type))))]"],
-			["cta", "[--button-px:max(--spacing(5),min(var(--button-corner),max(var(--control-cta)*var(--round-inset),var(--round-inset-type))))]"],
-		] as const)("names the %s padding as --button-px and pads with it", (size, px) => {
+			["xs", 2],
+			["sm", 3],
+			["md", 4],
+			["cta", 5],
+		] as const)("derives the %s insets from its height and spacing step", (size, step) => {
 			renderWithProviders(<Button size={size}>Go</Button>)
-			expect(screen.getByRole("button")).toHaveClass(px, "px-(--button-px)")
+			expect(screen.getByRole("button")).toHaveClass(
+				"sable-pill", "sable-button-shape", `[--pill-height:var(--control-${size})]`,
+				`[--button-px:--spacing(${step})]`, "[--button-ps:var(--pill-ps)]", "[--button-pe:var(--pill-pe)]",
+			)
 		})
 
 		it.each([
@@ -493,7 +487,7 @@ describe("Button field variant", () => {
 			)
 			// --button-ps is set on this side, and the margin reads it first.
 			expect(screen.getByRole("button")).toHaveClass(
-				"[--button-ps:calc(var(--button-px)-(--spacing(0.5)))]",
+				"sable-pill-start", "[--button-ps:var(--pill-ps)]",
 				"-ms-(--button-ps,var(--button-px))",
 			)
 		})

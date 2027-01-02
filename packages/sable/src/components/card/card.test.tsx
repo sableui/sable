@@ -240,7 +240,7 @@ describe("Card in a sheet (lib/presentation)", () => {
 		const footer = container.querySelector("[data-slot=card-footer]") as HTMLElement
 		expect(footer.dataset.actions).toBe("row")
 		expect(footer.className).not.toContain("flex-col-reverse")
-		expect(screen.getByRole("button", { name: "Send" }).className).toContain("h-(--control-sm)")
+		expect(screen.getByRole("button", { name: "Send" }).className).toContain("[--pill-height:var(--control-sm)]")
 	})
 
 	it("stacks an action footer in a sheet: full width, primary on top, cta height", () => {
@@ -251,8 +251,8 @@ describe("Card in a sheet (lib/presentation)", () => {
 		expect(footer.className).toContain("mt-auto")
 		for (const name of ["Skip", "Send"]) {
 			const button = screen.getByRole("button", { name })
-			expect(button.className).toContain("h-(--control-cta)")
-			expect(button.className).not.toContain("h-(--control-sm)")
+			expect(button.className).toContain("[--pill-height:var(--control-cta)]")
+			expect(button.className).not.toContain("[--pill-height:var(--control-sm)]")
 			expect(button.className).toContain("w-full")
 		}
 	})
@@ -266,7 +266,7 @@ describe("Card in a sheet (lib/presentation)", () => {
 			</PresentationProvider>,
 		)
 		expect((container.querySelector("[data-slot=card-footer]") as HTMLElement).dataset.actions).toBeUndefined()
-		expect(screen.getByRole("button").className).toContain("h-(--control-sm)")
+		expect(screen.getByRole("button").className).toContain("[--pill-height:var(--control-sm)]")
 	})
 
 	it("bleeds a flat card's padding into the sheet's, and keeps a framed card whole", () => {

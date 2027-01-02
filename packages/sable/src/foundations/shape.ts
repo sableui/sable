@@ -32,6 +32,10 @@ const shape: Foundation = {
 	],
 	rules: [
 		{
+			rule: "Use the theme radius for spacing and nesting. Sable smooths the painted corners automatically.",
+			why: "Where CSS corner-shape is available, rounded rectangles and squares use squircle corners with twice the nominal radius. Capsules use a gentler curve to keep their round ends. Circles stay round and a zero radius stays square. Other browsers keep the original radii.",
+		},
+		{
 			rule: "Nested corners are concentric: inner radius = outer radius − inset. Write it as rounded-concentric-<outer>/<inset>, not a hardcoded step.",
 			why: "A 12px popover with 4px padding takes 8px items. The utility computes the subtraction from the live tokens, so the pair stays concentric when a theme or the customizer rescales the radius ladder; a hardcoded rounded-sm drifts.",
 		},

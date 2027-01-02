@@ -63,7 +63,7 @@ describe("NavigationMenu", () => {
 		expect(link).toHaveAttribute("data-router-link")
 		expect(link).toHaveAttribute("href", "/pricing")
 		expect(link).toHaveAttribute("aria-current", "page")
-		expect(link.className).toContain("rounded-[var(--button-radius,9999px)]")
+		expect(link.className).toContain("rounded-button")
 	})
 
 	it("leaves a link that is not the current page unmarked", () => {

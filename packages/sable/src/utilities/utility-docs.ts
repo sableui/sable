@@ -97,6 +97,10 @@ export const INTERNAL_UTILITIES: readonly string[] = [
 	// ButtonGroup's own joins. Public use is the component: on any other
 	// container the sibling rules would square buttons nobody grouped.
 	"button-group-join",
+	// Paint the existing radius ladder documented in foundations/shape.
+	// The derived radii belong to the component that measures the surface.
+	"rounded-*", "rounded-xs", "rounded-sm", "rounded-md", "rounded-lg", "rounded-xl",
+	"rounded-surface-*", "rounded-button",
 ]
 
 export const UTILITY_DOCS: UtilityDoc[] = [
@@ -211,7 +215,7 @@ export const UTILITY_DOCS: UtilityDoc[] = [
 			"A place name that follows a point, a caption over a clip, a frame counter. It is the rest state only, with one ink; add your own radius, padding and type.",
 		insteadOf:
 			"`bg-background/60 backdrop-blur`, whose text fails over a pale picture. For anything pressed use the floating variant of Button or ToggleGroup, which carry hover, press, focus and disabled. No `text-muted-foreground` on it.",
-		example: `<span className="sable-floating absolute start-4 top-4 rounded-full px-3 py-1 text-label-md">Ridge, first light</span>`,
+		example: `<span className="sable-floating sable-pill absolute start-4 top-4 rounded-full text-label-md">Ridge, first light</span>`,
 		keywords: ["glass", "frosted", "blur", "over image", "over photo", "overlay label", "map label", "caption", "translucent"],
 		pairsWith: ["sable-surface"],
 	},

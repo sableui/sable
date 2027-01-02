@@ -101,7 +101,7 @@ describe("SettingsMenu", () => {
 
 	it("reads its height off the density ladder rather than hardcoding one", () => {
 		renderWithProviders(<Fixture />)
-		expect(trigger().className).toContain("h-(--control-sm)")
+		expect(trigger().className).toContain("[--pill-height:var(--control-sm)]")
 	})
 
 	it("takes a resting fill for surfaces where a ghost trigger would float", () => {
@@ -113,11 +113,8 @@ describe("SettingsMenu", () => {
 		const el = screen.getByRole("button", { name: "Change settings" })
 		// `subtle` renders through Button `secondary`.
 		expect(el.className).toContain("bg-secondary")
-		expect(el.className).toContain("h-(--control-xs)")
-		// Body type is larger than Button's xs label, so the padding follows the
-		// round end; Button's fixed xs step must not survive beside it.
-		expect(el.className).toContain("var(--control-xs)*var(--round-inset)")
-		expect(el.className).not.toContain("[--button-px:--spacing(2)]")
+		expect(el.className).toContain("[--pill-height:var(--control-xs)]")
+		expect(el).toHaveClass("sable-pill", "[--button-px:--spacing(2)]", "[--button-icon:0.75rem]")
 	})
 
 	it("can be disabled", () => {

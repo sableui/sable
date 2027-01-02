@@ -17,14 +17,14 @@
  */
 
 /** The options' corners: the track's, less its border and inset (1px + 2px), so the curves stay concentric. */
-export const SEGMENTED_INNER_RADIUS = "rounded-[max(0px,calc(var(--button-radius,9999px)-3px))]"
+export const SEGMENTED_INNER_RADIUS = "rounded-button [--button-corner:max(0px,var(--button-radius,9999px)-3px)]"
 
 /** The track. `w-fit`: a row of fixed-size options must never stretch in a flex column. */
 export const SEGMENTED_TRACK =
-	"relative inline-flex w-fit flex-row items-center gap-0.5 rounded-[var(--button-radius,9999px)] border border-border bg-card p-0.5"
+	"relative inline-flex w-fit flex-row items-center gap-0.5 rounded-button border border-border bg-card p-0.5"
 
 /**
- * One option's box: `size-7` square for an icon, growing with `px-2` for a short
+ * One option's box: `size-7` square for an icon, growing with text padding for a short
  * label. On a coarse pointer the box itself grows to the 44px touch floor. A
  * `hit-target` slop cannot do this here: options sit side by side, so each slop
  * would take the taps meant for its neighbour. A bar of fixed height sets
@@ -32,7 +32,7 @@ export const SEGMENTED_TRACK =
  * bar hung over both its edges. Their width stays at the floor.
  */
 export const SEGMENTED_ITEM =
-	"relative z-10 inline-flex h-7 min-w-7 items-center justify-center pointer-coarse:h-[var(--segment-touch,calc(var(--spacing)*11))] pointer-coarse:min-w-11 rounded-[max(0px,calc(var(--button-radius,9999px)-3px))] text-muted-foreground motion-interactive motion-press hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+	"relative z-10 inline-flex [--pill-height:--spacing(7)] h-(--pill-height) min-w-7 items-center justify-center pointer-coarse:[--pill-height:var(--segment-touch,--spacing(11))] pointer-coarse:min-w-11 rounded-button [--button-corner:max(0px,var(--button-radius,9999px)-3px)] text-muted-foreground motion-interactive motion-press hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 
 /** The filled state of the chosen option. */
 export const SEGMENTED_ITEM_ON = "bg-accent text-accent-foreground hover:text-accent-foreground"

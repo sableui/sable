@@ -36,34 +36,18 @@ import { PALETTE_COLORS } from "../../lib/palette"
  * different surface — so md beside a field is always a mismatch.
  */
 export const pillVariants = cva(
-	/*
-	 * The asymmetric `pt-[0.23em] pb-[0.1em]` is the LEGACY optical correction: a
-	 * hand-tuned em nudge compensating for the fact that centring a line box does
-	 * not centre the glyphs. It stays as the fallback, and `sable-label-trim`
-	 * (applied to the label in pill.tsx) supersedes it wherever `text-box-trim`
-	 * exists — `styles.css` neutralises this padding back to symmetric inside the
-	 * same `@supports` block that turns the trim on.
-	 *
-	 * Why not simply delete it: a hardcoded nudge is wrong per font, but deleting
-	 * it outright would regress every browser without `text-box` to an uncorrected
-	 * label. Progressive enhancement keeps the tuned value where it is still the
-	 * only thing available and drops it where the metric-derived fix applies.
-	 *
-	 * `whitespace-nowrap`: a chip's label is one line; in a scrolling or
-	 * wrapping strip it must not break inside itself.
-	 */
-	"sable-optical-pad inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-full px-2 pt-[0.23em] pb-[0.1em] text-label-md cursor-pointer motion-interactive motion-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:shrink-0",
+	"sable-pill inline-flex w-fit items-center whitespace-nowrap rounded-full text-label-md cursor-pointer motion-interactive motion-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:shrink-0",
 	{
 		variants: {
 			appearance: {
 				solid: "",
-				outline: "border",
+				outline: "border [--pill-border:1px]",
 				ghost: "",
 			},
 			size: {
-				lg: "h-(--control-sm) px-4 py-0 text-label-lg [--sable-optical-pad:0px]",
-				md: "h-(--control-xs) px-3 py-0 [--sable-optical-pad:0px]",
-				sm: "h-6 py-0 text-label-sm [--sable-optical-pad:0px]",
+				lg: "[--pill-height:var(--control-sm)] [--pill-px:--spacing(4)] text-label-lg",
+				md: "[--pill-height:var(--control-xs)] [--pill-px:--spacing(3)]",
+				sm: "[--pill-height:--spacing(6)] [--pill-px:--spacing(2)] text-label-sm",
 			},
 			selected: {
 				true: "",

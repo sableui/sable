@@ -50,23 +50,17 @@ describe("Pill", () => {
 
 describe("Pill size ladder", () => {
 	it.each([
-		["lg", "h-(--control-sm)"],
-		["md", "h-(--control-xs)"],
-	] as const)("%s reads the control ladder for its height, never a literal", (size, ladder) => {
-		render(<Pill size={size}>All</Pill>)
-		const heights = [...screen.getByRole("button", { name: "All" }).classList].filter((name) => name.startsWith("h-"))
-		expect(heights).toEqual([ladder])
-	})
-
-	it("sm is the one fixed height: the 24px target floor, which a compact ladder must not shrink", () => {
-		render(<Pill size="sm">All</Pill>)
-		const heights = [...screen.getByRole("button", { name: "All" }).classList].filter((name) => name.startsWith("h-"))
-		expect(heights).toEqual(["h-6"])
-	})
-
-	it("lg shares --control-sm with SearchInput sm and Button sm, the toolbar rung", () => {
-		render(<Pill size="lg">All</Pill>)
-		expect(screen.getByRole("button", { name: "All" })).toHaveClass("h-(--control-sm)", "text-label-lg")
+		["lg", "var(--control-sm)", 4],
+		["md", "var(--control-xs)", 3],
+		["sm", "--spacing(6)", 2],
+	] as const)("%s shares its height and spacing step with the icon inset", (size, height, step) => {
+		render(<Pill size={size} appearance="outline" icon={<svg />}>All</Pill>)
+		const pill = screen.getByRole("button", { name: "All" })
+		expect(pill).toHaveClass(
+			"sable-pill", "sable-pill-start", "[--pill-border:1px]",
+			`[--pill-height:${height}]`, `[--pill-px:--spacing(${step})]`,
+		)
+		if (size === "lg") expect(pill).toHaveClass("text-label-lg")
 	})
 })
 

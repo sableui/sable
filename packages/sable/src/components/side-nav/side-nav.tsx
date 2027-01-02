@@ -153,7 +153,7 @@ export function SideNavGroup({
 				// vanishing in one step when the panel unmounts.
 				render={<div className={cn("flex flex-col", className)} {...props} />}
 			>
-				<CollapsibleTrigger className={cn("flex w-full items-center justify-between gap-2 rounded-[var(--nav-item-radius,var(--radius-sm))] mt-1.5 px-3 text-start text-muted-foreground motion-interactive hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", size === "lg" ? "py-2" : "py-1.5", labelType)}>
+				<CollapsibleTrigger className={cn("flex w-full items-center justify-between gap-2 rounded-surface-[var(--nav-item-radius,var(--radius-sm))] mt-1.5 px-3 text-start text-muted-foreground motion-interactive hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", size === "lg" ? "py-2" : "py-1.5", labelType)}>
 					<span title={typeof label === "string" ? label : undefined} className="min-w-0 truncate">{label}</span>
 					<CollapsibleIndicator direction="end" className="shrink-0" />
 				</CollapsibleTrigger>

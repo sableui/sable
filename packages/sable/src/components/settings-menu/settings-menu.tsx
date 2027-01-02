@@ -15,7 +15,6 @@ import {
 } from "../menu"
 import { Button } from "../button/button"
 import {
-	SETTINGS_TRIGGER_PX,
 	SETTINGS_TRIGGER_SIZE,
 	SETTINGS_TRIGGER_VARIANT,
 	settingsMenuTriggerClassName,
@@ -117,11 +116,11 @@ export function SettingsMenu({
 						size={SETTINGS_TRIGGER_SIZE[size]}
 						// Body tier, not Button's action tier: the trigger states a value,
 						// it doesn't name an action. `cn` dedupes the type token.
-						className={cn(settingsMenuTriggerClassName, SETTINGS_TRIGGER_PX[size], tier.body, className)}
+						className={cn(settingsMenuTriggerClassName, tier.body, className)}
 					/>
 				}
 			>
-				<span className="truncate">{summary}</span>
+				<span className="sable-pill-label truncate">{summary}</span>
 				<Icon name="chevron-down" className="opacity-60" />
 			</MenuTrigger>
 			<MenuContent side={side} align={align} className="min-w-56">

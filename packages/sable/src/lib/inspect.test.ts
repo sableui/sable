@@ -720,6 +720,7 @@ describe.skipIf(!browser)("sable inspect: finish, on a rendered page", { timeout
 		expect(detail(await probe(button("padding:0 8px")), "round-end-padding")).toContain('"Compare" starts 8px from the round end of a 40px control')
 		expect((await probe(button("padding:0 16px"))).ids).not.toContain("round-end-padding")
 		expect((await probe(button("padding:0 8px;border-radius:8px"))).ids).not.toContain("round-end-padding")
+		expect((await probe(button("padding:0 8px;corner-shape:squircle;border-radius:24px;--sable-step-scale:2"))).ids).not.toContain("round-end-padding")
 		expect((await probe(button("padding:0 16px 0 8px", '<svg width="24" height="24"></svg> Compare'))).ids).not.toContain("round-end-padding")
 		// A label that waits its turn, as ConfirmButton's does, is not on the screen.
 		expect((await probe(button("padding:0 16px;display:inline-grid;width:110px", '<span style="grid-area:1/1">Clear</span><span style="grid-area:1/1;opacity:0;margin:0 -14px">Clear history?</span>'))).ids).not.toContain("round-end-padding")

@@ -116,7 +116,7 @@ describe("Entity", () => {
 		const { container } = renderWithProviders(
 			<Entity interactive onSelect={() => {}} title="Alex" />,
 		)
-		const radius = "rounded-[var(--entity-radius,var(--radius-md))]"
+		const radius = "rounded-surface-[var(--entity-radius,var(--radius-md))]"
 		expect((container.firstChild as HTMLElement).className).toContain(radius)
 		expect(screen.getByRole("button").className).toContain(`after:${radius}`)
 	})

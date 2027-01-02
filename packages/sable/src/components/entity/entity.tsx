@@ -133,7 +133,7 @@ export function Entity({
 			onClick: onSelect,
 			"aria-current": selected ? (isLink ? "page" : "true") : undefined,
 			className:
-				"flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-start outline-none motion-interactive after:absolute after:inset-0 after:rounded-[var(--entity-radius,var(--radius-md))] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring",
+				"flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-start outline-none motion-interactive after:absolute after:inset-0 after:rounded-surface-[var(--entity-radius,var(--radius-md))] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring",
 			children: body,
 		},
 		defaultTagName: "button",
@@ -152,7 +152,7 @@ export function Entity({
 				// (an Avatar's initials, an IconTile), and the full step IS that
 				// fill: hovering the row erased the tile it was pointing at.
 				interactive &&
-					"sable-surface-interactive relative rounded-[var(--entity-radius,var(--radius-md))] motion-interactive [--sable-surface-hover-bg:color-mix(in_oklab,var(--foreground)_4%,transparent)]",
+					"sable-surface-interactive relative rounded-surface-[var(--entity-radius,var(--radius-md))] motion-interactive [--sable-surface-hover-bg:color-mix(in_oklab,var(--foreground)_4%,transparent)]",
 				className,
 			)}
 			data-selected={interactive && selected ? "" : undefined}

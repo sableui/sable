@@ -105,11 +105,127 @@ export async function verifyNavigation({ page, load, width, capture }) {
 	await capture("side-nav")
 }
 
+// Check the utilities after Tailwind has merged them with its built-in radii.
+// The same nominal corner drives spacing in either rendering mode.
+async function verifyCorners(page) {
+	const errors = await page.evaluate(() => {
+		const errors = []
+		const smooth = CSS.supports("corner-shape", "squircle")
+		const probe = document.createElement("div")
+		probe.style.cssText = "position:fixed;visibility:hidden;--theme-radius-lg:16px"
+		document.body.append(probe)
+		const child = document.createElement("div")
+		probe.append(child)
+		const check = (el, radius, shape) => {
+			const style = getComputedStyle(el)
+			if (parseFloat(style.borderTopLeftRadius) !== radius) errors.push([el.className, style.borderTopLeftRadius, radius])
+			if (smooth && style.cornerShape !== shape) errors.push([el.className, style.cornerShape, shape])
+		}
+		probe.className = "rounded-lg"
+		check(probe, smooth ? 32 : 16, "superellipse(2)")
+		child.className = "rounded-[inherit]"
+		check(child, smooth ? 32 : 16, "superellipse(2)")
+		child.className = "rounded-full"
+		check(child, 9999, "superellipse(1)")
+		child.className = "sable-pill rounded-full"
+		check(child, 9999, "superellipse(1.16)")
+		probe.style.setProperty("--theme-radius-lg", "0px")
+		check(probe, 0, "superellipse(2)")
+		probe.remove()
+		return errors
+	})
+	assert.deepEqual(errors, [], "The corner curve must follow the radius and leave circles round")
+}
+
+// Measure the rendered glyph, including the border and any free flex space.
+// Changing the inputs on the same node also catches insets frozen at a size.
+async function verifyPillInsets(page) {
+	const results = await page.evaluate(() => {
+		const examples = [...document.querySelectorAll("main [data-docs-example] button")]
+		const errors = []
+		function checkLabel(button, label, icon, side) {
+			const box = button.getBoundingClientRect()
+			const text = label.getBoundingClientRect()
+			const shift = (text.left + text.right - box.left - box.right) / 2
+			const away = (button.dir === "ltr" ? 1 : -1) * side
+			if (Math.abs(shift - away * icon / 8) > 0.05) errors.push([label.textContent, button.dir, "optical shift", shift])
+		}
+		for (const [label, sides] of [
+			["New project", ["icon", "text"]],
+			["Continue", ["text", "icon"]],
+			["Export", ["icon", "icon"]],
+		]) {
+			const source = examples.find(b => b.textContent.trim() === label && b.querySelector("svg"))
+			if (!source) throw Error(`Missing icon example: ${label}`)
+			const button = source.cloneNode(true)
+			button.style.cssText = "position:fixed;visibility:hidden;--button-px:13px"
+			source.after(button)
+			const text = button.querySelector(".sable-label-trim")
+			const side = Number(sides[0] === "icon") - Number(sides[1] === "icon")
+			for (const dir of ["ltr", "rtl"]) {
+				button.dir = dir
+				for (const [height, icon, corner] of [[32, 16, 9999], [51, 23, 9999], [40, 18, 4], [40, 18, 0]]) {
+					button.style.setProperty("--button-radius", corner + "px")
+					button.style.setProperty("--control-md", height + "px")
+					button.style.setProperty("--button-icon", icon + "px")
+					button.style.width = "max-content"
+					const natural = button.getBoundingClientRect()
+					const tight = text.getBoundingClientRect()
+					const css = getComputedStyle(button)
+					button.style.width = "260px"
+					const box = button.getBoundingClientRect()
+					if (CSS.supports("corner-shape", "squircle") && CSS.supports("width", "calc(1px * (1px / 1px))")) {
+						const curve = corner === 9999 ? "superellipse(1.16)" : "superellipse(2)"
+						if (css.cornerShape !== curve || parseFloat(css.borderTopLeftRadius) !== corner * 2) errors.push([label, "corner", corner, css.cornerShape])
+					}
+					if (box.height !== height) errors.push([label, "height", box.height, height])
+					checkLabel(button, text, icon, side)
+					for (const [i, edge] of sides.entries()) {
+						const left = (i === 0) === (dir === "ltr")
+						if (edge === "text") {
+							const border = parseFloat(left ? css.borderLeftWidth : css.borderRightWidth)
+							const padding = (left ? tight.left - natural.left : natural.right - tight.right) - border
+							if (Math.abs(padding - (13 + 0.21 * Math.min(corner, height / 2))) > 0.05) errors.push([label, dir, "text", padding])
+						} else {
+							const glyph = (i ? button.lastElementChild : button.firstElementChild).getBoundingClientRect()
+							const inset = left ? glyph.left - box.left : box.right - glyph.right
+							if (glyph.width !== icon || Math.abs(inset - (height - icon) / 2) > 0.05) errors.push([label, dir, "icon", inset])
+						}
+					}
+				}
+			}
+			button.remove()
+		}
+		// A longer alternate label reserves the same width for both states.
+		const saving = document.querySelector('[aria-label="Save example"] button').cloneNode(true)
+		saving.style.cssText = "position:fixed;visibility:hidden;--button-icon:18px"
+		document.body.append(saving)
+		const [idle, busy] = saving.querySelectorAll(".sable-pill-row")
+		const go = idle.querySelector(".sable-label-trim")
+		go.textContent = "Go"
+		idle.append(examples.find(b => b.textContent.trim() === "Continue" && b.querySelector("svg")).querySelector("svg").cloneNode(true))
+		idle.classList.add("sable-pill-end")
+		busy.querySelector(".sable-label-trim").textContent = "Saving changes to the project"
+		for (const dir of ["ltr", "rtl"]) {
+			saving.dir = dir
+			checkLabel(saving, go, 18, -1)
+			saving.style.width = "320px"
+			checkLabel(saving, busy.querySelector(".sable-label-trim"), 18, 1)
+			saving.style.width = ""
+		}
+		saving.remove()
+		return errors
+	})
+	assert.deepEqual(results, [], "Pill insets must follow each end independently")
+}
+
 export async function verifyLoading({ page, load, fits, capture }, releaseCover) {
 	await load("/button")
 	const group = 'main [aria-label="Save example"]'
 	const widths = () => page.$$eval(group + " :is(button, a)", buttons => buttons.map(b => b.getBoundingClientRect().width))
 	await page.waitForSelector(group)
+	await verifyCorners(page)
+	await verifyPillInsets(page)
 	const idle = await widths()
 	assert.equal(idle.length, 2)
 	await page.click(group + " button")

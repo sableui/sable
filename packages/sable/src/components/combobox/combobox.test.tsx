@@ -215,7 +215,8 @@ describe("Combobox — multiple selection", () => {
 		renderWithProviders(<MultiHost defaultValue={["design"]} />)
 		const remove = screen.getByRole("button", { name: "Remove design" })
 		// A 28px icon-xs button swelled the chip into a 34px pill.
-		expect(remove.className).toContain("size-5")
+		expect(remove).toHaveClass("size-(--pill-icon)")
+		expect(remove.parentElement).toHaveClass("sable-pill", "sable-pill-end")
 		expect(remove.className).toContain("before:size-(--control-xs)")
 	})
 

@@ -113,6 +113,7 @@ Keep it to what a person would notice, at most five, each with what was built, w
 
 **Judged on the rendered screen**
 
+- Use the theme radius for spacing and nesting. Sable smooths the painted corners automatically.
 - Nested corners are concentric: inner radius = outer radius − inset. Write it as rounded-concentric-<outer>/<inset>, not a hardcoded step.
 - The outer radius is always at least the inner radius.
 - Never mix radii within one component.

@@ -129,7 +129,7 @@ export function Calendar({
 				// outer ends are rounded. The selected (primary) endpoint buttons sit on
 				// top — their rounded corners reveal the accent fill, connecting them to
 				// the middle instead of leaving a card-colored gap.
-				range_start: "rounded-s-md bg-accent",
+				range_start: "rounded-md rounded-e-none bg-accent",
 				// `selected` also lands on every middle day, so its primary fill/text
 				// competes with ours at equal specificity (and Tailwind's alphabetical
 				// utility order lets `text-primary-foreground` win). Force the in-range
@@ -137,7 +137,7 @@ export function Calendar({
 				// wins — otherwise the numbers render near-invisible (primary-on-accent).
 				range_middle:
 					"rounded-none bg-accent [&>button]:rounded-none [&>button]:bg-transparent! [&>button]:text-accent-foreground! [&>button]:hover:bg-transparent! [&>button]:hover:text-accent-foreground!",
-				range_end: "rounded-e-md bg-accent",
+				range_end: "rounded-md rounded-s-none bg-accent",
 				selected:
 					"[&>button]:bg-primary [&>button]:text-primary-foreground [&>button]:hover:bg-primary [&>button]:hover:text-primary-foreground",
 				// Today is a dot under the number, in the button's own ink — never a

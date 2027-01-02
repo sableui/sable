@@ -63,7 +63,7 @@ export function DocPageSkeleton() {
 							<Line type="text-body-md sm:hidden" className="w-1/2" />
 						</div>
 					</div>
-					{actions ? <Skeleton className="h-(--control-sm) w-36 shrink-0 rounded-[var(--button-radius,9999px)]" /> : null}
+					{actions ? <Skeleton className="h-(--control-sm) w-36 shrink-0 rounded-button" /> : null}
 				</div>
 			</div>
 			{[0, 1].map((index) => (
@@ -96,14 +96,14 @@ export function HomeSkeleton() {
 					<Line type="text-body-lg w-full justify-center sm:hidden" className="w-3/4" />
 				</div>
 				<div className="flex flex-wrap justify-center gap-3">
-					<Skeleton className="h-(--control-cta) w-28 rounded-[var(--button-radius,9999px)]" />
-					<Skeleton className="h-(--control-cta) w-44 rounded-[var(--button-radius,9999px)]" />
+					<Skeleton className="h-(--control-cta) w-28 rounded-button" />
+					<Skeleton className="h-(--control-cta) w-44 rounded-button" />
 				</div>
 			</Region>
 			<Region max="wide" className="grid gap-6 pb-24">
 				<div className="grid justify-items-center gap-3">
 					<Line type="text-body-sm" className="w-56" />
-					<Skeleton className="h-(--control-sm) w-72 max-w-full rounded-[var(--button-radius,9999px)]" />
+					<Skeleton className="h-(--control-sm) w-72 max-w-full rounded-button" />
 				</div>
 				<Grid cols={{ base: 1, sm: 2, xl: 3 }} gap={2}>
 					{[0, 1, 2].map((index) => (
@@ -128,7 +128,7 @@ export function CanvasSkeleton() {
 		<Loading>
 			{/* Hidden where the canvas hides its switch: a phone has no iOS view. */}
 			<div className="mb-6 [@media(max-width:47.99rem)_and_(pointer:coarse)]:hidden">
-				<Skeleton className="h-(--control-sm) w-32 rounded-[var(--button-radius,9999px)]" />
+				<Skeleton className="h-(--control-sm) w-32 rounded-button" />
 			</div>
 			{/* The canvas's grid sits in a TabsPanel, which pads its top (pt-4). */}
 			<div className="pt-4">

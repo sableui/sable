@@ -69,7 +69,7 @@ export const FIELD_PX = {
  * fully rounded preset turns into a stadium with its text in the curve. Worn
  * with FIELD_PX, which sets the radius it reads.
  */
-export const FIELD_RADIUS_MULTILINE = "rounded-[min(var(--field-radius),calc(var(--control-md)/2))]"
+export const FIELD_RADIUS_MULTILINE = "rounded-surface-[min(var(--field-radius),calc(var(--control-md)/2))]"
 
 /** The field's error treatment, for the elements that can be invalid. */
 export const FIELD_INVALID =
@@ -89,4 +89,4 @@ export const FIELD_INVALID =
  * `sable-frame-tool` the corner is the frame's `--panel-field-radius`, concentric
  * with its curve; elsewhere `radius-xs`.
  */
-export const FIELD_SHELL_XS = "rounded-[var(--panel-field-radius,var(--radius-xs))] border-transparent bg-panel-field hover:bg-panel-field-hover"
+export const FIELD_SHELL_XS = "rounded-surface-[var(--panel-field-radius,var(--radius-xs))] border-transparent bg-panel-field hover:bg-panel-field-hover"

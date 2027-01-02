@@ -53,7 +53,7 @@ describe("GlidingHighlight", () => {
 
 	it("takes the frame's concentric inner radius by default, and lets highlightClassName replace it", () => {
 		const { container, rerender } = render(<Rows active={0} />)
-		expect(highlightOf(container)?.className).toContain("rounded-[var(--sable-frame-inner-radius,var(--radius-sm))]")
+		expect(highlightOf(container)?.className).toContain("rounded-surface-[var(--sable-frame-inner-radius,var(--radius-sm))]")
 		rerender(
 			<GlidingHighlight active={0} highlightClassName="rounded-concentric-md/1">
 				<button type="button">One</button>

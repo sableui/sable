@@ -566,7 +566,7 @@ export type FieldToken = (typeof FIELD_TOKENS)[number]
 
 /**
  * How a control's inline padding answers its corner (mode-independent,
- * optional). A fully rounded field or button gets at least
+ * optional). A fully rounded field gets at least
  * `control height x theme-round-inset` (0.325), or `theme-round-inset-type`
  * (0.75em) when its type is set large, and never less than its own step. Raise
  * them for a roomier pill; a square theme reads neither.

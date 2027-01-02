@@ -23,7 +23,7 @@ function PreviewDemo() {
 	return (
 		<div className="grid w-full max-w-xl items-center gap-6 sm:grid-cols-2">
 			<div className={`grid aspect-video place-items-center rounded-lg border border-border ${shown.swatch}`}>
-				<span className="sable-floating rounded-full px-3 py-1 text-label-md">{shown.name}</span>
+				<span className="sable-floating sable-pill rounded-full text-label-md">{shown.name}</span>
 			</div>
 			<ToggleGroup
 				appearance="list"

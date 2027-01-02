@@ -8770,16 +8770,17 @@ Each step is 4px apart, so common insets land on a real step. Themes and the cus
 
 ## Rules
 
-1. **Nested corners are concentric: inner radius = outer radius − inset. Write it as rounded-concentric-<outer>/<inset>, not a hardcoded step.** A 12px popover with 4px padding takes 8px items. The utility computes the subtraction from the live tokens, so the pair stays concentric when a theme or the customizer rescales the radius ladder; a hardcoded rounded-sm drifts.
-2. **A list of rows inside a rounded popup uses popup-inset on the popup, rounded-popup-item on the rows and popup-bleed on a separator.** All three derive from the popup's radius: the inset grows to a third of it (never below --spacing(1), so density moves it too), the rows take what is left after the inset and the 1px border, and a separator bleeds by exactly the inset. A rounder look gets more room instead of rows that round into pills; the default ladder lands on a 4px inset and 7px rows. *Enforced by sable-lint: popup-separator-bleed.*
-3. **A Button, Pill or Badge gets its look from a variant, never from override classes.** border, bg, rounded, ring and shadow classes on a component fight the variant's own hover, selected and focus states, and give one call site a look no other site can ask for. Use the variant that exists (Button variant="floating" over content, "on-color" on a fill; Pill appearance="outline"; Badge appearance and tone) or add one to the component. *Enforced by sable-lint: component-restyle.*
-4. **The outer radius is always at least the inner radius.** If the inset is larger than the outer radius, square the inner element or step the container up.
-5. **Never mix radii within one component.** A component reads as one object when its corners agree.
-6. **Actions and containers differ in shape, and the theme says how.** Sable's own look sets pill actions against tighter containers, and the contrast itself says 'this is a control'. A direction with squarer actions sets --button-radius in its preset, and that is the rule for that product: the buttons then agree with each other and with the preset, never edited one by one.
-7. **High-contrast outlines (selection, emphasis) are inset rings; hairline chrome is a border.** Rings anti-alias on rounded corners at any display scale; a 1px light border on dark snaps to the pixel grid and looks jagged.
-8. **One edge treatment per boundary: a border, a ring or a shadow.** Stacking all three makes an edge heavier than the content it holds.
-9. **A line that structures the screen is drawn at full strength: border-border for an edge, border-border-strong for the frames and rules a dense screen is read by. Never thin one with opacity.** A frame or divider a person has to look for is not doing its job, and a faint one reads as a rendering fault. Dark mode has no shadow to help, so the line is the whole of the separation. If a line feels too heavy at full strength, remove it and use space or a tonal step. *Measured by sable inspect: faint-structure.*
-10. **Prefer a tonal step or space over a divider line.** The flattest thing that reads is best.
+1. **Use the theme radius for spacing and nesting. Sable smooths the painted corners automatically.** Where CSS corner-shape is available, rounded rectangles and squares use squircle corners with twice the nominal radius. Capsules use a gentler curve to keep their round ends. Circles stay round and a zero radius stays square. Other browsers keep the original radii.
+2. **Nested corners are concentric: inner radius = outer radius − inset. Write it as rounded-concentric-<outer>/<inset>, not a hardcoded step.** A 12px popover with 4px padding takes 8px items. The utility computes the subtraction from the live tokens, so the pair stays concentric when a theme or the customizer rescales the radius ladder; a hardcoded rounded-sm drifts.
+3. **A list of rows inside a rounded popup uses popup-inset on the popup, rounded-popup-item on the rows and popup-bleed on a separator.** All three derive from the popup's radius: the inset grows to a third of it (never below --spacing(1), so density moves it too), the rows take what is left after the inset and the 1px border, and a separator bleeds by exactly the inset. A rounder look gets more room instead of rows that round into pills; the default ladder lands on a 4px inset and 7px rows. *Enforced by sable-lint: popup-separator-bleed.*
+4. **A Button, Pill or Badge gets its look from a variant, never from override classes.** border, bg, rounded, ring and shadow classes on a component fight the variant's own hover, selected and focus states, and give one call site a look no other site can ask for. Use the variant that exists (Button variant="floating" over content, "on-color" on a fill; Pill appearance="outline"; Badge appearance and tone) or add one to the component. *Enforced by sable-lint: component-restyle.*
+5. **The outer radius is always at least the inner radius.** If the inset is larger than the outer radius, square the inner element or step the container up.
+6. **Never mix radii within one component.** A component reads as one object when its corners agree.
+7. **Actions and containers differ in shape, and the theme says how.** Sable's own look sets pill actions against tighter containers, and the contrast itself says 'this is a control'. A direction with squarer actions sets --button-radius in its preset, and that is the rule for that product: the buttons then agree with each other and with the preset, never edited one by one.
+8. **High-contrast outlines (selection, emphasis) are inset rings; hairline chrome is a border.** Rings anti-alias on rounded corners at any display scale; a 1px light border on dark snaps to the pixel grid and looks jagged.
+9. **One edge treatment per boundary: a border, a ring or a shadow.** Stacking all three makes an edge heavier than the content it holds.
+10. **A line that structures the screen is drawn at full strength: border-border for an edge, border-border-strong for the frames and rules a dense screen is read by. Never thin one with opacity.** A frame or divider a person has to look for is not doing its job, and a faint one reads as a rendering fault. Dark mode has no shadow to help, so the line is the whole of the separation. If a line feels too heavy at full strength, remove it and use space or a tonal step. *Measured by sable inspect: faint-structure.*
+11. **Prefer a tonal step or space over a divider line.** The flattest thing that reads is best.
 
 ## Never
 
@@ -9964,7 +9965,7 @@ export function BrandLandingPage() {
 					    accessibility tree; the copy around it carries its meaning. */}
 					<div aria-hidden inert className="mt-14 sm:mt-20">
 						<GradientArt seed="cove-harbour" className="flex h-112 justify-center rounded-xl px-4 pt-10 sm:h-144 sm:pt-16">
-							<div className="w-full max-w-2xl rounded-t-lg bg-popover p-6 text-popover-foreground shadow-lg sm:p-10">
+							<div className="w-full max-w-2xl rounded-lg rounded-b-none bg-popover p-6 text-popover-foreground shadow-lg sm:p-10">
 								<p className="text-body-sm text-muted-foreground">Payment to Fielddesk</p>
 								<p className="mt-1 text-num-2xl">$240,000.00</p>
 								<ol className="mt-8 flex flex-col gap-6 border-t border-border pt-8">
@@ -17621,7 +17622,7 @@ export function ScheduleBlock({ className, framed = true }: ScheduleBlockProps) 
 												<div
 													data-palette={event.tone}
 													// The avatars' separating ring takes the block's fill, not the card's.
-													className="flex min-w-0 flex-1 items-center gap-2 rounded-(--card-inner-radius) bg-palette-wash px-3 py-2 text-palette-text [--avatar-group-ring:var(--palette-wash)]"
+													className="flex min-w-0 flex-1 items-center gap-2 rounded-surface-(--card-inner-radius) bg-palette-wash px-3 py-2 text-palette-text [--avatar-group-ring:var(--palette-wash)]"
 												>
 													<div className="flex min-w-0 flex-1 flex-col">
 														<span className="truncate text-title-sm" title={event.name}>
@@ -22583,9 +22584,9 @@ Use Button when the user commits an action, submits a form, opens UI, or confirm
 | onClick | (event: MouseEvent<HTMLButtonElement>) => unknown | — | May return a promise: the button shows `loading` until it settles and ignores further presses meanwhile, from the first click on. Prefer it to a `busy` flag in state, which takes effect a render late (three fast clicks ran three times). |
 | badge | ReactNode | — | A corner indicator (usually <NotificationBadge dot /> or a count) overlaid on the top-end corner of the glyph. For icon-only sizes; never hand-position a badge over a Button with absolute offsets. |
 | loadingLabel | ReactNode | — | Text beside the spinner. Pass it in both states so the button reserves the wider label before the request starts. |
-| iconStart | ReactNode | — | Icon before the label. The button takes one 2px step off its start padding so icon + label read as centered. Replaced by the spinner while loading. |
-| iconEnd | ReactNode | — | Icon after the label (disclosure, external link, next). Same optical correction on the end side. |
-| bleed | "start" \| "end" \| "both" \| "none" | — | Optical alignment for a borderless button (ghost, link, on-color-ghost): a negative inline margin of exactly its own padding on that side — --button-px, or the icon side's optical padding when an icon sits there; an icon-only size bleeds by its inset to the glyph — so the label (or glyph) lands on the content edge. Hit area and hover/focus fill keep their full size. Logical sides, so it mirrors in RTL. A no-op on variants with a visible edge (primary, secondary, outline, destructive, floating, field, on-color, on-color-outline): a filled button aligns its edge, not its label. Unset, a borderless button renders data-bleed="auto" and SectionHeader, PageHeader and CardAction bleed it when it is their outermost child; none opts out. |
+| iconStart | ReactNode | — | Centers the icon in the round start of the button. The spinner takes its place while loading. |
+| iconEnd | ReactNode | — | Centers the icon in the round end of the button, after the label. |
+| bleed | "start" \| "end" \| "both" \| "none" | — | Optical alignment for a borderless button (ghost, link, on-color-ghost): a negative inline margin of the actual text or icon inset on that side so the label (or glyph) lands on the content edge. Hit area and hover/focus fill keep their full size. Logical sides, so it mirrors in RTL. A no-op on variants with a visible edge (primary, secondary, outline, destructive, floating, field, on-color, on-color-outline): a filled button aligns its edge, not its label. Unset, a borderless button renders data-bleed="auto" and SectionHeader, PageHeader and CardAction bleed it when it is their outermost child; none opts out. |
 
 ## Variants
 
@@ -38108,7 +38109,7 @@ The `@utility` and `@custom-variant` layer in `styles.css`: what each one is, wh
     - `<div className="sable-surface sable-surface-ambient rounded-md p-3" style={{ "--ambient": album.color }}>…</div>`
 - **`sable-floating`** — The material of a control over a picture, a map or a scene, for something that is not a Sable control: the theme's solid popover, or blurred glass where `--theme-floating-glass: 1` or `data-floating="glass"` chose it. Its ink holds 4.5:1 over any picture by the tint alone, with or without the blur. *Use for:* A place name that follows a point, a caption over a clip, a frame counter. It is the rest state only, with one ink; add your own radius, padding and type.
     - **Instead of** `bg-background/60 backdrop-blur`, whose text fails over a pale picture. For anything pressed use the floating variant of Button or ToggleGroup, which carry hover, press, focus and disabled. No `text-muted-foreground` on it.
-    - `<span className="sable-floating absolute start-4 top-4 rounded-full px-3 py-1 text-label-md">Ridge, first light</span>`
+    - `<span className="sable-floating sable-pill absolute start-4 top-4 rounded-full text-label-md">Ridge, first light</span>`
 - **`sable-surface-interactive`** — Hover / highlighted and pressed / selected fills for a row or button, derived from the surface it sits on. Hover = the surface's hover step (8% ink); active, selected or checked = its active step (12% ink inside a `sable-surface`, `accent` outside one). *Use for:* A clickable row, list item or bespoke button inside a surface, where the hover color must be one consistent step off THAT surface. Matches `:hover`, `[data-highlighted]` / `[data-active]` and `:active`, `[data-selected]` / `[data-checked]` / `aria-selected` / `aria-checked`, so Base UI items work without extra variants. Pair with `motion-interactive` for the transition.
     - **Instead of** `hover:bg-accent`, `hover:bg-muted` or a hand-written `color-mix(in oklab, var(--foreground) 8%, …)` hover. A fixed hover token is right on one surface and invisible or loud on the next; this one is computed from where the row actually is. Reach for `ListItem`, `Menu` or `Button variant="ghost"` first when they fit.
     - `<button className="sable-surface-interactive sable-frame-inner motion-interactive px-3 py-2 text-start text-body-sm">Rename</button>`
@@ -38486,6 +38487,7 @@ Keep it to what a person would notice, at most five, each with what was built, w
 
 **Judged on the rendered screen**
 
+- Use the theme radius for spacing and nesting. Sable smooths the painted corners automatically.
 - Nested corners are concentric: inner radius = outer radius − inset. Write it as rounded-concentric-<outer>/<inset>, not a hardcoded step.
 - The outer radius is always at least the inner radius.
 - Never mix radii within one component.

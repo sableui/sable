@@ -291,7 +291,7 @@ export function SidebarBrand({ mark, label, render, className, "aria-label": ari
 			// Collapsed shows the mark alone, so a string label still names the link.
 			"aria-label": ariaLabel ?? (collapsed && typeof label === "string" ? label : undefined),
 			className: cn(
-				"flex min-w-0 items-center rounded-[var(--nav-item-radius,var(--radius-sm))]",
+				"flex min-w-0 items-center rounded-surface-[var(--nav-item-radius,var(--radius-sm))]",
 				// The item row's horizontal geometry, without its height.
 				RAIL_ROW_INLINE,
 				render && "motion-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
@@ -338,7 +338,7 @@ export function SidebarNav({
 				)}
 			{...props}
 		>
-			<HighlightGlide follow="data-active" timing="selection" className="rounded-[var(--nav-item-radius,var(--radius-sm))] bg-sidebar-accent motion-glide" />
+			<HighlightGlide follow="data-active" timing="selection" className="rounded-surface-[var(--nav-item-radius,var(--radius-sm))] bg-sidebar-accent motion-glide" />
 			{children}
 		</nav>
 	)
@@ -498,7 +498,7 @@ export function SidebarGroup({ label, collapsible = false, defaultOpen = true, o
 				render={<div role="group" aria-labelledby={labelId} className={cn("flex flex-col", className)} {...props} />}
 			>
 				<CollapsibleTrigger
-					className="flex w-full items-center justify-between gap-2 rounded-[var(--nav-item-radius,var(--radius-sm))] mt-2 px-3 py-2 text-start text-caption text-muted-foreground motion-interactive hover:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+					className="flex w-full items-center justify-between gap-2 rounded-surface-[var(--nav-item-radius,var(--radius-sm))] mt-2 px-3 py-2 text-start text-caption text-muted-foreground motion-interactive hover:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
 				>
 					<span id={labelId} title={typeof label === "string" ? label : undefined} className="min-w-0 truncate">{label}</span>
 					<CollapsibleIndicator direction="end" className="shrink-0" />

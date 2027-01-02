@@ -39,7 +39,12 @@ export function Pill({ selected, appearance, size, tone, icon, className, childr
 			type={type ?? "button"}
 			aria-pressed={selected}
 			data-palette={isPaletteColor(tone) ? tone : undefined}
-			className={cn(pillVariants({ appearance, size, selected: selected ?? false, tone }), "max-w-full shrink-0", className)}
+			className={cn(
+				pillVariants({ appearance, size, selected: selected ?? false, tone }),
+				"max-w-full shrink-0",
+				icon && "sable-pill-start",
+				className,
+			)}
 			{...props}
 		>
 			{icon}

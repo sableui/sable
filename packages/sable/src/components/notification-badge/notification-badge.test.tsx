@@ -33,7 +33,7 @@ describe("NotificationBadge", () => {
 	it("sizes the count pill on the spacing scale and caps it", () => {
 		renderWithProviders(<NotificationBadge count={128} size="lg" />)
 		const badge = screen.getByText("99+").closest("[data-slot=notification-badge]")
-		expect(badge).toHaveClass("h-5", "min-w-5")
+		expect(badge).toHaveClass("sable-pill", "[--pill-height:--spacing(5)]", "min-w-(--pill-height)")
 	})
 
 	it("rolls the count through NumberTicker, holding the cap's + still", () => {

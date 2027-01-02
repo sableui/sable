@@ -72,7 +72,7 @@ export const meterTickVariants = cva(
 	// The corner follows the theme's smallest radius but stops at half a spacing
 	// step: a tick is a few px wide, and at the full radius-xs (4px in most
 	// themes) it rounded into a pill and the row read as a string of beads.
-	"h-full min-w-0 flex-1 rounded-[min(var(--radius-xs),--spacing(0.5))] transition-[background-color] duration-(--motion-duration-fast) ease-standard",
+	"h-full min-w-0 flex-1 rounded-surface-[min(var(--radius-xs),--spacing(0.5))] transition-[background-color] duration-(--motion-duration-fast) ease-standard",
 	{
 		variants: {
 			tone: { primary: "", "3": "", success: "", warning: "", destructive: "" },

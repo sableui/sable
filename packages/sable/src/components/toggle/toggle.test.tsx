@@ -89,10 +89,10 @@ describe("ToggleGroup appearance", () => {
 		const group = screen.getByRole("group", { name: "View" })
 		expect(group).toHaveAttribute("data-appearance", "segmented")
 		// Corners follow the theme's control shape (a capsule only by default).
-		expect(group.className).toContain("rounded-[var(--button-radius,9999px)]")
+		expect(group.className).toContain("rounded-button")
 		const list = screen.getByRole("button", { name: "List" })
 		expect(list).toHaveAttribute("aria-pressed", "true")
-		expect(list.className).toContain("rounded-[max(0px,calc(var(--button-radius,9999px)-3px))]")
+		expect(list.className).toContain("rounded-button [--button-corner:max(0px,var(--button-radius,9999px)-3px)]")
 		expect(list.className).toContain("data-[pressed]:bg-accent")
 	})
 
@@ -205,7 +205,7 @@ describe("ToggleGroup size", () => {
 				<Toggle value="b">Board</Toggle>
 			</ToggleGroup>,
 		)
-		expect(getByRole("button", { name: "List" }).className).toContain("h-[calc(var(--control-md)-6px)]")
+		expect(getByRole("button", { name: "List" }).className).toContain("[--pill-height:calc(var(--control-md)-6px)]")
 		expect(getByRole("button", { name: "List" }).className).not.toContain(" h-7")
 	})
 

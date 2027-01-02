@@ -105,7 +105,7 @@ export function ScheduleBlock({ className, framed = true }: ScheduleBlockProps) 
 												<div
 													data-palette={event.tone}
 													// The avatars' separating ring takes the block's fill, not the card's.
-													className="flex min-w-0 flex-1 items-center gap-2 rounded-(--card-inner-radius) bg-palette-wash px-3 py-2 text-palette-text [--avatar-group-ring:var(--palette-wash)]"
+													className="flex min-w-0 flex-1 items-center gap-2 rounded-surface-(--card-inner-radius) bg-palette-wash px-3 py-2 text-palette-text [--avatar-group-ring:var(--palette-wash)]"
 												>
 													<div className="flex min-w-0 flex-1 flex-col">
 														<span className="truncate text-title-sm" title={event.name}>
